@@ -1,14 +1,15 @@
 //! High-throughput ANSI streaming simulator for `nishiki`.
 //!
-//! Drives `Document` + `AnsiRenderer` incrementally across realistic polyglot
-//! and recolor-wave stress scenarios in three modes:
+//! Drives `Document` + `AnsiRenderer` incrementally across audited permissive
+//! corpus files and flicker-probe scenarios in four modes:
 //! - `--mode bench`: uncapped firehose across `Fast`, `Balanced`, and
-//!   `ZeroFlicker`, reporting sustained MiB/s, chunks/s, p50/p99/max delta us,
-//!   recolor flicker cells, and byte-for-byte final ANSI parity.
+//!   `ZeroFlicker`, verifying 100% byte-for-byte final ANSI parity.
 //! - `--mode cast`: emits an asciinema v2 `.cast` recording with `DEC 2026`
-//!   synchronized ANSI frames for `ghostty-web` playback.
-//! - `--mode stream`: emits NDJSON frame events with live telemetry and ANSI
-//!   viewport payloads for real-time WebSocket streaming into `ghostty-web`.
+//!   synchronized ANSI frames.
+//! - `--mode stream`: emits NDJSON frames for one stability mode.
+//! - `--mode compare`: drives `Fast` and `ZeroFlicker` in exact lockstep over
+//!   one chunk schedule (`llm`, `steady`, or `firehose`) with configurable
+//!   duration, continuous looping, and concrete per-line flicker diagnostics.
 
 use std::fmt::Write as _;
 use std::io::{self, BufWriter, Write as _};
@@ -16,12 +17,17 @@ use std::process::ExitCode;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use nishiki::{
-    AnsiBackground, AnsiOptions, AnsiRenderer, ColorDepth, Document, Freshness, SYNC_END,
-    SYNC_START, Stability, Theme, Until, themes,
-};
+use nishiki::{AnsiOptions, AnsiRenderer, ColorDepth, Document, Stability, Theme, Until, themes};
 use nishiki_bench::report::{Align, table_head};
+use nishiki_bench::sim_flicker::{
+    FlickerEvent, SgrState, committed_cell_count, diff_flickers, styled_cells,
+};
+use nishiki_bench::sim_lane::{
+    FrameMeta, StreamLane, format_compare_json, format_stream_json, push_json_escaped,
+    stability_name,
+};
 use nishiki_bench::sim_scenarios::{Scenario, load_scenarios};
+use nishiki_bench::sim_schedule::{Cadence, build_schedule, chunk_ranges};
 use nishiki_bench::timing::{micros, rank, timer_overhead};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -29,6 +35,7 @@ enum Mode {
     Bench,
     Cast,
     Stream,
+    Compare,
 }
 
 #[derive(Clone, Debug)]
@@ -38,8 +45,12 @@ struct Options {
     stability: Option<Stability>,
     theme: String,
     depth: ColorDepth,
+    cadence: Cadence,
     chunk_bytes: usize,
     rate_tps: u64,
+    duration_s: f64,
+    loop_forever: bool,
+    loop_pause_ms: u64,
     passes: usize,
     cols: usize,
     rows: usize,
@@ -53,11 +64,15 @@ impl Default for Options {
             stability: None,
             theme: "github-dark".to_owned(),
             depth: ColorDepth::TrueColor,
+            cadence: Cadence::Steady,
             chunk_bytes: 12,
             rate_tps: 120,
+            duration_s: 0.0,
+            loop_forever: false,
+            loop_pause_ms: 1800,
             passes: 3,
-            cols: 100,
-            rows: 32,
+            cols: 96,
+            rows: 28,
         }
     }
 }
@@ -68,11 +83,14 @@ fn parse_options() -> Result<Options, String> {
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--mode" => {
-                let val = args.next().ok_or("--mode needs bench, cast, or stream")?;
+                let val = args
+                    .next()
+                    .ok_or("--mode needs bench, cast, stream, or compare")?;
                 opts.mode = match val.as_str() {
                     "bench" => Mode::Bench,
                     "cast" => Mode::Cast,
                     "stream" => Mode::Stream,
+                    "compare" => Mode::Compare,
                     _ => return Err(format!("unknown --mode: {val}")),
                 };
             }
@@ -103,12 +121,36 @@ fn parse_options() -> Result<Options, String> {
                     _ => return Err(format!("unknown --depth: {val}")),
                 };
             }
+            "--cadence" => {
+                let val = args
+                    .next()
+                    .ok_or("--cadence needs llm, steady, or firehose")?;
+                opts.cadence = match val.as_str() {
+                    "llm" => Cadence::Llm,
+                    "steady" => Cadence::Steady,
+                    "firehose" => Cadence::Firehose,
+                    _ => return Err(format!("unknown --cadence: {val}")),
+                };
+            }
             "--chunk-bytes" => {
                 opts.chunk_bytes = parse_positive_usize(args.next(), "--chunk-bytes")?;
             }
             "--rate-tps" => {
                 let val = args.next().ok_or("--rate-tps needs a number")?;
                 opts.rate_tps = val.parse().map_err(|_| "--rate-tps needs u64")?;
+            }
+            "--duration-s" => {
+                let val = args.next().ok_or("--duration-s needs a number")?;
+                let parsed: f64 = val.parse().map_err(|_| "--duration-s needs f64")?;
+                if !parsed.is_finite() || parsed < 0.0 {
+                    return Err("--duration-s must be a non-negative finite number".to_owned());
+                }
+                opts.duration_s = parsed;
+            }
+            "--loop" => opts.loop_forever = true,
+            "--loop-pause-ms" => {
+                let val = args.next().ok_or("--loop-pause-ms needs a number")?;
+                opts.loop_pause_ms = val.parse().map_err(|_| "--loop-pause-ms needs u64")?;
             }
             "--passes" => {
                 opts.passes = parse_positive_usize(args.next(), "--passes")?;
@@ -131,137 +173,6 @@ fn parse_positive_usize(value: Option<String>, flag: &str) -> Result<usize, Stri
         .ok()
         .filter(|&n| n >= 1)
         .ok_or_else(|| format!("{flag} needs a positive integer"))
-}
-
-const fn stability_name(stability: Stability) -> &'static str {
-    match stability {
-        Stability::Fast => "fast",
-        Stability::Balanced => "balanced",
-        Stability::ZeroFlicker => "zero-flicker",
-        _ => "other",
-    }
-}
-
-/// Splits `text` into UTF-8 safe chunks of at most `max_bytes` (rounding up
-/// only when a single UTF-8 scalar exceeds `max_bytes`).
-fn chunk_ranges(text: &str, max_bytes: usize) -> Vec<std::ops::Range<usize>> {
-    let mut ranges = Vec::with_capacity(text.len() / max_bytes.max(1) + 1);
-    let mut start = 0;
-    while start < text.len() {
-        let mut end = start.saturating_add(max_bytes).min(text.len());
-        while end < text.len() && !text.is_char_boundary(end) {
-            end += 1;
-        }
-        ranges.push(start..end);
-        start = end;
-    }
-    ranges
-}
-
-/// Compact O(1) parsed SGR state per visible cell, avoiding string growth
-/// under delta-minimized ANSI output.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-struct SgrState {
-    fg: u32,
-    bg: u32,
-    attrs: u8,
-}
-
-impl SgrState {
-    fn apply(&mut self, params: &str) {
-        if params.is_empty() || params == "0" {
-            *self = Self::default();
-            return;
-        }
-        let mut iter = params.split(';').filter_map(|p| p.parse::<u32>().ok());
-        while let Some(code) = iter.next() {
-            match code {
-                0 => *self = Self::default(),
-                1 => self.attrs |= 1,
-                2 => self.attrs |= 2,
-                3 => self.attrs |= 4,
-                4 => self.attrs |= 8,
-                9 => self.attrs |= 16,
-                22 => self.attrs &= !(1 | 2),
-                23 => self.attrs &= !4,
-                24 => self.attrs &= !8,
-                29 => self.attrs &= !16,
-                30..=37 | 90..=97 => self.fg = code,
-                39 => self.fg = 0,
-                40..=47 | 100..=107 => self.bg = code,
-                49 => self.bg = 0,
-                38 => self.fg = parse_ext_color(&mut iter),
-                48 => self.bg = parse_ext_color(&mut iter),
-                _ => {}
-            }
-        }
-    }
-}
-
-fn parse_ext_color(iter: &mut impl Iterator<Item = u32>) -> u32 {
-    match iter.next() {
-        Some(5) => 0x0100_0000 | iter.next().unwrap_or(0),
-        Some(2) => {
-            let r = iter.next().unwrap_or(0) & 0xff;
-            let g = iter.next().unwrap_or(0) & 0xff;
-            let b = iter.next().unwrap_or(0) & 0xff;
-            0x0200_0000 | (r << 16) | (g << 8) | b
-        }
-        _ => 0,
-    }
-}
-
-/// Extracts `(char, SgrState)` for each visible non-whitespace character in an
-/// ANSI line in O(n) time so consecutive frames can detect recolor flickers.
-fn styled_cells(ansi_line: &str) -> Vec<(char, SgrState)> {
-    let mut cells = Vec::new();
-    let mut state = SgrState::default();
-    let mut chars = ansi_line.chars().peekable();
-    while let Some(ch) = chars.next() {
-        if ch == '\x1b' && chars.peek() == Some(&'[') {
-            let _ = chars.next();
-            let mut params = String::new();
-            for seq in chars.by_ref() {
-                if seq.is_ascii_alphabetic() {
-                    if seq == 'm' {
-                        state.apply(&params);
-                    }
-                    break;
-                }
-                params.push(seq);
-            }
-            continue;
-        }
-        if !ch.is_whitespace() {
-            cells.push((ch, state));
-        }
-    }
-    cells
-}
-
-/// Counts committed non-whitespace cells in `line_text` up to its `freshness`
-/// stability boundary so provisional tail dimming is not miscounted as flicker.
-fn committed_cell_count(line_text: &str, freshness: Freshness) -> usize {
-    let limit = if let Freshness::Provisional { stable } = freshness {
-        stable.min(line_text.len())
-    } else {
-        line_text.len()
-    };
-    line_text
-        .get(..limit)
-        .unwrap_or(line_text)
-        .chars()
-        .filter(|ch| !ch.is_whitespace())
-        .count()
-}
-
-/// Counts non-whitespace cells that kept the same character in `next` but
-/// changed committed ANSI styling compared to `prev`.
-fn diff_flickers(prev: &[(char, SgrState)], next: &[(char, SgrState)]) -> usize {
-    prev.iter()
-        .zip(next)
-        .filter(|((pc, ps), (nc, ns))| pc == nc && ps != ns)
-        .count()
 }
 
 struct PassMetrics {
@@ -336,7 +247,8 @@ fn run_bench_pass(
             let mut next_cells = styled_cells(&rendered);
             next_cells.truncate(stable_cells);
             if let Some(prev) = prev_cells.get_mut(idx) {
-                flickers += diff_flickers(prev, &next_cells);
+                let (count, _) = diff_flickers(prev, &next_cells);
+                flickers += count;
                 *prev = next_cells;
             }
         }
@@ -413,16 +325,16 @@ fn run_bench_mode(opts: &Options, scenarios: &[Scenario], theme: &Theme) -> Exit
                 let ansi_kib = u32::try_from(pass.ansi_bytes).map_or(0.0, f64::from) / 1024.0;
                 let mib_s = (bytes_f / (1024.0 * 1024.0)) / secs;
                 let chunks_s = chunks_f / secs;
+                let p50 = micros(rank(&pass.deltas, 500), resolution);
+                let p99 = micros(rank(&pass.deltas, 990), resolution);
+                let max = micros(pass.deltas.last().copied().unwrap_or_default(), resolution);
+                let exact = if pass.exact { "yes" } else { "no" };
                 println!(
-                    "| {} | {} | {} | {mib_s:.1} | {chunks_s:.0} | {} | {} | {} | {} | {ansi_kib:.1} | {} |",
+                    "| {} | {} | {} | {mib_s:.1} | {chunks_s:.0} | {p50} | {p99} | {max} | {} | {ansi_kib:.1} | {exact} |",
                     scenario.name,
                     stability_name(stability),
                     pass.deltas.len(),
-                    micros(rank(&pass.deltas, 500), resolution),
-                    micros(rank(&pass.deltas, 990), resolution),
-                    micros(pass.deltas.last().copied().unwrap_or_default(), resolution),
                     pass.flickers,
-                    if pass.exact { "yes" } else { "no" },
                 );
             }
         }
@@ -436,181 +348,22 @@ fn run_bench_mode(opts: &Options, scenarios: &[Scenario], theme: &Theme) -> Exit
     }
 }
 
-/// Renders the trailing `rows` lines of `doc` into a `DEC 2026` synchronized
-/// ANSI viewport frame suitable for `ghostty-web`.
-fn render_viewport_frame(
-    doc: &Document<nishiki::Language>,
-    renderer: &mut AnsiRenderer,
-    rows: usize,
-    out: &mut String,
-) {
-    out.clear();
-    out.push_str(SYNC_START);
-    out.push_str("\x1b[H");
-    let total = doc.line_count();
-    let start = total.saturating_sub(rows);
-    for idx in start..total {
-        if let Some(line) = doc.line(idx) {
-            renderer.render_line_with_freshness_into(
-                line.text(),
-                line.tokens(),
-                line.freshness(),
-                doc.highlighter(),
-                doc.theme(),
-                out,
-            );
-        }
-        out.push_str("\x1b[K");
-        if idx + 1 < total {
-            out.push_str("\r\n");
-        }
-    }
-    out.push_str("\x1b[J");
-    out.push_str(SYNC_END);
-}
-
-fn push_json_escaped(input: &str, out: &mut String) {
-    out.push('"');
-    for ch in input.chars() {
-        match ch {
-            '"' => out.push_str(r#"\""#),
-            '\\' => out.push_str(r"\\"),
-            '\n' => out.push_str(r"\n"),
-            '\r' => out.push_str(r"\r"),
-            '\t' => out.push_str(r"\t"),
-            c if c < ' ' => {
-                let _ = write!(out, "\\u{:04x}", u32::from(c));
-            }
-            c => out.push(c),
-        }
-    }
-    out.push('"');
-}
-
-fn update_flickers(
-    doc: &mut Document<nishiki::Language>,
-    renderer: &mut AnsiRenderer,
-    line_buf: &mut String,
-    prev_cells: &mut Vec<Vec<(char, SgrState)>>,
-) -> usize {
-    let Some(changes) = doc.take_changes() else {
-        return 0;
-    };
-    if prev_cells.len() < doc.line_count() {
-        prev_cells.resize_with(doc.line_count(), Vec::new);
-    }
-    let mut added = 0usize;
-    for line_idx in changes.start..changes.new_end {
-        if let Some(line) = doc.line(line_idx) {
-            line_buf.clear();
-            renderer.render_line_with_freshness_into(
-                line.text(),
-                line.tokens(),
-                line.freshness(),
-                doc.highlighter(),
-                doc.theme(),
-                line_buf,
-            );
-            let mut next = styled_cells(line_buf);
-            next.truncate(committed_cell_count(line.text(), line.freshness()));
-            if let Some(prev) = prev_cells.get_mut(line_idx) {
-                added += diff_flickers(prev, &next);
-                *prev = next;
-            }
-        }
-    }
-    added
-}
-
-struct StreamFrameReport<'a> {
-    seq: usize,
-    done_chunks: usize,
-    total_chunks: usize,
-    bytes_pushed: usize,
-    total_bytes: usize,
-    elapsed: Duration,
-    delta_us: &'a [u64],
-    flickers: usize,
-    is_last: bool,
-    frame_buf: &'a str,
-}
-
-fn write_stream_event(
-    opts: &Options,
-    report: &StreamFrameReport<'_>,
-    json_buf: &mut String,
-    writer: &mut BufWriter<io::StdoutLock<'_>>,
-) {
-    json_buf.clear();
-    if opts.mode == Mode::Cast {
-        let t_sec = if opts.rate_tps > 0 {
-            let c = u32::try_from(report.done_chunks).map_or(0.0, f64::from);
-            let r = u32::try_from(opts.rate_tps).map_or(120.0, f64::from);
-            c / r
-        } else {
-            report.elapsed.as_secs_f64()
-        };
-        let _ = write!(json_buf, r#"[{t_sec:.4},"o","#);
-        push_json_escaped(report.frame_buf, json_buf);
-        json_buf.push(']');
-        let _ = writeln!(writer, "{json_buf}");
-        return;
-    }
-
-    let elapsed_s = report.elapsed.as_secs_f64().max(1e-9);
-    let bytes_f = u32::try_from(report.bytes_pushed).map_or(0.0, f64::from);
-    let chunks_f = u32::try_from(report.done_chunks).map_or(0.0, f64::from);
-    let mib_s = (bytes_f / (1024.0 * 1024.0)) / elapsed_s;
-    let chunks_s = chunks_f / elapsed_s;
-    let mut sorted = report.delta_us.to_vec();
-    sorted.sort_unstable();
-    let p99_idx = (sorted.len().saturating_sub(1) * 99) / 100;
-    let p99 = sorted.get(p99_idx).copied().unwrap_or(0);
-    let t_ms = elapsed_s * 1000.0;
-    let _ = write!(
-        json_buf,
-        r#"{{"seq":{},"t_ms":{t_ms:.1},"chunks":{},"total_chunks":{},"#,
-        report.seq, report.done_chunks, report.total_chunks,
-    );
-    let _ = write!(
-        json_buf,
-        r#""bytes":{},"total_bytes":{},"mib_s":{mib_s:.2},"#,
-        report.bytes_pushed, report.total_bytes,
-    );
-    let _ = write!(
-        json_buf,
-        r#""chunks_s":{chunks_s:.0},"p99_us":{p99},"flickers":{},"#,
-        report.flickers,
-    );
-    let _ = write!(
-        json_buf,
-        r#""ansi_bytes":{},"done":{},"ansi":"#,
-        report.frame_buf.len(),
-        report.is_last,
-    );
-    push_json_escaped(report.frame_buf, json_buf);
-    json_buf.push('}');
-    let _ = writeln!(writer, "{json_buf}");
-    let _ = writer.flush();
-}
-
 fn run_stream_or_cast(opts: &Options, scenario: &Scenario, theme: &Theme) -> ExitCode {
     let stability = opts.stability.unwrap_or(Stability::ZeroFlicker);
-    let ansi_opts = AnsiOptions::builder()
-        .color_depth(opts.depth)
-        .background(AnsiBackground::None)
-        .build();
-    let chunks = chunk_ranges(&scenario.text, opts.chunk_bytes);
-    let mut doc = Document::new(scenario.language, theme.clone());
-    doc.set_stability(stability);
-    let mut renderer = AnsiRenderer::new(ansi_opts);
-    let mut line_buf = String::with_capacity(256);
-    let mut frame_buf = String::with_capacity(opts.rows * opts.cols * 2);
-    let mut json_buf = String::with_capacity(opts.rows * opts.cols * 3);
-    let mut prev_cells: Vec<Vec<(char, SgrState)>> = Vec::new();
-    let mut delta_us: Vec<u64> = Vec::with_capacity(chunks.len());
-    let mut flickers = 0usize;
-    let mut bytes_pushed = 0usize;
+    let cadence = if opts.mode == Mode::Cast {
+        Cadence::Steady
+    } else if opts.rate_tps == 0 && opts.duration_s == 0.0 && opts.cadence == Cadence::Steady {
+        Cadence::Firehose
+    } else {
+        opts.cadence
+    };
+    let schedule = build_schedule(
+        &scenario.text,
+        cadence,
+        opts.chunk_bytes,
+        opts.rate_tps,
+        opts.duration_s,
+    );
 
     let stdout = io::stdout();
     let mut writer = BufWriter::new(stdout.lock());
@@ -621,60 +374,180 @@ fn run_stream_or_cast(opts: &Options, scenario: &Scenario, theme: &Theme) -> Exi
             opts.cols,
             opts.rows,
             scenario.name,
-            stability_name(stability)
+            stability_name(stability),
         );
     }
 
-    let stride = if opts.rate_tps == 0 {
-        (chunks.len() / 90).max(1)
-    } else {
-        usize::try_from((opts.rate_tps / 60).max(1)).unwrap_or(1)
-    };
+    let stride = if cadence == Cadence::Firehose { (schedule.len() / 120).max(1) } else { 1 };
+    let mut json_buf = String::with_capacity(opts.rows * opts.cols * 3);
+    let mut lane = StreamLane::new(
+        scenario.language,
+        theme,
+        stability,
+        opts.depth,
+        opts.cols,
+        opts.rows,
+        schedule.len(),
+    );
+    let mut pending_events: Vec<FlickerEvent> = Vec::new();
+    let mut bytes_pushed = 0usize;
     let start = Instant::now();
     let mut seq = 0usize;
 
-    for (idx, range) in chunks.iter().enumerate() {
-        let step_start = Instant::now();
-        let slice = &scenario.text[range.clone()];
-        doc.push_str(slice);
-        doc.lex(Until::End);
+    for (idx, step) in schedule.iter().enumerate() {
+        let slice = &scenario.text[step.range.clone()];
         bytes_pushed += slice.len();
-        flickers += update_flickers(&mut doc, &mut renderer, &mut line_buf, &mut prev_cells);
-        delta_us.push(u64::try_from(step_start.elapsed().as_micros()).unwrap_or(u64::MAX));
+        let is_last = idx + 1 == schedule.len();
+        lane.push_chunk(slice, idx + 1, is_last, &mut pending_events);
 
-        let is_last = idx + 1 == chunks.len();
-        if is_last {
-            doc.finish();
-            doc.lex(Until::End);
-        }
-        if (idx + 1) % stride != 0 && !is_last {
+        let must_emit = is_last || !pending_events.is_empty() || (idx + 1) % stride == 0;
+        if !must_emit {
             continue;
         }
-        if opts.mode == Mode::Stream && opts.rate_tps > 0 {
-            let chunk_num = u64::try_from(idx + 1).unwrap_or(u64::MAX);
-            let target =
-                Duration::from_nanos(chunk_num.saturating_mul(1_000_000_000) / opts.rate_tps);
-            if let Some(wait) = target.checked_sub(start.elapsed()) {
+        if opts.mode == Mode::Stream
+            && cadence != Cadence::Firehose
+            && let Some(wait) = step.target_at.checked_sub(start.elapsed())
+        {
+            thread::sleep(wait);
+        }
+
+        lane.render(opts.cols, opts.rows);
+        seq += 1;
+        if opts.mode == Mode::Cast {
+            json_buf.clear();
+            let t_sec = step.target_at.as_secs_f64();
+            let _ = write!(json_buf, r#"[{t_sec:.4},"o","#);
+            push_json_escaped(lane.frame_buf(), &mut json_buf);
+            json_buf.push(']');
+        } else {
+            let meta = FrameMeta {
+                seq,
+                pass: 1,
+                done_chunks: idx + 1,
+                total_chunks: schedule.len(),
+                bytes_pushed,
+                total_bytes: scenario.text.len(),
+                elapsed_s: start.elapsed().as_secs_f64().max(1e-9),
+                is_last,
+            };
+            format_stream_json(meta, &lane, &mut json_buf);
+        }
+        pending_events.clear();
+        if writeln!(writer, "{json_buf}").is_err() || writer.flush().is_err() {
+            return ExitCode::SUCCESS;
+        }
+    }
+    ExitCode::SUCCESS
+}
+
+fn run_compare_mode(opts: &Options, scenario: &Scenario, theme: &Theme) -> ExitCode {
+    let schedule = build_schedule(
+        &scenario.text,
+        opts.cadence,
+        opts.chunk_bytes,
+        opts.rate_tps,
+        opts.duration_s,
+    );
+    let firehose_stride = if opts.cadence == Cadence::Firehose {
+        (schedule.len() / 120).max(1)
+    } else {
+        1
+    };
+    let min_frame_gap = Duration::from_millis(16);
+
+    let stdout = io::stdout();
+    let mut writer = BufWriter::new(stdout.lock());
+    let mut json_buf = String::with_capacity(opts.rows * opts.cols * 6);
+    let mut pass = 0usize;
+
+    loop {
+        pass += 1;
+        let mut fast = StreamLane::new(
+            scenario.language,
+            theme,
+            Stability::Fast,
+            opts.depth,
+            opts.cols,
+            opts.rows,
+            schedule.len(),
+        );
+        let mut zero = StreamLane::new(
+            scenario.language,
+            theme,
+            Stability::ZeroFlicker,
+            opts.depth,
+            opts.cols,
+            opts.rows,
+            schedule.len(),
+        );
+        let mut pending_events: Vec<FlickerEvent> = Vec::new();
+        let mut bytes_pushed = 0usize;
+        let start = Instant::now();
+        let mut last_emit = Instant::now()
+            .checked_sub(min_frame_gap)
+            .unwrap_or_else(Instant::now);
+        let mut seq = 0usize;
+
+        for (idx, step) in schedule.iter().enumerate() {
+            let slice = &scenario.text[step.range.clone()];
+            bytes_pushed += slice.len();
+            let is_last = idx + 1 == schedule.len();
+
+            fast.push_chunk(slice, idx + 1, is_last, &mut pending_events);
+            zero.push_chunk(slice, idx + 1, is_last, &mut pending_events);
+
+            if opts.cadence != Cadence::Firehose
+                && let Some(wait) = step.target_at.checked_sub(start.elapsed())
+            {
                 thread::sleep(wait);
             }
+
+            let is_first = idx == 0;
+            let should_emit = if opts.cadence == Cadence::Firehose {
+                is_first
+                    || is_last
+                    || !pending_events.is_empty()
+                    || (idx + 1) % firehose_stride == 0
+            } else {
+                is_first
+                    || is_last
+                    || !pending_events.is_empty()
+                    || last_emit.elapsed() >= min_frame_gap
+            };
+            if !should_emit {
+                continue;
+            }
+
+            last_emit = Instant::now();
+            fast.render(opts.cols, opts.rows);
+            zero.render(opts.cols, opts.rows);
+            seq += 1;
+
+            let meta = FrameMeta {
+                seq,
+                pass,
+                done_chunks: idx + 1,
+                total_chunks: schedule.len(),
+                bytes_pushed,
+                total_bytes: scenario.text.len(),
+                elapsed_s: start.elapsed().as_secs_f64().max(1e-9),
+                is_last,
+            };
+            format_compare_json(meta, &fast, &zero, &pending_events, &mut json_buf);
+            pending_events.clear();
+
+            if writeln!(writer, "{json_buf}").is_err() || writer.flush().is_err() {
+                return ExitCode::SUCCESS;
+            }
         }
-        render_viewport_frame(&doc, &mut renderer, opts.rows, &mut frame_buf);
-        seq += 1;
-        let report = StreamFrameReport {
-            seq,
-            done_chunks: idx + 1,
-            total_chunks: chunks.len(),
-            bytes_pushed,
-            total_bytes: scenario.text.len(),
-            elapsed: start.elapsed(),
-            delta_us: &delta_us,
-            flickers,
-            is_last,
-            frame_buf: &frame_buf,
-        };
-        write_stream_event(opts, &report, &mut json_buf, &mut writer);
+
+        if !opts.loop_forever {
+            break;
+        }
+        if opts.loop_pause_ms > 0 {
+            thread::sleep(Duration::from_millis(opts.loop_pause_ms));
+        }
     }
-    let _ = writer.flush();
     ExitCode::SUCCESS
 }
 
@@ -713,5 +586,6 @@ fn main() -> ExitCode {
     match opts.mode {
         Mode::Bench => run_bench_mode(&opts, &picked, &theme),
         Mode::Cast | Mode::Stream => run_stream_or_cast(&opts, &picked[0], &theme),
+        Mode::Compare => run_compare_mode(&opts, &picked[0], &theme),
     }
 }

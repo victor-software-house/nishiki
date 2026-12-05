@@ -9,9 +9,10 @@
 <style>
   :root {
     color-scheme: dark;
-    --page: #0f111a;
-    --panel: #161925;
-    --line: #282c3f;
+    --page: #0d0f17;
+    --panel: #151824;
+    --panel-2: #1b2030;
+    --line: #272d42;
     --term: #0d1117;
     --fg: #e2dfd5;
     --muted: #8f96ad;
@@ -25,91 +26,373 @@
   @font-face { font-family: "GhosttyTerm"; font-weight: 400; src: local("FiraCodeNFM-Ret"), local("FiraCode Nerd Font Mono Ret"); }
   @font-face { font-family: "GhosttyTerm"; font-weight: 700; src: local("FiraCodeNFM-Bold"), local("FiraCode Nerd Font Mono Bold"); }
   * { box-sizing: border-box; }
-  body { background: var(--page); color: var(--fg); font: 13.5px/1.45 var(--ui); margin: 0; }
-  .wrap { padding: 12px 16px 18px; display: grid; gap: 10px; }
-  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
-  h1 { margin: 0; font-size: 16px; font-weight: 600; }
-  .sub { color: var(--muted); font-size: 12.5px; }
-  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; position: sticky; top: 0; z-index: 4; }
-  .group { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); }
-  button, select { font: inherit; font-size: 12.5px; color: var(--fg); background: var(--page); border: 1px solid var(--line); border-radius: 4px; padding: 3px 9px; cursor: pointer; }
+  html, body {
+    height: 100dvh;
+    width: 100vw;
+    margin: 0;
+    overflow: hidden;
+    background: var(--page);
+    color: var(--fg);
+    font: 13px/1.4 var(--ui);
+  }
+  .app {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .topbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 12px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 0 auto;
+  }
+  h1 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .tabs {
+    flex: 0 0 auto;
+    display: inline-flex;
+    background: var(--page);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .tab {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tab.active {
+    background: var(--panel-2);
+    color: var(--fg);
+  }
+  #status {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: right;
+    color: var(--muted);
+    font: 11.5px var(--num);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .toolbar {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 6px 12px;
+    background: var(--page);
+    border-bottom: 1px solid var(--line);
+  }
+  .group {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  button, select {
+    font: inherit;
+    font-size: 12px;
+    color: var(--fg);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 3px 8px;
+    cursor: pointer;
+  }
   button:hover, select:hover { border-color: var(--muted); }
-  button.primary { background: var(--accent); color: #0f111a; border-color: var(--accent); font-weight: 600; }
-  .stage { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(560px, 1fr)); align-items: start; }
-  .pane { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--term); }
-  .pane.wide { grid-column: 1 / -1; }
-  .pane-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; background: var(--panel); border-bottom: 1px solid var(--line); }
-  .pane-title { font-weight: 600; font-size: 13px; }
-  .badge { font: 500 11.5px var(--num); padding: 1px 6px; border-radius: 4px; background: var(--page); border: 1px solid var(--line); color: var(--muted); }
+  button.primary {
+    background: var(--accent);
+    color: #0d0f17;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  label.check {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--fg);
+    cursor: pointer;
+    user-select: none;
+  }
+  .view {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .view[hidden] { display: none; }
+  .stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 10px 12px;
+    overflow: hidden;
+  }
+  .stage.single { grid-template-columns: 1fr; }
+  .pane {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--term);
+    position: relative;
+  }
+  .pane[hidden] { display: none; }
+  .pane-head {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 10px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+  }
+  .pane-title {
+    font-weight: 600;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  .hud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    font: 11px var(--num);
+    font-variant-numeric: tabular-nums;
+  }
+  .badge {
+    font: 500 11px var(--num);
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--page);
+    border: 1px solid var(--line);
+    color: var(--muted);
+  }
   .badge.good { color: var(--good); border-color: #2b4d47; }
-  .badge.warn { color: var(--warn); border-color: #542834; }
-  .hud { display: flex; flex-wrap: wrap; gap: 6px; font: 11.5px var(--num); font-variant-numeric: tabular-nums; }
-  .pane-body { padding: 10px 8px; background: var(--term); overflow-x: auto; }
-  .pane-body canvas { display: block; }
-  .pane-ctl { display: flex; align-items: center; gap: 8px; padding: 5px 10px; background: var(--panel); border-top: 1px solid var(--line); font: 11.5px var(--num); color: var(--muted); }
-  input[type="range"] { flex: 1; accent-color: var(--accent); }
-  #status { color: var(--muted); font: 12px var(--num); }
+  .badge.warn { color: var(--warn); border-color: #542834; cursor: pointer; }
+  .badge.warn:hover { background: #26161c; }
+  .pane-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    padding: 8px;
+    background: var(--term);
+    overflow: hidden;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+  .term-host {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    outline: none;
+  }
+  .term-host canvas { display: block; }
+  .transport {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+    font: 11.5px var(--num);
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+  .transport button { padding: 2px 7px; font-size: 11.5px; }
+  input[type="range"] {
+    flex: 1 1 auto;
+    min-width: 120px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .flicker-drawer {
+    position: fixed;
+    right: 16px;
+    top: 86px;
+    z-index: 40;
+    width: min(500px, calc(100vw - 32px));
+    max-height: min(320px, calc(100dvh - 140px));
+    overflow-y: auto;
+    background: var(--panel);
+    border: 1px solid #542834;
+    border-radius: 6px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    padding: 8px;
+    font: 11.5px var(--num);
+  }
+  .flicker-drawer[hidden] { display: none; }
+  .flicker-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    color: var(--warn);
+    font-weight: 600;
+  }
+  .flicker-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    text-align: left;
+    padding: 5px 7px;
+    margin-bottom: 4px;
+    background: var(--page);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .flicker-item:hover { border-color: var(--warn); }
+  .flicker-item code { color: var(--fg); }
+  .flicker-item small { color: var(--muted); }
+  .pty-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .pty-wrap .pane { flex: 1 1 auto; }
+  @media (max-width: 680px) {
+    .stage { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1 id="page-title">nishiki Ghostty Stream Simulator</h1>
-    <span class="sub" id="status">Loading ghostty-web 0.4.0...</span>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1 id="page-title">nishiki Ghostty Stream Simulator</h1>
+      <div class="tabs" role="tablist">
+        <button id="tab-stream" class="tab active" type="button" role="tab">Stream Lab</button>
+        <button id="tab-pty" class="tab" type="button" role="tab" hidden>Live PTY</button>
+      </div>
+    </div>
+    <span id="status">Loading ghostty-web 0.4.0...</span>
   </header>
 
-  <div class="bar" role="toolbar">
-    <button id="run" class="primary" type="button">Stream</button>
-    <button id="pause" type="button">Pause</button>
-    <label class="group">Scenario
-      <select id="scenario">
-        <option value="polyglot-md">polyglot-md</option>
-        <option value="recolor-stress">recolor-stress</option>
-        <option value="rust-deep">rust-deep</option>
-        <option value="burst-json">burst-json</option>
-      </select>
-    </label>
-    <label class="group">Theme
-      <select id="theme">
-        <option value="github-dark">github-dark</option>
-        <option value="monokai">monokai</option>
-        <option value="tokyo-night">tokyo-night</option>
-        <option value="catppuccin-mocha">catppuccin-mocha</option>
-        <option value="rose-pine">rose-pine</option>
-        <option value="dracula">dracula</option>
-        <option value="nord">nord</option>
-        <option value="vitesse-dark">vitesse-dark</option>
-      </select>
-    </label>
-    <label class="group">Depth
-      <select id="depth">
-        <option value="truecolor">truecolor</option>
-        <option value="256">256</option>
-        <option value="16">16</option>
-      </select>
-    </label>
-    <label class="group">Chunk
-      <select id="chunk">
-        <option value="4">4 B</option>
-        <option value="12" selected>12 B</option>
-        <option value="32">32 B</option>
-        <option value="128">128 B</option>
-      </select>
-    </label>
-    <label class="group">Rate
-      <select id="rate">
-        <option value="50">50 tok/s</option>
-        <option value="250" selected>250 tok/s</option>
-        <option value="1000">1,000 tok/s</option>
-        <option value="5000">5,000 tok/s</option>
-        <option value="25000">25,000 tok/s</option>
-        <option value="100000">100,000 tok/s</option>
-        <option value="0">Uncapped Firehose</option>
-      </select>
-    </label>
-  </div>
+  <section id="view-stream" class="view">
+    <div class="toolbar" role="toolbar">
+      <button id="restart" class="primary" type="button">Restart</button>
+      <button id="pause" type="button">Pause</button>
+      <label class="check"><input id="loop" type="checkbox" checked>Loop</label>
+      <label class="group">Scenario
+        <select id="scenario"></select>
+      </label>
+      <label class="group">Cadence
+        <select id="cadence">
+          <option value="llm" selected>LLM Agent</option>
+          <option value="steady">Steady</option>
+          <option value="firehose">Uncapped Firehose</option>
+        </select>
+      </label>
+      <label class="group">Duration
+        <select id="duration">
+          <option value="8">8 s</option>
+          <option value="20" selected>20 s</option>
+          <option value="45">45 s</option>
+          <option value="90">90 s</option>
+          <option value="0">Uncapped</option>
+        </select>
+      </label>
+      <label class="group">Theme
+        <select id="theme"></select>
+      </label>
+      <label class="group">Depth
+        <select id="depth">
+          <option value="truecolor" selected>truecolor</option>
+          <option value="256">256</option>
+          <option value="16">16</option>
+        </select>
+      </label>
+      <label class="group">Layout
+        <select id="layout">
+          <option value="split" selected>Split (Fast vs ZeroFlicker)</option>
+          <option value="zero">ZeroFlicker only</option>
+          <option value="fast">Fast only</option>
+        </select>
+      </label>
+    </div>
 
-  <main class="stage" id="stage"></main>
+    <main class="stage" id="stage">
+      <section class="pane" id="pane-fast">
+        <div class="pane-head">
+          <span class="pane-title">nishiki · Stability::Fast</span>
+          <div class="hud" id="hud-fast"></div>
+        </div>
+        <div class="pane-body"><div class="term-host" id="host-fast"></div></div>
+        <div class="flicker-drawer" id="drawer-fast" hidden></div>
+      </section>
+
+      <section class="pane" id="pane-zero">
+        <div class="pane-head">
+          <span class="pane-title">nishiki · Stability::ZeroFlicker</span>
+          <div class="hud" id="hud-zero"></div>
+        </div>
+        <div class="pane-body"><div class="term-host" id="host-zero"></div></div>
+        <div class="flicker-drawer" id="drawer-zero" hidden></div>
+      </section>
+    </main>
+
+    <footer class="transport">
+      <button id="step-prev" type="button" title="Previous frame (Left arrow)">◀</button>
+      <button id="step-next" type="button" title="Next frame (Right arrow)">▶</button>
+      <input id="scrub" type="range" min="0" max="0" value="0" aria-label="Lockstep frame scrubber">
+      <span id="scrub-info">idle</span>
+    </footer>
+  </section>
+
+  <section id="view-pty" class="view" hidden>
+    <div class="pty-wrap">
+      <section class="pane">
+        <div class="pane-head">
+          <span class="pane-title" id="pty-title">Live PTY</span>
+          <div class="hud">
+            <span class="badge good" id="pty-mode-badge">alt-screen: native SGR mouse · selection locked</span>
+            <button id="pty-reconnect" type="button">Restart PTY</button>
+          </div>
+        </div>
+        <div class="pane-body"><div class="term-host" id="host-pty"></div></div>
+      </section>
+    </div>
+  </section>
 </div>
 
 <script type="module">
@@ -119,9 +402,8 @@ import {
   CanvasRenderer,
 } from "https://cdn.jsdelivr.net/npm/ghostty-web@0.4.0/dist/ghostty-web.js";
 
-const COLS = 96;
-const ROWS = 28;
 const FONT = getComputedStyle(document.documentElement).getPropertyValue("--term-font").trim();
+const FONT_SIZE = 12;
 const THEME_PALETTES = {
   "github-dark": { bg: "#0d1117", fg: "#c9d1d9" },
   monokai: { bg: "#272822", fg: "#f8f8f2" },
@@ -148,169 +430,604 @@ CanvasRenderer.prototype.measureFont = function () {
   };
 };
 
-const $ = (id) => document.getElementById(id);
-const panes = [];
-let paused = false;
-
-function buildPane(label, stability, wide = false) {
-  const card = document.createElement("section");
-  card.className = wide ? "pane wide" : "pane";
-
-  const head = document.createElement("div");
-  head.className = "pane-head";
-  const title = document.createElement("span");
-  title.className = "pane-title";
-  title.textContent = label;
-  const hud = document.createElement("div");
-  hud.className = "hud";
-  head.append(title, hud);
-
-  const body = document.createElement("div");
-  body.className = "pane-body";
-  const termHost = document.createElement("div");
-  body.append(termHost);
-
-  const ctl = document.createElement("div");
-  ctl.className = "pane-ctl";
-  const scrub = document.createElement("input");
-  scrub.type = "range";
-  scrub.min = "0";
-  scrub.max = "0";
-  scrub.value = "0";
-  const info = document.createElement("span");
-  info.textContent = "idle";
-  ctl.append(scrub, info);
-
-  card.append(head, body, ctl);
-  $("stage").append(card);
-
-  const pal = THEME_PALETTES[$("theme").value] ?? THEME_PALETTES["github-dark"];
-  const term = new Terminal({
-    cols: wide ? 116 : COLS,
-    rows: wide ? 34 : ROWS,
-    fontFamily: FONT,
-    fontSize: 12,
-    theme: { background: pal.bg, foreground: pal.fg, cursor: "#7aa2f7" },
-    scrollback: 2000,
-  });
-  term.open(termHost);
-
-  const pane = {
-    label,
-    stability,
-    wide,
-    card,
-    body,
-    hud,
-    scrub,
-    info,
-    term,
-    ws: null,
-    frames: [],
+function measureCellMetrics(fontSize = FONT_SIZE) {
+  const dpr = window.devicePixelRatio || 1;
+  const ctx = document.createElement("canvas").getContext("2d");
+  ctx.font = `1000px ${FONT}`;
+  const m = ctx.measureText("M");
+  const scale = fontSize / 1000;
+  return {
+    width: Math.round(m.width * scale * dpr) / dpr,
+    height: Math.round((m.fontBoundingBoxAscent + m.fontBoundingBoxDescent) * scale * dpr) / dpr,
   };
-  scrub.addEventListener("input", () => {
-    const idx = Number(scrub.value);
-    const f = pane.frames[idx];
-    if (!f) return;
-    pane.term.reset();
-    pane.term.write(f.ansi);
-    renderHud(pane, f, idx + 1);
+}
+
+function fitGrid(hostEl) {
+  const rect = hostEl.getBoundingClientRect();
+  const cell = measureCellMetrics();
+  const cols = Math.max(40, Math.min(220, Math.floor(rect.width / cell.width)));
+  const rows = Math.max(10, Math.min(90, Math.floor(rect.height / cell.height)));
+  return { cols, rows };
+}
+
+// Work around three ghostty-web 0.4.0 quirks:
+// 1. SelectionManager unconditionally overwrites the clipboard on mouseup/dblclick.
+// 2. SelectionManager ignores alternate screen and mouse-tracking modes.
+// 3. Terminal.handleWheel hijacks all wheel events without forwarding SGR mouse wheel.
+function patchGhosttyTerminal(term, { sendPty = null, onStreamWheel = null } = {}) {
+  const sm = term.selectionManager;
+  if (sm) {
+    sm.copyToClipboard = async () => {};
+  }
+
+  const canvas = term.canvas;
+  if (!canvas) return;
+
+  const isAppMouse = () => {
+    const wt = term.wasmTerm;
+    return Boolean(wt && (wt.isAlternateScreen() || wt.hasMouseTracking()));
+  };
+
+  const toCell = (ev) => {
+    const rect = canvas.getBoundingClientRect();
+    const m = term.renderer.getMetrics();
+    const col = Math.max(1, Math.min(term.cols, Math.floor((ev.clientX - rect.left) / m.width) + 1));
+    const row = Math.max(1, Math.min(term.rows, Math.floor((ev.clientY - rect.top) / m.height) + 1));
+    return { col, row };
+  };
+
+  const modBits = (ev) =>
+    (ev.shiftKey ? 4 : 0) | (ev.altKey ? 8 : 0) | (ev.ctrlKey ? 16 : 0);
+
+  let activeBtn = null;
+
+  const blockAndSendSgr = (ev, code, press) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    ev.stopImmediatePropagation();
+    sm?.clearSelection();
+    if (!sendPty) return;
+    const { col, row } = toCell(ev);
+    const suffix = press ? "M" : "m";
+    sendPty(`\x1b[<${code | modBits(ev)};${col};${row}${suffix}`);
+  };
+
+  canvas.addEventListener(
+    "mousedown",
+    (ev) => {
+      if (!isAppMouse() || ev.shiftKey) return;
+      term.focus();
+      const btn = ev.button === 1 ? 1 : ev.button === 2 ? 2 : 0;
+      activeBtn = btn;
+      blockAndSendSgr(ev, btn, true);
+    },
+    true,
+  );
+
+  canvas.addEventListener(
+    "mousemove",
+    (ev) => {
+      if (!isAppMouse() || ev.shiftKey) return;
+      if (activeBtn !== null) {
+        blockAndSendSgr(ev, activeBtn + 32, true);
+      } else if (sendPty && term.wasmTerm?.hasMouseTracking()) {
+        const { col, row } = toCell(ev);
+        sendPty(`\x1b[<${35 | modBits(ev)};${col};${row}M`);
+      }
+    },
+    true,
+  );
+
+  window.addEventListener(
+    "mouseup",
+    (ev) => {
+      if (activeBtn === null) return;
+      const btn = activeBtn;
+      activeBtn = null;
+      if (isAppMouse()) {
+        blockAndSendSgr(ev, btn, false);
+      }
+    },
+    true,
+  );
+
+  canvas.addEventListener(
+    "dblclick",
+    (ev) => {
+      if (!isAppMouse() || ev.shiftKey) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      ev.stopImmediatePropagation();
+      sm?.clearSelection();
+    },
+    true,
+  );
+
+  canvas.addEventListener(
+    "contextmenu",
+    (ev) => {
+      if (!isAppMouse() || ev.shiftKey) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      ev.stopImmediatePropagation();
+    },
+    true,
+  );
+
+  canvas.addEventListener(
+    "wheel",
+    (ev) => {
+      if (isAppMouse() && sendPty) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        ev.stopImmediatePropagation();
+        const { col, row } = toCell(ev);
+        const code = (ev.deltaY < 0 ? 64 : 65) | modBits(ev);
+        const steps = Math.max(1, Math.min(5, Math.round(Math.abs(ev.deltaY) / 40)));
+        for (let i = 0; i < steps; i++) {
+          sendPty(`\x1b[<${code};${col};${row}M`);
+        }
+        return;
+      }
+      if (onStreamWheel) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        ev.stopImmediatePropagation();
+        onStreamWheel(ev.deltaY);
+      }
+    },
+    { passive: false, capture: true },
+  );
+
+  // Explicit Cmd+C / Ctrl+Shift+C copy only in normal screen when selection exists.
+  term.element?.addEventListener(
+    "keydown",
+    (ev) => {
+      const isCopy = (ev.metaKey && ev.key.toLowerCase() === "c") ||
+        (ev.ctrlKey && ev.shiftKey && ev.key.toLowerCase() === "c");
+      if (!isCopy || isAppMouse()) return;
+      const sel = sm?.getSelection();
+      if (sel) {
+        ev.preventDefault();
+        navigator.clipboard?.writeText(sel).catch(() => {});
+      }
+    },
+    true,
+  );
+}
+
+// Work around ghostty-web 0.4.0's fresh-WASM first-write style-table corruption:
+// never call term.reset(), and when jumping/starting a frame write clear+frame
+// twice synchronously (<0.2ms) so every cell resolves against a warm style table.
+function writeFrameExact(term, ansi, warmPass = false) {
+  const payload = `\x1b[0m\x1b[2J\x1b[H${ansi}`;
+  if (warmPass) {
+    term.write(payload);
+  }
+  term.write(payload);
+}
+
+const $ = (id) => document.getElementById(id);
+
+let cfg = null;
+let activeTab = "stream";
+let streamWs = null;
+let ptyWs = null;
+let paused = false;
+let frames = [];
+let flickerLog = [];
+let currentPass = 1;
+let lastFrameIdx = -1;
+let streamCols = 80;
+let streamRows = 28;
+let termFast = null;
+let termZero = null;
+let termPty = null;
+let needsWarmWrite = true;
+
+function applyThemePalette(themeName) {
+  const pal = THEME_PALETTES[themeName] ?? THEME_PALETTES["github-dark"];
+  document.documentElement.style.setProperty("--term", pal.bg);
+  for (const t of [termFast, termZero]) {
+    if (!t) continue;
+    t.options.theme = { background: pal.bg, foreground: pal.fg, cursor: "#7aa2f7" };
+    if (t.renderer) {
+      t.renderer.theme = { ...t.renderer.theme, background: pal.bg, foreground: pal.fg };
+      t.renderer.clear();
+    }
+  }
+}
+
+function formatRate(mibS) {
+  if (mibS >= 1) return `${mibS.toFixed(1)} MiB/s`;
+  return `${(mibS * 1024).toFixed(1)} KiB/s`;
+}
+
+function renderLaneHud(el, side, lane, drawerEl) {
+  const flickClass = lane.flickers === 0 ? "badge good" : "badge warn";
+  const flickBtn = lane.flickers > 0
+    ? `<button type="button" class="${flickClass}" data-drawer="${side}" title="Inspect exact recolor flicker events">flicker ${lane.flickers} ▾</button>`
+    : `<span class="${flickClass}">flicker 0</span>`;
+  el.innerHTML =
+    `<span class="badge">${formatRate(lane.mib_s)}</span>` +
+    `<span class="badge">${Math.round(lane.chunks_s).toLocaleString()} ch/s</span>` +
+    `<span class="badge">p99 ${lane.p99_us} us</span>` +
+    flickBtn +
+    `<span class="badge">${(lane.ansi_bytes / 1024).toFixed(1)} KiB</span>`;
+  const btn = el.querySelector("[data-drawer]");
+  if (btn) {
+    btn.addEventListener("click", () => toggleFlickerDrawer(side, drawerEl));
+  }
+}
+
+function toggleFlickerDrawer(side, drawerEl) {
+  const opening = drawerEl.hidden;
+  $("drawer-fast").hidden = true;
+  $("drawer-zero").hidden = true;
+  if (!opening) return;
+  const items = flickerLog.filter((item) => item.side === side);
+  if (items.length === 0) {
+    drawerEl.hidden = true;
+    return;
+  }
+  drawerEl.innerHTML =
+    `<div class="flicker-head">` +
+    `<span>${side} recolor flickers (${items.length} events) — click to jump</span>` +
+    `<button type="button" id="close-drawer">×</button>` +
+    `</div>`;
+  drawerEl.querySelector("#close-drawer").addEventListener("click", () => {
+    drawerEl.hidden = true;
   });
-  return pane;
+  for (const ev of items) {
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "flicker-item";
+    row.innerHTML =
+      `<code>L${ev.line} · chunk ${ev.chunk} · "${escapeHtml(ev.text)}" (${ev.cells} cells)</code>` +
+      `<small>${escapeHtml(ev.preview)}</small>`;
+    row.addEventListener("click", () => {
+      drawerEl.hidden = true;
+      setPaused(true);
+      jumpToFrame(ev.frameIdx);
+    });
+    drawerEl.append(row);
+  }
+  drawerEl.hidden = false;
 }
 
-function renderHud(pane, f, shown) {
-  const flickClass = f.flickers === 0 ? "badge good" : "badge warn";
-  pane.hud.innerHTML =
-    `<span class="badge">${f.mib_s.toFixed(1)} MiB/s</span>` +
-    `<span class="badge">${Math.round(f.chunks_s).toLocaleString()} ch/s</span>` +
-    `<span class="badge">p99 ${f.p99_us} us</span>` +
-    `<span class="${flickClass}">flicker ${f.flickers}</span>` +
-    `<span class="badge">${(f.ansi_bytes / 1024).toFixed(1)} KiB</span>`;
-  pane.info.textContent =
-    `frame ${shown}/${pane.frames.length} · ${f.chunks}/${f.total_chunks} chunks · ${f.t_ms.toFixed(0)} ms`;
+function escapeHtml(text) {
+  return String(text)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
 }
 
-function startStream() {
-  paused = false;
-  $("pause").textContent = "Pause";
+function showFrame(idx, warmPass) {
+  const f = frames[idx];
+  if (!f) return;
+  lastFrameIdx = idx;
+  $("scrub").value = String(idx);
+  writeFrameExact(termFast, f.fast.ansi, warmPass);
+  writeFrameExact(termZero, f.zero.ansi, warmPass);
+  renderLaneHud($("hud-fast"), "fast", f.fast, $("drawer-fast"));
+  renderLaneHud($("hud-zero"), "zero-flicker", f.zero, $("drawer-zero"));
+  const pct = f.total_bytes > 0 ? Math.round((f.bytes / f.total_bytes) * 100) : 100;
+  $("scrub-info").textContent =
+    `pass ${f.pass} · frame ${idx + 1}/${frames.length} · ${f.chunks}/${f.total_chunks} ch · ` +
+    `${(f.bytes / 1024).toFixed(1)}/${(f.total_bytes / 1024).toFixed(1)} KiB (${pct}%) · ${(f.t_ms / 1000).toFixed(1)}s`;
+}
+
+function jumpToFrame(idx) {
+  if (frames.length === 0) return;
+  const clamped = Math.max(0, Math.min(frames.length - 1, idx));
+  showFrame(clamped, true);
+}
+
+function setPaused(next) {
+  paused = next;
+  $("pause").textContent = paused ? "Resume" : "Pause";
+}
+
+function computeStreamDims() {
+  const layout = $("layout").value;
+  const host = layout === "fast" ? $("host-fast") : $("host-zero");
+  const { cols, rows } = fitGrid(host);
+  return { cols, rows };
+}
+
+function syncStreamTerminals() {
+  const { cols, rows } = computeStreamDims();
+  if (cols === streamCols && rows === streamRows && termFast && termZero) {
+    return false;
+  }
+  streamCols = cols;
+  streamRows = rows;
+  if (termFast) termFast.resize(cols, rows);
+  if (termZero) termZero.resize(cols, rows);
+  needsWarmWrite = true;
+  return true;
+}
+
+function startCompareStream() {
+  streamWs?.close();
+  setPaused(false);
+  frames = [];
+  flickerLog = [];
+  lastFrameIdx = -1;
+  currentPass = 1;
+  needsWarmWrite = true;
+  $("drawer-fast").hidden = true;
+  $("drawer-zero").hidden = true;
+  $("scrub").max = "0";
+  $("scrub").value = "0";
+  $("scrub-info").textContent = "connecting...";
+
   const scenario = $("scenario").value;
+  const cadence = $("cadence").value;
+  const durationS = cadence === "firehose" ? "0" : $("duration").value;
   const theme = $("theme").value;
   const depth = $("depth").value;
-  const chunkBytes = $("chunk").value;
-  const rateTps = $("rate").value;
-  const pal = THEME_PALETTES[theme] ?? THEME_PALETTES["github-dark"];
-  document.documentElement.style.setProperty("--term", pal.bg);
+  const loop = $("loop").checked ? "1" : "0";
+  applyThemePalette(theme);
+  syncStreamTerminals();
 
-  for (const pane of panes) {
-    if (!pane.stability) continue;
-    pane.ws?.close();
-    pane.frames = [];
-    pane.scrub.max = "0";
-    pane.scrub.value = "0";
-    pane.term.options.theme = { background: pal.bg, foreground: pal.fg, cursor: "#7aa2f7" };
-    pane.term.reset();
-    const qs = new URLSearchParams({
-      scenario,
-      stability: pane.stability,
-      theme,
-      depth,
-      chunkBytes,
-      rateTps,
-      cols: String(COLS),
-      rows: String(ROWS),
-    });
-    const proto = location.protocol === "https:" ? "wss:" : "ws:";
-    const ws = new WebSocket(`${proto}//${location.host}/ws/stream?${qs}`);
-    pane.ws = ws;
-    ws.onmessage = (ev) => {
-      const f = JSON.parse(ev.data);
-      pane.frames.push(f);
-      pane.scrub.max = String(pane.frames.length - 1);
-      if (!paused) {
-        pane.scrub.value = String(pane.frames.length - 1);
-        pane.term.write(f.ansi);
-        renderHud(pane, f, pane.frames.length);
+  const qs = new URLSearchParams({
+    scenario,
+    cadence,
+    durationS,
+    theme,
+    depth,
+    loop,
+    cols: String(streamCols),
+    rows: String(streamRows),
+  });
+  const proto = location.protocol === "https:" ? "wss:" : "ws:";
+  const ws = new WebSocket(`${proto}//${location.host}/ws/compare?${qs}`);
+  streamWs = ws;
+
+  ws.onmessage = (ev) => {
+    if (ws !== streamWs) return;
+    const f = JSON.parse(ev.data);
+    if (f.pass !== currentPass) {
+      currentPass = f.pass;
+      frames = [];
+      flickerLog = [];
+      needsWarmWrite = true;
+      $("drawer-fast").hidden = true;
+      $("drawer-zero").hidden = true;
+    }
+    const idx = frames.length;
+    frames.push(f);
+    if (Array.isArray(f.new_flickers)) {
+      for (const fl of f.new_flickers) {
+        flickerLog.push({ ...fl, frameIdx: idx });
       }
-    };
-  }
-  $("status").textContent = `Streaming ${scenario} (${theme}, ${depth}, ${chunkBytes}B @ ${rateTps === "0" ? "uncapped" : rateTps + " tok/s"})`;
+    }
+    $("scrub").max = String(frames.length - 1);
+    if (!paused) {
+      showFrame(idx, needsWarmWrite);
+      needsWarmWrite = false;
+    } else if (lastFrameIdx >= 0) {
+      const shown = frames[lastFrameIdx];
+      if (shown) {
+        $("scrub-info").textContent =
+          `paused · frame ${lastFrameIdx + 1}/${frames.length} · ${shown.chunks}/${shown.total_chunks} ch`;
+      }
+    }
+  };
+
+  const durLabel = cadence === "firehose" || durationS === "0" ? "uncapped" : `${durationS}s`;
+  $("status").textContent =
+    `${scenario} · ${cadence} (${durLabel}${loop === "1" ? ", loop" : ""}) · ${theme} · ${depth} · ${streamCols}x${streamRows}`;
 }
 
-function attachPtyPane(label) {
-  const pane = buildPane(`Live PTY · ${label}`, null, true);
-  pane.scrub.hidden = true;
-  pane.info.textContent = "interactive ghostty-web PTY";
-  panes.push(pane);
-  const proto = location.protocol === "https:" ? "wss:" : "ws:";
-  const ws = new WebSocket(`${proto}//${location.host}/ws/pty?cols=116&rows=34`);
-  ws.binaryType = "arraybuffer";
-  pane.ws = ws;
-  ws.onmessage = (ev) => {
-    const data = ev.data instanceof ArrayBuffer ? new Uint8Array(ev.data) : ev.data;
-    pane.term.write(data);
-  };
-  pane.term.onData((data) => {
-    if (ws.readyState === WebSocket.OPEN) ws.send(data);
+function applyLayout() {
+  const mode = $("layout").value;
+  const stage = $("stage");
+  $("pane-fast").hidden = mode === "zero";
+  $("pane-zero").hidden = mode === "fast";
+  stage.classList.toggle("single", mode !== "split");
+  requestAnimationFrame(() => {
+    if (syncStreamTerminals() && activeTab === "stream") {
+      startCompareStream();
+    }
   });
+}
+
+function connectPty() {
+  ptyWs?.close();
+  const { cols, rows } = fitGrid($("host-pty"));
+  if (!termPty) {
+    termPty = new Terminal({
+      cols,
+      rows,
+      fontFamily: FONT,
+      fontSize: FONT_SIZE,
+      theme: { background: "#0d1117", foreground: "#c9d1d9", cursor: "#7aa2f7" },
+      scrollback: 500,
+    });
+    termPty.open($("host-pty"));
+    patchGhosttyTerminal(termPty, {
+      sendPty: (seq) => {
+        if (ptyWs?.readyState === WebSocket.OPEN) ptyWs.send(seq);
+      },
+    });
+    termPty.onData((data) => {
+      if (ptyWs?.readyState === WebSocket.OPEN) ptyWs.send(data);
+    });
+  } else {
+    termPty.resize(cols, rows);
+    termPty.write("\x1b[0m\x1b[2J\x1b[H");
+  }
+
+  const proto = location.protocol === "https:" ? "wss:" : "ws:";
+  const ws = new WebSocket(`${proto}//${location.host}/ws/pty?cols=${cols}&rows=${rows}`);
+  ws.binaryType = "arraybuffer";
+  ptyWs = ws;
+  ws.onmessage = (ev) => {
+    if (ws !== ptyWs) return;
+    const data = ev.data instanceof ArrayBuffer ? new Uint8Array(ev.data) : ev.data;
+    termPty.write(data);
+    const inAlt = Boolean(termPty.wasmTerm?.isAlternateScreen());
+    const hasMouse = Boolean(termPty.wasmTerm?.hasMouseTracking());
+    $("pty-mode-badge").textContent = inAlt || hasMouse
+      ? "alt-screen: native SGR mouse · selection locked"
+      : "normal screen · Cmd+C copies selection";
+  };
+  termPty.focus();
+}
+
+function switchTab(next) {
+  activeTab = next;
+  $("tab-stream").classList.toggle("active", next === "stream");
+  $("tab-pty").classList.toggle("active", next === "pty");
+  $("view-stream").hidden = next !== "stream";
+  $("view-pty").hidden = next !== "pty";
+  if (next === "pty") {
+    requestAnimationFrame(() => {
+      if (!ptyWs || ptyWs.readyState !== WebSocket.OPEN) {
+        connectPty();
+      } else if (termPty) {
+        const { cols, rows } = fitGrid($("host-pty"));
+        termPty.resize(cols, rows);
+        ptyWs.send(`\x00resize:${cols},${rows}`);
+        termPty.focus();
+      }
+    });
+  } else {
+    requestAnimationFrame(() => {
+      if (syncStreamTerminals()) startCompareStream();
+    });
+  }
 }
 
 await init();
-const cfg = await fetch("/api/config").then((r) => r.json());
+cfg = await fetch("/api/config").then((r) => r.json());
 $("page-title").textContent = cfg.title;
-panes.push(buildPane("nishiki · Stability::Fast", "fast"));
-panes.push(buildPane("nishiki · Stability::ZeroFlicker", "zero-flicker"));
-if (cfg.hasPty) attachPtyPane(cfg.ptyLabel);
 
-$("run").addEventListener("click", startStream);
-$("pause").addEventListener("click", () => {
-  paused = !paused;
-  $("pause").textContent = paused ? "Resume" : "Pause";
-});
-for (const id of ["scenario", "theme", "depth", "chunk", "rate"]) {
-  $(id).addEventListener("change", startStream);
+// Populate scenario dropdown grouped by audited corpus vs micro probes.
+const corpusGroup = document.createElement("optgroup");
+corpusGroup.label = "Long Corpus (Permissive)";
+const probeGroup = document.createElement("optgroup");
+probeGroup.label = "Micro Probes";
+for (const s of cfg.scenarios) {
+  const opt = document.createElement("option");
+  opt.value = s.id;
+  opt.textContent = s.label;
+  if (s.group === "corpus") corpusGroup.append(opt);
+  else probeGroup.append(opt);
 }
-startStream();
+$("scenario").append(corpusGroup, probeGroup);
+$("scenario").value = "agent-uv-docker";
+
+for (const name of cfg.themes) {
+  const opt = document.createElement("option");
+  opt.value = name;
+  opt.textContent = name;
+  $("theme").append(opt);
+}
+$("theme").value = "github-dark";
+
+if (cfg.hasPty) {
+  $("tab-pty").hidden = false;
+  $("tab-pty").textContent = "Live PTY";
+  $("pty-title").textContent = `Live PTY · ${cfg.ptyLabel}`;
+}
+
+const initDims = computeStreamDims();
+streamCols = initDims.cols;
+streamRows = initDims.rows;
+const pal0 = THEME_PALETTES["github-dark"];
+const onStreamWheel = (deltaY) => {
+  if (frames.length === 0) return;
+  setPaused(true);
+  const step = deltaY > 0 ? 1 : -1;
+  jumpToFrame((lastFrameIdx < 0 ? frames.length - 1 : lastFrameIdx) + step);
+};
+
+termFast = new Terminal({
+  cols: streamCols,
+  rows: streamRows,
+  fontFamily: FONT,
+  fontSize: FONT_SIZE,
+  theme: { background: pal0.bg, foreground: pal0.fg, cursor: "#7aa2f7" },
+  scrollback: 0,
+});
+termFast.open($("host-fast"));
+patchGhosttyTerminal(termFast, { onStreamWheel });
+
+termZero = new Terminal({
+  cols: streamCols,
+  rows: streamRows,
+  fontFamily: FONT,
+  fontSize: FONT_SIZE,
+  theme: { background: pal0.bg, foreground: pal0.fg, cursor: "#7aa2f7" },
+  scrollback: 0,
+});
+termZero.open($("host-zero"));
+patchGhosttyTerminal(termZero, { onStreamWheel });
+
+let resizeTimer = null;
+const ro = new ResizeObserver(() => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (activeTab === "stream") {
+      if (syncStreamTerminals()) startCompareStream();
+    } else if (termPty && ptyWs?.readyState === WebSocket.OPEN) {
+      const { cols, rows } = fitGrid($("host-pty"));
+      if (cols !== termPty.cols || rows !== termPty.rows) {
+        termPty.resize(cols, rows);
+        ptyWs.send(`\x00resize:${cols},${rows}`);
+      }
+    }
+  }, 150);
+});
+ro.observe($("stage"));
+ro.observe($("host-pty"));
+
+$("tab-stream").addEventListener("click", () => switchTab("stream"));
+$("tab-pty").addEventListener("click", () => switchTab("pty"));
+$("pty-reconnect").addEventListener("click", connectPty);
+$("restart").addEventListener("click", startCompareStream);
+$("pause").addEventListener("click", () => {
+  setPaused(!paused);
+  if (!paused && frames.length > 0) {
+    showFrame(frames.length - 1, true);
+  }
+});
+$("scrub").addEventListener("input", () => {
+  setPaused(true);
+  jumpToFrame(Number($("scrub").value));
+});
+$("step-prev").addEventListener("click", () => {
+  setPaused(true);
+  jumpToFrame((lastFrameIdx < 0 ? frames.length - 1 : lastFrameIdx) - 1);
+});
+$("step-next").addEventListener("click", () => {
+  setPaused(true);
+  jumpToFrame((lastFrameIdx < 0 ? 0 : lastFrameIdx) + 1);
+});
+window.addEventListener("keydown", (ev) => {
+  if (activeTab !== "stream") return;
+  if (ev.target instanceof HTMLSelectElement || ev.target instanceof HTMLInputElement) return;
+  if (ev.key === " ") {
+    ev.preventDefault();
+    $("pause").click();
+  } else if (ev.key === "ArrowLeft") {
+    ev.preventDefault();
+    $("step-prev").click();
+  } else if (ev.key === "ArrowRight") {
+    ev.preventDefault();
+    $("step-next").click();
+  }
+});
+$("layout").addEventListener("change", applyLayout);
+for (const id of ["scenario", "cadence", "duration", "theme", "depth", "loop"]) {
+  $(id).addEventListener("change", startCompareStream);
+}
+
+startCompareStream();
 </script>
 </body>
 </html>

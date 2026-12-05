@@ -1,30 +1,29 @@
-# Ghostty Web Streaming Simulator
+# Ghostty streaming simulator
 
-Interactive browser harness for validating `nishiki`'s full ANSI rendering and high-throughput streaming inside real `ghostty-web` (`0.4.0`) terminal panes.
+Live browser simulator that pairs `nishiki`'s `stream-sim` engine with `ghostty-web 0.4.0`.
 
-## Features
-
-- **Side-by-side Ghostty panes:** compares `Stability::Fast` and `Stability::ZeroFlicker` live on the same stream with `DEC 2026` synchronized updates, SGR delta minimization, and provisional tail dimming.
-- **High-throughput firehose control:** sweeps from 50 tok/s up to 100,000 tok/s and uncapped firehose, with live telemetry (MiB/s, chunks/s, p99 delta latency, ANSI bytes per frame, and exact recolor flicker counts).
-- **Theme and colour-depth toggles:** switches across bundled `nishiki-themes` (`github-dark`, `monokai`, `tokyo-night`, `catppuccin-mocha`, `rose-pine`, `dracula`, `nord`, `vitesse-dark`) and `truecolor`, `256`, and `16` colour depths.
-- **Optional live PTY pane (`--pty`):** streams any interactive CLI or TUI binary into a live Ghostty pane beside the streaming panes.
-
-## Usage
-
-Run the headless stress benchmark and parity check:
-
-```sh
-mise run bench:stream-sim -- --mode bench --passes 3 all
-```
-
-Launch the live web Ghostty simulator:
+## Run locally
 
 ```sh
 mise run bench:ghostty-sim
 ```
 
-Attach an interactive terminal command alongside the simulator:
+The task builds `stream-sim` in release mode and serves the interactive UI at `http://127.0.0.1:47834`.
+
+## Features
+
+- **Lockstep Stream Lab**: drives `Stability::Fast` and `Stability::ZeroFlicker` from one synchronized chunk stream with a single unified scrubber, step controls (`Left`/`Right`), and clickable per-line flicker diagnostics.
+- **Permissive long corpus scenarios**: streams audited files directly from `bench/corpus/` (`agent-uv-docker`, `agent-deno-ffi`, `agent-hono-workers`, `rust-regex-dfa`, `ts-nest-injector`, `diff-cmake-patch`) plus targeted micro-probes (`polyglot-md`, `recolor-stress`, `rust-deep`, `burst-json`).
+- **LLM cadence and loop**: realistic subword-token bursts with configurable stream duration (`8s` to `90s` or uncapped firehose) and continuous loop playback.
+- **Live PTY tab**: attach any real terminal app (such as `rawr`) with native SGR 1006 mouse forwarding, alt-screen selection locking, and no unsolicited clipboard writes:
 
 ```sh
-mise run bench:ghostty-sim -- --port 47834 --pty my-tui-binary
+bun bench/ghostty-sim/serve.ts --pty-label rawr --pty /path/to/rawr
+```
+
+## Headless benchmark and `.cast` export
+
+```sh
+mise run bench:stream-sim -- --mode bench --passes 3 all
+mise run bench:stream-sim -- --mode cast --scenario agent-uv-docker --stability zero-flicker > trace.cast
 ```
