@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "typecheck": "bun check",
+    "typecheck": "bun check -b",
     "lint": "oxlint --type-aware --type-check"
   },
   "dependencies": {
@@ -20,6 +20,7 @@
     "@cloudflare/oxlint-config": "0.2.0",
     "@limegrass/eslint-plugin-import-alias": "1.6.1",
     "@tailwindcss/vite": "4.2.2",
+    "@types/node": "26.6.11",
     "oxlint": "1.96.0",
     "tailwindcss": "4.2.2",
     "tsrs": "7.1.0-beta.tsrs9",
