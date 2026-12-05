@@ -42,7 +42,7 @@ The worst line under the default limits and the comparison with other highlighte
 
 <!-- record summary: rendered by `mise run bench:report summary` -->
 
-linux-x64-amd-epyc-16c-36g: AMD EPYC, 16 CPUs (2 threads a core), 35.8 GiB, Ubuntu 26.04.1 LTS, Linux 6.18.60, 2026-12-04, commit `a8d9a578`; [the full record](results/linux-x64-amd-epyc-16c-36g/2026-12-04-a8d9a578.md).
+linux-x64-amd-epyc-16c-36g: AMD EPYC, 16 CPUs (2 threads a core), 35.8 GiB, Ubuntu 26.04.1 LTS, Linux 6.18.60, 2026-12-04, commit [a8d9a578](https://github.com/victor-software-house/nishiki/commit/a8d9a578d941b91f45f5dc66940204f22438b724); [the full record](results/linux-x64-amd-epyc-16c-36g/2026-12-04-a8d9a578.md).
 
 These figures are indicative only.
 No host class keeps two runs of one build within 2%, and this one moves by up to 11% ([probe](../openspec/research/2026-11-04-bench-host-probe-criterion.md)).

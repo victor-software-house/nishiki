@@ -53,7 +53,7 @@ impl<'a, 'b> CssInterner<'a, 'b> {
 /// an interned 1-based non-hex CSS handle (stored as little-endian `[u8; 2]`
 /// with alignment 1 so `Option<RuleColor>` stays 5 bytes, matching
 /// `Option<Color>`).
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::theme) enum RuleColor {
     Hex(Color),
     Css([u8; 2]),

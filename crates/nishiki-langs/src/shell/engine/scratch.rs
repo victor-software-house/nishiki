@@ -114,6 +114,7 @@ pub(super) struct PathEntry {
     pub(super) key: &'static u16,
 }
 
+#[cfg(target_pointer_width = "64")]
 const _: () = assert!(
     size_of::<Option<PathEntry>>() == 16,
     "Option<PathEntry> must stay 16 bytes via niche optimization"

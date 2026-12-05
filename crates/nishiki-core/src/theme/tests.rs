@@ -451,3 +451,66 @@ fn malformed_static_theme_never_panics() {
         theme.defaults()
     );
 }
+
+#[test]
+fn explain_reports_winning_selectors_for_owned_and_baked_themes() {
+    let source = ThemeSource::new()
+        .with_editor_foreground("#cccccc")
+        .with_editor_background("#1e1e1e")
+        .with_rules(vec![
+            ThemeRule::new()
+                .with_scope(RuleScope::Selectors("keyword".into()))
+                .with_foreground("#ff0000"),
+            ThemeRule::new()
+                .with_scope(RuleScope::Selectors("keyword.control".into()))
+                .with_foreground("#f97583")
+                .with_font_style("italic"),
+            ThemeRule::new()
+                .with_scope(RuleScope::Selectors("source.rust keyword.control".into()))
+                .with_foreground("#79b8ff"),
+        ]);
+    let owned = Theme::new(source);
+    let mut pool = StringPool::new();
+    let baked_data = match owned.bake(&mut pool) {
+        Ok(baked) => baked,
+        Err(err) => {
+            assert_eq!(err.to_string(), "");
+            return;
+        }
+    };
+    let strings: &'static str = Box::leak(pool.as_str().to_owned().into_boxed_str());
+    let bytes: &'static [u8] = Box::leak(baked_data.bytes.into_boxed_slice());
+    let static_theme = Box::leak(Box::new(StaticTheme {
+        id: 42,
+        name: "explain-test",
+        color_scheme: ColorScheme::Dark,
+        defaults: owned.defaults(),
+        keys: baked_data.keys,
+        strings,
+        bytes,
+        nodes_end: baked_data.nodes_end,
+        rules_end: baked_data.rules_end,
+        parents_end: baked_data.parents_end,
+    }));
+    let baked = Theme::from_static(static_theme);
+
+    for theme in [&owned, &baked] {
+        let scopes = ["keyword.control.rust", "source.rust"];
+        let explained = theme.explain(scopes);
+        assert_eq!(explained.style, theme.style(scopes));
+        assert_eq!(
+            explained.foreground_selector.as_deref(),
+            Some("source.rust keyword.control")
+        );
+        assert_eq!(
+            explained.font_selector.as_deref(),
+            Some("source.rust keyword.control")
+        );
+
+        let py_scopes = ["keyword.control.flow.python", "source.python"];
+        let py = theme.explain(py_scopes);
+        assert_eq!(py.style, theme.style(py_scopes));
+        assert_eq!(py.foreground_selector.as_deref(), Some("keyword.control"));
+        assert_eq!(py.font_selector.as_deref(), Some("keyword.control"));
+    }
+}

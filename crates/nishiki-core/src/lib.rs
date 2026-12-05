@@ -44,7 +44,8 @@ pub use hand_off::{HandOff, HandOffTarget, SyntaxIdentity};
 pub use highlighter::{Highlighter, Syntax};
 pub use limits::{Budget, Limit, Limits, LimitsBuilder, LineReport, ReachedLimits, Work};
 pub use theme::{
-    Color, ColorScheme, FontStyle, ParseColorError, RuleScope, Style, Theme, ThemeRule, ThemeSource,
+    Color, ColorScheme, FontStyle, ParseColorError, RuleScope, Style, StyleMatch, Theme, ThemeRule,
+    ThemeSource,
 };
 #[cfg(feature = "json")]
 pub use theme::{ThemeError, ThemeErrorReason};
@@ -282,6 +283,14 @@ impl Stack {
     #[inline]
     #[must_use]
     pub const fn raw(self) -> u32 {
+        self.0
+    }
+
+    /// Returns this interned stack's compact numeric identifier, unique within
+    /// the [`Highlighter`] that produced it.
+    #[inline]
+    #[must_use]
+    pub const fn as_u32(self) -> u32 {
         self.0
     }
 }

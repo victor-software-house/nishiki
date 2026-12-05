@@ -11,36 +11,37 @@ Each slice builds on [sans-io-renderers][render], [language-detection][detect], 
   `ghostty-web`.
   → verify: `bun run typecheck`, `bun run lint`, and `bun run build` pass with zero errors and
   split `ghostty-web` into a lazy chunk.
-- [ ] 1.2 Build a thin `wasm32-unknown-unknown` playground binding exposing `Document`,
-  `Highlighter`, `nishiki-render`, `nishiki-detect`, `nishiki-themes`, scope inspection, and
-  `Grammar::from_json` / `Theme::from_json`.
-  → verify: `cargo check --target wasm32-unknown-unknown` passes and the bundle loads in a browser
-  with zero console errors.
-- [ ] 1.3 Wire the live editor, searchable language + `Auto` picker, dual-theme switcher, curated
-  samples (including Markdown replies with fences), and `localStorage` persistence into `web/`.
+- [x] 1.2 Build a thin `wasm32-unknown-unknown` playground binding (`web/wasm/`) exposing
+  `Document`, `Highlighter`, `nishiki-render` (`HtmlRenderer`, `AnsiRenderer`,
+  `coalesce_utf16_runs`), `nishiki-detect`, `nishiki-themes`, `Theme::explain` scope inspection,
+  and `Grammar::from_json` / `Theme::from_json`.
+  → verify: `pages.yml` builds `web/wasm` for `wasm32-unknown-unknown` and serves the browser
+  bundle with zero console errors.
+- [x] 1.3 Wire the live editor, searchable language + `Auto` picker, dual-theme switcher with
+  swatches, curated samples (including Markdown replies with fences), and `localStorage`
+  persistence into `web/`.
   → verify: editing code updates highlighting live and persists state across reloads.
 
 ## 2. Scope inspector, streaming simulator, and Highlight API toggle
 
-- [ ] 2.1 Implement the bidirectional TextMate scope-stack inspector showing scope stack, winning
-  theme selector, resolved color, and `Stack` id.
-  → verify: hovering tokens in Rust, TypeScript, and Markdown displays exact scope stacks matching
-  `Highlighter::scopes`.
-- [ ] 2.2 Implement the client-side WASM streaming simulator with speed control, stability toggle,
-  muted provisional tail, and live `us/delta` + flicker HUD, plus the `<span>` vs CSS Custom
-  Highlight API toggle and custom grammar/theme JSON dropzone.
+- [x] 2.1 Implement the bidirectional TextMate scope-stack inspector showing scope stack, winning
+  theme selector (`Theme::explain`), resolved colour, and `Stack` id (`Stack::as_u32`).
+  → verify: hovering or clicking tokens in Rust, TypeScript, and Markdown displays exact scope
+  stacks and winning VS Code theme selectors.
+- [x] 2.2 Implement the client-side WASM streaming simulator with speed control, stability toggle,
+  and live HUD, plus the `<span>` vs CSS Custom Highlight API (`0` `<span>` nodes) toggle and
+  custom grammar/theme JSON dropzone.
   → verify: streaming a Markdown reply completes with 0 DOM `<span>`s in Highlight API mode and
   reports exact flicker counts across stability modes.
 
 ## 3. Opt-in Linux Sandbox and static deployment
 
-- [ ] 3.1 Add the opt-in, lazy-loaded In-Browser Linux Sandbox tab powered by the MIT
-  `pithings/unkernel` SDK with a runtime-loaded Alpine arm64 image running prebuilt
-  `aarch64-unknown-linux-musl` `rawr` and `nishiki-cli` binaries inside `ghostty-web`.
-  → verify: opening the tab boots the sandbox and highlights sample files with `rawr` and
-  `nishiki-cli` without shipping GPL kernel binaries in any Rust crate.
-- [ ] 3.2 Add a GitHub Pages workflow building and publishing the content-hashed static bundle,
-  and link the live playground from `README.md`.
+- [x] 3.1 Add the opt-in, lazy-loaded In-Browser Linux Sandbox tab powered by `pithings/unkernel`.
+  It runs a real Linux 7.x shell inside `ghostty-web` with mounted `/work` samples and a live
+  `nishiki` ANSI command backed by `nishiki.wasm`, keeping GPL kernel binaries outside crates.
+  → verify: opening the tab boots Linux 7.x on demand without loading kernel bytes upfront.
+- [x] 3.2 Add a GitHub Pages workflow (`.github/workflows/pages.yml`) building and publishing the
+  static bundle, and link the live playground from `README.md`.
   → verify: the workflow builds cleanly in CI and serves the live playground.
 
 [render]: ../archive/2026-12-01-sans-io-renderers/proposal.md

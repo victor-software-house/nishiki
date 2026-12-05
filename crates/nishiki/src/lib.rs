@@ -402,8 +402,8 @@ pub use grammar::{Grammar, GrammarError, GrammarErrorReason, Grammars};
 pub use nishiki_core::{
     Budget, Changes, Color, ColorScheme, DocumentLine, EditError, FontStyle, Freshness, HandOff,
     HandOffTarget, Limit, Limits, LimitsBuilder, LineReport, ParseColorError, ReachedLimits,
-    RuleScope, Scopes, Stability, Stack, State, Style, StyleDeltas, StyledTokens, Syntax,
-    SyntaxIdentity, Tail, Theme, ThemeRule, ThemeSource, Token, Until, Work,
+    RuleScope, Scopes, Stability, Stack, State, Style, StyleDeltas, StyleMatch, StyledTokens,
+    Syntax, SyntaxIdentity, Tail, Theme, ThemeRule, ThemeSource, Token, Until, Work,
 };
 #[cfg(feature = "json")]
 #[doc(inline)]
@@ -441,7 +441,8 @@ pub use nishiki_render::{
 #[cfg_attr(docsrs, doc(cfg(any(feature = "html", feature = "ansi"))))]
 #[doc(inline)]
 pub use nishiki_render::{
-    CoalescedRuns, DualStyleKey, Run, StackCache, StyleKey, coalesce_runs, for_each_run,
+    CoalescedRuns, DualStyleKey, Run, StackCache, StyleKey, StylePalette, Utf16Run, coalesce_runs,
+    coalesce_utf16_runs, for_each_run,
 };
 #[cfg(feature = "html")]
 #[cfg_attr(docsrs, doc(cfg(feature = "html")))]

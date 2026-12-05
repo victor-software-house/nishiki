@@ -14,7 +14,8 @@
     "@effect/ui-kit": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9a74c82",
     "effect": "4.2.0",
     "ghostty-web": "0.4.0",
-    "motion": "15.0.1"
+    "motion": "15.0.1",
+    "unkernel": "0.3.0-261202-b033dc7"
   },
   "devDependencies": {
     "@cloudflare/oxlint-config": "0.2.0",

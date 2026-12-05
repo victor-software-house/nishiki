@@ -443,4 +443,48 @@ impl Trie {
             }
         }
     }
+
+    /// Resolves `path` (outermost first) into `out`, recording the winning
+    /// `TextMate` selector for each visual attribute.
+    pub(super) fn explain(&self, path: &[&str], out: &mut super::StyleMatch) {
+        let Some((scope, outer)) = path.split_last() else {
+            return;
+        };
+        let outer = outer.iter().rev().copied();
+        super::explain::explain_scope_step(
+            scope,
+            |node, part| self.find(node, part),
+            |node| {
+                let matched = match &*self.nodes[node].ordered {
+                    [only] if only.parents.is_empty() => Some(only),
+                    rules => rules.iter().find(|rule| rule.matches(outer.clone())),
+                }?;
+                Some(super::explain::RuleView {
+                    parents: matched.parents.iter().map(String::as_str).collect(),
+                    foreground: matched.colors.foreground,
+                    background: matched.colors.background,
+                    font: matched.font_style,
+                })
+            },
+            |fg, style| {
+                apply_rule_colors(
+                    &RuleColors {
+                        foreground: Some(fg),
+                        background: None,
+                    },
+                    style,
+                );
+            },
+            |bg, style| {
+                apply_rule_colors(
+                    &RuleColors {
+                        foreground: None,
+                        background: Some(bg),
+                    },
+                    style,
+                );
+            },
+            out,
+        );
+    }
 }

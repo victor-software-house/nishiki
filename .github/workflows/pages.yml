@@ -1,0 +1,112 @@
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/pages.yml"
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "web/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions: {}
+
+env:
+  MISE_ENV: ci
+
+concurrency:
+  group: >-
+    pages-${{ github.event.pull_request.number || github.ref_name }}${{
+    github.event.pull_request.draft && '-draft' || '' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set mise Rust homes
+        shell: bash
+        run: |
+          data_dir=${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}
+          {
+            echo "MISE_RUSTUP_HOME=$data_dir/rustup"
+            echo "MISE_CARGO_HOME=$data_dir/cargo"
+          } >> "$GITHUB_ENV"
+
+      - name: Install locked toolchain
+        timeout-minutes: 5
+        uses: victor-software-house/actions/mise@25b3b3835d5dd29be9c32049ffac77fc6b9d4949 # main, 2026-12-03
+        env:
+          RUSTUP_DOWNLOAD_TIMEOUT: "30"
+        with:
+          mirror-url: ${{ secrets.RELEASE_MIRROR_URL }}
+          mirror-key: ${{ secrets.RELEASE_MIRROR_CI_KEY }}
+          version: 2026.12.2
+          cache_save_post: "false"
+          cache_key: >-
+            {{cache_key_prefix}}-{{platform}}-{{version}}-{{mise_env}}-lock-${{
+            hashFiles('./mise*.lock') }}-rustup
+
+      - name: Cache builds with mbx
+        continue-on-error: true
+        timeout-minutes: 3
+        uses: victor-software-house/actions/mbx-cache@25b3b3835d5dd29be9c32049ffac77fc6b9d4949 # main, 2026-12-03
+        with:
+          endpoint: ${{ secrets.RELEASE_MIRROR_URL }}
+          key: ${{ secrets.RELEASE_MIRROR_CI_KEY }}
+          ttl-minutes: 60
+
+      - name: Compile nishiki-wasm
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo build --manifest-path web/wasm/Cargo.toml --target wasm32-unknown-unknown --release
+          mkdir -p web/public
+          cp web/wasm/target/wasm32-unknown-unknown/release/nishiki_wasm.wasm web/public/nishiki.wasm
+          ls -lh web/public/nishiki.wasm
+
+      - name: Typecheck, lint, and build web workbench
+        working-directory: web
+        env:
+          VITE_BASE: /nishiki/
+        run: |
+          bun install --frozen-lockfile
+          bun run typecheck
+          bun run lint
+          bun run build
+
+      - name: Upload Pages artifact
+        if: ${{ github.event_name != 'pull_request' }}
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: web/dist
+
+  deploy:
+    if: ${{ github.event_name != 'pull_request' }}
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

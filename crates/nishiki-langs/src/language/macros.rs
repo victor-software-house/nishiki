@@ -174,7 +174,8 @@ macro_rules! languages {
             ];
 
             /// The id and aliases, as Shiki lists them.
-            fn names(self) -> &'static [&'static str] {
+            #[must_use]
+            pub fn names(self) -> &'static [&'static str] {
                 match self {
                     $(#[cfg(feature = $feature)] Language::$variant => &[$id $(, $alias)*],)*
                 }

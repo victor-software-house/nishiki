@@ -363,10 +363,12 @@ export function renderSummary(newest: { path: string; record: BenchRecord } | un
       "max",
     ],
   ];
+  const sha8 = record.commit.slice(0, 8);
+  const commitLink = `[${sha8}](${REPO_URL}/commit/${record.commit})`;
   const out = [
     BEGIN,
     "",
-    `${hostLine(record)}, ${record.date}, commit \`${record.commit.slice(0, 8)}\`; ` +
+    `${hostLine(record)}, ${record.date}, commit ${commitLink}; ` +
       `[the full record](results/${page}).`,
     "",
     standing(record, `../${PROBE}`),
@@ -476,32 +478,82 @@ export function renderCompareRecord(record: CompareRecord, stem: string): string
   return `${out.join("\n")}\n`;
 }
 
+interface EngineSummary {
+  readonly name: string;
+  readonly files: number;
+  readonly setupMs: number;
+  readonly firstMs: number;
+  readonly coldMs: number;
+  readonly mib: number;
+  readonly rssMib: number | null;
+  readonly fidelityMed: number | null;
+  readonly fidelityMin: number | null;
+  readonly exactFiles: number;
+}
+
+function summarizeEngines(record: CompareRecord): EngineSummary[] {
+  const summaries = record.engines
+    .map((engine): EngineSummary | null => {
+      const rows = record.rows.filter((row) => row.engine === engine.name);
+      if (rows.length === 0) return null;
+      const fidelities = rows.flatMap((row) => (row.fidelity === null ? [] : [row.fidelity]));
+      const rss = rows.flatMap((row) => (row.rss_mib ? [row.rss_mib.median] : []));
+      return {
+        name: engine.name,
+        files: rows.length,
+        setupMs: median(rows.map((row) => row.setup_ms.median)),
+        firstMs: median(rows.map((row) => row.first_ms.median)),
+        coldMs: median(rows.map((row) => row.setup_ms.median + row.first_ms.median)),
+        mib: median(rows.map((row) => row.mib_per_s.median)),
+        rssMib: rss.length === 0 ? null : median(rss),
+        fidelityMed: fidelities.length === 0 ? null : median(fidelities),
+        fidelityMin: fidelities.length === 0 ? null : Math.min(...fidelities),
+        exactFiles: fidelities.filter((f) => f >= 99.99).length,
+      };
+    })
+    .filter((entry): entry is EngineSummary => entry !== null);
+
+  const exact = summaries
+    .filter((entry) => entry.fidelityMed !== null && entry.fidelityMed >= 99.99)
+    .toSorted((a, b) => b.mib - a.mib);
+  const approx = summaries
+    .filter((entry) => entry.fidelityMed === null || entry.fidelityMed < 99.99)
+    .toSorted((a, b) => b.mib - a.mib);
+  return [...exact, ...approx];
+}
+
 /** Shared summary table rows for a comparison record. */
 function compareSummaryTable(record: CompareRecord): string[] {
   const hasRss = record.rows.some((row) => row.rss_mib !== undefined);
+  const totalFiles = Math.max(
+    1,
+    ...record.engines.map((e) => record.rows.filter((r) => r.engine === e.name).length),
+  );
   const out = [
     hasRss
-      ? "| Engine | Files | Warm MiB/s, median | First document ms, median | " +
-        "Peak RSS MiB, median | Fidelity, median |"
-      : "| Engine | Files | Warm MiB/s, median | First document ms, median | Fidelity, median |",
-    hasRss ? "|:--|--:|--:|--:|--:|--:|" : "|:--|--:|--:|--:|--:|",
+      ? "| Engine | Files | Setup ms | Cold total ms | Warm MiB/s | " +
+        "Peak RSS MiB | Fidelity med | Fidelity min | Exact (>=99.99%) |"
+      : "| Engine | Files | Setup ms | Cold total ms | Warm MiB/s | " +
+        "Fidelity med | Fidelity min | Exact (>=99.99%) |",
+    hasRss ? "|:--|--:|--:|--:|--:|--:|--:|--:|--:|" : "|:--|--:|--:|--:|--:|--:|--:|--:|",
   ];
-  for (const engine of record.engines) {
-    const rows = record.rows.filter((row) => row.engine === engine.name);
-    if (rows.length === 0) continue;
-    const fidelities = rows.flatMap((row) => (row.fidelity === null ? [] : [row.fidelity]));
-    const fidelity = fidelities.length === 0 ? "n/a" : `${fixed(median(fidelities), 2)}%`;
-    const cells: (string | number)[] = [
-      engine.name,
-      rows.length,
-      fixed(median(rows.map((row) => row.mib_per_s.median)), 1),
-      fixed(median(rows.map((row) => row.first_ms.median)), 2),
+  for (const entry of summarizeEngines(record)) {
+    const isNishiki = entry.name === "nishiki";
+    const fmt = (value: string) => (isNishiki ? `**${value}**` : value);
+    const fidMed = entry.fidelityMed === null ? "n/a" : `${fixed(entry.fidelityMed, 2)}%`;
+    const fidMin = entry.fidelityMin === null ? "n/a" : `${fixed(entry.fidelityMin, 2)}%`;
+    const exactCol = `${entry.exactFiles} / ${totalFiles}`;
+    const cells: string[] = [
+      fmt(entry.name),
+      fmt(String(entry.files)),
+      fmt(fixed(entry.setupMs, 2)),
+      fmt(fixed(entry.coldMs, 2)),
+      fmt(fixed(entry.mib, 1)),
     ];
     if (hasRss) {
-      const rss = rows.flatMap((row) => (row.rss_mib ? [row.rss_mib.median] : []));
-      cells.push(rss.length === 0 ? "n/a" : fixed(median(rss), 1));
+      cells.push(fmt(entry.rssMib === null ? "n/a" : fixed(entry.rssMib, 1)));
     }
-    cells.push(fidelity);
+    cells.push(fmt(fidMed), fmt(fidMin), fmt(exactCol));
     out.push(tableRow(...cells));
   }
   return out;
@@ -515,10 +567,12 @@ export function renderCompareSummary(
   if (!newest) return [BEGIN, NO_RECORD, END].join("\n\n");
   const { path, record } = newest;
   const page = join(basename(dirname(path)), `${basename(path, ".json")}.md`);
+  const sha8 = record.commit.slice(0, 8);
+  const commitLink = `[${sha8}](${REPO_URL}/commit/${record.commit})`;
   const out = [
     BEGIN,
     "",
-    `${hostLine(record)}, ${record.date}, commit \`${record.commit.slice(0, 8)}\`, ` +
+    `${hostLine(record)}, ${record.date}, commit ${commitLink}, ` +
       `tiers ${record.tiers.join(" and ")}; [the full record](results/${page}).`,
     "",
     standing(record, `../../${PROBE}`),
@@ -530,78 +584,114 @@ export function renderCompareSummary(
   return out.join("\n");
 }
 
+/** Extracts standout single-language and streaming metrics from the newest bench record. */
+function benchHighlightsLine(
+  benchNewest: { path: string; record: BenchRecord } | undefined,
+): string {
+  if (!benchNewest) return "";
+  const { record } = benchNewest;
+  const pick = (lang: string): number | null => {
+    const entry = record.criterion.find((c) => c.id === `lex/${lang}/medium`);
+    return entry ? entry.value.median : null;
+  };
+  const highlights: string[] = [];
+  for (const lang of ["diff", "yaml", "json", "rust", "markdown"]) {
+    const mib = pick(lang);
+    if (mib !== null) {
+      highlights.push(`\`${lang}\` ${Math.round(mib).toLocaleString("en-US")} MiB/s`);
+    }
+  }
+  const p99s = record.latency
+    .filter((r) => r.tier === "medium")
+    .map((r) => r.steady_p99_ns.median / 1e3);
+  if (highlights.length === 0) return "";
+  const latencySuffix =
+    p99s.length > 0
+      ? `, with ${fixed(median(p99s), 1)} µs median steady per-line latency (p99)`
+      : "";
+  return `Single-language medium throughput reaches ${highlights.join(", ")}${latencySuffix}.`;
+}
+
 /** Root README.md's comparison summary, markers included. */
 export function renderRootCompareSummary(
   newest: { path: string; record: CompareRecord } | undefined,
+  benchNewest?: { path: string; record: BenchRecord },
 ): string {
   if (!newest) return [ROOT_BEGIN, NO_RECORD, ROOT_END].join("\n\n");
   const { path, record } = newest;
   const page = join(basename(dirname(path)), `${basename(path, ".json")}.md`);
-  const metrics = record.engines
-    .map((engine) => {
-      const rows = record.rows.filter((row) => row.engine === engine.name);
-      if (rows.length === 0) return null;
-      const fidelities = rows.flatMap((row) => (row.fidelity === null ? [] : [row.fidelity]));
-      const rss = rows.flatMap((row) => (row.rss_mib ? [row.rss_mib.median] : []));
-      return {
-        name: engine.name,
-        files: rows.length,
-        mib: median(rows.map((row) => row.mib_per_s.median)),
-        firstMs: median(rows.map((row) => row.first_ms.median)),
-        rssMib: rss.length === 0 ? null : median(rss),
-        fidelity: fidelities.length === 0 ? null : median(fidelities),
-      };
-    })
-    .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+  const metrics = summarizeEngines(record);
   const nishiki = metrics.find((entry) => entry.name === "nishiki");
   const fullAccuracyPeers = metrics.filter(
-    (entry) => entry.name !== "nishiki" && entry.fidelity !== null && entry.fidelity >= 99.99,
+    (entry) => entry.name !== "nishiki" && entry.fidelityMed !== null && entry.fidelityMed >= 99.99,
   );
-  const fastestPeer = fullAccuracyPeers.toSorted((a, b) => b.mib - a.mib)[0];
+  const fastestPeer = fullAccuracyPeers[0];
   const shikiOnig = metrics.find((entry) => entry.name === "shiki-oniguruma");
+  const pierre = metrics.find((entry) => entry.name === "pierre");
   const lead: string[] = [];
   if (
     nishiki &&
     fastestPeer &&
-    nishiki.fidelity !== null &&
-    nishiki.fidelity >= 99.99 &&
+    nishiki.fidelityMed !== null &&
+    nishiki.fidelityMed >= 99.99 &&
     nishiki.mib > fastestPeer.mib
   ) {
     const vsPeer = fixed(nishiki.mib / fastestPeer.mib, 1);
     const vsShiki = shikiOnig
       ? `, and ${fixed(nishiki.mib / shikiOnig.mib, 1)}x faster than Shiki (Oniguruma)`
       : "";
-    const rssPart = nishiki.rssMib === null ? "" : `, ${fixed(nishiki.rssMib, 1)} MiB peak RSS`;
-    const approxLosses = metrics
-      .filter((entry) => entry.fidelity !== null && entry.fidelity < 99.99)
-      .map((entry) => Math.round(100 - (entry.fidelity ?? 100)));
-    const minLoss = Math.min(...approxLosses);
-    const maxLoss = Math.max(...approxLosses);
+    const coldVsPeer = fixed(fastestPeer.coldMs / nishiki.coldMs, 0);
+    const coldVsShiki = shikiOnig
+      ? ` and ${fixed(shikiOnig.coldMs / nishiki.coldMs, 0)}x faster than Shiki`
+      : "";
+    const coldVsPierre = pierre
+      ? `${fixed(pierre.coldMs / nishiki.coldMs, 1)}x faster cold than pierre`
+      : "";
+    const rssPart = nishiki.rssMib === null ? "" : ` at ${fixed(nishiki.rssMib, 1)} MiB peak RSS`;
+    const minFid = nishiki.fidelityMin === null ? "100.00" : fixed(nishiki.fidelityMin, 2);
+    const peerMinFid =
+      fastestPeer.fidelityMin === null
+        ? ""
+        : ` (${fixed(fastestPeer.fidelityMin, 1)}% min for ${fastestPeer.name})`;
+
     lead.push(
       `Across all ${nishiki.files} medium and large corpus files, ` +
-        `nishiki is the fastest engine with ${fixed(nishiki.fidelity, 2)}% Shiki fidelity.`,
-      `It reaches ${fixed(nishiki.mib, 1)} MiB/s median throughput, ` +
-        `${fixed(nishiki.firstMs, 2)} ms first document${rssPart}.`,
+        `nishiki is the fastest engine with ${fixed(nishiki.fidelityMed, 2)}% median and ${minFid}% minimum Shiki fidelity ` +
+        `(${nishiki.exactFiles} / ${nishiki.files} exact).`,
+      `Warm throughput reaches ${fixed(nishiki.mib, 1)} MiB/s ` +
+        `(${vsPeer}x faster than ${fastestPeer.name}${vsShiki})${rssPart}.`,
       "",
-      `That is ${vsPeer}x faster than the next 100%-accurate engine ` +
-        `(${fastestPeer.name} at ${fixed(fastestPeer.mib, 1)} MiB/s)${vsShiki}.`,
+      `Cold startup (setup plus first document) takes ${fixed(nishiki.coldMs, 2)} ms ` +
+        `(${fixed(nishiki.setupMs, 2)} ms setup), ${coldVsPeer}x faster than ${fastestPeer.name}${coldVsShiki}` +
+        `${coldVsPierre ? `, and ${coldVsPierre}` : ""}.`,
+      "",
+      `Every other 100%-median engine drops further on hard files${peerMinFid}.`,
     );
-    if (approxLosses.length > 0) {
+    if (pierre && pierre.fidelityMed !== null && pierre.fidelityMin !== null) {
+      const ramRatio = fixed((pierre.rssMib ?? 0) / (nishiki.rssMib ?? 1), 1);
       lead.push(
-        `Engines that drop TextMate scope fidelity lose ${minLoss}% to ${maxLoss}% ` +
-          "of colour matches or omit parts of the corpus.",
+        `Approximate engines trade accuracy for speed: pierre matches ${pierre.exactFiles} of ` +
+          `${nishiki.files} files exactly (${fixed(pierre.fidelityMed, 2)}% median, ` +
+          `${fixed(pierre.fidelityMin, 2)}% min) and uses ${ramRatio}x more RAM.`,
       );
     }
+    const hl = benchHighlightsLine(benchNewest);
+    if (hl) {
+      lead.push("", hl);
+    }
   }
+  const sha8 = record.commit.slice(0, 8);
+  const commitLink = `[${sha8}](${REPO_URL}/commit/${record.commit})`;
+  const recordLink = `[full benchmark record](${REPO_URL}/blob/${record.commit}/bench/compare/results/${page})`;
+  const methodLink = `[methodology](${REPO_URL}/blob/${record.commit}/bench/compare/README.md)`;
   const out = [
     ROOT_BEGIN,
     "",
     ...lead,
     ...(lead.length > 0 ? [""] : []),
-    `Measured on ${hostLine(record)} (${record.date}, commit \`${record.commit.slice(0, 8)}\`, ` +
+    `Measured on ${hostLine(record)} (${record.date}, commit ${commitLink}, ` +
       `tiers ${record.tiers.join(" and ")}).`,
-    `Full record: \`bench/compare/results/${page}\` ` +
-      `([methodology](${REPO_URL}/blob/${record.commit}/bench/compare/README.md)).`,
+    `See the ${recordLink} and ${methodLink}.`,
     "",
     ...compareSummaryTable(record),
     "",
@@ -736,7 +826,7 @@ async function main(): Promise<void> {
         rootText,
         ROOT_BEGIN,
         ROOT_END,
-        renderRootCompareSummary(records(COMPARE).at(-1)),
+        renderRootCompareSummary(records(COMPARE).at(-1), records(BENCH).at(-1)),
       );
       await Bun.write(ROOT_README, updatedRoot);
       await Bun.write(CRATE_README, updatedRoot);
@@ -756,7 +846,7 @@ async function main(): Promise<void> {
           rootText,
           ROOT_BEGIN,
           ROOT_END,
-          renderRootCompareSummary(records(COMPARE).at(-1)),
+          renderRootCompareSummary(records(COMPARE).at(-1), records(BENCH).at(-1)),
         )
       ) {
         found.push(`${ROOT_README}'s compare summary differs from the newest comparison record`);
