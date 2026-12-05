@@ -12,8 +12,9 @@
 //!   duration, continuous looping, and concrete per-line flicker diagnostics.
 
 use std::fmt::Write as _;
-use std::io::{self, BufWriter, Write as _};
+use std::io::{self, BufRead as _, BufWriter, Write as _};
 use std::process::ExitCode;
+use std::sync::{Arc, Condvar, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -440,7 +441,180 @@ fn run_stream_or_cast(opts: &Options, scenario: &Scenario, theme: &Theme) -> Exi
     ExitCode::SUCCESS
 }
 
+/// Cooperative pause gate controlled via `"pause"` / `"resume"` lines on stdin,
+/// returning paused wall time so resuming never bursts caught-up frames.
+#[derive(Clone, Default)]
+struct PauseGate(Arc<(Mutex<bool>, Condvar)>);
+
+impl PauseGate {
+    fn spawn_stdin_reader() -> Self {
+        let gate = Self::default();
+        let bg = gate.clone();
+        let _ = thread::Builder::new()
+            .name("stream-sim-ctl".to_owned())
+            .spawn(move || {
+                let stdin = io::stdin();
+                for line in stdin.lock().lines().map_while(Result::ok) {
+                    let cmd = line.trim();
+                    let (lock, cvar) = &*bg.0;
+                    if let Ok(mut paused) = lock.lock() {
+                        if cmd == "pause" {
+                            *paused = true;
+                            cvar.notify_all();
+                        } else if cmd == "resume" {
+                            *paused = false;
+                            cvar.notify_all();
+                        }
+                    }
+                }
+            });
+        gate
+    }
+
+    fn wait_while_paused(&self) -> Duration {
+        let (lock, cvar) = &*self.0;
+        let Ok(mut paused) = lock.lock() else {
+            return Duration::ZERO;
+        };
+        if !*paused {
+            return Duration::ZERO;
+        }
+        let started = Instant::now();
+        while *paused {
+            match cvar.wait(paused) {
+                Ok(guard) => paused = guard,
+                Err(poisoned) => paused = poisoned.into_inner(),
+            }
+        }
+        started.elapsed()
+    }
+
+    fn sleep_interruptible(&self, wait: Duration) -> Duration {
+        let (lock, cvar) = &*self.0;
+        let Ok(paused) = lock.lock() else {
+            thread::sleep(wait);
+            return Duration::ZERO;
+        };
+        if *paused {
+            drop(paused);
+            return self.wait_while_paused();
+        }
+        let _ = cvar.wait_timeout(paused, wait);
+        self.wait_while_paused()
+    }
+}
+
+struct CompareCtx<'a> {
+    opts: &'a Options,
+    scenario: &'a Scenario,
+    theme: &'a Theme,
+    schedule: &'a [nishiki_bench::sim_schedule::ScheduledChunk],
+    gate: &'a PauseGate,
+}
+
+fn run_compare_pass(
+    ctx: &CompareCtx<'_>,
+    pass: usize,
+    json_buf: &mut String,
+    writer: &mut BufWriter<io::StdoutLock<'_>>,
+) -> bool {
+    let (opts, scenario, theme, schedule, gate) =
+        (ctx.opts, ctx.scenario, ctx.theme, ctx.schedule, ctx.gate);
+    let firehose_stride = if opts.cadence == Cadence::Firehose {
+        (schedule.len() / 120).max(1)
+    } else {
+        1
+    };
+    let min_frame_gap = Duration::from_millis(16);
+    let mut fast = StreamLane::new(
+        scenario.language,
+        theme,
+        Stability::Fast,
+        opts.depth,
+        opts.cols,
+        opts.rows,
+        schedule.len(),
+    );
+    let mut zero = StreamLane::new(
+        scenario.language,
+        theme,
+        Stability::ZeroFlicker,
+        opts.depth,
+        opts.cols,
+        opts.rows,
+        schedule.len(),
+    );
+    let mut pending_events: Vec<FlickerEvent> = Vec::new();
+    let mut bytes_pushed = 0usize;
+    let start = Instant::now();
+    let mut paused_total = Duration::ZERO;
+    let mut last_emit = Instant::now()
+        .checked_sub(min_frame_gap)
+        .unwrap_or_else(Instant::now);
+    let mut seq = 0usize;
+
+    for (idx, step) in schedule.iter().enumerate() {
+        paused_total += gate.wait_while_paused();
+        let slice = &scenario.text[step.range.clone()];
+        bytes_pushed += slice.len();
+        let is_last = idx + 1 == schedule.len();
+
+        fast.push_chunk(slice, idx + 1, is_last, &mut pending_events);
+        zero.push_chunk(slice, idx + 1, is_last, &mut pending_events);
+
+        if opts.cadence != Cadence::Firehose {
+            let active_elapsed = start.elapsed().saturating_sub(paused_total);
+            if let Some(wait) = step.target_at.checked_sub(active_elapsed) {
+                paused_total += gate.sleep_interruptible(wait);
+            }
+        }
+
+        let is_first = idx == 0;
+        let should_emit = if opts.cadence == Cadence::Firehose {
+            is_first || is_last || !pending_events.is_empty() || (idx + 1) % firehose_stride == 0
+        } else {
+            is_first
+                || is_last
+                || !pending_events.is_empty()
+                || last_emit.elapsed() >= min_frame_gap
+        };
+        if !should_emit {
+            continue;
+        }
+
+        paused_total += gate.wait_while_paused();
+        last_emit = Instant::now();
+        fast.render(opts.cols, opts.rows);
+        zero.render(opts.cols, opts.rows);
+        seq += 1;
+
+        let active_s = start
+            .elapsed()
+            .saturating_sub(paused_total)
+            .as_secs_f64()
+            .max(1e-9);
+        let meta = FrameMeta {
+            seq,
+            pass,
+            done_chunks: idx + 1,
+            total_chunks: schedule.len(),
+            bytes_pushed,
+            total_bytes: scenario.text.len(),
+            elapsed_s: active_s,
+            is_last,
+        };
+        format_compare_json(meta, &fast, &zero, &pending_events, json_buf);
+        pending_events.clear();
+
+        if writeln!(writer, "{json_buf}").is_err() || writer.flush().is_err() {
+            return false;
+        }
+    }
+    true
+}
+
 fn run_compare_mode(opts: &Options, scenario: &Scenario, theme: &Theme) -> ExitCode {
+    let gate = PauseGate::spawn_stdin_reader();
     let schedule = build_schedule(
         &scenario.text,
         opts.cadence,
@@ -448,104 +622,28 @@ fn run_compare_mode(opts: &Options, scenario: &Scenario, theme: &Theme) -> ExitC
         opts.rate_tps,
         opts.duration_s,
     );
-    let firehose_stride = if opts.cadence == Cadence::Firehose {
-        (schedule.len() / 120).max(1)
-    } else {
-        1
-    };
-    let min_frame_gap = Duration::from_millis(16);
-
     let stdout = io::stdout();
     let mut writer = BufWriter::new(stdout.lock());
     let mut json_buf = String::with_capacity(opts.rows * opts.cols * 6);
     let mut pass = 0usize;
 
+    let ctx = CompareCtx {
+        opts,
+        scenario,
+        theme,
+        schedule: &schedule,
+        gate: &gate,
+    };
     loop {
         pass += 1;
-        let mut fast = StreamLane::new(
-            scenario.language,
-            theme,
-            Stability::Fast,
-            opts.depth,
-            opts.cols,
-            opts.rows,
-            schedule.len(),
-        );
-        let mut zero = StreamLane::new(
-            scenario.language,
-            theme,
-            Stability::ZeroFlicker,
-            opts.depth,
-            opts.cols,
-            opts.rows,
-            schedule.len(),
-        );
-        let mut pending_events: Vec<FlickerEvent> = Vec::new();
-        let mut bytes_pushed = 0usize;
-        let start = Instant::now();
-        let mut last_emit = Instant::now()
-            .checked_sub(min_frame_gap)
-            .unwrap_or_else(Instant::now);
-        let mut seq = 0usize;
-
-        for (idx, step) in schedule.iter().enumerate() {
-            let slice = &scenario.text[step.range.clone()];
-            bytes_pushed += slice.len();
-            let is_last = idx + 1 == schedule.len();
-
-            fast.push_chunk(slice, idx + 1, is_last, &mut pending_events);
-            zero.push_chunk(slice, idx + 1, is_last, &mut pending_events);
-
-            if opts.cadence != Cadence::Firehose
-                && let Some(wait) = step.target_at.checked_sub(start.elapsed())
-            {
-                thread::sleep(wait);
-            }
-
-            let is_first = idx == 0;
-            let should_emit = if opts.cadence == Cadence::Firehose {
-                is_first
-                    || is_last
-                    || !pending_events.is_empty()
-                    || (idx + 1) % firehose_stride == 0
-            } else {
-                is_first
-                    || is_last
-                    || !pending_events.is_empty()
-                    || last_emit.elapsed() >= min_frame_gap
-            };
-            if !should_emit {
-                continue;
-            }
-
-            last_emit = Instant::now();
-            fast.render(opts.cols, opts.rows);
-            zero.render(opts.cols, opts.rows);
-            seq += 1;
-
-            let meta = FrameMeta {
-                seq,
-                pass,
-                done_chunks: idx + 1,
-                total_chunks: schedule.len(),
-                bytes_pushed,
-                total_bytes: scenario.text.len(),
-                elapsed_s: start.elapsed().as_secs_f64().max(1e-9),
-                is_last,
-            };
-            format_compare_json(meta, &fast, &zero, &pending_events, &mut json_buf);
-            pending_events.clear();
-
-            if writeln!(writer, "{json_buf}").is_err() || writer.flush().is_err() {
-                return ExitCode::SUCCESS;
-            }
+        if !run_compare_pass(&ctx, pass, &mut json_buf, &mut writer) {
+            return ExitCode::SUCCESS;
         }
-
         if !opts.loop_forever {
             break;
         }
         if opts.loop_pause_ms > 0 {
-            thread::sleep(Duration::from_millis(opts.loop_pause_ms));
+            let _ = gate.sleep_interruptible(Duration::from_millis(opts.loop_pause_ms));
         }
     }
     ExitCode::SUCCESS

@@ -1,8 +1,9 @@
 #!/usr/bin/env bun
-// Live HTTP + WebSocket server for the ghostty-web 0.4.0 streaming simulator.
-// Streams lockstep `stream-sim` DEC 2026 ANSI frames and optional live PTY output.
+// Live HTTP + WebSocket server for the Effect UI Ghostty streaming lab.
+// Streams lockstep `stream-sim` DEC 2026 ANSI frames, `.cast` exports,
+// and optional live PTY output.
 
-import { join } from "node:path";
+import { join, normalize } from "node:path";
 import { parseArgs } from "node:util";
 
 type WsKind = "stream" | "compare" | "pty";
@@ -21,6 +22,8 @@ type ScenarioMeta = {
 
 const DIR = import.meta.dir;
 const ROOT = join(DIR, "..", "..");
+const WEB_DIR = join(DIR, "web");
+const DIST_DIR = join(WEB_DIR, "dist");
 
 const SCENARIOS: readonly ScenarioMeta[] = [
   {
@@ -105,6 +108,26 @@ async function ensureBinary(binPath: string): Promise<void> {
   }
 }
 
+async function ensureWebBuilt(): Promise<void> {
+  if (await Bun.file(join(DIST_DIR, "index.html")).exists()) return;
+  if (!(await Bun.file(join(WEB_DIR, "node_modules", ".bin", "vite")).exists())) {
+    const install = Bun.spawn(["bun", "install", "--frozen-lockfile"], {
+      cwd: WEB_DIR,
+      stdout: "inherit",
+      stderr: "inherit",
+    });
+    const code = await install.exited;
+    if (code !== 0) throw new Error(`failed to install web dependencies (exit ${code})`);
+  }
+  const build = Bun.spawn(["bun", "run", "build"], {
+    cwd: WEB_DIR,
+    stdout: "inherit",
+    stderr: "inherit",
+  });
+  const code = await build.exited;
+  if (code !== 0) throw new Error(`failed to build Effect UI web bundle (exit ${code})`);
+}
+
 async function pumpNdjson(proc: Bun.Subprocess, ws: Bun.ServerWebSocket<WsData>): Promise<void> {
   const stdout = proc.stdout;
   if (!stdout || typeof stdout === "number") return;
@@ -158,11 +181,7 @@ function buildAllowedOrigins(host: string, port: number, extra: string | undefin
   return allowed;
 }
 
-function spawnStreamSim(
-  binPath: string,
-  mode: "stream" | "compare",
-  p: URLSearchParams,
-): Bun.Subprocess {
+function pickValidated(p: URLSearchParams) {
   const scenario = ALLOWED_SCENARIOS.has(p.get("scenario") ?? "")
     ? (p.get("scenario") as string)
     : "agent-uv-docker";
@@ -183,39 +202,106 @@ function spawnStreamSim(
   const loop = p.get("loop") === "1" || p.get("loop") === "true";
   const cols = clampInt(p.get("cols"), 88, 40, 240);
   const rows = clampInt(p.get("rows"), 30, 10, 100);
+  return {
+    scenario,
+    stability,
+    cadence,
+    theme,
+    depth,
+    chunkBytes,
+    durationS,
+    rateTps,
+    loopPauseMs,
+    loop,
+    cols,
+    rows,
+  };
+}
 
+function spawnStreamSim(
+  binPath: string,
+  mode: "stream" | "compare",
+  p: URLSearchParams,
+): Bun.Subprocess {
+  const v = pickValidated(p);
   const argv = [
     binPath,
     "--mode",
     mode,
     "--scenario",
-    scenario,
+    v.scenario,
     "--cadence",
-    cadence,
+    v.cadence,
     "--theme",
-    theme,
+    v.theme,
     "--depth",
-    depth,
+    v.depth,
     "--chunk-bytes",
-    String(chunkBytes),
+    String(v.chunkBytes),
     "--rate-tps",
-    String(rateTps),
+    String(v.rateTps),
     "--duration-s",
-    String(durationS),
+    String(v.durationS),
     "--loop-pause-ms",
-    String(loopPauseMs),
+    String(v.loopPauseMs),
     "--cols",
-    String(cols),
+    String(v.cols),
     "--rows",
-    String(rows),
+    String(v.rows),
   ];
-  if (mode === "stream") {
-    argv.push("--stability", stability);
+  if (mode === "stream") argv.push("--stability", v.stability);
+  if (v.loop) argv.push("--loop");
+  return Bun.spawn(argv, { cwd: ROOT, stdin: "pipe", stdout: "pipe", stderr: "inherit" });
+}
+
+async function exportCastResponse(binPath: string, p: URLSearchParams): Promise<Response> {
+  const v = pickValidated(p);
+  const proc = Bun.spawn(
+    [
+      binPath,
+      "--mode",
+      "cast",
+      "--scenario",
+      v.scenario,
+      "--stability",
+      v.stability,
+      "--theme",
+      v.theme,
+      "--depth",
+      v.depth,
+      "--cols",
+      String(v.cols),
+      "--rows",
+      String(v.rows),
+    ],
+    { cwd: ROOT, stdout: "pipe", stderr: "inherit" },
+  );
+  const body = await new Response(proc.stdout).text();
+  const code = await proc.exited;
+  if (code !== 0) return new Response("export failed", { status: 500 });
+  return new Response(body, {
+    headers: {
+      "content-type": "application/x-asciicast; charset=utf-8",
+      "content-disposition": `attachment; filename="${v.scenario}-${v.theme}.cast"`,
+    },
+  });
+}
+
+async function serveStatic(pathname: string): Promise<Response> {
+  const rel = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+  const safe = normalize(rel);
+  if (safe.startsWith("..")) return new Response("forbidden", { status: 403 });
+  const file = Bun.file(join(DIST_DIR, safe));
+  if (await file.exists()) {
+    const headers: Record<string, string> = {};
+    if (safe.startsWith("assets/")) {
+      headers["cache-control"] = "public, max-age=31536000, immutable";
+    }
+    return new Response(file, { headers });
   }
-  if (loop) {
-    argv.push("--loop");
-  }
-  return Bun.spawn(argv, { cwd: ROOT, stdout: "pipe", stderr: "inherit" });
+  return new Response(Bun.file(join(DIST_DIR, "index.html")), {
+    headers: { "content-type": "text/html; charset=utf-8" },
+  });
 }
 
 async function main(): Promise<void> {
@@ -227,16 +313,15 @@ async function main(): Promise<void> {
       host: { type: "string", default: "127.0.0.1" },
       "allow-origin": { type: "string" },
       bin: { type: "string" },
-      title: { type: "string", default: "nishiki Ghostty Stream Simulator" },
+      title: { type: "string", default: "nishiki · Ghostty Stream Lab" },
       "pty-label": { type: "string" },
     },
   });
   const port = clampInt(values.port ?? null, 47834, 1, 65535);
   const host = values.host ?? "127.0.0.1";
   const binPath = resolveBin(values.bin);
-  await ensureBinary(binPath);
+  await Promise.all([ensureBinary(binPath), ensureWebBuilt()]);
 
-  const html = await Bun.file(join(DIR, "index.html")).text();
   const config = JSON.stringify({
     title: values.title,
     hasPty: ptyCmd.length > 0,
@@ -250,7 +335,7 @@ async function main(): Promise<void> {
   const server = Bun.serve<WsData>({
     hostname: host,
     port,
-    fetch(req, srv) {
+    async fetch(req, srv) {
       const url = new URL(req.url);
       if (url.pathname.startsWith("/ws/")) {
         const origin = req.headers.get("origin");
@@ -273,7 +358,10 @@ async function main(): Promise<void> {
       if (url.pathname === "/api/config") {
         return new Response(config, { headers: { "content-type": "application/json" } });
       }
-      return new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } });
+      if (url.pathname === "/api/export-cast") {
+        return exportCastResponse(binPath, url.searchParams);
+      }
+      return serveStatic(url.pathname);
     },
     websocket: {
       open(ws) {
@@ -306,9 +394,12 @@ async function main(): Promise<void> {
       },
       message(ws, message) {
         if (ws.data.kind === "compare" || ws.data.kind === "stream") {
-          if (typeof message === "string" && ws.data.proc) {
-            if (message === "pause") ws.data.proc.kill("SIGSTOP");
-            else if (message === "resume") ws.data.proc.kill("SIGCONT");
+          const stdin = ws.data.proc?.stdin;
+          if (typeof message === "string" && stdin && typeof stdin !== "number") {
+            if (message === "pause" || message === "resume") {
+              stdin.write(`${message}\n`);
+              void stdin.flush();
+            }
           }
           return;
         }
@@ -329,13 +420,12 @@ async function main(): Promise<void> {
         }
       },
       close(ws) {
-        ws.data.proc?.kill("SIGCONT");
         ws.data.proc?.kill();
       },
     },
   });
 
-  console.log(`Ghostty simulator listening on http://${server.hostname}:${server.port}`);
+  console.log(`Ghostty lab listening on http://${server.hostname}:${server.port}`);
   if (ptyCmd.length > 0) {
     console.log(`Live PTY pane enabled: ${values["pty-label"] ?? ptyCmd.join(" ")}`);
   }

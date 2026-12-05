@@ -11,7 +11,9 @@ import { $ } from "bun";
 
 const pinned: Record<string, string> = (await Bun.file("package.json").json()).dependencies;
 const transpiler = new Bun.Transpiler({ loader: "ts" });
-const scripts = (await $`git ls-files -- '*.ts' ':!bench/corpus/' ':!oracle/inputs/'`.text())
+const scripts = (
+  await $`git ls-files -- '*.ts' ':!bench/corpus/' ':!oracle/inputs/' ':!bench/ghostty-sim/web/'`.text()
+)
   .split("\n")
   .filter(Boolean);
 const problems: string[] = [];

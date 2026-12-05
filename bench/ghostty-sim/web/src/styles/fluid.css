@@ -1,0 +1,663 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  color-scheme: light dark;
+  --fluid-accent: #6b97ff;
+  --term-bg: #0d1117;
+  --term-fg: #c9d1d9;
+  --term-font: "GhosttyTerm", "Fira Code", ui-monospace, Menlo, monospace;
+}
+
+@font-face {
+  font-family: "GhosttyTerm";
+  font-weight: 400;
+  src: local("FiraCodeNFM-Ret"), local("FiraCode Nerd Font Mono Ret");
+}
+
+@font-face {
+  font-family: "GhosttyTerm";
+  font-weight: 700;
+  src: local("FiraCodeNFM-Bold"), local("FiraCode Nerd Font Mono Bold");
+}
+
+:root,
+.light,
+.dark {
+  --surface-1: light-dark(#f8f9fb, #10121a);
+  --surface-2: light-dark(#ffffff, #151822);
+  --surface-3: light-dark(#ffffff, #1c202d);
+  --surface-4: light-dark(#ffffff, #232838);
+  --surface-5: light-dark(#ffffff, #2a3043);
+  --surface-6: light-dark(#ffffff, #31384f);
+
+  --background: var(--surface-1);
+  --foreground: light-dark(#141720, #eceef5);
+  --muted: light-dark(#eef0f4, #181c28);
+  --muted-foreground: light-dark(#646b7d, #8d95ab);
+
+  --border: color-mix(in oklab, var(--foreground) 11%, transparent);
+  --border-strong: color-mix(in oklab, var(--foreground) 19%, transparent);
+  --hover: light-dark(rgb(0 0 0 / 0.045), rgb(255 255 255 / 0.065));
+  --active: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.11));
+  --focus-ring: var(--fluid-accent);
+
+  --good: light-dark(#0e9f6e, #73daca);
+  --good-bg: light-dark(rgb(14 159 110 / 0.1), rgb(115 218 202 / 0.12));
+  --warn: light-dark(#dc2626, #f7768e);
+  --warn-bg: light-dark(rgb(220 38 38 / 0.1), rgb(247 118 142 / 0.13));
+  --info: light-dark(#2563eb, #7aa2f7);
+
+  --overlay: 0 0 0;
+  --shadow-popup:
+    0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent),
+    0 8px 24px -6px rgb(0 0 0 / 0.35),
+    0 20px 44px -12px rgb(0 0 0 / 0.45);
+  --shadow-panel:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.04),
+    0 1px 2px rgb(0 0 0 / 0.25);
+}
+
+.light {
+  color-scheme: light;
+  --overlay: 0 0 0;
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.05);
+}
+
+.dark {
+  color-scheme: dark;
+  --overlay: 255 255 255;
+}
+
+@theme inline {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "Fira Code", ui-monospace, Menlo, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-hover: var(--hover);
+  --color-active: var(--active);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-surface-4: var(--surface-4);
+  --color-surface-5: var(--surface-5);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100dvh;
+  width: 100vw;
+  margin: 0;
+  overflow: hidden;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  line-height: 18px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 1.5px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 7px;
+  }
+}
+
+/* Fluid hover gliding highlight pill */
+[data-fluid-hover-container] {
+  position: relative;
+}
+
+[data-fluid-hover-pill] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  border-radius: 6px;
+  background-color: var(--hover);
+  opacity: 0;
+  z-index: 0;
+  will-change: transform, width, height, opacity;
+}
+
+[data-fluid-hover-item] {
+  position: relative;
+  z-index: 1;
+}
+
+/* Ghost-span zero-reflow weight shift (Fluid Functionalism) */
+.ff-weight {
+  display: inline-grid;
+  place-items: center;
+}
+
+.ff-weight > .ff-ghost {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  font-weight: 600;
+  pointer-events: none;
+  user-select: none;
+}
+
+.ff-weight > .ff-label {
+  grid-area: 1 / 1;
+  transition: font-weight 120ms ease-out;
+}
+
+/* KeyCap shortcut badge (18px filled cap, no outline) */
+.ff-keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4.5px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+  color: var(--muted-foreground);
+  user-select: none;
+}
+
+/* Fluid button interactive press feel */
+.ff-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    color 120ms ease-out,
+    transform 80ms ease-out;
+}
+
+.ff-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.ff-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ff-btn[data-variant="primary"] {
+  background-color: var(--fluid-accent);
+  color: #0b0e18;
+  font-weight: 600;
+}
+
+.ff-btn[data-variant="primary"]:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.ff-btn[data-variant="primary"] .ff-keycap {
+  background-color: rgb(0 0 0 / 0.18);
+  color: #0b0e18;
+}
+
+.ff-btn[data-variant="secondary"] {
+  background-color: var(--surface-3);
+  border-color: var(--border);
+  color: var(--foreground);
+}
+
+.ff-btn[data-variant="secondary"]:hover:not(:disabled) {
+  background-color: var(--surface-4);
+  border-color: var(--border-strong);
+}
+
+.ff-btn[data-variant="ghost"] {
+  background-color: transparent;
+  color: var(--muted-foreground);
+}
+
+.ff-btn[data-variant="ghost"]:hover:not(:disabled),
+.ff-btn[data-variant="ghost"][data-active="true"] {
+  background-color: var(--hover);
+  color: var(--foreground);
+}
+
+.ff-btn[data-icon-only="true"] {
+  width: 28px;
+  padding: 0;
+}
+
+/* Tabs with kit-measured animated active indicator */
+.ff-tabs-list {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9px;
+  background-color: var(--surface-1);
+  border: 1px solid var(--border);
+}
+
+.ff-tabs-indicator {
+  position: absolute;
+  top: var(--active-tab-top, 3px);
+  left: var(--active-tab-left, 3px);
+  width: var(--active-tab-width, 0px);
+  height: var(--active-tab-height, 24px);
+  border-radius: 6px;
+  background-color: var(--surface-3);
+  box-shadow: var(--shadow-panel);
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    left 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ff-tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 120ms ease-out;
+}
+
+.ff-tab:hover,
+.ff-tab[data-active] {
+  color: var(--foreground);
+}
+
+.ff-tab[data-active] .ff-label {
+  font-weight: 600;
+}
+
+/* Fluid Select trigger & top-layer popup */
+.ff-select-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px 0 9px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background-color: var(--surface-2);
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease-out,
+    border-color 120ms ease-out;
+}
+
+.ff-select-trigger:hover,
+.ff-select-trigger[data-popup-open] {
+  background-color: var(--surface-3);
+  border-color: var(--border-strong);
+}
+
+.ff-popup {
+  min-width: 170px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 4px;
+  border-radius: 10px;
+  background-color: var(--surface-3);
+  box-shadow: var(--shadow-popup);
+  color: var(--foreground);
+  transform-origin: var(--transform-origin, top left);
+  transition:
+    opacity 120ms ease-out,
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ff-popup[data-starting-style],
+.ff-popup[data-ending-style] {
+  opacity: 0;
+  transform: translateY(-4px) scale(0.97);
+}
+
+.ff-select-group-label {
+  padding: 6px 8px 3px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  user-select: none;
+}
+
+.ff-select-item {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--foreground);
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+}
+
+.ff-select-item[data-highlighted] {
+  background-color: var(--hover);
+}
+
+.ff-select-item[data-selected] {
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+/* Fluid Switch */
+.ff-switch-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 7px;
+  border-radius: 7px;
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
+}
+
+.ff-switch-row:hover {
+  background-color: var(--hover);
+  color: var(--foreground);
+}
+
+.ff-switch-track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 28px;
+  height: 16px;
+  padding: 2px;
+  border-radius: 999px;
+  background-color: color-mix(in oklab, var(--foreground) 18%, transparent);
+  transition: background-color 160ms ease-out;
+}
+
+.ff-switch-row[aria-checked="true"] .ff-switch-track {
+  background-color: var(--fluid-accent);
+}
+
+.ff-switch-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background-color: #ffffff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  transform: translateX(0);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ff-switch-row[aria-checked="true"] .ff-switch-thumb {
+  transform: translateX(12px);
+}
+
+/* Fluid Lockstep Slider */
+.ff-slider-root {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 120px;
+  display: flex;
+  align-items: center;
+  height: 24px;
+  user-select: none;
+  touch-action: none;
+}
+
+.ff-slider-control {
+  position: relative;
+  width: 100%;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.ff-slider-track {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background-color: color-mix(in oklab, var(--foreground) 12%, transparent);
+}
+
+.ff-slider-indicator {
+  position: absolute;
+  top: 0;
+  left: var(--slider-indicator-start, 0%);
+  width: var(--slider-indicator-size, 0%);
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--fluid-accent);
+}
+
+.ff-slider-thumb {
+  position: absolute;
+  top: 50%;
+  left: var(--slider-thumb-position, 0%);
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  background-color: #ffffff;
+  border: 2px solid var(--fluid-accent);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  transform: translate(-50%, -50%);
+  transition: transform 100ms ease-out;
+}
+
+.ff-slider-thumb:hover,
+.ff-slider-thumb[data-dragging] {
+  transform: translate(-50%, -50%) scale(1.18);
+}
+
+/* Badges */
+.ff-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 21px;
+  padding: 0 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background-color: var(--surface-1);
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ff-badge[data-tone="good"] {
+  color: var(--good);
+  background-color: var(--good-bg);
+  border-color: color-mix(in oklab, var(--good) 28%, transparent);
+}
+
+.ff-badge[data-tone="warn"] {
+  color: var(--warn);
+  background-color: var(--warn-bg);
+  border-color: color-mix(in oklab, var(--warn) 32%, transparent);
+}
+
+.ff-badge-btn {
+  cursor: pointer;
+  transition: filter 120ms ease-out, transform 80ms ease-out;
+}
+
+.ff-badge-btn:hover {
+  filter: brightness(1.12);
+}
+
+.ff-badge-btn:active {
+  transform: scale(0.97);
+}
+
+.ff-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background-color: currentColor;
+}
+
+/* Command Palette & Dialog in HTML top-layer */
+.ff-dialog-portal {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  overflow: visible;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+}
+
+.ff-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgb(0 0 0 / 0.52);
+  backdrop-filter: blur(6px);
+  transition: opacity 140ms ease-out;
+}
+
+.ff-dialog-backdrop[data-starting-style],
+.ff-dialog-backdrop[data-ending-style] {
+  opacity: 0;
+}
+
+.ff-dialog-viewport {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: min(14vh, 110px);
+  pointer-events: none;
+}
+
+.ff-dialog-popup {
+  pointer-events: auto;
+  width: min(560px, calc(100vw - 24px));
+  border-radius: 12px;
+  background-color: var(--surface-3);
+  box-shadow: var(--shadow-popup);
+  overflow: hidden;
+  transition:
+    opacity 120ms ease-out,
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ff-dialog-popup[data-starting-style],
+.ff-dialog-popup[data-ending-style] {
+  opacity: 0;
+  transform: translateY(-8px) scale(0.97);
+}
+
+/* Terminal stage grid */
+.lab-stage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 10px 12px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.lab-stage[data-single="true"] {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 680px) {
+  .lab-stage {
+    grid-template-columns: 1fr;
+  }
+}
+
+.term-card {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background-color: var(--term-bg);
+  box-shadow: var(--shadow-panel);
+  overflow: hidden;
+}
+
+.term-host {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  padding: 8px;
+  overflow: hidden;
+  background-color: var(--term-bg);
+}
+
+.term-host canvas {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+@media (pointer: fine) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--overlay) / 0.1) transparent;
+  }
+}
