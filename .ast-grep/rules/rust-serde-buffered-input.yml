@@ -11,6 +11,8 @@ note: >-
 ignores:
   - "tests/engine/*.rs"
   - "bench/corpus/**"
+  - "tests/fixtures/**"
+  - "crates/*/tests/fixtures/**"
 utils:
   attr-stop:
     not:

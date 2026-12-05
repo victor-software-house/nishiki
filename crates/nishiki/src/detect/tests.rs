@@ -127,6 +127,11 @@ fn tagged_fence_closer_does_not_corrupt_following_untagged_fence() {
     let expected_go = indoc::indoc! {"
         ```go
         // Copyright 2026"};
-    assert!(doc.text().contains(expected_sql));
-    assert!(doc.text().contains(expected_go));
+    assert_eq!(
+        (
+            doc.text().contains(expected_sql),
+            doc.text().contains(expected_go),
+        ),
+        (true, true)
+    );
 }

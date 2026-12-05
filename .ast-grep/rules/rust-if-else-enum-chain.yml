@@ -12,6 +12,8 @@ note: >-
 ignores:
   - "tests/engine/*.rs"
   - "bench/corpus/**"
+  - "tests/fixtures/**"
+  - "crates/*/tests/fixtures/**"
 rule:
   all:
     - kind: if_expression

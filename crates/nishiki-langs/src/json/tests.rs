@@ -75,10 +75,15 @@ fn escapes_and_invalid_escapes() {
         .filter(|(_, scopes)| scopes.len() > 3)
         .map(|(t, scopes)| (t.as_str(), scopes[scopes.len() - 1].as_str()))
         .collect();
-    assert!(leaves.contains(&("\\n", "constant.character.escape.json")));
-    assert!(leaves.contains(&("\\u00e9", "constant.character.escape.json")));
-    assert!(leaves.contains(&("\\q", "invalid.illegal.unrecognized-string-escape.json")));
-    assert!(leaves.contains(&("\\u", "invalid.illegal.unrecognized-string-escape.json")));
+    let expected = [
+        (r#"""#, "punctuation.definition.string.begin.json"),
+        ("\\n", "constant.character.escape.json"),
+        ("\\u00e9", "constant.character.escape.json"),
+        ("\\q", "invalid.illegal.unrecognized-string-escape.json"),
+        ("\\u", "invalid.illegal.unrecognized-string-escape.json"),
+        (r#"""#, "punctuation.definition.string.end.json"),
+    ];
+    assert_eq!(leaves, expected);
 }
 
 #[test]

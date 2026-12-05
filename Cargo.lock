@@ -148,7 +148,6 @@ name = "nishiki-examples"
 version = "0.0.0"
 dependencies = [
  "nishiki",
- "nishiki-alloc-count",
 ]
 
 [[package]]

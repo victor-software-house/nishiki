@@ -151,16 +151,18 @@ mod tests {
     #[test]
     fn word_set_matches_exact_entries_only() {
         const SET: WordSet = WordSet::new(&[b"for", b"while", b"return", b"const_eval"]);
-        assert!(SET.contains(b"for"), "matches short entry");
-        assert!(SET.contains(b"while"), "matches middle entry");
-        assert!(SET.contains(b"const_eval"), "matches longest entry");
-        assert!(!SET.contains(b""), "rejects empty when absent");
-        assert!(!SET.contains(b"wh"), "rejects prefix");
-        assert!(!SET.contains(b"fora"), "rejects extension");
-        assert!(
-            !SET.contains(b"far"),
-            "rejects same first/last/len mismatch"
-        );
+        let cases: [(&[u8], bool, &str); 7] = [
+            (b"for", true, "matches short entry"),
+            (b"while", true, "matches middle entry"),
+            (b"const_eval", true, "matches longest entry"),
+            (b"", false, "rejects empty when absent"),
+            (b"wh", false, "rejects prefix"),
+            (b"fora", false, "rejects extension"),
+            (b"far", false, "rejects same first/last/len mismatch"),
+        ];
+        for (word, expected, label) in cases {
+            assert_eq!(SET.contains(word), expected, "{label}");
+        }
     }
 
     #[test]

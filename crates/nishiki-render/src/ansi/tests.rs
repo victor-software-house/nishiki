@@ -1,7 +1,4 @@
-use nishiki_core::{
-    ColorScheme, Document, Freshness, Highlighter, RuleScope, State, Theme, ThemeRule, ThemeSource,
-    Until,
-};
+use nishiki_core::{ColorScheme, RuleScope, State, ThemeRule, ThemeSource, Until};
 
 use super::*;
 use crate::test_syntax::{AltSyntax, MiniSyntax};
@@ -44,10 +41,15 @@ fn reused_ansi_renderer_invalidates_cache_across_highlighters() {
     let theme = sample_theme();
     let mut renderer = AnsiRenderer::new(AnsiOptions::new());
     let first = renderer.highlight("let", MiniSyntax, &theme);
-    assert!(first.contains("38;2;255;0;0m"));
-
     let second = renderer.highlight("let", AltSyntax, &theme);
-    assert!(second.contains("38;2;0;255;0m"));
+    assert_eq!(
+        (
+            first.contains("38;2;255;0;0m"),
+            second.contains("38;2;0;255;0m"),
+        ),
+        (true, true),
+        "first={first:?} second={second:?}"
+    );
 }
 
 #[test]
@@ -147,8 +149,11 @@ fn fill_background_and_dec_2026_sync_frame_wrap_output() {
     let out = renderer.highlight("let", MiniSyntax, &theme);
     assert!(out.starts_with(SYNC_START));
     assert!(out.ends_with(SYNC_END));
-    assert!(out.contains("48;2;30;30;30m"));
-    assert!(out.contains("\x1b[K\x1b[0m"));
+    let missing: Vec<_> = ["48;2;30;30;30m", "\x1b[K\x1b[0m"]
+        .into_iter()
+        .filter(|needle| !out.contains(needle))
+        .collect();
+    assert!(missing.is_empty(), "missing {missing:?} in {out:?}");
 }
 
 #[test]
@@ -171,9 +176,17 @@ fn token_background_emits_only_non_default_backgrounds() {
             .build(),
     );
     let out = renderer.highlight("let x", MiniSyntax, &theme);
-    assert!(out.contains("48;2;34;51;68mlet"));
-    assert!(out.contains(";49m"));
-    assert!(!out.contains("\x1b[K"));
+    for (needle, expected) in [
+        ("48;2;34;51;68mlet", true),
+        (";49m", true),
+        ("\x1b[K", false),
+    ] {
+        assert_eq!(
+            out.contains(needle),
+            expected,
+            "unexpected presence of {needle:?} in {out:?}"
+        );
+    }
 }
 
 #[test]
@@ -194,7 +207,6 @@ fn provisional_tail_blends_in_truecolor_and_faints_in_ansi256() {
         &theme,
         &mut out_tc,
     );
-    assert!(out_tc.contains("38;2;117;117;117mtail"));
 
     let mut c256 = AnsiRenderer::new(
         AnsiOptions::builder()
@@ -210,7 +222,14 @@ fn provisional_tail_blends_in_truecolor_and_faints_in_ansi256() {
         &theme,
         &mut out_256,
     );
-    assert!(out_256.contains("\x1b[2mtail"));
+    assert_eq!(
+        (
+            out_tc.contains("38;2;117;117;117mtail"),
+            out_256.contains("\x1b[2mtail"),
+        ),
+        (true, true),
+        "out_tc={out_tc:?} out_256={out_256:?}"
+    );
 }
 
 #[test]
@@ -260,15 +279,22 @@ fn document_finish_promotes_provisional_tail_to_exact() {
     let mut renderer = AnsiRenderer::new(AnsiOptions::new());
     let mut provisional = String::new();
     renderer.render_document_into(&doc, &mut provisional);
-    assert!(provisional.contains("38;2;117;117;117m"));
-    assert!(provisional.contains("tail"));
-
     doc.finish();
     doc.lex(Until::End);
     let mut exact = String::new();
     renderer.render_document_into(&doc, &mut exact);
-    assert!(!exact.contains("38;2;117;117;117m"));
-    assert!(exact.contains("38;2;204;204;204m tail"));
+    for (label, text, needle, expected) in [
+        ("provisional", &provisional, "38;2;117;117;117m", true),
+        ("provisional", &provisional, "tail", true),
+        ("exact", &exact, "38;2;117;117;117m", false),
+        ("exact", &exact, "38;2;204;204;204m tail", true),
+    ] {
+        assert_eq!(
+            text.contains(needle),
+            expected,
+            "{label}: unexpected presence of {needle:?} in {text:?}"
+        );
+    }
 }
 
 #[test]
@@ -277,9 +303,17 @@ fn neutralizes_terminal_escape_injection_and_preserves_tabs_and_utf8() {
     let mut renderer = AnsiRenderer::new(AnsiOptions::new());
     let malicious = "\"\x1b]52;c;abc\x07\x7f\u{009b}31m\t©日\"";
     let out = renderer.highlight(malicious, MiniSyntax, &theme);
-    assert!(!out.contains("\x1b]52"));
-    assert!(!out.contains('\x07'));
-    assert!(!out.contains('\x7f'));
-    assert!(!out.contains('\u{009b}'));
-    assert!(out.contains("\u{241b}]52;c;abc\u{2407}\u{2421}\u{fffd}31m\t©日"));
+    for (needle, expected) in [
+        ("\x1b]52", false),
+        ("\x07", false),
+        ("\x7f", false),
+        ("\u{009b}", false),
+        ("\u{241b}]52;c;abc\u{2407}\u{2421}\u{fffd}31m\t©日", true),
+    ] {
+        assert_eq!(
+            out.contains(needle),
+            expected,
+            "unexpected presence of {needle:?} in {out:?}"
+        );
+    }
 }

@@ -51,7 +51,15 @@ fn sc_impl_template_omits_group_variant_when_disabled() {
         "test",
     )
     .expect("ScImplTemplate renders cleanly");
-    assert!(!out.contains("Group("), "Group variant must be omitted");
-    assert!(out.contains("Self::S(scope) => scope as u16,"));
-    assert!(out.contains("NO_SCOPES: Scopes<Self>"));
+    for (needle, expected) in [
+        ("Group(", false),
+        ("Self::S(scope) => scope as u16,", true),
+        ("NO_SCOPES: Scopes<Self>", true),
+    ] {
+        assert_eq!(
+            out.contains(needle),
+            expected,
+            "unexpected presence of {needle:?} in {out}"
+        );
+    }
 }

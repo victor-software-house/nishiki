@@ -235,11 +235,8 @@ fn strings_continue_across_lines_and_close_with_up_to_five_quotes() {
 /// No tool then reads them as one escape.
 #[test]
 fn escapes_are_valid_or_invalid_by_their_digits() {
-    let text = [
-        r#"a = ""#, "\\n", "\\", "u00e9", "\\", "u00e ", "\\q", r#"""#,
-    ]
-    .concat();
-    let rows = lex(&text);
+    let text = r#"a = "\n\u00e9\u00e \q""#;
+    let rows = lex(text);
     let scoped: Vec<_> = rows[0]
         .iter()
         .filter(|(_, scopes)| {

@@ -1,8 +1,6 @@
 //! Regression tests for multi-document and large-file memory layout cuts
 //! (`openspec/changes/multi-doc-memory/proposal.md`).
 
-use std::mem::size_of;
-
 use indoc::indoc;
 use nishiki::{Document, Highlighter, Language, Until, themes};
 

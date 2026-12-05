@@ -106,6 +106,13 @@ unreachable_pub = "deny"
 rust_2018_idioms = { level = "deny", priority = -1 }
 # `nishiki_unstable` turns on `nishiki::unstable`; any other cfg is a typo.
 unexpected_cfgs = { level = "deny", check-cfg = ["cfg(nishiki_unstable)"] }
+ambiguous_negative_literals = "deny"
+redundant_imports = "deny"
+redundant_lifetimes = "deny"
+trivial_numeric_casts = "deny"
+unused_import_braces = "deny"
+unused_lifetimes = "deny"
+unused_qualifications = "deny"
 
 [workspace.lints.rustdoc]
 broken_intra_doc_links = "deny"
@@ -238,9 +245,16 @@ data = 2550644
 [profile.dev]
 debug = "line-tables-only"
 
+# Compile insta and its diff engine with optimizations in debug tests so
+# snapshot diffs stay fast. Cargo ignores dependency profiles for consumers.
+[profile.dev.package.insta]
+opt-level = 3
+
+[profile.dev.package.similar]
+opt-level = 3
+
 # nishiki keeps Cargo's default release profile, unlike the template's
 # size-tuned one.
 # Cargo ignores the profiles of a dependency, so consumers build nishiki at
 # opt-level 3 with sixteen codegen units.
-# The release examples that `mise run callgrind` counts must measure that
-# build, the layout users get.
+# The release benchmarks count that build, the layout users get.

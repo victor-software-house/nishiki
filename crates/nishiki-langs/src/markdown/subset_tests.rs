@@ -45,8 +45,14 @@ fn front_matter_is_plain_text_when_yaml_is_off() {
         a: 1
         ---
         text"});
-    assert!(names.iter().any(|name| name.contains("frontmatter")));
-    assert!(names.iter().all(|name| !name.contains("yaml")), "{names:?}");
+    assert_eq!(
+        (
+            names.iter().any(|name| name.contains("frontmatter")),
+            names.iter().any(|name| name.contains("yaml")),
+        ),
+        (true, false),
+        "{names:?}"
+    );
 }
 
 #[cfg(not(feature = "lang-html-derivative"))]

@@ -12999,7 +12999,7 @@ impl rules::Tabled for ObjectiveC {
     const WORDS_AT_START: bool = Pattern::WORDS_AT_START;
     const MIXED_BLANK_RUNS: bool = rules::blank_runs::OBJECTIVE_C;
 
-    fn pattern_start(pattern: Pattern) -> rules::Start {
+    fn pattern_start(pattern: Pattern) -> Start {
         pattern.start()
     }
 

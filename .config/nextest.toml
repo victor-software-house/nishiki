@@ -23,11 +23,16 @@ threads-required = "num-cpus"
 slow-timeout = { period = "30s", terminate-after = 4 }
 
 # Full-corpus integration sweeps across all 73 languages and multiple themes or
-# streaming cuts. Observed up to 85s on 4-vCPU CI debug builds; fail at 180s
-# to keep >2x headroom on noisy runners while stopping hangs fast.
+# streaming cuts.
 [[profile.default.overrides]]
 filter = "test(/^oracle::every_language_/) | test(/^stream::every_language_/)"
 threads-required = "num-cpus"
+slow-timeout = { period = "60s", terminate-after = 3 }
+
+# Hostile-line integration stress tests run single-threaded per language and
+# need a 180s ceiling under llvm-cov instrumentation without serializing CPUs.
+[[profile.default.overrides]]
+filter = "package(nishiki-tests) & test(/^limits::/)"
 slow-timeout = { period = "60s", terminate-after = 3 }
 
 [profile.ci]

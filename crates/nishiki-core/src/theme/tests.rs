@@ -161,14 +161,14 @@ fn css_variable_and_display_p3_colours_are_preserved_and_overridable() {
 
     let kw = theme.style(["keyword.operator", "source.rust"]);
     assert_eq!(theme.foreground_css(kw), Some("var(--shiki-token-keyword)"));
-    assert!(kw.font.contains(FontStyle::BOLD));
+    assert_eq!(kw.font, FontStyle::BOLD);
     assert_ne!(kw, defaults);
 
     let kw_ctrl = theme.style(["keyword.control.flow", "source.rust"]);
     assert_eq!(kw_ctrl.foreground.to_string(), "#FF00AA");
     assert_eq!(theme.foreground_css(kw_ctrl), None);
     assert!(!kw_ctrl.has_css_foreground());
-    assert!(kw_ctrl.font.contains(FontStyle::BOLD));
+    assert_eq!(kw_ctrl.font, FontStyle::BOLD);
 
     let str_style = theme.style(["string.quoted", "source.js"]);
     assert_eq!(

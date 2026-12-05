@@ -96,10 +96,14 @@ fn a_member_that_starts_with_a_constant_loses_one_character() {
         .iter()
         .map(|(t, s)| (t.as_str(), s.last().map_or("", String::as_str)))
         .collect();
-    assert!(row.contains(&("n", "")));
-    assert!(row.contains(&("ullable", "variable.other.member.hcl")));
-    assert!(row.contains(&("0", "constant.numeric.integer.hcl")));
-    assert!(row.contains(&("*", "keyword.operator.splat.hcl")));
+    for expected in [
+        ("n", ""),
+        ("ullable", "variable.other.member.hcl"),
+        ("0", "constant.numeric.integer.hcl"),
+        ("*", "keyword.operator.splat.hcl"),
+    ] {
+        assert!(row.contains(&expected), "missing {expected:?} in {row:?}");
+    }
 }
 
 #[test]

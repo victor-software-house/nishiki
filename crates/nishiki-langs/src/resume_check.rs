@@ -84,12 +84,10 @@ fn a_script_closed_on_a_full_line_ends_there() {
         let limits = nishiki_core::Limits::builder().nodes(Some(nodes)).build();
         let lines = scopes(crate::Language::Svelte, document, limits, false);
         let after = lines.get(1).map_or(&[][..], Vec::as_slice);
-        assert!(
-            after
-                .iter()
-                .all(|token| !token.contains("source.js") && !token.contains("source.ts")),
-            "node limit {nodes}: {after:?}"
-        );
+        let script_leak = after
+            .iter()
+            .any(|token| token.contains("source.js") || token.contains("source.ts"));
+        assert!(!script_leak, "node limit {nodes}: {after:?}");
     }
 }
 
