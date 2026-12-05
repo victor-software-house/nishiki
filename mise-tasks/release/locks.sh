@@ -29,6 +29,11 @@ update_manifest() {
   fi
 }
 
-for manifest in codegen/Cargo.toml bench/Cargo.toml bench/compare/Cargo.toml; do
+for manifest in \
+  codegen/Cargo.toml \
+  bench/Cargo.toml \
+  bench/compare/Cargo.toml \
+  bench/compare/arborium/Cargo.toml \
+  bench/compare/lumis/Cargo.toml; do
   update_manifest "$manifest"
 done
