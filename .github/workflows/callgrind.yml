@@ -109,3 +109,33 @@ jobs:
       - name: Check the bench workspace
         timeout-minutes: 12
         run: mise run bench:check
+
+  gungraun-ab:
+    name: Gungraun vs Callgrind A/B
+    if: >-
+      ${{ !github.event.pull_request.draft
+      && contains(github.event.pull_request.labels.*.name, 'bench') }}
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        timeout-minutes: 3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Install locked toolchain
+        timeout-minutes: 5
+        uses: victor-software-house/actions/mise@25b3b3835d5dd29be9c32049ffac77fc6b9d4949 # main, 2026-12-03
+        with:
+          mirror-url: ${{ secrets.RELEASE_MIRROR_URL }}
+          mirror-key: ${{ secrets.RELEASE_MIRROR_CI_KEY }}
+          version: 2026.12.2
+      - name: Run Gungraun vs Callgrind A/B
+        timeout-minutes: 20
+        shell: bash
+        run: |
+          mise run gungraun-ab | tee -a "$GITHUB_STEP_SUMMARY"

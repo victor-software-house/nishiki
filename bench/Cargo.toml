@@ -14,7 +14,7 @@ publish = false
 # The comparison keeps a workspace of its own.
 # Its comparators never enter this lock.
 [workspace]
-exclude = ["compare"]
+exclude = ["compare", "gungraun"]
 
 # The library is the corpus loader the benches share.
 # It has no benchmarks of its own.

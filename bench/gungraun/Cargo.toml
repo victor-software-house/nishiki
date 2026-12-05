@@ -1,0 +1,39 @@
+[package]
+name = "nishiki-gungraun-ab"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.100.0"
+description = "Apples-to-apples Gungraun v0.20.1 vs Callgrind comparison on nishiki oracle fixtures"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+bench = false
+
+[dependencies]
+nishiki = { path = "../../crates/nishiki", features = ["textmate", "json"] }
+
+[dev-dependencies]
+gungraun = "=0.20.1"
+
+[[bench]]
+name = "oracle_callgrind"
+harness = false
+
+[[bench]]
+name = "oracle_dhat"
+harness = false
+
+[lints.rust]
+unsafe_code = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+rust_2018_idioms = { level = "deny", priority = -1 }
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"

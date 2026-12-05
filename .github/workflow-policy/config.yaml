@@ -32,6 +32,10 @@ workflow_policy:
       file: callgrind.yml
       job: bench
       reason: its if skips drafts first, then runs only on the bench label
+    - rule: drafts
+      file: callgrind.yml
+      job: gungraun-ab
+      reason: its if skips drafts first, then runs only on the bench label
   # exceptions:
   #   - rule: permissions
   #     file: release.yml

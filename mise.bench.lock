@@ -46,6 +46,17 @@ conda_deps = [
     "libgomp-16.2.0-he0feb66_7@5ccb58a007fe5626d5765256a0c18b6f",
 ]
 
+[[tools."github:gungraun/gungraun"]]
+version = "0.20.1"
+backend = "github:gungraun/gungraun"
+specifiers = ["0.20.1"]
+
+[tools."github:gungraun/gungraun"."platforms.linux-x64"]
+checksum = "sha256:4acaa0b2ff3fc4ea30270d10f48c5db940986f13677d769efed40da9f0823522"
+checksum_source = "mise-versions"
+url = "https://github.com/gungraun/gungraun/releases/download/v0.20.1/gungraun-runner-v0.20.1-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/gungraun/gungraun/releases/assets/804183827"
+
 [[tools.packslip]]
 version = "1.11.5"
 backend = "packslip:packslip.dev"
