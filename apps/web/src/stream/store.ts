@@ -385,14 +385,15 @@ class LabRuntime {
     this.emitHud(this.currentSnapshot());
   }
 
-  step(delta: number): void {
+  step(delta: number): boolean {
     if (this.frames.length === 0) {
-      return;
+      return false;
     }
     this.stopTimer();
     this.paused = true;
     const base = this.currentIdx < 0 ? (delta > 0 ? 0 : this.frames.length - 1) : this.currentIdx;
     this.paintFrame(base + delta, false);
+    return true;
   }
 
   /**

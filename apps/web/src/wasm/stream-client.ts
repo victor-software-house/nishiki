@@ -9,6 +9,7 @@ export interface StreamReplayResult {
 }
 
 interface PendingRequest {
+  readonly params: StreamReplayParams;
   readonly resolve: (res: StreamReplayResult) => void;
   readonly reject: (err: Error) => void;
 }
@@ -17,6 +18,15 @@ let worker: Worker | null = null;
 let workerUnavailable = false;
 let nextId = 1;
 const pending = new Map<number, PendingRequest>();
+
+function runOnMainThread(params: StreamReplayParams): Promise<StreamReplayResult> {
+  return loadNishikiWasm().then((wasm) => {
+    const t0 = performance.now();
+    const frames = wasm.streamReplay(params);
+    const computeMs = Math.round((performance.now() - t0) * 10) / 10;
+    return { frames, computeMs };
+  });
+}
 
 function ensureWorker(): Worker | null {
   if (workerUnavailable || typeof Worker === "undefined") {
@@ -35,17 +45,18 @@ function ensureWorker(): Worker | null {
         if (msg.ok) {
           entry.resolve({ frames: msg.frames, computeMs: msg.computeMs });
         } else {
-          entry.reject(new Error(msg.error));
+          void runOnMainThread(entry.params).then(entry.resolve, entry.reject);
         }
       });
       worker.addEventListener("error", () => {
         workerUnavailable = true;
         worker?.terminate();
         worker = null;
-        for (const [, entry] of pending) {
-          entry.reject(new Error("Stream worker terminated"));
-        }
+        const inflight = [...pending.values()];
         pending.clear();
+        for (const entry of inflight) {
+          void runOnMainThread(entry.params).then(entry.resolve, entry.reject);
+        }
       });
     } catch {
       workerUnavailable = true;
@@ -57,23 +68,18 @@ function ensureWorker(): Worker | null {
 
 /**
  * Computes a complete streaming replay timeline off the main thread via a
- * dedicated WebAssembly Worker, falling back to main-thread WASM if Workers
- * are unavailable.
+ * dedicated WebAssembly Worker, falling back cleanly to main-thread WASM if
+ * the Worker fails or is unavailable.
  */
 export function computeStreamReplay(params: StreamReplayParams): Promise<StreamReplayResult> {
   const activeWorker = ensureWorker();
   if (!activeWorker) {
-    return loadNishikiWasm().then((wasm) => {
-      const t0 = performance.now();
-      const frames = wasm.streamReplay(params);
-      const computeMs = Math.round((performance.now() - t0) * 10) / 10;
-      return { frames, computeMs };
-    });
+    return runOnMainThread(params);
   }
 
   return new Promise<StreamReplayResult>((resolve, reject) => {
     const id = nextId++;
-    pending.set(id, { resolve, reject });
+    pending.set(id, { params, resolve, reject });
     const req: StreamWorkerRequest = { id, params };
     activeWorker.postMessage(req);
   });

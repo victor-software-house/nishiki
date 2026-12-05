@@ -537,10 +537,7 @@ export const Workbench = Html.component({
           flickerDrawerSide: null,
         });
       },
-      StepFrame: ({ delta }) => {
-        labRuntime.step(delta);
-        return $.evolve({ paused: true });
-      },
+      StepFrame: ({ delta }) => (labRuntime.step(delta) ? $.evolve({ paused: true }) : $),
       ResizedStream: ({ cols, rows }) =>
         cols === $.model.cols && rows === $.model.rows
           ? $
