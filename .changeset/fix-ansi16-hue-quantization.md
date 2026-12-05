@@ -1,5 +1,4 @@
 ---
-"nishiki-render": patch
 "nishiki": patch
 ---
 

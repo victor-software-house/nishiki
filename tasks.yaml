@@ -15,6 +15,11 @@ queue:
     notes:
       - 2026-12-01, non-breaking CLI, bindings, codegen, perf, and hygiene move to 0.2.x.
       - 2026-12-02, 0.2.0-rc.1 published all 8 crates (v0.2.0-rc.1) with docs.rs 8/8 green.
+      - >-
+        2026-12-04, 0.2.0-rc.4 verified downstream in rawr#109 (2.14x faster cold,
+        1.56x faster warm, ANSI snapshots), fixed ColorDepth::Ansi16 hue quantization
+        (#235), and validated streaming in the Effect UI Ghostty Stream Lab (#237);
+        operator approved dropping prerelease rc for stable 0.2.0.
 
   - id: NSK-022
     title: Build nishiki-cli and JS/TS bindings (N-API and lean WASM) in 0.2.x
