@@ -143,8 +143,12 @@ fn an_interpolation_goes_on_across_lines_until_its_closing_brace() {
         "{middle:?}"
     );
     let last = lex_in(&mut highlighter, &mut state, "  a: 2 }.a } c }");
-    assert!(last.contains(&("}".to_owned(), "keyword.other.substitution.end".to_owned())));
-    assert!(last.contains(&("c".to_owned(), "variable.graphql".to_owned())));
+    for expected in [
+        ("}".to_owned(), "keyword.other.substitution.end".to_owned()),
+        ("c".to_owned(), "variable.graphql".to_owned()),
+    ] {
+        assert!(last.contains(&expected), "missing {expected:?} in {last:?}");
+    }
 }
 
 #[test]

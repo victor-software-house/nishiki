@@ -63,10 +63,8 @@ fn the_space_class_is_the_lexers() {
 #[test]
 fn an_alternation_of_words_dispatches_on_its_first_byte() {
     let code = written(r"\b(?:assert|lua|ipairs|lpeg)\b");
-    assert!(
-        code.contains("matchbyte_at(lx,pos){Some(b'a')=>{"),
-        "{code}"
-    );
+    let has_dispatch = code.contains("matchbyte_at(lx,pos){Some(b'a')=>{");
+    assert!(has_dispatch, "{code}");
     let ell = code.find("Some(b'l')=>").expect("a bucket for l");
     let rest = code.get(ell..).unwrap_or_default();
     let (lua, lpeg) = (rest.find("b'u'"), rest.find("b'p'"));
@@ -74,10 +72,8 @@ fn an_alternation_of_words_dispatches_on_its_first_byte() {
         lua.is_some() && lua < lpeg,
         "the l bucket tries lua before lpeg: {code}"
     );
-    assert!(
-        !written(r"(?:ab|ac|bd)x").contains("Some(b'a')=>{"),
-        "two first bytes give no dispatch"
-    );
+    let no_dispatch = !written(r"(?:ab|ac|bd)x").contains("Some(b'a')=>{");
+    assert!(no_dispatch, "two first bytes give no dispatch");
 }
 
 #[test]

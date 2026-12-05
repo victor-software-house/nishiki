@@ -78,8 +78,10 @@ mod tests {
     fn test_data_grammars_rejects_test_only_and_allows_shipped() {
         let root = root().expect("repo root");
         let test_only = test_data_grammars(&root).expect("parse licences.ts");
-        assert!(test_only.contains("abap"));
-        assert!(!test_only.contains("proto"));
+        assert_eq!(
+            (test_only.contains("abap"), test_only.contains("proto")),
+            (true, false)
+        );
         assert!(ensure_shippable(&test_only, "proto").is_ok());
         assert!(ensure_shippable(&test_only, "abap").is_err());
     }

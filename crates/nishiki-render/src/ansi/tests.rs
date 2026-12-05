@@ -41,10 +41,15 @@ fn reused_ansi_renderer_invalidates_cache_across_highlighters() {
     let theme = sample_theme();
     let mut renderer = AnsiRenderer::new(AnsiOptions::new());
     let first = renderer.highlight("let", MiniSyntax, &theme);
-    assert!(first.contains("38;2;255;0;0m"));
-
     let second = renderer.highlight("let", AltSyntax, &theme);
-    assert!(second.contains("38;2;0;255;0m"));
+    assert_eq!(
+        (
+            first.contains("38;2;255;0;0m"),
+            second.contains("38;2;0;255;0m"),
+        ),
+        (true, true),
+        "first={first:?} second={second:?}"
+    );
 }
 
 #[test]
@@ -144,8 +149,11 @@ fn fill_background_and_dec_2026_sync_frame_wrap_output() {
     let out = renderer.highlight("let", MiniSyntax, &theme);
     assert!(out.starts_with(SYNC_START));
     assert!(out.ends_with(SYNC_END));
-    assert!(out.contains("48;2;30;30;30m"));
-    assert!(out.contains("\x1b[K\x1b[0m"));
+    let missing: Vec<_> = ["48;2;30;30;30m", "\x1b[K\x1b[0m"]
+        .into_iter()
+        .filter(|needle| !out.contains(needle))
+        .collect();
+    assert!(missing.is_empty(), "missing {missing:?} in {out:?}");
 }
 
 #[test]
@@ -199,7 +207,6 @@ fn provisional_tail_blends_in_truecolor_and_faints_in_ansi256() {
         &theme,
         &mut out_tc,
     );
-    assert!(out_tc.contains("38;2;117;117;117mtail"));
 
     let mut c256 = AnsiRenderer::new(
         AnsiOptions::builder()
@@ -215,7 +222,14 @@ fn provisional_tail_blends_in_truecolor_and_faints_in_ansi256() {
         &theme,
         &mut out_256,
     );
-    assert!(out_256.contains("\x1b[2mtail"));
+    assert_eq!(
+        (
+            out_tc.contains("38;2;117;117;117mtail"),
+            out_256.contains("\x1b[2mtail"),
+        ),
+        (true, true),
+        "out_tc={out_tc:?} out_256={out_256:?}"
+    );
 }
 
 #[test]

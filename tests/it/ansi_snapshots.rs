@@ -194,9 +194,13 @@ fn ansi_depths_fill_line_sync_frame_and_control_neutralization() {
     let hostile = format!("let payload = {q}\x1b]52;c;YWJj\x07\x1b[2J{q};", q = '"');
     let mut renderer = AnsiRenderer::new(AnsiOptions::new());
     let sanitized = renderer.highlight(&hostile, Language::Rust, &themes::GITHUB_DARK);
+    let leaked: Vec<_> = ["\x1b]52;", "\x1b[2J"]
+        .into_iter()
+        .filter(|seq| sanitized.contains(seq))
+        .collect();
     assert!(
-        !sanitized.contains("\x1b]52;") && !sanitized.contains("\x1b[2J"),
-        "control bytes in source text must never leak as raw ANSI escapes: {sanitized:?}"
+        leaked.is_empty(),
+        "control bytes in source text must never leak as raw ANSI escapes ({leaked:?}): {sanitized:?}"
     );
     let _ = writeln!(out, "=== control_neutralized ===");
     out.push_str(&visible_ansi(&sanitized));

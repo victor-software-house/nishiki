@@ -34,11 +34,12 @@ fn code_that_its_line_closes_is_a_line_of_ruby() {
 #[test]
 fn code_opens_inside_a_quoted_value() {
     let scopes = scopes_of(Language::Erb, r#"<a href="<%= url %>">"#, "<%=");
-    assert!(
-        scopes.contains(&"string.quoted.double.html".to_owned())
-            && scopes.contains(&"meta.embedded.line.erb".to_owned()),
-        "{scopes:?}"
-    );
+    for expected in ["string.quoted.double.html", "meta.embedded.line.erb"] {
+        assert!(
+            scopes.iter().any(|scope| scope == expected),
+            "missing {expected:?} in {scopes:?}"
+        );
+    }
 }
 
 /// ERB's injection replaces the HTML grammar's, so a bare `<` is text.
