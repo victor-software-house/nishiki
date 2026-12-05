@@ -11,7 +11,10 @@ use std::{fmt, fs, io};
 use nishiki::Language;
 
 pub mod report;
+pub mod sim_flicker;
+pub mod sim_lane;
 pub mod sim_scenarios;
+pub mod sim_schedule;
 pub mod timing;
 pub mod traces;
 

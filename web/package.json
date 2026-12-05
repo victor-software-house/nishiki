@@ -1,0 +1,30 @@
+{
+  "name": "nishiki-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "bun check -b",
+    "lint": "oxlint --type-aware --type-check"
+  },
+  "dependencies": {
+    "@effect/platform-browser": "4.2.0",
+    "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@9a74c82",
+    "@effect/ui-kit": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9a74c82",
+    "effect": "4.2.0",
+    "ghostty-web": "0.4.0",
+    "motion": "15.0.1"
+  },
+  "devDependencies": {
+    "@cloudflare/oxlint-config": "0.2.0",
+    "@limegrass/eslint-plugin-import-alias": "1.6.1",
+    "@tailwindcss/vite": "4.2.2",
+    "@types/node": "26.6.11",
+    "oxlint": "1.96.0",
+    "tailwindcss": "4.2.2",
+    "tsrs": "7.1.0-beta.tsrs9",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  }
+}

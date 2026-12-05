@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
-#MISE description="Launch the live ghostty-web 0.4.0 streaming simulator"
+#MISE description="Launch the live Effect UI Ghostty streaming lab"
 set -euo pipefail
-bun bench/ghostty-sim/serve.ts "$@"
+bun web/serve.ts "$@"
