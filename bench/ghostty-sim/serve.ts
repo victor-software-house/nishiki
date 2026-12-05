@@ -177,8 +177,8 @@ function spawnStreamSim(
     : "github-dark";
   const depth = ALLOWED_DEPTHS.has(p.get("depth") ?? "") ? (p.get("depth") as string) : "truecolor";
   const chunkBytes = clampInt(p.get("chunkBytes"), 12, 1, 1024);
-  const rateTps = clampInt(p.get("rateTps"), 250, 0, 500_000);
   const durationS = clampFloat(p.get("durationS"), 20, 0, 600);
+  const rateTps = clampInt(p.get("rateTps"), durationS === 0 ? 0 : 250, 0, 500_000);
   const loopPauseMs = clampInt(p.get("loopPauseMs"), 1800, 0, 15_000);
   const loop = p.get("loop") === "1" || p.get("loop") === "true";
   const cols = clampInt(p.get("cols"), 88, 40, 240);
@@ -305,6 +305,13 @@ async function main(): Promise<void> {
         ws.data.proc = proc;
       },
       message(ws, message) {
+        if (ws.data.kind === "compare" || ws.data.kind === "stream") {
+          if (typeof message === "string" && ws.data.proc) {
+            if (message === "pause") ws.data.proc.kill("SIGSTOP");
+            else if (message === "resume") ws.data.proc.kill("SIGCONT");
+          }
+          return;
+        }
         if (ws.data.kind !== "pty") return;
         const term = ws.data.proc?.terminal;
         if (!term) return;
@@ -322,6 +329,7 @@ async function main(): Promise<void> {
         }
       },
       close(ws) {
+        ws.data.proc?.kill("SIGCONT");
         ws.data.proc?.kill();
       },
     },

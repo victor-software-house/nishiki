@@ -189,13 +189,42 @@ pub fn build_schedule(
         .collect()
 }
 
+/// Conservative terminal cell width for one scalar (1 for narrow, 2 for East
+/// Asian wide and emoji ranges, 0 for combining marks and control codes).
+fn char_display_width(ch: char) -> usize {
+    let cp = u32::from(ch);
+    if cp < 0x20 || cp == 0x7f || matches!(cp, 0x0300..=0x036f | 0x200b..=0x200f | 0xfe00..=0xfe0f)
+    {
+        return 0;
+    }
+    if matches!(
+        cp,
+        0x1100..=0x115f
+            | 0x2e80..=0xa4cf
+            | 0xac00..=0xd7a3
+            | 0xf900..=0xfaff
+            | 0xfe10..=0xfe6f
+            | 0xff00..=0xff60
+            | 0xffe0..=0xffe6
+            | 0x1f300..=0x1faff
+            | 0x20000..=0x3fffd
+    ) {
+        return 2;
+    }
+    1
+}
+
 /// Counts visual terminal rows occupied by `line` at `cols` terminal columns
-/// (expanding tabs to 4 columns for conservative wrap prevention).
+/// using standard 8-column tab stops and conservative wide-character widths.
 fn visual_rows(line: &str, cols: usize) -> usize {
     let width = cols.max(1);
     let mut columns = 0usize;
     for ch in line.chars() {
-        columns += if ch == '\t' { 4 } else { 1 };
+        columns = if ch == '\t' {
+            (columns / 8 + 1) * 8
+        } else {
+            columns.saturating_add(char_display_width(ch))
+        };
     }
     if columns == 0 { 1 } else { columns.div_ceil(width) }
 }

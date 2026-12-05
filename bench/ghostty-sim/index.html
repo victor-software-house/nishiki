@@ -463,10 +463,9 @@ function patchGhosttyTerminal(term, { sendPty = null, onStreamWheel = null } = {
   const canvas = term.canvas;
   if (!canvas) return;
 
-  const isAppMouse = () => {
-    const wt = term.wasmTerm;
-    return Boolean(wt && (wt.isAlternateScreen() || wt.hasMouseTracking()));
-  };
+  const isAltScreen = () => Boolean(term.wasmTerm?.isAlternateScreen());
+  const hasMouse = () => Boolean(term.wasmTerm?.hasMouseTracking());
+  const isAppMouse = () => isAltScreen() || hasMouse();
 
   const toCell = (ev) => {
     const rect = canvas.getBoundingClientRect();
@@ -486,7 +485,7 @@ function patchGhosttyTerminal(term, { sendPty = null, onStreamWheel = null } = {
     ev.stopPropagation();
     ev.stopImmediatePropagation();
     sm?.clearSelection();
-    if (!sendPty) return;
+    if (!sendPty || !hasMouse()) return;
     const { col, row } = toCell(ev);
     const suffix = press ? "M" : "m";
     sendPty(`\x1b[<${code | modBits(ev)};${col};${row}${suffix}`);
@@ -557,7 +556,7 @@ function patchGhosttyTerminal(term, { sendPty = null, onStreamWheel = null } = {
   canvas.addEventListener(
     "wheel",
     (ev) => {
-      if (isAppMouse() && sendPty) {
+      if (hasMouse() && sendPty) {
         ev.preventDefault();
         ev.stopPropagation();
         ev.stopImmediatePropagation();
@@ -724,9 +723,47 @@ function jumpToFrame(idx) {
   showFrame(clamped, true);
 }
 
+let replayTimer = null;
+
+function stopReplay() {
+  if (replayTimer !== null) {
+    clearTimeout(replayTimer);
+    replayTimer = null;
+  }
+}
+
+function sendStreamControl(cmd) {
+  if (streamWs?.readyState === WebSocket.OPEN) {
+    streamWs.send(cmd);
+  }
+}
+
 function setPaused(next) {
+  stopReplay();
   paused = next;
   $("pause").textContent = paused ? "Resume" : "Pause";
+  sendStreamControl(paused ? "pause" : "resume");
+}
+
+function resumeFromCurrentFrame() {
+  stopReplay();
+  paused = false;
+  $("pause").textContent = "Pause";
+  if (lastFrameIdx >= 0 && lastFrameIdx < frames.length - 1) {
+    const stepForward = () => {
+      if (paused) return;
+      if (lastFrameIdx < frames.length - 1) {
+        showFrame(lastFrameIdx + 1, false);
+        replayTimer = setTimeout(stepForward, 24);
+      } else {
+        replayTimer = null;
+        sendStreamControl("resume");
+      }
+    };
+    stepForward();
+  } else {
+    sendStreamControl("resume");
+  }
 }
 
 function computeStreamDims() {
@@ -790,9 +827,11 @@ function startCompareStream() {
     if (ws !== streamWs) return;
     const f = JSON.parse(ev.data);
     if (f.pass !== currentPass) {
+      if (paused) return;
       currentPass = f.pass;
       frames = [];
       flickerLog = [];
+      lastFrameIdx = -1;
       needsWarmWrite = true;
       $("drawer-fast").hidden = true;
       $("drawer-zero").hidden = true;
@@ -805,15 +844,9 @@ function startCompareStream() {
       }
     }
     $("scrub").max = String(frames.length - 1);
-    if (!paused) {
+    if (!paused && replayTimer === null) {
       showFrame(idx, needsWarmWrite);
       needsWarmWrite = false;
-    } else if (lastFrameIdx >= 0) {
-      const shown = frames[lastFrameIdx];
-      if (shown) {
-        $("scrub-info").textContent =
-          `paused · frame ${lastFrameIdx + 1}/${frames.length} · ${shown.chunks}/${shown.total_chunks} ch`;
-      }
     }
   };
 
@@ -991,9 +1024,10 @@ $("tab-pty").addEventListener("click", () => switchTab("pty"));
 $("pty-reconnect").addEventListener("click", connectPty);
 $("restart").addEventListener("click", startCompareStream);
 $("pause").addEventListener("click", () => {
-  setPaused(!paused);
-  if (!paused && frames.length > 0) {
-    showFrame(frames.length - 1, true);
+  if (paused) {
+    resumeFromCurrentFrame();
+  } else {
+    setPaused(true);
   }
 });
 $("scrub").addEventListener("input", () => {
