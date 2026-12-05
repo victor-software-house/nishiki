@@ -5,26 +5,6 @@ use nishiki_core::{Color, FontStyle};
 
 use super::ColorDepth;
 
-/// Standard 16 ANSI colours in `(r, g, b)` order: normal 0..8, bright 8..16.
-const ANSI16_RGB: [(u8, u8, u8); 16] = [
-    (0, 0, 0),
-    (128, 0, 0),
-    (0, 128, 0),
-    (128, 128, 0),
-    (0, 0, 128),
-    (128, 0, 128),
-    (0, 128, 128),
-    (192, 192, 192),
-    (128, 128, 128),
-    (255, 0, 0),
-    (0, 255, 0),
-    (255, 255, 0),
-    (0, 0, 255),
-    (255, 0, 255),
-    (0, 255, 255),
-    (255, 255, 255),
-];
-
 const CUBE_LEVELS: [u8; 6] = [0, 95, 135, 175, 215, 255];
 
 #[inline]
@@ -36,20 +16,72 @@ fn dist_sq(a: (u8, u8, u8), b: (u8, u8, u8)) -> u32 {
 }
 
 /// Maps an sRGB [`Color`] to the nearest 16-colour ANSI palette index
-/// (`0..16`).
+/// (`0..16`), preserving chromatic hue for modern low-saturation themes.
+///
+/// Naive Euclidean sRGB distance against `(192, 192, 192)` collapses pastel
+/// syntax colours (such as `#79b8ff`, `#f97583`, and `#b392f0`) into light
+/// grey (`7`). Neutral greys (`chroma < 28`, with black below `luma < 45`),
+/// tinted near-black theme backgrounds (`max_c < 80 && chroma < 60`, with
+/// black below `luma < 55`), and near-white tints (`min_c > 224`) stay on the
+/// greyscale ramp, while chromatic colours map by integer HSV hue.
 #[must_use]
 pub(super) fn to_ansi16(color: Color) -> u8 {
-    let rgb = (color.r, color.g, color.b);
-    let mut best_idx = 0_u8;
-    let mut best_dist = u32::MAX;
-    for (idx, &entry) in ANSI16_RGB.iter().enumerate() {
-        let d = dist_sq(rgb, entry);
-        if d < best_dist {
-            best_dist = d;
-            best_idx = u8::try_from(idx).unwrap_or(0);
-        }
+    let r = u32::from(color.r);
+    let g = u32::from(color.g);
+    let b = u32::from(color.b);
+    let max_c = r.max(g).max(b);
+    let min_c = r.min(g).min(b);
+    let chroma = max_c - min_c;
+
+    // Achromatic ramp (including tinted near-black backgrounds such as
+    // Solarized Dark `#002b36` and Cobalt `#193549`, and near-white
+    // backgrounds such as Solarized Light `#fdf6e3`): black (0), dark grey
+    // (8), light grey (7), bright white (15). Deep saturated darks (`chroma
+    // >= 60`, such as `#00004f` or `#4f0000`) keep their chromatic hue.
+    let tinted_dark = chroma >= 28 && max_c < 80 && chroma < 60;
+    if chroma < 28 || tinted_dark || min_c > 224 {
+        let luma = (299 * r + 587 * g + 114 * b) / 1000;
+        let black_cutoff = if tinted_dark { 55 } else { 45 };
+        return if luma < black_cutoff {
+            0
+        } else if luma < 135 {
+            8
+        } else if luma < 215 {
+            7
+        } else {
+            15
+        };
     }
-    best_idx
+
+    // Integer HSV hue in degrees [0, 360).
+    let hue_deg: u32 = if max_c == r {
+        if g >= b { (60 * (g - b)) / chroma } else { 360 - (60 * (b - g)) / chroma }
+    } else if max_c == g {
+        if b >= r {
+            120 + (60 * (b - r)) / chroma
+        } else {
+            120 - (60 * (r - b)) / chroma
+        }
+    } else if r >= g {
+        240 + (60 * (r - g)) / chroma
+    } else {
+        240 - (60 * (g - r)) / chroma
+    };
+
+    // Standard 16-colour ANSI chromatic indices: red=1, green=2, yellow=3,
+    // blue=4, magenta=5, cyan=6.
+    let base: u8 = match hue_deg {
+        20..75 => 3,
+        75..160 => 2,
+        160..205 => 6,
+        205..250 => 4,
+        250..335 => 5,
+        _ => 1,
+    };
+
+    let avg = (r + g + b) / 3;
+    let bright = max_c >= 175 || avg >= 140;
+    if bright { base + 8 } else { base }
 }
 
 #[inline]
