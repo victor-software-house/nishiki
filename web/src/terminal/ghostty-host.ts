@@ -46,7 +46,21 @@ export const THEME_PALETTES = {
   "vitesse-dark": { bg: "#121212", fg: "#dbd7ca" },
 } as const satisfies Record<string, ThemePalette>;
 
+const dynamicPalettes = new Map<string, ThemePalette>();
+
+export function registerThemePalettes(
+  themes: ReadonlyArray<{ readonly name: string; readonly bg: string; readonly fg: string }>,
+): void {
+  for (const t of themes) {
+    dynamicPalettes.set(t.name, { bg: t.bg, fg: t.fg });
+  }
+}
+
 export function resolvePalette(name: string): ThemePalette {
+  const dyn = dynamicPalettes.get(name);
+  if (dyn) {
+    return dyn;
+  }
   const entry = Object.entries(THEME_PALETTES).find(([k]) => k === name);
   return entry ? entry[1] : THEME_PALETTES["github-dark"];
 }
@@ -156,6 +170,10 @@ export class GhosttyViewport {
     const ro = new ResizeObserver(() => {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
+        const rect = this.host.getBoundingClientRect();
+        if (rect.width < 32 || rect.height < 32) {
+          return;
+        }
         const next = fitGrid(this.host);
         if (next.cols === this.cols && next.rows === this.rows) {
           return;
@@ -164,7 +182,7 @@ export class GhosttyViewport {
         this.rows = next.rows;
         this.term.resize(next.cols, next.rows);
         opts.onResize?.(next.cols, next.rows);
-      }, 120);
+      }, 50);
     });
     ro.observe(host);
     this.cleanupFns.push(() => {

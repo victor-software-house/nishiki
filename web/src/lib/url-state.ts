@@ -14,7 +14,7 @@ export interface UrlParamsState {
 
 const DEFAULTS: UrlParamsState = {
   tab: null,
-  scenario: "polyglot-md",
+  scenario: "agent-uv-docker",
   theme: "github-dark",
   depth: "truecolor",
   cadence: "llm",

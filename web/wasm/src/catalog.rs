@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use nishiki::{Color, ColorScheme, Language, Theme, grammars, themes};
 use serde::Serialize;
 
-use crate::assets::{HONO_WORKERS_MD, POLYGLOT_MD, RECOLOR_STRESS_RS, RUST_DEEP_RS};
+use crate::assets::{HONO_WORKERS_MD, POLYGLOT_MD, RECOLOR_STRESS_RS, RUST_DEEP_RS, UV_DOCKER_MD};
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -52,6 +52,20 @@ pub(crate) struct BuiltinScenario {
 
 pub(crate) const SCENARIOS: &[BuiltinScenario] = &[
     BuiltinScenario {
+        id: "agent-uv-docker",
+        group: "corpus",
+        label: "uv in Docker · 20 KiB Markdown/Dockerfile/Bash/TOML/Python",
+        language: Language::Markdown,
+        text: UV_DOCKER_MD,
+    },
+    BuiltinScenario {
+        id: "agent-hono-workers",
+        group: "corpus",
+        label: "Hono Cloudflare Workers · 9 KiB Markdown/TS/Bash/JSON",
+        language: Language::Markdown,
+        text: HONO_WORKERS_MD,
+    },
+    BuiltinScenario {
         id: "polyglot-md",
         group: "probe",
         label: "Polyglot Markdown stream (Fast vs ZeroFlicker)",
@@ -71,13 +85,6 @@ pub(crate) const SCENARIOS: &[BuiltinScenario] = &[
         label: "Deep Rust generics and lifetimes",
         language: Language::Rust,
         text: RUST_DEEP_RS,
-    },
-    BuiltinScenario {
-        id: "agent-hono-workers",
-        group: "corpus",
-        label: "Hono Cloudflare Workers Markdown reply (9 KiB)",
-        language: Language::Markdown,
-        text: HONO_WORKERS_MD,
     },
 ];
 

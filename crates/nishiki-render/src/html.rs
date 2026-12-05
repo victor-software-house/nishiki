@@ -50,7 +50,7 @@ impl HtmlHooks for NoHooks {}
 /// Sans-IO HTML syntax highlight renderer.
 ///
 /// Caches pre-formatted opening `<span>` tags per interned
-/// [`Stack`](nishiki_core::Stack) inside a
+/// [`Stack`] inside a
 /// flat buffer keyed by highlighter arena and theme identity, and coalesces
 /// consecutive tokens with equal resolved styles.
 #[derive(Clone, Debug)]

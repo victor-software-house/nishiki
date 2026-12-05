@@ -9,6 +9,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use crate::arena::{Arena, Frame, ROOT, Scopes};
 use crate::context::{Context, HasCoreScratch, Line};
 use crate::limits::{Limit, Limits, LineReport};
+use crate::theme::SmallStack;
 use crate::{Stack, State, Style, Theme, Token};
 
 /// What a [`Highlighter`] lexes, such as a compiled language or `TextMate`
@@ -482,10 +483,8 @@ impl Store {
         stack: u32,
         parent: u32,
     ) -> Style {
-        let mut inline = [0_u32; INLINE_UNCACHED];
-        inline[0] = stack;
-        let mut len = 1_usize;
-        let mut spilled = Vec::new();
+        let mut uncached = SmallStack::<u32, INLINE_UNCACHED>::new(0);
+        uncached.push(stack);
         let mut node = parent;
         let mut style = theme.defaults();
         while node != ROOT {
@@ -497,23 +496,10 @@ impl Store {
                 style = cached;
                 break;
             }
-            if let Some(slot) = inline.get_mut(len) {
-                *slot = node;
-            } else {
-                if spilled.is_empty() {
-                    spilled.extend_from_slice(&inline);
-                }
-                spilled.push(node);
-            }
-            len += 1;
+            uncached.push(node);
             node = arena.parent(node);
         }
-        let uncached = if spilled.is_empty() {
-            inline.get(..len).unwrap_or_default()
-        } else {
-            spilled.as_slice()
-        };
-        theme.apply_uncached_chain(arena, uncached, &mut style, by_stack);
+        theme.apply_uncached_chain(arena, uncached.as_slice(), &mut style, by_stack);
         style
     }
 }

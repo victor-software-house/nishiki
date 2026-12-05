@@ -402,14 +402,16 @@ impl Trie {
         self.children.find(&self.nodes, node, part)
     }
 
-    /// Applies the rule for the innermost scope of `path`, outermost first,
-    /// to `style`: the attributes the rule sets replace those in `style`.
-    pub(super) fn apply(&self, path: &[&str], style: &mut Style) {
-        let Some((scope, outer)) = path.split_last() else {
-            return;
-        };
-        let outer = outer.iter().rev().copied();
-        self.apply_scope(scope, &outer, style);
+    #[inline]
+    fn matching_rule<'a>(
+        &self,
+        node: usize,
+        outer: &(impl Iterator<Item = &'a str> + Clone),
+    ) -> Option<&Rule> {
+        match &*self.nodes[node].ordered {
+            [only] if only.parents.is_empty() => Some(only),
+            rules => rules.iter().find(|rule| rule.matches(outer.clone())),
+        }
     }
 
     /// Applies the rule for `scope` with enclosing scopes `outer` (innermost
@@ -425,11 +427,7 @@ impl Trie {
         style: &mut Style,
     ) {
         let index = walk_scope_parts(scope, |node, part| self.find(node, part));
-        let matched = match &*self.nodes[index].ordered {
-            [only] if only.parents.is_empty() => Some(only),
-            rules => rules.iter().find(|rule| rule.matches(outer.clone())),
-        };
-        if let Some(rule) = matched {
+        if let Some(rule) = self.matching_rule(index, outer) {
             style.font = rule.font_style.unwrap_or(style.font);
             if self.has_css {
                 apply_rule_colors(&rule.colors, style);
@@ -455,10 +453,7 @@ impl Trie {
             scope,
             |node, part| self.find(node, part),
             |node| {
-                let matched = match &*self.nodes[node].ordered {
-                    [only] if only.parents.is_empty() => Some(only),
-                    rules => rules.iter().find(|rule| rule.matches(outer.clone())),
-                }?;
+                let matched = self.matching_rule(node, &outer)?;
                 Some(super::explain::RuleView {
                     parents: matched.parents.iter().map(String::as_str).collect(),
                     foreground: matched.colors.foreground,

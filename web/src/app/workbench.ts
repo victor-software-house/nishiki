@@ -28,14 +28,14 @@ import { readUrlState, writeUrlState } from "@/lib/url-state";
 import { MountPlayground } from "@/playground/playground-mount";
 import { MountLinuxSandbox, sendSandboxCommand } from "@/sandbox/sandbox-mount";
 import type { HudSnapshot } from "@/stream/store";
-import { decodeCompareFrame, labRuntime } from "@/stream/store";
+import { labRuntime } from "@/stream/store";
 import {
   ensureGhosttyReady,
   fitGrid,
   GhosttyViewport,
   resolvePalette,
 } from "@/terminal/ghostty-host";
-import { loadNishikiWasm } from "@/wasm/nishiki-wasm";
+import { loadNishikiWasm, preloadSandboxModule } from "@/wasm/nishiki-wasm";
 
 const M = WorkbenchMsg;
 
@@ -52,7 +52,7 @@ const SANDBOX_INTRO = [
 ].join(" ");
 
 const SANDBOX_NOTICE = [
-  "Lazy-loaded on demand (~10 MB Linux 7.x WASM kernel,",
+  "Preloaded quietly in the background (~10 MB Linux 7.x WASM kernel,",
   "GPL-2.0 source at github.com/pithings/unkernel).",
   "Requires WebAssembly JSPI (Chrome/Edge 137+, Firefox 153+, Safari 27+).",
 ].join(" ");
@@ -64,11 +64,11 @@ const CADENCE_OPTIONS: ReadonlyArray<SelectOption> = [
 ];
 
 const DURATION_OPTIONS: ReadonlyArray<SelectOption> = [
-  { value: "8", label: "8 s" },
+  { value: "6", label: "6 s" },
+  { value: "12", label: "12 s" },
   { value: "20", label: "20 s" },
   { value: "45", label: "45 s" },
   { value: "90", label: "90 s" },
-  { value: "0", label: "Uncapped" },
 ];
 
 type DepthValue = "truecolor" | "256" | "16";
@@ -95,6 +95,7 @@ function snapToModel(s: HudSnapshot): HudModel {
     bytes: s.bytes,
     totalBytes: s.totalBytes,
     elapsedMs: s.elapsedMs,
+    totalDurationMs: s.totalDurationMs,
     fastMibS: s.fastMibS,
     fastChunksS: s.fastChunksS,
     fastP99Us: s.fastP99Us,
@@ -128,45 +129,27 @@ function syncUrl(m: WorkbenchModelType): void {
 }
 
 function triggerCastDownload(m: WorkbenchModelType): void {
-  if (m.serverMode === "static") {
-    const header = JSON.stringify({
-      version: 2,
-      width: m.cols,
-      height: m.rows,
-      title: `nishiki · ${m.scenario} (${m.theme})`,
-    });
-    const useFast = m.layout === "fast";
-    const lines = [header];
-    for (const f of labRuntime.frames) {
-      const ansi = useFast ? f.fast.ansi : f.zero.ansi;
-      lines.push(JSON.stringify([Number((f.t_ms / 1000).toFixed(4)), "o", ansi]));
-    }
-    const blob = new Blob([`${lines.join("\n")}\n`], { type: "text/plain" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${m.scenario}-${m.theme}.cast`;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-    return;
-  }
-
-  const qs = new URLSearchParams({
-    scenario: m.scenario,
-    theme: m.theme,
-    depth: m.depth,
-    stability: m.layout === "fast" ? "fast" : "zero-flicker",
-    cols: String(m.cols),
-    rows: String(m.rows),
+  const header = JSON.stringify({
+    version: 2,
+    width: m.cols,
+    height: m.rows,
+    title: `nishiki · ${m.scenario} (${m.theme})`,
   });
+  const useFast = m.layout === "fast";
+  const lines = [header];
+  for (const f of labRuntime.frames) {
+    const ansi = useFast ? f.fast.ansi : f.zero.ansi;
+    lines.push(JSON.stringify([Number((f.t_ms / 1000).toFixed(4)), "o", ansi]));
+  }
+  const blob = new Blob([`${lines.join("\n")}\n`], { type: "text/plain" });
+  const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
-  link.href = `/api/export-cast?${qs}`;
+  link.href = url;
   link.download = `${m.scenario}-${m.theme}.cast`;
   document.body.append(link);
   link.click();
   link.remove();
+  URL.revokeObjectURL(url);
 }
 
 type StreamHostEvent =
@@ -301,37 +284,57 @@ const MountGhosttyPty = Mount.makeStream(
     ),
 );
 
+function timelineCacheKey(m: WorkbenchModelType): string {
+  return [m.scenario, m.cadence, m.durationS, m.theme, m.depth, m.cols, m.rows].join("|");
+}
+
 function compareStreamSubscription(m: WorkbenchModelType) {
-  const key = [
-    m.serverMode,
-    m.scenario,
-    m.cadence,
-    m.durationS,
-    m.theme,
-    m.depth,
-    m.loop ? "1" : "0",
-    m.cols,
-    m.rows,
-    m.runId,
-  ].join("|");
+  const key = `${timelineCacheKey(m)}|${m.runId}`;
 
   return Subscription.make("compare-stream", key, () =>
     Stream.callback<WorkbenchMsgType>((queue) =>
       Effect.acquireRelease(
         Effect.sync(() => {
-          labRuntime.resetRun();
+          let cancelled = false;
+          const gen = ++labRuntime.generation;
           labRuntime.applyPalette(resolvePalette(m.theme));
+          labRuntime.attachPlaybackCallbacks(
+            (snap) => {
+              if (!cancelled && labRuntime.generation === gen) {
+                Queue.offerUnsafe(queue, M.HudUpdated({ hud: snapToModel(snap) }));
+              }
+            },
+            () => {
+              if (!cancelled && labRuntime.generation === gen) {
+                Queue.offerUnsafe(queue, M.PlaybackEnded());
+              }
+            },
+          );
 
-          if (m.serverMode === "static") {
-            let cancelled = false;
-            let timer: ReturnType<typeof setTimeout> | null = null;
-            let pass = 1;
+          const cacheKey = timelineCacheKey(m);
+          const launchFrames = (frames: typeof labRuntime.frames) => {
+            if (cancelled || labRuntime.generation !== gen) {
+              return;
+            }
+            const initial = labRuntime.loadTimeline(frames, m.loop);
+            if (initial) {
+              Queue.offerUnsafe(queue, M.HudUpdated({ hud: snapToModel(initial) }));
+            }
+            labRuntime.setTabVisible(m.tab === "stream");
+            if (m.tab === "stream") {
+              labRuntime.play();
+            }
+          };
 
+          const cached = labRuntime.getCachedTimeline(cacheKey);
+          if (cached) {
+            launchFrames(cached);
+          } else {
             void loadNishikiWasm().then((wasm) => {
-              if (cancelled) {
+              if (cancelled || labRuntime.generation !== gen) {
                 return;
               }
-              const durationS = m.cadence === "firehose" ? 2.5 : Math.max(2, m.durationS);
+              const durationS = m.cadence === "firehose" ? 4 : Math.max(2, m.durationS);
               const frames = wasm.streamReplay({
                 scenario: m.scenario,
                 theme: m.theme,
@@ -341,109 +344,16 @@ function compareStreamSubscription(m: WorkbenchModelType) {
                 cols: m.cols,
                 rows: m.rows,
               });
-              if (frames.length === 0) {
-                return;
-              }
-
-              let idx = 0;
-              const emitNext = () => {
-                if (cancelled) {
-                  return;
-                }
-                if (labRuntime.paused) {
-                  timer = setTimeout(emitNext, 200);
-                  return;
-                }
-                const baseFrame = frames[idx];
-                if (!baseFrame) {
-                  if (m.loop) {
-                    pass += 1;
-                    idx = 0;
-                    timer = setTimeout(emitNext, 900);
-                  }
-                  return;
-                }
-                const frame = pass === 1 ? baseFrame : { ...baseFrame, pass };
-                const snap = labRuntime.ingestFrame(frame);
-                if (snap) {
-                  Queue.offerUnsafe(queue, M.HudUpdated({ hud: snapToModel(snap) }));
-                }
-                const nextFrame = frames[idx + 1];
-                idx += 1;
-                if (nextFrame) {
-                  const delay = Math.max(12, Math.round(nextFrame.t_ms - baseFrame.t_ms));
-                  timer = setTimeout(emitNext, delay);
-                } else if (m.loop) {
-                  pass += 1;
-                  idx = 0;
-                  timer = setTimeout(emitNext, 1200);
-                }
-              };
-              emitNext();
+              labRuntime.setCachedTimeline(cacheKey, frames);
+              launchFrames(frames);
             });
-
-            return () => {
-              cancelled = true;
-              if (timer !== null) {
-                clearTimeout(timer);
-              }
-              labRuntime.stopReplay();
-            };
           }
 
-          const qs = new URLSearchParams({
-            scenario: m.scenario,
-            cadence: m.cadence,
-            durationS: m.cadence === "firehose" ? "0" : String(m.durationS),
-            theme: m.theme,
-            depth: m.depth,
-            loop: m.loop ? "1" : "0",
-            cols: String(m.cols),
-            rows: String(m.rows),
-          });
-          const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
-          const ws = new WebSocket(`${proto}//${window.location.host}/ws/compare?${qs}`);
-          labRuntime.streamWs = ws;
-
-          let pendingHud: HudModel | null = null;
-          let raf: number | null = null;
-          const flushHud = () => {
-            raf = null;
-            if (pendingHud) {
-              Queue.offerUnsafe(queue, M.HudUpdated({ hud: pendingHud }));
-              pendingHud = null;
-            }
-          };
-
-          ws.onmessage = (ev) => {
-            if (labRuntime.streamWs !== ws) {
-              return;
-            }
-            const frame = decodeCompareFrame(String(ev.data));
-            const snap = labRuntime.ingestFrame(frame);
-            if (!snap) {
-              return;
-            }
-            pendingHud = snapToModel(snap);
-            if (frame.done || frame.new_flickers.length > 0 || frame.seq <= 2) {
-              if (raf !== null) {
-                cancelAnimationFrame(raf);
-              }
-              flushHud();
-            } else if (raf === null) {
-              raf = requestAnimationFrame(flushHud);
-            }
-          };
-
           return () => {
-            if (raf !== null) {
-              cancelAnimationFrame(raf);
+            cancelled = true;
+            if (labRuntime.generation === gen) {
+              labRuntime.stopTimer();
             }
-            labRuntime.stopReplay();
-            if (labRuntime.streamWs === ws) {
-              labRuntime.streamWs = null;
-            }
-            ws.close();
           };
         }),
         (cleanup) => Effect.sync(cleanup),
@@ -451,8 +361,6 @@ function compareStreamSubscription(m: WorkbenchModelType) {
     ),
   );
 }
-
-let activeReplayDispatch: ((snap: HudSnapshot) => void) | null = null;
 
 function isArrayBufferValue(value: unknown): value is ArrayBuffer {
   return Object.prototype.toString.call(value) === "[object ArrayBuffer]";
@@ -516,15 +424,11 @@ function globalKeysSubscription() {
     Stream.callback<WorkbenchMsgType>((queue) =>
       Effect.acquireRelease(
         Effect.sync(() => {
-          activeReplayDispatch = (snap: HudSnapshot) => {
-            Queue.offerUnsafe(queue, M.HudUpdated({ hud: snapToModel(snap) }));
-          };
           const onKey = makeGlobalKeyListener((msg) => {
             Queue.offerUnsafe(queue, msg);
           });
           window.addEventListener("keydown", onKey);
           return () => {
-            activeReplayDispatch = null;
             window.removeEventListener("keydown", onKey);
           };
         }),
@@ -539,7 +443,7 @@ function buildCommands(m: WorkbenchModelType): Array<CommandItem<WorkbenchMsgTyp
     {
       id: "act-pause",
       group: "Playback",
-      label: m.paused ? "Resume stream" : "Pause stream (SIGSTOP)",
+      label: m.paused ? "Play stream" : "Pause stream",
       shortcut: "Space",
       msg: M.TogglePause(),
     },
@@ -567,16 +471,16 @@ function buildCommands(m: WorkbenchModelType): Array<CommandItem<WorkbenchMsgTyp
 
   items.push(
     {
-      id: "act-tab-playground",
-      group: "Views",
-      label: "Switch to Playground & Scope Inspector",
-      msg: M.SetTab({ tab: "playground" }),
-    },
-    {
       id: "act-tab-stream",
       group: "Views",
       label: "Switch to Ghostty Stream Lab",
       msg: M.SetTab({ tab: "stream" }),
+    },
+    {
+      id: "act-tab-playground",
+      group: "Views",
+      label: "Switch to Playground & Scope Inspector",
+      msg: M.SetTab({ tab: "playground" }),
     },
     {
       id: "act-tab-sandbox",
@@ -660,14 +564,14 @@ function renderFlickerBadge(
 
 function formatFooterStatus(model: WorkbenchModelType, pct: number): string {
   if (model.hud.frameCount === 0) {
-    return "connecting...";
+    return "preparing timeline…";
   }
   const prefix = model.paused ? "paused · " : "";
-  const frame = `frame ${model.hud.frameIdx + 1}/${model.hud.frameCount}`;
-  const chunks = `${model.hud.chunks}/${model.hud.totalChunks} ch`;
+  const frame = `${model.hud.frameIdx + 1}/${model.hud.frameCount}`;
+  const elapsed = (model.hud.elapsedMs / 1000).toFixed(1);
+  const total = (model.hud.totalDurationMs / 1000).toFixed(1);
   const kib = `${(model.hud.bytes / 1024).toFixed(1)}/${(model.hud.totalBytes / 1024).toFixed(1)} KiB`;
-  const secs = `${(model.hud.elapsedMs / 1000).toFixed(1)}s`;
-  return `${prefix}pass ${model.hud.pass} · ${frame} · ${chunks} · ${kib} (${pct}%) · ${secs}`;
+  return `${prefix}pass ${model.hud.pass} · ${frame} · ${elapsed}s / ${total}s · ${kib} (${pct}%)`;
 }
 
 export const Workbench = Html.component({
@@ -680,14 +584,14 @@ export const Workbench = Html.component({
     const url = readUrlState();
     const validScenario = props.scenarios.some((s) => s.id === url.scenario)
       ? url.scenario
-      : (props.scenarios[0]?.id ?? "polyglot-md");
+      : (props.scenarios[0]?.id ?? "agent-uv-docker");
     const validTheme = props.themes.includes(url.theme) ? url.theme : "github-dark";
     applyUiMode(url.uiMode);
     const pal = resolvePalette(validTheme);
     document.documentElement.style.setProperty("--term-bg", pal.bg);
     document.documentElement.style.setProperty("--term-fg", pal.fg);
 
-    const defaultTab: TabKind = props.serverMode === "static" ? "playground" : "stream";
+    const defaultTab: TabKind = "stream";
     let initialTab: TabKind = url.tab ?? defaultTab;
     if (initialTab === "pty" && !props.hasPty) {
       initialTab = defaultTab;
@@ -718,7 +622,7 @@ export const Workbench = Html.component({
       ptyMouseTracking: false,
       sandboxBooted: false,
       sandboxBootId: 1,
-      sandboxStatus: "Not booted (zero kernel bytes downloaded until you opt in)",
+      sandboxStatus: "Preloaded · ready to boot Linux 7.x on demand",
       sandboxReady: false,
       openSelect: null,
       paletteOpen: false,
@@ -728,14 +632,15 @@ export const Workbench = Html.component({
     };
   },
 
-  subscriptions: ({ model }) => [
-    globalKeysSubscription(),
-    model.tab === "stream" ? compareStreamSubscription(model) : false,
-  ],
+  subscriptions: ({ model }) => [globalKeysSubscription(), compareStreamSubscription(model)],
 
   update: ($, message) =>
     M.match(message, {
       SetTab: ({ tab }) => {
+        if (tab === "sandbox") {
+          preloadSandboxModule();
+        }
+        labRuntime.setTabVisible(tab === "stream");
         syncUrl({ ...$.model, tab });
         return $.evolve({ tab, openSelect: null, paletteOpen: false });
       },
@@ -747,7 +652,6 @@ export const Workbench = Html.component({
           openSelect: null,
           paletteOpen: false,
           flickerDrawerSide: null,
-          hud: INITIAL_HUD,
         });
       },
       SetTheme: ({ theme }) => {
@@ -757,7 +661,6 @@ export const Workbench = Html.component({
           paused: false,
           openSelect: null,
           paletteOpen: false,
-          hud: INITIAL_HUD,
         });
       },
       SetDepth: ({ depth }) => {
@@ -767,7 +670,6 @@ export const Workbench = Html.component({
           paused: false,
           openSelect: null,
           paletteOpen: false,
-          hud: INITIAL_HUD,
         });
       },
       SetCadence: ({ cadence }) => {
@@ -777,7 +679,6 @@ export const Workbench = Html.component({
           paused: false,
           openSelect: null,
           paletteOpen: false,
-          hud: INITIAL_HUD,
         });
       },
       SetDuration: ({ durationS }) => {
@@ -787,12 +688,12 @@ export const Workbench = Html.component({
           paused: false,
           openSelect: null,
           paletteOpen: false,
-          hud: INITIAL_HUD,
         });
       },
       SetLoop: ({ loop }) => {
+        labRuntime.setLoop(loop);
         syncUrl({ ...$.model, loop });
-        return $.evolve({ loop, paused: false, hud: INITIAL_HUD });
+        return $.evolve({ loop });
       },
       SetLayout: ({ layout }) => {
         syncUrl({ ...$.model, layout });
@@ -804,27 +705,31 @@ export const Workbench = Html.component({
         syncUrl({ ...$.model, uiMode });
         return $.evolve({ uiMode, paletteOpen: false });
       },
-      RestartStream: () =>
-        $.evolve({
-          runId: (n) => n + 1,
+      RestartStream: () => {
+        const snap = labRuntime.restart();
+        return $.evolve({
           paused: false,
           paletteOpen: false,
           flickerDrawerSide: null,
-          hud: INITIAL_HUD,
-        }),
+          hud: snap ? snapToModel(snap) : $.model.hud,
+        });
+      },
       TogglePause: () => {
         if ($.model.paused) {
-          labRuntime.resume((snap) => activeReplayDispatch?.(snap));
-          return $.evolve({ paused: false, paletteOpen: false });
+          const snap = labRuntime.play();
+          return $.evolve({
+            paused: false,
+            paletteOpen: false,
+            hud: snap ? snapToModel(snap) : $.model.hud,
+          });
         }
         labRuntime.pause();
         return $.evolve({ paused: true, paletteOpen: false });
       },
+      PlaybackEnded: () => $.evolve({ paused: true }),
       ScrubTo: ({ frameIdx }) => {
-        labRuntime.pause();
-        const snap = labRuntime.paintFrame(frameIdx, true);
+        const snap = labRuntime.scrubTo(frameIdx);
         return $.evolve({
-          paused: true,
           paletteOpen: false,
           flickerDrawerSide: null,
           hud: snap ? snapToModel(snap) : $.model.hud,
@@ -841,7 +746,7 @@ export const Workbench = Html.component({
               ? 0
               : labRuntime.frames.length - 1
             : labRuntime.currentIdx;
-        const snap = labRuntime.paintFrame(base + delta, true);
+        const snap = labRuntime.paintFrame(base + delta, false);
         return $.evolve({
           paused: true,
           hud: snap ? snapToModel(snap) : $.model.hud,
@@ -851,7 +756,7 @@ export const Workbench = Html.component({
       ResizedStream: ({ cols, rows }) =>
         cols === $.model.cols && rows === $.model.rows
           ? $
-          : $.evolve({ cols, rows, paused: false, hud: INITIAL_HUD }),
+          : $.evolve({ cols, rows, paused: false }),
       SetOpenSelect: ({ key }) => $.evolve({ openSelect: key }),
       OpenPalette: () => $.evolve({ paletteOpen: true, paletteQuery: "", openSelect: null }),
       ClosePalette: () => $.evolve({ paletteOpen: false }),
@@ -861,12 +766,14 @@ export const Workbench = Html.component({
       RestartPty: () => $.evolve({ ptyRunId: (n) => n + 1 }),
       PtyModeUpdated: ({ altScreen, mouseTracking }) =>
         $.evolve({ ptyAltScreen: altScreen, ptyMouseTracking: mouseTracking }),
-      BootSandbox: () =>
-        $.evolve({
+      BootSandbox: () => {
+        preloadSandboxModule();
+        return $.evolve({
           sandboxBooted: true,
-          sandboxStatus: "Loading pithings/unkernel Linux 7.x kernel…",
+          sandboxStatus: "Booting pithings/unkernel Linux 7.x kernel…",
           sandboxReady: false,
-        }),
+        });
+      },
       RestartSandbox: () =>
         $.evolve({
           sandboxBooted: true,
@@ -920,21 +827,21 @@ export const Workbench = Html.component({
               label: "Workbench views",
               items: model.hasPty
                 ? [
-                    { value: "playground", label: "Playground" },
                     { value: "stream", label: "Stream Lab" },
+                    { value: "playground", label: "Playground" },
                     { value: "sandbox", label: "Linux Sandbox" },
                     { value: "pty", label: "Live PTY" },
                   ]
                 : [
-                    { value: "playground", label: "Playground" },
                     { value: "stream", label: "Stream Lab" },
+                    { value: "playground", label: "Playground" },
                     { value: "sandbox", label: "Linux Sandbox" },
                   ],
               onSelect: (value) => {
                 const nextTab: TabKind =
-                  value === "stream" || value === "sandbox" || value === "pty"
+                  value === "playground" || value === "sandbox" || value === "pty"
                     ? value
-                    : "playground";
+                    : "stream";
                 return M.SetTab({ tab: nextTab });
               },
             }),
@@ -973,365 +880,399 @@ export const Workbench = Html.component({
           ),
         ),
 
-      // Main view body: Playground | Stream Lab | Linux Sandbox | Live PTY
-      model.tab === "playground"
-        ? h.section
-            .id("playground-host-shell")
+      // Main view panels stay mounted with distinct keys for instant tab switching.
+      // 1. Ghostty Stream Lab (default landing tab)
+      h.section
+        .key("tab-stream")
+        .class(model.tab === "stream" ? "flex min-h-0 flex-1 flex-col overflow-hidden" : "hidden")
+        .children(
+          // Compact control ribbon
+          h.div
+            .class(
+              "flex flex-none flex-wrap items-center gap-x-2.5 gap-y-1.5 border-b border-border bg-surface-1 px-3 py-1.5",
+            )
+            .attr("role", "toolbar")
+            .children(
+              FluidButton(h, {
+                label: "Restart",
+                variant: "primary",
+                shortcut: "R",
+                onPress: M.RestartStream(),
+              }),
+              FluidButton(h, {
+                label: model.paused ? "▶ Play" : "⏸ Pause",
+                variant: "secondary",
+                shortcut: "Space",
+                active: model.paused,
+                onPress: M.TogglePause(),
+              }),
+              FluidSwitch(h, {
+                key: "loop-switch",
+                label: "Loop",
+                checked: model.loop,
+                onToggle: (loop) => M.SetLoop({ loop }),
+              }),
+              FluidSelect(h, {
+                key: "sel-scenario",
+                label: "Scenario",
+                value: model.scenario,
+                open: model.openSelect === "scenario",
+                items: scenarioOptions,
+                widthClass: "max-w-[260px]",
+                onOpenChange: (open) => M.SetOpenSelect({ key: open ? "scenario" : null }),
+                onPick: (scenario) => M.SetScenario({ scenario }),
+              }),
+              FluidSelect(h, {
+                key: "sel-cadence",
+                label: "Cadence",
+                value: model.cadence,
+                open: model.openSelect === "cadence",
+                items: CADENCE_OPTIONS,
+                onOpenChange: (open) => M.SetOpenSelect({ key: open ? "cadence" : null }),
+                onPick: (v) =>
+                  M.SetCadence({
+                    cadence: v === "steady" || v === "firehose" ? v : "llm",
+                  }),
+              }),
+              FluidSelect(h, {
+                key: "sel-duration",
+                label: "Duration",
+                value: String(model.durationS),
+                open: model.openSelect === "duration",
+                items: DURATION_OPTIONS,
+                onOpenChange: (open) => M.SetOpenSelect({ key: open ? "duration" : null }),
+                onPick: (v) => M.SetDuration({ durationS: Number(v) }),
+              }),
+              FluidSelect(h, {
+                key: "sel-theme",
+                label: "Theme",
+                value: model.theme,
+                open: model.openSelect === "theme",
+                items: themeOptions,
+                onOpenChange: (open) => M.SetOpenSelect({ key: open ? "theme" : null }),
+                onPick: (theme) => M.SetTheme({ theme }),
+              }),
+              FluidSelect(h, {
+                key: "sel-depth",
+                label: "Depth",
+                value: model.depth,
+                open: model.openSelect === "depth",
+                items: DEPTH_OPTIONS,
+                onOpenChange: (open) => M.SetOpenSelect({ key: open ? "depth" : null }),
+                onPick: (v) => M.SetDepth({ depth: v === "256" || v === "16" ? v : "truecolor" }),
+              }),
+              FluidSelect(h, {
+                key: "sel-layout",
+                label: "View",
+                value: model.layout,
+                open: model.openSelect === "layout",
+                items: LAYOUT_OPTIONS,
+                onOpenChange: (open) => M.SetOpenSelect({ key: open ? "layout" : null }),
+                onPick: (v) => M.SetLayout({ layout: v === "zero" || v === "fast" ? v : "split" }),
+              }),
+            ),
+
+          // Side-by-side Ghostty terminal cards
+          h.main
+            .class("lab-stage")
+            .attr("data-single", model.layout === "split" ? "false" : "true")
+            .children(
+              model.layout !== "zero"
+                ? h.section
+                    .key("card-fast")
+                    .class("term-card")
+                    .children(
+                      h.div.class(CARD_HEADER_CLS).children(
+                        h.span
+                          .class("text-[12px] font-semibold whitespace-nowrap")
+                          .children("nishiki · Stability::Fast"),
+                        h.div.class("flex flex-wrap items-center gap-1.5").children(
+                          FluidBadge(h, { text: formatThroughput(model.hud.fastMibS) }),
+                          FluidBadge(h, {
+                            text: `${Math.round(model.hud.fastChunksS).toLocaleString()} ch/s`,
+                          }),
+                          FluidBadge(h, { text: `p99 ${model.hud.fastP99Us} us` }),
+                          renderFlickerBadge(h, "fast", model.hud.fastFlickers),
+                          FluidBadge(h, {
+                            text: `${(model.hud.fastAnsiBytes / 1024).toFixed(1)} KiB`,
+                          }),
+                        ),
+                      ),
+                      h.div
+                        .class("term-host")
+                        .onMount(
+                          MountGhosttyStream({ lane: "fast", theme: model.theme }).pipe(
+                            Mount.map((ev) =>
+                              ev._tag === "Resized"
+                                ? M.ResizedStream({ cols: ev.cols, rows: ev.rows })
+                                : M.StepFrame({ delta: ev.delta }),
+                            ),
+                          ),
+                        ),
+                    )
+                : null,
+
+              model.layout !== "fast"
+                ? h.section
+                    .key("card-zero")
+                    .class("term-card")
+                    .children(
+                      h.div.class(CARD_HEADER_CLS).children(
+                        h.span
+                          .class("text-[12px] font-semibold whitespace-nowrap")
+                          .children("nishiki · Stability::ZeroFlicker"),
+                        h.div.class("flex flex-wrap items-center gap-1.5").children(
+                          FluidBadge(h, { text: formatThroughput(model.hud.zeroMibS) }),
+                          FluidBadge(h, {
+                            text: `${Math.round(model.hud.zeroChunksS).toLocaleString()} ch/s`,
+                          }),
+                          FluidBadge(h, { text: `p99 ${model.hud.zeroP99Us} us` }),
+                          renderFlickerBadge(h, "zero-flicker", model.hud.zeroFlickers),
+                          FluidBadge(h, {
+                            text: `${(model.hud.zeroAnsiBytes / 1024).toFixed(1)} KiB`,
+                          }),
+                        ),
+                      ),
+                      h.div
+                        .class("term-host")
+                        .onMount(
+                          MountGhosttyStream({ lane: "zero", theme: model.theme }).pipe(
+                            Mount.map((ev) =>
+                              ev._tag === "Resized"
+                                ? M.ResizedStream({ cols: ev.cols, rows: ev.rows })
+                                : M.StepFrame({ delta: ev.delta }),
+                            ),
+                          ),
+                        ),
+                    )
+                : null,
+            ),
+
+          // Unified lockstep transport & fixed-duration scrubber footer
+          h.footer
+            .class(
+              [
+                "flex flex-none items-center gap-2 border-t border-border",
+                "bg-surface-2 px-3 py-1.5 font-mono text-[11px]",
+                "tabular-nums text-muted-foreground",
+              ].join(" "),
+            )
+            .children(
+              FluidButton(h, {
+                label: model.paused ? "▶" : "⏸",
+                iconOnly: true,
+                variant: "primary",
+                title: model.paused ? "Play stream (Space)" : "Pause stream (Space)",
+                onPress: M.TogglePause(),
+              }),
+              FluidButton(h, {
+                label: "◀",
+                iconOnly: true,
+                variant: "secondary",
+                title: "Previous frame (Left arrow)",
+                onPress: M.StepFrame({ delta: -1 }),
+              }),
+              FluidButton(h, {
+                label: "▶",
+                iconOnly: true,
+                variant: "secondary",
+                title: "Next frame (Right arrow)",
+                onPress: M.StepFrame({ delta: 1 }),
+              }),
+              FluidScrubber(h, {
+                value: model.hud.frameIdx,
+                max: Math.max(0, model.hud.frameCount - 1),
+                onScrub: (frameIdx) => M.ScrubTo({ frameIdx }),
+              }),
+              h.span.class("whitespace-nowrap").children(formatFooterStatus(model, pct)),
+            ),
+        ),
+
+      // 2. Playground & Scope-Stack Inspector (pre-mounted warm for instant tab switch)
+      h.section
+        .key("tab-playground")
+        .id("playground-host-shell")
+        .class(
+          model.tab === "playground" ? "flex min-h-0 flex-1 flex-col overflow-hidden" : "hidden",
+        )
+        .children(
+          h.div
+            .key("playground-inner")
             .class("flex min-h-0 flex-1 flex-col overflow-hidden")
             .onMount(
               MountPlayground({ uiMode: model.uiMode }).pipe(
                 Mount.map(() => M.SetOpenSelect({ key: null })),
               ),
-            )
-        : model.tab === "sandbox"
-          ? h.section
-              .id("sandbox-host-shell")
-              .class("flex min-h-0 flex-1 flex-col overflow-hidden p-3")
-              .children(
-                model.sandboxBooted
-                  ? h.div.class("term-card flex-1").children(
-                      h.div
-                        .class(
-                          "flex flex-none flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-2 px-3 py-1.5",
-                        )
-                        .children(
-                          h.div.class("flex items-center gap-2").children(
-                            h.span
-                              .class("text-[12.5px] font-semibold")
-                              .children("Browser Linux 7.x Sandbox · pithings/unkernel"),
-                            FluidBadge(h, {
-                              text: model.sandboxStatus,
-                              tone: model.sandboxReady ? "good" : "neutral",
-                              dot: true,
-                            }),
-                          ),
-                          h.div.class("flex flex-wrap items-center gap-1.5").children(
-                            FluidButton(h, {
-                              label: "nishiki demo.rs",
-                              variant: "ghost",
-                              onPress: M.RunSandboxCmd({ cmd: "nishiki /work/demo.rs" }),
-                            }),
-                            FluidButton(h, {
-                              label: "ANSI-16 reply.md",
-                              variant: "ghost",
-                              onPress: M.RunSandboxCmd({
-                                cmd: "nishiki --theme tokyo-night --depth 16 /work/reply.md",
-                              }),
-                            }),
-                            FluidButton(h, {
-                              label: "Pipe + Detect",
-                              variant: "ghost",
-                              onPress: M.RunSandboxCmd({
-                                cmd: "cat /work/demo.ts | nishiki --detect --theme catppuccin-mocha",
-                              }),
-                            }),
-                            FluidButton(h, {
-                              label: "Reboot",
-                              variant: "secondary",
-                              onPress: M.RestartSandbox(),
-                            }),
-                          ),
-                        ),
-                      h.div
-                        .key(`sandbox-${model.sandboxBootId}`)
-                        .class("term-host")
-                        .onMount(
-                          MountLinuxSandbox({ bootId: model.sandboxBootId }).pipe(
-                            Mount.map(({ status, ready }) =>
-                              M.SandboxStatusUpdated({ status, ready }),
-                            ),
-                          ),
-                        ),
-                    )
-                  : h.div
-                      .class(
-                        "mx-auto my-auto flex max-w-xl flex-col gap-4 rounded-xl border border-border bg-surface-2 p-6",
-                      )
-                      .children(
-                        h.div
-                          .class("flex flex-col gap-1.5")
-                          .children(
-                            h.h2
-                              .class("m-0 text-[16px] font-semibold tracking-tight")
-                              .children("In-Browser Linux 7.x Sandbox (Opt-In)"),
-                            h.p
-                              .class("m-0 text-[12.5px] leading-5 text-muted-foreground")
-                              .children(SANDBOX_INTRO),
-                          ),
-                        h.div
-                          .class(
-                            "rounded-lg border border-border bg-surface-1 px-3 py-2 font-mono text-[11px] text-muted-foreground",
-                          )
-                          .children(SANDBOX_NOTICE),
-                        h.div.class("flex items-center gap-3").children(
-                          FluidButton(h, {
-                            label: "Boot Linux 7.x Sandbox",
-                            variant: "primary",
-                            onPress: M.BootSandbox(),
-                          }),
-                          h.a
-                            .class("text-[12px] text-[var(--fluid-accent)] underline")
-                            .attr("href", "https://github.com/pithings/unkernel")
-                            .attr("target", "_blank")
-                            .attr("rel", "noopener noreferrer")
-                            .children("pithings/unkernel source (GPL-2.0)"),
-                        ),
-                      ),
-              )
-          : model.tab === "stream"
-            ? h.section.class("flex min-h-0 flex-1 flex-col overflow-hidden").children(
-                // Compact control ribbon
-                h.div
-                  .class(
-                    "flex flex-none flex-wrap items-center gap-x-2.5 gap-y-1.5 border-b border-border bg-surface-1 px-3 py-1.5",
-                  )
-                  .attr("role", "toolbar")
-                  .children(
-                    FluidButton(h, {
-                      label: "Restart",
-                      variant: "primary",
-                      shortcut: "R",
-                      onPress: M.RestartStream(),
-                    }),
-                    FluidButton(h, {
-                      label: model.paused ? "Resume" : "Pause",
-                      variant: "secondary",
-                      shortcut: "Space",
-                      active: model.paused,
-                      onPress: M.TogglePause(),
-                    }),
-                    FluidSwitch(h, {
-                      key: "loop-switch",
-                      label: "Loop",
-                      checked: model.loop,
-                      onToggle: (loop) => M.SetLoop({ loop }),
-                    }),
-                    FluidSelect(h, {
-                      key: "sel-scenario",
-                      label: "Scenario",
-                      value: model.scenario,
-                      open: model.openSelect === "scenario",
-                      items: scenarioOptions,
-                      widthClass: "max-w-[230px]",
-                      onOpenChange: (open) => M.SetOpenSelect({ key: open ? "scenario" : null }),
-                      onPick: (scenario) => M.SetScenario({ scenario }),
-                    }),
-                    FluidSelect(h, {
-                      key: "sel-cadence",
-                      label: "Cadence",
-                      value: model.cadence,
-                      open: model.openSelect === "cadence",
-                      items: CADENCE_OPTIONS,
-                      onOpenChange: (open) => M.SetOpenSelect({ key: open ? "cadence" : null }),
-                      onPick: (v) =>
-                        M.SetCadence({
-                          cadence: v === "steady" || v === "firehose" ? v : "llm",
-                        }),
-                    }),
-                    FluidSelect(h, {
-                      key: "sel-duration",
-                      label: "Duration",
-                      value: String(model.durationS),
-                      open: model.openSelect === "duration",
-                      items: DURATION_OPTIONS,
-                      onOpenChange: (open) => M.SetOpenSelect({ key: open ? "duration" : null }),
-                      onPick: (v) => M.SetDuration({ durationS: Number(v) }),
-                    }),
-                    FluidSelect(h, {
-                      key: "sel-theme",
-                      label: "Theme",
-                      value: model.theme,
-                      open: model.openSelect === "theme",
-                      items: themeOptions,
-                      onOpenChange: (open) => M.SetOpenSelect({ key: open ? "theme" : null }),
-                      onPick: (theme) => M.SetTheme({ theme }),
-                    }),
-                    FluidSelect(h, {
-                      key: "sel-depth",
-                      label: "Depth",
-                      value: model.depth,
-                      open: model.openSelect === "depth",
-                      items: DEPTH_OPTIONS,
-                      onOpenChange: (open) => M.SetOpenSelect({ key: open ? "depth" : null }),
-                      onPick: (v) =>
-                        M.SetDepth({ depth: v === "256" || v === "16" ? v : "truecolor" }),
-                    }),
-                    FluidSelect(h, {
-                      key: "sel-layout",
-                      label: "View",
-                      value: model.layout,
-                      open: model.openSelect === "layout",
-                      items: LAYOUT_OPTIONS,
-                      onOpenChange: (open) => M.SetOpenSelect({ key: open ? "layout" : null }),
-                      onPick: (v) =>
-                        M.SetLayout({ layout: v === "zero" || v === "fast" ? v : "split" }),
-                    }),
-                  ),
+            ),
+        ),
 
-                // Side-by-side Ghostty terminal cards
-                h.main
-                  .class("lab-stage")
-                  .attr("data-single", model.layout === "split" ? "false" : "true")
-                  .children(
-                    model.layout !== "zero"
-                      ? h.section
-                          .key("card-fast")
-                          .class("term-card")
-                          .children(
-                            h.div.class(CARD_HEADER_CLS).children(
-                              h.span
-                                .class("text-[12px] font-semibold whitespace-nowrap")
-                                .children("nishiki · Stability::Fast"),
-                              h.div.class("flex flex-wrap items-center gap-1.5").children(
-                                FluidBadge(h, { text: formatThroughput(model.hud.fastMibS) }),
-                                FluidBadge(h, {
-                                  text: `${Math.round(model.hud.fastChunksS).toLocaleString()} ch/s`,
-                                }),
-                                FluidBadge(h, { text: `p99 ${model.hud.fastP99Us} us` }),
-                                renderFlickerBadge(h, "fast", model.hud.fastFlickers),
-                                FluidBadge(h, {
-                                  text: `${(model.hud.fastAnsiBytes / 1024).toFixed(1)} KiB`,
-                                }),
-                              ),
-                            ),
-                            h.div
-                              .class("term-host")
-                              .onMount(
-                                MountGhosttyStream({ lane: "fast", theme: model.theme }).pipe(
-                                  Mount.map((ev) =>
-                                    ev._tag === "Resized"
-                                      ? M.ResizedStream({ cols: ev.cols, rows: ev.rows })
-                                      : M.StepFrame({ delta: ev.delta }),
-                                  ),
-                                ),
-                              ),
-                          )
-                      : null,
-
-                    model.layout !== "fast"
-                      ? h.section
-                          .key("card-zero")
-                          .class("term-card")
-                          .children(
-                            h.div.class(CARD_HEADER_CLS).children(
-                              h.span
-                                .class("text-[12px] font-semibold whitespace-nowrap")
-                                .children("nishiki · Stability::ZeroFlicker"),
-                              h.div.class("flex flex-wrap items-center gap-1.5").children(
-                                FluidBadge(h, { text: formatThroughput(model.hud.zeroMibS) }),
-                                FluidBadge(h, {
-                                  text: `${Math.round(model.hud.zeroChunksS).toLocaleString()} ch/s`,
-                                }),
-                                FluidBadge(h, { text: `p99 ${model.hud.zeroP99Us} us` }),
-                                renderFlickerBadge(h, "zero-flicker", model.hud.zeroFlickers),
-                                FluidBadge(h, {
-                                  text: `${(model.hud.zeroAnsiBytes / 1024).toFixed(1)} KiB`,
-                                }),
-                              ),
-                            ),
-                            h.div
-                              .class("term-host")
-                              .onMount(
-                                MountGhosttyStream({ lane: "zero", theme: model.theme }).pipe(
-                                  Mount.map((ev) =>
-                                    ev._tag === "Resized"
-                                      ? M.ResizedStream({ cols: ev.cols, rows: ev.rows })
-                                      : M.StepFrame({ delta: ev.delta }),
-                                  ),
-                                ),
-                              ),
-                          )
-                      : null,
-                  ),
-
-                // Unified lockstep transport & scrubber footer
-                h.footer
-                  .class(
-                    [
-                      "flex flex-none items-center gap-2 border-t border-border",
-                      "bg-surface-2 px-3 py-1.5 font-mono text-[11px]",
-                      "tabular-nums text-muted-foreground",
-                    ].join(" "),
-                  )
-                  .children(
-                    FluidButton(h, {
-                      label: "◀",
-                      iconOnly: true,
-                      variant: "secondary",
-                      title: "Previous frame (Left arrow)",
-                      onPress: M.StepFrame({ delta: -1 }),
-                    }),
-                    FluidButton(h, {
-                      label: "▶",
-                      iconOnly: true,
-                      variant: "secondary",
-                      title: "Next frame (Right arrow)",
-                      onPress: M.StepFrame({ delta: 1 }),
-                    }),
-                    FluidScrubber(h, {
-                      value: model.hud.frameIdx,
-                      max: Math.max(0, model.hud.frameCount - 1),
-                      onScrub: (frameIdx) => M.ScrubTo({ frameIdx }),
-                    }),
-                    h.span.class("whitespace-nowrap").children(formatFooterStatus(model, pct)),
-                  ),
-              )
-            : // Live PTY tab (real rawr binary)
-              h.section
-                .id("pty-host-shell")
-                .class("flex min-h-0 flex-1 flex-col overflow-hidden p-3")
+      // 3. Browser Linux 7.x Sandbox (stays alive across tab switches once booted)
+      h.section
+        .key("tab-sandbox")
+        .id("sandbox-host-shell")
+        .class(
+          model.tab === "sandbox" ? "flex min-h-0 flex-1 flex-col overflow-hidden p-3" : "hidden",
+        )
+        .children(
+          model.sandboxBooted
+            ? h.div
+                .key("sandbox-live")
+                .class("term-card flex-1")
                 .children(
-                  h.div.class("term-card flex-1").children(
-                    h.div
-                      .class(
-                        "flex flex-none flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-2 px-3 py-1.5",
-                      )
-                      .children(
-                        h.div.class("flex items-center gap-2").children(
-                          h.span
-                            .class("text-[12.5px] font-semibold")
-                            .children(`Live PTY · ${model.ptyLabel}`),
-                          FluidBadge(h, {
-                            text:
-                              model.ptyAltScreen || model.ptyMouseTracking
-                                ? model.ptyMouseTracking
-                                  ? "alt-screen · SGR mouse · selection locked"
-                                  : "alt-screen · selection locked"
-                                : "normal screen · Cmd+C copies",
-                            tone: model.ptyAltScreen || model.ptyMouseTracking ? "good" : "neutral",
-                            dot: true,
-                          }),
-                        ),
-                        h.div.class("flex items-center gap-2").children(
-                          h.span
-                            .class(
-                              "hidden md:inline-flex items-center gap-1 text-[11px] text-muted-foreground",
-                            )
-                            .children(
-                              KeyCap(h, "Ctrl+F"),
-                              "search sessions ·",
-                              KeyCap(h, "Shift"),
-                              "drag selects",
-                            ),
-                          FluidButton(h, {
-                            label: "Restart PTY",
-                            variant: "secondary",
-                            onPress: M.RestartPty(),
-                          }),
-                        ),
+                  h.div
+                    .class(
+                      "flex flex-none flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-2 px-3 py-1.5",
+                    )
+                    .children(
+                      h.div.class("flex items-center gap-2").children(
+                        h.span
+                          .class("text-[12.5px] font-semibold")
+                          .children("Browser Linux 7.x Sandbox · pithings/unkernel"),
+                        FluidBadge(h, {
+                          text: model.sandboxStatus,
+                          tone: model.sandboxReady ? "good" : "neutral",
+                          dot: true,
+                        }),
                       ),
-                    h.div
-                      .key(`pty-${model.ptyRunId}`)
-                      .class("term-host")
-                      .onMount(
-                        MountGhosttyPty({ runId: model.ptyRunId }).pipe(
-                          Mount.map(({ altScreen, mouseTracking }) =>
-                            M.PtyModeUpdated({ altScreen, mouseTracking }),
-                          ),
-                        ),
+                      h.div.class("flex flex-wrap items-center gap-1.5").children(
+                        FluidButton(h, {
+                          label: "nishiki demo.rs",
+                          variant: "ghost",
+                          onPress: M.RunSandboxCmd({ cmd: "nishiki /work/demo.rs" }),
+                        }),
+                        FluidButton(h, {
+                          label: "ANSI-16 reply.md",
+                          variant: "ghost",
+                          onPress: M.RunSandboxCmd({
+                            cmd: "nishiki --theme tokyo-night --depth 16 /work/reply.md",
+                          }),
+                        }),
+                        FluidButton(h, {
+                          label: "Pipe + Detect",
+                          variant: "ghost",
+                          onPress: M.RunSandboxCmd({
+                            cmd: "cat /work/demo.ts | nishiki --detect --theme catppuccin-mocha",
+                          }),
+                        }),
+                        FluidButton(h, {
+                          label: "uname -a",
+                          variant: "ghost",
+                          onPress: M.RunSandboxCmd({ cmd: "uname -a && ls -la /work" }),
+                        }),
+                        FluidButton(h, {
+                          label: "Reboot",
+                          variant: "secondary",
+                          onPress: M.RestartSandbox(),
+                        }),
                       ),
+                    ),
+                  h.div
+                    .key(`sandbox-${model.sandboxBootId}`)
+                    .class("term-host")
+                    .onMount(
+                      MountLinuxSandbox({ bootId: model.sandboxBootId }).pipe(
+                        Mount.map(({ status, ready }) => M.SandboxStatusUpdated({ status, ready })),
+                      ),
+                    ),
+                )
+            : h.div
+                .key("sandbox-intro")
+                .class(
+                  "mx-auto my-auto flex max-w-xl flex-col gap-4 rounded-xl border border-border bg-surface-2 p-6",
+                )
+                .children(
+                  h.div
+                    .class("flex flex-col gap-1.5")
+                    .children(
+                      h.h2
+                        .class("m-0 text-[16px] font-semibold tracking-tight")
+                        .children("In-Browser Linux 7.x Sandbox (Opt-In)"),
+                      h.p
+                        .class("m-0 text-[12.5px] leading-5 text-muted-foreground")
+                        .children(SANDBOX_INTRO),
+                    ),
+                  h.div
+                    .class(
+                      "rounded-lg border border-border bg-surface-1 px-3 py-2 font-mono text-[11px] text-muted-foreground",
+                    )
+                    .children(SANDBOX_NOTICE),
+                  h.div.class("flex items-center gap-3").children(
+                    FluidButton(h, {
+                      label: "Boot Linux 7.x Sandbox",
+                      variant: "primary",
+                      onPress: M.BootSandbox(),
+                    }),
+                    h.a
+                      .class("text-[12px] text-[var(--fluid-accent)] underline")
+                      .attr("href", "https://github.com/pithings/unkernel")
+                      .attr("target", "_blank")
+                      .attr("rel", "noopener noreferrer")
+                      .children("pithings/unkernel source (GPL-2.0)"),
                   ),
                 ),
+        ),
+
+      // 4. Optional local Live PTY tab (only when local dev server advertises hasPty)
+      model.hasPty
+        ? h.section
+            .key("tab-pty")
+            .id("pty-host-shell")
+            .class(
+              model.tab === "pty" ? "flex min-h-0 flex-1 flex-col overflow-hidden p-3" : "hidden",
+            )
+            .children(
+              h.div.class("term-card flex-1").children(
+                h.div
+                  .class(
+                    "flex flex-none flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-2 px-3 py-1.5",
+                  )
+                  .children(
+                    h.div.class("flex items-center gap-2").children(
+                      h.span
+                        .class("text-[12.5px] font-semibold")
+                        .children(`Live PTY · ${model.ptyLabel}`),
+                      FluidBadge(h, {
+                        text:
+                          model.ptyAltScreen || model.ptyMouseTracking
+                            ? model.ptyMouseTracking
+                              ? "alt-screen · SGR mouse · selection locked"
+                              : "alt-screen · selection locked"
+                            : "normal screen · Cmd+C copies",
+                        tone: model.ptyAltScreen || model.ptyMouseTracking ? "good" : "neutral",
+                        dot: true,
+                      }),
+                    ),
+                    h.div.class("flex items-center gap-2").children(
+                      h.span
+                        .class(
+                          "hidden md:inline-flex items-center gap-1 text-[11px] text-muted-foreground",
+                        )
+                        .children(
+                          KeyCap(h, "Ctrl+F"),
+                          "search sessions ·",
+                          KeyCap(h, "Shift"),
+                          "drag selects",
+                        ),
+                      FluidButton(h, {
+                        label: "Restart PTY",
+                        variant: "secondary",
+                        onPress: M.RestartPty(),
+                      }),
+                    ),
+                  ),
+                h.div
+                  .key(`pty-${model.ptyRunId}`)
+                  .class("term-host")
+                  .onMount(
+                    MountGhosttyPty({ runId: model.ptyRunId }).pipe(
+                      Mount.map(({ altScreen, mouseTracking }) =>
+                        M.PtyModeUpdated({ altScreen, mouseTracking }),
+                      ),
+                    ),
+                  ),
+              ),
+            )
+        : null,
 
       // Top-layer Command Palette (Cmd+K)
       CommandPalette(h, {

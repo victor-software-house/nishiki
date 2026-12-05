@@ -48,11 +48,6 @@ export interface FlickerEntry {
 
 export type CompareFrame = typeof CompareFrameSchema.Type;
 
-export function decodeCompareFrame(rawJson: string): CompareFrame {
-  const parsed: unknown = JSON.parse(rawJson);
-  return Schema.decodeUnknownSync(CompareFrameSchema)(parsed);
-}
-
 export interface HudSnapshot {
   readonly pass: number;
   readonly frameIdx: number;
@@ -62,6 +57,7 @@ export interface HudSnapshot {
   readonly bytes: number;
   readonly totalBytes: number;
   readonly elapsedMs: number;
+  readonly totalDurationMs: number;
   readonly fastMibS: number;
   readonly fastChunksS: number;
   readonly fastP99Us: number;
@@ -84,6 +80,7 @@ export const EMPTY_HUD: HudSnapshot = {
   bytes: 0,
   totalBytes: 0,
   elapsedMs: 0,
+  totalDurationMs: 0,
   fastMibS: 0,
   fastChunksS: 0,
   fastP99Us: 0,
@@ -98,18 +95,37 @@ export const EMPTY_HUD: HudSnapshot = {
 };
 
 const SPARK_CAP = 96;
+const TIMELINE_CACHE_MAX = 4;
+const TIMELINE_CACHE_MAX_BYTES = 8 * 1024 * 1024;
+
+interface CachedTimeline {
+  readonly frames: ReadonlyArray<CompareFrame>;
+  readonly bytes: number;
+}
+
+function estimateTimelineBytes(frames: ReadonlyArray<CompareFrame>): number {
+  let total = 0;
+  for (const frame of frames) {
+    total += (frame.fast.ansi.length + frame.zero.ansi.length) * 2;
+  }
+  return total;
+}
 
 /**
  * Imperative high-frequency frame store and Ghostty viewport bridge.
- * Keeps large ANSI strings and 60fps ring buffers out of Effect Schema churn
- * while driving both terminals in exact lockstep.
+ * Stores a fixed upfront timeline with known duration and frame count.
+ * Supports free scrubbing, looping back to frame 0, and a timeline cache.
  */
 class LabRuntime {
-  frames: Array<CompareFrame> = [];
+  frames: ReadonlyArray<CompareFrame> = [];
   flickers: Array<FlickerEntry> = [];
+  generation = 0;
   currentPass = 1;
   currentIdx = -1;
+  totalDurationMs = 0;
   paused = false;
+  loopEnabled = true;
+  tabVisible = true;
   needsWarmWrite = true;
 
   fastLatency: Array<number> = [];
@@ -118,11 +134,13 @@ class LabRuntime {
   fastTerm: GhosttyViewport | null = null;
   zeroTerm: GhosttyViewport | null = null;
   ptyTerm: GhosttyViewport | null = null;
-
-  streamWs: WebSocket | null = null;
   ptyWs: WebSocket | null = null;
 
-  private replayTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly timelineCache = new Map<string, CachedTimeline>();
+  private timelineCacheBytes = 0;
+  private playbackTimer: ReturnType<typeof setTimeout> | null = null;
+  private onTickCb: ((snap: HudSnapshot) => void) | null = null;
+  private onEndedCb: (() => void) | null = null;
   private sparkDraw: (() => void) | null = null;
 
   registerSparkline(draw: (() => void) | null): void {
@@ -130,14 +148,53 @@ class LabRuntime {
     draw?.();
   }
 
+  getCachedTimeline(key: string): ReadonlyArray<CompareFrame> | undefined {
+    const hit = this.timelineCache.get(key);
+    if (hit) {
+      // Refresh LRU ordering.
+      this.timelineCache.delete(key);
+      this.timelineCache.set(key, hit);
+    }
+    return hit?.frames;
+  }
+
+  setCachedTimeline(key: string, frames: ReadonlyArray<CompareFrame>): void {
+    const existing = this.timelineCache.get(key);
+    if (existing) {
+      this.timelineCacheBytes -= existing.bytes;
+      this.timelineCache.delete(key);
+    }
+    const bytes = estimateTimelineBytes(frames);
+    if (bytes > TIMELINE_CACHE_MAX_BYTES) {
+      return;
+    }
+    while (
+      this.timelineCache.size >= TIMELINE_CACHE_MAX ||
+      this.timelineCacheBytes + bytes > TIMELINE_CACHE_MAX_BYTES
+    ) {
+      const oldestKey = this.timelineCache.keys().next().value;
+      if (oldestKey === undefined) {
+        break;
+      }
+      const oldest = this.timelineCache.get(oldestKey);
+      if (oldest) {
+        this.timelineCacheBytes -= oldest.bytes;
+      }
+      this.timelineCache.delete(oldestKey);
+    }
+    this.timelineCache.set(key, { frames, bytes });
+    this.timelineCacheBytes += bytes;
+  }
+
   resetRun(): void {
-    this.stopReplay();
+    this.stopTimer();
     this.frames = [];
     this.flickers = [];
     this.fastLatency = [];
     this.zeroLatency = [];
     this.currentPass = 1;
     this.currentIdx = -1;
+    this.totalDurationMs = 0;
     this.paused = false;
     this.needsWarmWrite = true;
     this.sparkDraw?.();
@@ -151,38 +208,55 @@ class LabRuntime {
     this.needsWarmWrite = true;
   }
 
-  ingestFrame(f: CompareFrame): HudSnapshot | null {
-    if (f.pass !== this.currentPass) {
-      if (this.paused) {
-        return null;
+  /**
+   * Loads the complete fixed timeline upfront so duration, frame count, and
+   * flicker events are known immediately and scrubbing works across [0..N-1].
+   */
+  loadTimeline(frames: ReadonlyArray<CompareFrame>, loop: boolean): HudSnapshot | null {
+    this.stopTimer();
+    this.frames = frames;
+    this.loopEnabled = loop;
+    this.currentPass = 1;
+    this.currentIdx = -1;
+    this.paused = false;
+    this.needsWarmWrite = true;
+    this.totalDurationMs = frames.at(-1)?.t_ms ?? 0;
+
+    const allFlickers: Array<FlickerEntry> = [];
+    for (let idx = 0; idx < frames.length; idx += 1) {
+      const frame = frames[idx];
+      if (!frame) {
+        continue;
       }
-      this.currentPass = f.pass;
-      this.frames = [];
-      this.flickers = [];
-      this.currentIdx = -1;
-      this.needsWarmWrite = true;
+      for (const fl of frame.new_flickers) {
+        allFlickers.push({ ...fl, frameIdx: idx });
+      }
     }
+    this.flickers = allFlickers;
 
-    const idx = this.frames.length;
-    this.frames.push(f);
-    for (const fl of f.new_flickers) {
-      this.flickers.push({ ...fl, frameIdx: idx });
+    if (frames.length === 0) {
+      this.fastLatency = [];
+      this.zeroLatency = [];
+      this.sparkDraw?.();
+      return null;
     }
+    return this.paintFrame(0, true);
+  }
 
-    this.fastLatency.push(f.fast.p99_us);
-    this.zeroLatency.push(f.zero.p99_us);
-    if (this.fastLatency.length > SPARK_CAP) {
-      this.fastLatency.shift();
+  private syncSparklineTo(idx: number): void {
+    const start = Math.max(0, idx - SPARK_CAP + 1);
+    const fast: Array<number> = [];
+    const zero: Array<number> = [];
+    for (let i = start; i <= idx; i += 1) {
+      const f = this.frames[i];
+      if (f) {
+        fast.push(f.fast.p99_us);
+        zero.push(f.zero.p99_us);
+      }
     }
-    if (this.zeroLatency.length > SPARK_CAP) {
-      this.zeroLatency.shift();
-    }
+    this.fastLatency = fast;
+    this.zeroLatency = zero;
     this.sparkDraw?.();
-
-    if (!this.paused && this.replayTimer === null) {
-      return this.paintFrame(idx, this.needsWarmWrite);
-    }
-    return this.snapshotFor(this.currentIdx >= 0 ? this.currentIdx : idx);
   }
 
   paintFrame(idx: number, warmPass: boolean): HudSnapshot | null {
@@ -200,6 +274,7 @@ class LabRuntime {
     if (warmPass) {
       this.needsWarmWrite = false;
     }
+    this.syncSparklineTo(clamped);
     return this.snapshotFor(clamped);
   }
 
@@ -209,7 +284,7 @@ class LabRuntime {
       return EMPTY_HUD;
     }
     return {
-      pass: f.pass,
+      pass: this.currentPass,
       frameIdx: idx,
       frameCount: this.frames.length,
       chunks: f.chunks,
@@ -217,6 +292,7 @@ class LabRuntime {
       bytes: f.bytes,
       totalBytes: f.total_bytes,
       elapsedMs: f.t_ms,
+      totalDurationMs: this.totalDurationMs,
       fastMibS: f.fast.mib_s,
       fastChunksS: f.fast.chunks_s,
       fastP99Us: f.fast.p99_us,
@@ -231,47 +307,126 @@ class LabRuntime {
     };
   }
 
-  sendControl(cmd: "pause" | "resume"): void {
-    if (this.streamWs?.readyState === WebSocket.OPEN) {
-      this.streamWs.send(cmd);
+  attachPlaybackCallbacks(onTick: (snap: HudSnapshot) => void, onEnded: () => void): void {
+    this.onTickCb = onTick;
+    this.onEndedCb = onEnded;
+  }
+
+  setLoop(loop: boolean): void {
+    this.loopEnabled = loop;
+  }
+
+  setTabVisible(visible: boolean): void {
+    this.tabVisible = visible;
+    if (!visible) {
+      this.stopTimer();
+    } else if (!this.paused && this.frames.length > 0) {
+      if (this.currentIdx >= 0) {
+        this.paintFrame(this.currentIdx, true);
+      }
+      this.scheduleNext();
     }
+  }
+
+  play(): HudSnapshot | null {
+    this.stopTimer();
+    if (this.frames.length === 0) {
+      return null;
+    }
+    this.paused = false;
+    // If sitting at the very end, restart cleanly from frame 0.
+    let snap: HudSnapshot | null = null;
+    if (this.currentIdx >= this.frames.length - 1 || this.currentIdx < 0) {
+      if (this.currentIdx >= this.frames.length - 1) {
+        this.currentPass += 1;
+      }
+      snap = this.paintFrame(0, true);
+    }
+    this.scheduleNext();
+    return snap;
+  }
+
+  restart(): HudSnapshot | null {
+    this.stopTimer();
+    this.paused = false;
+    this.currentPass = 1;
+    if (this.frames.length === 0) {
+      return null;
+    }
+    const snap = this.paintFrame(0, true);
+    this.scheduleNext();
+    return snap;
   }
 
   pause(): void {
-    this.stopReplay();
+    this.stopTimer();
     this.paused = true;
-    this.sendControl("pause");
   }
 
-  resume(onTick: (snap: HudSnapshot) => void): void {
-    this.stopReplay();
-    this.paused = false;
-    if (this.currentIdx >= 0 && this.currentIdx < this.frames.length - 1) {
-      const step = () => {
-        if (this.paused) {
+  /**
+   * Free scrubbing at any time: jumps directly to `frameIdx` without growing
+   * the timeline or forcing a reset. If playing, playback continues smoothly
+   * from the new position.
+   */
+  scrubTo(frameIdx: number): HudSnapshot | null {
+    if (this.frames.length === 0) {
+      return null;
+    }
+    this.stopTimer();
+    const snap = this.paintFrame(frameIdx, false);
+    if (!this.paused && this.tabVisible) {
+      this.scheduleNext();
+    }
+    return snap;
+  }
+
+  private scheduleNext(): void {
+    this.stopTimer();
+    if (this.paused || !this.tabVisible || this.frames.length === 0) {
+      return;
+    }
+    const curIdx = this.currentIdx < 0 ? 0 : this.currentIdx;
+    const curFrame = this.frames[curIdx];
+    const nextFrame = this.frames[curIdx + 1];
+
+    if (nextFrame && curFrame) {
+      const delay = Math.max(16, Math.min(220, Math.round(nextFrame.t_ms - curFrame.t_ms)));
+      this.playbackTimer = setTimeout(() => {
+        if (this.paused || !this.tabVisible) {
           return;
         }
-        if (this.currentIdx < this.frames.length - 1) {
-          const snap = this.paintFrame(this.currentIdx + 1, false);
-          if (snap) {
-            onTick(snap);
-          }
-          this.replayTimer = setTimeout(step, 22);
-        } else {
-          this.replayTimer = null;
-          this.sendControl("resume");
+        const snap = this.paintFrame(curIdx + 1, false);
+        if (snap) {
+          this.onTickCb?.(snap);
         }
-      };
-      step();
+        this.scheduleNext();
+      }, delay);
+      return;
+    }
+
+    // Reached the final frame of the timeline.
+    if (this.loopEnabled) {
+      this.playbackTimer = setTimeout(() => {
+        if (this.paused || !this.tabVisible) {
+          return;
+        }
+        this.currentPass += 1;
+        const snap = this.paintFrame(0, true);
+        if (snap) {
+          this.onTickCb?.(snap);
+        }
+        this.scheduleNext();
+      }, 650);
     } else {
-      this.sendControl("resume");
+      this.paused = true;
+      this.onEndedCb?.();
     }
   }
 
-  stopReplay(): void {
-    if (this.replayTimer !== null) {
-      clearTimeout(this.replayTimer);
-      this.replayTimer = null;
+  stopTimer(): void {
+    if (this.playbackTimer !== null) {
+      clearTimeout(this.playbackTimer);
+      this.playbackTimer = null;
     }
   }
 }

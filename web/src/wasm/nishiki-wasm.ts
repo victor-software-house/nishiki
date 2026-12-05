@@ -304,24 +304,35 @@ export class NishikiWasm {
 
 let cachedPromise: Promise<NishikiWasm> | null = null;
 let cachedInstance: NishikiWasm | null = null;
+let sandboxPreloadPromise: Promise<unknown> | null = null;
+
+function wasmImports(): WebAssembly.Imports {
+  return {
+    env: {
+      nk_now_us: () => performance.now() * 1000,
+    },
+  };
+}
 
 async function instantiateWasm(): Promise<NishikiWasm> {
-  const url = `${import.meta.env.BASE_URL}nishiki.wasm`;
+  const hash = typeof __WASM_HASH__ === "string" ? __WASM_HASH__ : "dev";
+  const url = `${import.meta.env.BASE_URL}nishiki.wasm?v=${encodeURIComponent(hash)}`;
   const resp = await fetch(url);
   if (!resp.ok) {
     throw new Error(`Failed to fetch ${url} (HTTP ${resp.status})`);
   }
+  const imports = wasmImports();
   let result: WebAssembly.WebAssemblyInstantiatedSource;
   if (typeof WebAssembly.instantiateStreaming === "function") {
     try {
-      result = await WebAssembly.instantiateStreaming(resp.clone(), {});
+      result = await WebAssembly.instantiateStreaming(resp.clone(), imports);
     } catch {
       const bytes = await resp.arrayBuffer();
-      result = await WebAssembly.instantiate(bytes, {});
+      result = await WebAssembly.instantiate(bytes, imports);
     }
   } else {
     const bytes = await resp.arrayBuffer();
-    result = await WebAssembly.instantiate(bytes, {});
+    result = await WebAssembly.instantiate(bytes, imports);
   }
   const instance = new NishikiWasm(extractExports(result.instance.exports));
   cachedInstance = instance;
@@ -340,4 +351,16 @@ export function loadNishikiWasm(): Promise<NishikiWasm> {
 
 export function getNishikiWasmSync(): NishikiWasm | null {
   return cachedInstance;
+}
+
+/**
+ * Optimistically preloads the `unkernel/web` module chunk during browser idle
+ * time or on tab hover so booting the Linux 7.x sandbox feels instant.
+ */
+export function preloadSandboxModule(): void {
+  if (!sandboxPreloadPromise) {
+    sandboxPreloadPromise = import("unkernel/web").catch(() => {
+      sandboxPreloadPromise = null;
+    });
+  }
 }
