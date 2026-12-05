@@ -102,6 +102,32 @@ fn ansi256_and_ansi16_quantize_colours_accurately() {
 }
 
 #[test]
+fn ansi16_preserves_hue_for_pastel_dark_themes() {
+    use super::color::to_ansi16;
+
+    let hex = |s: &str| Color::from_hex(s).unwrap();
+
+    // GitHub Dark pastel syntax tokens must keep distinct hues instead of
+    // collapsing into light grey (7).
+    assert_eq!(to_ansi16(hex("#79b8ff")), 12); // sky blue -> bright blue (94)
+    assert_eq!(to_ansi16(hex("#f97583")), 9); // coral red -> bright red (91)
+    assert_eq!(to_ansi16(hex("#b392f0")), 13); // lavender -> bright magenta (95)
+    assert_eq!(to_ansi16(hex("#85e89d")), 10); // mint green -> bright green (92)
+    assert_eq!(to_ansi16(hex("#ffab70")), 11); // peach orange -> bright yellow (93)
+    assert_eq!(to_ansi16(hex("#89ddff")), 14); // ice cyan -> bright cyan (96)
+
+    // Dim chromatic tokens map to normal 16-colour ANSI codes (31..36).
+    assert_eq!(to_ansi16(hex("#802020")), 1); // dark red (31)
+    assert_eq!(to_ansi16(hex("#206080")), 6); // dark cyan (36)
+
+    // Truly achromatic greys stay on the greyscale ramp.
+    assert_eq!(to_ansi16(hex("#181818")), 0); // black (30)
+    assert_eq!(to_ansi16(hex("#6a737d")), 8); // comment grey -> bright black (90)
+    assert_eq!(to_ansi16(hex("#c0c0c0")), 7); // light grey (37)
+    assert_eq!(to_ansi16(hex("#e1e4e8")), 15); // fg white -> bright white (97)
+}
+
+#[test]
 fn fill_background_and_dec_2026_sync_frame_wrap_output() {
     let theme = sample_theme();
     let mut renderer = AnsiRenderer::new(
