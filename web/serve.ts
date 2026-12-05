@@ -3,6 +3,7 @@
 // Streams lockstep `stream-sim` DEC 2026 ANSI frames, `.cast` exports,
 // and optional live PTY output.
 
+import { readdirSync, statSync } from "node:fs";
 import { join, normalize } from "node:path";
 import { parseArgs } from "node:util";
 
@@ -21,8 +22,8 @@ type ScenarioMeta = {
 };
 
 const DIR = import.meta.dir;
-const ROOT = join(DIR, "..", "..");
-const WEB_DIR = join(DIR, "web");
+const ROOT = join(DIR, "..");
+const WEB_DIR = DIR;
 const DIST_DIR = join(WEB_DIR, "dist");
 
 const SCENARIOS: readonly ScenarioMeta[] = [
@@ -108,8 +109,31 @@ async function ensureBinary(binPath: string): Promise<void> {
   }
 }
 
+function newestMtimeMs(target: string): number {
+  let latest = 0;
+  const st = statSync(target, { throwIfNoEntry: false });
+  if (!st) return 0;
+  if (!st.isDirectory()) return st.mtimeMs;
+  for (const entry of readdirSync(target, { withFileTypes: true })) {
+    const child = join(target, entry.name);
+    const m = entry.isDirectory() ? newestMtimeMs(child) : (statSync(child).mtimeMs ?? 0);
+    if (m > latest) latest = m;
+  }
+  return latest;
+}
+
 async function ensureWebBuilt(): Promise<void> {
-  if (await Bun.file(join(DIST_DIR, "index.html")).exists()) return;
+  const distIndex = join(DIST_DIR, "index.html");
+  const distStat = statSync(distIndex, { throwIfNoEntry: false });
+  if (distStat) {
+    const srcNewest = Math.max(
+      newestMtimeMs(join(WEB_DIR, "src")),
+      newestMtimeMs(join(WEB_DIR, "package.json")),
+      newestMtimeMs(join(WEB_DIR, "index.html")),
+      newestMtimeMs(join(WEB_DIR, "vite.config.ts")),
+    );
+    if (distStat.mtimeMs >= srcNewest) return;
+  }
   if (!(await Bun.file(join(WEB_DIR, "node_modules", ".bin", "vite")).exists())) {
     const install = Bun.spawn(["bun", "install", "--frozen-lockfile"], {
       cwd: WEB_DIR,
@@ -359,6 +383,14 @@ async function main(): Promise<void> {
         return new Response(config, { headers: { "content-type": "application/json" } });
       }
       if (url.pathname === "/api/export-cast") {
+        const origin = req.headers.get("origin");
+        const site = req.headers.get("sec-fetch-site");
+        if (
+          (origin && !allowedOrigins.has(origin)) ||
+          (site && site !== "same-origin" && site !== "none")
+        ) {
+          return new Response("forbidden", { status: 403 });
+        }
         return exportCastResponse(binPath, url.searchParams);
       }
       return serveStatic(url.pathname);

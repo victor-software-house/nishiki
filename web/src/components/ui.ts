@@ -6,7 +6,7 @@ import {
   Switch as KitSwitch,
   Tabs as KitTabs,
 } from "@effect/ui-kit";
-import { FluidHoverMount } from "../lib/fluid-hover";
+import { FluidHoverMount } from "@/lib/fluid-hover";
 
 export function KeyCap<Msg>(h: Html.H<Msg>, label: string) {
   return h.span.class("ff-keycap").attr("aria-hidden", "true").children(label);
@@ -92,7 +92,7 @@ export function FluidTabs<Msg>(
     readonly key: string;
     readonly value: string;
     readonly label: string;
-    readonly items: readonly TabOption[];
+    readonly items: ReadonlyArray<TabOption>;
     readonly onSelect: (value: string) => Msg;
   },
 ) {
@@ -149,14 +149,14 @@ export function FluidSelect<Msg>(
     readonly label: string;
     readonly value: string;
     readonly open: boolean;
-    readonly items: readonly SelectOption[];
+    readonly items: ReadonlyArray<SelectOption>;
     readonly onOpenChange: (open: boolean) => Msg;
     readonly onPick: (value: string) => Msg;
     readonly widthClass?: string;
   },
 ) {
   const current = props.items.find((i) => i.value === props.value);
-  const groups: Array<{ readonly title?: string; readonly items: SelectOption[] }> = [];
+  const groups: Array<{ readonly title?: string; readonly items: Array<SelectOption> }> = [];
   for (const item of props.items) {
     const last = groups.at(-1);
     if (last && last.title === item.group) {
@@ -216,7 +216,7 @@ export function FluidSelect<Msg>(
             .children(
               select.list(h.div).children(
                 ...groups.flatMap((grp, gi) => {
-                  const out: View.Input<Msg>[] = [];
+                  const out: Array<View.Input<Msg>> = [];
                   if (grp.title) {
                     out.push(
                       h.div.key(`grp-${gi}`).class("ff-select-group-label").children(grp.title),
@@ -312,6 +312,8 @@ export function FluidScrubber<Msg>(
 }
 
 export function formatThroughput(mibS: number): string {
-  if (mibS >= 1) return `${mibS.toFixed(1)} MiB/s`;
+  if (mibS >= 1) {
+    return `${mibS.toFixed(1)} MiB/s`;
+  }
   return `${(mibS * 1024).toFixed(1)} KiB/s`;
 }

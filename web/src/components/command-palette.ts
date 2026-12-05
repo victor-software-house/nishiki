@@ -1,7 +1,7 @@
 import type { Html } from "@effect/ui/html";
 import { Dialog as KitDialog } from "@effect/ui-kit";
-import { FluidHoverMount } from "../lib/fluid-hover";
-import { KeyCap } from "./ui";
+import { KeyCap } from "@/components/ui";
+import { FluidHoverMount } from "@/lib/fluid-hover";
 
 export interface CommandItem<Msg> {
   readonly id: string;
@@ -17,7 +17,7 @@ export function CommandPalette<Msg>(
   props: {
     readonly open: boolean;
     readonly query: string;
-    readonly items: readonly CommandItem<Msg>[];
+    readonly items: ReadonlyArray<CommandItem<Msg>>;
     readonly onQuery: (query: string) => Msg;
     readonly onClose: Msg;
     readonly onPick: (msg: Msg) => Msg;
@@ -33,11 +33,14 @@ export function CommandPalette<Msg>(
       )
     : props.items;
 
-  const grouped: Array<{ readonly group: string; readonly items: CommandItem<Msg>[] }> = [];
+  const grouped: Array<{ readonly group: string; readonly items: Array<CommandItem<Msg>> }> = [];
   for (const item of filtered.slice(0, 48)) {
     const last = grouped.at(-1);
-    if (last && last.group === item.group) last.items.push(item);
-    else grouped.push({ group: item.group, items: [item] });
+    if (last && last.group === item.group) {
+      last.items.push(item);
+    } else {
+      grouped.push({ group: item.group, items: [item] });
+    }
   }
 
   return KitDialog(h, {
@@ -71,14 +74,12 @@ export function CommandPalette<Msg>(
                         "aria-label": "Filter commands",
                       })
                       .on("input", ({ value }) => props.onQuery(value))
-                      .on(
-                        "keydown",
-                        ({ key }) =>
-                          key === "Enter" && filtered[0]
-                            ? props.onPick(filtered[0].msg)
-                            : undefined,
-                        { preventDefault: true },
-                      ),
+                      .on("keydown", ({ key }) => {
+                        if (key === "Enter" && filtered[0]) {
+                          return props.onPick(filtered[0].msg);
+                        }
+                        return undefined;
+                      }),
                   ),
                   KeyCap(h, "Esc"),
                 ),

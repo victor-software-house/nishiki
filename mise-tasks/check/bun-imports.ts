@@ -12,7 +12,7 @@ import { $ } from "bun";
 const pinned: Record<string, string> = (await Bun.file("package.json").json()).dependencies;
 const transpiler = new Bun.Transpiler({ loader: "ts" });
 const scripts = (
-  await $`git ls-files -- '*.ts' ':!bench/corpus/' ':!oracle/inputs/' ':!bench/ghostty-sim/web/'`.text()
+  await $`git ls-files -- '*.ts' ':!bench/corpus/' ':!oracle/inputs/' ':!web/'`.text()
 )
   .split("\n")
   .filter(Boolean);

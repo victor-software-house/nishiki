@@ -53,15 +53,33 @@ export function readUrlState(): UrlParamsState {
 
 export function writeUrlState(state: UrlParamsState): void {
   const qs = new URLSearchParams();
-  if (state.tab !== DEFAULTS.tab) qs.set("tab", state.tab);
-  if (state.scenario !== DEFAULTS.scenario) qs.set("scenario", state.scenario);
-  if (state.theme !== DEFAULTS.theme) qs.set("theme", state.theme);
-  if (state.depth !== DEFAULTS.depth) qs.set("depth", state.depth);
-  if (state.cadence !== DEFAULTS.cadence) qs.set("cadence", state.cadence);
-  if (state.durationS !== DEFAULTS.durationS) qs.set("duration", String(state.durationS));
-  if (state.loop !== DEFAULTS.loop) qs.set("loop", state.loop ? "1" : "0");
-  if (state.layout !== DEFAULTS.layout) qs.set("layout", state.layout);
-  if (state.uiMode !== DEFAULTS.uiMode) qs.set("ui", state.uiMode);
+  if (state.tab !== DEFAULTS.tab) {
+    qs.set("tab", state.tab);
+  }
+  if (state.scenario !== DEFAULTS.scenario) {
+    qs.set("scenario", state.scenario);
+  }
+  if (state.theme !== DEFAULTS.theme) {
+    qs.set("theme", state.theme);
+  }
+  if (state.depth !== DEFAULTS.depth) {
+    qs.set("depth", state.depth);
+  }
+  if (state.cadence !== DEFAULTS.cadence) {
+    qs.set("cadence", state.cadence);
+  }
+  if (state.durationS !== DEFAULTS.durationS) {
+    qs.set("duration", String(state.durationS));
+  }
+  if (state.loop !== DEFAULTS.loop) {
+    qs.set("loop", state.loop ? "1" : "0");
+  }
+  if (state.layout !== DEFAULTS.layout) {
+    qs.set("layout", state.layout);
+  }
+  if (state.uiMode !== DEFAULTS.uiMode) {
+    qs.set("ui", state.uiMode);
+  }
 
   const query = qs.toString();
   const next = `${window.location.pathname}${query ? `?${query}` : ""}`;

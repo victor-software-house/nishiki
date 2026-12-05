@@ -1,6 +1,6 @@
 import { Component, Mount } from "@effect/ui";
 import { Effect } from "effect";
-import { labRuntime } from "../stream/store";
+import { labRuntime } from "@/stream/store";
 
 /**
  * Effect UI Mount rendering a crisp 60fps HiDPI latency sparkline
@@ -31,28 +31,45 @@ function mountSparkline(canvas: HTMLCanvasElement): () => void {
       canvas.height = targetH;
     }
     const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    if (!ctx) {
+      return;
+    }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
     const fast = labRuntime.fastLatency;
     const zero = labRuntime.zeroLatency;
-    if (fast.length < 2 && zero.length < 2) return;
+    if (fast.length < 2 && zero.length < 2) {
+      return;
+    }
 
     let maxVal = 10;
-    for (const v of fast) if (v > maxVal) maxVal = v;
-    for (const v of zero) if (v > maxVal) maxVal = v;
+    for (const v of fast) {
+      if (v > maxVal) {
+        maxVal = v;
+      }
+    }
+    for (const v of zero) {
+      if (v > maxVal) {
+        maxVal = v;
+      }
+    }
 
-    const drawSeries = (vals: readonly number[], stroke: string, fill: string) => {
-      if (vals.length < 2) return;
+    const drawSeries = (vals: ReadonlyArray<number>, stroke: string, fill: string) => {
+      if (vals.length < 2) {
+        return;
+      }
       ctx.beginPath();
       const stepX = w / Math.max(1, vals.length - 1);
       for (let i = 0; i < vals.length; i++) {
         const val = vals[i] ?? 0;
         const x = i * stepX;
         const y = h - 2 - (val / maxVal) * (h - 4);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+        if (i === 0) {
+          ctx.moveTo(x, y);
+        } else {
+          ctx.lineTo(x, y);
+        }
       }
       ctx.strokeStyle = stroke;
       ctx.lineWidth = 1.4;
@@ -71,7 +88,9 @@ function mountSparkline(canvas: HTMLCanvasElement): () => void {
   };
 
   const schedule = () => {
-    if (rafId !== null) return;
+    if (rafId !== null) {
+      return;
+    }
     rafId = requestAnimationFrame(paint);
   };
 
@@ -79,7 +98,9 @@ function mountSparkline(canvas: HTMLCanvasElement): () => void {
   schedule();
 
   return () => {
-    if (rafId !== null) cancelAnimationFrame(rafId);
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+    }
     labRuntime.registerSparkline(null);
   };
 }

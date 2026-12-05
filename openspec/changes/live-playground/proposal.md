@@ -13,8 +13,16 @@ They can inspect scope stacks, replay simulated token streams, and load custom t
 
 ## Changes
 
-- Add a zero-framework static web playground under `web/` powered by WebAssembly (plus a local
-  dev-server mode usable before the WebAssembly package publishes).
+- Add an Effect UI (`@effect/ui`, `@effect/ui-kit`, Effect 4.2) and Fluid Functionalism
+  static web workbench under `web/` (zero React, zero virtual DOM), built with Bun,
+  Vite 8 (Rolldown + Oxc), Tailwind CSS v4, and `oxlint` + `tsrs`.
+- Power the Playground, Scope Inspector, and Ghostty Stream Lab directly in the browser via
+  `nishiki` compiled to `wasm32-unknown-unknown` (plus an optional local `web/serve.ts` mode).
+- Add an opt-in, lazy-loaded In-Browser Linux Sandbox tab built on the MIT `pithings/unkernel`
+  SDK.
+  It loads an Alpine arm64 image at run time and runs prebuilt `aarch64-unknown-linux-musl` `rawr`
+  and `nishiki-cli` binaries inside `ghostty-web`, keeping GPL kernel binaries outside published
+  crates.
 - Add a searchable language picker with alias matching and an `Auto` badge driven by
   `nishiki-detect`, plus a light/dark theme switcher over `nishiki-themes` persisted in
   `localStorage`.

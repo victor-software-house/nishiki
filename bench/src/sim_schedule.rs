@@ -222,7 +222,7 @@ fn visual_rows(line: &str, cols: usize) -> usize {
     let mut col = 0usize;
     for ch in line.chars() {
         if ch == '\t' {
-            col = ((col / 8 + 1) * 8).min(width);
+            col = ((col / 8 + 1) * 8).min(width.saturating_sub(1));
             continue;
         }
         let w = char_display_width(ch);

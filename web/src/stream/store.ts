@@ -1,13 +1,40 @@
-import type { GhosttyViewport, ThemePalette } from "../terminal/ghostty-host";
+import { Schema } from "effect";
+import type { GhosttyViewport, ThemePalette } from "@/terminal/ghostty-host";
 
-export interface LaneMetrics {
-  readonly mib_s: number;
-  readonly chunks_s: number;
-  readonly p99_us: number;
-  readonly flickers: number;
-  readonly ansi_bytes: number;
-  readonly ansi: string;
-}
+const LaneMetricsSchema = Schema.Struct({
+  mib_s: Schema.Number,
+  chunks_s: Schema.Number,
+  p99_us: Schema.Number,
+  flickers: Schema.Number,
+  ansi_bytes: Schema.Number,
+  ansi: Schema.String,
+});
+
+const RawFlickerSchema = Schema.Struct({
+  side: Schema.String,
+  chunk: Schema.Number,
+  line: Schema.Number,
+  cells: Schema.Number,
+  text: Schema.String,
+  preview: Schema.String,
+});
+
+export const CompareFrameSchema = Schema.Struct({
+  seq: Schema.Number,
+  pass: Schema.Number,
+  t_ms: Schema.Number,
+  chunks: Schema.Number,
+  total_chunks: Schema.Number,
+  bytes: Schema.Number,
+  total_bytes: Schema.Number,
+  total_lines: Schema.Number,
+  done: Schema.Boolean,
+  fast: LaneMetricsSchema,
+  zero: LaneMetricsSchema,
+  new_flickers: Schema.Array(RawFlickerSchema),
+});
+
+export type LaneMetrics = typeof LaneMetricsSchema.Type;
 
 export interface FlickerEntry {
   readonly side: string;
@@ -19,19 +46,11 @@ export interface FlickerEntry {
   readonly frameIdx: number;
 }
 
-export interface CompareFrame {
-  readonly seq: number;
-  readonly pass: number;
-  readonly t_ms: number;
-  readonly chunks: number;
-  readonly total_chunks: number;
-  readonly bytes: number;
-  readonly total_bytes: number;
-  readonly total_lines: number;
-  readonly done: boolean;
-  readonly fast: LaneMetrics;
-  readonly zero: LaneMetrics;
-  readonly new_flickers: readonly Omit<FlickerEntry, "frameIdx">[];
+export type CompareFrame = typeof CompareFrameSchema.Type;
+
+export function decodeCompareFrame(rawJson: string): CompareFrame {
+  const parsed: unknown = JSON.parse(rawJson);
+  return Schema.decodeUnknownSync(CompareFrameSchema)(parsed);
 }
 
 export interface HudSnapshot {
@@ -53,7 +72,7 @@ export interface HudSnapshot {
   readonly zeroP99Us: number;
   readonly zeroFlickers: number;
   readonly zeroAnsiBytes: number;
-  readonly flickerEvents: readonly FlickerEntry[];
+  readonly flickerEvents: ReadonlyArray<FlickerEntry>;
 }
 
 export const EMPTY_HUD: HudSnapshot = {
@@ -86,15 +105,15 @@ const SPARK_CAP = 96;
  * while driving both terminals in exact lockstep.
  */
 class LabRuntime {
-  frames: CompareFrame[] = [];
-  flickers: FlickerEntry[] = [];
+  frames: Array<CompareFrame> = [];
+  flickers: Array<FlickerEntry> = [];
   currentPass = 1;
   currentIdx = -1;
   paused = false;
   needsWarmWrite = true;
 
-  fastLatency: number[] = [];
-  zeroLatency: number[] = [];
+  fastLatency: Array<number> = [];
+  zeroLatency: Array<number> = [];
 
   fastTerm: GhosttyViewport | null = null;
   zeroTerm: GhosttyViewport | null = null;
@@ -134,7 +153,9 @@ class LabRuntime {
 
   ingestFrame(f: CompareFrame): HudSnapshot | null {
     if (f.pass !== this.currentPass) {
-      if (this.paused) return null;
+      if (this.paused) {
+        return null;
+      }
       this.currentPass = f.pass;
       this.frames = [];
       this.flickers = [];
@@ -150,8 +171,12 @@ class LabRuntime {
 
     this.fastLatency.push(f.fast.p99_us);
     this.zeroLatency.push(f.zero.p99_us);
-    if (this.fastLatency.length > SPARK_CAP) this.fastLatency.shift();
-    if (this.zeroLatency.length > SPARK_CAP) this.zeroLatency.shift();
+    if (this.fastLatency.length > SPARK_CAP) {
+      this.fastLatency.shift();
+    }
+    if (this.zeroLatency.length > SPARK_CAP) {
+      this.zeroLatency.shift();
+    }
     this.sparkDraw?.();
 
     if (!this.paused && this.replayTimer === null) {
@@ -161,20 +186,28 @@ class LabRuntime {
   }
 
   paintFrame(idx: number, warmPass: boolean): HudSnapshot | null {
-    if (this.frames.length === 0) return null;
+    if (this.frames.length === 0) {
+      return null;
+    }
     const clamped = Math.max(0, Math.min(this.frames.length - 1, idx));
     const f = this.frames[clamped];
-    if (!f) return null;
+    if (!f) {
+      return null;
+    }
     this.currentIdx = clamped;
     this.fastTerm?.writeExactFrame(f.fast.ansi, warmPass);
     this.zeroTerm?.writeExactFrame(f.zero.ansi, warmPass);
-    if (warmPass) this.needsWarmWrite = false;
+    if (warmPass) {
+      this.needsWarmWrite = false;
+    }
     return this.snapshotFor(clamped);
   }
 
   snapshotFor(idx: number): HudSnapshot {
     const f = this.frames[idx];
-    if (!f) return EMPTY_HUD;
+    if (!f) {
+      return EMPTY_HUD;
+    }
     return {
       pass: f.pass,
       frameIdx: idx,
@@ -215,10 +248,14 @@ class LabRuntime {
     this.paused = false;
     if (this.currentIdx >= 0 && this.currentIdx < this.frames.length - 1) {
       const step = () => {
-        if (this.paused) return;
+        if (this.paused) {
+          return;
+        }
         if (this.currentIdx < this.frames.length - 1) {
           const snap = this.paintFrame(this.currentIdx + 1, false);
-          if (snap) onTick(snap);
+          if (snap) {
+            onTick(snap);
+          }
           this.replayTimer = setTimeout(step, 22);
         } else {
           this.replayTimer = null;

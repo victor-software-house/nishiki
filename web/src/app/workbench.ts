@@ -1,9 +1,13 @@
 import { Mount, Subscription } from "@effect/ui";
 import { Html } from "@effect/ui/html";
 import { Effect, Queue, Schema, Stream } from "effect";
-import { CommandPalette, type CommandItem } from "../components/command-palette";
-import { FlickerInspector } from "../components/flicker-inspector";
-import { SparklineMount } from "../components/sparkline";
+import type { HudModel, ServerConfig, WorkbenchModelType, WorkbenchMsgType } from "@/app/model";
+import { INITIAL_HUD, ServerConfigSchema, WorkbenchModel, WorkbenchMsg } from "@/app/model";
+import type { CommandItem } from "@/components/command-palette";
+import { CommandPalette } from "@/components/command-palette";
+import { FlickerInspector } from "@/components/flicker-inspector";
+import { SparklineMount } from "@/components/sparkline";
+import type { SelectOption } from "@/components/ui";
 import {
   FluidBadge,
   FluidButton,
@@ -13,36 +17,26 @@ import {
   FluidTabs,
   formatThroughput,
   KeyCap,
-  type SelectOption,
-} from "../components/ui";
-import { readUrlState, writeUrlState } from "../lib/url-state";
-import { type CompareFrame, type HudSnapshot, labRuntime } from "../stream/store";
+} from "@/components/ui";
+import { readUrlState, writeUrlState } from "@/lib/url-state";
+import type { HudSnapshot } from "@/stream/store";
+import { decodeCompareFrame, labRuntime } from "@/stream/store";
 import {
   ensureGhosttyReady,
   fitGrid,
   GhosttyViewport,
-  THEME_PALETTES,
-} from "../terminal/ghostty-host";
-import {
-  type HudModel,
-  INITIAL_HUD,
-  type ServerConfig,
-  ServerConfigSchema,
-  WorkbenchModel,
-  type WorkbenchModelType,
-  WorkbenchMsg,
-  type WorkbenchMsgType,
-} from "./model";
+  resolvePalette,
+} from "@/terminal/ghostty-host";
 
 const M = WorkbenchMsg;
 
-const CADENCE_OPTIONS: readonly SelectOption[] = [
+const CADENCE_OPTIONS: ReadonlyArray<SelectOption> = [
   { value: "llm", label: "LLM Agent" },
   { value: "steady", label: "Steady" },
   { value: "firehose", label: "Uncapped Firehose" },
 ];
 
-const DURATION_OPTIONS: readonly SelectOption[] = [
+const DURATION_OPTIONS: ReadonlyArray<SelectOption> = [
   { value: "8", label: "8 s" },
   { value: "20", label: "20 s" },
   { value: "45", label: "45 s" },
@@ -50,13 +44,15 @@ const DURATION_OPTIONS: readonly SelectOption[] = [
   { value: "0", label: "Uncapped" },
 ];
 
-const DEPTH_OPTIONS: readonly SelectOption[] = [
+type DepthValue = "truecolor" | "256" | "16";
+
+const DEPTH_OPTIONS: ReadonlyArray<{ readonly value: DepthValue; readonly label: string }> = [
   { value: "truecolor", label: "TrueColor (24-bit)" },
   { value: "256", label: "ANSI 256" },
   { value: "16", label: "ANSI 16 (Hue)" },
 ];
 
-const LAYOUT_OPTIONS: readonly SelectOption[] = [
+const LAYOUT_OPTIONS: ReadonlyArray<SelectOption> = [
   { value: "split", label: "Split (Fast vs ZeroFlicker)" },
   { value: "zero", label: "ZeroFlicker only" },
   { value: "fast", label: "Fast only" },
@@ -135,8 +131,10 @@ const MountGhosttyStream = Mount.makeStream(
           let disposed = false;
           let vp: GhosttyViewport | null = null;
           void ensureGhosttyReady().then(() => {
-            if (disposed) return;
-            const pal = THEME_PALETTES[args.theme] ?? { bg: "#0d1117", fg: "#c9d1d9" };
+            if (disposed) {
+              return;
+            }
+            const pal = resolvePalette(args.theme);
             vp = new GhosttyViewport(host, {
               scrollback: 0,
               palette: pal,
@@ -152,8 +150,11 @@ const MountGhosttyStream = Mount.makeStream(
                 }
               },
             });
-            if (args.lane === "fast") labRuntime.fastTerm = vp;
-            else labRuntime.zeroTerm = vp;
+            if (args.lane === "fast") {
+              labRuntime.fastTerm = vp;
+            } else {
+              labRuntime.zeroTerm = vp;
+            }
             if (labRuntime.currentIdx >= 0) {
               labRuntime.paintFrame(labRuntime.currentIdx, true);
             }
@@ -163,8 +164,12 @@ const MountGhosttyStream = Mount.makeStream(
           });
           return () => {
             disposed = true;
-            if (args.lane === "fast" && labRuntime.fastTerm === vp) labRuntime.fastTerm = null;
-            if (args.lane === "zero" && labRuntime.zeroTerm === vp) labRuntime.zeroTerm = null;
+            if (args.lane === "fast" && labRuntime.fastTerm === vp) {
+              labRuntime.fastTerm = null;
+            }
+            if (args.lane === "zero" && labRuntime.zeroTerm === vp) {
+              labRuntime.zeroTerm = null;
+            }
             vp?.dispose();
           };
         }),
@@ -190,17 +195,21 @@ const MountGhosttyPty = Mount.makeStream(
           let ws: WebSocket | null = null;
 
           void ensureGhosttyReady().then(() => {
-            if (disposed) return;
+            if (disposed) {
+              return;
+            }
             const dims = fitGrid(host);
             const sendPty = (seq: string) => {
-              if (ws?.readyState === WebSocket.OPEN) ws.send(seq);
+              if (ws?.readyState === WebSocket.OPEN) {
+                ws.send(seq);
+              }
             };
             vp = new GhosttyViewport(host, {
               scrollback: 500,
               palette: { bg: "#0d1117", fg: "#c9d1d9" },
               sendPty,
               onData: sendPty,
-              onResize: (cols, rows) => sendPty(`\x00resize:${cols},${rows}`),
+              onResize: (cols, rows) => sendPty(`\u0000resize:${cols},${rows}`),
             });
             labRuntime.ptyTerm = vp;
 
@@ -212,9 +221,11 @@ const MountGhosttyPty = Mount.makeStream(
             labRuntime.ptyWs = ws;
 
             ws.onmessage = (ev) => {
-              if (disposed || !vp) return;
-              const data =
-                ev.data instanceof ArrayBuffer ? new Uint8Array(ev.data) : String(ev.data);
+              if (disposed || !vp) {
+                return;
+              }
+              const raw: unknown = ev.data;
+              const data = isArrayBufferValue(raw) ? new Uint8Array(raw) : String(raw);
               vp.writeRaw(data);
               Queue.offerUnsafe(queue, vp.ptyMode());
             };
@@ -224,8 +235,12 @@ const MountGhosttyPty = Mount.makeStream(
           return () => {
             disposed = true;
             ws?.close();
-            if (labRuntime.ptyWs === ws) labRuntime.ptyWs = null;
-            if (labRuntime.ptyTerm === vp) labRuntime.ptyTerm = null;
+            if (labRuntime.ptyWs === ws) {
+              labRuntime.ptyWs = null;
+            }
+            if (labRuntime.ptyTerm === vp) {
+              labRuntime.ptyTerm = null;
+            }
             vp?.dispose();
           };
         }),
@@ -252,8 +267,7 @@ function compareStreamSubscription(m: WorkbenchModelType) {
       Effect.acquireRelease(
         Effect.sync(() => {
           labRuntime.resetRun();
-          const pal = THEME_PALETTES[m.theme] ?? { bg: "#0d1117", fg: "#c9d1d9" };
-          labRuntime.applyPalette(pal);
+          labRuntime.applyPalette(resolvePalette(m.theme));
 
           const qs = new URLSearchParams({
             scenario: m.scenario,
@@ -280,13 +294,19 @@ function compareStreamSubscription(m: WorkbenchModelType) {
           };
 
           ws.onmessage = (ev) => {
-            if (labRuntime.streamWs !== ws) return;
-            const frame = JSON.parse(String(ev.data)) as CompareFrame;
+            if (labRuntime.streamWs !== ws) {
+              return;
+            }
+            const frame = decodeCompareFrame(String(ev.data));
             const snap = labRuntime.ingestFrame(frame);
-            if (!snap) return;
+            if (!snap) {
+              return;
+            }
             pendingHud = snapToModel(snap);
             if (frame.done || frame.new_flickers.length > 0 || frame.seq <= 2) {
-              if (raf !== null) cancelAnimationFrame(raf);
+              if (raf !== null) {
+                cancelAnimationFrame(raf);
+              }
               flushHud();
             } else if (raf === null) {
               raf = requestAnimationFrame(flushHud);
@@ -294,9 +314,13 @@ function compareStreamSubscription(m: WorkbenchModelType) {
           };
 
           return () => {
-            if (raf !== null) cancelAnimationFrame(raf);
+            if (raf !== null) {
+              cancelAnimationFrame(raf);
+            }
             labRuntime.stopReplay();
-            if (labRuntime.streamWs === ws) labRuntime.streamWs = null;
+            if (labRuntime.streamWs === ws) {
+              labRuntime.streamWs = null;
+            }
             ws.close();
           };
         }),
@@ -308,6 +332,59 @@ function compareStreamSubscription(m: WorkbenchModelType) {
 
 let activeReplayDispatch: ((snap: HudSnapshot) => void) | null = null;
 
+function isArrayBufferValue(value: unknown): value is ArrayBuffer {
+  return Object.prototype.toString.call(value) === "[object ArrayBuffer]";
+}
+
+function hasClosest(
+  target: EventTarget,
+): target is EventTarget & { readonly closest: (selector: string) => Element | null } {
+  return "closest" in target && typeof target.closest === "function";
+}
+
+function isEditableOrPtyTarget(target: EventTarget | null): boolean {
+  if (typeof target !== "object" || target === null) {
+    return false;
+  }
+  if ("tagName" in target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) {
+    return true;
+  }
+  if (hasClosest(target)) {
+    return Boolean(target.closest("#pty-host-shell"));
+  }
+  return false;
+}
+
+function makeGlobalKeyListener(dispatch: (msg: WorkbenchMsgType) => void) {
+  return (ev: KeyboardEvent): void => {
+    handleGlobalKey(dispatch, ev);
+  };
+}
+
+function handleGlobalKey(dispatch: (msg: WorkbenchMsgType) => void, ev: KeyboardEvent): void {
+  if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "k") {
+    ev.preventDefault();
+    dispatch(M.OpenPalette());
+    return;
+  }
+  if (isEditableOrPtyTarget(ev.target)) {
+    return;
+  }
+  if (ev.key === " ") {
+    ev.preventDefault();
+    dispatch(M.TogglePause());
+  } else if (ev.key === "ArrowLeft") {
+    ev.preventDefault();
+    dispatch(M.StepFrame({ delta: -1 }));
+  } else if (ev.key === "ArrowRight") {
+    ev.preventDefault();
+    dispatch(M.StepFrame({ delta: 1 }));
+  } else if (ev.key.toLowerCase() === "r" && !ev.metaKey && !ev.ctrlKey) {
+    ev.preventDefault();
+    dispatch(M.RestartStream());
+  }
+}
+
 function globalKeysSubscription() {
   return Subscription.make(
     "global-keys",
@@ -317,34 +394,9 @@ function globalKeysSubscription() {
           activeReplayDispatch = (snap: HudSnapshot) => {
             Queue.offerUnsafe(queue, M.HudUpdated({ hud: snapToModel(snap) }));
           };
-          const onKey = (ev: KeyboardEvent) => {
-            if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "k") {
-              ev.preventDefault();
-              Queue.offerUnsafe(queue, M.OpenPalette());
-              return;
-            }
-            const target = ev.target;
-            if (
-              target instanceof HTMLInputElement ||
-              target instanceof HTMLTextAreaElement ||
-              (target instanceof HTMLElement && target.closest("#pty-host-shell"))
-            ) {
-              return;
-            }
-            if (ev.key === " ") {
-              ev.preventDefault();
-              Queue.offerUnsafe(queue, M.TogglePause());
-            } else if (ev.key === "ArrowLeft") {
-              ev.preventDefault();
-              Queue.offerUnsafe(queue, M.StepFrame({ delta: -1 }));
-            } else if (ev.key === "ArrowRight") {
-              ev.preventDefault();
-              Queue.offerUnsafe(queue, M.StepFrame({ delta: 1 }));
-            } else if (ev.key.toLowerCase() === "r" && !ev.metaKey && !ev.ctrlKey) {
-              ev.preventDefault();
-              Queue.offerUnsafe(queue, M.RestartStream());
-            }
-          };
+          const onKey = makeGlobalKeyListener((msg) => {
+            Queue.offerUnsafe(queue, msg);
+          });
           window.addEventListener("keydown", onKey);
           return () => {
             activeReplayDispatch = null;
@@ -357,8 +409,8 @@ function globalKeysSubscription() {
   );
 }
 
-function buildCommands(m: WorkbenchModelType): CommandItem<WorkbenchMsgType>[] {
-  const items: CommandItem<WorkbenchMsgType>[] = [
+function buildCommands(m: WorkbenchModelType): Array<CommandItem<WorkbenchMsgType>> {
+  const items: Array<CommandItem<WorkbenchMsgType>> = [
     {
       id: "act-pause",
       group: "Playback",
@@ -421,7 +473,7 @@ function buildCommands(m: WorkbenchModelType): CommandItem<WorkbenchMsgType>[] {
       id: `dp-${d.value}`,
       group: "Color Depth",
       label: d.label,
-      msg: M.SetDepth({ depth: d.value as "truecolor" | "256" | "16" }),
+      msg: M.SetDepth({ depth: d.value }),
     });
   }
 
@@ -438,8 +490,32 @@ function buildCommands(m: WorkbenchModelType): CommandItem<WorkbenchMsgType>[] {
   return items;
 }
 
+function renderFlickerBadge(
+  h: Html.H<WorkbenchMsgType>,
+  side: "fast" | "zero-flicker",
+  count: number,
+) {
+  if (count > 0) {
+    return FluidBadge(h, {
+      text: `flicker ${count} ▾`,
+      tone: "warn",
+      dot: true,
+      onPress: M.OpenFlickerDrawer({ side }),
+      title: "Inspect recolor flicker events",
+    });
+  }
+  return FluidBadge(h, {
+    text: "flicker 0",
+    tone: "good",
+    dot: true,
+    title: "Zero committed recolor flickers",
+  });
+}
+
 function formatFooterStatus(model: WorkbenchModelType, pct: number): string {
-  if (model.hud.frameCount === 0) return "connecting...";
+  if (model.hud.frameCount === 0) {
+    return "connecting...";
+  }
   const prefix = model.paused ? "paused · " : "";
   const frame = `frame ${model.hud.frameIdx + 1}/${model.hud.frameCount}`;
   const chunks = `${model.hud.chunks}/${model.hud.totalChunks} ch`;
@@ -461,7 +537,7 @@ export const Workbench = Html.component({
       : (props.scenarios[0]?.id ?? "agent-uv-docker");
     const validTheme = props.themes.includes(url.theme) ? url.theme : "github-dark";
     applyUiMode(url.uiMode);
-    const pal = THEME_PALETTES[validTheme] ?? { bg: "#0d1117", fg: "#c9d1d9" };
+    const pal = resolvePalette(validTheme);
     document.documentElement.style.setProperty("--term-bg", pal.bg);
     document.documentElement.style.setProperty("--term-fg", pal.fg);
 
@@ -598,7 +674,9 @@ export const Workbench = Html.component({
         });
       },
       StepFrame: ({ delta }) => {
-        if (labRuntime.frames.length === 0) return $;
+        if (labRuntime.frames.length === 0) {
+          return $;
+        }
         labRuntime.pause();
         const base =
           labRuntime.currentIdx < 0
@@ -633,12 +711,12 @@ export const Workbench = Html.component({
     }),
 
   view: (h, model) => {
-    const scenarioOptions: SelectOption[] = model.scenarios.map((s) => ({
+    const scenarioOptions: Array<SelectOption> = model.scenarios.map((s) => ({
       value: s.id,
       label: s.label,
       group: s.group === "corpus" ? "Long Corpus (Permissive)" : "Micro Probes",
     }));
-    const themeOptions: SelectOption[] = model.themes.map((t) => ({ value: t, label: t }));
+    const themeOptions: Array<SelectOption> = model.themes.map((t) => ({ value: t, label: t }));
     const pct =
       model.hud.totalBytes > 0 ? Math.round((model.hud.bytes / model.hud.totalBytes) * 100) : 0;
 
@@ -821,21 +899,7 @@ export const Workbench = Html.component({
                                 text: `${Math.round(model.hud.fastChunksS).toLocaleString()} ch/s`,
                               }),
                               FluidBadge(h, { text: `p99 ${model.hud.fastP99Us} us` }),
-                              FluidBadge(h, {
-                                text:
-                                  model.hud.fastFlickers > 0
-                                    ? `flicker ${model.hud.fastFlickers} ▾`
-                                    : "flicker 0",
-                                tone: model.hud.fastFlickers === 0 ? "good" : "warn",
-                                dot: true,
-                                ...(model.hud.fastFlickers > 0
-                                  ? { onPress: M.OpenFlickerDrawer({ side: "fast" }) }
-                                  : {}),
-                                title:
-                                  model.hud.fastFlickers > 0
-                                    ? "Inspect recolor flicker events"
-                                    : "Zero committed recolor flickers",
-                              }),
+                              renderFlickerBadge(h, "fast", model.hud.fastFlickers),
                               FluidBadge(h, {
                                 text: `${(model.hud.fastAnsiBytes / 1024).toFixed(1)} KiB`,
                               }),
@@ -874,21 +938,7 @@ export const Workbench = Html.component({
                                 text: `${Math.round(model.hud.zeroChunksS).toLocaleString()} ch/s`,
                               }),
                               FluidBadge(h, { text: `p99 ${model.hud.zeroP99Us} us` }),
-                              FluidBadge(h, {
-                                text:
-                                  model.hud.zeroFlickers > 0
-                                    ? `flicker ${model.hud.zeroFlickers} ▾`
-                                    : "flicker 0",
-                                tone: model.hud.zeroFlickers === 0 ? "good" : "warn",
-                                dot: true,
-                                ...(model.hud.zeroFlickers > 0
-                                  ? { onPress: M.OpenFlickerDrawer({ side: "zero-flicker" }) }
-                                  : {}),
-                                title:
-                                  model.hud.zeroFlickers > 0
-                                    ? "Inspect recolor flicker events"
-                                    : "Zero committed recolor flickers",
-                              }),
+                              renderFlickerBadge(h, "zero-flicker", model.hud.zeroFlickers),
                               FluidBadge(h, {
                                 text: `${(model.hud.zeroAnsiBytes / 1024).toFixed(1)} KiB`,
                               }),

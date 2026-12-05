@@ -1,14 +1,14 @@
 import type { Html } from "@effect/ui/html";
 import { Dialog as KitDialog } from "@effect/ui-kit";
-import { FluidHoverMount } from "../lib/fluid-hover";
-import type { FlickerEntry } from "../stream/store";
-import { KeyCap } from "./ui";
+import { KeyCap } from "@/components/ui";
+import { FluidHoverMount } from "@/lib/fluid-hover";
+import type { FlickerEntry } from "@/stream/store";
 
 export function FlickerInspector<Msg>(
   h: Html.H<Msg>,
   props: {
     readonly openSide: string | null;
-    readonly events: readonly FlickerEntry[];
+    readonly events: ReadonlyArray<FlickerEntry>;
     readonly onClose: Msg;
     readonly onJumpFrame: (frameIdx: number) => Msg;
   },

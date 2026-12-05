@@ -1,7 +1,7 @@
 import { Component, Mount } from "@effect/ui";
 import { Effect } from "effect";
 import { animate } from "motion";
-import { prefersReducedMotion, spring } from "./springs";
+import { prefersReducedMotion, spring } from "@/lib/springs";
 
 /**
  * Effect UI Mount that attaches one gliding Fluid Functionalism hover
@@ -16,6 +16,10 @@ export const FluidHoverMount = Mount.make(
       (cleanup) => Effect.sync(cleanup),
     ).pipe(Effect.andThen(Effect.never), Effect.as(Component.noop)),
 );
+
+function isDomElement(value: EventTarget | null): value is Element {
+  return typeof value === "object" && value !== null && "closest" in value;
+}
 
 function mountFluidHover(container: HTMLElement): () => void {
   const pill = document.createElement("div");
@@ -58,7 +62,9 @@ function mountFluidHover(container: HTMLElement): () => void {
   };
 
   const hide = () => {
-    if (!visible) return;
+    if (!visible) {
+      return;
+    }
     visible = false;
     activeItem = null;
     animate(
@@ -69,14 +75,18 @@ function mountFluidHover(container: HTMLElement): () => void {
   };
 
   const findItem = (target: EventTarget | null): HTMLElement | null => {
-    if (!(target instanceof Element)) return null;
+    if (!isDomElement(target)) {
+      return null;
+    }
     const found = target.closest<HTMLElement>("[data-fluid-hover-item]");
     return found && container.contains(found) ? found : null;
   };
 
   const onPointerOver = (ev: PointerEvent) => {
     const item = findItem(ev.target);
-    if (item && item !== activeItem) moveTo(item);
+    if (item && item !== activeItem) {
+      moveTo(item);
+    }
   };
 
   const onPointerLeave = () => hide();
