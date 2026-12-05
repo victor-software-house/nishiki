@@ -23,6 +23,7 @@ mod coalesce;
 mod escape;
 #[cfg(feature = "html")]
 mod html;
+mod ranges;
 #[cfg(all(test, any(feature = "html", feature = "ansi")))]
 mod test_syntax;
 
@@ -36,7 +37,6 @@ pub use ansi::{
     SYNC_START, write_sync_frame_into,
 };
 pub use cache::{DualStyleKey, StackCache, StyleKey};
-#[cfg(feature = "html")]
 pub(crate) use coalesce::for_each_run_with_payload;
 pub use coalesce::{CoalescedRuns, Run, coalesce_runs, for_each_run};
 pub use escape::{escape_html_attr_into, escape_html_text_into};
@@ -49,6 +49,7 @@ pub use html::{
 use memchr::memchr;
 #[cfg(any(feature = "html", feature = "ansi"))]
 use nishiki_core::{Document, Freshness, Highlighter, State, Syntax, Token};
+pub use ranges::{StylePalette, Utf16Run, coalesce_utf16_runs};
 
 /// Splits `text` into `(first_line_without_eol, remainder)` without allocating.
 #[cfg(any(feature = "html", feature = "ansi"))]

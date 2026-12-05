@@ -139,6 +139,46 @@ impl StaticTheme {
         }
     }
 
+    /// Resolves `path` (outermost first) into `out`, recording the winning
+    /// `TextMate` selector for each visual attribute.
+    pub(super) fn explain(&self, path: &[&str], out: &mut super::StyleMatch) {
+        let Some((scope, outer)) = path.split_last() else {
+            return;
+        };
+        let outer = outer.iter().rev().copied();
+        super::explain::explain_scope_step(
+            scope,
+            |node, part| self.find(node, part),
+            |node| {
+                let (rule_start, rule_len) = self.node_rules(node)?;
+                for offset in 0..rule_len {
+                    let rule = self.rule(rule_start + offset)?;
+                    let matched = rule.parent_len == 0
+                        || self.rule_matches(rule.parent_start, rule.parent_len, outer.clone());
+                    if matched {
+                        let mut parents = Vec::with_capacity(rule.parent_len);
+                        for idx in 0..rule.parent_len {
+                            if let Some(p) = self.parent_str(rule.parent_start + idx) {
+                                parents.push(p);
+                            }
+                        }
+                        return Some(super::explain::RuleView {
+                            parents,
+                            fg: (rule.flags & FLAG_FG != 0).then_some(rule.fg),
+                            bg: (rule.flags & FLAG_BG != 0).then_some(rule.bg),
+                            font: (rule.flags & FLAG_FONT != 0)
+                                .then(|| FontStyle::from_raw_bits(rule.flags >> 4)),
+                        });
+                    }
+                }
+                None
+            },
+            |fg, style| style.foreground = fg,
+            |bg, style| style.background = bg,
+            out,
+        );
+    }
+
     fn find(&self, parent: usize, part: &str) -> Option<usize> {
         let slots = self.bytes.get(self.parents_end..)?;
         let count = slots.len() / SLOT_BYTES;

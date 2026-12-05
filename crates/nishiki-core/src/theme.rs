@@ -19,12 +19,14 @@ use serde::{Deserialize, Serialize};
 use crate::arena::{Arena, Scopes};
 
 mod baked;
+mod explain;
 #[cfg(feature = "json")]
 mod json;
 mod style;
 mod trie;
 
 pub use baked::{BakeError, BakedTheme, STATIC_THEME_ID_BIT, StaticTheme, StringPool};
+pub use explain::StyleMatch;
 #[cfg(feature = "json")]
 pub use json::{ThemeError, ThemeErrorReason};
 pub use style::{Color, ColorScheme, FontStyle, ParseColorError, Style};
@@ -542,6 +544,30 @@ impl Theme {
                 style
             }
         }
+    }
+
+    /// Resolves `scopes` (innermost first, as
+    /// [`Highlighter::scopes`](crate::Highlighter::scopes) yields them) into a
+    /// [`StyleMatch`] carrying both the final [`Style`] and the winning
+    /// `TextMate` selector for foreground, background, and font style.
+    #[must_use]
+    pub fn explain<'a>(&self, scopes: impl IntoIterator<Item = &'a str>) -> StyleMatch {
+        let mut path: Vec<&str> = scopes.into_iter().collect();
+        path.reverse();
+        let mut out = StyleMatch::from_defaults(self.defaults());
+        match &self.repr {
+            ThemeRepr::Owned(owned) => {
+                for depth in 1..=path.len() {
+                    owned.rules.explain(&path[..depth], &mut out);
+                }
+            }
+            ThemeRepr::Static(baked) => {
+                for depth in 1..=path.len() {
+                    baked.explain(&path[..depth], &mut out);
+                }
+            }
+        }
+        out
     }
 }
 
