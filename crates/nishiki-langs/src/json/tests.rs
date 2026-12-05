@@ -76,10 +76,12 @@ fn escapes_and_invalid_escapes() {
         .map(|(t, scopes)| (t.as_str(), scopes[scopes.len() - 1].as_str()))
         .collect();
     let expected = [
+        (r#"""#, "punctuation.definition.string.begin.json"),
         ("\\n", "constant.character.escape.json"),
         ("\\u00e9", "constant.character.escape.json"),
         ("\\q", "invalid.illegal.unrecognized-string-escape.json"),
         ("\\u", "invalid.illegal.unrecognized-string-escape.json"),
+        (r#"""#, "punctuation.definition.string.end.json"),
     ];
     assert_eq!(leaves, expected);
 }

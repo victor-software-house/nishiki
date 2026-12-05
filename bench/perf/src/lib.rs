@@ -54,11 +54,8 @@ pub fn oracle_languages() -> Vec<String> {
         if Language::from_name(name).is_none() {
             continue;
         }
-        let has_txt = fs::read_dir(&path).ok().is_some_and(|mut dir| {
-            dir.any(|f| {
-                f.ok()
-                    .is_some_and(|item| item.path().extension().is_some_and(|ext| ext == "txt"))
-            })
+        let has_txt = fs::read_dir(&path).is_ok_and(|mut dir| {
+            dir.any(|f| f.is_ok_and(|item| item.path().extension().is_some_and(|ext| ext == "txt")))
         });
         if has_txt {
             languages.push(name.to_owned());
@@ -74,6 +71,10 @@ pub fn oracle_languages() -> Vec<String> {
 /// # Panics
 ///
 /// Panics if `name` is unknown or its oracle fixtures or theme cannot be read.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "gungraun #[benches::all] setup functions receive owned arguments by value"
+)]
 #[must_use]
 pub fn load_warm(name: String) -> Corpus {
     let Some(language) = Language::from_name(&name) else {
