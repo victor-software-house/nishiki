@@ -1,16 +1,38 @@
 # nishiki
 
-A syntax highlighting engine in Rust, written from scratch.
+[![crates.io](https://img.shields.io/crates/v/nishiki.svg)](https://crates.io/crates/nishiki)
+[![docs.rs](https://docs.rs/nishiki/badge.svg)](https://docs.rs/nishiki)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#licence)
+[![Live Playground](https://img.shields.io/badge/playground-live%20demo-6b97ff.svg)](https://victor-software-house.github.io/nishiki/)
 
-nishiki is the fastest full-accuracy syntax highlighter measured across the full language corpus:
+**Exact Shiki and Visual Studio Code syntax highlighting in pure Rust, at 120.6 MiB/s and 0.59 ms cold start.**
 
-- **100.00% Shiki fidelity**, matching Shiki's TextMate scopes and VS Code theme colours across all 74 built-in languages;
-- **over 100 MiB/s median throughput and sub-millisecond cold start**, more than 10x faster than any other 100%-accurate engine, at 8.2 MiB peak RSS;
-- **incremental streaming** through `Document`, lexing each completed line once as text arrives from an editor or model stream;
-- **self-contained and open to any language**, with every built-in language compiled in and custom TextMate grammar loading through the `textmate` feature.
+`nishiki` (from *nishiki-e*, 錦絵, "brocade picture") is a syntax highlighting engine written from scratch.
+It matches Shiki's TextMate scope stacks and Visual Studio Code themes across 74 compiled languages and 153 bundled grammars.
 
-The name comes from nishiki-e (錦絵, "brocade picture"),
-the multi-colour Japanese woodblock prints of the 1760s.
+The workspace ships 64 pre-baked themes, sans-IO HTML and ANSI renderers, sub-4 KiB language detection, and zero-flicker streaming.
+Nothing is downloaded at run time, and the core crates target `wasm32-unknown-unknown`.
+
+## Live Playground
+
+Try `nishiki` in your browser at **[victor-software-house.github.io/nishiki](https://victor-software-house.github.io/nishiki/)** with zero backend server:
+
+- **Playground and Scope Inspector:** edit across 227 languages (`Auto` detection via `nishiki-detect`) and 64 themes, inspect TextMate scopes and winning selectors (`Theme::explain`), toggle HTML against the CSS Custom Highlight API (`0` `<span>` nodes), or drop custom `.json` assets.
+- **Ghostty Stream Lab:** compare `Stability::Fast` against `Stability::ZeroFlicker` inside `ghostty-web`, with latency sparklines, flicker inspection, timeline scrubbing, and `.cast` export.
+- **Browser Linux Sandbox:** opt-in lazy-loaded Linux 7.x shell (`pithings/unkernel`) running `nishiki` over real files and pipes in 16-colour, 256-colour, and 24-bit TrueColor ANSI.
+
+## Crates
+
+| Crate | Purpose |
+|:--|:--|
+| `nishiki` | Public facade re-exporting core types, compiled languages, and opt-in features (`themes`, `grammars`, `html`, `ansi`, `detect`, `textmate`). |
+| `nishiki-core` | Core types, scope arena, theme trie with `Theme::explain`, limits, `Highlighter`, and streaming `Document`. |
+| `nishiki-langs` | 74 compiled-in Shiki-parity language lexers and shared rule engine. |
+| `nishiki-textmate` | Pure-Rust TextMate grammar compiler, linker, Oniguruma regex engine, and runtime JSON/bytes loader. |
+| `nishiki-grammars` | 153 audited permissive long-tail Shiki TextMate grammars in compact compressed bundles. |
+| `nishiki-themes` | 64 pre-baked permissive Shiki themes compiled into zero-parse `.rodata` tables. |
+| `nishiki-render` | Sans-IO coalesced HTML (`light-dark()`), UTF-16 CSS Custom Highlight API runs, and 16/256/TrueColor ANSI delta renderers. |
+| `nishiki-detect` | Zero-allocation language detector over 242 Shiki languages (filenames, extensions, shebangs, modelines, shell commands, and a `<= 4 KiB` content classifier). |
 
 ## Usage
 
@@ -45,28 +67,32 @@ A `Document` highlights text as it streams in, such as a model's reply, and lexe
 
 <!-- compare summary: rendered by `mise run bench:report summary` -->
 
-Across all 87 medium and large corpus files, nishiki is the fastest engine with 100.00% Shiki fidelity.
-It reaches 120.6 MiB/s median throughput, 0.58 ms first document, 7.1 MiB peak RSS.
+Across all 87 medium and large corpus files, nishiki is the fastest engine with 100.00% median and 99.96% minimum Shiki fidelity (85 / 87 exact).
+Warm throughput reaches 120.6 MiB/s (11.8x faster than ferriki, and 52.4x faster than Shiki (Oniguruma)) at 7.1 MiB peak RSS.
 
-That is 11.8x faster than the next 100%-accurate engine (ferriki at 10.2 MiB/s), and 52.4x faster than Shiki (Oniguruma).
-Engines that drop TextMate scope fidelity lose 17% to 36% of colour matches or omit parts of the corpus.
+Cold startup (setup plus first document) takes 0.59 ms (0.01 ms setup), 72x faster than ferriki and 94x faster than Shiki, and 10.3x faster cold than pierre.
 
-Measured on linux-x64-amd-epyc-14c-36g: AMD EPYC, 14 CPUs (2 threads a core), 35.8 GiB, Ubuntu 26.04.1 LTS, Linux 6.18.60 (2026-12-04, commit `a8d9a578`, tiers medium and large).
-Full record: `bench/compare/results/linux-x64-amd-epyc-14c-36g/2026-12-04-a8d9a578.md` ([methodology](https://github.com/victor-software-house/nishiki/blob/a8d9a578d941b91f45f5dc66940204f22438b724/bench/compare/README.md)).
+Every other 100%-median engine drops further on hard files (61.3% min for ferriki).
+Approximate engines trade accuracy for speed: pierre matches 4 of 87 files exactly (72.99% median, 5.84% min) and uses 7.8x more RAM.
 
-| Engine | Files | Warm MiB/s, median | First document ms, median | Peak RSS MiB, median | Fidelity, median |
-|:--|--:|--:|--:|--:|--:|
-| nishiki | 87 | 120.6 | 0.58 | 7.1 | 100.00% |
-| syntect | 81 | 2.9 | 15.14 | 9.2 | 82.87% |
-| tree-sitter | 29 | 12.0 | 5.90 | 10.9 | 72.13% |
-| lumis | 75 | 6.3 | 41.75 | 10.1 | 67.13% |
-| arborium | 71 | 9.2 | 4.70 | 7.3 | 63.88% |
-| ferriki | 85 | 10.2 | 16.06 | 42.1 | 100.00% |
-| irosashi | 87 | 5.6 | 9.55 | 10.9 | 100.00% |
-| giallo | 87 | 9.1 | 11.25 | 48.9 | 100.00% |
-| shiki-oniguruma | 87 | 2.3 | 45.65 | 121.9 | 100.00% |
-| shiki-javascript | 87 | 5.4 | 40.72 | 67.6 | 100.00% |
-| pierre | 87 | 319.8 | 0.87 | 55.6 | 72.99% |
+Single-language medium throughput reaches `diff` 2,306 MiB/s, `yaml` 1,204 MiB/s, `json` 670 MiB/s, `rust` 582 MiB/s, `markdown` 488 MiB/s, with 1.2 µs median steady per-line latency (p99).
+
+Measured on linux-x64-amd-epyc-14c-36g: AMD EPYC, 14 CPUs (2 threads a core), 35.8 GiB, Ubuntu 26.04.1 LTS, Linux 6.18.60 (2026-12-04, commit [a8d9a578](https://github.com/victor-software-house/nishiki/commit/a8d9a578d941b91f45f5dc66940204f22438b724), tiers medium and large).
+See the [full benchmark record](https://github.com/victor-software-house/nishiki/blob/a8d9a578d941b91f45f5dc66940204f22438b724/bench/compare/results/linux-x64-amd-epyc-14c-36g/2026-12-04-a8d9a578.md) and [methodology](https://github.com/victor-software-house/nishiki/blob/a8d9a578d941b91f45f5dc66940204f22438b724/bench/compare/README.md).
+
+| Engine | Files | Setup ms | Cold total ms | Warm MiB/s | Peak RSS MiB | Fidelity med | Fidelity min | Exact (>=99.99%) |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|
+| **nishiki** | **87** | **0.01** | **0.59** | **120.6** | **7.1** | **100.00%** | **99.96%** | **85 / 87** |
+| ferriki | 85 | 26.05 | 42.62 | 10.2 | 42.1 | 100.00% | 61.31% | 79 / 87 |
+| giallo | 87 | 17.86 | 28.39 | 9.1 | 48.9 | 100.00% | 59.19% | 81 / 87 |
+| irosashi | 87 | 0.71 | 10.82 | 5.6 | 10.9 | 100.00% | 29.01% | 67 / 87 |
+| shiki-javascript | 87 | 2.26 | 43.24 | 5.4 | 67.6 | 100.00% | 17.41% | 86 / 87 |
+| shiki-oniguruma | 87 | 9.63 | 55.51 | 2.3 | 121.9 | 100.00% | 17.41% | 86 / 87 |
+| pierre | 87 | 5.10 | 6.09 | 319.8 | 55.6 | 72.99% | 5.84% | 4 / 87 |
+| tree-sitter | 29 | 3.50 | 11.80 | 12.0 | 10.9 | 72.13% | 45.18% | 0 / 87 |
+| arborium | 71 | 2.51 | 12.90 | 9.2 | 7.3 | 63.88% | 3.46% | 0 / 87 |
+| lumis | 75 | 0.04 | 41.80 | 6.3 | 10.1 | 67.13% | 5.84% | 0 / 87 |
+| syntect | 81 | 0.92 | 16.08 | 2.9 | 9.2 | 82.87% | 11.18% | 3 / 87 |
 
 <!-- end of compare summary -->
 

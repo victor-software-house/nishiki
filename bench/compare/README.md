@@ -97,25 +97,25 @@ It runs every engine on the medium and large tiers, with an anchor at the start 
 
 <!-- record summary: rendered by `mise run bench:report summary` -->
 
-linux-x64-amd-epyc-14c-36g: AMD EPYC, 14 CPUs (2 threads a core), 35.8 GiB, Ubuntu 26.04.1 LTS, Linux 6.18.60, 2026-12-04, commit `a8d9a578`, tiers medium and large; [the full record](results/linux-x64-amd-epyc-14c-36g/2026-12-04-a8d9a578.md).
+linux-x64-amd-epyc-14c-36g: AMD EPYC, 14 CPUs (2 threads a core), 35.8 GiB, Ubuntu 26.04.1 LTS, Linux 6.18.60, 2026-12-04, commit [a8d9a578](https://github.com/victor-software-house/nishiki/commit/a8d9a578d941b91f45f5dc66940204f22438b724), tiers medium and large; [the full record](results/linux-x64-amd-epyc-14c-36g/2026-12-04-a8d9a578.md).
 
 These figures are indicative only.
 No host class keeps two runs of one build within 2%, and this one moves by up to 11% ([probe](../../openspec/research/2026-11-04-bench-host-probe-criterion.md)).
 Speed decisions rest on Callgrind instruction counts.
 
-| Engine | Files | Warm MiB/s, median | First document ms, median | Peak RSS MiB, median | Fidelity, median |
-|:--|--:|--:|--:|--:|--:|
-| nishiki | 87 | 120.6 | 0.58 | 7.1 | 100.00% |
-| syntect | 81 | 2.9 | 15.14 | 9.2 | 82.87% |
-| tree-sitter | 29 | 12.0 | 5.90 | 10.9 | 72.13% |
-| lumis | 75 | 6.3 | 41.75 | 10.1 | 67.13% |
-| arborium | 71 | 9.2 | 4.70 | 7.3 | 63.88% |
-| ferriki | 85 | 10.2 | 16.06 | 42.1 | 100.00% |
-| irosashi | 87 | 5.6 | 9.55 | 10.9 | 100.00% |
-| giallo | 87 | 9.1 | 11.25 | 48.9 | 100.00% |
-| shiki-oniguruma | 87 | 2.3 | 45.65 | 121.9 | 100.00% |
-| shiki-javascript | 87 | 5.4 | 40.72 | 67.6 | 100.00% |
-| pierre | 87 | 319.8 | 0.87 | 55.6 | 72.99% |
+| Engine | Files | Setup ms | Cold total ms | Warm MiB/s | Peak RSS MiB | Fidelity med | Fidelity min | Exact (>=99.99%) |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|
+| **nishiki** | **87** | **0.01** | **0.59** | **120.6** | **7.1** | **100.00%** | **99.96%** | **85 / 87** |
+| ferriki | 85 | 26.05 | 42.62 | 10.2 | 42.1 | 100.00% | 61.31% | 79 / 87 |
+| giallo | 87 | 17.86 | 28.39 | 9.1 | 48.9 | 100.00% | 59.19% | 81 / 87 |
+| irosashi | 87 | 0.71 | 10.82 | 5.6 | 10.9 | 100.00% | 29.01% | 67 / 87 |
+| shiki-javascript | 87 | 2.26 | 43.24 | 5.4 | 67.6 | 100.00% | 17.41% | 86 / 87 |
+| shiki-oniguruma | 87 | 9.63 | 55.51 | 2.3 | 121.9 | 100.00% | 17.41% | 86 / 87 |
+| pierre | 87 | 5.10 | 6.09 | 319.8 | 55.6 | 72.99% | 5.84% | 4 / 87 |
+| tree-sitter | 29 | 3.50 | 11.80 | 12.0 | 10.9 | 72.13% | 45.18% | 0 / 87 |
+| arborium | 71 | 2.51 | 12.90 | 9.2 | 7.3 | 63.88% | 3.46% | 0 / 87 |
+| lumis | 75 | 0.04 | 41.80 | 6.3 | 10.1 | 67.13% | 5.84% | 0 / 87 |
+| syntect | 81 | 0.92 | 16.08 | 2.9 | 9.2 | 82.87% | 11.18% | 3 / 87 |
 
 <!-- end of record summary -->
 
