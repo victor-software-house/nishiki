@@ -154,6 +154,28 @@ queue:
     plan: openspec/changes/bench-later-questions/proposal.md
     notes:
       - 2026-12-01, benchmark-only 0.2.x follow-up.
+
+  - id: NSK-040
+    title: Bake each bundled theme's own default background
+    scope: crates/nishiki-themes, oracle/themes.ts
+    outcome: Every bundled theme reports the editor background its Shiki source sets.
+    blocked_by: []
+    acceptance:
+      - A test compares each bundled theme's default background with the one Shiki reports.
+      - 'gruvbox-dark-hard no longer reports #1e1e1e.'
+    notes:
+      - '2026-12-06, 13 bundled themes report the fallback pair, #1e1e1e or #fffffe.'
+      - 2026-12-06, they are the gruvbox, solarized, min and slack families, monokai and red.
+
+  - id: NSK-041
+    title: Remove comments in apps/web that credit other sites for its styles
+    scope: apps/web/src
+    outcome: No comment under apps/web names another site as the source of a style.
+    blocked_by: []
+    acceptance:
+      - A search for "inspired" under apps/web/src finds no comment.
+    notes:
+      - 2026-12-06, four sit in src/styles/fluid.css and src/playground/playground-mount.ts.
 archive:
   - id: NSK-036
     title: Retire Namespace bench gate and publish fresh SOTA comparison numbers
