@@ -176,6 +176,19 @@ queue:
       - A search for "inspired" under apps/web/src finds no comment.
     notes:
       - 2026-12-06, four sit in src/styles/fluid.css and src/playground/playground-mount.ts.
+
+  - id: NSK-042
+    title: Detect the extensions and first lines syntect answered
+    scope: crates/nishiki-detect
+    outcome: >-
+      The detector names the language of file extensions that belong to languages
+      nishiki already lexes, and of the <?xml and <?php first lines.
+    blocked_by: []
+    acceptance:
+      - A first line that opens with <?xml or <?php names XML or PHP through the detector's first-line readers, each with a test.
+      - detect_filename names a language for .pyx, .gemspec, .podspec, .phtml, .ipynb, .xaml, .xslt, .rss, .shtml, .inl, .ipp, .es6, .ltx and .mdown, each with a test.
+    notes:
+      - '2026-12-07 00:28 BRT, found while a consumer moved from syntect and two-face to nishiki 0.2.0-rc.4: of the 599 file names and extensions two-face answers, 225 are not detected.'
 archive:
   - id: NSK-036
     title: Retire Namespace bench gate and publish fresh SOTA comparison numbers
