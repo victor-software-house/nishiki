@@ -24,7 +24,6 @@ const FALLBACK_ACCENT = "#e3b341";
 /** The ground under the glass when no photograph is shown. */
 const PLAIN_GROUND: Rgb = [30, 38, 47];
 
-
 function hueDegrees(c: Rgb): number {
   const [r, g, b] = c;
   const max = Math.max(r, g, b);

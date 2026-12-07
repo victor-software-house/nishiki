@@ -2,7 +2,10 @@ import type { Glass } from "@/app/model";
 import { stageLook } from "@/stage/look";
 
 /** The blur, saturation and tint of each glass look. */
-const GLASS_LOOKS: Record<Glass, { readonly blurPx: number; readonly saturate: number; readonly tint: number }> = {
+const GLASS_LOOKS: Record<
+  Glass,
+  { readonly blurPx: number; readonly saturate: number; readonly tint: number }
+> = {
   frosted: { blurPx: 14, saturate: 1.15, tint: 0.3 },
   liquid: { blurPx: 10, saturate: 1.7, tint: 0.22 },
   clear: { blurPx: 5, saturate: 1.9, tint: 0.15 },
@@ -145,7 +148,10 @@ export function mountLens(el: HTMLElement): () => void {
       node.setAttribute("width", String(width));
       node.setAttribute("height", String(height));
     }
-    map.setAttribute("href", rimMap(width, height, Number.parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0));
+    map.setAttribute(
+      "href",
+      rimMap(width, height, Number.parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0),
+    );
   };
   draw();
   const watch = new ResizeObserver(draw);

@@ -239,20 +239,17 @@ export const MountPlaybarScrubber = Mount.make(
  * The stream's live meter: play state, pass, bytes written, lex time and stale lines.
  * Updates one text node directly, with no virtual-DOM work.
  */
-export const MountStreamMeter = Mount.make(
-  "MountStreamMeter",
-  { args: {} },
-  (host: HTMLElement) =>
-    Effect.acquireRelease(
-      Effect.sync(() => {
-        const unsub = labRuntime.subscribeHud((s) => {
-          host.textContent = formatMeter(s);
-        });
-        return () => {
-          unsub();
-          host.replaceChildren();
-        };
-      }),
-      (cleanup) => Effect.sync(cleanup),
-    ).pipe(Effect.andThen(Effect.never), Effect.as(Component.noop)),
+export const MountStreamMeter = Mount.make("MountStreamMeter", { args: {} }, (host: HTMLElement) =>
+  Effect.acquireRelease(
+    Effect.sync(() => {
+      const unsub = labRuntime.subscribeHud((s) => {
+        host.textContent = formatMeter(s);
+      });
+      return () => {
+        unsub();
+        host.replaceChildren();
+      };
+    }),
+    (cleanup) => Effect.sync(cleanup),
+  ).pipe(Effect.andThen(Effect.never), Effect.as(Component.noop)),
 );

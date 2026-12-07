@@ -84,7 +84,8 @@ function streamHeight(host: HTMLElement, rowHeight: number): number {
     : shared
       ? shared.offsetHeight + Number.parseFloat(getComputedStyle(shared).marginTop)
       : 0;
-  const free = (page?.clientHeight ?? window.innerHeight) - top - padding - transport - STREAM_MARGIN_PX;
+  const free =
+    (page?.clientHeight ?? window.innerHeight) - top - padding - transport - STREAM_MARGIN_PX;
   return Math.max(STREAM_ROWS.min * rowHeight, Math.min(STREAM_ROWS.max * rowHeight, free));
 }
 

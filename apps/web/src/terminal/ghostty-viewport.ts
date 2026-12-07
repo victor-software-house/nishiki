@@ -213,8 +213,8 @@ const ROW_WIDTH_WEIGHT = 0.2;
 /**
  * A libghostty-vt terminal drawn on a Canvas2D grid inside a native scroller.
  *
- * The scroller holds an empty spacer as tall as the scrollback.
- * The canvas holds one row more than the view shows whole, and moves with the scroll position.
+ * The scroller contains an empty spacer as tall as the scrollback.
+ * The canvas has a row for every row the view cuts, and moves with the scroll position.
  * While the view follows the writing row, each frame eases the scroll toward the row being written.
  * Frames run in the shared frame clock's scroll phase, after the stream wrote its text.
  */
@@ -511,7 +511,7 @@ export class GhosttyViewport {
   /**
    * Reads the host's padding and sets the view height, the grid size and, with `fitHeight`, the host height.
    *
-   * With `glide`, the grid holds every row the view cuts, plus one for the row that scrolls in.
+   * With `glide`, the grid has every row the view cuts, plus one for the row that scrolls in.
    */
   private measureGrid(): void {
     const style = getComputedStyle(this.host);
@@ -524,7 +524,10 @@ export class GhosttyViewport {
       this.viewHeight = Math.max(4 * rowHeight, this.fitHeight(rowHeight));
       this.host.style.height = `${this.viewHeight + this.padTop + this.padBottom}px`;
     } else {
-      this.viewHeight = Math.max(4 * rowHeight, this.host.clientHeight - this.padTop - this.padBottom);
+      this.viewHeight = Math.max(
+        4 * rowHeight,
+        this.host.clientHeight - this.padTop - this.padBottom,
+      );
     }
     this.visibleRows = Math.floor(this.viewHeight / rowHeight);
     const usableW = this.host.clientWidth - this.padLeft - this.padRight;
