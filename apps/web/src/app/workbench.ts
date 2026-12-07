@@ -273,8 +273,8 @@ const MountGhosttyStream = Mount.makeStream(
               },
             });
             vp = term;
-            const win = host.closest<HTMLElement>(".win");
-            unlens = win ? mountLens(win) : null;
+            const lens = host.closest(".win")?.querySelector<HTMLElement>(":scope > .lens");
+            unlens = lens ? mountLens(lens) : null;
             const hero = host.closest(".page")?.querySelector(".hero");
             if (hero) {
               heroWatch = new ResizeObserver(() => {
@@ -953,6 +953,7 @@ function LaneWindow(
     .class("win glass rv")
     .attr("style", revealDelay(460))
     .children(
+      h.div.class("lens").attr("aria-hidden", "true"),
       h.div.class("strip").children(
         h.div.class("dots").attr("aria-hidden", "true").children(h.i, h.i, h.i),
         h.div.class("path").children(

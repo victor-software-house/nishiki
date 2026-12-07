@@ -4,6 +4,9 @@
  * The stream writes text first, the terminal then scrolls and paints, and the effects paint last.
  * Each frame runs the phases in that order.
  * So the sparks read the caret that the terminal painted in the same frame.
+ *
+ * A callback that throws does not stop the others.
+ * Its error is thrown again from a microtask, so it still reaches the console.
  */
 export type FramePhase = "stream" | "scroll" | "fx";
 
@@ -25,7 +28,13 @@ function run(now: number): void {
     const due = [...queued[phase]];
     queued[phase].clear();
     for (const callback of due) {
-      callback(now);
+      try {
+        callback(now);
+      } catch (error) {
+        queueMicrotask(() => {
+          throw error;
+        });
+      }
     }
   }
 }

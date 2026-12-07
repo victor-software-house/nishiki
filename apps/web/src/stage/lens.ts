@@ -107,19 +107,22 @@ function rimMap(width: number, height: number, radius: number): string {
   return canvas.toDataURL("image/png");
 }
 
+/** How long the window must keep one size before the rim map is drawn again, in milliseconds. */
+const REDRAW_DELAY_MS = 120;
+
 /**
- * Gives a glass element the liquid glass rim: what lies behind its edge bends inward, as through a thick lens.
+ * Gives a glass window the liquid glass rim: what lies behind its edge bends inward, as through a thick lens.
  *
- * The element takes `--lens`, an SVG filter sized to its box, and the `data-lens` attribute.
- * The stage CSS uses them only while a liquid look is on.
- * Chromium applies SVG filters in `backdrop-filter`.
- * A browser that rejects them keeps the plain blur, because the element then gets no `--lens`.
+ * `el` is the window's lens layer, under the layer that blurs.
+ * It takes `--lens`, an SVG filter sized to its box, and `data-lens`, which the liquid looks use.
+ *
+ * A browser that cannot apply an SVG filter in `backdrop-filter` drops only the lens.
+ * The window keeps its blur.
+ *
+ * The map stretches during a resize and is drawn again once the size holds.
  * The returned function removes the filter.
  */
 export function mountLens(el: HTMLElement): () => void {
-  if (!CSS.supports("backdrop-filter", "url(#nk-lens) blur(1px)")) {
-    return () => undefined;
-  }
   const id = `nk-lens-${nextId++}`;
   const filter = document.createElementNS(SVG_NS, "filter");
   filter.id = id;
@@ -158,11 +161,16 @@ export function mountLens(el: HTMLElement): () => void {
     );
   };
   draw();
-  const watch = new ResizeObserver(draw);
+  let redraw: ReturnType<typeof setTimeout> | undefined;
+  const watch = new ResizeObserver(() => {
+    clearTimeout(redraw);
+    redraw = setTimeout(draw, REDRAW_DELAY_MS);
+  });
   watch.observe(el);
   el.style.setProperty("--lens", `url(#${id})`);
   el.dataset["lens"] = "";
   return () => {
+    clearTimeout(redraw);
     watch.disconnect();
     filter.remove();
     el.style.removeProperty("--lens");
