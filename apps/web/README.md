@@ -12,7 +12,7 @@ The site opens on the stage: one glass window over a photograph, streaming code 
 - **Options** under the window, or the **O** key, opens the photograph, layout, sparks, speed and highlight controls.
 - Playground and Sandbox sit on the same glass.
 
-`src/assets/` holds the fonts and photographs, with their licences.
+`src/assets/` contains the fonts and photographs, with their licences.
 
 ## Run locally
 

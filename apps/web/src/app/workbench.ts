@@ -466,7 +466,7 @@ function buildCommands(m: WorkbenchModelType): Array<CommandItem<WorkbenchMsgTyp
     {
       id: "act-tab-stream",
       group: "Views",
-      label: "Stream Lab",
+      label: "Stream",
       msg: M.SetTab({ tab: "stream" }),
     },
     {

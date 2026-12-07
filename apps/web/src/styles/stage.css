@@ -1078,7 +1078,19 @@ html.settled .hero h1 .ln2 {
     gap: 12px;
   }
 
-  .nav .keep {
+  .top {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    height: auto;
+    padding: 14px 0 12px;
+  }
+
+  .nav {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+
+  .nav .link {
     display: none;
   }
 

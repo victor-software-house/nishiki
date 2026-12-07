@@ -13,7 +13,7 @@ Vite fingerprints each file when it builds the site.
 | `fonts/noto-serif-jp-kin-500.woff2` | Noto Serif JP, cut to the glyph 錦 | SIL Open Font License 1.1, in `fonts/LICENSE-noto-serif-jp.txt` |
 
 Each font is a Latin subset in WOFF2.
-The Noto Serif JP file holds only 錦, the mark's glyph.
+The Noto Serif JP file contains only 錦, the mark's glyph.
 
 ## Photographs
 

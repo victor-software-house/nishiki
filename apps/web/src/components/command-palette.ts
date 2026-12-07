@@ -33,15 +33,16 @@ export function CommandPalette<Msg>(
       )
     : props.items;
 
-  const grouped: Array<{ readonly group: string; readonly items: Array<CommandItem<Msg>> }> = [];
+  const byGroup = new Map<string, Array<CommandItem<Msg>>>();
   for (const item of filtered.slice(0, 48)) {
-    const last = grouped.at(-1);
-    if (last && last.group === item.group) {
-      last.items.push(item);
+    const items = byGroup.get(item.group);
+    if (items) {
+      items.push(item);
     } else {
-      grouped.push({ group: item.group, items: [item] });
+      byGroup.set(item.group, [item]);
     }
   }
+  const grouped = [...byGroup].map(([group, items]) => ({ group, items }));
 
   return KitDialog(h, {
     key: "cmd-palette",
