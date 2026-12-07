@@ -41,7 +41,7 @@ const DOCS_URL = "https://docs.rs/nishiki";
 const STREAM_ROW_PX = 26;
 
 /** The fewest and the most rows the stream window shows. */
-const STREAM_ROWS = { min: 8, max: 26 } as const;
+const STREAM_ROWS = { min: 8, max: 60 } as const;
 
 /**
  * The page margin kept under the transport bar.
