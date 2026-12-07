@@ -194,6 +194,17 @@ queue:
     acceptance:
       - The .cast export runs wasm.streamReplay outside the main thread.
       - Live playback keeps its frame rate while an export runs.
+
+  - id: NSK-045
+    title: Check the sandbox and the glass look on the deployed Pages build
+    scope: apps/web
+    outcome: >-
+      The Pages build boots the unkernel sandbox and draws the chosen glass look in
+      Chromium and Safari.
+    blocked_by: []
+    acceptance:
+      - The deployed Sandbox tab reports the Linux kernel ready and runs `nishiki --help`.
+      - The stream window keeps its blur in Safari and Firefox, with the lens only where the browser supports it.
 archive:
   - id: NSK-041
     title: Remove comments in apps/web that credit other sites for its styles
