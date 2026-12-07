@@ -144,6 +144,14 @@ function isElement(target: EventTarget): target is HTMLElement {
   return "scrollTop" in target && "classList" in target;
 }
 
+/** Whether a node the stage adds or removes is the hero, a stream window or a view, or contains one. */
+function isScenePart(node: Node): boolean {
+  return (
+    isElement(node) &&
+    (node.matches(".hero, .win, .view") || node.querySelector(".hero, .win > .view") !== null)
+  );
+}
+
 /**
  * Measures the stream scene and returns where each state puts the heading and the window.
  *
@@ -645,11 +653,8 @@ export const MountStreamScene = Mount.make("MountStreamScene", { args: {} }, (pa
       };
       watch.observe(page);
       observeParts();
-      const isWindow = (node: Node) =>
-        node instanceof Element &&
-        (node.matches(".hero, .win, .view") || node.querySelector(".hero, .win > .view"));
       const views = new MutationObserver((records) => {
-        if (records.some((r) => [...r.addedNodes, ...r.removedNodes].some(isWindow))) {
+        if (records.some((r) => [...r.addedNodes, ...r.removedNodes].some(isScenePart))) {
           observeParts();
           settle();
         }
