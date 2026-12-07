@@ -605,6 +605,7 @@ html[data-loop-fade="true"] .win .view canvas:not(.fx) {
 
 .speed {
   flex: none;
+  min-width: calc(22ch + 24px);
   padding: 0 11px;
   white-space: nowrap;
   font: 12.5px var(--mono);
@@ -628,11 +629,14 @@ html[data-loop-fade="true"] .win .view canvas:not(.fx) {
   min-width: 0;
 }
 
-.foot .track > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
+.foot .time {
+  flex: none;
+  min-width: 14ch;
+  text-align: right;
   color: var(--mut);
-  font-size: 12px;
+  font: 12px var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .foot .nk-scrubber {
@@ -767,6 +771,17 @@ html[data-loop-fade="true"] .win .view canvas:not(.fx) {
 
 .caps .prog:hover {
   color: var(--ink);
+}
+
+.caps > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.caps .meter {
+  font-variant-numeric: tabular-nums;
 }
 
 .caption {
@@ -1111,8 +1126,12 @@ html.settled .hero h1 .ln2 {
 
   .sep,
   .speed span,
-  .foot .track > span {
+  .foot .time {
     display: none;
+  }
+
+  .speed {
+    min-width: calc(11ch + 24px);
   }
 
   .facts {

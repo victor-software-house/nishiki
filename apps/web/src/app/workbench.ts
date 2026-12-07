@@ -26,7 +26,7 @@ import { MountCopyInstall } from "@/stage/install";
 import { stageLook } from "@/stage/look";
 import { backdrop, MountBackdrop, MountSceneCaption, PLAIN_BACKDROP, SCENES } from "@/stage/scenes";
 import { setSparksOn, SparkShower } from "@/stage/sparks";
-import { MountLaneMetrics, MountPlaybarScrubber } from "@/stream/hud-mount";
+import { MountLaneMetrics, MountPlaybarScrubber, MountStreamMeter } from "@/stream/hud-mount";
 import { labRuntime } from "@/stream/store";
 import type { CellStyle } from "@/terminal/ghostty-viewport";
 import { ensureGhosttyReady, GhosttyViewport, resolvePalette } from "@/terminal/ghostty-viewport";
@@ -1106,7 +1106,6 @@ function StreamTab(h: H, model: WorkbenchModelType) {
         .children(
           h.span.children(
             "Streams live through nishiki.wasm · ",
-            h.i.attr("aria-hidden", "true"),
             h.button
               .class("prog")
               .attrs({ type: "button", "aria-expanded": model.optionsOpen ? "true" : "false" })
@@ -1118,6 +1117,9 @@ function StreamTab(h: H, model: WorkbenchModelType) {
               .attr("type", "button")
               .on("click", () => M.OpenPalette())
               .children("Commands ⌘K"),
+            " · ",
+            h.i.attr("aria-hidden", "true"),
+            h.span.class("meter").onMount(MountStreamMeter({})),
           ),
           h.span.class("caption").attr("data-on", "false").onMount(MountSceneCaption({})),
         ),

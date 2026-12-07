@@ -16,7 +16,18 @@ function formatLaneSummary(
   return `${formatThroughput(mibS)} · ${ch} · p99 ${p99Us.toFixed(1)} µs${stale}`;
 }
 
-function formatFooterText(s: HudSnapshot): string {
+/**
+ * The playhead and the duration, such as "1.3 / 2.6 s".
+ *
+ * Figure spaces pad the playhead to the duration's width, so the text keeps one width for a whole stream.
+ */
+function formatTime(s: HudSnapshot): string {
+  const total = (s.totalDurationMs / 1000).toFixed(1);
+  const elapsed = (s.elapsedMs / 1000).toFixed(1).padStart(total.length, "\u2007");
+  return `${elapsed} / ${total} s`;
+}
+
+function formatMeter(s: HudSnapshot): string {
   if (s.error !== null) {
     return `replay error: ${s.error}`;
   }
@@ -24,14 +35,12 @@ function formatFooterText(s: HudSnapshot): string {
     return "starting stream…";
   }
   const fpsPart = s.paused ? "paused" : `${s.fps} fps`;
-  const elapsed = (s.elapsedMs / 1000).toFixed(1);
-  const total = (s.totalDurationMs / 1000).toFixed(1);
   const kib = `${(s.bytes / 1024).toFixed(1)}/${(s.totalBytes / 1024).toFixed(1)} KiB`;
   const pct = s.totalBytes > 0 ? Math.round((s.bytes / s.totalBytes) * 100) : 0;
   const maxStale = Math.max(s.fastStaleLines, s.zeroStaleLines);
   const stalePart = maxStale > 0 ? ` · ${maxStale} stale` : "";
   const lexPart = s.frameLexUs > 0 ? ` · lex ${s.frameLexUs.toFixed(0)} µs` : "";
-  return `${fpsPart} · pass ${s.pass} · ${elapsed}s / ${total}s · ${kib} (${pct}%)${lexPart}${stalePart}`;
+  return `${fpsPart} · pass ${s.pass} · ${kib} (${pct}%)${lexPart}${stalePart}`;
 }
 
 /**
@@ -132,8 +141,7 @@ export const MountPlaybarScrubber = Mount.make(
         scrubber.append(track);
 
         const readout = document.createElement("span");
-        readout.className =
-          "whitespace-nowrap text-[12.5px] font-mono text-foreground/90 tabular-nums";
+        readout.className = "time";
 
         host.replaceChildren(scrubber, readout);
 
@@ -208,7 +216,9 @@ export const MountPlaybarScrubber = Mount.make(
           thumb.style.left = pctStr;
           scrubber.setAttribute("aria-valuemax", String(Math.round(totalMs)));
           scrubber.setAttribute("aria-valuenow", String(Math.round(s.elapsedMs)));
-          readout.textContent = formatFooterText(s);
+          readout.textContent =
+            s.error !== null ? "error" : s.totalDurationMs > 0 ? formatTime(s) : "";
+          readout.title = s.error ?? "";
         });
 
         return () => {
@@ -218,6 +228,28 @@ export const MountPlaybarScrubber = Mount.make(
           scrubber.removeEventListener("pointerup", onPointerUp);
           scrubber.removeEventListener("pointercancel", onPointerUp);
           scrubber.removeEventListener("keydown", onKeyDown);
+          host.replaceChildren();
+        };
+      }),
+      (cleanup) => Effect.sync(cleanup),
+    ).pipe(Effect.andThen(Effect.never), Effect.as(Component.noop)),
+);
+
+/**
+ * The stream's live meter: play state, pass, bytes written, lex time and stale lines.
+ * Updates one text node directly, with no virtual-DOM work.
+ */
+export const MountStreamMeter = Mount.make(
+  "MountStreamMeter",
+  { args: {} },
+  (host: HTMLElement) =>
+    Effect.acquireRelease(
+      Effect.sync(() => {
+        const unsub = labRuntime.subscribeHud((s) => {
+          host.textContent = formatMeter(s);
+        });
+        return () => {
+          unsub();
           host.replaceChildren();
         };
       }),
