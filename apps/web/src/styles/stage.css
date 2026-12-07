@@ -540,6 +540,11 @@ html.go .bg {
   color: var(--mut);
 }
 
+.path:not(:has(.ff-select-trigger)) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .path b {
   font-weight: 500;
   color: var(--ink);
