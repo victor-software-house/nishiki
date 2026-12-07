@@ -18,7 +18,9 @@ import {
   RS_DIRTY_FALSE,
   RS_DIRTY_FULL,
   RS_ROW_CELLS,
+  ROW_DATA_WRAP,
   RS_ROW_DIRTY,
+  RS_ROW_RAW,
   RS_ROW_VIEWPORT_Y,
   SCROLL_BOTTOM,
   SCROLL_DELTA,
@@ -199,9 +201,21 @@ export interface GhosttyHostOptions {
 }
 
 /** A boundary between two cells: a line of the scrollback and a column from 0 to the column count. */
-interface GridPoint {
+/** A cell boundary on a scrollback line: `col` 0 is the left edge, `col` cols the right edge. */
+interface GridEdge {
   readonly line: number;
   readonly col: number;
+}
+
+/** A pointer position: its nearest cell boundary, and the cell under it. */
+interface GridPoint extends GridEdge {
+  readonly cell: number;
+}
+
+/** The glyphs of one scrollback line, and whether it wraps onto the next. */
+interface GlyphRow {
+  readonly cells: ReadonlyArray<string>;
+  readonly wrapped: boolean;
 }
 
 /** What a drag selects: cells, whole words or whole lines, as one, two or three clicks start it. */
@@ -215,8 +229,8 @@ interface GridSelection {
 
 /** The selected span, from `start` up to `end`, both boundaries. */
 interface GridSpan {
-  readonly start: GridPoint;
-  readonly end: GridPoint;
+  readonly start: GridEdge;
+  readonly end: GridEdge;
 }
 
 /** The characters that end a word for a double click, as Ghostty's `selection-word-chars` default. */
@@ -252,7 +266,7 @@ function wordCell(cells: ReadonlyArray<string>, col: number): boolean {
   return glyph !== "" && !WORD_BREAKS.has(glyph);
 }
 
-function pointIndex(point: GridPoint, cols: number): number {
+function pointIndex(point: GridEdge, cols: number): number {
   return point.line * (cols + 1) + point.col;
 }
 
@@ -354,6 +368,7 @@ export class GhosttyViewport {
   private dragX = 0;
   private dragY = 0;
   private dragEdge = 0;
+  private readonly wordRows = new Map<number, ReadonlyArray<string>>();
 
   cols = 0;
   rows = 0;
@@ -519,6 +534,7 @@ export class GhosttyViewport {
       this.dragX = ev.clientX;
       this.dragY = ev.clientY;
       this.scroller.setPointerCapture(ev.pointerId);
+      this.wordRows.clear();
       this.select({ anchor: point, head: point, unit });
     };
     const onSelectMove = (ev: PointerEvent) => {
@@ -1278,14 +1294,18 @@ export class GhosttyViewport {
     this.ctx.fillRect(from * cellW, rowY, (to - from) * cellW, this.metrics.height);
   }
 
-  /** The cell boundary under a point on the screen, in scrollback lines. */
+  /** The cell boundary and the cell under a point on the screen, in scrollback lines. */
   private pointAt(clientX: number, clientY: number): GridPoint {
     const rect = this.host.getBoundingClientRect();
     const rowHeight = this.metrics.height;
     const y = clientY - rect.top - this.padTop - this.topInset + this.scroller.scrollTop;
     const line = Math.max(0, Math.min(this.spacerRows - 1, Math.floor(y / rowHeight)));
     const x = (clientX - rect.left - this.padLeft) / this.metrics.width;
-    return { line, col: Math.max(0, Math.min(this.cols, Math.round(x))) };
+    return {
+      line,
+      col: Math.max(0, Math.min(this.cols, Math.round(x))),
+      cell: Math.max(0, Math.min(this.cols - 1, Math.floor(x))),
+    };
   }
 
   /** Moves the selection's free end to the pointer and scrolls when the pointer is past an edge. */
@@ -1301,7 +1321,11 @@ export class GhosttyViewport {
     if (this.dragEdge !== 0) {
       this.wake();
     }
-    this.select({ ...sel, head: this.pointAt(this.dragX, this.dragY) });
+    const head = this.pointAt(this.dragX, this.dragY);
+    if (head.line === sel.head.line && head.col === sel.head.col && head.cell === sel.head.cell) {
+      return;
+    }
+    this.select({ ...sel, head });
   }
 
   private select(next: GridSelection | null): void {
@@ -1322,17 +1346,15 @@ export class GhosttyViewport {
     if (sel.unit === "cell") {
       return { start: first, end: last };
     }
-    const [firstCells = [], lastCells = []] = [
-      this.readGlyphs(first.line, first.line)[0],
-      this.readGlyphs(last.line, last.line)[0],
-    ];
-    let startCol = Math.min(first.col, this.cols - 1);
+    const firstCells = this.wordRow(first.line);
+    const lastCells = last.line === first.line ? firstCells : this.wordRow(last.line);
+    let startCol = first.cell;
     if (wordCell(firstCells, startCol)) {
       while (startCol > 0 && wordCell(firstCells, startCol - 1)) {
         startCol -= 1;
       }
     }
-    let endCol = Math.max(last.col, startCol + 1);
+    let endCol = Math.max(last.cell, startCol) + 1;
     if (wordCell(lastCells, endCol - 1)) {
       while (endCol < this.cols && wordCell(lastCells, endCol)) {
         endCol += 1;
@@ -1342,14 +1364,29 @@ export class GhosttyViewport {
   }
 
   /**
-   * The glyph of every cell on scrollback lines `from` to `to`, one array per line.
+   * The glyphs of one scrollback line, for growing a word selection.
+   *
+   * A drag reads each line once: the cache empties when the next selection starts.
+   */
+  private wordRow(line: number): ReadonlyArray<string> {
+    const hit = this.wordRows.get(line);
+    if (hit) {
+      return hit;
+    }
+    const cells = this.readGlyphs(line, line)[0]?.cells ?? [];
+    this.wordRows.set(line, cells);
+    return cells;
+  }
+
+  /**
+   * The glyph of every cell on scrollback lines `from` to `to`, and the wrap flag of each line.
    *
    * A wide character's second cell is an empty string.
    * The viewport moves to each block of lines to read it, then back.
    */
-  private readGlyphs(from: number, to: number): Array<Array<string>> {
+  private readGlyphs(from: number, to: number): Array<GlyphRow> {
     const api = this.api;
-    const out: Array<Array<string>> = [];
+    const out: Array<GlyphRow> = [];
     const home = this.readScrollbar();
     const maxOffset = Math.max(0, home.total - home.len);
     let at = home.offset;
@@ -1376,9 +1413,13 @@ export class GhosttyViewport {
     return out;
   }
 
-  private rowGlyphs(): Array<string> {
+  private rowGlyphs(): GlyphRow {
     const api = this.api;
     const cells: Array<string> = [];
+    api.ghostty_render_state_row_get(this.rowIt, RS_ROW_RAW, this.scratchPtr);
+    const row = new DataView(api.memory.buffer).getBigUint64(this.scratchPtr, true);
+    api.ghostty_row_get(row, ROW_DATA_WRAP, this.scratchPtr);
+    const wrapped = new DataView(api.memory.buffer).getUint8(this.scratchPtr) !== 0;
     new DataView(api.memory.buffer).setUint32(this.handleBufPtr, this.rowCells, true);
     api.ghostty_render_state_row_get(this.rowIt, RS_ROW_CELLS, this.handleBufPtr);
     while (api.ghostty_render_state_row_cells_next(this.rowCells) !== 0) {
@@ -1386,14 +1427,14 @@ export class GhosttyViewport {
       const hi32 = new DataView(api.memory.buffer).getUint32(this.cellRawPtr + 4, true);
       cells.push(((hi32 >>> 10) & 0x3) === CELL_WIDE_SPACER_TAIL ? "" : (this.cellGlyph() ?? " "));
     }
-    return cells;
+    return { cells, wrapped };
   }
 
   /**
    * The selected text.
    *
    * Trailing blanks drop from each line.
-   * A line that fills every column joins the next without a line break, as a wrapped line does.
+   * A soft-wrapped line joins the next without a line break.
    */
   selectedText(): string {
     const span = this.span;
@@ -1402,13 +1443,12 @@ export class GhosttyViewport {
     }
     const lines = this.readGlyphs(span.start.line, span.end.line);
     let text = "";
-    for (const [i, cells] of lines.entries()) {
+    for (const [i, { cells, wrapped }] of lines.entries()) {
       const line = span.start.line + i;
       const from = line === span.start.line ? span.start.col : 0;
       const to = line === span.end.line ? span.end.col : this.cols;
       text += cells.slice(from, to).join("").trimEnd();
-      const full = (cells[this.cols - 1] ?? " ") !== " ";
-      if (line < span.end.line && !full) {
+      if (line < span.end.line && !wrapped) {
         text += "\n";
       }
     }

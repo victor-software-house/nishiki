@@ -48,8 +48,11 @@ export const RS_DATA_CURSOR = 18;
 export const RS_DATA_COLORS = 19;
 
 export const RS_ROW_DIRTY = 1;
+export const RS_ROW_RAW = 2;
 export const RS_ROW_CELLS = 3;
 export const RS_ROW_VIEWPORT_Y = 6;
+
+export const ROW_DATA_WRAP = 1;
 
 export const RS_CELL_RAW = 1;
 export const RS_CELL_STYLE = 2;
@@ -110,6 +113,7 @@ export interface LibGhosttyVtExports {
     outPtr: number,
   ) => number;
   readonly ghostty_cell_get: (cell: number, data: number, outPtr: number) => number;
+  readonly ghostty_row_get: (row: bigint, data: number, outPtr: number) => number;
 }
 
 function isWasmMemory(v: unknown): v is WebAssembly.Memory {
@@ -169,6 +173,7 @@ function extractExports(raw: WebAssembly.Exports): LibGhosttyVtExports {
     ghostty_render_state_row_cells_next: req("ghostty_render_state_row_cells_next"),
     ghostty_render_state_row_cells_get: req("ghostty_render_state_row_cells_get"),
     ghostty_cell_get: req("ghostty_cell_get"),
+    ghostty_row_get: req("ghostty_row_get"),
   };
 }
 
