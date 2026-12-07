@@ -315,6 +315,29 @@ html.go .bg {
   margin-top: 18px;
 }
 
+/* Large screens: wider content, a heading scaled to the height and tighter gaps, so the window gets the room. */
+@media (min-width: 1500px) {
+  .page {
+    padding-inline: max(28px, calc((100vw - 1560px) / 2 + 28px));
+  }
+
+  .hero {
+    padding: 2px 0 14px;
+  }
+
+  .hero h1 {
+    font-size: clamp(34px, min(3.4vw, 5.2vh), 52px);
+  }
+
+  .hero .lede {
+    margin-top: 8px;
+  }
+
+  .hero .row {
+    margin-top: 12px;
+  }
+}
+
 .glass {
   position: relative;
   isolation: isolate;
