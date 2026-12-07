@@ -775,33 +775,31 @@ export class GhosttyViewport {
    * Hides a band of this many pixels at the top of the view, as a clip over it does.
    *
    * The first row then starts under the band.
-   * A view that follows the stream keeps its rows on the bottom edge.
-   * A view scrolled back keeps its scroll position, so its rows move with the band.
+   * The view keeps its scroll position, so its rows move with the band's edge.
+   * A band that grows pushes the writing row down; the next frames scroll it back into view.
+   * A band that shrinks leaves room below the writing row, and the stream fills it.
    */
   setTopInset(px: number): void {
     const inset = Math.round(Math.max(0, px) * this.dpr) / this.dpr;
     if (inset === this.topInset) {
       return;
     }
-    const before = this.followGoal();
     this.topInset = inset;
     if (this.spacerRows < 0) {
       return;
     }
     this.sizeSpacer();
-    if (this.following) {
-      this.followY = Math.max(0, this.followY + this.followGoal() - before);
-      this.placedY = Math.round(this.followY * this.dpr) / this.dpr;
-      this.scroller.scrollTop = this.placedY;
-      this.placedScrollTop = this.scroller.scrollTop;
-    }
+    this.scroller.scrollTop = this.placedY;
+    this.placedScrollTop = this.scroller.scrollTop;
     this.wake();
   }
 
+  /** Sizes the spacer to the scrollback, and never shorter than the scroll position the view holds. */
   private sizeSpacer(): void {
-    const height =
+    const rows =
       this.spacerRows * this.metrics.height + this.padTop + this.topInset + this.padBottom;
-    this.spacer.style.height = `${height}px`;
+    const held = this.placedY + this.scroller.clientHeight;
+    this.spacer.style.height = `${Math.max(rows, held)}px`;
   }
 
   /** Follows the writing row again, from wherever the view was. */
@@ -947,7 +945,7 @@ export class GhosttyViewport {
       const goal = this.followGoal();
       if (!this.glide || this.jumpNext || goal < this.followY - this.viewHeight) {
         this.followY = goal;
-      } else {
+      } else if (goal > this.followY) {
         this.followY += (goal - this.followY) * (1 - Math.exp(-dt / FOLLOW_TAU_S));
         if (Math.abs(goal - this.followY) < 0.05) {
           this.followY = goal;
@@ -958,7 +956,7 @@ export class GhosttyViewport {
         this.followY = goal - lagCap;
       }
       this.jumpNext = false;
-      settling = this.followY !== goal;
+      settling = this.followY < goal;
       this.placedY = Math.round(this.followY * this.dpr) / this.dpr;
       this.scroller.scrollTop = this.placedY;
       this.placedScrollTop = this.scroller.scrollTop;
