@@ -650,7 +650,7 @@ export const MountPlayground = Mount.makeStream(
               const elapsedMs = performance.now() - t0;
               lastResult = res;
 
-              previewScroll.style.backgroundColor = res.themeBg;
+              previewScroll.style.backgroundColor = `color-mix(in srgb, ${res.themeBg} 62%, transparent)`;
               previewPre.style.color = res.themeFg;
               updateLineGutter(gutter, res.lines.length);
 

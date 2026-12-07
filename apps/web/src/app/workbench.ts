@@ -847,6 +847,11 @@ function Transport(h: H, model: WorkbenchModelType) {
       .children(
         h.span.class(model.paused ? "ic ic-play" : "ic ic-pause").attr("aria-hidden", "true"),
       ),
+    h.button
+      .class("play")
+      .attrs({ type: "button", "aria-label": "Restart (R)", title: "Restart (R)" })
+      .on("click", () => M.RestartStream())
+      .children(h.span.class("ic ic-restart").attr("aria-hidden", "true")),
     h.div.class("track").onMount(MountPlaybarScrubber({})),
     h.div.class("sep").attr("aria-hidden", "true"),
     h.button
