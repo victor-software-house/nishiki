@@ -50,8 +50,5 @@ export default defineConfig({
   },
   server: {
     port: 47_835,
-    fs: {
-      strict: false,
-    },
   },
 });

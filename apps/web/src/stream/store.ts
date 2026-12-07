@@ -490,13 +490,19 @@ class LabRuntime {
     if (!this.wasm) {
       return null;
     }
-    const res = this.wasm.streamStep({
-      targetMs,
-      deadlineMode: this.pacing.deadlineMode,
-      budgetUs: this.pacing.budgetUs,
-      simLagUs: this.pacing.simLagUs,
-      forceRender,
-    });
+    let res: StreamStepResult;
+    try {
+      res = this.wasm.streamStep({
+        targetMs,
+        deadlineMode: this.pacing.deadlineMode,
+        budgetUs: this.pacing.budgetUs,
+        simLagUs: this.pacing.simLagUs,
+        forceRender,
+      });
+    } catch (error_) {
+      this.setError(error_ instanceof Error ? error_.message : String(error_));
+      return null;
+    }
     this.lastStep = res;
 
     if (res.resetFlickers && res.tMs <= 0.01) {

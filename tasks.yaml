@@ -183,6 +183,17 @@ queue:
       - Controls with no clear job are removed or merged.
     notes:
       - The glass stage restyled every tab; their behaviour still came from the older workbench.
+
+  - id: NSK-044
+    title: Export the web demo's .cast recording off the main thread
+    scope: apps/web/src
+    outcome: >-
+      Exporting a .cast recording replays the stream in a worker, so input and live
+      playback keep running.
+    blocked_by: []
+    acceptance:
+      - The .cast export runs wasm.streamReplay outside the main thread.
+      - Live playback keeps its frame rate while an export runs.
 archive:
   - id: NSK-041
     title: Remove comments in apps/web that credit other sites for its styles

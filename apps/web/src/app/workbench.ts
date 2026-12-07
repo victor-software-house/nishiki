@@ -178,7 +178,7 @@ function triggerCastDownload(m: WorkbenchModelType): void {
   };
   void run().catch((error_: unknown) => {
     const message = error_ instanceof Error ? error_.message : String(error_);
-    labRuntime.setError(message);
+    console.error(`cast export failed: ${message}`);
   });
 }
 
@@ -711,7 +711,7 @@ function Segmented<T extends string | number>(
         ...options.map((opt) =>
           h.button
             .key(String(opt.value))
-            .attrs({ type: "button", "aria-pressed": String(opt.value === current) })
+            .attrs({ type: "button", "aria-pressed": opt.value === current ? "true" : "false" })
             .on("click", () => onPick(opt.value))
             .children(opt.label),
         ),
@@ -740,7 +740,7 @@ function StageHeader(h: H, model: WorkbenchModelType) {
                 .attrs({
                   type: "button",
                   role: "tab",
-                  "aria-selected": String(model.tab === t.value),
+                  "aria-selected": model.tab === t.value ? "true" : "false",
                 })
                 .on("click", () => M.SetTab({ tab: t.value }))
                 .children(t.label),
@@ -920,7 +920,7 @@ function ThemeRow(h: H, model: WorkbenchModelType) {
           type: "button",
           title: t.name,
           "aria-label": `Theme ${t.name}`,
-          "aria-pressed": String(t.name === model.theme),
+          "aria-pressed": t.name === model.theme ? "true" : "false",
           style: `background: linear-gradient(135deg, ${t.swatches[0]} 0 50%, ${t.swatches[1]} 50% 100%)`,
         })
         .on("click", () => M.SetTheme({ theme: t.name })),
@@ -946,7 +946,7 @@ function OptionsDock(h: H, model: WorkbenchModelType) {
                 type: "button",
                 title: s.caption || "No photograph",
                 "aria-label": s.caption || "No photograph",
-                "aria-pressed": String(i === model.backdrop),
+                "aria-pressed": i === model.backdrop ? "true" : "false",
                 style: s.photo
                   ? `background-image: url(${s.photo.thumb})`
                   : `background: ${PLAIN_BACKDROP}`,
@@ -1056,7 +1056,7 @@ function StreamTab(h: H, model: WorkbenchModelType) {
             h.i.attr("aria-hidden", "true"),
             h.button
               .class("prog")
-              .attrs({ type: "button", "aria-expanded": String(model.optionsOpen) })
+              .attrs({ type: "button", "aria-expanded": model.optionsOpen ? "true" : "false" })
               .on("click", () => M.ToggleOptions())
               .children("Options"),
             " · ",
