@@ -22,9 +22,11 @@ export interface SparkSource {
 /**
  * How the caret moved since the last frame.
  *
- * `cells` counts the cells it advanced on one row, or onto the next row.
- * `rows` means it passed more than one row, as it does at high speeds.
- * `cut` means it went back, as on a restart or a seek, so the shower starts again where it is.
+ * - `cells` counts the cells it advanced, on one row or onto the next.
+ *   A column that goes back on the same row is a line the terminal rewrote, so it counts too.
+ * - `rows` means it passed more than one row, as it does at high speeds.
+ * - `cut` means it went back a row, as on a restart or a seek.
+ *   The shower then starts again where the caret is.
  *
  * A terminal rewritten in full keeps the caret where it was, so a rewrite is no cut.
  */
@@ -281,7 +283,7 @@ export class SparkShower {
       return { kind: "cut" };
     }
     if (c.row === p.row) {
-      return c.col >= p.col ? { kind: "cells", n: c.col - p.col } : { kind: "cut" };
+      return { kind: "cells", n: c.col >= p.col ? c.col - p.col : c.col + 1 };
     }
     if (c.row === p.row + 1) {
       return { kind: "cells", n: c.col + 1 };
