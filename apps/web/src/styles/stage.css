@@ -536,9 +536,7 @@ html.go .bg {
 .path {
   flex: 0 1 auto;
   min-width: 60px;
-  overflow: hidden;
   white-space: nowrap;
-  text-overflow: ellipsis;
   color: var(--mut);
 }
 
@@ -550,9 +548,10 @@ html.go .bg {
 .path .ff-select-trigger {
   height: 28px;
   max-width: 100%;
-  padding: 0 8px;
-  margin-left: -8px;
+  padding: 0 10px;
+  margin-left: -4px;
   border: 0;
+  border-radius: 7px;
   background: transparent;
   font: 500 12.5px var(--mono);
   color: var(--ink);
@@ -569,6 +568,40 @@ html.go .bg {
 .path .ff-select-trigger:hover,
 .path .ff-select-trigger[data-popup-open] {
   background: rgb(255 255 255 / 0.07);
+}
+
+.path [popover]:has(> .ff-popup) {
+  overflow: visible;
+  translate: -6px 0;
+}
+
+.path .ff-popup {
+  padding: 5px;
+  border-radius: 11px;
+  background: rgb(28 33 41 / 0.84);
+  backdrop-filter: blur(12px) saturate(1.1);
+  box-shadow:
+    0 0 0 0.5px rgb(255 255 255 / 0.14),
+    0 18px 44px rgb(0 0 0 / 0.42);
+}
+
+.path .ff-select-group-label {
+  padding: 8px 10px 4px;
+  font: 500 10.5px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.path .ff-select-item {
+  padding: 6px 10px;
+  border-radius: 7px;
+  font: 400 12.5px var(--mono);
+  color: var(--mut);
+}
+
+.path .ff-select-item[aria-selected="true"] {
+  color: var(--ink);
 }
 
 .lane {
