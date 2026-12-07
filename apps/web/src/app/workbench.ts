@@ -64,11 +64,13 @@ function streamCell(): CellStyle {
  */
 function streamHeight(host: HTMLElement, rowHeight: number): number {
   const page = host.closest<HTMLElement>(".page");
-  let top = 0;
-  let el: HTMLElement | null = host;
-  while (el && el !== page) {
-    top += el.offsetTop;
-    el = el.offsetParent instanceof HTMLElement ? el.offsetParent : null;
+  let top = host.offsetTop;
+  let anchor = host.offsetParent;
+  for (let el = host.parentElement; el && el !== page; el = el.parentElement) {
+    if (el === anchor) {
+      top += el.offsetTop;
+      anchor = el.offsetParent;
+    }
   }
   const style = getComputedStyle(host);
   const padding = Number.parseFloat(style.paddingTop) + Number.parseFloat(style.paddingBottom);
