@@ -177,8 +177,7 @@ function triggerCastDownload(m: WorkbenchModelType): void {
     URL.revokeObjectURL(url);
   };
   void run().catch((error_: unknown) => {
-    const message = error_ instanceof Error ? error_.message : String(error_);
-    console.error(`cast export failed: ${message}`);
+    reportError(error_);
   });
 }
 

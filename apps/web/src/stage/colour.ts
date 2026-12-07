@@ -44,7 +44,7 @@ function fromHsl(h: number, s: number, l: number): Rgb {
 
 function channel(v: number): number {
   const x = v / 255;
-  return x <= 0.039_28 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+  return x <= 3.928e-2 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
 }
 
 /** WCAG relative luminance. */
