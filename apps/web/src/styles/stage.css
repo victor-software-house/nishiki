@@ -744,6 +744,8 @@ html[data-loop-fade="true"] .win .view canvas:not(.fx) {
   flex: 1 1 auto;
   flex-direction: column;
   min-height: 0;
+  translate: 0 calc(-1 * var(--detent-lean, 0px));
+  transition: translate 0.24s var(--ease);
 }
 
 .scene .hero {

@@ -52,9 +52,31 @@ const STEP_PX = 30;
 /** A pause between wheel events this long ends a gesture. */
 const GESTURE_GAP_MS = 200;
 
-/** A locked gesture also ends when its events rise this much, once this long has passed. */
+/** A gesture also starts afresh when its events rise this much, once this long has passed since its last step. */
 const GESTURE_RISE_PX = 8;
 const GESTURE_MIN_LOCK_MS = 600;
+
+/**
+ * The further travel, past a step, that moves the same gesture one more state.
+ *
+ * Each state is a detent.
+ * A flick lands on the next state, and a long, deliberate scroll carries on to the one after.
+ */
+const DETENT_PX = 420;
+
+/** The time a step needs to land before the same gesture can take the next one. */
+const DETENT_MS = 320;
+
+/**
+ * A gesture's events are momentum once the mean of its last few sizes falls below this share of the few before.
+ *
+ * Momentum never pushes through a detent, so a flick stops on the next state however far it coasts.
+ */
+const MOMENTUM_WINDOW = 3;
+const MOMENTUM_DECAY = 0.9;
+
+/** How far the scene leans toward the next state while a gesture pushes through a detent. */
+const DETENT_LEAN_PX = 7;
 
 /** The swipe length that moves the scene one state on a touch screen. */
 const SWIPE_PX = 40;
@@ -516,8 +538,22 @@ export const MountStreamScene = Mount.make("MountStreamScene", { args: {} }, (pa
       let travel = 0;
       let lastWheel = Number.NEGATIVE_INFINITY;
       let lastSize = 0;
-      let locked = false;
-      let lockedAt = 0;
+      let stepped = false;
+      let steppedAt = 0;
+      let sizes: Array<number> = [];
+      const coasting = () => {
+        if (sizes.length < 2 * MOMENTUM_WINDOW) {
+          return false;
+        }
+        const mean = (from: number) =>
+          sizes.slice(from, from + MOMENTUM_WINDOW).reduce((sum, size) => sum + size, 0) /
+          MOMENTUM_WINDOW;
+        return mean(MOMENTUM_WINDOW) < mean(0) * MOMENTUM_DECAY;
+      };
+      const lean = (px: number) => {
+        page.style.setProperty("--detent-lean", `${px.toFixed(2)}px`);
+      };
+      let leanTimer: ReturnType<typeof setTimeout> | undefined;
       const onWheel = (event: WheelEvent) => {
         if (
           page.dataset["tab"] !== "stream" ||
@@ -536,22 +572,43 @@ export const MountStreamScene = Mount.make("MountStreamScene", { args: {} }, (pa
         const gap = now - lastWheel;
         const size = Math.abs(deltaY);
         lastWheel = now;
-        const rising = now - lockedAt > GESTURE_MIN_LOCK_MS && size > lastSize + GESTURE_RISE_PX;
+        const rising = now - steppedAt > GESTURE_MIN_LOCK_MS && size > lastSize + GESTURE_RISE_PX;
         lastSize = size;
-        if (gap > GESTURE_GAP_MS || (locked && rising)) {
-          locked = false;
+        if (
+          gap > GESTURE_GAP_MS ||
+          (stepped && rising) ||
+          (travel !== 0 && Math.sign(deltaY) !== Math.sign(travel))
+        ) {
+          stepped = false;
           travel = 0;
+          sizes = [];
         }
-        if (locked) {
-          return;
+        sizes.push(size);
+        if (sizes.length > 2 * MOMENTUM_WINDOW) {
+          sizes.shift();
         }
-        travel += deltaY;
-        if (Math.abs(travel) >= STEP_PX) {
+        if (!stepped) {
+          travel += deltaY;
+        } else if (coasting()) {
+          travel = 0;
+        } else {
+          travel += deltaY;
+        }
+        const need = stepped ? DETENT_PX : STEP_PX;
+        const ready = !stepped || now - steppedAt >= DETENT_MS;
+        if (ready && Math.abs(travel) >= need) {
           move(Math.sign(travel));
-          locked = true;
-          lockedAt = now;
+          stepped = true;
+          steppedAt = now;
           travel = 0;
         }
+        lean(
+          stepped
+            ? Math.sign(travel) * DETENT_LEAN_PX * Math.min(1, Math.abs(travel) / DETENT_PX)
+            : 0,
+        );
+        clearTimeout(leanTimer);
+        leanTimer = setTimeout(() => lean(0), GESTURE_GAP_MS);
       };
 
       const onKey = (event: KeyboardEvent) => {
@@ -597,6 +654,7 @@ export const MountStreamScene = Mount.make("MountStreamScene", { args: {} }, (pa
       settle();
       return () => {
         watch.disconnect();
+        clearTimeout(leanTimer);
         page.removeEventListener("wheel", onWheel);
         page.removeEventListener("touchstart", onTouchStart);
         page.removeEventListener("touchend", onTouchEnd);
