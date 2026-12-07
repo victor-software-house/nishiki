@@ -68,6 +68,13 @@ function savePersisted(state: PersistedState): void {
   }
 }
 
+/** Marks a playground part to compose in, this many milliseconds after the tab shows. */
+function composeIn<T extends HTMLElement>(node: T, delayMs: number): T {
+  node.classList.add("cv");
+  node.style.setProperty("--d", String(delayMs));
+  return node;
+}
+
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   className: string,
@@ -565,7 +572,12 @@ export const MountPlayground = Mount.makeStream(
           const statusRight = el("div", "flex flex-wrap items-center gap-2.5");
           statusBar.append(statusLeft, statusRight);
 
-          root.append(toolbar, sampleStrip, body, statusBar);
+          root.append(
+            composeIn(toolbar, 120),
+            composeIn(sampleStrip, 190),
+            composeIn(body, 260),
+            composeIn(statusBar, 360),
+          );
           host.replaceChildren(root);
 
           const populateLanguages = (filterText: string) => {
