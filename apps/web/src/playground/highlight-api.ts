@@ -84,7 +84,7 @@ export function pointAt(root: Node, offset: number): TextPoint {
 }
 
 /**
- * Finds the text point at each of a rising series of character offsets into the text of `root`.
+ * Finds text points in `root` at character offsets that only rise.
  *
  * It walks the text nodes of `root` once across all the calls, so the offsets must not fall.
  */

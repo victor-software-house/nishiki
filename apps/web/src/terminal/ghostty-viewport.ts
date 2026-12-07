@@ -802,11 +802,11 @@ export class GhosttyViewport {
   /**
    * Hides a band of this many pixels at the top of the view, as a clip over it does.
    *
-   * The first row then starts under the band.
-   * The view keeps its scroll position, so its rows move with the band's edge.
-   * A band that grows pushes the writing row down; the next frames scroll it back into view.
-   * A band that shrinks leaves room below the writing row, and the stream fills it.
-   * A view scrolled back reads its scroll position first, so a scroll the last frame missed is kept.
+   * The first row then starts under the band, and the rows move with its edge.
+   *
+   * - Growing, the band pushes the writing row down, and the next frames scroll it back.
+   * - Shrinking, it leaves room below the writing row for the stream to fill.
+   * - In a view scrolled back, a scroll the last frame missed is kept.
    */
   setTopInset(px: number): void {
     const inset = Math.round(Math.max(0, px) * this.dpr) / this.dpr;
