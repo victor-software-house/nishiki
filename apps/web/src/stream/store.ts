@@ -1,4 +1,5 @@
 import type { DeadlineMode, FrameCap } from "@/app/model";
+import { requestFrame } from "@/stage/frame-clock";
 import type { GhosttyViewport, ThemePalette } from "@/terminal/ghostty-viewport";
 import type { NishikiWasm, StreamOpenParams, StreamStepResult } from "@/wasm/nishiki-wasm";
 import { getNishikiWasmSync, loadNishikiWasm } from "@/wasm/nishiki-wasm";
@@ -123,7 +124,7 @@ class LabRuntime {
   zeroTerm: GhosttyViewport | null = null;
 
   private wasm: NishikiWasm | null = null;
-  private rafId: number | null = null;
+  private cancelTick: (() => void) | null = null;
   private uncappedChannel: MessageChannel | null = null;
   private uncappedScheduled = false;
   private loopResetTimer: ReturnType<typeof setTimeout> | null = null;
@@ -131,7 +132,7 @@ class LabRuntime {
   private lastStep: StreamStepResult | null = null;
   private scrubbing = false;
   private pendingScrubMs: number | null = null;
-  private scrubRafId: number | null = null;
+  private cancelScrub: (() => void) | null = null;
   private readonly frameTimestamps: Array<number> = [];
   private measuredFps = 0;
   private onEndedCb: (() => void) | null = null;
@@ -310,7 +311,7 @@ class LabRuntime {
   }
 
   /**
-   * Moves the playhead to where the writing row first reaches the window's last row.
+   * Moves the playhead to where the writing row first reaches the row where the view starts to scroll.
    *
    * The window then opens full of code.
    * The writing row never walks down an empty window.
@@ -321,13 +322,13 @@ class LabRuntime {
     if (!term || this.totalDurationMs <= 0) {
       return;
     }
-    const lastRow = term.rows - 1;
+    const steadyLine = term.steadyLine();
     let lo = 0;
     let hi = this.totalDurationMs;
     for (let i = 0; i < START_SEARCH_STEPS; i++) {
       const mid = (lo + hi) / 2;
       this.executeStep(mid, true);
-      if (term.cursorRow() >= lastRow) {
+      if (term.writtenLine() >= steadyLine) {
         hi = mid;
       } else {
         lo = mid;
@@ -418,9 +419,9 @@ class LabRuntime {
       return;
     }
     this.pendingScrubMs = Math.max(0, Math.min(this.totalDurationMs, targetMs));
-    if (this.scrubRafId === null) {
-      this.scrubRafId = requestAnimationFrame(() => {
-        this.scrubRafId = null;
+    if (this.cancelScrub === null) {
+      this.cancelScrub = requestFrame("stream", () => {
+        this.cancelScrub = null;
         if (this.pendingScrubMs !== null) {
           const ms = this.pendingScrubMs;
           this.pendingScrubMs = null;
@@ -432,9 +433,9 @@ class LabRuntime {
   }
 
   endScrub(): void {
-    if (this.scrubRafId !== null) {
-      cancelAnimationFrame(this.scrubRafId);
-      this.scrubRafId = null;
+    if (this.cancelScrub !== null) {
+      this.cancelScrub();
+      this.cancelScrub = null;
     }
     if (this.pendingScrubMs !== null) {
       const ms = this.pendingScrubMs;
@@ -466,7 +467,7 @@ class LabRuntime {
     this.executeStep(clamped, true);
     if (!this.scrubbing && !this.paused && this.tabVisible) {
       this.lastTickPerfMs = performance.now();
-      if (this.rafId === null && !this.uncappedScheduled) {
+      if (this.cancelTick === null && !this.uncappedScheduled) {
         this.scheduleNextTick();
       }
     }
@@ -616,18 +617,18 @@ class LabRuntime {
       return;
     }
 
-    if (this.rafId === null) {
-      this.rafId = requestAnimationFrame((ts) => {
-        this.rafId = null;
+    if (this.cancelTick === null) {
+      this.cancelTick = requestFrame("stream", (ts) => {
+        this.cancelTick = null;
         this.onTick(ts);
       });
     }
   }
 
   stopLoop(): void {
-    if (this.rafId !== null) {
-      cancelAnimationFrame(this.rafId);
-      this.rafId = null;
+    if (this.cancelTick !== null) {
+      this.cancelTick();
+      this.cancelTick = null;
     }
     if (this.uncappedChannel) {
       this.uncappedChannel.port1.onmessage = null;

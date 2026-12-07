@@ -549,8 +549,7 @@ html[data-loop-fade="true"] .win .view canvas:not(.fx) {
   transform: translateX(-50%);
   border-radius: 11px;
   border: 1px solid var(--hair);
-  background: rgb(14 16 20 / 0.55);
-  backdrop-filter: blur(14px) saturate(1.2);
+  background: rgb(14 16 20 / 0.86);
   color: var(--ink);
   font: 12.5px var(--mono);
   box-shadow:

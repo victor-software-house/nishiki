@@ -629,6 +629,32 @@ body,
   display: block;
 }
 
+.term-host .nk-vt-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.nk-vt-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  outline: none;
+}
+
+.nk-vt-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.nk-vt-spacer {
+  width: 1px;
+}
+
 .nk-vt-scrollbar {
   position: absolute;
   top: 6px;

@@ -28,6 +28,7 @@ import { backdrop, MountBackdrop, MountSceneCaption, PLAIN_BACKDROP, SCENES } fr
 import { setSparksOn, SparkShower } from "@/stage/sparks";
 import { MountLaneMetrics, MountPlaybarScrubber } from "@/stream/hud-mount";
 import { labRuntime } from "@/stream/store";
+import type { CellStyle } from "@/terminal/ghostty-viewport";
 import { ensureGhosttyReady, GhosttyViewport, resolvePalette } from "@/terminal/ghostty-viewport";
 import { getNishikiWasmSync, loadNishikiWasm, preloadSandboxModule } from "@/wasm/nishiki-wasm";
 
@@ -36,8 +37,52 @@ const M = WorkbenchMsg;
 const GITHUB_URL = "https://github.com/victor-software-house/nishiki";
 const DOCS_URL = "https://docs.rs/nishiki";
 
-/** The stream window's cell: the hero page's airy 14 px rows. */
-const STREAM_CELL = { fontSize: 14, lineHeight: 1.8 } as const;
+/** The stream window's row height, the hero page's airy rows. */
+const STREAM_ROW_PX = 26;
+
+/** The fewest and the most rows the stream window shows. */
+const STREAM_ROWS = { min: 8, max: 26 } as const;
+
+/**
+ * The page margin kept under the transport bar.
+ *
+ * It is smaller than the top padding of the line under the windows, so that line starts below the fold.
+ */
+const STREAM_MARGIN_PX = 16;
+
+/** The stream font follows the window width, as on the hero page: 12 px to 14.5 px. */
+function streamCell(): CellStyle {
+  const fontSize = Math.min(14.5, Math.max(12, window.innerWidth * 0.0126));
+  return { fontSize, lineHeight: STREAM_ROW_PX / fontSize };
+}
+
+/**
+ * The view height that lets the whole stream window fit on screen, transport bar included.
+ *
+ * The transport bar sits inside a single window, or under the stage when two windows compare.
+ * The top is summed from offsets, so the reveal's transforms do not move it.
+ */
+function streamHeight(host: HTMLElement, rowHeight: number): number {
+  const page = host.closest<HTMLElement>(".page");
+  let top = 0;
+  let el: HTMLElement | null = host;
+  while (el && el !== page) {
+    top += el.offsetTop;
+    el = el.offsetParent instanceof HTMLElement ? el.offsetParent : null;
+  }
+  const style = getComputedStyle(host);
+  const padding = Number.parseFloat(style.paddingTop) + Number.parseFloat(style.paddingBottom);
+  const win = host.closest<HTMLElement>(".win");
+  const foot = win?.querySelector<HTMLElement>(".foot");
+  const shared = page?.querySelector<HTMLElement>(".transport");
+  const transport = foot
+    ? foot.offsetHeight + (win ? win.offsetHeight - win.clientHeight : 0)
+    : shared
+      ? shared.offsetHeight + Number.parseFloat(getComputedStyle(shared).marginTop)
+      : 0;
+  const free = (page?.clientHeight ?? window.innerHeight) - top - padding - transport - STREAM_MARGIN_PX;
+  return Math.max(STREAM_ROWS.min * rowHeight, Math.min(STREAM_ROWS.max * rowHeight, free));
+}
 
 /** Empty rows kept below the writing row in the stream window. */
 const STREAM_SPARE_ROWS = 3;
@@ -194,6 +239,7 @@ const MountGhosttyStream = Mount.makeStream(
           let vp: GhosttyViewport | null = null;
           let shower: SparkShower | null = null;
           let unlook: (() => void) | null = null;
+          let heroWatch: ResizeObserver | null = null;
           void ensureGhosttyReady().then(() => {
             if (disposed) {
               return;
@@ -202,9 +248,10 @@ const MountGhosttyStream = Mount.makeStream(
             const term = new GhosttyViewport(host, {
               scrollback: 5000,
               palette: pal,
-              cell: STREAM_CELL,
+              cell: streamCell,
               spareRows: STREAM_SPARE_ROWS,
               glide: true,
+              fitHeight: (rowHeight) => streamHeight(host, rowHeight),
               colours: stageLook,
               onResize: (cols, rows) => {
                 if (args.lane === "zero" || labRuntime.zeroTerm === null) {
@@ -213,6 +260,12 @@ const MountGhosttyStream = Mount.makeStream(
               },
             });
             vp = term;
+            const hero = host.closest(".page")?.querySelector(".hero");
+            if (hero) {
+              heroWatch = new ResizeObserver(() => term.refit());
+              heroWatch.observe(hero);
+            }
+            void document.fonts.ready.then(() => term.refit());
             term.setCursorColour(stageLook.accent);
             shower = new SparkShower(
               host,
@@ -246,6 +299,7 @@ const MountGhosttyStream = Mount.makeStream(
               labRuntime.zeroTerm = null;
             }
             unlook?.();
+            heroWatch?.disconnect();
             shower?.dispose();
             vp?.dispose();
           };

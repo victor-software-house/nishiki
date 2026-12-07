@@ -1,5 +1,6 @@
 import type { Rgb } from "@/stage/colour";
 import { hexRgb, mix } from "@/stage/colour";
+import { requestFrame } from "@/stage/frame-clock";
 
 /** Where the terminal's writing position is, in CSS pixels from the top left of the view. */
 export interface CaretSample {
@@ -131,7 +132,7 @@ export class SparkShower {
   private readonly overlay: HTMLCanvasElement;
   private sparks: Array<Spark> = [];
   private ramp: ReadonlyArray<string> = rampFrom("#e3b341");
-  private raf: number | null = null;
+  private cancelFrame: (() => void) | null = null;
   private readonly resize: ResizeObserver;
   private last = 0;
   private seed = 7;
@@ -188,10 +189,8 @@ export class SparkShower {
   dispose(): void {
     showers.delete(this);
     this.resize.disconnect();
-    if (this.raf !== null) {
-      cancelAnimationFrame(this.raf);
-    }
-    this.raf = null;
+    this.cancelFrame?.();
+    this.cancelFrame = null;
     this.canvas.remove();
     this.overlay.remove();
   }
@@ -207,17 +206,25 @@ export class SparkShower {
 
   /** Starts the frame loop again if it stopped while the shower had nothing to draw. */
   private wake(): void {
-    if (this.raf !== null || !showers.has(this)) {
+    if (this.cancelFrame !== null || !showers.has(this)) {
       return;
     }
-    this.raf = requestAnimationFrame((now) => {
-      this.last = now;
-      this.frame(now);
-    });
+    this.cancelFrame = requestFrame("fx", this.onWake);
   }
 
+  private readonly onWake = (now: number): void => {
+    this.cancelFrame = null;
+    this.last = now;
+    this.frame(now);
+  };
+
+  private readonly onFrame = (now: number): void => {
+    this.cancelFrame = null;
+    this.frame(now);
+  };
+
   /**
-   * Draws one frame and schedules the next.
+   * Draws one frame and schedules the next, in the frame clock's effects phase.
    *
    * The loop stops while sparks are off, motion is reduced or the view is hidden.
    * `setEnabled` and a resize of the view start it again.
@@ -229,16 +236,14 @@ export class SparkShower {
     const ctx = sizeCanvas(this.canvas, box.width, box.height);
     const octx = sizeCanvas(this.overlay, window.innerWidth, window.innerHeight);
     if (!ctx || !octx) {
-      this.raf = null;
       return;
     }
     ctx.clearRect(0, 0, box.width, box.height);
     octx.clearRect(0, 0, window.innerWidth, window.innerHeight);
     if (!this.enabled || this.calm || box.width === 0) {
-      this.raf = null;
       return;
     }
-    this.raf = requestAnimationFrame((t) => this.frame(t));
+    this.cancelFrame = requestFrame("fx", this.onFrame);
     this.step(dt, box);
     this.draw(ctx);
     const win = this.win()?.getBoundingClientRect();
