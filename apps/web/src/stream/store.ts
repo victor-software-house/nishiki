@@ -564,8 +564,11 @@ class LabRuntime {
 
     this.recordFps(performance.now());
     const res = this.executeStep(this.playheadMs, false);
+    if (!res) {
+      return;
+    }
 
-    if (res?.done) {
+    if (res.done) {
       if (this.pacing.loop) {
         this.loopResetTimer = setTimeout(() => {
           setLoopFade(true);
