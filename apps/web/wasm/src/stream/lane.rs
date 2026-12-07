@@ -242,8 +242,8 @@ impl LaneState {
         }
     }
 
-    /// Diffs committed cell styles across `doc.take_changes()`, appends newly
-    /// observed flicker events, and pulls `dirty_start` back to `changes.start`
+    /// Diffs committed cell styles across `doc.take_changes()`, appends new
+    /// flicker events, and pulls `dirty_start` back to `changes.start`
     /// so incremental terminal output always repaints re-colored earlier lines.
     pub(crate) fn diff_flickers(&mut self, chunk_idx: usize, events: &mut Vec<FlickerEventOut>) {
         let Some(changes) = self.doc.take_changes() else {
