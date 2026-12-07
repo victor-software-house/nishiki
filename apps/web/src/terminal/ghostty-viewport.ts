@@ -1363,7 +1363,7 @@ export class GhosttyViewport {
         startCol -= 1;
       }
     }
-    let endCol = Math.max(last.cell, startCol) + 1;
+    let endCol = (last.line === first.line ? Math.max(last.cell, startCol) : last.cell) + 1;
     if (wordCell(lastCells, endCol - 1)) {
       while (endCol < this.cols && wordCell(lastCells, endCol)) {
         endCol += 1;
