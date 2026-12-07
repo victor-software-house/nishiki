@@ -64,6 +64,7 @@ export const RS_CELL_GRAPHEMES_UTF8 = 9;
 export const CELL_DATA_WIDE = 3;
 export const CELL_WIDE_WIDE = 1;
 export const CELL_WIDE_SPACER_TAIL = 2;
+export const CELL_WIDE_SPACER_HEAD = 3;
 
 export const STYLE_FLAG_BOLD = 1 << 0;
 export const STYLE_FLAG_ITALIC = 1 << 1;

@@ -1,6 +1,7 @@
 import type { LibGhosttyVtExports, RgbColor, ScrollbarInfo } from "@/terminal/libghostty-vt";
 import {
   allocOpaqueHandle,
+  CELL_WIDE_SPACER_HEAD,
   CELL_WIDE_SPACER_TAIL,
   CELL_WIDE_WIDE,
   ensureLibGhosttyReady,
@@ -260,10 +261,16 @@ const SELECTION_FILL = "rgb(120 160 225 / 0.34)";
 const MULTI_CLICK_MS = 400;
 const MULTI_CLICK_PX = 4;
 
-/** Whether the cell at `col` belongs to a word, for a double click. */
+/** Whether the cell at `col` belongs to a word, for a double click; a wide glyph's spacer goes with its glyph. */
 function wordCell(cells: ReadonlyArray<string>, col: number): boolean {
   const glyph = cells[col] ?? " ";
-  return glyph !== "" && !WORD_BREAKS.has(glyph);
+  return glyph === "" ? col > 0 && wordCell(cells, col - 1) : !WORD_BREAKS.has(glyph);
+}
+
+/** Whether a raw cell's high word marks a spacer: the second cell of a wide glyph, or the cell it skips at a line end. */
+function spacer(hi32: number): boolean {
+  const wide = (hi32 >>> 10) & 0x3;
+  return wide === CELL_WIDE_SPACER_TAIL || wide === CELL_WIDE_SPACER_HEAD;
 }
 
 function pointIndex(point: GridEdge, cols: number): number {
@@ -639,6 +646,7 @@ export class GhosttyViewport {
           Math.round(this.metrics.height),
         );
         this.sizeCanvas();
+        this.wordRows.clear();
         this.full = true;
         this.jumpNext = true;
         this.wake();
@@ -868,6 +876,7 @@ export class GhosttyViewport {
     } finally {
       this.api.ghostty_wasm_free(ptr, bytes.length);
     }
+    this.wordRows.clear();
     this.wake();
   }
 
@@ -1425,7 +1434,7 @@ export class GhosttyViewport {
     while (api.ghostty_render_state_row_cells_next(this.rowCells) !== 0) {
       api.ghostty_render_state_row_cells_get(this.rowCells, RS_CELL_RAW, this.cellRawPtr);
       const hi32 = new DataView(api.memory.buffer).getUint32(this.cellRawPtr + 4, true);
-      cells.push(((hi32 >>> 10) & 0x3) === CELL_WIDE_SPACER_TAIL ? "" : (this.cellGlyph() ?? " "));
+      cells.push(spacer(hi32) ? "" : (this.cellGlyph() ?? " "));
     }
     return { cells, wrapped };
   }
@@ -1433,7 +1442,7 @@ export class GhosttyViewport {
   /**
    * The selected text.
    *
-   * Trailing blanks drop from each line.
+   * Trailing blanks drop from each line that ends in a hard break.
    * A soft-wrapped line joins the next without a line break.
    */
   selectedText(): string {
@@ -1447,7 +1456,12 @@ export class GhosttyViewport {
       const line = span.start.line + i;
       const from = line === span.start.line ? span.start.col : 0;
       const to = line === span.end.line ? span.end.col : this.cols;
-      text += cells.slice(from, to).join("").trimEnd();
+      const chunk = cells.slice(from, to).join("");
+      if (line < span.end.line && wrapped) {
+        text += chunk;
+      } else {
+        text += chunk.trimEnd();
+      }
       if (line < span.end.line && !wrapped) {
         text += "\n";
       }
