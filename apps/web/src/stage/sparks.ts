@@ -17,6 +17,8 @@ export interface SparkSource {
   caret(): CaretSample | null;
   /** True while the stream advances. */
   writing(): boolean;
+  /** How many times the stream went back: on a restart, a loop or a seek. */
+  seeks(): number;
 }
 
 /**
@@ -25,7 +27,7 @@ export interface SparkSource {
  * - `cells` counts the cells it advanced, on one row or onto the next.
  *   A column that goes back on the same row is a line the terminal rewrote, so it counts too.
  * - `rows` means it passed more than one row, as it does at high speeds.
- * - `cut` means it went back a row, as on a restart or a seek.
+ * - `cut` means it went back a row, or the stream went back on a restart, a loop or a seek.
  *   The shower then starts again where the caret is.
  *
  * A terminal rewritten in full keeps the caret where it was, so a rewrite is no cut.
@@ -161,6 +163,7 @@ export class SparkShower {
   private srcY = 0;
   private primed = false;
   private prev: CaretSample | null = null;
+  private seeks = 0;
   private enabled = sparksOn;
   private readonly calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -294,7 +297,11 @@ export class SparkShower {
   private step(dt: number, box: DOMRect): void {
     const c = this.source.caret();
     const ready = this.ready();
-    const moved: Advance = c ? this.advanced(c) : { kind: "cut" };
+    const seeks = this.source.seeks();
+    const sought = seeks !== this.seeks;
+    this.seeks = seeks;
+    const advance: Advance = c ? this.advanced(c) : { kind: "cut" };
+    const moved: Advance = sought ? { kind: "cut" } : advance;
     const active = ready && this.source.writing() && c !== null;
     const pace = moved.kind === "rows" ? 1 : moved.kind === "cells" ? (moved.n - 2) / 6 : 0;
     this.hot +=

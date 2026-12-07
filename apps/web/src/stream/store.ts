@@ -139,6 +139,7 @@ class LabRuntime {
   private steadyStartMs: number | null = null;
   private sparkDraw: (() => void) | null = null;
   private readonly hudListeners = new Set<HudListener>();
+  private seeks = 0;
 
   /** True while the playhead advances. */
   writing(): boolean {
@@ -149,6 +150,11 @@ class LabRuntime {
       this.tabVisible &&
       this.playheadMs < this.totalDurationMs
     );
+  }
+
+  /** How many times the playhead went back: on a restart, a loop or a seek. */
+  seekCount(): number {
+    return this.seeks;
   }
 
   registerSparkline(draw: (() => void) | null): void {
@@ -276,6 +282,7 @@ class LabRuntime {
     this.frameTimestamps.length = 0;
     this.measuredFps = 0;
     this.lastStep = null;
+    this.seeks += 1;
     this.steadyStartMs = null;
 
     this.executeStep(0, true);
@@ -503,6 +510,9 @@ class LabRuntime {
     } catch (error_) {
       this.setError(error_ instanceof Error ? error_.message : String(error_));
       return null;
+    }
+    if (this.lastStep !== null && res.tMs < this.lastStep.tMs) {
+      this.seeks += 1;
     }
     this.lastStep = res;
 
