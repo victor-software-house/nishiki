@@ -445,6 +445,10 @@ export const MountStreamScene = Mount.make("MountStreamScene", { args: {} }, (pa
       };
 
       const tick = (now: number) => {
+        if (disposed) {
+          ticking = false;
+          return;
+        }
         const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
         last = now;
         const moving = step(dt, now);
@@ -513,6 +517,9 @@ export const MountStreamScene = Mount.make("MountStreamScene", { args: {} }, (pa
       };
 
       const settle = () => {
+        if (disposed) {
+          return;
+        }
         fold = measure(page);
         if (!fold) {
           return;
@@ -638,9 +645,14 @@ export const MountStreamScene = Mount.make("MountStreamScene", { args: {} }, (pa
       };
       watch.observe(page);
       observeParts();
-      const views = new MutationObserver(() => {
-        observeParts();
-        settle();
+      const isWindow = (node: Node) =>
+        node instanceof Element &&
+        (node.matches(".win, .view") || node.querySelector(".win > .view"));
+      const views = new MutationObserver((records) => {
+        if (records.some((r) => [...r.addedNodes, ...r.removedNodes].some(isWindow))) {
+          observeParts();
+          settle();
+        }
       });
       const stage = page.querySelector(".stage");
       if (stage) {
