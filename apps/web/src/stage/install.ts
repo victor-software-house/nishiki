@@ -19,13 +19,17 @@ export const MountCopyInstall = Mount.make("MountCopyInstall", { args: {} }, (ho
         host.setAttribute("aria-label", label);
         host.title = copied ? "Copied" : label === LABEL ? "Copy" : label;
       };
+      const settle = (copied: boolean, label: string) => {
+        show(copied, label);
+        clearTimeout(timer);
+        timer = setTimeout(() => show(false, LABEL), LABEL_MS);
+      };
       const onClick = () => {
         clearTimeout(timer);
         navigator.clipboard.writeText(INSTALL).then(
-          () => show(true, "Copied"),
-          () => show(false, "Select the command to copy it"),
+          () => settle(true, "Copied"),
+          () => settle(false, "Select the command to copy it"),
         );
-        timer = setTimeout(() => show(false, LABEL), LABEL_MS);
       };
       host.addEventListener("click", onClick);
       return () => {
