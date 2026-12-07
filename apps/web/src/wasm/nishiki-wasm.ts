@@ -468,11 +468,13 @@ function wasmImports(): WebAssembly.Imports {
 }
 
 async function instantiateWasm(): Promise<NishikiWasm> {
-  const hash = typeof __WASM_HASH__ === "string" ? __WASM_HASH__ : "dev";
-  const url = `${import.meta.env.BASE_URL}nishiki.wasm?v=${encodeURIComponent(hash)}`;
+  const url = new URL(
+    "../../wasm/target/wasm32-unknown-unknown/release/nishiki_wasm.wasm",
+    import.meta.url,
+  );
   const resp = await fetch(url);
   if (!resp.ok) {
-    throw new Error(`Failed to fetch ${url} (HTTP ${resp.status})`);
+    throw new Error(`Failed to fetch ${url.href} (HTTP ${resp.status})`);
   }
   const imports = wasmImports();
   let result: WebAssembly.WebAssemblyInstantiatedSource;

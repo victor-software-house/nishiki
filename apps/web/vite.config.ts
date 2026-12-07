@@ -1,43 +1,42 @@
-import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import tailwindcss from "@tailwindcss/vite";
 import type { Plugin } from "vite";
 import { defineConfig } from "vite";
 
-function computePublicHash(filename: string, fallback: string): string {
-  const filePath = fileURLToPath(new URL(`./public/${filename}`, import.meta.url));
-  if (!existsSync(filePath)) {
-    return fallback;
-  }
-  return createHash("sha256").update(readFileSync(filePath)).digest("hex").slice(0, 12);
-}
-
 const base = process.env.VITE_BASE ?? "/";
-const wasmHash = computePublicHash("nishiki.wasm", "dev");
-const ghosttyHash = computePublicHash("ghostty-vt.wasm", "1.0.2");
 
-function preloadWasmPlugin(): Plugin {
-  const tags = [
-    `    <link rel="preload" href="${base}nishiki.wasm?v=${wasmHash}" as="fetch" crossorigin />`,
-    `    <link rel="preload" href="${base}ghostty-vt.wasm?v=${ghosttyHash}" as="fetch" crossorigin />`,
-  ].join("\n");
+/**
+ * Injects `<link rel="preload" as="fetch" crossorigin>` hints for every
+ * content-hashed WebAssembly asset emitted by Rollup so browsers stream and
+ * compile WASM modules in parallel with initial document parsing.
+ */
+function preloadEmittedWasmPlugin(): Plugin {
   return {
     name: "nishiki-preload-wasm",
-    transformIndexHtml(html) {
-      return html.replace("</head>", `${tags}\n  </head>`);
+    transformIndexHtml: {
+      order: "post",
+      handler(html, ctx) {
+        if (!ctx.bundle) {
+          return html;
+        }
+        const tags = Object.keys(ctx.bundle)
+          .filter((fileName) => fileName.endsWith(".wasm"))
+          .sort()
+          .map(
+            (fileName) =>
+              `    <link rel="preload" href="${base}${fileName}" as="fetch" crossorigin />`,
+          )
+          .join("\n");
+        return tags ? html.replace("</head>", `${tags}\n  </head>`) : html;
+      },
     },
   };
 }
 
 export default defineConfig({
   base,
-  define: {
-    __WASM_HASH__: JSON.stringify(wasmHash),
-    __GHOSTTY_HASH__: JSON.stringify(ghosttyHash),
-  },
-  plugins: [tailwindcss(), preloadWasmPlugin()],
+  plugins: [tailwindcss(), preloadEmittedWasmPlugin()],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

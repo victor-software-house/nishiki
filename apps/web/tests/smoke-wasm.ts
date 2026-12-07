@@ -6,7 +6,10 @@
  * end-to-end before Pages deploys.
  */
 
-const wasmPath = new URL("../public/nishiki.wasm", import.meta.url);
+const wasmPath = new URL(
+  "../wasm/target/wasm32-unknown-unknown/release/nishiki_wasm.wasm",
+  import.meta.url,
+);
 const bytes = await Bun.file(wasmPath).arrayBuffer();
 const { instance } = await WebAssembly.instantiate(bytes, {
   env: {
