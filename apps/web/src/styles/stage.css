@@ -571,18 +571,12 @@ html.go .bg {
 }
 
 .path [popover]:has(> .ff-popup) {
-  overflow: visible;
   translate: -6px 0;
 }
 
 .path .ff-popup {
   padding: 5px;
   border-radius: 11px;
-  background: rgb(28 33 41 / 0.84);
-  backdrop-filter: blur(12px) saturate(1.1);
-  box-shadow:
-    0 0 0 0.5px rgb(255 255 255 / 0.14),
-    0 18px 44px rgb(0 0 0 / 0.42);
 }
 
 .path .ff-select-group-label {
