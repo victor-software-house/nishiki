@@ -31,7 +31,11 @@ function showFigures(host: HTMLElement, figures: ReadonlyArray<string>): void {
     host.lastElementChild?.remove();
   }
   figures.forEach((text, i) => {
-    const span = host.children.item(i) ?? host.appendChild(document.createElement("span"));
+    let span = host.children.item(i);
+    if (!span) {
+      span = document.createElement("span");
+      host.append(span);
+    }
     if (span.textContent !== text) {
       span.textContent = text;
     }
