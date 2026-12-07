@@ -340,6 +340,8 @@ export class GhosttyViewport {
   private awayLine: number | null = null;
   private pillText = "";
   private canvasY = 0;
+  /** The scrollback line of the first row the canvas shows. */
+  private shownOffset = 0;
   private lastCursorRow = -1;
   private lastCursorCol = 0;
   private lastFrame = 0;
@@ -791,7 +793,19 @@ export class GhosttyViewport {
     this.sizeSpacer();
     this.scroller.scrollTop = this.placedY;
     this.placedScrollTop = this.scroller.scrollTop;
+    this.placeCanvas();
     this.wake();
+  }
+
+  /**
+   * Moves the canvas to the scroll position and the top band.
+   *
+   * A band change places it at once, in the same frame as the band, so the rows never trail the band's edge.
+   */
+  private placeCanvas(): void {
+    this.canvasY =
+      this.padTop + this.topInset + this.shownOffset * this.metrics.height - this.placedY;
+    this.canvas.style.transform = `translate3d(${this.padLeft}px, ${this.canvasY}px, 0)`;
   }
 
   /** Sizes the spacer to the scrollback, and never shorter than the scroll position the view holds. */
@@ -984,8 +998,8 @@ export class GhosttyViewport {
       settling = true;
     }
 
-    this.canvasY = this.padTop + this.topInset + sb.offset * rowHeight - this.placedY;
-    this.canvas.style.transform = `translate3d(${this.padLeft}px, ${this.canvasY}px, 0)`;
+    this.shownOffset = sb.offset;
+    this.placeCanvas();
     this.updateScrollbarUi();
     if (settling) {
       this.wake();

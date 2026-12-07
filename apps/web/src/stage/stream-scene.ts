@@ -75,9 +75,6 @@ const DETENT_MS = 320;
 const MOMENTUM_WINDOW = 3;
 const MOMENTUM_DECAY = 0.9;
 
-/** How far the scene leans toward the next state while a gesture pushes through a detent. */
-const DETENT_LEAN_PX = 7;
-
 /** The swipe length that moves the scene one state on a touch screen. */
 const SWIPE_PX = 40;
 
@@ -550,10 +547,6 @@ export const MountStreamScene = Mount.make("MountStreamScene", { args: {} }, (pa
           MOMENTUM_WINDOW;
         return mean(MOMENTUM_WINDOW) < mean(0) * MOMENTUM_DECAY;
       };
-      const lean = (px: number) => {
-        page.style.setProperty("--detent-lean", `${px.toFixed(2)}px`);
-      };
-      let leanTimer: ReturnType<typeof setTimeout> | undefined;
       const onWheel = (event: WheelEvent) => {
         if (
           page.dataset["tab"] !== "stream" ||
@@ -602,13 +595,6 @@ export const MountStreamScene = Mount.make("MountStreamScene", { args: {} }, (pa
           steppedAt = now;
           travel = 0;
         }
-        lean(
-          stepped
-            ? Math.sign(travel) * DETENT_LEAN_PX * Math.min(1, Math.abs(travel) / DETENT_PX)
-            : 0,
-        );
-        clearTimeout(leanTimer);
-        leanTimer = setTimeout(() => lean(0), GESTURE_GAP_MS);
       };
 
       const onKey = (event: KeyboardEvent) => {
@@ -654,7 +640,6 @@ export const MountStreamScene = Mount.make("MountStreamScene", { args: {} }, (pa
       settle();
       return () => {
         watch.disconnect();
-        clearTimeout(leanTimer);
         page.removeEventListener("wheel", onWheel);
         page.removeEventListener("touchstart", onTouchStart);
         page.removeEventListener("touchend", onTouchEnd);
