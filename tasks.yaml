@@ -150,16 +150,6 @@ queue:
       - '2026-12-06, 13 bundled themes report the fallback pair, #1e1e1e or #fffffe.'
       - 2026-12-06, they are the gruvbox, solarized, min and slack families, monokai and red.
 
-  - id: NSK-041
-    title: Remove comments in apps/web that credit other sites for its styles
-    scope: apps/web/src
-    outcome: No comment under apps/web names another site as the source of a style.
-    blocked_by: []
-    acceptance:
-      - A search for "inspired" under apps/web/src finds no comment.
-    notes:
-      - 2026-12-06, four sit in src/styles/fluid.css and src/playground/playground-mount.ts.
-
   - id: NSK-042
     title: Detect the extensions and first lines syntect answered
     scope: crates/nishiki-detect
@@ -180,7 +170,31 @@ queue:
         2026-12-07 00:28 BRT, found while a consumer moved from syntect and
         two-face to nishiki 0.2.0-rc.4: of the 599 file names and extensions
         two-face answers, 225 are not detected.
+
+  - id: NSK-043
+    title: Review what each tab of the web demo does
+    scope: apps/web/src
+    outcome: >-
+      The Stream, Playground and Sandbox tabs each do one clear job, with controls
+      that work by click and by key.
+    blocked_by: []
+    acceptance:
+      - Each tab's controls are listed with what they do, and every one works by click.
+      - Controls with no clear job are removed or merged.
+    notes:
+      - The glass stage restyled every tab; their behaviour still came from the older workbench.
 archive:
+  - id: NSK-041
+    title: Remove comments in apps/web that credit other sites for its styles
+    scope: apps/web/src
+    outcome: No comment under apps/web names another site as the source of a style.
+    notes:
+      - 2026-12-06, four sit in src/styles/fluid.css and src/playground/playground-mount.ts.
+    completed: 2026-12-07T04:40:05
+    evidence:
+      - No comment under apps/web/src names another site as the source of a style.
+    disposition: completed
+
   - id: NSK-038
     title: >-
       Replace ghostty-web with official libghostty-vt WebAssembly and native Canvas2D
