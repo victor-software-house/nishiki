@@ -1,12 +1,14 @@
 import { Mount } from "@effect/ui";
 import { Effect, Queue, Schema, Stream } from "effect";
 import {
-  clearActiveTokenHighlight,
   clearCustomHighlights,
+  pointAt,
   renderWithCustomHighlightApi,
   setActiveTokenHighlight,
+  setHoverTokenHighlight,
   supportsCustomHighlightApi,
 } from "@/playground/highlight-api";
+import type { TextPoint, TokenSpan } from "@/playground/highlight-api";
 import { PLAYGROUND_SAMPLES } from "@/playground/samples";
 import type {
   HighlightResponse,
@@ -98,10 +100,6 @@ function findTokenAt(
   return last ? { lineIdx, token: last } : null;
 }
 
-function isHtmlElement(node: Node): node is HTMLElement {
-  return node.nodeType === Node.ELEMENT_NODE && "classList" in node;
-}
-
 interface LegacyCaretRange {
   readonly startContainer: Node;
   readonly startOffset: number;
@@ -118,68 +116,90 @@ interface CaretPointDocument {
   readonly caretRangeFromPoint?: (x: number, y: number) => LegacyCaretRange | null;
 }
 
-function resolveLineColFromPoint(
-  preview: HTMLElement,
-  clientX: number,
-  clientY: number,
-  renderMode: RenderMode,
-): { readonly lineIdx: number; readonly utf16Col: number } | null {
+/** The text node and offset under a point on the screen. */
+function caretAtPoint(clientX: number, clientY: number): TextPoint | null {
   const caretDoc: CaretPointDocument = document;
-
-  let node: Node | null = null;
-  let offset = 0;
   if (typeof caretDoc.caretPositionFromPoint === "function") {
     const pos = caretDoc.caretPositionFromPoint(clientX, clientY);
-    if (pos) {
-      node = pos.offsetNode;
-      offset = pos.offset;
-    }
-  } else if (typeof caretDoc.caretRangeFromPoint === "function") {
+    return pos ? { node: pos.offsetNode, offset: pos.offset } : null;
+  }
+  if (typeof caretDoc.caretRangeFromPoint === "function") {
     const range = caretDoc.caretRangeFromPoint(clientX, clientY);
-    if (range) {
-      node = range.startContainer;
-      offset = range.startOffset;
-    }
+    return range ? { node: range.startContainer, offset: range.startOffset } : null;
   }
+  return null;
+}
 
-  if (!node || !preview.contains(node)) {
-    return null;
-  }
-
-  if (renderMode === "highlight-api") {
-    const text = preview.textContent ?? "";
-    const clamped = Math.max(0, Math.min(text.length, offset));
-    const before = text.slice(0, clamped);
-    const lines = before.split("\n");
-    const lineIdx = Math.max(0, lines.length - 1);
-    const col = lines[lineIdx]?.length ?? 0;
-    return { lineIdx, utf16Col: col };
-  }
-
-  let lineEl: HTMLElement | null = isHtmlElement(node) ? node : node.parentElement;
-  while (lineEl && lineEl !== preview && !lineEl.classList.contains("line")) {
-    lineEl = lineEl.parentElement;
-  }
-  if (!lineEl || !lineEl.classList.contains("line")) {
-    return null;
-  }
-
-  const allLines = preview.querySelectorAll("span.line");
-  let lineIdx = -1;
-  for (let i = 0; i < allLines.length; i += 1) {
-    if (allLines[i] === lineEl) {
-      lineIdx = i;
-      break;
-    }
-  }
-  if (lineIdx < 0) {
-    return null;
-  }
-
+/** The character offset of a DOM point into the text of `root`. */
+function textOffsetOf(root: HTMLElement, node: Node, offset: number): number {
   const range = document.createRange();
-  range.selectNodeContents(lineEl);
+  range.selectNodeContents(root);
   range.setEnd(node, offset);
-  return { lineIdx, utf16Col: range.toString().length };
+  return range.toString().length;
+}
+
+/** The line and the UTF-16 column of a character offset into `text`. */
+/** A line and a UTF-16 column in it. */
+interface LineCol {
+  readonly lineIdx: number;
+  readonly utf16Col: number;
+}
+
+function lineColAt(text: string, offset: number): LineCol {
+  const before = text.slice(0, Math.max(0, Math.min(text.length, offset)));
+  let lineIdx = 0;
+  for (let at = before.indexOf("\n"); at >= 0; at = before.indexOf("\n", at + 1)) {
+    lineIdx += 1;
+  }
+  return { lineIdx, utf16Col: before.length - (before.lastIndexOf("\n") + 1) };
+}
+
+/** A selection as character offsets into the text of the editor. */
+interface TextSelection {
+  readonly start: number;
+  readonly end: number;
+}
+
+/** The character range of a picked token, for the highlight marks. */
+function span(
+  picked: { readonly lineIdx: number; readonly token: TokenInfo } | null,
+): TokenSpan | null {
+  return picked
+    ? {
+        lineIdx: picked.lineIdx,
+        startUtf16: picked.token.startUtf16,
+        endUtf16: picked.token.endUtf16,
+      }
+    : null;
+}
+
+function readSelection(root: HTMLElement): TextSelection | null {
+  const selection = document.getSelection();
+  const range = selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
+  if (!range || !root.contains(range.startContainer) || !root.contains(range.endContainer)) {
+    return null;
+  }
+  return {
+    start: textOffsetOf(root, range.startContainer, range.startOffset),
+    end: textOffsetOf(root, range.endContainer, range.endOffset),
+  };
+}
+
+function writeSelection(root: HTMLElement, selection: TextSelection): void {
+  const start = pointAt(root, selection.start);
+  const end = pointAt(root, selection.end);
+  document.getSelection()?.setBaseAndExtent(start.node, start.offset, end.node, end.offset);
+}
+
+/** The rows a wrapped line takes, from the line boxes its text draws. */
+function wrappedRows(range: Range): number {
+  const tops = new Set<number>();
+  for (const rect of range.getClientRects()) {
+    if (rect.width > 0) {
+      tops.add(Math.round(rect.top));
+    }
+  }
+  return Math.max(1, tops.size);
 }
 
 function buildInspectorContent(
@@ -190,8 +210,9 @@ function buildInspectorContent(
   container.replaceChildren();
   if (!picked) {
     const hintText = [
-      "Hover or click any token in the preview to inspect its TextMate scope stack,",
-      "winning theme selector, resolved colour, and interned Stack(u32) handle.",
+      "Hover a token, or put the caret on one, to see its TextMate scope stack,",
+      "the theme rule that coloured it and its interned Stack(u32) handle.",
+      "Drop a VS Code theme or TextMate grammar .json on the code to load it.",
     ].join(" ");
     const hint = el("div", "text-[11.5px] text-muted-foreground px-3.5 py-2.5 leading-5", hintText);
     container.append(hint);
@@ -202,10 +223,7 @@ function buildInspectorContent(
   const lineText = result.lines[lineIdx]?.text ?? "";
   const tokenText = lineText.slice(token.startUtf16, token.endUtf16);
 
-  const head = el(
-    "div",
-    "flex flex-wrap items-center justify-between gap-2 border-b border-border px-3.5 py-1.5",
-  );
+  const head = el("div", "flex flex-col items-start gap-1.5 border-b border-border px-3.5 py-2.5");
   const tokenCode = el(
     "code",
     "rounded border border-border px-1.5 py-0.5 font-mono text-[12px] font-semibold",
@@ -227,7 +245,7 @@ function buildInspectorContent(
   head.append(tokenCode, metaRight);
   container.append(head);
 
-  const grid = el("div", "grid grid-cols-1 gap-3 px-3.5 py-2.5 md:grid-cols-2");
+  const grid = el("div", "flex flex-col gap-4 px-3.5 py-3");
 
   const scopeBox = el("div", "flex flex-col gap-1");
   scopeBox.append(
@@ -317,15 +335,6 @@ function shortSampleLabel(label: string): string {
   return idx > 0 ? label.slice(0, idx) : label;
 }
 
-function updateLineGutter(gutter: HTMLElement, lineCount: number): void {
-  const count = Math.max(1, lineCount);
-  const nums: Array<string> = [];
-  for (let i = 1; i <= count; i += 1) {
-    nums.push(String(i));
-  }
-  gutter.textContent = nums.join("\n");
-}
-
 interface PlaygroundRuntimeState {
   sampleId: string;
   filename: string;
@@ -335,6 +344,7 @@ interface PlaygroundRuntimeState {
   stability: StabilityMode;
   code: string;
   inspectOpen: boolean;
+  wrap: boolean;
   speedTps: number;
   streaming: boolean;
   streamPos: number;
@@ -350,7 +360,9 @@ export const MountPlayground = Mount.makeStream(
           let disposed = false;
           let streamTimer: ReturnType<typeof setInterval> | null = null;
           let lastResult: HighlightResponse | null = null;
-          let pinnedToken: { readonly lineIdx: number; readonly token: TokenInfo } | null = null;
+          let caretToken: { readonly lineIdx: number; readonly token: TokenInfo } | null = null;
+          let hoverToken: { readonly lineIdx: number; readonly token: TokenInfo } | null = null;
+          let renderedText = "";
           let meta: MetaResponse | null = null;
 
           const defaultSample = PLAYGROUND_SAMPLES[0];
@@ -366,6 +378,7 @@ export const MountPlayground = Mount.makeStream(
             stability: saved?.stability ?? "zero-flicker",
             code: saved?.code ?? defaultSample?.code ?? "",
             inspectOpen: true,
+            wrap: false,
             speedTps: 60,
             streaming: false,
             streamPos: 0,
@@ -461,79 +474,66 @@ export const MountPlayground = Mount.makeStream(
             sampleStrip.append(btn);
           }
 
-          const split = el(
+          const body = el(
             "div",
-            "grid min-h-0 flex-1 grid-cols-1 gap-2.5 overflow-hidden p-2.5 lg:grid-cols-2",
+            "grid min-h-0 flex-1 grid-cols-1 gap-2.5 overflow-hidden p-2.5 min-[880px]:grid-cols-[minmax(0,1fr)_340px]",
           );
 
           const editorCard = el(
             "section",
-            "flex min-h-0 flex-col overflow-hidden rounded-[9px] border border-border bg-surface-2",
+            "flex min-h-0 flex-col overflow-hidden rounded-[9px] border border-border",
           );
           const editorHead = el(
             "div",
-            "flex flex-none items-center justify-between border-b border-border px-3 py-1.5 text-[11.5px]",
+            "flex flex-none items-center justify-between gap-2 border-b border-border py-1 pr-1.5 pl-3 text-[11.5px]",
           );
-          const editorTitle = el("span", "font-medium text-muted-foreground", "Source");
           const detectBadge = el(
             "span",
             "font-mono text-[11px] text-muted-foreground",
             "Loading nishiki.wasm…",
           );
-          editorHead.append(editorTitle, detectBadge);
+          const headRight = el("div", "flex items-center gap-2");
+          const notice = el("span", "font-mono text-[11px] text-muted-foreground");
+          const wrapBtn = el("button", "nk-pg-icon");
+          wrapBtn.type = "button";
+          wrapBtn.title = "Wrap lines";
+          wrapBtn.setAttribute("aria-label", "Wrap lines");
+          wrapBtn.setAttribute("aria-pressed", "false");
+          wrapBtn.append(el("span", "ic ic-wrap"));
+          headRight.append(notice, wrapBtn);
+          editorHead.append(detectBadge, headRight);
 
-          const textarea = el(
-            "textarea",
-            [
-              "min-h-0 flex-1 resize-none border-0 bg-transparent px-4 py-3.5",
-              "font-mono text-[14.5px] leading-[1.65] text-foreground outline-none",
-            ].join(" "),
-          );
-          textarea.spellcheck = false;
-          textarea.value = state.code;
-          editorCard.append(editorHead, textarea);
-
-          const previewCard = el(
-            "section",
-            "flex min-h-0 flex-col overflow-hidden rounded-[9px] border border-border bg-surface-2",
-          );
-          const previewHead = el(
-            "div",
-            "flex flex-none items-center justify-between border-b border-border px-3 py-1.5 text-[11.5px]",
-          );
-          const previewTitle = el("span", "font-medium text-muted-foreground", "Preview");
-          const dropBadge = el(
-            "span",
-            "font-mono text-[11px] text-muted-foreground",
-            "Hover or click token to inspect · drop .json here",
-          );
-          previewHead.append(previewTitle, dropBadge);
-
-          const previewScroll = el("div", "flex min-h-0 flex-1 overflow-auto");
+          const editorScroll = el("div", "min-h-0 flex-1 overflow-auto");
           const gutter = el(
-            "pre",
-            [
-              "m-0 flex-none select-none border-r border-border/70 px-3.5 py-3.5",
-              "text-right font-mono text-[14.5px] leading-[1.65]",
-              "text-muted-foreground/75 tabular-nums",
-            ].join(" "),
-          );
-          const previewPre = el(
             "div",
             [
-              "nk-preview m-0 min-w-0 flex-1 px-4 py-3.5 font-mono text-[14.5px]",
-              "leading-[1.65] cursor-text select-text whitespace-pre",
+              "nk-pg-gutter sticky left-0 z-[1] m-0 flex-none select-none border-r border-border/70",
+              "px-3.5 py-3.5 text-right font-mono text-[14.5px] leading-[1.65]",
+              "text-muted-foreground/75 tabular-nums whitespace-pre",
             ].join(" "),
           );
-          previewScroll.append(gutter, previewPre);
-          previewCard.append(previewHead, previewScroll);
-
-          split.append(editorCard, previewCard);
+          const editor = el(
+            "div",
+            [
+              "nk-preview nk-pg-code m-0 min-w-0 flex-1 px-4 py-3.5 font-mono text-[14.5px]",
+              "leading-[1.65] whitespace-pre outline-none",
+            ].join(" "),
+          );
+          editor.contentEditable = "plaintext-only";
+          editor.spellcheck = false;
+          editor.setAttribute("role", "textbox");
+          editor.setAttribute("aria-multiline", "true");
+          editor.setAttribute("aria-label", "Code");
+          const editorRows = el("div", "flex min-h-full min-w-full");
+          editorRows.append(gutter, editor);
+          editorScroll.append(editorRows);
+          editorCard.append(editorHead, editorScroll);
 
           const inspectorPanel = el(
-            "section",
-            "flex-none max-h-[172px] overflow-auto border-t border-border bg-surface-2",
+            "aside",
+            "min-h-0 overflow-auto rounded-[9px] border border-border",
           );
+          body.append(editorCard, inspectorPanel);
 
           const statusBar = el(
             "footer",
@@ -547,7 +547,7 @@ export const MountPlayground = Mount.makeStream(
           const statusRight = el("div", "flex flex-wrap items-center gap-2.5");
           statusBar.append(statusLeft, statusRight);
 
-          root.append(toolbar, sampleStrip, split, inspectorPanel, statusBar);
+          root.append(toolbar, sampleStrip, body, statusBar);
           host.replaceChildren(root);
 
           const populateLanguages = (filterText: string) => {
@@ -608,24 +608,59 @@ export const MountPlayground = Mount.makeStream(
                 : "Coalesced <span> HTML";
           };
 
-          const applyActiveHighlight = (
-            res: HighlightResponse,
-            picked: { readonly lineIdx: number; readonly token: TokenInfo } | null,
-          ) => {
-            if (state.renderMode !== "highlight-api") {
-              clearActiveTokenHighlight();
+          const showInspector = () => {
+            if (!lastResult) {
               return;
             }
-            if (picked) {
-              setActiveTokenHighlight(
-                res,
-                picked.lineIdx,
-                picked.token.startUtf16,
-                picked.token.endUtf16,
-              );
-            } else {
-              clearActiveTokenHighlight();
+            buildInspectorContent(inspectorPanel, lastResult, hoverToken ?? caretToken);
+            setHoverTokenHighlight(editor, lastResult, span(hoverToken));
+            setActiveTokenHighlight(editor, lastResult, span(caretToken));
+          };
+
+          const tokenAtOffset = (offset: number) => {
+            if (!lastResult) {
+              return null;
             }
+            const pos = lineColAt(renderedText, offset);
+            return findTokenAt(lastResult, pos.lineIdx, pos.utf16Col);
+          };
+
+          const renderGutter = () => {
+            const lines = lastResult?.lines.length ?? 1;
+            if (!state.wrap) {
+              const nums: Array<string> = [];
+              for (let i = 1; i <= Math.max(1, lines); i += 1) {
+                nums.push(String(i));
+              }
+              gutter.textContent = nums.join("\n");
+              return;
+            }
+            const style = getComputedStyle(editor);
+            const lineHeight =
+              Number.parseFloat(style.lineHeight) || Number.parseFloat(style.fontSize) * 1.65;
+            const range = document.createRange();
+            const rows: Array<HTMLElement> = [];
+            let offset = 0;
+            for (const [i, line] of (lastResult?.lines ?? []).entries()) {
+              const start = pointAt(editor, offset);
+              const end = pointAt(editor, offset + line.text.length);
+              range.setStart(start.node, start.offset);
+              range.setEnd(end.node, end.offset);
+              const row = el("div", "", String(i + 1));
+              row.style.height = `${(line.text.length > 0 ? wrappedRows(range) : 1) * lineHeight}px`;
+              rows.push(row);
+              offset += line.text.length + 1;
+            }
+            gutter.replaceChildren(...rows);
+          };
+
+          const applyWrap = () => {
+            editor.style.whiteSpace = state.wrap ? "pre-wrap" : "pre";
+            editor.style.overflowWrap = state.wrap ? "anywhere" : "normal";
+            editorScroll.style.overflowX = state.wrap ? "hidden" : "auto";
+            editorRows.style.width = state.wrap ? "100%" : "max-content";
+            wrapBtn.setAttribute("aria-pressed", String(state.wrap));
+            renderGutter();
           };
 
           const runHighlight = (codeText: string, provisional: boolean) => {
@@ -645,24 +680,29 @@ export const MountPlayground = Mount.makeStream(
               const elapsedMs = performance.now() - t0;
               lastResult = res;
 
-              previewScroll.style.backgroundColor = `color-mix(in srgb, ${res.themeBg} 62%, transparent)`;
-              previewPre.style.color = res.themeFg;
-              updateLineGutter(gutter, res.lines.length);
+              editorScroll.style.backgroundColor = `color-mix(in srgb, ${res.themeBg} 40%, transparent)`;
+              gutter.style.backgroundColor = `color-mix(in srgb, ${res.themeBg} 88%, transparent)`;
+              editor.style.color = res.themeFg;
+              editor.style.caretColor = res.themeFg;
 
+              const kept = document.activeElement === editor ? readSelection(editor) : null;
               let domSpanCount: number;
               if (state.renderMode === "highlight-api") {
-                const ok = renderWithCustomHighlightApi(previewPre, res);
-                if (ok) {
-                  domSpanCount = previewPre.querySelectorAll("span").length;
-                } else {
-                  previewPre.innerHTML = res.html;
-                  domSpanCount = previewPre.querySelectorAll("span").length;
+                const ok = renderWithCustomHighlightApi(editor, res);
+                if (!ok) {
+                  editor.innerHTML = res.html;
                 }
+                domSpanCount = editor.querySelectorAll("span").length;
               } else {
                 clearCustomHighlights();
-                previewPre.innerHTML = res.html;
+                editor.innerHTML = res.html;
                 domSpanCount = res.spanCount;
               }
+              renderedText = res.lines.map((line) => line.text).join("\n");
+              if (kept) {
+                writeSelection(editor, kept);
+              }
+              renderGutter();
 
               if (res.detection) {
                 const det = res.detection;
@@ -696,11 +736,18 @@ export const MountPlayground = Mount.makeStream(
                 el("span", "", res.themeName),
               );
 
-              const initialPick =
-                pinnedToken ??
-                (res.lines[0]?.tokens[0] ? { lineIdx: 0, token: res.lines[0].tokens[0] } : null);
-              buildInspectorContent(inspectorPanel, res, initialPick);
-              applyActiveHighlight(res, pinnedToken);
+              hoverToken = null;
+              if (kept) {
+                caretToken = tokenAtOffset(kept.start);
+              }
+              const first = res.lines[0]?.tokens[0];
+              buildInspectorContent(
+                inspectorPanel,
+                res,
+                caretToken ?? (first ? { lineIdx: 0, token: first } : null),
+              );
+              setHoverTokenHighlight(editor, res, null);
+              setActiveTokenHighlight(editor, res, span(caretToken));
             });
           };
 
@@ -756,7 +803,7 @@ export const MountPlayground = Mount.makeStream(
             try {
               parsed = JSON.parse(text);
             } catch {
-              dropBadge.textContent = `Invalid JSON: ${file.name}`;
+              notice.textContent = `Invalid JSON: ${file.name}`;
               return;
             }
             const isGrammar =
@@ -767,10 +814,10 @@ export const MountPlayground = Mount.makeStream(
                 meta = wasm.meta();
                 state.language = res.name;
                 populateLanguages(langFilter.value);
-                dropBadge.textContent = `Loaded grammar: ${res.name}`;
+                notice.textContent = `Loaded grammar: ${res.name}`;
                 persistAndRender();
               } else {
-                dropBadge.textContent = `Grammar error: ${res.error ?? "unknown"}`;
+                notice.textContent = `Grammar error: ${res.error ?? "unknown"}`;
               }
             } else {
               const res = wasm.registerTheme(baseName, text);
@@ -778,10 +825,10 @@ export const MountPlayground = Mount.makeStream(
                 meta = wasm.meta();
                 state.theme = res.name;
                 populateThemes();
-                dropBadge.textContent = `Loaded theme: ${res.name}`;
+                notice.textContent = `Loaded theme: ${res.name}`;
                 persistAndRender();
               } else {
-                dropBadge.textContent = `Theme error: ${res.error ?? "unknown"}`;
+                notice.textContent = `Theme error: ${res.error ?? "unknown"}`;
               }
             }
           };
@@ -793,8 +840,8 @@ export const MountPlayground = Mount.makeStream(
               state.sampleId = s.id;
               state.filename = s.filename;
               state.code = s.code;
-              textarea.value = s.code;
-              pinnedToken = null;
+              caretToken = null;
+              hoverToken = null;
               for (const [id, b] of sampleButtons) {
                 b.dataset["active"] = id === s.id ? "true" : "false";
               }
@@ -809,7 +856,7 @@ export const MountPlayground = Mount.makeStream(
           langSelect.addEventListener("change", () => {
             stopStreaming();
             state.language = langSelect.value;
-            pinnedToken = null;
+            caretToken = null;
             persistAndRender();
           });
 
@@ -821,7 +868,7 @@ export const MountPlayground = Mount.makeStream(
 
           renderToggle.addEventListener("click", () => {
             if (state.renderMode === "html" && !supportsCustomHighlightApi()) {
-              dropBadge.textContent = "CSS Custom Highlight API unsupported in this browser";
+              notice.textContent = "CSS Custom Highlight API unsupported in this browser";
               return;
             }
             state.renderMode = state.renderMode === "html" ? "highlight-api" : "html";
@@ -833,6 +880,12 @@ export const MountPlayground = Mount.makeStream(
             state.inspectOpen = !state.inspectOpen;
             inspectBtn.dataset["active"] = state.inspectOpen ? "true" : "false";
             inspectorPanel.classList.toggle("hidden", !state.inspectOpen);
+            body.style.gridTemplateColumns = state.inspectOpen ? "" : "minmax(0, 1fr)";
+          });
+
+          wrapBtn.addEventListener("click", () => {
+            state.wrap = !state.wrap;
+            applyWrap();
           });
 
           stabilitySelect.addEventListener("change", () => {
@@ -859,83 +912,70 @@ export const MountPlayground = Mount.makeStream(
             uploadInput.value = "";
           });
 
-          textarea.addEventListener("input", () => {
+          editor.addEventListener("input", () => {
             stopStreaming();
-            state.code = textarea.value;
-            pinnedToken = null;
+            editor.normalize();
+            const plain = [...editor.childNodes].every((node) => node.nodeType === Node.TEXT_NODE);
+            state.code = (plain ? editor.textContent : editor.innerText).replaceAll("\r", "");
             persistAndRender();
           });
 
-          textarea.addEventListener("keydown", (ev) => {
-            if (ev.key === "Tab") {
+          editor.addEventListener("keydown", (ev) => {
+            if (ev.key === "Tab" && !ev.shiftKey) {
               ev.preventDefault();
-              const start = textarea.selectionStart;
-              const end = textarea.selectionEnd;
-              const val = textarea.value;
-              textarea.value = `${val.slice(0, start)}  ${val.slice(end)}`;
-              textarea.selectionStart = start + 2;
-              textarea.selectionEnd = start + 2;
-              state.code = textarea.value;
-              persistAndRender();
+              document.execCommand("insertText", false, "  ");
             }
           });
 
-          previewPre.addEventListener("mousemove", (ev) => {
-            if (!lastResult || pinnedToken || !state.inspectOpen) {
-              return;
-            }
-            const pos = resolveLineColFromPoint(
-              previewPre,
-              ev.clientX,
-              ev.clientY,
-              state.renderMode,
-            );
-            if (!pos) {
-              return;
-            }
-            const hit = findTokenAt(lastResult, pos.lineIdx, pos.utf16Col);
-            if (hit) {
-              buildInspectorContent(inspectorPanel, lastResult, hit);
-              applyActiveHighlight(lastResult, hit);
+          editor.addEventListener("mousemove", (ev) => {
+            const point = caretAtPoint(ev.clientX, ev.clientY);
+            const hit =
+              point && editor.contains(point.node)
+                ? tokenAtOffset(textOffsetOf(editor, point.node, point.offset))
+                : null;
+            if (hit?.token !== hoverToken?.token) {
+              hoverToken = hit;
+              showInspector();
             }
           });
 
-          previewPre.addEventListener("click", (ev) => {
-            if (!lastResult) {
-              return;
+          editor.addEventListener("mouseleave", () => {
+            if (hoverToken) {
+              hoverToken = null;
+              showInspector();
             }
-            const pos = resolveLineColFromPoint(
-              previewPre,
-              ev.clientX,
-              ev.clientY,
-              state.renderMode,
-            );
-            if (!pos) {
-              pinnedToken = null;
-              buildInspectorContent(inspectorPanel, lastResult, null);
-              applyActiveHighlight(lastResult, null);
-              return;
-            }
-            pinnedToken = findTokenAt(lastResult, pos.lineIdx, pos.utf16Col);
-            if (!state.inspectOpen) {
-              state.inspectOpen = true;
-              inspectBtn.dataset["active"] = "true";
-              inspectorPanel.classList.remove("hidden");
-            }
-            buildInspectorContent(inspectorPanel, lastResult, pinnedToken);
-            applyActiveHighlight(lastResult, pinnedToken);
           });
 
-          previewCard.addEventListener("dragover", (ev) => {
+          const onSelection = () => {
+            const selection = readSelection(editor);
+            if (!selection) {
+              return;
+            }
+            const hit = tokenAtOffset(selection.start);
+            if (hit?.token !== caretToken?.token) {
+              caretToken = hit;
+              showInspector();
+            }
+          };
+          document.addEventListener("selectionchange", onSelection);
+
+          const gutterWatch = new ResizeObserver(() => {
+            if (state.wrap) {
+              renderGutter();
+            }
+          });
+          gutterWatch.observe(editorScroll);
+
+          editorCard.addEventListener("dragover", (ev) => {
             ev.preventDefault();
-            previewCard.style.outline = "2px dashed var(--fluid-accent)";
+            editorCard.style.outline = "2px dashed var(--fluid-accent)";
           });
-          previewCard.addEventListener("dragleave", () => {
-            previewCard.style.outline = "";
+          editorCard.addEventListener("dragleave", () => {
+            editorCard.style.outline = "";
           });
-          previewCard.addEventListener("drop", (ev) => {
+          editorCard.addEventListener("drop", (ev) => {
             ev.preventDefault();
-            previewCard.style.outline = "";
+            editorCard.style.outline = "";
             const file = ev.dataTransfer?.files?.[0];
             if (file) {
               void handleJsonFile(file);
@@ -943,6 +983,7 @@ export const MountPlayground = Mount.makeStream(
           });
 
           updateRenderToggleLabel();
+          applyWrap();
           void loadNishikiWasm()
             .then((wasm) => {
               if (disposed) {
@@ -962,6 +1003,8 @@ export const MountPlayground = Mount.makeStream(
           return () => {
             disposed = true;
             stopStreaming();
+            gutterWatch.disconnect();
+            document.removeEventListener("selectionchange", onSelection);
             clearCustomHighlights();
             host.replaceChildren();
           };
