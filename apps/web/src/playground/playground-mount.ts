@@ -191,6 +191,23 @@ function writeSelection(root: HTMLElement, selection: TextSelection): void {
   document.getSelection()?.setBaseAndExtent(start.node, start.offset, end.node, end.offset);
 }
 
+/**
+ * Whether a `#rrggbb` colour is light, by its relative luminance.
+ *
+ * Over the dark glass, a light theme's background needs to stay nearly opaque, or its colours lose their contrast.
+ */
+function isLightColour(hex: string): boolean {
+  const value = Number.parseInt(hex.replace("#", "").slice(0, 6), 16);
+  if (Number.isNaN(value)) {
+    return false;
+  }
+  const channel = (shift: number) => {
+    const c = ((value >> shift) & 0xff) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(16) + 0.7152 * channel(8) + 0.0722 * channel(0) > 0.4;
+}
+
 /** The rows a wrapped line takes, from the line boxes its text draws. */
 function wrappedRows(range: Range): number {
   const tops = new Set<number>();
@@ -680,8 +697,10 @@ export const MountPlayground = Mount.makeStream(
               const elapsedMs = performance.now() - t0;
               lastResult = res;
 
-              editorScroll.style.backgroundColor = `color-mix(in srgb, ${res.themeBg} 40%, transparent)`;
-              gutter.style.backgroundColor = `color-mix(in srgb, ${res.themeBg} 88%, transparent)`;
+              const light = isLightColour(res.themeBg);
+              editorScroll.style.backgroundColor = `color-mix(in srgb, ${res.themeBg} ${light ? 96 : 40}%, transparent)`;
+              gutter.style.backgroundColor = `color-mix(in srgb, ${res.themeBg} ${light ? 100 : 88}%, transparent)`;
+              gutter.style.color = `color-mix(in srgb, ${res.themeFg} 42%, transparent)`;
               editor.style.color = res.themeFg;
               editor.style.caretColor = res.themeFg;
 

@@ -175,9 +175,9 @@ function buildStyleSheet(styles: ReadonlyArray<StyleEntry>): string {
   ].join(" ");
   const hoverRule = [
     `::highlight(${HOVER_TOKEN_HIGHLIGHT}) {`,
-    "background-color: rgb(255 255 255 / 0.09);",
+    "background-color: color-mix(in srgb, currentColor 12%, transparent);",
     "text-decoration: underline dotted;",
-    "text-decoration-color: rgb(255 255 255 / 0.5);",
+    "text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);",
     "}",
   ].join(" ");
   const rules: Array<string> = [activeRule, hoverRule];
