@@ -1,4 +1,4 @@
-import type { DeadlineMode, FrameCap, TabKind } from "@/app/model";
+import type { DeadlineMode, FrameCap, Sparks, TabKind } from "@/app/model";
 
 export interface UrlParamsState {
   readonly tab: TabKind | null;
@@ -12,7 +12,8 @@ export interface UrlParamsState {
   readonly deadlineMode: DeadlineMode;
   readonly budgetUs: number;
   readonly simLagUs: number;
-  readonly uiMode: "dark" | "light";
+  readonly backdrop: number;
+  readonly sparks: Sparks;
 }
 
 const DEFAULTS: UrlParamsState = {
@@ -20,14 +21,15 @@ const DEFAULTS: UrlParamsState = {
   scenario: "agent-uv-docker",
   theme: "github-dark-default",
   depth: "truecolor",
-  tps: 250,
+  tps: 150,
   loop: true,
-  layout: "split",
+  layout: "zero",
   frameCap: "raf",
   deadlineMode: "wait",
   budgetUs: 0,
   simLagUs: 0,
-  uiMode: "dark",
+  backdrop: 0,
+  sparks: "fire",
 };
 
 function parseTab(raw: string | null): TabKind | null {
@@ -43,7 +45,7 @@ export function readUrlState(): UrlParamsState {
   const depthRaw = qs.get("depth");
   const depth = depthRaw === "256" || depthRaw === "16" ? depthRaw : "truecolor";
   const layoutRaw = qs.get("layout");
-  const layout = layoutRaw === "zero" || layoutRaw === "fast" ? layoutRaw : "split";
+  const layout = layoutRaw === "split" || layoutRaw === "fast" ? layoutRaw : "zero";
   const tpsRaw = qs.get("tps");
   const tpsNum = tpsRaw !== null && tpsRaw !== "" ? Number(tpsRaw) : DEFAULTS.tps;
   const tps =
@@ -57,7 +59,10 @@ export function readUrlState(): UrlParamsState {
   const lagRaw = qs.get("lag");
   const lagNum = lagRaw !== null && lagRaw !== "" ? Number(lagRaw) : DEFAULTS.simLagUs;
   const simLagUs = Number.isFinite(lagNum) && lagNum >= 0 ? lagNum : DEFAULTS.simLagUs;
-  const uiMode = qs.get("ui") === "light" ? "light" : "dark";
+  const backdropNum = Number(qs.get("bg") ?? DEFAULTS.backdrop);
+  const backdrop =
+    Number.isInteger(backdropNum) && backdropNum >= 0 ? backdropNum : DEFAULTS.backdrop;
+  const sparks: Sparks = qs.get("sparks") === "off" ? "off" : "fire";
 
   return {
     tab,
@@ -71,7 +76,8 @@ export function readUrlState(): UrlParamsState {
     deadlineMode,
     budgetUs,
     simLagUs,
-    uiMode,
+    backdrop,
+    sparks,
   };
 }
 
@@ -110,8 +116,11 @@ export function writeUrlState(state: UrlParamsState): void {
   if (state.simLagUs !== DEFAULTS.simLagUs) {
     qs.set("lag", String(state.simLagUs));
   }
-  if (state.uiMode !== DEFAULTS.uiMode) {
-    qs.set("ui", state.uiMode);
+  if (state.backdrop !== DEFAULTS.backdrop) {
+    qs.set("bg", String(state.backdrop));
+  }
+  if (state.sparks !== DEFAULTS.sparks) {
+    qs.set("sparks", state.sparks);
   }
 
   const query = qs.toString();

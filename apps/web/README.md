@@ -2,6 +2,18 @@
 
 Pure client-side Effect UI (`@effect/ui`, `@effect/ui-kit`, Effect 4.2) browser workbench for `nishiki`, powered by `nishiki.wasm` and official `libghostty-vt 1.0.2` WebAssembly, built with Bun, Vite 8 (Rolldown + Oxc), Tailwind CSS v4, and `oxlint` + `tsrs`.
 
+## The stage
+
+The site opens on the stage: one glass window over a photograph, streaming code through `nishiki.wasm` at 150 tokens per second.
+
+- Token colours are lifted at run time until they read on the photograph behind the glass (`src/stage/look.ts`).
+- Sparks follow the writing position, in the theme's accent (`src/stage/sparks.ts`).
+- The page comes into focus once its fonts load (`src/stage/boot.ts`).
+- **Options** under the window, or the **O** key, opens the photograph, layout, sparks, speed and highlight controls.
+- Playground and Sandbox sit on the same glass.
+
+`src/assets/` holds the fonts and photographs, with their licences.
+
 ## Run locally
 
 All highlighting, streaming playback, scope inspection, `.cast` export, and opt-in Linux sandbox execution run client-side in WebAssembly.

@@ -2,83 +2,90 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("@/assets/fonts/geist.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("@/assets/fonts/geist-mono.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("@/assets/fonts/bricolage-grotesque-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Kin Serif";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("@/assets/fonts/noto-serif-jp-kin-500.woff2") format("woff2");
+}
+
+/* The page is dark glass over a photograph; surfaces are translucent layers on that glass. */
 :root {
-  color-scheme: light dark;
-  --fluid-accent: light-dark(#b45309, #f5b82e);
-  --fluid-accent-fg: light-dark(#ffffff, #0b0b0a);
+  color-scheme: dark;
+  --accent: #e3b341;
+  --fluid-accent: var(--accent);
+  --fluid-accent-fg: #17130d;
   --term-bg: #0d1117;
   --term-fg: #c9d1d9;
-  --term-font: "GhosttyTerm", "JetBrains Mono", ui-monospace, Menlo, monospace;
-}
+  --term-font: "Geist Mono", ui-monospace, Menlo, monospace;
 
-@font-face {
-  font-family: "GhosttyTerm";
-  font-weight: 400;
-  src:
-    local("JetBrainsMonoNFM-Regular"),
-    local("FiraCodeNFM-Ret"),
-    local("FiraCode Nerd Font Mono Ret");
-}
+  --ink: #f4f3ef;
+  --mut: rgb(244 243 239 / 0.74);
+  --dim: rgb(244 243 239 / 0.46);
+  --faint: rgb(244 243 239 / 0.26);
+  --hair: rgb(255 255 255 / 0.11);
+  --popup: rgb(11 13 17 / 0.92);
 
-@font-face {
-  font-family: "GhosttyTerm";
-  font-weight: 700;
-  src:
-    local("JetBrainsMonoNFM-Bold"),
-    local("FiraCodeNFM-Bold"),
-    local("FiraCode Nerd Font Mono Bold");
-}
+  --surface-1: rgb(255 255 255 / 0.02);
+  --surface-2: rgb(255 255 255 / 0.04);
+  --surface-3: rgb(255 255 255 / 0.065);
+  --surface-4: rgb(255 255 255 / 0.1);
+  --surface-5: rgb(255 255 255 / 0.13);
+  --surface-6: rgb(255 255 255 / 0.17);
 
-:root,
-.light,
-.dark {
-  /* Warm obsidian dark & warm stone paper light (inspired by kido.sh, limn, unkernel.dev) */
-  --surface-1: light-dark(#f6f5f1, #09090b);
-  --surface-2: light-dark(#ffffff, #111113);
-  --surface-3: light-dark(#f0eee8, #19191c);
-  --surface-4: light-dark(#e7e4dc, #232327);
-  --surface-5: light-dark(#ddd9cf, #2d2d32);
-  --surface-6: light-dark(#d1ccc0, #38383e);
+  --background: transparent;
+  --foreground: var(--ink);
+  --muted: rgb(255 255 255 / 0.05);
+  --muted-foreground: var(--mut);
 
-  --background: var(--surface-1);
-  --foreground: light-dark(#141413, #f4f3ef);
-  --muted: light-dark(#eeece5, #161619);
-  --muted-foreground: light-dark(#524f49, #b2afa8);
+  --border: var(--hair);
+  --border-strong: rgb(255 255 255 / 0.2);
+  --hover: rgb(255 255 255 / 0.07);
+  --active: rgb(255 255 255 / 0.12);
+  --focus-ring: var(--accent);
 
-  --border: light-dark(rgb(20 20 19 / 0.12), rgb(255 255 255 / 0.1));
-  --border-strong: light-dark(rgb(20 20 19 / 0.22), rgb(255 255 255 / 0.2));
-  --hover: light-dark(rgb(26 25 22 / 0.045), rgb(255 255 255 / 0.06));
-  --active: light-dark(rgb(26 25 22 / 0.085), rgb(255 255 255 / 0.1));
-  --focus-ring: var(--fluid-accent);
+  --good: #34d399;
+  --good-bg: rgb(52 211 153 / 0.11);
+  --warn: #f87171;
+  --warn-bg: rgb(248 113 113 / 0.12);
+  --info: var(--accent);
 
-  --good: light-dark(#0f8a5f, #34d399);
-  --good-bg: light-dark(rgb(15 138 95 / 0.1), rgb(52 211 153 / 0.11));
-  --warn: light-dark(#c81e1e, #f87171);
-  --warn-bg: light-dark(rgb(200 30 30 / 0.1), rgb(248 113 113 / 0.12));
-  --info: light-dark(#b45309, #f5b82e);
-
-  --overlay: 0 0 0;
-  --shadow-popup:
-    0 0 0 1px var(--border-strong),
-    0 10px 28px -8px rgb(0 0 0 / 0.4),
-    0 24px 48px -14px rgb(0 0 0 / 0.5);
-  --shadow-panel: inset 0 1px 0 0 rgb(255 255 255 / 0.03), 0 1px 2px rgb(0 0 0 / 0.22);
-}
-
-.light {
-  color-scheme: light;
-  --overlay: 0 0 0;
-  --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.04);
-}
-
-.dark {
-  color-scheme: dark;
   --overlay: 255 255 255;
+  --shadow-popup:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 0 0 1px var(--hair),
+    0 30px 80px -20px rgb(0 0 0 / 0.85);
+  --shadow-panel: inset 0 1px 0 0 rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.22);
 }
 
 @theme inline {
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --font-sans: "Geist", system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, Menlo, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
@@ -341,8 +348,9 @@ body,
   max-height: 340px;
   overflow-y: auto;
   padding: 4px;
-  border-radius: 9px;
-  background-color: var(--surface-2);
+  border-radius: 10px;
+  background-color: var(--popup);
+  backdrop-filter: blur(18px) saturate(1.1);
   box-shadow: var(--shadow-popup);
   color: var(--foreground);
   transform-origin: var(--transform-origin, top left);
@@ -591,8 +599,9 @@ body,
 .ff-dialog-popup {
   pointer-events: auto;
   width: min(560px, calc(100vw - 24px));
-  border-radius: 11px;
-  background-color: var(--surface-2);
+  border-radius: 14px;
+  background-color: var(--popup);
+  backdrop-filter: blur(18px) saturate(1.1);
   box-shadow: var(--shadow-popup);
   overflow: hidden;
   transition:
@@ -604,47 +613,6 @@ body,
 .ff-dialog-popup[data-ending-style] {
   opacity: 0;
   transform: translateY(-8px) scale(0.97);
-}
-
-/* Ambient frosted-glass terminal stage (inspired by unkernel.dev) */
-.lab-stage {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  padding: 14px 16px;
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: hidden;
-  background-color: var(--surface-1);
-  background-image:
-    radial-gradient(ellipse 60% 55% at 22% 18%, rgb(245 184 46 / 0.08), transparent 70%),
-    radial-gradient(ellipse 55% 60% at 78% 78%, rgb(52 211 153 / 0.08), transparent 70%);
-}
-
-.lab-stage[data-single="true"] {
-  grid-template-columns: 1fr;
-}
-
-@media (max-width: 720px) {
-  .lab-stage {
-    grid-template-columns: 1fr;
-  }
-}
-
-.term-card {
-  position: relative;
-  min-width: 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  border-radius: 10px;
-  border: 1px solid var(--border-strong);
-  background-color: color-mix(in srgb, var(--term-bg) 84%, transparent);
-  backdrop-filter: blur(22px) saturate(1.45);
-  box-shadow:
-    0 20px 50px -16px rgb(0 0 0 / 0.65),
-    inset 0 1px 0 0 rgb(255 255 255 / 0.07);
-  overflow: hidden;
 }
 
 .term-host {
@@ -709,7 +677,7 @@ body,
   background-color: var(--surface-3);
 }
 
-/* Limn-inspired sample tabs & calm playground chrome */
+/* Playground sample tabs and selects */
 .nk-sample-tab {
   position: relative;
   height: 30px;
@@ -777,7 +745,7 @@ body,
 }
 
 .nk-pg-select option {
-  background-color: var(--surface-2);
+  background-color: #111318;
   color: var(--foreground);
 }
 

@@ -342,7 +342,7 @@ interface PlaygroundRuntimeState {
 
 export const MountPlayground = Mount.makeStream(
   "MountPlayground",
-  { args: { uiMode: Schema.Literals(["dark", "light"]) } },
+  { args: {} },
   (host: HTMLElement) =>
     Stream.callback<{ readonly _tag: "Ready" }>((queue) =>
       Effect.acquireRelease(

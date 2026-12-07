@@ -5,6 +5,7 @@ import { Effect, Queue, Schema, Stream } from "effect";
 import type {
   DeadlineMode,
   FrameCap,
+  Sparks,
   TabKind,
   WorkbenchModelType,
   WorkbenchMsgType,
@@ -16,17 +17,15 @@ import { CommandPalette } from "@/components/command-palette";
 import { FlickerInspector } from "@/components/flicker-inspector";
 import { SparklineMount } from "@/components/sparkline";
 import type { SelectOption } from "@/components/ui";
-import {
-  FluidBadge,
-  FluidButton,
-  FluidSelect,
-  FluidSwitch,
-  FluidTabs,
-  KeyCap,
-} from "@/components/ui";
+import { FluidBadge, FluidButton, FluidSelect, FluidSwitch, KeyCap } from "@/components/ui";
 import { readUrlState, writeUrlState } from "@/lib/url-state";
 import { MountPlayground } from "@/playground/playground-mount";
 import { MountLinuxSandbox, sendSandboxCommand } from "@/sandbox/sandbox-mount";
+import { boot } from "@/stage/boot";
+import { MountCopyInstall } from "@/stage/install";
+import { stageLook } from "@/stage/look";
+import { backdrop, MountBackdrop, MountSceneCaption, PLAIN_BACKDROP, SCENES } from "@/stage/scenes";
+import { setSparksOn, SparkShower } from "@/stage/sparks";
 import { MountLaneMetrics, MountPlaybarScrubber } from "@/stream/hud-mount";
 import { labRuntime } from "@/stream/store";
 import { ensureGhosttyReady, GhosttyViewport, resolvePalette } from "@/terminal/ghostty-viewport";
@@ -34,10 +33,20 @@ import { getNishikiWasmSync, loadNishikiWasm, preloadSandboxModule } from "@/was
 
 const M = WorkbenchMsg;
 
-const CARD_HEADER_CLS = [
-  "flex flex-none flex-wrap items-center justify-between gap-2",
-  "border-b border-border bg-surface-2 px-3 py-1.5",
-].join(" ");
+const GITHUB_URL = "https://github.com/victor-software-house/nishiki";
+const DOCS_URL = "https://docs.rs/nishiki";
+
+/** The stream window's cell: the hero page's airy 14 px rows. */
+const STREAM_CELL = { fontSize: 14, lineHeight: 1.8 } as const;
+
+/** Empty rows kept below the writing row in the stream window. */
+const STREAM_SPARE_ROWS = 3;
+
+const TABS: ReadonlyArray<{ readonly value: TabKind; readonly label: string }> = [
+  { value: "stream", label: "Stream" },
+  { value: "playground", label: "Playground" },
+  { value: "sandbox", label: "Sandbox" },
+];
 
 const SANDBOX_INTRO = [
   "Boots a Linux 7.x kernel on WebAssembly using pithings/unkernel",
@@ -55,11 +64,11 @@ const TPS_PRESETS: ReadonlyArray<{
   readonly label: string;
   readonly short: string;
 }> = [
-  { value: 80, label: "80 tok/s · Opus", short: "80 · Opus" },
-  { value: 250, label: "250 tok/s · Sonnet", short: "250 · Sonnet" },
-  { value: 600, label: "600 tok/s · Fast", short: "600 · Fast" },
-  { value: 2000, label: "2,000 tok/s · Groq", short: "2k · Groq" },
-  { value: 10_000, label: "10,000 tok/s · Firehose", short: "10k · Firehose" },
+  { value: 60, label: "60 tok/s · reading", short: "60" },
+  { value: 150, label: "150 tok/s · chat", short: "150" },
+  { value: 400, label: "400 tok/s · fast", short: "400" },
+  { value: 2000, label: "2,000 tok/s · firehose", short: "2k" },
+  { value: 10_000, label: "10,000 tok/s · flood", short: "10k" },
 ];
 
 function parseCustomTps(raw: string): number | null {
@@ -81,9 +90,14 @@ const DEPTH_OPTIONS: ReadonlyArray<{ readonly value: DepthValue; readonly label:
 type LayoutValue = "split" | "zero" | "fast";
 
 const LAYOUT_OPTIONS: ReadonlyArray<{ readonly value: LayoutValue; readonly label: string }> = [
-  { value: "split", label: "Split" },
   { value: "zero", label: "ZeroFlicker" },
+  { value: "split", label: "Compare" },
   { value: "fast", label: "Fast" },
+];
+
+const SPARK_OPTIONS: ReadonlyArray<{ readonly value: Sparks; readonly label: string }> = [
+  { value: "fire", label: "Fire" },
+  { value: "off", label: "Off" },
 ];
 
 const FRAME_CAP_OPTIONS: ReadonlyArray<{ readonly value: FrameCap; readonly label: string }> = [
@@ -111,11 +125,6 @@ const SIM_LAG_OPTIONS: ReadonlyArray<{ readonly value: number; readonly label: s
   { value: 6000, label: "+6 ms / line" },
 ];
 
-function applyUiMode(mode: "dark" | "light"): void {
-  document.documentElement.classList.toggle("dark", mode === "dark");
-  document.documentElement.classList.toggle("light", mode === "light");
-}
-
 function syncUrl(m: WorkbenchModelType): void {
   writeUrlState({
     tab: m.tab,
@@ -129,7 +138,8 @@ function syncUrl(m: WorkbenchModelType): void {
     deadlineMode: m.deadlineMode,
     budgetUs: m.budgetUs,
     simLagUs: m.simLagUs,
-    uiMode: m.uiMode,
+    backdrop: m.backdrop,
+    sparks: m.sparks,
   });
 }
 
@@ -183,19 +193,38 @@ const MountGhosttyStream = Mount.makeStream(
         Effect.sync(() => {
           let disposed = false;
           let vp: GhosttyViewport | null = null;
+          let shower: SparkShower | null = null;
+          let unlook: (() => void) | null = null;
           void ensureGhosttyReady().then(() => {
             if (disposed) {
               return;
             }
             const pal = resolvePalette(args.theme);
-            vp = new GhosttyViewport(host, {
+            const term = new GhosttyViewport(host, {
               scrollback: 5000,
               palette: pal,
+              cell: STREAM_CELL,
+              spareRows: STREAM_SPARE_ROWS,
+              glide: true,
+              colours: stageLook,
               onResize: (cols, rows) => {
                 if (args.lane === "zero" || labRuntime.zeroTerm === null) {
                   Queue.offerUnsafe(queue, { _tag: "Resized", cols, rows });
                 }
               },
+            });
+            vp = term;
+            term.setCursorColour(stageLook.accent);
+            shower = new SparkShower(
+              host,
+              () => host.closest(".win"),
+              { caret: () => term.caret(), writing: () => labRuntime.writing() },
+              () => boot.sparks,
+            );
+            shower.setAccent(stageLook.accent);
+            unlook = stageLook.subscribe(() => {
+              term.setCursorColour(stageLook.accent);
+              shower?.setAccent(stageLook.accent);
             });
             if (args.lane === "fast") {
               labRuntime.fastTerm = vp;
@@ -217,6 +246,8 @@ const MountGhosttyStream = Mount.makeStream(
             if (args.lane === "zero" && labRuntime.zeroTerm === vp) {
               labRuntime.zeroTerm = null;
             }
+            unlook?.();
+            shower?.dispose();
             vp?.dispose();
           };
         }),
@@ -331,9 +362,15 @@ function handleGlobalKey(dispatch: (msg: WorkbenchMsgType) => void, ev: Keyboard
   } else if (ev.key === "ArrowRight") {
     ev.preventDefault();
     dispatch(M.StepMs({ deltaMs: 150 }));
-  } else if (ev.key.toLowerCase() === "r" && !ev.metaKey && !ev.ctrlKey) {
+  } else if (ev.metaKey || ev.ctrlKey || ev.altKey) {
+    return;
+  } else if (ev.key.toLowerCase() === "r") {
     ev.preventDefault();
     dispatch(M.RestartStream());
+  } else if (ev.key.toLowerCase() === "b") {
+    dispatch(M.SetBackdrop({ backdrop: backdrop.index + (ev.shiftKey ? -1 : 1) }));
+  } else if (ev.key.toLowerCase() === "o") {
+    dispatch(M.ToggleOptions());
   }
 }
 
@@ -407,10 +444,24 @@ function buildCommands(m: WorkbenchModelType): Array<CommandItem<WorkbenchMsgTyp
       msg: M.ExportCast(),
     },
     {
-      id: "act-uimode",
+      id: "act-options",
       group: "Interface",
-      label: m.uiMode === "dark" ? "Switch chrome to light mode" : "Switch chrome to dark mode",
-      msg: M.ToggleUiMode(),
+      label: m.optionsOpen ? "Hide the options" : "Show the options",
+      shortcut: "O",
+      msg: M.ToggleOptions(),
+    },
+    {
+      id: "act-backdrop",
+      group: "Interface",
+      label: "Next photograph",
+      shortcut: "B",
+      msg: M.SetBackdrop({ backdrop: m.backdrop + 1 }),
+    },
+    {
+      id: "act-sparks",
+      group: "Interface",
+      label: m.sparks === "fire" ? "Turn the sparks off" : "Turn the sparks on",
+      msg: M.SetSparks({ sparks: m.sparks === "fire" ? "off" : "fire" }),
     },
     {
       id: "act-tab-stream",
@@ -636,6 +687,471 @@ function countActiveTuningOverrides(m: WorkbenchModelType): number {
   return overrides.filter(Boolean).length;
 }
 
+type H = Html.H<WorkbenchMsgType>;
+
+/** The style attribute that sets a `.rv` element's reveal delay. */
+function revealDelay(ms: number): string {
+  return `--d: ${ms}`;
+}
+
+function Segmented<T extends string | number>(
+  h: H,
+  label: string,
+  options: ReadonlyArray<{ readonly value: T; readonly label: string }>,
+  current: T,
+  onPick: (value: T) => WorkbenchMsgType,
+) {
+  return h.div.class("grp").children(
+    h.span.class("lab").children(label),
+    h.div
+      .class("seg")
+      .attr("role", "group")
+      .attr("aria-label", label)
+      .children(
+        ...options.map((opt) =>
+          h.button
+            .key(String(opt.value))
+            .attrs({ type: "button", "aria-pressed": String(opt.value === current) })
+            .on("click", () => onPick(opt.value))
+            .children(opt.label),
+        ),
+      ),
+  );
+}
+
+function StageHeader(h: H, model: WorkbenchModelType) {
+  return h.header
+    .class("top rv")
+    .attr("style", revealDelay(0))
+    .children(
+      h.a
+        .class("mark")
+        .attrs({ href: GITHUB_URL, target: "_blank", rel: "noopener noreferrer" })
+        .children(model.title, h.i.children("錦")),
+      h.nav.class("nav").children(
+        h.div
+          .class("tabs")
+          .attr("role", "tablist")
+          .attr("aria-label", "Views")
+          .children(
+            ...TABS.map((t) =>
+              h.button
+                .key(t.value)
+                .attrs({
+                  type: "button",
+                  role: "tab",
+                  "aria-selected": String(model.tab === t.value),
+                })
+                .on("click", () => M.SetTab({ tab: t.value }))
+                .children(t.label),
+            ),
+          ),
+        h.a
+          .class("link")
+          .attrs({ href: DOCS_URL, target: "_blank", rel: "noopener noreferrer" })
+          .children("Docs"),
+        h.a
+          .class("link keep")
+          .attrs({ href: GITHUB_URL, target: "_blank", rel: "noopener noreferrer" })
+          .children("GitHub", h.sup.children("↗")),
+        h.button
+          .class("round")
+          .attrs({
+            type: "button",
+            title: "Commands (⌘K)",
+            "aria-label": "Open the command palette",
+          })
+          .on("click", () => M.OpenPalette())
+          .children(h.span.class("ic ic-command").attr("aria-hidden", "true")),
+        h.button
+          .class("round")
+          .attrs({
+            type: "button",
+            title: "Change the photograph (B)",
+            "aria-label": "Change the photograph",
+          })
+          .on("click", () => M.SetBackdrop({ backdrop: model.backdrop + 1 }))
+          .children(h.span.class("ic ic-photo").attr("aria-hidden", "true")),
+      ),
+    );
+}
+
+function Hero(h: H) {
+  return h.section.class("hero").children(
+    h.h1.children(
+      h.span
+        .class("ln1")
+        .children(h.span.children("Perfect"), " ", h.span.class("hl").children("highlighting")),
+      " ",
+      h.span
+        .class("ln2")
+        .children(
+          h.span.children("at"),
+          " ",
+          h.span.class("w").children("lightning"),
+          " ",
+          h.span.children("speed"),
+          h.span.class("stop").children("."),
+        ),
+    ),
+    h.p
+      .class("lede rv")
+      .attr("style", revealDelay(320))
+      .children(
+        "A syntax highlighter in Rust, written from scratch. Colours that match Shiki, built to keep up with streaming code.",
+      ),
+    h.div
+      .class("row rv")
+      .attr("style", revealDelay(400))
+      .children(
+        h.div
+          .class("install glass")
+          .children(
+            h.b.children("$"),
+            h.span.children("cargo add nishiki"),
+            h.button
+              .class("copy")
+              .attr("type", "button")
+              .onMount(MountCopyInstall({}))
+              .children("Copy"),
+          ),
+        h.a
+          .class("more")
+          .attrs({ href: DOCS_URL, target: "_blank", rel: "noopener noreferrer" })
+          .children("Read the docs ", h.u.children("→")),
+      ),
+  );
+}
+
+function scenarioOptions(model: WorkbenchModelType): Array<SelectOption> {
+  return model.scenarios.map((s) => ({
+    value: s.id,
+    label: s.label,
+    group: s.group === "corpus" ? "Corpus" : "Probes",
+  }));
+}
+
+function Transport(h: H, model: WorkbenchModelType) {
+  const preset = TPS_PRESETS.find((p) => p.value === model.tps);
+  const nextPreset =
+    TPS_PRESETS[(TPS_PRESETS.findIndex((p) => p.value === model.tps) + 1) % TPS_PRESETS.length];
+  return h.div.class("foot").children(
+    h.button
+      .class("play")
+      .attrs({
+        type: "button",
+        "aria-label": model.paused ? "Play (Space)" : "Pause (Space)",
+        title: model.paused ? "Play (Space)" : "Pause (Space)",
+      })
+      .on("click", () => M.TogglePause())
+      .children(
+        h.span.class(model.paused ? "ic ic-play" : "ic ic-pause").attr("aria-hidden", "true"),
+      ),
+    h.div.class("track").onMount(MountPlaybarScrubber({})),
+    h.div.class("sep").attr("aria-hidden", "true"),
+    h.button
+      .class("speed")
+      .attrs({ type: "button", title: "Change the speed" })
+      .on("click", () => M.SetTps({ tps: nextPreset?.value ?? 150 }))
+      .children(
+        `${model.tps.toLocaleString("en-US")} tok/s`,
+        h.span.children(preset ? ` · ${preset.label.split(" · ")[1] ?? ""}` : " · custom"),
+      ),
+  );
+}
+
+function LaneWindow(
+  h: H,
+  model: WorkbenchModelType,
+  lane: "fast" | "zero",
+  withTransport: boolean,
+) {
+  return h.section
+    .key(`win-${lane}`)
+    .class("win glass rv")
+    .attr("style", revealDelay(460))
+    .children(
+      h.div.class("strip").children(
+        h.div.class("dots").attr("aria-hidden", "true").children(h.i, h.i, h.i),
+        h.div.class("path").children(
+          FluidSelect(h, {
+            key: `sel-scenario-${lane}`,
+            label: "Scenario",
+            hideLabel: true,
+            value: model.scenario,
+            open: model.openSelect === `scenario-${lane}`,
+            items: scenarioOptions(model),
+            onOpenChange: (open) => M.SetOpenSelect({ key: open ? `scenario-${lane}` : null }),
+            onPick: (scenario) => M.SetScenario({ scenario }),
+          }),
+        ),
+        h.b.class("lane").children(lane === "fast" ? "Stability::Fast" : "Stability::ZeroFlicker"),
+        h.div
+          .class("where")
+          .onMount(
+            MountLaneMetrics({ lane }).pipe(Mount.map(({ side }) => M.OpenFlickerDrawer({ side }))),
+          ),
+      ),
+      h.div
+        .class("view term-host")
+        .onMount(
+          MountGhosttyStream({ lane, theme: model.theme }).pipe(
+            Mount.map((ev) => M.ResizedStream({ cols: ev.cols, rows: ev.rows })),
+          ),
+        ),
+      withTransport ? Transport(h, model) : null,
+    );
+}
+
+function ThemeRow(h: H, model: WorkbenchModelType) {
+  return h.div.class("themes").children(
+    h.span.children("Theme"),
+    h.em.children(model.theme),
+    ...stageLook.featuredThemes().map((t) =>
+      h.button
+        .key(t.name)
+        .class("sw")
+        .attrs({
+          type: "button",
+          title: t.name,
+          "aria-label": `Theme ${t.name}`,
+          "aria-pressed": String(t.name === model.theme),
+          style: `background: linear-gradient(135deg, ${t.swatches[0]} 0 50%, ${t.swatches[1]} 50% 100%)`,
+        })
+        .on("click", () => M.SetTheme({ theme: t.name })),
+    ),
+  );
+}
+
+function OptionsDock(h: H, model: WorkbenchModelType) {
+  const themeOptions: Array<SelectOption> = model.themes.map((t) => ({ value: t, label: t }));
+  return h.div
+    .key("dock")
+    .class("dock")
+    .attr("role", "toolbar")
+    .attr("aria-label", "Options")
+    .children(
+      h.div.class("grp").children(
+        h.span.class("lab").children("Scene"),
+        h.div.class("thumbs").children(
+          ...SCENES.map((s, i) =>
+            h.button
+              .key(String(i))
+              .attrs({
+                type: "button",
+                title: s.caption || "No photograph",
+                "aria-label": s.caption || "No photograph",
+                "aria-pressed": String(i === model.backdrop),
+                style: s.photo
+                  ? `background-image: url(${s.photo.thumb})`
+                  : `background: ${PLAIN_BACKDROP}`,
+              })
+              .on("click", () => M.SetBackdrop({ backdrop: i })),
+          ),
+        ),
+      ),
+      Segmented(h, "Layout", LAYOUT_OPTIONS, model.layout, (layout) => M.SetLayout({ layout })),
+      Segmented(h, "Sparks", SPARK_OPTIONS, model.sparks, (sparks) => M.SetSparks({ sparks })),
+      Segmented(
+        h,
+        "Speed",
+        TPS_PRESETS.map((p) => ({ value: p.value, label: p.short })),
+        model.tps,
+        (tps) => M.SetTps({ tps }),
+      ),
+      Segmented(
+        h,
+        "Highlight",
+        [
+          { value: "wait", label: "Hold" },
+          { value: "raw-delta", label: "Best-effort" },
+        ] as const,
+        model.deadlineMode,
+        (deadlineMode) => M.SetDeadlineMode({ deadlineMode }),
+      ),
+      h.div.class("grp").children(
+        h.span.class("lab").children("Theme"),
+        FluidSelect(h, {
+          key: "sel-theme",
+          label: "Theme",
+          hideLabel: true,
+          value: model.theme,
+          open: model.openSelect === "theme",
+          items: themeOptions,
+          onOpenChange: (open) => M.SetOpenSelect({ key: open ? "theme" : null }),
+          onPick: (theme) => M.SetTheme({ theme }),
+        }),
+      ),
+      h.div
+        .class("grp p99")
+        .attr("title", "Live p99 latency per frame: Fast and ZeroFlicker")
+        .children(
+          h.span.class("lab").children("p99"),
+          h.canvas.class("spark").onMount(SparklineMount({})),
+        ),
+      h.div.class("grp").children(
+        h.button
+          .class("tunebtn")
+          .attrs({ type: "button", title: "Frame cap, budget, lag, depth and loop" })
+          .on("click", () => M.ToggleTune())
+          .children(
+            h.span.class("ic ic-tune").attr("aria-hidden", "true"),
+            countActiveTuningOverrides(model) > 0
+              ? `Tune (${countActiveTuningOverrides(model)})`
+              : "Tune",
+          ),
+        h.button
+          .class("tunebtn")
+          .attrs({ type: "button", title: "Export an asciinema v2 recording" })
+          .on("click", () => M.ExportCast())
+          .children(".cast"),
+      ),
+    );
+}
+
+function StreamTab(h: H, model: WorkbenchModelType) {
+  const compare = model.layout === "split";
+  const lanes: ReadonlyArray<"fast" | "zero"> =
+    model.layout === "split" ? ["fast", "zero"] : [model.layout === "fast" ? "fast" : "zero"];
+  return h.section
+    .key("tab-stream")
+    .class(model.tab === "stream" ? "tab" : "hidden")
+    .children(
+      Hero(h),
+      h.div
+        .class("stage")
+        .attr("data-compare", String(compare))
+        .children(...lanes.map((lane) => LaneWindow(h, model, lane, !compare))),
+      compare
+        ? h.div
+            .class("transport glass rv")
+            .attr("style", revealDelay(860))
+            .children(Transport(h, model))
+        : null,
+      h.div
+        .class("under rv")
+        .attr("style", revealDelay(920))
+        .children(
+          h.div
+            .class("facts")
+            .children(
+              h.span.children("Shiki-exact output"),
+              h.span.children("Nothing fetched at run time"),
+              h.span.children("MIT or Apache-2.0"),
+            ),
+          ThemeRow(h, model),
+        ),
+      model.optionsOpen ? OptionsDock(h, model) : null,
+      h.footer
+        .class("caps rv")
+        .attr("style", revealDelay(1000))
+        .children(
+          h.span.children(
+            "Streams live through nishiki.wasm · ",
+            h.i.attr("aria-hidden", "true"),
+            h.button
+              .class("prog")
+              .attrs({ type: "button", "aria-expanded": String(model.optionsOpen) })
+              .on("click", () => M.ToggleOptions())
+              .children("Options"),
+            " · ",
+            h.button
+              .class("prog")
+              .attr("type", "button")
+              .on("click", () => M.OpenPalette())
+              .children("Commands ⌘K"),
+          ),
+          h.span.class("caption").attr("data-on", "false").onMount(MountSceneCaption({})),
+        ),
+    );
+}
+
+function SandboxTab(h: H, model: WorkbenchModelType) {
+  return h.section
+    .key("tab-sandbox")
+    .id("sandbox-host-shell")
+    .class(model.tab === "sandbox" ? "tab tab-fill" : "hidden")
+    .children(
+      model.sandboxBooted
+        ? h.div
+            .key("sandbox-live")
+            .class("win glass panel")
+            .children(
+              h.div.class("strip").children(
+                h.div.class("dots").attr("aria-hidden", "true").children(h.i, h.i, h.i),
+                h.div.class("path").children(h.b.children("Linux 7.x"), " on WebAssembly"),
+                FluidBadge(h, {
+                  text: model.sandboxStatus,
+                  tone: model.sandboxReady ? "good" : "neutral",
+                  dot: true,
+                }),
+                h.div.class("where cmds").children(
+                  FluidButton(h, {
+                    label: "nishiki demo.rs",
+                    variant: "ghost",
+                    onPress: M.RunSandboxCmd({ cmd: "nishiki /work/demo.rs" }),
+                  }),
+                  FluidButton(h, {
+                    label: "ANSI-16 reply.md",
+                    variant: "ghost",
+                    onPress: M.RunSandboxCmd({
+                      cmd: "nishiki --theme tokyo-night --depth 16 /work/reply.md",
+                    }),
+                  }),
+                  FluidButton(h, {
+                    label: "Pipe + Detect",
+                    variant: "ghost",
+                    onPress: M.RunSandboxCmd({
+                      cmd: "cat /work/demo.ts | nishiki --detect --theme catppuccin-mocha",
+                    }),
+                  }),
+                  FluidButton(h, {
+                    label: "uname -a",
+                    variant: "ghost",
+                    onPress: M.RunSandboxCmd({ cmd: "uname -a && ls -la /work" }),
+                  }),
+                  FluidButton(h, {
+                    label: "Reboot",
+                    variant: "secondary",
+                    onPress: M.RestartSandbox(),
+                  }),
+                ),
+              ),
+              h.div
+                .key(`sandbox-${model.sandboxBootId}`)
+                .class("term-host")
+                .onMount(
+                  MountLinuxSandbox({ bootId: model.sandboxBootId }).pipe(
+                    Mount.map(({ status, ready }) => M.SandboxStatusUpdated({ status, ready })),
+                  ),
+                ),
+            )
+        : h.div
+            .key("sandbox-intro")
+            .class("card glass")
+            .children(
+              h.h2.children("Linux 7.x Sandbox"),
+              h.p.children(SANDBOX_INTRO),
+              h.div.class("notice").children(SANDBOX_NOTICE),
+              h.div.class("row").children(
+                h.button
+                  .class("copy")
+                  .attr("type", "button")
+                  .on("click", () => M.BootSandbox())
+                  .children("Boot Linux 7.x"),
+                h.a
+                  .class("more")
+                  .attrs({
+                    href: "https://github.com/pithings/unkernel",
+                    target: "_blank",
+                    rel: "noopener noreferrer",
+                  })
+                  .children("pithings/unkernel (GPL-2.0) ", h.u.children("→")),
+              ),
+            ),
+    );
+}
+
 export const Workbench = Html.component({
   name: "NishikiApp",
   props: WorkbenchPropsSchema,
@@ -648,7 +1164,9 @@ export const Workbench = Html.component({
       ? url.scenario
       : (props.scenarios[0]?.id ?? "agent-uv-docker");
     const validTheme = props.themes.includes(url.theme) ? url.theme : "github-dark-default";
-    applyUiMode(url.uiMode);
+    stageLook.setTheme(validTheme);
+    backdrop.index = url.backdrop % SCENES.length;
+    setSparksOn(url.sparks === "fire");
     const pal = resolvePalette(validTheme);
     document.documentElement.style.setProperty("--term-bg", pal.bg);
     document.documentElement.style.setProperty("--term-fg", pal.fg);
@@ -668,7 +1186,9 @@ export const Workbench = Html.component({
       deadlineMode: url.deadlineMode,
       budgetUs: url.budgetUs,
       simLagUs: url.simLagUs,
-      uiMode: url.uiMode,
+      backdrop: url.backdrop % SCENES.length,
+      sparks: url.sparks,
+      optionsOpen: false,
       paused: false,
       cols: 84,
       rows: 26,
@@ -707,6 +1227,7 @@ export const Workbench = Html.component({
         });
       },
       SetTheme: ({ theme }) => {
+        stageLook.setTheme(theme);
         syncUrl({ ...$.model, theme });
         return $.evolve({
           theme,
@@ -766,12 +1287,18 @@ export const Workbench = Html.component({
       ToggleTune: () =>
         $.evolve({ tuneOpen: !$.model.tuneOpen, openSelect: null, paletteOpen: false }),
       CloseTune: () => $.evolve({ tuneOpen: false }),
-      ToggleUiMode: () => {
-        const uiMode = $.model.uiMode === "dark" ? "light" : "dark";
-        applyUiMode(uiMode);
-        syncUrl({ ...$.model, uiMode });
-        return $.evolve({ uiMode, paletteOpen: false });
+      SetBackdrop: ({ backdrop: next }) => {
+        const index = ((next % SCENES.length) + SCENES.length) % SCENES.length;
+        backdrop.show(index);
+        syncUrl({ ...$.model, backdrop: index });
+        return $.evolve({ backdrop: index, paletteOpen: false });
       },
+      SetSparks: ({ sparks }) => {
+        setSparksOn(sparks === "fire");
+        syncUrl({ ...$.model, sparks });
+        return $.evolve({ sparks, paletteOpen: false });
+      },
+      ToggleOptions: () => $.evolve({ optionsOpen: !$.model.optionsOpen, paletteOpen: false }),
       RestartStream: () => {
         labRuntime.restart();
         return $.evolve({
@@ -835,463 +1362,28 @@ export const Workbench = Html.component({
       },
     }),
 
-  view: (h, model) => {
-    const scenarioOptions: Array<SelectOption> = model.scenarios.map((s) => ({
-      value: s.id,
-      label: s.label,
-      group: s.group === "corpus" ? "Corpus" : "Probes",
-    }));
-    const themeOptions: Array<SelectOption> = model.themes.map((t) => ({ value: t, label: t }));
-    const tuneCount = countActiveTuningOverrides(model);
-    const tuneLabel = tuneCount > 0 ? `Tune (${tuneCount})` : "Tune";
-
-    return h.div.class("flex h-dvh w-screen flex-col overflow-hidden bg-surface-1").children(
-      // Calm 1-line header
-      h.header
-        .class(
-          "flex flex-none items-center justify-between gap-3 border-b border-border bg-surface-2 px-3.5 py-2",
-        )
+  view: (h, model) =>
+    h.div.class("shell").children(
+      h.div.key("bg").class("bg").onMount(MountBackdrop({})),
+      h.div
+        .class("page")
+        .attr("data-tab", model.tab)
         .children(
-          h.div.class("flex flex-none items-center gap-3").children(
-            h.div
-              .class("flex items-center gap-2")
-              .children(
-                h.span
-                  .class("inline-block h-2 w-2 rounded-full bg-[var(--fluid-accent)]")
-                  .attr("aria-hidden", "true"),
-                h.h1
-                  .class("m-0 text-[15px] font-semibold tracking-tight whitespace-nowrap")
-                  .children(model.title),
-              ),
-            FluidTabs(h, {
-              key: "main-view-tabs",
-              value: model.tab,
-              label: "Views",
-              items: [
-                { value: "stream", label: "Stream Lab" },
-                { value: "playground", label: "Playground" },
-                { value: "sandbox", label: "Linux Sandbox" },
-              ],
-              onSelect: (value) => {
-                const nextTab: TabKind =
-                  value === "playground" || value === "sandbox" ? value : "stream";
-                return M.SetTab({ tab: nextTab });
-              },
-            }),
-          ),
-          h.div.class("flex min-w-0 items-center gap-1.5").children(
-            h.div
-              .class(
-                "hidden sm:flex items-center gap-2 rounded-md border border-border bg-surface-1 px-2 py-0.5",
-              )
-              .attr("title", "Live p99 latency: Fast (coral) vs ZeroFlicker (emerald)")
-              .children(
-                h.span
-                  .class("font-mono text-[10px] text-muted-foreground select-none")
-                  .children("p99"),
-                h.canvas.class("block h-[18px] w-[88px]").onMount(SparklineMount({})),
-              ),
-            FluidButton(h, {
-              label: "Command",
-              variant: "ghost",
-              shortcut: "⌘K",
-              onPress: M.OpenPalette(),
-            }),
-            FluidButton(h, {
-              label: ".cast",
-              variant: "ghost",
-              title: "Export asciinema v2 .cast recording",
-              onPress: M.ExportCast(),
-            }),
-            h.a
-              .class("ff-btn text-muted-foreground hover:text-foreground hover:bg-hover")
-              .attr("href", "https://github.com/victor-software-house/nishiki")
-              .attr("target", "_blank")
-              .attr("rel", "noopener noreferrer")
-              .children("GitHub"),
-            FluidButton(h, {
-              label: model.uiMode === "dark" ? "☀" : "☾",
-              variant: "ghost",
-              iconOnly: true,
-              title: "Toggle light/dark chrome",
-              onPress: M.ToggleUiMode(),
-            }),
-          ),
-        ),
-
-      // Panels stay mounted with distinct keys for instant tab switching.
-      // 1. Stream Lab (default landing tab)
-      h.section
-        .key("tab-stream")
-        .class(model.tab === "stream" ? "flex min-h-0 flex-1 flex-col overflow-hidden" : "hidden")
-        .children(
-          // Clutter-free single-row toolbar
-          h.div
-            .class(
-              "flex flex-none items-center justify-between gap-2 border-b border-border bg-surface-1 px-3 py-1.5",
-            )
-            .attr("role", "toolbar")
+          StageHeader(h, model),
+          StreamTab(h, model),
+          h.section
+            .key("tab-playground")
+            .id("playground-host-shell")
+            .class(model.tab === "playground" ? "tab tab-fill" : "hidden")
             .children(
-              h.div.class("flex min-w-0 flex-wrap items-center gap-2").children(
-                FluidButton(h, {
-                  label: model.paused ? "▶ Play" : "⏸ Pause",
-                  variant: "primary",
-                  shortcut: "Space",
-                  onPress: M.TogglePause(),
-                }),
-                FluidButton(h, {
-                  label: "Restart",
-                  variant: "ghost",
-                  shortcut: "R",
-                  onPress: M.RestartStream(),
-                }),
-                h.span.class("mx-0.5 h-4 w-px bg-border").attr("aria-hidden", "true"),
-                FluidSelect(h, {
-                  key: "sel-scenario",
-                  label: "Scenario",
-                  value: model.scenario,
-                  open: model.openSelect === "scenario",
-                  items: scenarioOptions,
-                  widthClass: "max-w-[260px]",
-                  onOpenChange: (open) => M.SetOpenSelect({ key: open ? "scenario" : null }),
-                  onPick: (scenario) => M.SetScenario({ scenario }),
-                }),
-                FluidSelect(h, {
-                  key: "sel-theme",
-                  label: "Theme",
-                  value: model.theme,
-                  open: model.openSelect === "theme",
-                  items: themeOptions,
-                  onOpenChange: (open) => M.SetOpenSelect({ key: open ? "theme" : null }),
-                  onPick: (theme) => M.SetTheme({ theme }),
-                }),
-              ),
-              h.div.class("flex flex-none flex-wrap items-center gap-2").children(
-                // Speed (tok/s): presets + inline custom input
-                h.div
-                  .class(
-                    "inline-flex items-center gap-1 rounded-md border border-border bg-surface-2 px-1.5 h-[30px]",
-                  )
-                  .attr("title", "Streaming speed in tokens per second (1 token ≈ 4 bytes)")
-                  .children(
-                    FluidSelect(h, {
-                      key: "sel-tps",
-                      label: "Speed preset",
-                      value: TPS_PRESETS.some((p) => p.value === model.tps)
-                        ? String(model.tps)
-                        : "custom",
-                      open: model.openSelect === "tps",
-                      items: [
-                        ...TPS_PRESETS.map((p) => ({
-                          value: String(p.value),
-                          label: p.label,
-                        })),
-                        ...(TPS_PRESETS.some((p) => p.value === model.tps)
-                          ? []
-                          : [{ value: "custom", label: `Custom (${model.tps} tok/s)` }]),
-                      ],
-                      onOpenChange: (open) => M.SetOpenSelect({ key: open ? "tps" : null }),
-                      onPick: (raw) => {
-                        const parsed = parseCustomTps(raw);
-                        return M.SetTps({ tps: parsed ?? model.tps });
-                      },
-                    }),
-                    h.span.class("h-3.5 w-px bg-border").attr("aria-hidden", "true"),
-                    h.input
-                      .class(
-                        "w-[58px] bg-transparent text-right font-mono text-[12px] text-foreground tabular-nums outline-none",
-                      )
-                      .value(String(model.tps))
-                      .attrs({
-                        type: "number",
-                        min: "10",
-                        max: "50000",
-                        step: "10",
-                        "aria-label": "Custom tokens per second",
-                      })
-                      .on("change", ({ value }) => {
-                        const parsed = parseCustomTps(value);
-                        return parsed !== null ? M.SetTps({ tps: parsed }) : undefined;
-                      }),
-                    h.span
-                      .class("pr-1 font-mono text-[11px] text-muted-foreground select-none")
-                      .children("tok/s"),
-                  ),
-                // Highlight mode: Hold until highlighted vs Best-effort raw delta
-                h.div
-                  .class(
-                    "inline-flex items-center rounded-md border border-border bg-surface-2 p-0.5",
-                  )
-                  .attr("role", "group")
-                  .attr("aria-label", "Highlight mode")
-                  .children(
-                    h.button
-                      .class(
-                        model.deadlineMode === "wait"
-                          ? "h-[24px] rounded px-2 text-[12px] font-medium bg-surface-4 text-foreground cursor-pointer"
-                          : "h-[24px] rounded px-2 text-[12px] font-medium text-muted-foreground hover:text-foreground cursor-pointer",
-                      )
-                      .attrs({
-                        type: "button",
-                        "aria-pressed": model.deadlineMode === "wait" ? "true" : "false",
-                        title: "Hold each frame until full highlighting finishes",
-                      })
-                      .on("click", () => M.SetDeadlineMode({ deadlineMode: "wait" }))
-                      .children("Hold highlight"),
-                    h.button
-                      .class(
-                        model.deadlineMode === "raw-delta"
-                          ? "h-[24px] rounded px-2 text-[12px] font-medium bg-surface-4 text-foreground cursor-pointer"
-                          : "h-[24px] rounded px-2 text-[12px] font-medium text-muted-foreground hover:text-foreground cursor-pointer",
-                      )
-                      .attrs({
-                        type: "button",
-                        "aria-pressed": model.deadlineMode === "raw-delta" ? "true" : "false",
-                        title:
-                          "Stream raw unhighlighted delta first if highlight exceeds per-frame budget",
-                      })
-                      .on("click", () => M.SetDeadlineMode({ deadlineMode: "raw-delta" }))
-                      .children("Best-effort"),
-                  ),
-                FluidButton(h, {
-                  label: tuneLabel,
-                  variant: tuneCount > 0 ? "secondary" : "ghost",
-                  active: model.tuneOpen,
-                  title: "Configure loop, frame cap, per-frame budget, lag stress test, and depth",
-                  onPress: M.ToggleTune(),
-                }),
-              ),
-            ),
-
-          // Side-by-side Ghostty panes with imperative telemetry
-          h.main
-            .class("lab-stage")
-            .attr("data-single", model.layout === "split" ? "false" : "true")
-            .children(
-              model.layout !== "zero"
-                ? h.section
-                    .key("card-fast")
-                    .class("term-card")
-                    .children(
-                      h.div
-                        .class(CARD_HEADER_CLS)
-                        .children(
-                          h.span
-                            .class("text-[13px] font-semibold tracking-tight whitespace-nowrap")
-                            .children("Stability::Fast"),
-                          h.div
-                            .class("flex min-w-0 items-center gap-2.5")
-                            .onMount(
-                              MountLaneMetrics({ lane: "fast" }).pipe(
-                                Mount.map(({ side }) => M.OpenFlickerDrawer({ side })),
-                              ),
-                            ),
-                        ),
-                      h.div
-                        .class("term-host")
-                        .onMount(
-                          MountGhosttyStream({ lane: "fast", theme: model.theme }).pipe(
-                            Mount.map((ev) => M.ResizedStream({ cols: ev.cols, rows: ev.rows })),
-                          ),
-                        ),
-                    )
-                : null,
-
-              model.layout !== "fast"
-                ? h.section
-                    .key("card-zero")
-                    .class("term-card")
-                    .children(
-                      h.div
-                        .class(CARD_HEADER_CLS)
-                        .children(
-                          h.span
-                            .class("text-[13px] font-semibold tracking-tight whitespace-nowrap")
-                            .children("Stability::ZeroFlicker"),
-                          h.div
-                            .class("flex min-w-0 items-center gap-2.5")
-                            .onMount(
-                              MountLaneMetrics({ lane: "zero" }).pipe(
-                                Mount.map(({ side }) => M.OpenFlickerDrawer({ side })),
-                              ),
-                            ),
-                        ),
-                      h.div
-                        .class("term-host")
-                        .onMount(
-                          MountGhosttyStream({ lane: "zero", theme: model.theme }).pipe(
-                            Mount.map((ev) => M.ResizedStream({ cols: ev.cols, rows: ev.rows })),
-                          ),
-                        ),
-                    )
-                : null,
-            ),
-
-          // Fixed-duration playbar footer with live FPS meter
-          h.footer
-            .class(
-              [
-                "flex flex-none items-center gap-2.5 border-t border-border",
-                "bg-surface-2 px-3 py-1.5 font-mono text-[12px]",
-                "tabular-nums text-muted-foreground",
-              ].join(" "),
-            )
-            .children(
-              FluidButton(h, {
-                label: model.paused ? "▶" : "⏸",
-                iconOnly: true,
-                variant: "primary",
-                title: model.paused ? "Play (Space)" : "Pause (Space)",
-                onPress: M.TogglePause(),
-              }),
-              FluidButton(h, {
-                label: "◀",
-                iconOnly: true,
-                variant: "ghost",
-                title: "Step back 150ms (Left arrow)",
-                onPress: M.StepMs({ deltaMs: -150 }),
-              }),
-              FluidButton(h, {
-                label: "▶",
-                iconOnly: true,
-                variant: "ghost",
-                title: "Step forward 150ms (Right arrow)",
-                onPress: M.StepMs({ deltaMs: 150 }),
-              }),
               h.div
-                .class("flex min-w-0 flex-1 items-center gap-3")
-                .onMount(MountPlaybarScrubber({})),
+                .key("playground-inner")
+                .class("panel glass")
+                .onMount(MountPlayground({}).pipe(Mount.map(() => M.SetOpenSelect({ key: null })))),
             ),
+          SandboxTab(h, model),
         ),
-
-      // 2. Playground & Scope Inspector (mounted warm for instant tab switch)
-      h.section
-        .key("tab-playground")
-        .id("playground-host-shell")
-        .class(
-          model.tab === "playground" ? "flex min-h-0 flex-1 flex-col overflow-hidden" : "hidden",
-        )
-        .children(
-          h.div
-            .key("playground-inner")
-            .class("flex min-h-0 flex-1 flex-col overflow-hidden")
-            .onMount(
-              MountPlayground({ uiMode: model.uiMode }).pipe(
-                Mount.map(() => M.SetOpenSelect({ key: null })),
-              ),
-            ),
-        ),
-
-      // 3. Browser Linux 7.x Sandbox (stays alive across tab switches once booted)
-      h.section
-        .key("tab-sandbox")
-        .id("sandbox-host-shell")
-        .class(
-          model.tab === "sandbox" ? "flex min-h-0 flex-1 flex-col overflow-hidden p-3" : "hidden",
-        )
-        .children(
-          model.sandboxBooted
-            ? h.div
-                .key("sandbox-live")
-                .class("term-card flex-1")
-                .children(
-                  h.div
-                    .class(
-                      "flex flex-none flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-2 px-3 py-1.5",
-                    )
-                    .children(
-                      h.div.class("flex items-center gap-2").children(
-                        h.span
-                          .class("text-[13px] font-semibold tracking-tight")
-                          .children("Console — Linux 7.x on WebAssembly"),
-                        FluidBadge(h, {
-                          text: model.sandboxStatus,
-                          tone: model.sandboxReady ? "good" : "neutral",
-                          dot: true,
-                        }),
-                      ),
-                      h.div.class("flex flex-wrap items-center gap-1").children(
-                        FluidButton(h, {
-                          label: "nishiki demo.rs",
-                          variant: "ghost",
-                          onPress: M.RunSandboxCmd({ cmd: "nishiki /work/demo.rs" }),
-                        }),
-                        FluidButton(h, {
-                          label: "ANSI-16 reply.md",
-                          variant: "ghost",
-                          onPress: M.RunSandboxCmd({
-                            cmd: "nishiki --theme tokyo-night --depth 16 /work/reply.md",
-                          }),
-                        }),
-                        FluidButton(h, {
-                          label: "Pipe + Detect",
-                          variant: "ghost",
-                          onPress: M.RunSandboxCmd({
-                            cmd: "cat /work/demo.ts | nishiki --detect --theme catppuccin-mocha",
-                          }),
-                        }),
-                        FluidButton(h, {
-                          label: "uname -a",
-                          variant: "ghost",
-                          onPress: M.RunSandboxCmd({ cmd: "uname -a && ls -la /work" }),
-                        }),
-                        FluidButton(h, {
-                          label: "Reboot",
-                          variant: "secondary",
-                          onPress: M.RestartSandbox(),
-                        }),
-                      ),
-                    ),
-                  h.div
-                    .key(`sandbox-${model.sandboxBootId}`)
-                    .class("term-host")
-                    .onMount(
-                      MountLinuxSandbox({ bootId: model.sandboxBootId }).pipe(
-                        Mount.map(({ status, ready }) => M.SandboxStatusUpdated({ status, ready })),
-                      ),
-                    ),
-                )
-            : h.div
-                .key("sandbox-intro")
-                .class(
-                  "mx-auto my-auto flex max-w-lg flex-col gap-4 rounded-xl border border-border bg-surface-2 p-6",
-                )
-                .children(
-                  h.div
-                    .class("flex flex-col gap-1.5")
-                    .children(
-                      h.h2
-                        .class("m-0 text-[15px] font-semibold tracking-tight")
-                        .children("Linux 7.x Sandbox"),
-                      h.p
-                        .class("m-0 text-[13px] leading-5 text-muted-foreground")
-                        .children(SANDBOX_INTRO),
-                    ),
-                  h.div
-                    .class(
-                      "rounded-lg border border-border bg-surface-1 px-3 py-2 font-mono text-[11.5px] leading-4 text-muted-foreground",
-                    )
-                    .children(SANDBOX_NOTICE),
-                  h.div.class("flex items-center gap-3").children(
-                    FluidButton(h, {
-                      label: "Boot Linux 7.x Sandbox",
-                      variant: "primary",
-                      onPress: M.BootSandbox(),
-                    }),
-                    h.a
-                      .class("text-[12.5px] text-muted-foreground underline hover:text-foreground")
-                      .attr("href", "https://github.com/pithings/unkernel")
-                      .attr("target", "_blank")
-                      .attr("rel", "noopener noreferrer")
-                      .children("pithings/unkernel (GPL-2.0)"),
-                  ),
-                ),
-        ),
-
-      // Top-layer Tune Dialog
       TuneDialog(h, model),
-
-      // Top-layer Command Palette (Cmd+K)
       CommandPalette(h, {
         open: model.paletteOpen,
         query: model.paletteQuery,
@@ -1300,14 +1392,11 @@ export const Workbench = Html.component({
         onClose: M.ClosePalette(),
         onPick: (msg) => msg,
       }),
-
-      // Top-layer Flicker Inspector
       FlickerInspector(h, {
         openSide: model.flickerDrawerSide,
         events: labRuntime.flickers,
         onClose: M.CloseFlickerDrawer(),
         onJumpMs: (targetMs) => M.SeekMs({ targetMs }),
       }),
-    );
-  },
+    ),
 });

@@ -17,6 +17,9 @@ export type FrameCap = typeof FrameCapSchema.Type;
 export const DeadlineModeSchema = Schema.Literals(["raw-delta", "wait"]);
 export type DeadlineMode = typeof DeadlineModeSchema.Type;
 
+export const SparksSchema = Schema.Literals(["fire", "off"]);
+export type Sparks = typeof SparksSchema.Type;
+
 export const WorkbenchPropsSchema = Schema.Struct({
   title: Schema.String,
   scenarios: Schema.Array(ScenarioMetaSchema),
@@ -39,7 +42,9 @@ export const WorkbenchModel = Schema.Struct({
   deadlineMode: DeadlineModeSchema,
   budgetUs: Schema.Number,
   simLagUs: Schema.Number,
-  uiMode: Schema.Literals(["dark", "light"]),
+  backdrop: Schema.Number,
+  sparks: SparksSchema,
+  optionsOpen: Schema.Boolean,
   paused: Schema.Boolean,
   cols: Schema.Number,
   rows: Schema.Number,
@@ -69,7 +74,9 @@ export const WorkbenchMsg = UiSchema.TaggedEnum({
   SetSimLagUs: { simLagUs: Schema.Number },
   ToggleTune: {},
   CloseTune: {},
-  ToggleUiMode: {},
+  SetBackdrop: { backdrop: Schema.Number },
+  SetSparks: { sparks: SparksSchema },
+  ToggleOptions: {},
   RestartStream: {},
   TogglePause: {},
   PlaybackEnded: {},

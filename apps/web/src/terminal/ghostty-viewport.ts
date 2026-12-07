@@ -36,6 +36,8 @@ import {
   TERM_OPT_COLOR_FG,
   TERM_OPT_SCROLLBACK_MAX_LINES,
 } from "@/terminal/libghostty-vt";
+import type { ColourLift } from "@/stage/look";
+import type { CaretSample } from "@/stage/sparks";
 
 export interface ThemePalette {
   readonly bg: string;
@@ -88,22 +90,31 @@ export function ensureGhosttyReady(): Promise<void> {
   return ensureLibGhosttyReady().then(() => undefined);
 }
 
-const FONT_SIZE = 14;
-const LINE_HEIGHT_RATIO = 1.42;
-const CURSOR_HEX = "#f5b82e";
+/** The terminal's font size and line height, as a multiple of the font size. */
+export interface CellStyle {
+  readonly fontSize: number;
+  readonly lineHeight: number;
+}
+
+const DEFAULT_CELL: CellStyle = { fontSize: 14, lineHeight: 1.42 };
+const CURSOR_HEX = "#e3b341";
+
+/** How long the view takes to glide one scrolled line into place, as an exponential time constant. */
+const GLIDE_TAU_MS = 47;
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
 function getTermFont(): string {
   const raw = getComputedStyle(document.documentElement).getPropertyValue("--term-font").trim();
-  return raw || '"JetBrains Mono", ui-monospace, Menlo, monospace';
+  return raw || '"Geist Mono", ui-monospace, Menlo, monospace';
 }
 
-export function measureCell(fontSize = FONT_SIZE): CellMetrics {
+export function measureCell(style: CellStyle = DEFAULT_CELL): CellMetrics {
+  const fontSize = style.fontSize;
   const dpr = window.devicePixelRatio || 1;
   const ctx = document.createElement("canvas").getContext("2d");
   if (!ctx) {
-    return { width: 8.4, height: Math.ceil(fontSize * LINE_HEIGHT_RATIO), ascent: fontSize };
+    return { width: 8.4, height: Math.ceil(fontSize * style.lineHeight), ascent: fontSize };
   }
   ctx.font = `400 ${fontSize}px ${getTermFont()}`;
   const m = ctx.measureText("M");
@@ -112,18 +123,18 @@ export function measureCell(fontSize = FONT_SIZE): CellMetrics {
     m.fontBoundingBoxAscent > 0 && m.fontBoundingBoxDescent >= 0
       ? m.fontBoundingBoxAscent + m.fontBoundingBoxDescent
       : fontSize * 1.25;
-  const height = Math.max(fontSize + 4, Math.ceil(Math.max(rawH, fontSize * LINE_HEIGHT_RATIO)));
+  const height = Math.max(fontSize + 4, Math.ceil(Math.max(rawH, fontSize * style.lineHeight)));
   const ascent = Math.round((height - rawH) * 0.5 + (m.fontBoundingBoxAscent || fontSize * 0.85));
   return { width, height, ascent };
 }
 
-export function fitGrid(host: HTMLElement): GridSize {
+export function fitGrid(host: HTMLElement, cell: CellMetrics, spareRows = 0): GridSize {
   const rect = host.getBoundingClientRect();
-  const cell = measureCell();
   const usableW = Math.max(0, rect.width - 28);
   const usableH = Math.max(0, rect.height - 20);
   const cols = Math.max(40, Math.min(220, Math.floor(usableW / Math.max(1, cell.width))));
-  const rows = Math.max(10, Math.min(90, Math.floor(usableH / Math.max(1, cell.height))));
+  const fit = Math.floor(usableH / Math.max(1, cell.height)) - spareRows;
+  const rows = Math.max(6, Math.min(90, fit));
   return { cols, rows };
 }
 
@@ -182,6 +193,12 @@ export interface GhosttyHostOptions {
   readonly interactive?: boolean;
   readonly onData?: (data: string) => void;
   readonly onResize?: (cols: number, rows: number) => void;
+  readonly cell?: CellStyle;
+  /** Empty rows kept below the writing row, so the caret never sits on the window's bottom edge. */
+  readonly spareRows?: number;
+  /** Glides auto-followed scrolling over a few frames instead of jumping a line at a time. */
+  readonly glide?: boolean;
+  readonly colours?: ColourLift;
 }
 
 /**
@@ -222,9 +239,19 @@ export class GhosttyViewport {
   private bgRgb: RgbColor;
   private cursorRgb: RgbColor;
   private fontBase: string;
+  private readonly cellStyle: CellStyle;
+  private readonly spareRows: number;
+  private readonly glide: boolean;
+  private colours: ColourLift | null;
   private autoFollow = true;
   private wheelAccumPx = 0;
   private lastCursorRow = -1;
+  private lastCursorCol = 0;
+  private resets = 0;
+  private lastOffset = -1;
+  private glidePx = 0;
+  private glideRaf: number | null = null;
+  private glideLast = 0;
 
   cols: number;
   rows: number;
@@ -241,10 +268,14 @@ export class GhosttyViewport {
     this.bgRgb = parseHexRgb(opts.palette.bg);
     this.cursorRgb = parseHexRgb(CURSOR_HEX);
     this.fontBase = getTermFont();
-    this.metrics = measureCell();
+    this.cellStyle = opts.cell ?? DEFAULT_CELL;
+    this.spareRows = opts.spareRows ?? 0;
+    this.glide = opts.glide ?? false;
+    this.colours = opts.colours ?? null;
+    this.metrics = measureCell(this.cellStyle);
     this.dpr = window.devicePixelRatio || 1;
 
-    const dims = fitGrid(host);
+    const dims = fitGrid(host, this.metrics, this.spareRows);
     this.cols = dims.cols;
     this.rows = dims.rows;
 
@@ -407,9 +438,9 @@ export class GhosttyViewport {
         if (rect.width < 32 || rect.height < 32) {
           return;
         }
-        this.metrics = measureCell();
+        this.metrics = measureCell(this.cellStyle);
         this.dpr = window.devicePixelRatio || 1;
-        const next = fitGrid(this.host);
+        const next = fitGrid(this.host, this.metrics, this.spareRows);
         if (next.cols === this.cols && next.rows === this.rows) {
           return;
         }
@@ -472,6 +503,69 @@ export class GhosttyViewport {
     this.render(true);
   }
 
+  setCursorColour(hex: string): void {
+    this.cursorRgb = parseHexRgb(hex);
+    this.applyColorsToWasm();
+    this.render(true);
+  }
+
+  /** Repaints every row after the colour lift changed. */
+  repaint(): void {
+    this.render(true);
+  }
+
+  /** The writing position, in CSS pixels from the top left of the host. */
+  caret(): CaretSample | null {
+    if (this.lastCursorRow < 0) {
+      return null;
+    }
+    return {
+      col: this.lastCursorCol,
+      row: this.lastCursorRow,
+      x: this.canvas.offsetLeft + this.lastCursorCol * this.metrics.width,
+      y: this.canvas.offsetTop + this.lastCursorRow * this.metrics.height + this.glidePx,
+      cellW: this.metrics.width,
+      cellH: this.metrics.height,
+      resets: this.resets,
+    };
+  }
+
+  /** The cursor's row in the viewport, or -1 when it is hidden or scrolled away. */
+  cursorRow(): number {
+    return this.lastCursorRow;
+  }
+
+  private startGlide(lines: number): void {
+    const cap = (this.spareRows + 0.5) * this.metrics.height;
+    this.glidePx = Math.min(cap, this.glidePx + lines * this.metrics.height);
+    if (this.glideRaf !== null) {
+      return;
+    }
+    this.glideLast = performance.now();
+    const tick = (now: number) => {
+      const dt = now - this.glideLast;
+      this.glideLast = now;
+      this.glidePx *= Math.exp(-dt / GLIDE_TAU_MS);
+      if (this.glidePx < 0.05) {
+        this.glidePx = 0;
+      }
+      const step = 1 / this.dpr;
+      this.canvas.style.transform =
+        this.glidePx === 0 ? "" : `translate3d(0, ${Math.round(this.glidePx / step) * step}px, 0)`;
+      this.glideRaf = this.glidePx === 0 ? null : requestAnimationFrame(tick);
+    };
+    this.glideRaf = requestAnimationFrame(tick);
+  }
+
+  private stopGlide(): void {
+    if (this.glideRaf !== null) {
+      cancelAnimationFrame(this.glideRaf);
+    }
+    this.glideRaf = null;
+    this.glidePx = 0;
+    this.canvas.style.transform = "";
+  }
+
   readScrollbar(): ScrollbarInfo {
     this.api.ghostty_terminal_get(this.term, TERM_DATA_SCROLLBAR, this.scratchPtr);
     const dv = new DataView(this.api.memory.buffer);
@@ -497,6 +591,16 @@ export class GhosttyViewport {
     this.scrollThumb.style.top = `${(topFrac * 100).toFixed(2)}%`;
 
     const atBottom = sb.offset >= maxOffset;
+    if (
+      this.glide &&
+      atBottom &&
+      this.lastOffset >= 0 &&
+      sb.offset > this.lastOffset &&
+      sb.offset - this.lastOffset < this.rows
+    ) {
+      this.startGlide(sb.offset - this.lastOffset);
+    }
+    this.lastOffset = atBottom ? sb.offset : -1;
     this.autoFollow = atBottom;
     this.jumpLiveBtn.classList.toggle("hidden", atBottom);
   }
@@ -533,6 +637,9 @@ export class GhosttyViewport {
    * keeping the viewport cleanly pinned to the bottom (or preserving scroll).
    */
   resetAndWrite(ansi: string): void {
+    this.resets += 1;
+    this.lastOffset = -1;
+    this.stopGlide();
     this.api.ghostty_terminal_reset(this.term);
     this.applyColorsToWasm();
     this.autoFollow = true;
@@ -592,6 +699,9 @@ export class GhosttyViewport {
     const prevCursorRow = this.lastCursorRow;
     const nextCursorRow = cursorInVp && cursorVisible ? cursorY : -1;
     this.lastCursorRow = nextCursorRow;
+    this.lastCursorCol = cursorX;
+    const lift = this.colours;
+    const plainBg = this.bgRgb;
 
     const ctx = this.ctx;
     const cellW = this.metrics.width;
@@ -689,6 +799,9 @@ export class GhosttyViewport {
         const x = col * cellW;
         const w = spanCols * cellW;
 
+        if (drawBg && !inverse && br === plainBg.r && bg === plainBg.g && bb === plainBg.b) {
+          drawBg = false;
+        }
         if (drawBg) {
           ctx.fillStyle = rgbCss(br, bg, bb);
           ctx.fillRect(x, rowY, Math.ceil(w), cellH);
@@ -709,13 +822,15 @@ export class GhosttyViewport {
         if (!invisible && grc === GHOSTTY_SUCCESS && glen > 0) {
           const glyph = decoder.decode(new Uint8Array(api.memory.buffer, this.utf8Ptr, glen));
           if (glyph !== " ") {
-            const fontSpec = `${italic ? "italic " : ""}${bold ? "600 " : "400 "}${FONT_SIZE}px ${this.fontBase}`;
+            const fontSpec = `${italic ? "italic " : ""}${bold ? "600 " : "400 "}${this.cellStyle.fontSize}px ${this.fontBase}`;
             if (fontSpec !== lastFont) {
               ctx.font = fontSpec;
               lastFont = fontSpec;
             }
-            ctx.fillStyle = faint ? `rgb(${fr} ${fg} ${fb} / 0.55)` : rgbCss(fr, fg, fb);
+            ctx.fillStyle = lift && !inverse ? lift.css(fr, fg, fb) : rgbCss(fr, fg, fb);
+            ctx.globalAlpha = faint ? 0.55 : 1;
             ctx.fillText(glyph, x, rowY + ascent);
+            ctx.globalAlpha = 1;
           }
         }
 
@@ -747,6 +862,7 @@ export class GhosttyViewport {
   }
 
   dispose(): void {
+    this.stopGlide();
     for (const fn of this.cleanupFns) {
       fn();
     }
