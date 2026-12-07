@@ -70,7 +70,7 @@ export function CommandPalette<Msg>(
                       .value(props.query)
                       .attrs({
                         type: "text",
-                        placeholder: "Jump to scenario, theme, depth, cadence, or flicker event...",
+                        placeholder: "Jump to scenario, theme, speed (tok/s), depth, or flicker event...",
                         "aria-label": "Filter commands",
                       })
                       .on("input", ({ value }) => props.onQuery(value))

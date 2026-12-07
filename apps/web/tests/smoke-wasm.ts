@@ -99,8 +99,7 @@ const frames = callJson(exports.nk_stream_replay, {
   scenario: "agent-uv-docker",
   theme: "github-dark",
   depth: "truecolor",
-  cadence: "llm",
-  durationS: 12,
+  tps: 250,
   cols: 84,
   rows: 26,
 }) as Array<{
@@ -136,8 +135,7 @@ const opened = callJson(exports.nk_stream_open, {
   scenario: "agent-uv-docker",
   theme: "github-dark-default",
   depth: "truecolor",
-  cadence: "steady",
-  durationS: 12,
+  tps: 250,
   cols: 84,
   rows: 26,
 }) as { totalChunks: number; totalBytes: number; totalDurationMs: number };

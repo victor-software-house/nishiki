@@ -73,17 +73,24 @@ struct ErrorResponse {
     error: String,
 }
 
+fn write_json_into<T: Serialize>(buf: &mut Vec<u8>, value: &T) -> usize {
+    buf.clear();
+    if let Err(err) = serde_json::to_writer(&mut *buf, value) {
+        buf.clear();
+        let _ = serde_json::to_writer(
+            &mut *buf,
+            &ErrorResponse {
+                error: err.to_string(),
+            },
+        );
+    }
+    buf.len()
+}
+
 fn store_json<T: Serialize>(value: &T) -> usize {
-    let encoded = serde_json::to_vec(value).unwrap_or_else(|err| {
-        serde_json::to_vec(&ErrorResponse {
-            error: err.to_string(),
-        })
-        .unwrap_or_default()
-    });
     STATE.with(|cell| {
         let mut state = cell.borrow_mut();
-        state.result_buf = encoded;
-        state.result_buf.len()
+        write_json_into(&mut state.result_buf, value)
     })
 }
 
@@ -203,19 +210,26 @@ pub extern "C" fn nk_stream_step(ptr: *const u8, len: usize) -> usize {
         Ok(req) => req,
         Err(error) => return store_json(&ErrorResponse { error }),
     };
-    let out = STATE.with(|cell| {
+    STATE.with(|cell| {
         let mut state = cell.borrow_mut();
-        state
-            .live_session
-            .as_mut()
-            .map(|session| session.step(&req))
-    });
-    match out {
-        Some(step) => store_json(&step),
-        None => store_json(&ErrorResponse {
-            error: "no active stream session".to_owned(),
-        }),
-    }
+        let EngineState {
+            live_session,
+            result_buf,
+            ..
+        } = &mut *state;
+        match live_session.as_mut() {
+            Some(session) => {
+                let step = session.step(&req);
+                write_json_into(result_buf, &step)
+            }
+            None => write_json_into(
+                result_buf,
+                &ErrorResponse {
+                    error: "no active stream session".to_owned(),
+                },
+            ),
+        }
+    })
 }
 
 /// Runs the Fast vs ZeroFlicker ANSI streaming replay in the browser.

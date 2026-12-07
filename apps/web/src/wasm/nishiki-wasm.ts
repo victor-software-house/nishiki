@@ -258,8 +258,7 @@ export interface StreamOpenParams {
   readonly scenario?: string;
   readonly theme: string;
   readonly depth: "truecolor" | "256" | "16";
-  readonly cadence: "steady" | "llm" | "firehose";
-  readonly durationS: number;
+  readonly tps: number;
   readonly cols: number;
   readonly rows: number;
 }
@@ -362,8 +361,7 @@ export interface StreamReplayParams {
   readonly language?: string;
   readonly theme: string;
   readonly depth: "truecolor" | "256" | "16";
-  readonly cadence: "steady" | "llm" | "firehose";
-  readonly durationS: number;
+  readonly tps: number;
   readonly cols: number;
   readonly rows: number;
 }

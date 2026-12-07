@@ -5,8 +5,7 @@ export interface UrlParamsState {
   readonly scenario: string;
   readonly theme: string;
   readonly depth: "truecolor" | "256" | "16";
-  readonly cadence: "steady" | "llm" | "firehose";
-  readonly durationS: number;
+  readonly tps: number;
   readonly loop: boolean;
   readonly layout: "split" | "zero" | "fast";
   readonly frameCap: FrameCap;
@@ -21,12 +20,11 @@ const DEFAULTS: UrlParamsState = {
   scenario: "agent-uv-docker",
   theme: "github-dark-default",
   depth: "truecolor",
-  cadence: "steady",
-  durationS: 12,
+  tps: 250,
   loop: true,
   layout: "split",
   frameCap: "raf",
-  deadlineMode: "raw-delta",
+  deadlineMode: "wait",
   budgetUs: 0,
   simLagUs: 0,
   uiMode: "dark",
@@ -44,17 +42,15 @@ export function readUrlState(): UrlParamsState {
   const tab = parseTab(qs.get("tab"));
   const depthRaw = qs.get("depth");
   const depth = depthRaw === "256" || depthRaw === "16" ? depthRaw : "truecolor";
-  const cadenceRaw = qs.get("cadence");
-  const cadence = cadenceRaw === "llm" || cadenceRaw === "firehose" ? cadenceRaw : "steady";
   const layoutRaw = qs.get("layout");
   const layout = layoutRaw === "zero" || layoutRaw === "fast" ? layoutRaw : "split";
-  const durRaw = qs.get("duration");
-  const durNum = durRaw !== null && durRaw !== "" ? Number(durRaw) : DEFAULTS.durationS;
-  const durationS =
-    Number.isFinite(durNum) && durNum >= 2 && durNum <= 300 ? durNum : DEFAULTS.durationS;
+  const tpsRaw = qs.get("tps");
+  const tpsNum = tpsRaw !== null && tpsRaw !== "" ? Number(tpsRaw) : DEFAULTS.tps;
+  const tps =
+    Number.isFinite(tpsNum) && tpsNum >= 10 && tpsNum <= 50_000 ? Math.round(tpsNum) : DEFAULTS.tps;
   const loop = qs.get("loop") !== "0";
   const frameCap: FrameCap = qs.get("fps") === "uncapped" ? "uncapped" : "raf";
-  const deadlineMode: DeadlineMode = qs.get("deadline") === "wait" ? "wait" : "raw-delta";
+  const deadlineMode: DeadlineMode = qs.get("deadline") === "raw-delta" ? "raw-delta" : "wait";
   const budgetRaw = qs.get("budget");
   const budgetNum = budgetRaw !== null && budgetRaw !== "" ? Number(budgetRaw) : DEFAULTS.budgetUs;
   const budgetUs = Number.isFinite(budgetNum) && budgetNum >= 0 ? budgetNum : DEFAULTS.budgetUs;
@@ -68,8 +64,7 @@ export function readUrlState(): UrlParamsState {
     scenario: qs.get("scenario") || DEFAULTS.scenario,
     theme: qs.get("theme") || DEFAULTS.theme,
     depth,
-    cadence,
-    durationS,
+    tps,
     loop,
     layout,
     frameCap,
@@ -94,11 +89,8 @@ export function writeUrlState(state: UrlParamsState): void {
   if (state.depth !== DEFAULTS.depth) {
     qs.set("depth", state.depth);
   }
-  if (state.cadence !== DEFAULTS.cadence) {
-    qs.set("cadence", state.cadence);
-  }
-  if (state.durationS !== DEFAULTS.durationS) {
-    qs.set("duration", String(state.durationS));
+  if (state.tps !== DEFAULTS.tps) {
+    qs.set("tps", String(state.tps));
   }
   if (state.loop !== DEFAULTS.loop) {
     qs.set("loop", state.loop ? "1" : "0");

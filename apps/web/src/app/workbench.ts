@@ -50,21 +50,25 @@ const SANDBOX_NOTICE = [
   "Requires WebAssembly JSPI (Chrome/Edge 137+, Firefox 153+, Safari 27+).",
 ].join(" ");
 
-type CadenceValue = "steady" | "llm" | "firehose";
-
-const CADENCE_OPTIONS: ReadonlyArray<{ readonly value: CadenceValue; readonly label: string }> = [
-  { value: "steady", label: "Constant speed" },
-  { value: "llm", label: "LLM bursts" },
-  { value: "firehose", label: "Firehose (3 s)" },
+const TPS_PRESETS: ReadonlyArray<{
+  readonly value: number;
+  readonly label: string;
+  readonly short: string;
+}> = [
+  { value: 80, label: "80 tok/s · Opus", short: "80 · Opus" },
+  { value: 250, label: "250 tok/s · Sonnet", short: "250 · Sonnet" },
+  { value: 600, label: "600 tok/s · Fast", short: "600 · Fast" },
+  { value: 2000, label: "2,000 tok/s · Groq", short: "2k · Groq" },
+  { value: 10_000, label: "10,000 tok/s · Firehose", short: "10k · Firehose" },
 ];
 
-const DURATION_OPTIONS: ReadonlyArray<{ readonly value: number; readonly label: string }> = [
-  { value: 6, label: "6 s" },
-  { value: 12, label: "12 s" },
-  { value: 20, label: "20 s" },
-  { value: 45, label: "45 s" },
-  { value: 90, label: "90 s" },
-];
+function parseCustomTps(raw: string): number | null {
+  const n = Number(raw.trim());
+  if (!Number.isFinite(n) || n < 10 || n > 50_000) {
+    return null;
+  }
+  return Math.round(n);
+}
 
 type DepthValue = "truecolor" | "256" | "16";
 
@@ -88,8 +92,8 @@ const FRAME_CAP_OPTIONS: ReadonlyArray<{ readonly value: FrameCap; readonly labe
 ];
 
 const DEADLINE_OPTIONS: ReadonlyArray<{ readonly value: DeadlineMode; readonly label: string }> = [
-  { value: "raw-delta", label: "Raw delta first (non-blocking)" },
-  { value: "wait", label: "Wait for highlight (blocking)" },
+  { value: "wait", label: "Hold until highlighted" },
+  { value: "raw-delta", label: "Best-effort (raw delta first)" },
 ];
 
 const BUDGET_OPTIONS: ReadonlyArray<{ readonly value: number; readonly label: string }> = [
@@ -118,8 +122,7 @@ function syncUrl(m: WorkbenchModelType): void {
     scenario: m.scenario,
     theme: m.theme,
     depth: m.depth,
-    cadence: m.cadence,
-    durationS: m.durationS,
+    tps: m.tps,
     loop: m.loop,
     layout: m.layout,
     frameCap: m.frameCap,
@@ -137,8 +140,7 @@ function triggerCastDownload(m: WorkbenchModelType): void {
       scenario: m.scenario,
       theme: m.theme,
       depth: m.depth,
-      cadence: m.cadence,
-      durationS: m.cadence === "firehose" ? 3 : Math.max(2, m.durationS),
+      tps: m.tps,
       cols: m.cols,
       rows: m.rows,
     });
@@ -224,7 +226,7 @@ const MountGhosttyStream = Mount.makeStream(
 );
 
 function streamSessionKey(m: WorkbenchModelType): string {
-  return [m.scenario, m.cadence, m.durationS, m.theme, m.depth, m.cols, m.rows].join("|");
+  return [m.scenario, m.tps, m.theme, m.depth, m.cols, m.rows].join("|");
 }
 
 function liveStreamSubscription(m: WorkbenchModelType) {
@@ -250,8 +252,7 @@ function liveStreamSubscription(m: WorkbenchModelType) {
                 scenario: m.scenario,
                 theme: m.theme,
                 depth: m.depth,
-                cadence: m.cadence,
-                durationS: m.durationS,
+                tps: m.tps,
                 cols: m.cols,
                 rows: m.rows,
               },
@@ -389,13 +390,13 @@ function buildCommands(m: WorkbenchModelType): Array<CommandItem<WorkbenchMsgTyp
     },
     {
       id: "act-deadline",
-      group: "Frame Pacing",
+      group: "Highlight Mode",
       label:
-        m.deadlineMode === "raw-delta"
-          ? "Switch deadline policy to Wait for highlight (blocking)"
-          : "Switch deadline policy to Raw delta first (non-blocking)",
+        m.deadlineMode === "wait"
+          ? "Switch highlight mode to Best-effort (raw delta first)"
+          : "Switch highlight mode to Hold until highlighted",
       msg: M.SetDeadlineMode({
-        deadlineMode: m.deadlineMode === "raw-delta" ? "wait" : "raw-delta",
+        deadlineMode: m.deadlineMode === "wait" ? "raw-delta" : "wait",
       }),
     },
     {
@@ -447,6 +448,15 @@ function buildCommands(m: WorkbenchModelType): Array<CommandItem<WorkbenchMsgTyp
       group: "Themes",
       label: t,
       msg: M.SetTheme({ theme: t }),
+    });
+  }
+
+  for (const p of TPS_PRESETS) {
+    items.push({
+      id: `tps-${p.value}`,
+      group: "Stream Speed (tok/s)",
+      label: p.label,
+      msg: M.SetTps({ tps: p.value }),
     });
   }
 
@@ -536,18 +546,45 @@ function TuneDialog(h: Html.H<WorkbenchMsgType>, model: WorkbenchModelType) {
                     onToggle: (loop) => M.SetLoop({ loop }),
                   }),
                 ),
-                renderPillGroup(h, "Cadence", CADENCE_OPTIONS, model.cadence, (cadence) =>
-                  M.SetCadence({ cadence }),
-                ),
-                renderPillGroup(h, "Duration", DURATION_OPTIONS, model.durationS, (durationS) =>
-                  M.SetDuration({ durationS }),
+                h.div.class("flex flex-col gap-1.5").children(
+                  h.span
+                    .class("text-[11px] font-semibold uppercase tracking-wider text-muted-foreground")
+                    .children("Speed (tokens / sec)"),
+                  h.div.class("flex flex-wrap items-center gap-1.5").children(
+                    ...TPS_PRESETS.map((opt) =>
+                      FluidButton(h, {
+                        label: opt.short,
+                        variant: opt.value === model.tps ? "primary" : "secondary",
+                        onPress: M.SetTps({ tps: opt.value }),
+                      }),
+                    ),
+                    h.div.class("inline-flex items-center gap-1 rounded-md border border-border bg-surface-1 px-2 h-[31px]").children(
+                      h.input
+                        .class(
+                          "w-[72px] bg-transparent font-mono text-[12px] text-foreground tabular-nums outline-none",
+                        )
+                        .value(String(model.tps))
+                        .attrs({
+                          type: "number",
+                          min: "10",
+                          max: "50000",
+                          step: "10",
+                          "aria-label": "Custom speed in tokens per second",
+                        })
+                        .on("change", ({ value }) => {
+                          const parsed = parseCustomTps(value);
+                          return parsed !== null ? M.SetTps({ tps: parsed }) : undefined;
+                        }),
+                      h.span.class("font-mono text-[11px] text-muted-foreground").children("tok/s"),
+                    ),
+                  ),
                 ),
                 renderPillGroup(h, "Frame rate", FRAME_CAP_OPTIONS, model.frameCap, (frameCap) =>
                   M.SetFrameCap({ frameCap }),
                 ),
                 renderPillGroup(
                   h,
-                  "Highlight deadline policy",
+                  "Highlight mode",
                   DEADLINE_OPTIONS,
                   model.deadlineMode,
                   (deadlineMode) => M.SetDeadlineMode({ deadlineMode }),
@@ -583,10 +620,8 @@ function TuneDialog(h: Html.H<WorkbenchMsgType>, model: WorkbenchModelType) {
 function countActiveTuningOverrides(m: WorkbenchModelType): number {
   const overrides = [
     m.frameCap !== "raf",
-    m.deadlineMode !== "raw-delta",
     m.budgetUs > 0,
     m.simLagUs > 0,
-    m.cadence !== "steady",
     m.depth !== "truecolor",
     m.layout !== "split",
   ];
@@ -618,8 +653,7 @@ export const Workbench = Html.component({
       scenario: validScenario,
       theme: validTheme,
       depth: url.depth,
-      cadence: url.cadence,
-      durationS: url.durationS,
+      tps: url.tps,
       loop: url.loop,
       layout: url.layout,
       frameCap: url.frameCap,
@@ -682,19 +716,11 @@ export const Workbench = Html.component({
           paletteOpen: false,
         });
       },
-      SetCadence: ({ cadence }) => {
-        syncUrl({ ...$.model, cadence });
+      SetTps: ({ tps }) => {
+        const clamped = Math.max(10, Math.min(50_000, Math.round(tps)));
+        syncUrl({ ...$.model, tps: clamped });
         return $.evolve({
-          cadence,
-          paused: false,
-          openSelect: null,
-          paletteOpen: false,
-        });
-      },
-      SetDuration: ({ durationS }) => {
-        syncUrl({ ...$.model, durationS });
-        return $.evolve({
-          durationS,
+          tps: clamped,
           paused: false,
           openSelect: null,
           paletteOpen: false,
@@ -932,12 +958,97 @@ export const Workbench = Html.component({
                   onPick: (theme) => M.SetTheme({ theme }),
                 }),
               ),
-              h.div.class("flex flex-none items-center gap-1.5").children(
+              h.div.class("flex flex-none flex-wrap items-center gap-2").children(
+                // Speed (tok/s): presets + inline custom input
+                h.div
+                  .class(
+                    "inline-flex items-center gap-1 rounded-md border border-border bg-surface-2 px-1.5 h-[30px]",
+                  )
+                  .attr("title", "Streaming speed in tokens per second (1 token ≈ 4 bytes)")
+                  .children(
+                    FluidSelect(h, {
+                      key: "sel-tps",
+                      label: "Speed preset",
+                      value: TPS_PRESETS.some((p) => p.value === model.tps)
+                        ? String(model.tps)
+                        : "custom",
+                      open: model.openSelect === "tps",
+                      items: [
+                        ...TPS_PRESETS.map((p) => ({
+                          value: String(p.value),
+                          label: p.label,
+                        })),
+                        ...(TPS_PRESETS.some((p) => p.value === model.tps)
+                          ? []
+                          : [{ value: "custom", label: `Custom (${model.tps} tok/s)` }]),
+                      ],
+                      onOpenChange: (open) => M.SetOpenSelect({ key: open ? "tps" : null }),
+                      onPick: (raw) => {
+                        const parsed = parseCustomTps(raw);
+                        return M.SetTps({ tps: parsed ?? model.tps });
+                      },
+                    }),
+                    h.span.class("h-3.5 w-px bg-border").attr("aria-hidden", "true"),
+                    h.input
+                      .class(
+                        "w-[58px] bg-transparent text-right font-mono text-[12px] text-foreground tabular-nums outline-none",
+                      )
+                      .value(String(model.tps))
+                      .attrs({
+                        type: "number",
+                        min: "10",
+                        max: "50000",
+                        step: "10",
+                        "aria-label": "Custom tokens per second",
+                      })
+                      .on("change", ({ value }) => {
+                        const parsed = parseCustomTps(value);
+                        return parsed !== null ? M.SetTps({ tps: parsed }) : undefined;
+                      }),
+                    h.span
+                      .class("pr-1 font-mono text-[11px] text-muted-foreground select-none")
+                      .children("tok/s"),
+                  ),
+                // Highlight mode: Hold until highlighted vs Best-effort raw delta
+                h.div
+                  .class(
+                    "inline-flex items-center rounded-md border border-border bg-surface-2 p-0.5",
+                  )
+                  .attr("role", "group")
+                  .attr("aria-label", "Highlight mode")
+                  .children(
+                    h.button
+                      .class(
+                        model.deadlineMode === "wait"
+                          ? "h-[24px] rounded px-2 text-[12px] font-medium bg-surface-4 text-foreground cursor-pointer"
+                          : "h-[24px] rounded px-2 text-[12px] font-medium text-muted-foreground hover:text-foreground cursor-pointer",
+                      )
+                      .attrs({
+                        type: "button",
+                        "aria-pressed": model.deadlineMode === "wait" ? "true" : "false",
+                        title: "Hold each frame until full highlighting finishes",
+                      })
+                      .on("click", () => M.SetDeadlineMode({ deadlineMode: "wait" }))
+                      .children("Hold highlight"),
+                    h.button
+                      .class(
+                        model.deadlineMode === "raw-delta"
+                          ? "h-[24px] rounded px-2 text-[12px] font-medium bg-surface-4 text-foreground cursor-pointer"
+                          : "h-[24px] rounded px-2 text-[12px] font-medium text-muted-foreground hover:text-foreground cursor-pointer",
+                      )
+                      .attrs({
+                        type: "button",
+                        "aria-pressed": model.deadlineMode === "raw-delta" ? "true" : "false",
+                        title: "Stream raw unhighlighted delta first if highlight exceeds per-frame budget",
+                      })
+                      .on("click", () => M.SetDeadlineMode({ deadlineMode: "raw-delta" }))
+                      .children("Best-effort"),
+                  ),
                 FluidButton(h, {
                   label: tuneLabel,
                   variant: tuneCount > 0 ? "secondary" : "ghost",
                   active: model.tuneOpen,
-                  title: "Configure cadence, frame cap, highlight deadline, budget, and depth",
+                  title: "Configure loop, frame cap, per-frame budget, lag stress test, and depth",
                   onPress: M.ToggleTune(),
                 }),
               ),

@@ -102,7 +102,7 @@ class LabRuntime {
   pacing: PacingConfig = {
     loop: true,
     frameCap: "raf",
-    deadlineMode: "raw-delta",
+    deadlineMode: "wait",
     budgetUs: 0,
     simLagUs: 0,
   };
@@ -427,13 +427,20 @@ class LabRuntime {
     });
     this.lastStep = res;
 
-    if (res.resetFlickers) {
+    if (res.resetFlickers && res.tMs <= 0.01) {
+      // Only clear recorded flicker history on a true restart or loop to 0;
+      // backward seeks from the Flicker Inspector keep the event list intact.
       this.flickers = [];
       this.fastLatency = [];
       this.zeroLatency = [];
     }
     for (const fl of res.newFlickers) {
-      this.flickers.push({ ...fl, targetMs: res.tMs });
+      const exists = this.flickers.some(
+        (e) => e.side === fl.side && e.chunk === fl.chunk && e.line === fl.line,
+      );
+      if (!exists) {
+        this.flickers.push({ ...fl, targetMs: res.tMs });
+      }
     }
 
     if (res.dirty) {
@@ -477,9 +484,8 @@ class LabRuntime {
     const dt = Math.max(0, Math.min(100, rawDt));
     this.playheadMs = Math.min(this.totalDurationMs, this.playheadMs + dt);
 
-    const res = this.executeStep(this.playheadMs, false);
     this.recordFps(performance.now());
-    this.emitHud();
+    const res = this.executeStep(this.playheadMs, false);
 
     if (res?.done) {
       if (this.pacing.loop) {
