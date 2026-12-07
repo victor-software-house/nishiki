@@ -126,7 +126,8 @@ function isWasmMemory(v: unknown): v is WebAssembly.Memory {
   );
 }
 
-function isFn(v: unknown): v is (...args: ReadonlyArray<number>) => number {
+/** A wasm export: i32 and f64 arguments pass as numbers, i64 arguments as bigints. */
+function isFn(v: unknown): v is (...args: ReadonlyArray<number | bigint>) => number {
   return typeof v === "function";
 }
 
@@ -135,7 +136,7 @@ function extractExports(raw: WebAssembly.Exports): LibGhosttyVtExports {
   if (!isWasmMemory(memory)) {
     throw new Error("ghostty-vt.wasm missing memory export");
   }
-  const req = (name: string): ((...args: ReadonlyArray<number>) => number) => {
+  const req = (name: string): ((...args: ReadonlyArray<number | bigint>) => number) => {
     const fn = raw[name];
     if (!isFn(fn)) {
       throw new Error(`ghostty-vt.wasm missing export ${name}`);
