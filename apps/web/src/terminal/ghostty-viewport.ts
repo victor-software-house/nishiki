@@ -375,6 +375,8 @@ export class GhosttyViewport {
   private dragX = 0;
   private dragY = 0;
   private dragEdge = 0;
+  /** Set when the top band shrinks: the view then stays put until the stream reaches it, and never glides back up. */
+  private holdFollow = false;
   private readonly wordRows = new Map<number, ReadonlyArray<string>>();
 
   cols = 0;
@@ -804,15 +806,23 @@ export class GhosttyViewport {
    * The view keeps its scroll position, so its rows move with the band's edge.
    * A band that grows pushes the writing row down; the next frames scroll it back into view.
    * A band that shrinks leaves room below the writing row, and the stream fills it.
+   * A view scrolled back reads its scroll position first, so a scroll the last frame missed is kept.
    */
   setTopInset(px: number): void {
     const inset = Math.round(Math.max(0, px) * this.dpr) / this.dpr;
     if (inset === this.topInset) {
       return;
     }
+    if (inset < this.topInset) {
+      this.holdFollow = true;
+    }
     this.topInset = inset;
     if (this.spacerRows < 0) {
       return;
+    }
+    if (!this.following) {
+      this.placedY = this.scroller.scrollTop;
+      this.followY = this.placedY;
     }
     this.sizeSpacer();
     this.scroller.scrollTop = this.placedY;
@@ -984,18 +994,21 @@ export class GhosttyViewport {
       const goal = this.followGoal();
       if (!this.glide || this.jumpNext || goal < this.followY - this.viewHeight) {
         this.followY = goal;
-      } else if (goal > this.followY) {
+      } else if (goal > this.followY || !this.holdFollow) {
         this.followY += (goal - this.followY) * (1 - Math.exp(-dt / FOLLOW_TAU_S));
         if (Math.abs(goal - this.followY) < 0.05) {
           this.followY = goal;
         }
+      }
+      if (goal >= this.followY) {
+        this.holdFollow = false;
       }
       const lagCap = rowHeight * Math.max(0.5, this.spareRows - 0.5);
       if (goal - this.followY > lagCap) {
         this.followY = goal - lagCap;
       }
       this.jumpNext = false;
-      settling = this.followY < goal;
+      settling = this.followY !== goal && !(this.holdFollow && goal < this.followY);
       this.placedY = Math.round(this.followY * this.dpr) / this.dpr;
       this.scroller.scrollTop = this.placedY;
       this.placedScrollTop = this.scroller.scrollTop;
