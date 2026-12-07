@@ -745,6 +745,10 @@ html.settled .scene .hero .lede {
   );
 }
 
+.scene .nk-vt-scrollbar {
+  top: calc(6px + var(--cut, 0px));
+}
+
 @media (pointer: coarse) {
   .scene .nk-vt-scroll {
     overflow-y: hidden;

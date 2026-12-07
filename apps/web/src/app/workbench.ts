@@ -23,7 +23,7 @@ import { MountPlayground } from "@/playground/playground-mount";
 import { MountLinuxSandbox, sendSandboxCommand } from "@/sandbox/sandbox-mount";
 import { boot } from "@/stage/boot";
 import { MountCopyInstall } from "@/stage/install";
-import { MountStreamScene } from "@/stage/stream-scene";
+import { MountStreamScene, watchSceneCut } from "@/stage/stream-scene";
 import { stageLook } from "@/stage/look";
 import { backdrop, MountBackdrop, MountSceneCaption, PLAIN_BACKDROP, SCENES } from "@/stage/scenes";
 import { setSparksOn, SparkShower } from "@/stage/sparks";
@@ -202,6 +202,7 @@ const MountGhosttyStream = Mount.makeStream(
           let vp: GhosttyViewport | null = null;
           let shower: SparkShower | null = null;
           let unlook: (() => void) | null = null;
+          let unwatchCut: (() => void) | null = null;
           void ensureGhosttyReady().then(() => {
             if (disposed) {
               return;
@@ -221,6 +222,8 @@ const MountGhosttyStream = Mount.makeStream(
               },
             });
             vp = term;
+            const page = host.closest<HTMLElement>(".page");
+            unwatchCut = page ? watchSceneCut(page, (cut) => term.setTopInset(cut)) : null;
             void document.fonts.ready.then(() => {
               if (!disposed) {
                 term.refit();
@@ -263,6 +266,7 @@ const MountGhosttyStream = Mount.makeStream(
               labRuntime.zeroTerm = null;
             }
             unlook?.();
+            unwatchCut?.();
             shower?.dispose();
             vp?.dispose();
           };

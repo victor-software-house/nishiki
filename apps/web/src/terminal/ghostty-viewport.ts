@@ -264,6 +264,7 @@ export class GhosttyViewport {
   /** The rows the view shows whole. */
   private visibleRows = 0;
   private padTop = 0;
+  private topInset = 0;
   private padBottom = 0;
   private padLeft = 0;
   private padRight = 0;
@@ -626,6 +627,39 @@ export class GhosttyViewport {
     return { total, offset, len };
   }
 
+  /**
+   * Hides a band of this many pixels at the top of the view, as a clip over it does.
+   *
+   * The first row then starts under the band.
+   * A view that follows the stream keeps its rows on the bottom edge.
+   * A view scrolled back keeps its scroll position, so its rows move with the band.
+   */
+  setTopInset(px: number): void {
+    const inset = Math.round(Math.max(0, px) * this.dpr) / this.dpr;
+    if (inset === this.topInset) {
+      return;
+    }
+    const before = this.followGoal();
+    this.topInset = inset;
+    if (this.spacerRows < 0) {
+      return;
+    }
+    this.sizeSpacer();
+    if (this.following) {
+      this.followY = Math.max(0, this.followY + this.followGoal() - before);
+      this.placedY = Math.round(this.followY * this.dpr) / this.dpr;
+      this.scroller.scrollTop = this.placedY;
+      this.placedScrollTop = this.scroller.scrollTop;
+    }
+    this.wake();
+  }
+
+  private sizeSpacer(): void {
+    const height =
+      this.spacerRows * this.metrics.height + this.padTop + this.topInset + this.padBottom;
+    this.spacer.style.height = `${height}px`;
+  }
+
   /** Follows the writing row again, from wherever the view was. */
   scrollToBottom(): void {
     this.following = true;
@@ -740,10 +774,16 @@ export class GhosttyViewport {
   private followGoal(): number {
     const rowHeight = this.metrics.height;
     if (!this.glide) {
-      return Math.max(0, this.cursorLine + 1 + this.spareRows - this.visibleRows) * rowHeight;
+      const hidden = Math.ceil(this.topInset / rowHeight);
+      return (
+        Math.max(0, this.cursorLine + 1 + this.spareRows + hidden - this.visibleRows) * rowHeight
+      );
     }
     const frac = Math.min(1, this.cursorCol / Math.max(8, this.rowWidth));
-    return Math.max(0, (this.cursorLine + 1 + this.spareRows + frac) * rowHeight - this.viewHeight);
+    return Math.max(
+      0,
+      (this.cursorLine + 1 + this.spareRows + frac) * rowHeight + this.topInset - this.viewHeight,
+    );
   }
 
   private frame(now: number): void {
@@ -755,7 +795,7 @@ export class GhosttyViewport {
     const spacerRows = Math.max(sb.total, this.cursorLine + this.spareRows + 2);
     if (spacerRows !== this.spacerRows) {
       this.spacerRows = spacerRows;
-      this.spacer.style.height = `${spacerRows * rowHeight + this.padTop + this.padBottom}px`;
+      this.sizeSpacer();
     }
 
     let settling = false;
@@ -793,7 +833,7 @@ export class GhosttyViewport {
     this.paint(this.full);
     this.full = false;
 
-    this.canvasY = this.padTop + sb.offset * rowHeight - this.placedY;
+    this.canvasY = this.padTop + this.topInset + sb.offset * rowHeight - this.placedY;
     this.canvas.style.transform = `translate3d(${this.padLeft}px, ${this.canvasY}px, 0)`;
     this.updateScrollbarUi();
     if (settling) {

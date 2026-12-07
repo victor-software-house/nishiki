@@ -249,6 +249,50 @@ function keyStep(key: string, shift: boolean): number | "first" | "last" | null 
   }
 }
 
+/** The window edge's offset of each page, and the views that follow it. */
+interface CutWatch {
+  cut: number;
+  readonly listeners: Set<(cut: number) => void>;
+}
+
+const cutWatches = new WeakMap<HTMLElement, CutWatch>();
+
+function cutWatch(page: HTMLElement): CutWatch {
+  const known = cutWatches.get(page);
+  if (known) {
+    return known;
+  }
+  const fresh: CutWatch = { cut: 0, listeners: new Set() };
+  cutWatches.set(page, fresh);
+  return fresh;
+}
+
+/**
+ * Calls `listener` with the height of the band the window edge hides at the top of each view.
+ *
+ * It calls once at once, then on every change, until the returned function stops it.
+ * A terminal passes the band to `GhosttyViewport.setTopInset`, so its first row starts under the edge.
+ */
+export function watchSceneCut(page: HTMLElement, listener: (cut: number) => void): () => void {
+  const watch = cutWatch(page);
+  watch.listeners.add(listener);
+  listener(watch.cut);
+  return () => {
+    watch.listeners.delete(listener);
+  };
+}
+
+function publishCut(page: HTMLElement, cut: number): void {
+  const watch = cutWatch(page);
+  if (watch.cut === cut) {
+    return;
+  }
+  watch.cut = cut;
+  for (const listener of watch.listeners) {
+    listener(cut);
+  }
+}
+
 /** The scene's springs: the window edge, the title, the lede, the cover and the install line. */
 interface Motion {
   readonly cut: Spring;
@@ -318,7 +362,9 @@ export const MountStreamScene = Mount.make("MountStreamScene", { args: {} }, (pa
         const compact = rowSlot === "compact";
         const presence = Math.min(1, Math.max(0, motion.row.value));
         const style = host.style;
-        style.setProperty("--cut", `${Math.max(0, motion.cut.value).toFixed(2)}px`);
+        const cut = Math.round(Math.max(0, motion.cut.value) * devicePixelRatio) / devicePixelRatio;
+        style.setProperty("--cut", `${cut}px`);
+        publishCut(page, cut);
         style.setProperty("--title-scale", motion.title.value.toFixed(4));
         style.setProperty("--lede-o", Math.min(1, Math.max(0, motion.lede.value)).toFixed(3));
         style.setProperty("--lede-y", `${(-LEDE_RISE_PX * (1 - motion.lede.value)).toFixed(2)}px`);
