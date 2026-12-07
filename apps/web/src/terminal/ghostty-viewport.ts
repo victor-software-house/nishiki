@@ -272,10 +272,7 @@ export class GhosttyViewport {
   private followY = 0;
   private placedY = 0;
   private placedScrollTop = -1;
-  private spacerHeight = -1;
-  private bottomInset = 0;
-  private insetSlack = 0;
-  private heldLine = 0;
+  private spacerRows = -1;
   private cursorLine = 0;
   private cursorCol = 0;
   private rowWidth = 40;
@@ -615,32 +612,9 @@ export class GhosttyViewport {
     return this.cursorLine;
   }
 
-  /**
-   * Sets how much of the view's bottom is out of sight, in CSS pixels, as under a bar that covers it.
-   *
-   * While the view follows, the writing row stays above that part.
-   * A larger inset scrolls the view on with it, without easing, so the writing row keeps its place on screen.
-   * A smaller one leaves the view where it is, and the rows below the writing row fill as the stream writes.
-   */
-  setBottomInset(px: number): void {
-    const inset = Math.max(0, px);
-    if (inset === this.bottomInset) {
-      return;
-    }
-    if (this.following) {
-      const change = inset - this.bottomInset;
-      const used = Math.min(this.insetSlack, Math.max(0, change));
-      this.insetSlack += change < 0 ? -change : -used;
-      this.followY += Math.max(0, change - used);
-    }
-    this.bottomInset = inset;
-    this.wake();
-  }
-
   /** The writing row from which the view starts to scroll while it follows. */
   steadyLine(): number {
-    const shown = Math.floor((this.viewHeight - this.bottomInset) / this.metrics.height);
-    return Math.max(0, shown - 1 - this.spareRows);
+    return Math.max(0, Math.floor(this.viewHeight / this.metrics.height) - 1 - this.spareRows);
   }
 
   readScrollbar(): ScrollbarInfo {
@@ -758,7 +732,7 @@ export class GhosttyViewport {
   }
 
   /**
-   * The scroll position that keeps the writing row `spareRows` above the view's bottom edge and its inset.
+   * The scroll position that keeps the writing row `spareRows` above the view's bottom edge.
    *
    * With `glide`, the position moves through the writing row as the row fills.
    * Without it, the position stays on whole rows.
@@ -766,30 +740,10 @@ export class GhosttyViewport {
   private followGoal(): number {
     const rowHeight = this.metrics.height;
     if (!this.glide) {
-      const rows = Math.max(0, this.cursorLine + 1 + this.spareRows - this.visibleRows);
-      return rows * rowHeight + this.bottomInset;
+      return Math.max(0, this.cursorLine + 1 + this.spareRows - this.visibleRows) * rowHeight;
     }
     const frac = Math.min(1, this.cursorCol / Math.max(8, this.rowWidth));
-    const bottom = (this.cursorLine + 1 + this.spareRows + frac) * rowHeight + this.bottomInset;
-    return Math.max(0, bottom - this.viewHeight);
-  }
-
-  /**
-   * Sets the spacer height, so that the scroller reaches every row and the inset under the writing row.
-   *
-   * The spacer also stays tall enough for `scrollY`, where the view stays while its inset shrinks.
-   */
-  private sizeSpacer(totalRows: number, scrollY: number): void {
-    const pads = this.padTop + this.padBottom;
-    const rows = Math.max(totalRows, this.cursorLine + this.spareRows + 2);
-    const height = Math.max(
-      Math.ceil(rows * this.metrics.height + pads + this.bottomInset),
-      Math.ceil(scrollY + this.viewHeight + pads),
-    );
-    if (height !== this.spacerHeight) {
-      this.spacerHeight = height;
-      this.spacer.style.height = `${height}px`;
-    }
+    return Math.max(0, (this.cursorLine + 1 + this.spareRows + frac) * rowHeight - this.viewHeight);
   }
 
   private frame(now: number): void {
@@ -798,15 +752,15 @@ export class GhosttyViewport {
     const rowHeight = this.metrics.height;
     let sb = this.locateCursor(true);
 
+    const spacerRows = Math.max(sb.total, this.cursorLine + this.spareRows + 2);
+    if (spacerRows !== this.spacerRows) {
+      this.spacerRows = spacerRows;
+      this.spacer.style.height = `${spacerRows * rowHeight + this.padTop + this.padBottom}px`;
+    }
+
     let settling = false;
     if (this.following) {
-      if (this.cursorLine < this.heldLine) {
-        this.insetSlack = 0;
-      }
-      this.heldLine = this.cursorLine;
-      const natural = this.followGoal();
-      const goal = Math.max(natural, Math.min(this.followY, natural + this.insetSlack));
-      this.insetSlack = goal - natural;
+      const goal = this.followGoal();
       if (!this.glide || this.jumpNext || goal < this.followY - this.viewHeight) {
         this.followY = goal;
       } else {
@@ -822,12 +776,9 @@ export class GhosttyViewport {
       this.jumpNext = false;
       settling = this.followY !== goal;
       this.placedY = Math.round(this.followY * this.dpr) / this.dpr;
-      this.sizeSpacer(sb.total, this.placedY);
       this.scroller.scrollTop = this.placedY;
       this.placedScrollTop = this.scroller.scrollTop;
     } else {
-      this.insetSlack = 0;
-      this.sizeSpacer(sb.total, 0);
       this.placedY = this.scroller.scrollTop;
       this.followY = this.placedY;
     }
