@@ -548,7 +548,9 @@ function TuneDialog(h: Html.H<WorkbenchMsgType>, model: WorkbenchModelType) {
                 ),
                 h.div.class("flex flex-col gap-1.5").children(
                   h.span
-                    .class("text-[11px] font-semibold uppercase tracking-wider text-muted-foreground")
+                    .class(
+                      "text-[11px] font-semibold uppercase tracking-wider text-muted-foreground",
+                    )
                     .children("Speed (tokens / sec)"),
                   h.div.class("flex flex-wrap items-center gap-1.5").children(
                     ...TPS_PRESETS.map((opt) =>
@@ -558,25 +560,31 @@ function TuneDialog(h: Html.H<WorkbenchMsgType>, model: WorkbenchModelType) {
                         onPress: M.SetTps({ tps: opt.value }),
                       }),
                     ),
-                    h.div.class("inline-flex items-center gap-1 rounded-md border border-border bg-surface-1 px-2 h-[31px]").children(
-                      h.input
-                        .class(
-                          "w-[72px] bg-transparent font-mono text-[12px] text-foreground tabular-nums outline-none",
-                        )
-                        .value(String(model.tps))
-                        .attrs({
-                          type: "number",
-                          min: "10",
-                          max: "50000",
-                          step: "10",
-                          "aria-label": "Custom speed in tokens per second",
-                        })
-                        .on("change", ({ value }) => {
-                          const parsed = parseCustomTps(value);
-                          return parsed !== null ? M.SetTps({ tps: parsed }) : undefined;
-                        }),
-                      h.span.class("font-mono text-[11px] text-muted-foreground").children("tok/s"),
-                    ),
+                    h.div
+                      .class(
+                        "inline-flex items-center gap-1 rounded-md border border-border bg-surface-1 px-2 h-[31px]",
+                      )
+                      .children(
+                        h.input
+                          .class(
+                            "w-[72px] bg-transparent font-mono text-[12px] text-foreground tabular-nums outline-none",
+                          )
+                          .value(String(model.tps))
+                          .attrs({
+                            type: "number",
+                            min: "10",
+                            max: "50000",
+                            step: "10",
+                            "aria-label": "Custom speed in tokens per second",
+                          })
+                          .on("change", ({ value }) => {
+                            const parsed = parseCustomTps(value);
+                            return parsed !== null ? M.SetTps({ tps: parsed }) : undefined;
+                          }),
+                        h.span
+                          .class("font-mono text-[11px] text-muted-foreground")
+                          .children("tok/s"),
+                      ),
                   ),
                 ),
                 renderPillGroup(h, "Frame rate", FRAME_CAP_OPTIONS, model.frameCap, (frameCap) =>
@@ -1039,7 +1047,8 @@ export const Workbench = Html.component({
                       .attrs({
                         type: "button",
                         "aria-pressed": model.deadlineMode === "raw-delta" ? "true" : "false",
-                        title: "Stream raw unhighlighted delta first if highlight exceeds per-frame budget",
+                        title:
+                          "Stream raw unhighlighted delta first if highlight exceeds per-frame budget",
                       })
                       .on("click", () => M.SetDeadlineMode({ deadlineMode: "raw-delta" }))
                       .children("Best-effort"),
