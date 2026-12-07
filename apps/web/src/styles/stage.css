@@ -492,13 +492,21 @@ html:not([data-glass="frosted"]) .glass {
 
 .path .ff-select-trigger {
   height: 28px;
-  max-width: 340px;
+  max-width: 100%;
   padding: 0 8px;
   margin-left: -8px;
   border: 0;
   background: transparent;
   font: 500 12.5px var(--mono);
   color: var(--ink);
+}
+
+.path > div {
+  max-width: 100%;
+}
+
+.path .ff-select-trigger > .truncate {
+  min-width: 0;
 }
 
 .path .ff-select-trigger:hover,
@@ -514,11 +522,11 @@ html:not([data-glass="frosted"]) .glass {
 }
 
 .where {
-  flex: 0 1 auto;
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
   gap: 10px;
-  min-width: 0;
+  min-width: min-content;
   margin-left: auto;
   overflow: hidden;
   font-variant-numeric: tabular-nums;
@@ -539,6 +547,33 @@ html:not([data-glass="frosted"]) .glass {
   text-overflow: ellipsis;
   color: var(--dim);
   font-size: 11.5px;
+}
+
+.where > .stats {
+  flex: 1 1 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+  container-type: inline-size;
+  height: 18px;
+  line-height: 18px;
+  overflow: clip;
+}
+
+.where > .stats > span {
+  white-space: nowrap;
+}
+
+@container (width < 90px) {
+  .where > .stats > span {
+    visibility: hidden;
+  }
+}
+
+.where > .stats > span + span::before {
+  content: "·";
+  padding: 0 0.7ch;
 }
 
 .win .view {

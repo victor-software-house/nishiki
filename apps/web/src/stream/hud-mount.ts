@@ -4,16 +4,38 @@ import { formatThroughput } from "@/components/ui";
 import type { HudSnapshot } from "@/stream/store";
 import { labRuntime } from "@/stream/store";
 
+/**
+ * The lane's figures, most important first.
+ *
+ * The title bar drops figures from the end, whole, when it runs out of room.
+ */
 function formatLaneSummary(
   mibS: number,
   chunksS: number,
   p99Us: number,
   staleLines: number,
-): string {
+): ReadonlyArray<string> {
   const ch =
     chunksS >= 1000 ? `${(chunksS / 1000).toFixed(1)}k ch/s` : `${Math.round(chunksS)} ch/s`;
-  const stale = staleLines > 0 ? ` · ${staleLines} stale` : "";
-  return `${formatThroughput(mibS)} · ${ch} · p99 ${p99Us.toFixed(1)} µs${stale}`;
+  const figures = [formatThroughput(mibS), `p99 ${p99Us.toFixed(1)} µs`];
+  if (staleLines > 0) {
+    figures.push(`${staleLines} stale`);
+  }
+  figures.push(ch);
+  return figures;
+}
+
+/** Shows each figure in its own span, reusing the spans already there. */
+function showFigures(host: HTMLElement, figures: ReadonlyArray<string>): void {
+  while (host.children.length > figures.length) {
+    host.lastElementChild?.remove();
+  }
+  figures.forEach((text, i) => {
+    const span = host.children.item(i) ?? host.appendChild(document.createElement("span"));
+    if (span.textContent !== text) {
+      span.textContent = text;
+    }
+  });
 }
 
 /**
@@ -55,7 +77,7 @@ export const MountLaneMetrics = Mount.makeStream(
       Effect.acquireRelease(
         Effect.sync(() => {
           const stats = document.createElement("span");
-          stats.className = "font-mono text-[12px] text-foreground/80 tabular-nums truncate";
+          stats.className = "stats font-mono text-[12px] text-foreground/80 tabular-nums";
 
           const badge = document.createElement("button");
           badge.type = "button";
@@ -84,8 +106,12 @@ export const MountLaneMetrics = Mount.makeStream(
             const staleLines = isFast ? s.fastStaleLines : s.zeroStaleLines;
             const flickers = isFast ? s.fastFlickers : s.zeroFlickers;
 
-            stats.textContent =
-              s.totalDurationMs > 0 ? formatLaneSummary(mibS, chunksS, p99Us, staleLines) : "ready";
+            showFigures(
+              stats,
+              s.totalDurationMs > 0
+                ? formatLaneSummary(mibS, chunksS, p99Us, staleLines)
+                : ["ready"],
+            );
 
             if (flickers !== lastFlickers) {
               lastFlickers = flickers;
