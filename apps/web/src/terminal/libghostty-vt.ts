@@ -176,11 +176,10 @@ let cachedPromise: Promise<LibGhosttyVtExports> | null = null;
 let cachedExports: LibGhosttyVtExports | null = null;
 
 async function loadModule(): Promise<LibGhosttyVtExports> {
-  const hash = typeof __GHOSTTY_HASH__ === "string" ? __GHOSTTY_HASH__ : "1.0.2";
-  const url = `${import.meta.env.BASE_URL}ghostty-vt.wasm?v=${encodeURIComponent(hash)}`;
+  const url = new URL("../../vendor/ghostty-vt.wasm", import.meta.url);
   const resp = await fetch(url);
   if (!resp.ok) {
-    throw new Error(`Failed to fetch ${url} (HTTP ${resp.status})`);
+    throw new Error(`Failed to fetch ${url.href} (HTTP ${resp.status})`);
   }
   const imports: WebAssembly.Imports = {
     env: {
