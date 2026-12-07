@@ -181,8 +181,12 @@ queue:
     acceptance:
       - Each tab's controls are listed with what they do, and every one works by click.
       - Controls with no clear job are removed or merged.
+      - At 390 px wide the Playground shows its Source and Preview panes whole, and the nav fits the screen.
     notes:
       - The glass stage restyled every tab; their behaviour still came from the older workbench.
+      - At 390 px wide, Source and Preview shrink to one clipped row each.
+      - At 390 px wide, the nav runs past the right edge of the screen.
+      - The Playground on the #250 head has the same layout.
 
   - id: NSK-044
     title: Export the web demo's .cast recording off the main thread
