@@ -1,22 +1,36 @@
 import { Mount, Subscription } from "@effect/ui";
 import { Html } from "@effect/ui/html";
+import { Dialog as KitDialog } from "@effect/ui-kit";
 import { Effect, Queue, Schema, Stream } from "effect";
-import type { TabKind, WorkbenchModelType, WorkbenchMsgType, WorkbenchProps } from "@/app/model";
+import type {
+  DeadlineMode,
+  FrameCap,
+  TabKind,
+  WorkbenchModelType,
+  WorkbenchMsgType,
+  WorkbenchProps,
+} from "@/app/model";
 import { WorkbenchModel, WorkbenchMsg, WorkbenchPropsSchema } from "@/app/model";
 import type { CommandItem } from "@/components/command-palette";
 import { CommandPalette } from "@/components/command-palette";
 import { FlickerInspector } from "@/components/flicker-inspector";
 import { SparklineMount } from "@/components/sparkline";
 import type { SelectOption } from "@/components/ui";
-import { FluidBadge, FluidButton, FluidSelect, FluidSwitch, FluidTabs } from "@/components/ui";
+import {
+  FluidBadge,
+  FluidButton,
+  FluidSelect,
+  FluidSwitch,
+  FluidTabs,
+  KeyCap,
+} from "@/components/ui";
 import { readUrlState, writeUrlState } from "@/lib/url-state";
 import { MountPlayground } from "@/playground/playground-mount";
 import { MountLinuxSandbox, sendSandboxCommand } from "@/sandbox/sandbox-mount";
 import { MountLaneMetrics, MountPlaybarScrubber } from "@/stream/hud-mount";
 import { labRuntime } from "@/stream/store";
-import { ensureGhosttyReady, GhosttyViewport, resolvePalette } from "@/terminal/ghostty-host";
-import { preloadSandboxModule } from "@/wasm/nishiki-wasm";
-import { computeStreamReplay } from "@/wasm/stream-client";
+import { ensureGhosttyReady, GhosttyViewport, resolvePalette } from "@/terminal/ghostty-viewport";
+import { getNishikiWasmSync, loadNishikiWasm, preloadSandboxModule } from "@/wasm/nishiki-wasm";
 
 const M = WorkbenchMsg;
 
@@ -36,18 +50,20 @@ const SANDBOX_NOTICE = [
   "Requires WebAssembly JSPI (Chrome/Edge 137+, Firefox 153+, Safari 27+).",
 ].join(" ");
 
-const CADENCE_OPTIONS: ReadonlyArray<SelectOption> = [
-  { value: "llm", label: "LLM Agent" },
-  { value: "steady", label: "Steady" },
-  { value: "firehose", label: "Firehose" },
+type CadenceValue = "steady" | "llm" | "firehose";
+
+const CADENCE_OPTIONS: ReadonlyArray<{ readonly value: CadenceValue; readonly label: string }> = [
+  { value: "steady", label: "Constant speed" },
+  { value: "llm", label: "LLM bursts" },
+  { value: "firehose", label: "Firehose (3 s)" },
 ];
 
-const DURATION_OPTIONS: ReadonlyArray<SelectOption> = [
-  { value: "6", label: "6 s" },
-  { value: "12", label: "12 s" },
-  { value: "20", label: "20 s" },
-  { value: "45", label: "45 s" },
-  { value: "90", label: "90 s" },
+const DURATION_OPTIONS: ReadonlyArray<{ readonly value: number; readonly label: string }> = [
+  { value: 6, label: "6 s" },
+  { value: 12, label: "12 s" },
+  { value: 20, label: "20 s" },
+  { value: 45, label: "45 s" },
+  { value: 90, label: "90 s" },
 ];
 
 type DepthValue = "truecolor" | "256" | "16";
@@ -58,10 +74,37 @@ const DEPTH_OPTIONS: ReadonlyArray<{ readonly value: DepthValue; readonly label:
   { value: "16", label: "ANSI 16" },
 ];
 
-const LAYOUT_OPTIONS: ReadonlyArray<SelectOption> = [
+type LayoutValue = "split" | "zero" | "fast";
+
+const LAYOUT_OPTIONS: ReadonlyArray<{ readonly value: LayoutValue; readonly label: string }> = [
   { value: "split", label: "Split" },
   { value: "zero", label: "ZeroFlicker" },
   { value: "fast", label: "Fast" },
+];
+
+const FRAME_CAP_OPTIONS: ReadonlyArray<{ readonly value: FrameCap; readonly label: string }> = [
+  { value: "raf", label: "Display (rAF)" },
+  { value: "uncapped", label: "Uncapped" },
+];
+
+const DEADLINE_OPTIONS: ReadonlyArray<{ readonly value: DeadlineMode; readonly label: string }> = [
+  { value: "raw-delta", label: "Raw delta first (non-blocking)" },
+  { value: "wait", label: "Wait for highlight (blocking)" },
+];
+
+const BUDGET_OPTIONS: ReadonlyArray<{ readonly value: number; readonly label: string }> = [
+  { value: 0, label: "Unlimited" },
+  { value: 2000, label: "2 ms / frame" },
+  { value: 400, label: "400 µs / frame" },
+  { value: 100, label: "100 µs / frame" },
+  { value: 25, label: "25 µs / frame" },
+];
+
+const SIM_LAG_OPTIONS: ReadonlyArray<{ readonly value: number; readonly label: string }> = [
+  { value: 0, label: "Off (real nishiki)" },
+  { value: 500, label: "+500 µs / line" },
+  { value: 2000, label: "+2 ms / line" },
+  { value: 6000, label: "+6 ms / line" },
 ];
 
 function applyUiMode(mode: "dark" | "light"): void {
@@ -79,37 +122,55 @@ function syncUrl(m: WorkbenchModelType): void {
     durationS: m.durationS,
     loop: m.loop,
     layout: m.layout,
+    frameCap: m.frameCap,
+    deadlineMode: m.deadlineMode,
+    budgetUs: m.budgetUs,
+    simLagUs: m.simLagUs,
     uiMode: m.uiMode,
   });
 }
 
 function triggerCastDownload(m: WorkbenchModelType): void {
-  const header = JSON.stringify({
-    version: 2,
-    width: m.cols,
-    height: m.rows,
-    title: `nishiki · ${m.scenario} (${m.theme})`,
+  const run = async () => {
+    const wasm = getNishikiWasmSync() ?? (await loadNishikiWasm());
+    const frames = wasm.streamReplay({
+      scenario: m.scenario,
+      theme: m.theme,
+      depth: m.depth,
+      cadence: m.cadence,
+      durationS: m.cadence === "firehose" ? 3 : Math.max(2, m.durationS),
+      cols: m.cols,
+      rows: m.rows,
+    });
+    const header = JSON.stringify({
+      version: 2,
+      width: m.cols,
+      height: m.rows,
+      title: `nishiki · ${m.scenario} (${m.theme})`,
+    });
+    const useFast = m.layout === "fast";
+    const lines = [header];
+    for (const f of frames) {
+      const ansi = useFast ? f.fast.ansi : f.zero.ansi;
+      lines.push(JSON.stringify([Number((f.t_ms / 1000).toFixed(4)), "o", ansi]));
+    }
+    const blob = new Blob([`${lines.join("\n")}\n`], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${m.scenario}-${m.theme}.cast`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+  void run().catch((error_: unknown) => {
+    const message = error_ instanceof Error ? error_.message : String(error_);
+    labRuntime.setError(message);
   });
-  const useFast = m.layout === "fast";
-  const lines = [header];
-  for (const f of labRuntime.frames) {
-    const ansi = useFast ? f.fast.ansi : f.zero.ansi;
-    lines.push(JSON.stringify([Number((f.t_ms / 1000).toFixed(4)), "o", ansi]));
-  }
-  const blob = new Blob([`${lines.join("\n")}\n`], { type: "text/plain" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `${m.scenario}-${m.theme}.cast`;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
 }
 
-type StreamHostEvent =
-  | { readonly _tag: "Resized"; readonly cols: number; readonly rows: number }
-  | { readonly _tag: "WheelStep"; readonly delta: number };
+type StreamHostEvent = { readonly _tag: "Resized"; readonly cols: number; readonly rows: number };
 
 const MountGhosttyStream = Mount.makeStream(
   "MountGhosttyStream",
@@ -126,14 +187,8 @@ const MountGhosttyStream = Mount.makeStream(
             }
             const pal = resolvePalette(args.theme);
             vp = new GhosttyViewport(host, {
-              scrollback: 0,
+              scrollback: 5000,
               palette: pal,
-              onStreamWheel: (deltaY) => {
-                Queue.offerUnsafe(queue, {
-                  _tag: "WheelStep",
-                  delta: deltaY > 0 ? 1 : -1,
-                });
-              },
               onResize: (cols, rows) => {
                 if (args.lane === "zero" || labRuntime.zeroTerm === null) {
                   Queue.offerUnsafe(queue, { _tag: "Resized", cols, rows });
@@ -145,8 +200,8 @@ const MountGhosttyStream = Mount.makeStream(
             } else {
               labRuntime.zeroTerm = vp;
             }
-            if (labRuntime.currentIdx >= 0) {
-              labRuntime.paintFrame(labRuntime.currentIdx, true);
+            if (labRuntime.ready) {
+              labRuntime.repaintCurrent();
             }
             if (args.lane === "zero") {
               Queue.offerUnsafe(queue, { _tag: "Resized", cols: vp.cols, rows: vp.rows });
@@ -168,14 +223,14 @@ const MountGhosttyStream = Mount.makeStream(
     ),
 );
 
-function timelineCacheKey(m: WorkbenchModelType): string {
+function streamSessionKey(m: WorkbenchModelType): string {
   return [m.scenario, m.cadence, m.durationS, m.theme, m.depth, m.cols, m.rows].join("|");
 }
 
-function compareStreamSubscription(m: WorkbenchModelType) {
-  const cacheKey = timelineCacheKey(m);
+function liveStreamSubscription(m: WorkbenchModelType) {
+  const key = streamSessionKey(m);
 
-  return Subscription.make("compare-stream", cacheKey, () =>
+  return Subscription.make("live-stream", key, () =>
     Stream.callback<WorkbenchMsgType>((queue) =>
       Effect.acquireRelease(
         Effect.sync(() => {
@@ -188,50 +243,38 @@ function compareStreamSubscription(m: WorkbenchModelType) {
             }
           });
 
-          const launchFrames = (frames: typeof labRuntime.frames, computeMs: number) => {
-            if (cancelled || labRuntime.generation !== gen) {
-              return;
-            }
-            labRuntime.loadTimeline(frames, m.loop, computeMs);
-            labRuntime.setTabVisible(m.tab === "stream");
-            if (m.tab === "stream") {
-              labRuntime.play();
-            }
-          };
-
-          const cached = labRuntime.getCachedTimeline(cacheKey);
-          if (cached) {
-            launchFrames(cached.frames, cached.computeMs);
-          } else {
-            const durationS = m.cadence === "firehose" ? 4 : Math.max(2, m.durationS);
-            void computeStreamReplay({
-              scenario: m.scenario,
-              theme: m.theme,
-              depth: m.depth,
-              cadence: m.cadence,
-              durationS,
-              cols: m.cols,
-              rows: m.rows,
-            })
-              .then(({ frames, computeMs }) => {
-                if (cancelled || labRuntime.generation !== gen) {
-                  return;
-                }
-                labRuntime.setCachedTimeline(cacheKey, frames, computeMs);
-                launchFrames(frames, computeMs);
-              })
-              .catch((error_: unknown) => {
-                if (!cancelled && labRuntime.generation === gen) {
-                  const message = error_ instanceof Error ? error_.message : String(error_);
-                  labRuntime.setError(message);
-                }
-              });
-          }
+          void labRuntime
+            .openSession(
+              gen,
+              {
+                scenario: m.scenario,
+                theme: m.theme,
+                depth: m.depth,
+                cadence: m.cadence,
+                durationS: m.durationS,
+                cols: m.cols,
+                rows: m.rows,
+              },
+              {
+                loop: m.loop,
+                frameCap: m.frameCap,
+                deadlineMode: m.deadlineMode,
+                budgetUs: m.budgetUs,
+                simLagUs: m.simLagUs,
+              },
+              m.tab === "stream",
+            )
+            .catch((error_: unknown) => {
+              if (!cancelled && labRuntime.generation === gen) {
+                const message = error_ instanceof Error ? error_.message : String(error_);
+                labRuntime.setError(message);
+              }
+            });
 
           return () => {
             cancelled = true;
             if (labRuntime.generation === gen) {
-              labRuntime.stopTimer();
+              labRuntime.stopLoop();
             }
           };
         }),
@@ -283,10 +326,10 @@ function handleGlobalKey(dispatch: (msg: WorkbenchMsgType) => void, ev: Keyboard
     dispatch(M.TogglePause());
   } else if (ev.key === "ArrowLeft") {
     ev.preventDefault();
-    dispatch(M.StepFrame({ delta: -1 }));
+    dispatch(M.StepMs({ deltaMs: -150 }));
   } else if (ev.key === "ArrowRight") {
     ev.preventDefault();
-    dispatch(M.StepFrame({ delta: 1 }));
+    dispatch(M.StepMs({ deltaMs: 150 }));
   } else if (ev.key.toLowerCase() === "r" && !ev.metaKey && !ev.ctrlKey) {
     ev.preventDefault();
     dispatch(M.RestartStream());
@@ -328,6 +371,32 @@ function buildCommands(m: WorkbenchModelType): Array<CommandItem<WorkbenchMsgTyp
       label: "Restart current stream",
       shortcut: "R",
       msg: M.RestartStream(),
+    },
+    {
+      id: "act-tune",
+      group: "Playback",
+      label: "Open stream tuning and pacing controls",
+      msg: M.ToggleTune(),
+    },
+    {
+      id: "act-fps",
+      group: "Frame Pacing",
+      label:
+        m.frameCap === "raf"
+          ? "Uncap frame rate (as fast as machine allows)"
+          : "Limit frame rate to display refresh (rAF)",
+      msg: M.SetFrameCap({ frameCap: m.frameCap === "raf" ? "uncapped" : "raf" }),
+    },
+    {
+      id: "act-deadline",
+      group: "Frame Pacing",
+      label:
+        m.deadlineMode === "raw-delta"
+          ? "Switch deadline policy to Wait for highlight (blocking)"
+          : "Switch deadline policy to Raw delta first (non-blocking)",
+      msg: M.SetDeadlineMode({
+        deadlineMode: m.deadlineMode === "raw-delta" ? "wait" : "raw-delta",
+      }),
     },
     {
       id: "act-export",
@@ -396,11 +465,132 @@ function buildCommands(m: WorkbenchModelType): Array<CommandItem<WorkbenchMsgTyp
       group: "Jump to Flicker Event",
       label: `L${fl.line} · "${fl.text}" (${fl.cells} cells, ${fl.side})`,
       hint: `chunk ${fl.chunk}`,
-      msg: M.ScrubTo({ frameIdx: fl.frameIdx }),
+      msg: M.SeekMs({ targetMs: fl.targetMs }),
     });
   }
 
   return items;
+}
+
+function renderPillGroup<T extends string | number>(
+  h: Html.H<WorkbenchMsgType>,
+  label: string,
+  options: ReadonlyArray<{ readonly value: T; readonly label: string }>,
+  current: T,
+  onPick: (value: T) => WorkbenchMsgType,
+) {
+  return h.div.class("flex flex-col gap-1.5").children(
+    h.span
+      .class("text-[11px] font-semibold uppercase tracking-wider text-muted-foreground")
+      .children(label),
+    h.div.class("flex flex-wrap gap-1.5").children(
+      ...options.map((opt) =>
+        FluidButton(h, {
+          label: opt.label,
+          variant: opt.value === current ? "primary" : "secondary",
+          onPress: onPick(opt.value),
+        }),
+      ),
+    ),
+  );
+}
+
+function TuneDialog(h: Html.H<WorkbenchMsgType>, model: WorkbenchModelType) {
+  return KitDialog(h, {
+    key: "tune-dialog",
+    props: { open: model.tuneOpen, modal: true },
+    onEmit: {
+      RequestedOpen: () => undefined,
+      RequestedClose: () => M.CloseTune(),
+      Settled: () => undefined,
+    },
+    view: (dialog) =>
+      h.div.class("contents").children(
+        dialog.portal(h.div.class("ff-dialog-portal"))?.children(
+          dialog.backdrop(h.div.class("ff-dialog-backdrop")),
+          dialog.viewport(h.div.class("ff-dialog-viewport")).children(
+            dialog.popup(h.div.class("ff-dialog-popup")).children(
+              h.div
+                .class(
+                  "flex items-center justify-between gap-2 border-b border-border bg-surface-2 px-4 py-2.5",
+                )
+                .children(
+                  dialog
+                    .title(h.h2.class("m-0 text-[13.5px] font-semibold"))
+                    .children("Stream Pacing & Display"),
+                  dialog
+                    .close(
+                      h.button.class("ff-btn").attrs({ type: "button", "data-variant": "ghost" }),
+                    )
+                    .children("Close", KeyCap(h, "Esc")),
+                ),
+              h.div.class("flex max-h-[70vh] flex-col gap-4 overflow-y-auto p-4").children(
+                h.div.class("flex items-center justify-between").children(
+                  h.span
+                    .class("text-[12.5px] font-medium text-foreground")
+                    .children("Loop playback"),
+                  FluidSwitch(h, {
+                    key: "tune-loop-switch",
+                    label: model.loop ? "On" : "Off",
+                    checked: model.loop,
+                    onToggle: (loop) => M.SetLoop({ loop }),
+                  }),
+                ),
+                renderPillGroup(h, "Cadence", CADENCE_OPTIONS, model.cadence, (cadence) =>
+                  M.SetCadence({ cadence }),
+                ),
+                renderPillGroup(h, "Duration", DURATION_OPTIONS, model.durationS, (durationS) =>
+                  M.SetDuration({ durationS }),
+                ),
+                renderPillGroup(h, "Frame rate", FRAME_CAP_OPTIONS, model.frameCap, (frameCap) =>
+                  M.SetFrameCap({ frameCap }),
+                ),
+                renderPillGroup(
+                  h,
+                  "Highlight deadline policy",
+                  DEADLINE_OPTIONS,
+                  model.deadlineMode,
+                  (deadlineMode) => M.SetDeadlineMode({ deadlineMode }),
+                ),
+                renderPillGroup(
+                  h,
+                  "Per-frame highlight budget",
+                  BUDGET_OPTIONS,
+                  model.budgetUs,
+                  (budgetUs) => M.SetBudgetUs({ budgetUs }),
+                ),
+                renderPillGroup(
+                  h,
+                  "Simulated highlight lag (stress test)",
+                  SIM_LAG_OPTIONS,
+                  model.simLagUs,
+                  (simLagUs) => M.SetSimLagUs({ simLagUs }),
+                ),
+                renderPillGroup(h, "Color depth", DEPTH_OPTIONS, model.depth, (depth) =>
+                  M.SetDepth({ depth }),
+                ),
+                renderPillGroup(h, "Pane layout", LAYOUT_OPTIONS, model.layout, (layout) =>
+                  M.SetLayout({ layout }),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+  });
+}
+
+function countActiveTuningOverrides(m: WorkbenchModelType): number {
+  const overrides = [
+    m.frameCap !== "raf",
+    m.deadlineMode !== "raw-delta",
+    m.budgetUs > 0,
+    m.simLagUs > 0,
+    m.cadence !== "steady",
+    m.depth !== "truecolor",
+    m.layout !== "split",
+  ];
+  return overrides.filter(Boolean).length;
 }
 
 export const Workbench = Html.component({
@@ -432,6 +622,10 @@ export const Workbench = Html.component({
       durationS: url.durationS,
       loop: url.loop,
       layout: url.layout,
+      frameCap: url.frameCap,
+      deadlineMode: url.deadlineMode,
+      budgetUs: url.budgetUs,
+      simLagUs: url.simLagUs,
       uiMode: url.uiMode,
       paused: false,
       cols: 84,
@@ -441,13 +635,14 @@ export const Workbench = Html.component({
       sandboxStatus: "Ready to boot Linux 7.x on demand",
       sandboxReady: false,
       openSelect: null,
+      tuneOpen: false,
       paletteOpen: false,
       paletteQuery: "",
       flickerDrawerSide: null,
     };
   },
 
-  subscriptions: ({ model }) => [globalKeysSubscription(), compareStreamSubscription(model)],
+  subscriptions: ({ model }) => [globalKeysSubscription(), liveStreamSubscription(model)],
 
   update: ($, message) =>
     M.match(message, {
@@ -457,7 +652,7 @@ export const Workbench = Html.component({
         }
         labRuntime.setTabVisible(tab === "stream");
         syncUrl({ ...$.model, tab });
-        return $.evolve({ tab, openSelect: null, paletteOpen: false });
+        return $.evolve({ tab, openSelect: null, paletteOpen: false, tuneOpen: false });
       },
       SetScenario: ({ scenario }) => {
         syncUrl({ ...$.model, scenario });
@@ -506,7 +701,7 @@ export const Workbench = Html.component({
         });
       },
       SetLoop: ({ loop }) => {
-        labRuntime.setLoop(loop);
+        labRuntime.updatePacing({ loop });
         syncUrl({ ...$.model, loop });
         return $.evolve({ loop });
       },
@@ -514,6 +709,29 @@ export const Workbench = Html.component({
         syncUrl({ ...$.model, layout });
         return $.evolve({ layout, openSelect: null, paletteOpen: false });
       },
+      SetFrameCap: ({ frameCap }) => {
+        labRuntime.updatePacing({ frameCap });
+        syncUrl({ ...$.model, frameCap });
+        return $.evolve({ frameCap, paletteOpen: false });
+      },
+      SetDeadlineMode: ({ deadlineMode }) => {
+        labRuntime.updatePacing({ deadlineMode });
+        syncUrl({ ...$.model, deadlineMode });
+        return $.evolve({ deadlineMode, paletteOpen: false });
+      },
+      SetBudgetUs: ({ budgetUs }) => {
+        labRuntime.updatePacing({ budgetUs });
+        syncUrl({ ...$.model, budgetUs });
+        return $.evolve({ budgetUs });
+      },
+      SetSimLagUs: ({ simLagUs }) => {
+        labRuntime.updatePacing({ simLagUs });
+        syncUrl({ ...$.model, simLagUs });
+        return $.evolve({ simLagUs });
+      },
+      ToggleTune: () =>
+        $.evolve({ tuneOpen: !$.model.tuneOpen, openSelect: null, paletteOpen: false }),
+      CloseTune: () => $.evolve({ tuneOpen: false }),
       ToggleUiMode: () => {
         const uiMode = $.model.uiMode === "dark" ? "light" : "dark";
         applyUiMode(uiMode);
@@ -537,20 +755,21 @@ export const Workbench = Html.component({
         return $.evolve({ paused: true, paletteOpen: false });
       },
       PlaybackEnded: () => $.evolve({ paused: true }),
-      ScrubTo: ({ frameIdx }) => {
-        labRuntime.scrubTo(frameIdx);
+      SeekMs: ({ targetMs }) => {
+        labRuntime.seekMs(targetMs);
         return $.evolve({
           paletteOpen: false,
           flickerDrawerSide: null,
         });
       },
-      StepFrame: ({ delta }) => (labRuntime.step(delta) ? $.evolve({ paused: true }) : $),
+      StepMs: ({ deltaMs }) => (labRuntime.stepMs(deltaMs) ? $.evolve({ paused: true }) : $),
       ResizedStream: ({ cols, rows }) =>
         cols === $.model.cols && rows === $.model.rows
           ? $
           : $.evolve({ cols, rows, paused: false }),
       SetOpenSelect: ({ key }) => $.evolve({ openSelect: key }),
-      OpenPalette: () => $.evolve({ paletteOpen: true, paletteQuery: "", openSelect: null }),
+      OpenPalette: () =>
+        $.evolve({ paletteOpen: true, paletteQuery: "", openSelect: null, tuneOpen: false }),
       ClosePalette: () => $.evolve({ paletteOpen: false }),
       SetPaletteQuery: ({ query }) => $.evolve({ paletteQuery: query }),
       OpenFlickerDrawer: ({ side }) => $.evolve({ flickerDrawerSide: side }),
@@ -589,6 +808,8 @@ export const Workbench = Html.component({
       group: s.group === "corpus" ? "Corpus" : "Probes",
     }));
     const themeOptions: Array<SelectOption> = model.themes.map((t) => ({ value: t, label: t }));
+    const tuneCount = countActiveTuningOverrides(model);
+    const tuneLabel = tuneCount > 0 ? `Tune (${tuneCount})` : "Tune";
 
     return h.div.class("flex h-dvh w-screen flex-col overflow-hidden bg-surface-1").children(
       // Calm 1-line header
@@ -670,93 +891,59 @@ export const Workbench = Html.component({
         .key("tab-stream")
         .class(model.tab === "stream" ? "flex min-h-0 flex-1 flex-col overflow-hidden" : "hidden")
         .children(
-          // Single calm toolbar
+          // Clutter-free single-row toolbar
           h.div
             .class(
-              "flex flex-none flex-wrap items-center gap-x-2 gap-y-1 border-b border-border bg-surface-1 px-3 py-1.5",
+              "flex flex-none items-center justify-between gap-2 border-b border-border bg-surface-1 px-3 py-1.5",
             )
             .attr("role", "toolbar")
             .children(
-              FluidButton(h, {
-                label: model.paused ? "▶ Play" : "⏸ Pause",
-                variant: "primary",
-                shortcut: "Space",
-                onPress: M.TogglePause(),
-              }),
-              FluidButton(h, {
-                label: "Restart",
-                variant: "ghost",
-                shortcut: "R",
-                onPress: M.RestartStream(),
-              }),
-              FluidSwitch(h, {
-                key: "loop-switch",
-                label: "Loop",
-                checked: model.loop,
-                onToggle: (loop) => M.SetLoop({ loop }),
-              }),
-              h.span.class("mx-0.5 h-4 w-px bg-border").attr("aria-hidden", "true"),
-              FluidSelect(h, {
-                key: "sel-scenario",
-                label: "Scenario",
-                value: model.scenario,
-                open: model.openSelect === "scenario",
-                items: scenarioOptions,
-                widthClass: "max-w-[195px]",
-                onOpenChange: (open) => M.SetOpenSelect({ key: open ? "scenario" : null }),
-                onPick: (scenario) => M.SetScenario({ scenario }),
-              }),
-              FluidSelect(h, {
-                key: "sel-theme",
-                label: "Theme",
-                value: model.theme,
-                open: model.openSelect === "theme",
-                items: themeOptions,
-                onOpenChange: (open) => M.SetOpenSelect({ key: open ? "theme" : null }),
-                onPick: (theme) => M.SetTheme({ theme }),
-              }),
-              FluidSelect(h, {
-                key: "sel-depth",
-                label: "Depth",
-                value: model.depth,
-                open: model.openSelect === "depth",
-                items: DEPTH_OPTIONS,
-                onOpenChange: (open) => M.SetOpenSelect({ key: open ? "depth" : null }),
-                onPick: (v) => M.SetDepth({ depth: v === "256" || v === "16" ? v : "truecolor" }),
-              }),
-              FluidSelect(h, {
-                key: "sel-duration",
-                label: "Duration",
-                value: String(model.durationS),
-                open: model.openSelect === "duration",
-                items: DURATION_OPTIONS,
-                onOpenChange: (open) => M.SetOpenSelect({ key: open ? "duration" : null }),
-                onPick: (v) => M.SetDuration({ durationS: Number(v) }),
-              }),
-              FluidSelect(h, {
-                key: "sel-cadence",
-                label: "Cadence",
-                value: model.cadence,
-                open: model.openSelect === "cadence",
-                items: CADENCE_OPTIONS,
-                onOpenChange: (open) => M.SetOpenSelect({ key: open ? "cadence" : null }),
-                onPick: (v) =>
-                  M.SetCadence({
-                    cadence: v === "steady" || v === "firehose" ? v : "llm",
-                  }),
-              }),
-              FluidSelect(h, {
-                key: "sel-layout",
-                label: "View",
-                value: model.layout,
-                open: model.openSelect === "layout",
-                items: LAYOUT_OPTIONS,
-                onOpenChange: (open) => M.SetOpenSelect({ key: open ? "layout" : null }),
-                onPick: (v) => M.SetLayout({ layout: v === "zero" || v === "fast" ? v : "split" }),
-              }),
+              h.div.class("flex min-w-0 flex-wrap items-center gap-2").children(
+                FluidButton(h, {
+                  label: model.paused ? "▶ Play" : "⏸ Pause",
+                  variant: "primary",
+                  shortcut: "Space",
+                  onPress: M.TogglePause(),
+                }),
+                FluidButton(h, {
+                  label: "Restart",
+                  variant: "ghost",
+                  shortcut: "R",
+                  onPress: M.RestartStream(),
+                }),
+                h.span.class("mx-0.5 h-4 w-px bg-border").attr("aria-hidden", "true"),
+                FluidSelect(h, {
+                  key: "sel-scenario",
+                  label: "Scenario",
+                  value: model.scenario,
+                  open: model.openSelect === "scenario",
+                  items: scenarioOptions,
+                  widthClass: "max-w-[260px]",
+                  onOpenChange: (open) => M.SetOpenSelect({ key: open ? "scenario" : null }),
+                  onPick: (scenario) => M.SetScenario({ scenario }),
+                }),
+                FluidSelect(h, {
+                  key: "sel-theme",
+                  label: "Theme",
+                  value: model.theme,
+                  open: model.openSelect === "theme",
+                  items: themeOptions,
+                  onOpenChange: (open) => M.SetOpenSelect({ key: open ? "theme" : null }),
+                  onPick: (theme) => M.SetTheme({ theme }),
+                }),
+              ),
+              h.div.class("flex flex-none items-center gap-1.5").children(
+                FluidButton(h, {
+                  label: tuneLabel,
+                  variant: tuneCount > 0 ? "secondary" : "ghost",
+                  active: model.tuneOpen,
+                  title: "Configure cadence, frame cap, highlight deadline, budget, and depth",
+                  onPress: M.ToggleTune(),
+                }),
+              ),
             ),
 
-          // Side-by-side Ghostty panes with zero-VDOM-churn imperative telemetry
+          // Side-by-side Ghostty panes with imperative telemetry
           h.main
             .class("lab-stage")
             .attr("data-single", model.layout === "split" ? "false" : "true")
@@ -784,11 +971,7 @@ export const Workbench = Html.component({
                         .class("term-host")
                         .onMount(
                           MountGhosttyStream({ lane: "fast", theme: model.theme }).pipe(
-                            Mount.map((ev) =>
-                              ev._tag === "Resized"
-                                ? M.ResizedStream({ cols: ev.cols, rows: ev.rows })
-                                : M.StepFrame({ delta: ev.delta }),
-                            ),
+                            Mount.map((ev) => M.ResizedStream({ cols: ev.cols, rows: ev.rows })),
                           ),
                         ),
                     )
@@ -817,23 +1000,19 @@ export const Workbench = Html.component({
                         .class("term-host")
                         .onMount(
                           MountGhosttyStream({ lane: "zero", theme: model.theme }).pipe(
-                            Mount.map((ev) =>
-                              ev._tag === "Resized"
-                                ? M.ResizedStream({ cols: ev.cols, rows: ev.rows })
-                                : M.StepFrame({ delta: ev.delta }),
-                            ),
+                            Mount.map((ev) => M.ResizedStream({ cols: ev.cols, rows: ev.rows })),
                           ),
                         ),
                     )
                 : null,
             ),
 
-          // Fixed-duration zero-VDOM-churn playbar footer
+          // Fixed-duration playbar footer with live FPS meter
           h.footer
             .class(
               [
                 "flex flex-none items-center gap-2.5 border-t border-border",
-                "bg-surface-2 px-3 py-1.5 font-mono text-[11px]",
+                "bg-surface-2 px-3 py-1.5 font-mono text-[12px]",
                 "tabular-nums text-muted-foreground",
               ].join(" "),
             )
@@ -849,15 +1028,15 @@ export const Workbench = Html.component({
                 label: "◀",
                 iconOnly: true,
                 variant: "ghost",
-                title: "Previous frame (Left arrow)",
-                onPress: M.StepFrame({ delta: -1 }),
+                title: "Step back 150ms (Left arrow)",
+                onPress: M.StepMs({ deltaMs: -150 }),
               }),
               FluidButton(h, {
                 label: "▶",
                 iconOnly: true,
                 variant: "ghost",
-                title: "Next frame (Right arrow)",
-                onPress: M.StepFrame({ delta: 1 }),
+                title: "Step forward 150ms (Right arrow)",
+                onPress: M.StepMs({ deltaMs: 150 }),
               }),
               h.div
                 .class("flex min-w-0 flex-1 items-center gap-3")
@@ -903,7 +1082,7 @@ export const Workbench = Html.component({
                     .children(
                       h.div.class("flex items-center gap-2").children(
                         h.span
-                          .class("text-[12px] font-semibold tracking-tight")
+                          .class("text-[13px] font-semibold tracking-tight")
                           .children("Console — Linux 7.x on WebAssembly"),
                         FluidBadge(h, {
                           text: model.sandboxStatus,
@@ -965,12 +1144,12 @@ export const Workbench = Html.component({
                         .class("m-0 text-[15px] font-semibold tracking-tight")
                         .children("Linux 7.x Sandbox"),
                       h.p
-                        .class("m-0 text-[12.5px] leading-5 text-muted-foreground")
+                        .class("m-0 text-[13px] leading-5 text-muted-foreground")
                         .children(SANDBOX_INTRO),
                     ),
                   h.div
                     .class(
-                      "rounded-lg border border-border bg-surface-1 px-3 py-2 font-mono text-[11px] leading-4 text-muted-foreground",
+                      "rounded-lg border border-border bg-surface-1 px-3 py-2 font-mono text-[11.5px] leading-4 text-muted-foreground",
                     )
                     .children(SANDBOX_NOTICE),
                   h.div.class("flex items-center gap-3").children(
@@ -980,7 +1159,7 @@ export const Workbench = Html.component({
                       onPress: M.BootSandbox(),
                     }),
                     h.a
-                      .class("text-[12px] text-muted-foreground underline hover:text-foreground")
+                      .class("text-[12.5px] text-muted-foreground underline hover:text-foreground")
                       .attr("href", "https://github.com/pithings/unkernel")
                       .attr("target", "_blank")
                       .attr("rel", "noopener noreferrer")
@@ -988,6 +1167,9 @@ export const Workbench = Html.component({
                   ),
                 ),
         ),
+
+      // Top-layer Tune Dialog
+      TuneDialog(h, model),
 
       // Top-layer Command Palette (Cmd+K)
       CommandPalette(h, {
@@ -1004,7 +1186,7 @@ export const Workbench = Html.component({
         openSide: model.flickerDrawerSide,
         events: labRuntime.flickers,
         onClose: M.CloseFlickerDrawer(),
-        onJumpFrame: (frameIdx) => M.ScrubTo({ frameIdx }),
+        onJumpMs: (targetMs) => M.SeekMs({ targetMs }),
       }),
     );
   },

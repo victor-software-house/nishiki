@@ -1,4 +1,5 @@
 node_modules/
 dist/
 public/nishiki.wasm
+public/ghostty-vt.wasm
 *.tsbuildinfo

@@ -606,15 +606,19 @@ body,
   transform: translateY(-8px) scale(0.97);
 }
 
-/* Terminal stage grid */
+/* Ambient frosted-glass terminal stage (inspired by unkernel.dev) */
 .lab-stage {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  padding: 10px 12px;
+  gap: 14px;
+  padding: 14px 16px;
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
+  background-color: var(--surface-1);
+  background-image:
+    radial-gradient(ellipse 60% 55% at 22% 18%, rgb(245 184 46 / 0.08), transparent 70%),
+    radial-gradient(ellipse 55% 60% at 78% 78%, rgb(52 211 153 / 0.08), transparent 70%);
 }
 
 .lab-stage[data-single="true"] {
@@ -633,24 +637,76 @@ body,
   min-height: 0;
   display: flex;
   flex-direction: column;
-  border-radius: 9px;
-  border: 1px solid var(--border);
-  background-color: var(--term-bg);
-  box-shadow: var(--shadow-panel);
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background-color: color-mix(in srgb, var(--term-bg) 84%, transparent);
+  backdrop-filter: blur(22px) saturate(1.45);
+  box-shadow:
+    0 20px 50px -16px rgb(0 0 0 / 0.65),
+    inset 0 1px 0 0 rgb(255 255 255 / 0.07);
   overflow: hidden;
 }
 
 .term-host {
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
   min-width: 0;
-  padding: 10px 12px;
+  padding: 10px 14px;
   overflow: hidden;
-  background-color: var(--term-bg);
+  background-color: transparent;
 }
 
 .term-host canvas {
   display: block;
+}
+
+.nk-vt-scrollbar {
+  position: absolute;
+  top: 6px;
+  right: 4px;
+  bottom: 6px;
+  width: 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 140ms ease-out;
+}
+
+.nk-vt-scrollbar-thumb {
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  min-height: 22px;
+  border-radius: 999px;
+  background-color: color-mix(in oklab, var(--foreground) 28%, transparent);
+  transition: background-color 110ms ease-out;
+}
+
+.nk-vt-scrollbar:hover .nk-vt-scrollbar-thumb {
+  background-color: color-mix(in oklab, var(--foreground) 52%, transparent);
+}
+
+.nk-vt-jump-live {
+  position: absolute;
+  right: 18px;
+  bottom: 12px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background-color: color-mix(in srgb, var(--surface-2) 88%, transparent);
+  backdrop-filter: blur(12px);
+  color: var(--fluid-accent);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.45);
+}
+
+.nk-vt-jump-live:hover {
+  background-color: var(--surface-3);
 }
 
 /* Limn-inspired sample tabs & calm playground chrome */
