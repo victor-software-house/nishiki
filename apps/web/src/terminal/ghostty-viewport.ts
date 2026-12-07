@@ -1346,7 +1346,10 @@ export class GhosttyViewport {
 
   /** The span a selection covers, with words and lines grown to their edges. */
   private spanOf(sel: GridSelection): GridSpan {
-    const forward = pointIndex(sel.anchor, this.cols) <= pointIndex(sel.head, this.cols);
+    const anchorIndex = pointIndex(sel.anchor, this.cols);
+    const headIndex = pointIndex(sel.head, this.cols);
+    const forward =
+      anchorIndex < headIndex || (anchorIndex === headIndex && sel.anchor.cell <= sel.head.cell);
     const first = forward ? sel.anchor : sel.head;
     const last = forward ? sel.head : sel.anchor;
     if (sel.unit === "line") {
