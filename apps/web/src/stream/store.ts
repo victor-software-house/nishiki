@@ -300,6 +300,15 @@ class LabRuntime {
     return this.steadyStartMs ?? 0;
   }
 
+  /** Moves the playhead back to the start and clears the last pass's flickers and latencies. */
+  private rewind(): void {
+    this.playheadMs = this.startMs();
+    this.flickers = [];
+    this.fastLatency = [];
+    this.zeroLatency = [];
+    this.executeStep(this.playheadMs, true);
+  }
+
   /**
    * Moves the playhead to where the writing row first reaches the window's last row.
    *
@@ -354,8 +363,7 @@ class LabRuntime {
     this.paused = false;
     if (this.playheadMs >= this.totalDurationMs && this.totalDurationMs > 0) {
       this.currentPass += 1;
-      this.playheadMs = this.startMs();
-      this.executeStep(this.playheadMs, true);
+      this.rewind();
     } else {
       this.emitHud();
     }
@@ -370,9 +378,8 @@ class LabRuntime {
     this.stopLoop();
     this.paused = false;
     this.currentPass = 1;
-    this.playheadMs = this.startMs();
     this.frameTimestamps.length = 0;
-    this.executeStep(this.playheadMs, true);
+    this.rewind();
     this.lastTickPerfMs = performance.now();
     this.scheduleNextTick();
   }
@@ -563,8 +570,7 @@ class LabRuntime {
               return;
             }
             this.currentPass += 1;
-            this.playheadMs = this.startMs();
-            this.executeStep(this.playheadMs, true);
+            this.rewind();
             requestAnimationFrame(() => setLoopFade(false));
             this.lastTickPerfMs = performance.now();
             this.scheduleNextTick();

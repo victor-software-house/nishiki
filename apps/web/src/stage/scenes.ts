@@ -178,7 +178,12 @@ class Backdrop {
         }
       });
     });
-    img.addEventListener("error", () => this.paint(PLAIN_BACKDROP, at));
+    img.addEventListener("error", () => {
+      this.paint(PLAIN_BACKDROP, at);
+      if (this.index === at) {
+        stageLook.setPhoto(null);
+      }
+    });
     img.src = photo.full;
   }
 

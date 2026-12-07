@@ -132,6 +132,7 @@ export class SparkShower {
   private sparks: Array<Spark> = [];
   private ramp: ReadonlyArray<string> = rampFrom("#e3b341");
   private raf: number | null = null;
+  private readonly resize: ResizeObserver;
   private last = 0;
   private seed = 7;
   private owed = 0;
@@ -168,10 +169,9 @@ export class SparkShower {
     view.append(this.canvas);
     document.body.append(this.overlay);
     showers.add(this);
-    this.raf = requestAnimationFrame((now) => {
-      this.last = now;
-      this.frame(now);
-    });
+    this.resize = new ResizeObserver(() => this.wake());
+    this.resize.observe(view);
+    this.wake();
   }
 
   setAccent(accent: string): void {
@@ -182,10 +182,12 @@ export class SparkShower {
     this.enabled = on;
     this.sparks = [];
     this.owed = 0;
+    this.wake();
   }
 
   dispose(): void {
     showers.delete(this);
+    this.resize.disconnect();
     if (this.raf !== null) {
       cancelAnimationFrame(this.raf);
     }
@@ -203,21 +205,40 @@ export class SparkShower {
     return a + this.rnd() * (b - a);
   }
 
+  /** Starts the frame loop again if it stopped while the shower had nothing to draw. */
+  private wake(): void {
+    if (this.raf !== null || !showers.has(this)) {
+      return;
+    }
+    this.raf = requestAnimationFrame((now) => {
+      this.last = now;
+      this.frame(now);
+    });
+  }
+
+  /**
+   * Draws one frame and schedules the next.
+   *
+   * The loop stops while sparks are off, motion is reduced or the view is hidden.
+   * `setEnabled` and a resize of the view start it again.
+   */
   private frame(now: number): void {
-    this.raf = requestAnimationFrame((t) => this.frame(t));
     const dt = Math.min(0.05, (now - this.last) / 1000) || 0;
     this.last = now;
     const box = this.view.getBoundingClientRect();
     const ctx = sizeCanvas(this.canvas, box.width, box.height);
     const octx = sizeCanvas(this.overlay, window.innerWidth, window.innerHeight);
     if (!ctx || !octx) {
+      this.raf = null;
       return;
     }
     ctx.clearRect(0, 0, box.width, box.height);
     octx.clearRect(0, 0, window.innerWidth, window.innerHeight);
     if (!this.enabled || this.calm || box.width === 0) {
+      this.raf = null;
       return;
     }
+    this.raf = requestAnimationFrame((t) => this.frame(t));
     this.step(dt, box);
     this.draw(ctx);
     const win = this.win()?.getBoundingClientRect();
