@@ -146,12 +146,21 @@ export class SparkShower {
   private enabled = sparksOn;
   private readonly calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  private readonly view: HTMLElement;
+  private readonly win: () => Element | null;
+  private readonly source: SparkSource;
+  private readonly ready: () => boolean;
+
   constructor(
-    private readonly view: HTMLElement,
-    private readonly win: () => Element | null,
-    private readonly source: SparkSource,
-    private readonly ready: () => boolean,
+    view: HTMLElement,
+    win: () => Element | null,
+    source: SparkSource,
+    ready: () => boolean,
   ) {
+    this.view = view;
+    this.win = win;
+    this.source = source;
+    this.ready = ready;
     this.canvas = document.createElement("canvas");
     this.canvas.className = "fx";
     this.overlay = document.createElement("canvas");
