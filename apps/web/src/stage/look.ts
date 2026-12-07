@@ -9,6 +9,7 @@ export interface ColourLift {
 
 /** The accent picked by hand for the themes the stage shows first. */
 const ACCENTS = new Map<string, string>([
+  ["github-dark-default", "#e3b341"],
   ["vesper", "#ffc799"],
   ["rose-pine", "#f6c177"],
   ["nord", "#ebcb8b"],
@@ -16,7 +17,6 @@ const ACCENTS = new Map<string, string>([
   ["tokyo-night", "#e0af68"],
   ["everforest-dark", "#dbbc7f"],
   ["catppuccin-mocha", "#f9e2af"],
-  ["github-dark-default", "#e3b341"],
 ]);
 
 const FALLBACK_ACCENT = "#e3b341";
