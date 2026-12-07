@@ -647,7 +647,7 @@ export const MountStreamScene = Mount.make("MountStreamScene", { args: {} }, (pa
       observeParts();
       const isWindow = (node: Node) =>
         node instanceof Element &&
-        (node.matches(".win, .view") || node.querySelector(".win > .view"));
+        (node.matches(".hero, .win, .view") || node.querySelector(".hero, .win > .view"));
       const views = new MutationObserver((records) => {
         if (records.some((r) => [...r.addedNodes, ...r.removedNodes].some(isWindow))) {
           observeParts();
