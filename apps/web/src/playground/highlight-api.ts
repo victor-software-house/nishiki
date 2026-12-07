@@ -80,20 +80,39 @@ export interface TokenSpan {
 
 /** The text node and offset at a character offset into the text of `root`. */
 export function pointAt(root: Node, offset: number): TextPoint {
+  return textCursor(root)(offset);
+}
+
+/**
+ * Finds the text point at each of a rising series of character offsets into the text of `root`.
+ *
+ * It walks the text nodes of `root` once across all the calls, so the offsets must not fall.
+ */
+export function textCursor(root: Node): (offset: number) => TextPoint {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  let left = Math.max(0, offset);
-  let last: Text | null = null;
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    if (!isText(node)) {
-      continue;
+  const nextText = (): Text | null => {
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (isText(node)) {
+        return node;
+      }
     }
-    last = node;
-    if (left <= node.data.length) {
-      return { node, offset: left };
+    return null;
+  };
+  let node = nextText();
+  let start = 0;
+  return (offset) => {
+    let left = Math.max(0, offset) - start;
+    while (node && left > node.data.length) {
+      const next = nextText();
+      if (!next) {
+        return { node, offset: node.data.length };
+      }
+      start += node.data.length;
+      left -= node.data.length;
+      node = next;
     }
-    left -= node.data.length;
-  }
-  return last ? { node: last, offset: last.data.length } : { node: root, offset: 0 };
+    return node ? { node, offset: Math.max(0, left) } : { node: root, offset: 0 };
+  };
 }
 
 /** The character offset of a line's first character in `result`. */
