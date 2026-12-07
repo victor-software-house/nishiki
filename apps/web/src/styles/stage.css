@@ -610,6 +610,20 @@ html[data-loop-fade="true"] .win .view canvas:not(.fx) {
   color: var(--mut);
 }
 
+.page[data-tab="stream"] .nk-vt-scroll:not(:focus) {
+  overflow-y: hidden;
+}
+
+@media (pointer: coarse) {
+  .page[data-tab="stream"] .nk-vt-scroll {
+    overflow-y: hidden;
+  }
+}
+
+.hero[data-faded] {
+  pointer-events: none;
+}
+
 .win > .foot,
 .stage + .transport {
   position: sticky;
@@ -1103,6 +1117,15 @@ html.settled .hero h1 .ln1,
 html.settled .hero h1 .ln2 {
   opacity: 1;
   animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.settled .hero h1,
+  html.settled .hero .lede,
+  html.settled .hero .row > * {
+    opacity: calc(1 - var(--focus, 0) * 1.4);
+    translate: 0 calc(var(--focus, 0) * 40px);
+  }
 }
 
 @media (max-height: 760px) {

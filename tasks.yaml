@@ -240,6 +240,12 @@ queue:
     acceptance:
       - The space above the window shrinks on large screens; small screens keep their layout.
       - Scrolling grows the window without a jump or a stream restart.
+      - A wheel gesture glides, slows near the window and ends where the window fills the screen; the next gesture reaches the footer.
+      - The terminal view never scrolls back while the page scrolls.
+    notes:
+      - 'Open: the spark overlay crosses the sticky transport bar.'
+      - 'Open: at 953x572 the rest state shows two text rows above the bar.'
+      - 'Unchecked: a real trackpad, a notched mouse wheel, Safari, Firefox and touch.'
 
   - id: NSK-049
     title: Show the web demo Tune options in a side panel

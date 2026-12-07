@@ -23,6 +23,7 @@ import { MountPlayground } from "@/playground/playground-mount";
 import { MountLinuxSandbox, sendSandboxCommand } from "@/sandbox/sandbox-mount";
 import { boot } from "@/stage/boot";
 import { MountCopyInstall } from "@/stage/install";
+import { FOCUS_MARGIN_PX, MountPageScroll, PAGE_SCROLL_EVENT } from "@/stage/page-scroll";
 import { stageLook } from "@/stage/look";
 import { backdrop, MountBackdrop, MountSceneCaption, PLAIN_BACKDROP, SCENES } from "@/stage/scenes";
 import { setSparksOn, SparkShower } from "@/stage/sparks";
@@ -42,9 +43,6 @@ const STREAM_ROW_PX = 26;
 
 /** The fewest and the most rows the stream window shows. */
 const STREAM_ROWS = { min: 8, max: 60 } as const;
-
-/** The page margin kept above and below the stream window once the page scrolls to it. */
-const STREAM_MARGIN_PX = 16;
 
 /** The stream font follows the window width, as on the hero page: 12 px to 14.5 px. */
 function streamCell(): CellStyle {
@@ -74,23 +72,24 @@ function streamHeight(host: HTMLElement, rowHeight: number): number {
       ? shared.offsetHeight + Number.parseFloat(getComputedStyle(shared).marginTop)
       : 0;
   const free =
-    (page?.clientHeight ?? window.innerHeight) - top - padding - transport - 2 * STREAM_MARGIN_PX;
+    (page?.clientHeight ?? window.innerHeight) - top - padding - transport - 2 * FOCUS_MARGIN_PX;
   return Math.max(STREAM_ROWS.min * rowHeight, Math.min(STREAM_ROWS.max * rowHeight, free));
 }
 
 /** Empty rows kept below the writing row in the stream window. */
 const STREAM_SPARE_ROWS = 3;
 
-/** The rows of the stream view below the transport bar or the bottom of the screen. */
-function hiddenRows(host: HTMLElement, rowHeight: number): number {
+/** How much of the stream view lies below the transport bar or the bottom of the screen, in CSS pixels. */
+function hiddenHeight(host: HTMLElement): number {
   const page = host.closest<HTMLElement>(".page");
   const bar =
     host.closest(".win")?.querySelector<HTMLElement>(".foot") ??
     page?.querySelector<HTMLElement>(".transport");
   const limit =
     (page?.getBoundingClientRect().bottom ?? window.innerHeight) - (bar?.offsetHeight ?? 0);
-  const hidden = host.getBoundingClientRect().bottom - limit;
-  return hidden > 0 ? Math.ceil(hidden / rowHeight) : 0;
+  const style = getComputedStyle(host);
+  const viewBottom = host.getBoundingClientRect().bottom - Number.parseFloat(style.paddingBottom);
+  return Math.max(0, viewBottom - limit);
 }
 
 const TABS: ReadonlyArray<{ readonly value: TabKind; readonly label: string }> = [
@@ -295,15 +294,28 @@ const MountGhosttyStream = Mount.makeStream(
             shower.setAccent(stageLook.accent);
             const page = host.closest<HTMLElement>(".page");
             const reveal = () => {
-              term.setSpareRows(STREAM_SPARE_ROWS + hiddenRows(host, term.rowHeight()));
+              term.setBottomInset(hiddenHeight(host));
             };
             reveal();
-            page?.addEventListener("scroll", reveal, { passive: true });
+            page?.addEventListener(PAGE_SCROLL_EVENT, reveal);
             const resized = new ResizeObserver(reveal);
             resized.observe(host);
+            const history = host.querySelector<HTMLElement>(".nk-vt-scroll");
+            const release = () => {
+              history?.blur();
+            };
+            const releaseOnEscape = (ev: KeyboardEvent) => {
+              if (ev.key === "Escape") {
+                release();
+              }
+            };
+            history?.addEventListener("pointerleave", release);
+            history?.addEventListener("keydown", releaseOnEscape);
             unreveal = () => {
-              page?.removeEventListener("scroll", reveal);
+              page?.removeEventListener(PAGE_SCROLL_EVENT, reveal);
               resized.disconnect();
+              history?.removeEventListener("pointerleave", release);
+              history?.removeEventListener("keydown", releaseOnEscape);
             };
             unlook = stageLook.subscribe(() => {
               term.setCursorColour(stageLook.accent);
@@ -1460,6 +1472,7 @@ export const Workbench = Html.component({
       h.div
         .class("page")
         .attr("data-tab", model.tab)
+        .onMount(MountPageScroll({}))
         .children(
           StageHeader(h, model),
           StreamTab(h, model),
