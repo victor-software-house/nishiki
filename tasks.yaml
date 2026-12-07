@@ -168,10 +168,18 @@ queue:
       nishiki already lexes, and of the <?xml and <?php first lines.
     blocked_by: []
     acceptance:
-      - A first line that opens with <?xml or <?php names XML or PHP through the detector's first-line readers, each with a test.
-      - detect_filename names a language for .pyx, .gemspec, .podspec, .phtml, .ipynb, .xaml, .xslt, .rss, .shtml, .inl, .ipp, .es6, .ltx and .mdown, each with a test.
+      - >-
+        A first line that opens with <?xml or <?php names XML or PHP
+        through the detector's first-line readers, each with a test.
+      - >-
+        detect_filename names a language for .pyx, .gemspec, .podspec, .phtml,
+        .ipynb, .xaml, .xslt, .rss, .shtml, .inl, .ipp, .es6, .ltx and .mdown,
+        each with a test.
     notes:
-      - '2026-12-07 00:28 BRT, found while a consumer moved from syntect and two-face to nishiki 0.2.0-rc.4: of the 599 file names and extensions two-face answers, 225 are not detected.'
+      - >-
+        2026-12-07 00:28 BRT, found while a consumer moved from syntect and
+        two-face to nishiki 0.2.0-rc.4: of the 599 file names and extensions
+        two-face answers, 225 are not detected.
 archive:
   - id: NSK-038
     title: >-
