@@ -610,6 +610,14 @@ html[data-loop-fade="true"] .win .view canvas:not(.fx) {
   color: var(--mut);
 }
 
+.win > .foot,
+.stage + .transport {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: rgb(var(--glass-rgb), 0.72);
+}
+
 .transport {
   margin-top: 14px;
   border-radius: 14px;

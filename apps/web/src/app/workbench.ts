@@ -41,13 +41,9 @@ const DOCS_URL = "https://docs.rs/nishiki";
 const STREAM_ROW_PX = 26;
 
 /** The fewest and the most rows the stream window shows. */
-const STREAM_ROWS = { min: 8, max: 26 } as const;
+const STREAM_ROWS = { min: 8, max: 60 } as const;
 
-/**
- * The page margin kept under the transport bar.
- *
- * It is smaller than the top padding of the line under the windows, so that line starts below the fold.
- */
+/** The page margin kept above and below the stream window once the page scrolls to it. */
 const STREAM_MARGIN_PX = 16;
 
 /** The stream font follows the window width, as on the hero page: 12 px to 14.5 px. */
@@ -57,21 +53,16 @@ function streamCell(): CellStyle {
 }
 
 /**
- * The view height that lets the whole stream window fit on screen, transport bar included.
+ * The view height that lets the stream window fill the screen once the page scrolls down to it.
  *
+ * At rest the heading sits above the window, so the window runs past the bottom of the screen.
+ * The transport bar sticks to the bottom of the screen, and `hiddenRows` keeps the writing row above it.
  * The transport bar sits inside a single window, or under the stage when two windows compare.
- * The top is summed from offsets, so the reveal's transforms do not move it.
  */
 function streamHeight(host: HTMLElement, rowHeight: number): number {
   const page = host.closest<HTMLElement>(".page");
-  let top = host.offsetTop;
-  let anchor = host.offsetParent;
-  for (let el = host.parentElement; el && el !== page; el = el.parentElement) {
-    if (el === anchor) {
-      top += el.offsetTop;
-      anchor = el.offsetParent;
-    }
-  }
+  const top =
+    host.getBoundingClientRect().top - (host.closest(".win")?.getBoundingClientRect().top ?? 0);
   const style = getComputedStyle(host);
   const padding = Number.parseFloat(style.paddingTop) + Number.parseFloat(style.paddingBottom);
   const win = host.closest<HTMLElement>(".win");
@@ -83,12 +74,24 @@ function streamHeight(host: HTMLElement, rowHeight: number): number {
       ? shared.offsetHeight + Number.parseFloat(getComputedStyle(shared).marginTop)
       : 0;
   const free =
-    (page?.clientHeight ?? window.innerHeight) - top - padding - transport - STREAM_MARGIN_PX;
+    (page?.clientHeight ?? window.innerHeight) - top - padding - transport - 2 * STREAM_MARGIN_PX;
   return Math.max(STREAM_ROWS.min * rowHeight, Math.min(STREAM_ROWS.max * rowHeight, free));
 }
 
 /** Empty rows kept below the writing row in the stream window. */
 const STREAM_SPARE_ROWS = 3;
+
+/** The rows of the stream view below the transport bar or the bottom of the screen. */
+function hiddenRows(host: HTMLElement, rowHeight: number): number {
+  const page = host.closest<HTMLElement>(".page");
+  const bar =
+    host.closest(".win")?.querySelector<HTMLElement>(".foot") ??
+    page?.querySelector<HTMLElement>(".transport");
+  const limit =
+    (page?.getBoundingClientRect().bottom ?? window.innerHeight) - (bar?.offsetHeight ?? 0);
+  const hidden = host.getBoundingClientRect().bottom - limit;
+  return hidden > 0 ? Math.ceil(hidden / rowHeight) : 0;
+}
 
 const TABS: ReadonlyArray<{ readonly value: TabKind; readonly label: string }> = [
   { value: "stream", label: "Stream" },
@@ -242,6 +245,7 @@ const MountGhosttyStream = Mount.makeStream(
           let vp: GhosttyViewport | null = null;
           let shower: SparkShower | null = null;
           let unlook: (() => void) | null = null;
+          let unreveal: (() => void) | null = null;
           let heroWatch: ResizeObserver | null = null;
           void ensureGhosttyReady().then(() => {
             if (disposed) {
@@ -289,6 +293,18 @@ const MountGhosttyStream = Mount.makeStream(
               () => boot.sparks,
             );
             shower.setAccent(stageLook.accent);
+            const page = host.closest<HTMLElement>(".page");
+            const reveal = () => {
+              term.setSpareRows(STREAM_SPARE_ROWS + hiddenRows(host, term.rowHeight()));
+            };
+            reveal();
+            page?.addEventListener("scroll", reveal, { passive: true });
+            const resized = new ResizeObserver(reveal);
+            resized.observe(host);
+            unreveal = () => {
+              page?.removeEventListener("scroll", reveal);
+              resized.disconnect();
+            };
             unlook = stageLook.subscribe(() => {
               term.setCursorColour(stageLook.accent);
               shower?.setAccent(stageLook.accent);
@@ -314,6 +330,7 @@ const MountGhosttyStream = Mount.makeStream(
               labRuntime.zeroTerm = null;
             }
             unlook?.();
+            unreveal?.();
             heroWatch?.disconnect();
             shower?.dispose();
             vp?.dispose();

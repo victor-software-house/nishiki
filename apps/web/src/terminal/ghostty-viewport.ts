@@ -254,7 +254,7 @@ export class GhosttyViewport {
   private fontBase: string;
   private readonly cellStyle: () => CellStyle;
   private cell: CellStyle;
-  private readonly spareRows: number;
+  private spareRows: number;
   private readonly glide: boolean;
   private readonly fitHeight: ((rowHeight: number) => number) | null;
   private colours: ColourLift | null;
@@ -610,6 +610,19 @@ export class GhosttyViewport {
   writtenLine(): number {
     this.locateCursor(false);
     return this.cursorLine;
+  }
+
+  /** The height of one row, in CSS pixels. */
+  rowHeight(): number {
+    return this.metrics.height;
+  }
+
+  /** Sets how many empty rows stay below the writing row, as when part of the view is out of sight. */
+  setSpareRows(rows: number): void {
+    if (rows !== this.spareRows) {
+      this.spareRows = rows;
+      this.wake();
+    }
   }
 
   /** The writing row from which the view starts to scroll while it follows. */
