@@ -377,8 +377,13 @@ export class GhosttyViewport {
   private dragEdge = 0;
   /** Set when the top band shrinks: the view then stays put until the stream reaches it. */
   private holdFollow = false;
-  /** The follow goal of the last frame: a goal that falls while the view stays put ends the hold. */
-  private lastGoal = 0;
+  /**
+   * The follow goal of the last frame of a hold, null before its first frame.
+   *
+   * A goal that falls while the view stays put ends the hold.
+   * The shrink that starts a hold lowers the goal too, so the first frame only records it.
+   */
+  private heldGoal: number | null = null;
   private readonly wordRows = new Map<number, ReadonlyArray<string>>();
 
   cols = 0;
@@ -818,6 +823,7 @@ export class GhosttyViewport {
     }
     if (inset < this.topInset) {
       this.holdFollow = true;
+      this.heldGoal = null;
     }
     this.topInset = inset;
     if (this.spacerRows < 0) {
@@ -1003,10 +1009,10 @@ export class GhosttyViewport {
           this.followY = goal;
         }
       }
-      if (goal >= this.followY - 0.05 || goal < this.lastGoal - 0.5) {
+      if (goal >= this.followY - 0.05 || (this.heldGoal !== null && goal < this.heldGoal - 0.5)) {
         this.holdFollow = false;
       }
-      this.lastGoal = goal;
+      this.heldGoal = goal;
       const lagCap = rowHeight * Math.max(0.5, this.spareRows - 0.5);
       if (goal - this.followY > lagCap) {
         this.followY = goal - lagCap;
