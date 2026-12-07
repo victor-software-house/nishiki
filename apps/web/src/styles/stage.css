@@ -335,7 +335,7 @@ html:not([data-glass="frosted"]) .glass::after {
   position: absolute;
   inset: 0;
   z-index: 2;
-  padding: 1px;
+  padding: 0.5px;
   border-radius: inherit;
   background: linear-gradient(
     150deg,

@@ -113,9 +113,13 @@ function rimMap(width: number, height: number, radius: number): string {
  * The element takes `--lens`, an SVG filter sized to its box, and the `data-lens` attribute.
  * The stage CSS uses them only while a liquid look is on.
  * Chromium applies SVG filters in `backdrop-filter`.
+ * A browser that rejects them keeps the plain blur, because the element then gets no `--lens`.
  * The returned function removes the filter.
  */
 export function mountLens(el: HTMLElement): () => void {
+  if (!CSS.supports("backdrop-filter", "url(#nk-lens) blur(1px)")) {
+    return () => undefined;
+  }
   const id = `nk-lens-${nextId++}`;
   const filter = document.createElementNS(SVG_NS, "filter");
   filter.id = id;

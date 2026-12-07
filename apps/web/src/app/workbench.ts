@@ -277,10 +277,18 @@ const MountGhosttyStream = Mount.makeStream(
             unlens = win ? mountLens(win) : null;
             const hero = host.closest(".page")?.querySelector(".hero");
             if (hero) {
-              heroWatch = new ResizeObserver(() => term.refit());
+              heroWatch = new ResizeObserver(() => {
+                if (!disposed) {
+                  term.refit();
+                }
+              });
               heroWatch.observe(hero);
             }
-            void document.fonts.ready.then(() => term.refit());
+            void document.fonts.ready.then(() => {
+              if (!disposed) {
+                term.refit();
+              }
+            });
             term.setCursorColour(stageLook.accent);
             shower = new SparkShower(
               host,
