@@ -209,6 +209,77 @@ queue:
     acceptance:
       - The deployed Sandbox tab reports the Linux kernel ready and runs `nishiki --help`.
       - The stream window keeps its blur in Safari and Firefox, with the lens only where the browser supports it.
+
+  - id: NSK-046
+    title: Hold TypeScript tails in Markdown fences under ZeroFlicker
+    scope: crates/nishiki-core/src/document
+    outcome: Streaming every built-in scenario under ZeroFlicker recolours no committed cell.
+    blocked_by: []
+    acceptance:
+      - A stream test replays each built-in scenario under ZeroFlicker and finds zero recolours.
+      - The Hono Cloudflare Workers scenario shows flicker 0 in the web demo.
+    notes:
+      - The demo counted 85 recoloured cells in 12 events on that scenario at 150 tok/s.
+      - 'Each event is TypeScript in a fence: `Hono<`, `async (c`, `(c) =>`.'
+
+  - id: NSK-047
+    title: Keep the web demo sparks visible at 2000 tok/s and above
+    scope: apps/web/src/stage
+    outcome: The spark trail stays visible on the writing row at every speed.
+    blocked_by: []
+    acceptance:
+      - At 2000 and 10000 tok/s, with the frame cap on and off, sparks show on the writing row.
+
+  - id: NSK-048
+    title: Give the web stream window more of the screen
+    scope: apps/web/src
+    outcome: >-
+      On large screens the window takes most of the screen once the reader scrolls
+      down.
+    blocked_by: []
+    acceptance:
+      - The space above the window shrinks on large screens; small screens keep their layout.
+      - Scrolling grows the window without a jump or a stream restart.
+
+  - id: NSK-049
+    title: Show the web demo Tune options in a side panel
+    scope: apps/web/src
+    outcome: Tune opens beside the stream and leaves the stream visible.
+    blocked_by: []
+    acceptance:
+      - Tune is a non-modal side panel and the stream keeps running in view.
+
+  - id: NSK-050
+    title: Merge the web Playground source and preview into one pane
+    scope: apps/web/src/playground
+    outcome: The Playground edits and highlights in one pane, with token details at the side.
+    blocked_by: []
+    acceptance:
+      - One pane edits and highlights, with no solid background.
+      - Token details sit in a fixed-width side column, so hover moves nothing.
+      - A wrap toggle sits in the Playground toolbar.
+
+  - id: NSK-051
+    title: Use the ghostty-wasm package in the web demo
+    scope: apps/web
+    outcome: >-
+      The web demo loads libghostty-vt and its bindings from
+      @victor-software-house/ghostty-wasm.
+    blocked_by: []
+    acceptance:
+      - apps/web depends on a published ghostty-wasm release.
+      - libghostty-vt.ts and the ghostty-vt curl task are gone.
+
+  - id: NSK-052
+    title: Split the web workbench into per-tab modules
+    scope: apps/web/src
+    outcome: >-
+      Each tab lives in its own module, and kit components replace hand-written
+      duplicates.
+    blocked_by: []
+    acceptance:
+      - workbench.ts holds only the shell and routing; each tab has its own module.
+      - Each Fluid component that duplicates an @effect/ui-kit component is replaced by it.
 archive:
   - id: NSK-041
     title: Remove comments in apps/web that credit other sites for its styles
