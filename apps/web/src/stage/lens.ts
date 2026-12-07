@@ -7,15 +7,15 @@ const GLASS_LOOKS: Record<
   { readonly blurPx: number; readonly saturate: number; readonly tint: number }
 > = {
   frosted: { blurPx: 14, saturate: 1.15, tint: 0.3 },
-  liquid: { blurPx: 10, saturate: 1.7, tint: 0.22 },
-  clear: { blurPx: 5, saturate: 1.9, tint: 0.15 },
+  liquid: { blurPx: 6, saturate: 1.6, tint: 0.2 },
+  clear: { blurPx: 2, saturate: 1.8, tint: 0.14 },
 };
 
 /** How far in from the edge the rim bends what lies behind the glass, in CSS pixels. */
-const RIM_PX = 20;
+const RIM_PX = 30;
 
 /** How far the rim moves what lies behind it at the very edge, in CSS pixels. */
-const SHIFT_PX = 12;
+const SHIFT_PX = 22;
 
 /** The displacement map's resolution, as a share of the element's size. */
 const MAP_SCALE = 0.5;

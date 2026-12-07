@@ -1045,12 +1045,10 @@ html[data-loop-fade="true"] .win .view canvas:not(.fx) {
 
 @keyframes tabin {
   from {
-    opacity: 0;
     transform: translateY(6px);
   }
 
   to {
-    opacity: 1;
     transform: none;
   }
 }
