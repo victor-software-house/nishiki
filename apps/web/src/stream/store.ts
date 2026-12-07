@@ -598,7 +598,7 @@ class LabRuntime {
   }
 
   private scheduleNextTick(): void {
-    if (this.paused || !this.tabVisible || !this.ready) {
+    if (this.paused || !this.tabVisible || !this.ready || this.lastError !== null) {
       return;
     }
     if (this.pacing.frameCap === "uncapped") {
