@@ -116,7 +116,7 @@ describe("Workbench Play (TestHost)", () => {
 
       assert.isTrue(play.root.model()?.loop);
       yield* play.click(Locator.text("Options", { exact: true }));
-      yield* play.click(Locator.text("Tune", { exact: true }));
+      yield* play.click(Locator.attr("title", "Frame cap, budget, lag, depth and loop"));
       assert.isTrue(play.root.model()?.tuneOpen);
 
       yield* play.click(Locator.attr("role", "switch"));
@@ -150,7 +150,7 @@ describe("Workbench Play (TestHost)", () => {
           yield* play.click(Locator.attr("aria-label", "Pause (Space)"));
           yield* play.click(Locator.attr("aria-label", "Restart (R)"));
           yield* play.click(Locator.text("Options", { exact: true }));
-          yield* play.click(Locator.text("Tune", { exact: true }));
+          yield* play.click(Locator.attr("title", "Frame cap, budget, lag, depth and loop"));
           yield* play.click(Locator.attr("role", "switch"));
           yield* play.click(tabNamed("Sandbox"));
           yield* play.click(Locator.text("Boot Linux 7.x", { exact: true }));

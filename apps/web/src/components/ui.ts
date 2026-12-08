@@ -156,7 +156,7 @@ export function FluidSelect<Msg>(
               h.div
                 .class("ff-popup")
                 .attr("data-fluid-hover-container", "")
-                .onMount(FluidHoverMount({})),
+                .onMount(FluidHoverMount({ scope: props.key })),
             )
             .children(
               select.list(h.div).children(
