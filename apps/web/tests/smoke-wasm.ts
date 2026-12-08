@@ -156,3 +156,37 @@ if (!step.dirty || step.bytes <= 0 || !step.fast.ansi.includes("\x1b[38;2;")) {
   throw new Error("nk_stream_step failed to emit colored live ANSI viewport");
 }
 console.log(`✔ live stream session passed: ${opened.totalChunks} chunks, step@2.4s=${step.bytes}B`);
+
+const SCENARIOS = [
+  "agent-uv-docker",
+  "agent-hono-workers",
+  "polyglot-md",
+  "recolor-stress",
+  "rust-deep",
+];
+const SPEEDS = [60, 150, 400, 2000, 10_000, 50_000];
+for (const scenario of SCENARIOS) {
+  for (const tps of SPEEDS) {
+    const session = callJson(exports.nk_stream_open, {
+      scenario,
+      theme: "github-dark-default",
+      depth: "truecolor",
+      tps,
+      cols: 84,
+      rows: 26,
+    }) as { totalChunks: number; totalDurationMs: number };
+    const end = callJson(exports.nk_stream_step, {
+      targetMs: session.totalDurationMs,
+      deadlineMode: "wait",
+      budgetUs: 0,
+      simLagUs: 0,
+      forceRender: false,
+    }) as { done: boolean; chunks: number };
+    if (!end.done || end.chunks !== session.totalChunks) {
+      throw new Error(
+        `${scenario} at ${tps} tok/s ended at chunk ${end.chunks} of ${session.totalChunks}; expected every chunk`,
+      );
+    }
+  }
+}
+console.log(`✔ every scenario ends on its last chunk at ${SPEEDS.join(", ")} tok/s`);

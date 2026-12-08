@@ -68,6 +68,9 @@ pub(crate) fn build_chunks(text: &str) -> Vec<Range<usize>> {
 
 /// Maps chunks onto constant-velocity arrival timestamps matching `tps`
 /// tokens per second.
+///
+/// No chunk arrives after `duration_ms`, so a step to the end delivers every chunk.
+/// The product and quotient for the last chunk can round one unit past it.
 pub(crate) fn build_schedule(text: &str, tps: f64) -> (Vec<ScheduledChunk>, f64) {
     let duration_ms = duration_ms_for_tps(text.len(), tps);
     let ranges = build_chunks(text);
@@ -77,7 +80,7 @@ pub(crate) fn build_schedule(text: &str, tps: f64) -> (Vec<ScheduledChunk>, f64)
         let end_f = f64::from(u32::try_from(range.end).unwrap_or(u32::MAX));
         out.push(ScheduledChunk {
             range,
-            arrive_ms: duration_ms * end_f / total_bytes_f,
+            arrive_ms: (duration_ms * end_f / total_bytes_f).min(duration_ms),
         });
     }
     (out, duration_ms)
