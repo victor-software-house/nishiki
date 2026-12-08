@@ -107,9 +107,18 @@ export function mix(a: Rgb, b: Rgb, k: number): Rgb {
 /** The contrast a lifted colour reaches on its ground: the WCAG minimum for large text and interface parts. */
 const LIFT_CONTRAST = 3;
 
+/** The luminance where white and black contrast equally with a colour. */
+const MID_LUMINANCE = 0.18;
+
+/** Whether dark text reads better than light text on this colour. */
+export function isLight(c: Rgb): boolean {
+  return luminance(c) > MID_LUMINANCE;
+}
+
 /**
- * Raises a colour's OKLCH lightness until it reads on `ground`.
+ * Moves a colour's OKLCH lightness away from `ground` until it reads there.
  *
+ * It raises the lightness on a dark ground and lowers it on a light one.
  * Hue and chroma stay, so a theme keeps its colour.
  * Chroma drops only where sRGB cannot show it at the new lightness.
  */
@@ -118,8 +127,9 @@ export function lift(c: Rgb, ground: Rgb): Rgb {
     return c;
   }
   const [start, chroma, hue] = toOklch(c);
+  const step = isLight(ground) ? -0.01 : 0.01;
   let out = c;
-  for (let L = start + 0.01; L <= 1; L += 0.01) {
+  for (let L = start + step; L >= 0 && L <= 1; L += step) {
     out = fromOklch(L, chroma, hue);
     if (contrast(out, ground) >= LIFT_CONTRAST) {
       break;
