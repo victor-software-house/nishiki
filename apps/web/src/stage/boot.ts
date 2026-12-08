@@ -26,6 +26,15 @@ export function fontsReady(): Promise<void> {
 }
 
 /**
+ * Ends the reveal at once, so the scene's own fades take over the heading.
+ *
+ * The stream scene calls it on its first move, which can come before the reveal ends.
+ */
+export function settleReveal(): void {
+  document.documentElement.classList.add("settled");
+}
+
+/**
  * Starts the reveal on the next frame.
  *
  * Every `.rv` element comes into focus at its own delay.
@@ -41,8 +50,6 @@ export function startReveal(): void {
       },
       calm ? 0 : SPARKS_AFTER_MS,
     );
-    setTimeout(() => {
-      document.documentElement.classList.add("settled");
-    }, SETTLED_AFTER_MS);
+    setTimeout(settleReveal, SETTLED_AFTER_MS);
   });
 }
