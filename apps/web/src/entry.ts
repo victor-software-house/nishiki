@@ -1,7 +1,7 @@
 import { BrowserHost } from "@effect/ui/html";
 import { Effect, Layer } from "effect";
 import type { WorkbenchProps } from "@/app/model";
-import { Workbench } from "@/app/workbench";
+import { WorkbenchLive } from "@/app/workbench";
 import { fontsReady, startReveal } from "@/stage/boot";
 import { stageLook } from "@/stage/look";
 import { ensureGhosttyReady, registerThemePalettes } from "@/terminal/ghostty-viewport";
@@ -39,6 +39,8 @@ if (!host) {
 }
 
 const props = await loadWorkbenchProps();
-Layer.launch(Layer.suspend(() => BrowserHost.mount(Workbench, props, host))).pipe(Effect.runFork);
+Layer.launch(Layer.suspend(() => BrowserHost.mount(WorkbenchLive, props, host))).pipe(
+  Effect.runFork,
+);
 startReveal();
 scheduleIdlePreloads();
