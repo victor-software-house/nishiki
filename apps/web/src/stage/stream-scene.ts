@@ -1,6 +1,5 @@
 import { Component, Mount } from "@effect/ui";
 import { Effect } from "effect";
-import { settleReveal } from "@/stage/boot";
 import { requestFrame } from "@/stage/frame-clock";
 
 /**
@@ -496,7 +495,7 @@ export const MountStreamScene = Mount.make("MountStreamScene", { args: {} }, (pa
           return;
         }
         const down = STATES.indexOf(next) > STATES.indexOf(state);
-        settleReveal();
+        document.documentElement.classList.add("scene-moved");
         state = next;
         const delay = down ? CUES.down : CUES.up;
         const now = performance.now();
