@@ -983,7 +983,7 @@ export class GhosttyViewport {
   /**
    * The scroll position that keeps the writing row `spareRows` above the view's bottom edge.
    *
-   * An ended stream keeps its last row on the bottom edge.
+   * An ended stream keeps its last row on the bottom edge, with no part of a row below it.
    * With `glide`, the position moves through the writing row as the row fills.
    * Without it, the position stays on whole rows.
    */
@@ -994,7 +994,7 @@ export class GhosttyViewport {
       const hidden = Math.ceil(this.topInset / rowHeight);
       return Math.max(0, this.cursorLine + 1 + spare + hidden - this.visibleRows) * rowHeight;
     }
-    const frac = Math.min(1, this.cursorCol / Math.max(8, this.rowWidth));
+    const frac = this.ended ? 0 : Math.min(1, this.cursorCol / Math.max(8, this.rowWidth));
     return Math.max(
       0,
       (this.cursorLine + 1 + spare + frac) * rowHeight + this.topInset - this.viewHeight,
