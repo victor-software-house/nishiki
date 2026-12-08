@@ -1,15 +1,32 @@
 import { Mount } from "@effect/ui";
-import { Effect, Queue, Schema, Stream } from "effect";
+import { Effect, Queue, Stream } from "effect";
+import {
+  caretAtPoint,
+  lineColAt,
+  readSelection,
+  textOffsetOf,
+  tokenSpanOf,
+  wrappedRows,
+  writeSelection,
+} from "@/playground/caret";
 import {
   clearCustomHighlights,
-  pointAt,
   renderWithCustomHighlightApi,
   setActiveTokenHighlight,
   setHoverTokenHighlight,
   supportsCustomHighlightApi,
   textCursor,
 } from "@/playground/highlight-api";
-import type { TextPoint, TokenSpan } from "@/playground/highlight-api";
+import {
+  buildInspectorContent,
+  buildPaletteDots,
+  composeIn,
+  el,
+  findTokenAt,
+  shortSampleLabel,
+} from "@/playground/inspector";
+import type { RenderMode, StabilityMode } from "@/playground/persistence";
+import { loadPersisted, savePersisted } from "@/playground/persistence";
 import { PLAYGROUND_SAMPLES } from "@/playground/samples";
 import { hexRgb, isLight } from "@/stage/colour";
 import type {
@@ -20,329 +37,6 @@ import type {
   TokenInfo,
 } from "@/wasm/nishiki-wasm";
 import { loadNishikiWasm } from "@/wasm/nishiki-wasm";
-
-const STORAGE_KEY = "nishiki.playground.v1";
-const MAX_STORAGE_BYTES = 200 * 1024;
-
-type RenderMode = "html" | "highlight-api";
-type StabilityMode = "fast" | "balanced" | "zero-flicker";
-
-interface PersistedState {
-  readonly sampleId: string;
-  readonly language: string;
-  readonly theme: string;
-  readonly renderMode: RenderMode;
-  readonly stability: StabilityMode;
-  readonly code: string;
-}
-
-const PersistedSchema = Schema.Struct({
-  sampleId: Schema.String,
-  language: Schema.String,
-  theme: Schema.String,
-  renderMode: Schema.Literals(["html", "highlight-api"]),
-  stability: Schema.Literals(["fast", "balanced", "zero-flicker"]),
-  code: Schema.String,
-});
-
-function loadPersisted(): PersistedState | null {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return null;
-    }
-    const parsed: unknown = JSON.parse(raw);
-    return Schema.decodeUnknownSync(PersistedSchema)(parsed);
-  } catch {
-    return null;
-  }
-}
-
-function savePersisted(state: PersistedState): void {
-  try {
-    const encoded = JSON.stringify(state);
-    if (encoded.length <= MAX_STORAGE_BYTES) {
-      window.localStorage.setItem(STORAGE_KEY, encoded);
-    }
-  } catch {
-    // Ignore quota or privacy mode errors.
-  }
-}
-
-/** Marks a playground part to compose in, this many milliseconds after the tab shows. */
-function composeIn<T extends HTMLElement>(node: T, delayMs: number): T {
-  node.classList.add("cv");
-  node.style.setProperty("--d", String(delayMs));
-  return node;
-}
-
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className: string,
-  text?: string,
-): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  if (className) {
-    node.className = className;
-  }
-  if (text !== undefined) {
-    node.textContent = text;
-  }
-  return node;
-}
-
-function findTokenAt(
-  result: HighlightResponse,
-  lineIdx: number,
-  utf16Col: number,
-): { readonly lineIdx: number; readonly token: TokenInfo } | null {
-  const line = result.lines[lineIdx];
-  if (!line || line.tokens.length === 0) {
-    return null;
-  }
-  for (const tok of line.tokens) {
-    if (utf16Col >= tok.startUtf16 && utf16Col < tok.endUtf16) {
-      return { lineIdx, token: tok };
-    }
-  }
-  const last = line.tokens.at(-1);
-  return last ? { lineIdx, token: last } : null;
-}
-
-interface LegacyCaretRange {
-  readonly startContainer: Node;
-  readonly startOffset: number;
-}
-
-interface CaretPointDocument {
-  readonly caretPositionFromPoint?: (
-    x: number,
-    y: number,
-  ) => {
-    readonly offsetNode: Node;
-    readonly offset: number;
-  } | null;
-  readonly caretRangeFromPoint?: (x: number, y: number) => LegacyCaretRange | null;
-}
-
-/** The text node and offset under a point on the screen. */
-function caretAtPoint(clientX: number, clientY: number): TextPoint | null {
-  const caretDoc: CaretPointDocument = document;
-  if (typeof caretDoc.caretPositionFromPoint === "function") {
-    const pos = caretDoc.caretPositionFromPoint(clientX, clientY);
-    return pos ? { node: pos.offsetNode, offset: pos.offset } : null;
-  }
-  if (typeof caretDoc.caretRangeFromPoint === "function") {
-    const range = caretDoc.caretRangeFromPoint(clientX, clientY);
-    return range ? { node: range.startContainer, offset: range.startOffset } : null;
-  }
-  return null;
-}
-
-/** The character offset of a DOM point into the text of `root`. */
-function textOffsetOf(root: HTMLElement, node: Node, offset: number): number {
-  const range = document.createRange();
-  range.selectNodeContents(root);
-  range.setEnd(node, offset);
-  return range.toString().length;
-}
-
-/** The line and the UTF-16 column of a character offset into `text`. */
-/** A line and a UTF-16 column in it. */
-interface LineCol {
-  readonly lineIdx: number;
-  readonly utf16Col: number;
-}
-
-function lineColAt(text: string, offset: number): LineCol {
-  const before = text.slice(0, Math.max(0, Math.min(text.length, offset)));
-  let lineIdx = 0;
-  for (let at = before.indexOf("\n"); at >= 0; at = before.indexOf("\n", at + 1)) {
-    lineIdx += 1;
-  }
-  return { lineIdx, utf16Col: before.length - (before.lastIndexOf("\n") + 1) };
-}
-
-/** A selection as character offsets into the text of the editor. */
-interface TextSelection {
-  readonly start: number;
-  readonly end: number;
-}
-
-/** The character range of a picked token, for the highlight marks. */
-function span(
-  picked: { readonly lineIdx: number; readonly token: TokenInfo } | null,
-): TokenSpan | null {
-  return picked
-    ? {
-        lineIdx: picked.lineIdx,
-        startUtf16: picked.token.startUtf16,
-        endUtf16: picked.token.endUtf16,
-      }
-    : null;
-}
-
-function readSelection(root: HTMLElement): TextSelection | null {
-  const selection = document.getSelection();
-  const range = selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
-  if (!range || !root.contains(range.startContainer) || !root.contains(range.endContainer)) {
-    return null;
-  }
-  return {
-    start: textOffsetOf(root, range.startContainer, range.startOffset),
-    end: textOffsetOf(root, range.endContainer, range.endOffset),
-  };
-}
-
-function writeSelection(root: HTMLElement, selection: TextSelection): void {
-  const start = pointAt(root, selection.start);
-  const end = pointAt(root, selection.end);
-  document.getSelection()?.setBaseAndExtent(start.node, start.offset, end.node, end.offset);
-}
-
-/** The rows a wrapped line takes, from the line boxes its text draws. */
-function wrappedRows(range: Range): number {
-  const tops = new Set<number>();
-  for (const rect of range.getClientRects()) {
-    if (rect.width > 0) {
-      tops.add(Math.round(rect.top));
-    }
-  }
-  return Math.max(1, tops.size);
-}
-
-function buildInspectorContent(
-  container: HTMLElement,
-  result: HighlightResponse,
-  picked: { readonly lineIdx: number; readonly token: TokenInfo } | null,
-): void {
-  container.replaceChildren();
-  if (!picked) {
-    const hintText = [
-      "Hover a token, or put the caret on one, to see its TextMate scope stack,",
-      "the theme rule that coloured it and its interned Stack(u32) handle.",
-      "Drop a VS Code theme or TextMate grammar .json on the code to load it.",
-    ].join(" ");
-    const hint = el("div", "text-[11.5px] text-muted-foreground px-3.5 py-2.5 leading-5", hintText);
-    container.append(hint);
-    return;
-  }
-
-  const { lineIdx, token } = picked;
-  const lineText = result.lines[lineIdx]?.text ?? "";
-  const tokenText = lineText.slice(token.startUtf16, token.endUtf16);
-
-  const head = el("div", "flex flex-col items-start gap-1.5 border-b border-border px-3.5 py-2.5");
-  const tokenCode = el(
-    "code",
-    "rounded border border-border px-1.5 py-0.5 font-mono text-[12px] font-semibold",
-    JSON.stringify(tokenText),
-  );
-  tokenCode.style.color = token.fg;
-  tokenCode.style.backgroundColor = result.themeBg;
-  const spanSummary = [
-    `Ln ${lineIdx + 1}`,
-    `bytes [${token.startByte}, ${token.endByte})`,
-    `utf16 [${token.startUtf16}, ${token.endUtf16})`,
-    `Stack(${token.stackId})`,
-  ].join(" · ");
-  const metaRight = el(
-    "span",
-    "font-mono text-[11px] text-muted-foreground tabular-nums",
-    spanSummary,
-  );
-  head.append(tokenCode, metaRight);
-  container.append(head);
-
-  const grid = el("div", "flex flex-col gap-4 px-3.5 py-3");
-
-  const scopeBox = el("div", "flex flex-col gap-1");
-  scopeBox.append(
-    el(
-      "div",
-      "text-[10px] font-semibold uppercase tracking-wider text-muted-foreground",
-      "TextMate Scope Stack",
-    ),
-  );
-  const scopeList = el("ol", "m-0 flex flex-col gap-0.5 pl-4 font-mono text-[11.5px]");
-  for (let i = 0; i < token.scopes.length; i += 1) {
-    const li = el(
-      "li",
-      i === 0 ? "text-foreground font-semibold" : "text-muted-foreground",
-      token.scopes[i] ?? "",
-    );
-    scopeList.append(li);
-  }
-  scopeBox.append(scopeList);
-
-  const styleBox = el("div", "flex flex-col gap-1.5");
-  styleBox.append(
-    el(
-      "div",
-      "text-[10px] font-semibold uppercase tracking-wider text-muted-foreground",
-      "Theme::explain",
-    ),
-  );
-
-  const fgRow = el("div", "flex items-center gap-2 font-mono text-[11.5px]");
-  const swatch = el("span", "inline-block h-3 w-3 rounded-sm border border-border");
-  swatch.style.backgroundColor = token.fg;
-  const fgLabel = el(
-    "span",
-    "text-foreground",
-    `${token.fg} ← ${token.fgSelector ?? "(theme default)"}`,
-  );
-  fgRow.append(swatch, fgLabel);
-  styleBox.append(fgRow);
-
-  if (token.bg !== null) {
-    const bgRow = el("div", "flex items-center gap-2 font-mono text-[11.5px]");
-    const bgSwatch = el("span", "inline-block h-3 w-3 rounded-sm border border-border");
-    bgSwatch.style.backgroundColor = token.bg;
-    bgRow.append(
-      bgSwatch,
-      el("span", "text-muted-foreground", `bg ${token.bg} ← ${token.bgSelector ?? "(rule)"}`),
-    );
-    styleBox.append(bgRow);
-  }
-
-  if (token.font.length > 0) {
-    styleBox.append(
-      el(
-        "div",
-        "font-mono text-[11.5px] text-muted-foreground",
-        `font: ${token.font.join(", ")} ← ${token.fontSelector ?? "(default)"}`,
-      ),
-    );
-  }
-
-  styleBox.append(
-    el(
-      "div",
-      "font-mono text-[11px] text-muted-foreground",
-      `style: nk-s-${token.styleId} · ${result.themeName} (${result.themeScheme})`,
-    ),
-  );
-
-  grid.append(scopeBox, styleBox);
-  container.append(grid);
-}
-
-function buildPaletteDots(theme: ThemeEntry): HTMLElement {
-  const wrap = el("span", "inline-flex items-center gap-1");
-  const colors = [theme.fg, ...theme.swatches];
-  for (const hex of colors) {
-    const dot = el("span", "inline-block h-2 w-2 rounded-full");
-    dot.style.backgroundColor = hex;
-    wrap.append(dot);
-  }
-  return wrap;
-}
-
-function shortSampleLabel(label: string): string {
-  const idx = label.indexOf(" (");
-  return idx > 0 ? label.slice(0, idx) : label;
-}
 
 interface PlaygroundRuntimeState {
   sampleId: string;
@@ -632,8 +326,8 @@ export const MountPlayground = Mount.makeStream(
               return;
             }
             buildInspectorContent(inspectorPanel, lastResult, hoverToken ?? caretToken);
-            setHoverTokenHighlight(editor, lastResult, span(hoverToken));
-            setActiveTokenHighlight(editor, lastResult, span(caretToken));
+            setHoverTokenHighlight(editor, lastResult, tokenSpanOf(hoverToken));
+            setActiveTokenHighlight(editor, lastResult, tokenSpanOf(caretToken));
           };
 
           const tokenAtOffset = (offset: number) => {
@@ -769,7 +463,7 @@ export const MountPlayground = Mount.makeStream(
                 caretToken ?? (first ? { lineIdx: 0, token: first } : null),
               );
               setHoverTokenHighlight(editor, res, null);
-              setActiveTokenHighlight(editor, res, span(caretToken));
+              setActiveTokenHighlight(editor, res, tokenSpanOf(caretToken));
             });
           };
 
