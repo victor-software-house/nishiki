@@ -257,7 +257,7 @@ export const Workbench = Html.component({
 
   view: (h, model) =>
     h.div.class("shell").children(
-      h.div.key("bg").class("bg").onMount(MountBackdrop({})),
+      h.div.key("bg").class("bg").attr("aria-hidden", "true").onMount(MountBackdrop({})),
       h.div
         .class("page")
         .attr("data-tab", model.tab)

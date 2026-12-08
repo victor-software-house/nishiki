@@ -16,7 +16,12 @@ async function analyzeBlocking(page: Page) {
         v.impact === "critical" ||
         (v.impact === "serious" && v.id !== "color-contrast"),
     )
-    .map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length }));
+    .map((v) => ({
+      id: v.id,
+      impact: v.impact,
+      nodes: v.nodes.length,
+      targets: v.nodes.map((n) => n.target),
+    }));
 }
 
 test("Stream tab has no critical, landmark, or keyboard-scroll axe violations", async ({

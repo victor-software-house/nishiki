@@ -184,8 +184,10 @@ export class SparkShower {
     this.ready = ready;
     this.canvas = document.createElement("canvas");
     this.canvas.className = "fx";
+    this.canvas.setAttribute("aria-hidden", "true");
     this.overlay = document.createElement("canvas");
     this.overlay.className = "fxo";
+    this.overlay.setAttribute("aria-hidden", "true");
     view.append(this.canvas);
     document.body.append(this.overlay);
     showers.add(this);

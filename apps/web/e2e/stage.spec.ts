@@ -103,15 +103,14 @@ test("high-speed stream finishes cleanly, delivers the last chunk, and accepts w
   const scroller = page.locator(".scene .term-host .nk-vt-scroll").first();
   await expect(scroller).toBeVisible();
   const box = await scroller.boundingBox();
+  const stripBox = await page.locator(".scene .win .strip").first().boundingBox();
   expect(box).not.toBeNull();
   if (box) {
-    await page.mouse.move(box.x + 12, box.y + 18);
+    const visibleTop = Math.max(box.y + 18, (stripBox ? stripBox.y + stripBox.height : box.y) + 18);
+    const dragEndY = Math.min(box.y + box.height - 18, visibleTop + 120);
+    await page.mouse.move(box.x + 16, visibleTop);
     await page.mouse.down();
-    await page.mouse.move(
-      box.x + Math.min(280, box.width - 16),
-      box.y + Math.min(180, box.height - 16),
-      { steps: 4 },
-    );
+    await page.mouse.move(box.x + Math.min(280, box.width - 16), dragEndY, { steps: 4 });
     await page.mouse.up();
   }
   await scroller.focus();
