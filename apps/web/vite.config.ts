@@ -12,7 +12,7 @@ const base = process.env.VITE_BASE ?? "/";
  */
 const unkernelDir = fileURLToPath(new URL(".", import.meta.resolve("unkernel/web")));
 const ghosttyWasmDir = fileURLToPath(
-  new URL(".", import.meta.resolve("@victor-software-house/ghostty-wasm/package.json")),
+  new URL(".", import.meta.resolve("@victor-software-house/ghostty-wasm/ghostty-vt-small.wasm")),
 );
 
 /**
