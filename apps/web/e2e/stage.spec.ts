@@ -6,25 +6,25 @@ async function revealStarted(page: Page): Promise<void> {
   await expect(page.locator("html")).toHaveClass(/\bgo\b/);
 }
 
-/** One scroll gesture over the stream window, then the time the scene takes to answer it. */
+/** One scroll gesture over the stream window, then 600 ms on the page clock for the scene to answer it. */
 async function scrollStep(page: Page): Promise<void> {
   await page.mouse.move(600, 400);
   await page.mouse.wheel(0, 120);
-  await page.waitForTimeout(700);
+  await page.clock.runFor(600);
 }
 
 test("a scroll during the load reveal fades the heading and keeps the window's reveal", async ({
   page,
 }) => {
+  await page.clock.install();
   await page.goto("./");
   await revealStarted(page);
-  await page.mouse.move(600, 400);
-  await page.mouse.wheel(0, 120);
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 100));
+  await scrollStep(page);
   const windowReveal = await page
     .locator(".scene .win")
     .evaluate((win) => win.getAnimations().map((a) => a.playState));
   expect(windowReveal, "the window's reveal runs on after the first scroll").toContain("running");
-  await page.waitForTimeout(700);
   await scrollStep(page);
   const heading = await page.locator(".scene .hero h1").evaluate((h1) => {
     const style = getComputedStyle(h1);
