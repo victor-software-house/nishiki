@@ -15,10 +15,12 @@ const ghosttyWasmDir = fileURLToPath(
   new URL(".", import.meta.resolve("@victor-software-house/ghostty-wasm/ghostty-vt-small.wasm")),
 );
 
+const INITIAL_WASM_PREFIXES = ["nishiki_wasm-", "ghostty-vt-small-"] as const;
+
 /**
- * Injects `<link rel="preload" as="fetch" crossorigin>` hints for every
- * content-hashed WebAssembly asset emitted by Rollup so browsers stream and
- * compile WASM modules in parallel with initial document parsing.
+ * Adds `<link rel="preload" as="fetch" crossorigin>` hints for the initial-paint
+ * WebAssembly files (`nishiki_wasm` and `ghostty-vt-small`).
+ * Opt-in sandbox binaries stay out of initial preload so first load stays lean.
  */
 function preloadEmittedWasmPlugin(): Plugin {
   return {
@@ -30,7 +32,13 @@ function preloadEmittedWasmPlugin(): Plugin {
           return html;
         }
         const tags = Object.keys(ctx.bundle)
-          .filter((fileName) => fileName.endsWith(".wasm"))
+          .filter((fileName) => {
+            if (!fileName.endsWith(".wasm")) {
+              return false;
+            }
+            const asset = fileName.slice(fileName.lastIndexOf("/") + 1);
+            return INITIAL_WASM_PREFIXES.some((prefix) => asset.startsWith(prefix));
+          })
           .sort()
           .map(
             (fileName) =>

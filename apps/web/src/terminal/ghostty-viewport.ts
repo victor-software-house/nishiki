@@ -2,7 +2,7 @@ import type {
   GhosttyTerminalScrollViewportTag as GhosttyScrollViewportTag,
   LibGhosttyVtExports,
   RgbColor,
-} from "@victor-software-house/ghostty-wasm";
+} from "@victor-software-house/ghostty-wasm/abi";
 import {
   allocOpaqueHandle,
   GHOSTTY_STYLE_FLAG_BOLD,
@@ -24,7 +24,7 @@ import {
   GhosttyTerminalScrollViewportTag,
   instantiateGhosttyVt,
   parseHexRgb,
-} from "@victor-software-house/ghostty-wasm";
+} from "@victor-software-house/ghostty-wasm/abi";
 import ghosttyVtSmallWasmUrl from "@victor-software-house/ghostty-wasm/ghostty-vt-small.wasm?url";
 import { requestFrame } from "@/stage/frame-clock";
 import type { ColourLift } from "@/stage/look";
