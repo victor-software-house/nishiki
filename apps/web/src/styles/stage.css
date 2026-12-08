@@ -1379,7 +1379,7 @@ html.settled .hero h1 .ln2 {
 }
 
 html.go .tab:not(.hidden) .cv {
-  animation: rv 1s var(--ease) both;
+  animation: rv 0.6s var(--ease) both;
   animation-delay: calc(var(--d, 0) * 1ms);
 }
 

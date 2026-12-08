@@ -1124,7 +1124,7 @@ function SandboxTab(h: H, model: WorkbenchModelType) {
             .children(
               h.div
                 .class("strip cv")
-                .attr("style", revealDelay(120))
+                .attr("style", revealDelay(40))
                 .children(
                   h.div.class("dots").attr("aria-hidden", "true").children(h.i, h.i, h.i),
                   h.div.class("path").children(h.b.children("Linux 7.x"), " on WebAssembly"),
@@ -1168,7 +1168,7 @@ function SandboxTab(h: H, model: WorkbenchModelType) {
               h.div
                 .key(`sandbox-${model.sandboxBootId}`)
                 .class("term-host cv")
-                .attr("style", revealDelay(220))
+                .attr("style", revealDelay(80))
                 .onMount(
                   MountLinuxSandbox({ bootId: model.sandboxBootId }).pipe(
                     Mount.map(({ status, ready }) => M.SandboxStatusUpdated({ status, ready })),
@@ -1180,12 +1180,12 @@ function SandboxTab(h: H, model: WorkbenchModelType) {
             .class("card glass cv")
             .attr("style", revealDelay(0))
             .children(
-              h.h2.class("cv").attr("style", revealDelay(140)).children("Linux 7.x Sandbox"),
-              h.p.class("cv").attr("style", revealDelay(220)).children(SANDBOX_INTRO),
-              h.div.class("notice cv").attr("style", revealDelay(300)).children(SANDBOX_NOTICE),
+              h.h2.class("cv").attr("style", revealDelay(40)).children("Linux 7.x Sandbox"),
+              h.p.class("cv").attr("style", revealDelay(80)).children(SANDBOX_INTRO),
+              h.div.class("notice cv").attr("style", revealDelay(120)).children(SANDBOX_NOTICE),
               h.div
                 .class("row cv")
-                .attr("style", revealDelay(380))
+                .attr("style", revealDelay(160))
                 .children(
                   h.button
                     .class("copy")

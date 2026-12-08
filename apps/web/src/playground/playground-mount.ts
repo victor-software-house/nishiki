@@ -573,10 +573,10 @@ export const MountPlayground = Mount.makeStream(
           statusBar.append(statusLeft, statusRight);
 
           root.append(
-            composeIn(toolbar, 120),
-            composeIn(sampleStrip, 190),
-            composeIn(body, 260),
-            composeIn(statusBar, 360),
+            composeIn(toolbar, 40),
+            composeIn(sampleStrip, 80),
+            composeIn(body, 120),
+            composeIn(statusBar, 160),
           );
           host.replaceChildren(root);
 
