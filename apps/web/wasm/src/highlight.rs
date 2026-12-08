@@ -6,9 +6,10 @@
 use std::collections::{HashMap, HashSet};
 
 use nishiki::{
-    AnsiBackground, AnsiOptions, AnsiRenderer, ColorDepth, DetectionSource, Detector, Document,
-    FontStyle, Grammar, Grammars, Highlighter, HtmlOptions, HtmlRenderer, HtmlWrapper, Language,
-    Stability, Stack, StylePalette, Syntax, Theme, Until, coalesce_utf16_runs, grammars, themes,
+    AnsiBackground, AnsiOptions, AnsiRenderer, Color, ColorDepth, DetectionSource, Detector,
+    Document, FontStyle, Grammar, Grammars, Highlighter, HtmlOptions, HtmlRenderer, HtmlWrapper,
+    Language, Stability, Stack, Style, StylePalette, Syntax, Theme, Until, coalesce_utf16_runs,
+    grammars, themes,
 };
 use serde::{Deserialize, Serialize};
 
@@ -189,6 +190,12 @@ fn parse_stability(raw: Option<&str>) -> Stability {
     }
 }
 
+/// The token background the rendered HTML draws, if any.
+fn drawn_background(style: Style, default_bg: Color, token_backgrounds: bool) -> Option<String> {
+    (token_backgrounds && style.background != default_bg && style.background.a > 0)
+        .then(|| hex_rgb(style.background))
+}
+
 struct RenderedInspection {
     html: String,
     styles: Vec<StyleEntry>,
@@ -269,11 +276,7 @@ fn inspect_document<S: Syntax>(
             let style = explained.style;
             let style_id = palette.intern(style);
 
-            let bg_opt = if style.background != default_bg && style.background.a > 0 {
-                Some(hex_rgb(style.background))
-            } else {
-                None
-            };
+            let bg_opt = drawn_background(style, default_bg, token_backgrounds);
             let scopes: Vec<String> = hl.scopes(stack).map(str::to_owned).collect();
 
             out_tokens.push(InspectedToken {
@@ -309,14 +312,7 @@ fn inspect_document<S: Syntax>(
         .iter()
         .enumerate()
         .map(|(idx, &style)| {
-            let bg_opt = if html_options.token_backgrounds
-                && style.background != default_bg
-                && style.background.a > 0
-            {
-                Some(hex_rgb(style.background))
-            } else {
-                None
-            };
+            let bg_opt = drawn_background(style, default_bg, token_backgrounds);
             StyleEntry {
                 id: u32::try_from(idx).unwrap_or(u32::MAX),
                 fg: hex_rgb(style.foreground),
