@@ -33,8 +33,8 @@ describe("colour", () => {
     },
   );
 
-  it.prop("lift reaches 4.5:1 on a dark ground", [Colour, DarkGround], ([c, ground]) => {
-    assert.isAtLeast(contrast(lift(c, ground), ground), 4.5);
+  it.prop("lift reaches 3:1 on a dark ground", [Colour, DarkGround], ([c, ground]) => {
+    assert.isAtLeast(contrast(lift(c, ground), ground), 3);
   });
 
   it("lift keeps a colour that already reads", () => {

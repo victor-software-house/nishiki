@@ -104,8 +104,8 @@ export function mix(a: Rgb, b: Rgb, k: number): Rgb {
   return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 }
 
-/** The contrast a lifted colour reaches on its ground: WCAG AA for body text. */
-const LIFT_CONTRAST = 4.5;
+/** The contrast a lifted colour reaches on its ground: the WCAG minimum for large text and interface parts. */
+const LIFT_CONTRAST = 3;
 
 /**
  * Raises a colour's OKLCH lightness until it reads on `ground`.

@@ -10,6 +10,7 @@ export interface ColourLift {
 /** The accent picked by hand for the themes the stage shows first. */
 const ACCENTS = new Map<string, string>([
   ["github-dark-default", "#e3b341"],
+  ["monokai", "#e6db74"],
   ["vesper", "#ffc799"],
   ["rose-pine", "#f6c177"],
   ["nord", "#ebcb8b"],
