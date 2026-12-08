@@ -20,7 +20,7 @@ describe("terminal selection", () => {
   });
 
   it("expands double-click word selections cleanly across forward and backward drags", () => {
-    const line0 = [..."hello foo(bar) baz"];
+    const line0 = "hello foo(bar) baz".split("");
     const span = computeSelectionSpan(
       {
         anchor: { line: 0, col: 7, cell: 7 },
