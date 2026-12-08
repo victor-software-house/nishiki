@@ -43,13 +43,15 @@ test("the playground composes in, part by part, when its tab shows", async ({ pa
   await page.goto("./");
   await revealStarted(page);
   await page.getByRole("tab", { name: "Playground" }).click();
-  const delays = await page
-    .locator("#playground-host-shell .cv")
-    .evaluateAll((parts) =>
-      parts.flatMap((part) =>
+  const parts = page.locator("#playground-host-shell .cv");
+  await expect(parts.first()).toBeVisible();
+  const readDelays = () =>
+    parts.evaluateAll((els) =>
+      els.flatMap((part) =>
         part.getAnimations().map((a) => Number(a.effect?.getTiming().delay ?? -1)),
       ),
     );
-  expect(delays.length).toBeGreaterThan(1);
+  await expect.poll(async () => (await readDelays()).length).toBeGreaterThan(1);
+  const delays = await readDelays();
   expect(delays).toEqual([...delays].sort((a, b) => a - b));
 });

@@ -41,7 +41,7 @@ describe("Workbench", () => {
   );
 
   it("story: the palette and the tune dialog are never open together", () => {
-    Story.explore(Workbench, props, {
+    const explored = Story.explore(Workbench, props, {
       messages: [
         WorkbenchMsg.OpenPalette(),
         WorkbenchMsg.ClosePalette(),
@@ -53,5 +53,6 @@ describe("Workbench", () => {
       invariant: (story) => !(story.model.paletteOpen && story.model.tuneOpen),
       depth: 4,
     });
+    assert.isAbove(explored.states, 1);
   });
 });
