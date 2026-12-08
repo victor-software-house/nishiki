@@ -82,15 +82,23 @@ test("the sandbox composes in, part by part, when its tab shows", async ({ page 
 });
 
 test("high-speed stream finishes cleanly, delivers the last chunk, and accepts word selection", async ({
+  context,
   page,
 }) => {
   const errors: Array<string> = [];
   page.on("pageerror", (err) => errors.push(err.message));
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
 
   await page.goto("./?tps=50000&loop=0");
   await revealStarted(page);
 
   await expect(page.getByRole("button", { name: "Play (Space)" })).toBeVisible({ timeout: 15_000 });
+
+  const slider = page.getByRole("slider", { name: "Timeline scrubber" });
+  const nowVal = Number(await slider.getAttribute("aria-valuenow"));
+  const maxVal = Number(await slider.getAttribute("aria-valuemax"));
+  expect(maxVal, "stream has non-zero timeline duration").toBeGreaterThan(0);
+  expect(nowVal, "high-speed stream delivered the final chunk").toBeGreaterThanOrEqual(maxVal - 50);
 
   const scroller = page.locator(".scene .term-host .nk-vt-scroll").first();
   await expect(scroller).toBeVisible();
@@ -102,6 +110,11 @@ test("high-speed stream finishes cleanly, delivers the last chunk, and accepts w
       box.y + Math.min(40, box.height / 2),
     );
   }
+  await scroller.press("Control+Shift+C");
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied.trim().length, "double-click selects and copies a terminal word").toBeGreaterThan(
+    0,
+  );
 
   const scrollMetrics = await scroller.evaluate((el) => ({
     scrollHeight: el.scrollHeight,
