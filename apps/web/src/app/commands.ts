@@ -73,6 +73,7 @@ export class ApplyStageVisuals extends Command.Service<ApplyStageVisuals>()(
   {
     args: {
       theme: Schema.optional(Schema.String),
+      initialBackdrop: Schema.optional(Schema.Number),
       backdrop: Schema.optional(Schema.Number),
       sparks: Schema.optional(SparksSchema),
       applyRootPalette: Schema.optional(Schema.Boolean),
@@ -81,7 +82,7 @@ export class ApplyStageVisuals extends Command.Service<ApplyStageVisuals>()(
   },
 ) {
   static readonly live = this.toLayer(
-    ({ theme, backdrop: nextBackdrop, sparks, applyRootPalette }) =>
+    ({ theme, initialBackdrop, backdrop: nextBackdrop, sparks, applyRootPalette }) =>
       Effect.sync(() => {
         if (theme !== undefined) {
           stageLook.setTheme(theme);
@@ -90,6 +91,9 @@ export class ApplyStageVisuals extends Command.Service<ApplyStageVisuals>()(
             document.documentElement.style.setProperty("--term-bg", pal.bg);
             document.documentElement.style.setProperty("--term-fg", pal.fg);
           }
+        }
+        if (initialBackdrop !== undefined) {
+          backdrop.index = initialBackdrop;
         }
         if (nextBackdrop !== undefined) {
           backdrop.show(nextBackdrop);

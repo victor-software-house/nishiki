@@ -84,7 +84,7 @@ export const Workbench = Html.component({
     }).run(
       ApplyStageVisuals.make({
         theme: validTheme,
-        backdrop: initialBackdrop,
+        initialBackdrop,
         sparks: url.sparks,
         applyRootPalette: true,
       }),
