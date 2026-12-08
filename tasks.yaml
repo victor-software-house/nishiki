@@ -265,17 +265,6 @@ queue:
       - Token details sit in a fixed-width side column, so hover moves nothing.
       - A wrap toggle sits in the Playground toolbar.
 
-  - id: NSK-052
-    title: Split the web workbench into per-tab modules
-    scope: apps/web/src
-    outcome: >-
-      Each tab lives in its own module, and kit components replace hand-written
-      duplicates.
-    blocked_by: []
-    acceptance:
-      - workbench.ts holds only the shell and routing; each tab has its own module.
-      - Each Fluid component that duplicates an @effect/ui-kit component is replaced by it.
-
   - id: NSK-053
     title: Write fast forward frames of the web stream without a terminal reset
     scope: apps/web/wasm/src/stream
@@ -313,15 +302,6 @@ queue:
       - Each component has Story and Scene tests, and named Cases in a .cases.ts file.
       - Every screen matches its frames from before the split in Ego.
 
-  - id: NSK-056
-    title: Test the workbench runtime with Effect UI Play tests
-    scope: web
-    outcome: Play tests run the workbench on TestHost with TestClock and TestAnimationFrames.
-    blocked_by: []
-    acceptance:
-      - Play tests cover playback, loop, restart and the sandbox boot status.
-      - The timeline stays the same for every TestHost flush order.
-
   - id: NSK-057
     title: Cover the web regressions, accessibility and screenshots with Playwright
     scope: web
@@ -339,6 +319,29 @@ queue:
       - 'axe on every tab: region (moderate); the hero, cards and controls sit outside landmarks.'
       - The contrast fix changes the look, so it needs the operator to pick from previews.
 archive:
+  - id: NSK-056
+    title: Test the workbench runtime with Effect UI Play tests
+    scope: web
+    outcome: Play tests run the workbench on TestHost with TestClock and TestAnimationFrames.
+    completed: 2026-12-08T22:00:17
+    evidence:
+      - workbench.play.test.ts covers playback, loop, restart, and sandbox boot.
+      - TestHost flush-order determinism is verified across queued, first, last, and seeded runs.
+    disposition: completed
+
+  - id: NSK-052
+    title: Split the web workbench into per-tab modules
+    scope: apps/web/src
+    outcome: >-
+      Each tab lives in its own module, and kit components replace hand-written
+      duplicates.
+    completed: 2026-12-08T22:00:17
+    evidence:
+      - workbench.ts is split into per-tab views.
+      - FluidButton and FluidBadge delegate to @effect/ui-kit Button.
+      - Unused FluidTabs is removed.
+    disposition: completed
+
   - id: NSK-051
     title: Use the ghostty-wasm package in the web demo
     scope: apps/web
