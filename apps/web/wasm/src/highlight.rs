@@ -40,6 +40,8 @@ pub(crate) struct HighlightRequest {
     pub(crate) filename: Option<String>,
     pub(crate) stability: Option<String>,
     pub(crate) provisional: Option<bool>,
+    /// Paint each token's own theme background, off by default as in Shiki.
+    pub(crate) token_backgrounds: Option<bool>,
 }
 
 #[derive(Serialize)]
@@ -202,6 +204,7 @@ fn inspect_document<S: Syntax>(
     theme: &Theme,
     stability: Stability,
     provisional: bool,
+    token_backgrounds: bool,
 ) -> RenderedInspection {
     let mut doc = Document::for_syntax(highlighter, theme.clone());
     doc.set_stability(stability);
@@ -214,6 +217,7 @@ fn inspect_document<S: Syntax>(
     let html_options = HtmlOptions::builder()
         .wrapper(HtmlWrapper::None)
         .shiki_lines(true)
+        .token_backgrounds(token_backgrounds)
         .build();
     let mut html_renderer = HtmlRenderer::new(html_options);
     let mut html = String::with_capacity(code.len().saturating_mul(3));
@@ -371,6 +375,7 @@ pub(crate) fn highlight(
     let (theme_name, theme) = resolve_theme(&req.theme, custom_themes);
     let stability = parse_stability(req.stability.as_deref());
     let provisional = req.provisional.unwrap_or(false);
+    let token_backgrounds = req.token_backgrounds.unwrap_or(false);
 
     let (requested, detection) = if req.language.eq_ignore_ascii_case("auto") {
         let det = detect(&DetectRequest {
@@ -388,7 +393,14 @@ pub(crate) fn highlight(
     if let Some(&grammar) = custom_grammars.get(&requested) {
         let set = Grammars::new();
         if let Ok(hl) = Highlighter::for_grammar(grammar, &set) {
-            let inspected = inspect_document(hl, &req.code, &theme, stability, provisional);
+            let inspected = inspect_document(
+                hl,
+                &req.code,
+                &theme,
+                stability,
+                provisional,
+                token_backgrounds,
+            );
             return into_response(
                 requested, "custom", detection, theme_name, &theme, inspected,
             );
@@ -397,7 +409,14 @@ pub(crate) fn highlight(
 
     if let Some(lang) = Language::from_name(&requested) {
         let hl = Highlighter::new(lang);
-        let inspected = inspect_document(hl, &req.code, &theme, stability, provisional);
+        let inspected = inspect_document(
+            hl,
+            &req.code,
+            &theme,
+            stability,
+            provisional,
+            token_backgrounds,
+        );
         return into_response(
             lang.id().to_owned(),
             "compiled",
@@ -411,14 +430,28 @@ pub(crate) fn highlight(
     if let Some((grammar, set)) = grammars::load(&requested)
         && let Ok(hl) = Highlighter::for_grammar(grammar, &set)
     {
-        let inspected = inspect_document(hl, &req.code, &theme, stability, provisional);
+        let inspected = inspect_document(
+            hl,
+            &req.code,
+            &theme,
+            stability,
+            provisional,
+            token_backgrounds,
+        );
         return into_response(
             requested, "textmate", detection, theme_name, &theme, inspected,
         );
     }
 
     let hl = Highlighter::new(Language::Markdown);
-    let inspected = inspect_document(hl, &req.code, &theme, stability, provisional);
+    let inspected = inspect_document(
+        hl,
+        &req.code,
+        &theme,
+        stability,
+        provisional,
+        token_backgrounds,
+    );
     into_response(
         "markdown".to_owned(),
         "compiled",
