@@ -695,14 +695,9 @@ export const MountPlayground = Mount.makeStream(
               const elapsedMs = performance.now() - t0;
               lastResult = res;
 
-              const pane = editorScroll.closest<HTMLElement>(".glass");
-              if (pane) {
-                const bg = hexRgb(res.themeBg);
-                pane.dataset["tone"] = isLight(bg) ? "light" : "dark";
-                pane.style.setProperty("--glass-rgb", bg.join(", "));
-              }
-              editorScroll.style.backgroundColor = `color-mix(in srgb, ${res.themeBg} 40%, transparent)`;
-              gutter.style.backgroundColor = `color-mix(in srgb, ${res.themeBg} 88%, transparent)`;
+              const light = isLight(hexRgb(res.themeBg));
+              editorScroll.style.backgroundColor = `color-mix(in srgb, ${res.themeBg} ${light ? 80 : 40}%, transparent)`;
+              gutter.style.backgroundColor = `color-mix(in srgb, ${res.themeBg} ${light ? 86 : 88}%, transparent)`;
               gutter.style.color = `color-mix(in srgb, ${res.themeFg} 42%, transparent)`;
               editor.style.color = res.themeFg;
               editor.style.caretColor = res.themeFg;

@@ -7,10 +7,6 @@ const Channel = Schema.Int.pipe(Schema.check(Schema.isBetween({ minimum: 0, maxi
 const Colour = Schema.Tuple([Channel, Channel, Channel]);
 const DarkChannel = Schema.Int.pipe(Schema.check(Schema.isBetween({ minimum: 0, maximum: 40 })));
 const DarkGround = Schema.Tuple([DarkChannel, DarkChannel, DarkChannel]);
-const LightChannel = Schema.Int.pipe(
-  Schema.check(Schema.isBetween({ minimum: 200, maximum: 255 })),
-);
-const LightGround = Schema.Tuple([LightChannel, LightChannel, LightChannel]);
 
 describe("colour", () => {
   it.prop("hexRgb reads back what rgbHex writes", [Colour], ([c]) => {
@@ -38,18 +34,6 @@ describe("colour", () => {
   );
 
   it.prop("lift reaches 3:1 on a dark ground", [Colour, DarkGround], ([c, ground]) => {
-    assert.isAtLeast(contrast(lift(c, ground), ground), 3);
-  });
-
-  it.prop(
-    "lift never lowers the contrast on a light ground",
-    [Colour, LightGround],
-    ([c, ground]) => {
-      assert.isAtLeast(contrast(lift(c, ground), ground), contrast(c, ground));
-    },
-  );
-
-  it.prop("lift reaches 3:1 on a light ground", [Colour, LightGround], ([c, ground]) => {
     assert.isAtLeast(contrast(lift(c, ground), ground), 3);
   });
 

@@ -1,5 +1,5 @@
 import type { Rgb } from "@/stage/colour";
-import { hexRgb, isLight, lift, mix, rgbHex } from "@/stage/colour";
+import { hexRgb, lift, mix, rgbHex } from "@/stage/colour";
 import type { ThemeEntry } from "@/wasm/nishiki-wasm";
 
 /** Turns a terminal cell colour into the CSS colour that reads on the glass. */
@@ -24,9 +24,6 @@ const FALLBACK_ACCENT = "#e3b341";
 
 /** How much of the theme background tints the glass, from 0 to 1, as `--glass-tint` in `stage.css`. */
 const GLASS_TINT = 0.06;
-
-/** The tint of a light theme's glass, as `--glass-tint` in the light tone of `fluid.css`. */
-const LIGHT_GLASS_TINT = 0.72;
 
 /** The ground under the glass when no photograph is shown. */
 const PLAIN_GROUND: Rgb = [30, 38, 47];
@@ -121,13 +118,11 @@ class StageLook implements ColourLift {
 
   private refresh(): void {
     const bg: Rgb = this.theme ? hexRgb(this.theme.bg) : PLAIN_GROUND;
-    const light = isLight(bg);
-    this.ground = mix(this.photo, bg, light ? LIGHT_GLASS_TINT : GLASS_TINT);
+    this.ground = mix(this.photo, bg, GLASS_TINT);
     this.lifted.clear();
-    const html = document.documentElement;
-    html.dataset["stageTone"] = light ? "light" : "dark";
-    html.style.setProperty("--accent", this.accent);
-    html.style.setProperty("--glass-rgb", bg.join(", "));
+    const root = document.documentElement.style;
+    root.setProperty("--accent", this.accent);
+    root.setProperty("--glass-rgb", bg.join(", "));
     for (const listener of this.listeners) {
       listener();
     }

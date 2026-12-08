@@ -271,7 +271,7 @@ html.go .bg {
 
 .round:hover {
   color: var(--ink);
-  background: rgb(var(--overlay) / 0.07);
+  background: rgb(255 255 255 / 0.07);
 }
 
 /* Hero */
@@ -320,7 +320,7 @@ html.go .bg {
 .glass {
   position: relative;
   isolation: isolate;
-  border: 0.5px solid rgb(var(--overlay) / 0.06);
+  border: 0.5px solid rgb(255 255 255 / 0.06);
   background-color: transparent;
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
   box-shadow: var(--glass-shadow);
@@ -376,12 +376,12 @@ html.go .bg {
   bottom: 8px;
   left: -5px;
   width: 0.5px;
-  background: rgb(var(--overlay) / 0.14);
+  background: rgb(255 255 255 / 0.14);
 }
 
 .clip:hover {
   color: var(--ink);
-  background-color: rgb(var(--overlay) / 0.07);
+  background-color: rgb(255 255 255 / 0.07);
 }
 
 .clip:active {
@@ -426,12 +426,12 @@ html.go .bg {
 
 .nk-pg-icon:hover {
   color: var(--ink);
-  background-color: rgb(var(--overlay) / 0.07);
+  background-color: rgb(255 255 255 / 0.07);
 }
 
 .nk-pg-icon[aria-pressed="true"] {
   color: var(--accent);
-  background-color: rgb(var(--overlay) / 0.09);
+  background-color: rgb(255 255 255 / 0.09);
 }
 
 .nk-pg-code {
@@ -531,7 +531,7 @@ html.go .bg {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: rgb(var(--overlay) / 0.17);
+  background: rgb(255 255 255 / 0.17);
 }
 
 .dots i:first-child {
@@ -577,18 +577,18 @@ html.go .bg {
 
 .path .ff-select-trigger:hover,
 .path .ff-select-trigger[data-popup-open] {
-  background: rgb(var(--overlay) / 0.07);
+  background: rgb(255 255 255 / 0.07);
 }
 
 /* The command palette reads like the scenario menu: the same type, labels and rows. */
 .palette.ff-dialog-popup {
   width: min(520px, calc(100vw - 24px));
-  border: 0.5px solid rgb(var(--overlay) / 0.08);
+  border: 0.5px solid rgb(255 255 255 / 0.08);
   border-radius: 11px;
   background-color: rgb(var(--glass-rgb, 13, 17, 23), 0.56);
   backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 0.7));
   box-shadow:
-    inset 0 0.5px 0 rgb(var(--overlay) / 0.1),
+    inset 0 0.5px 0 rgb(255 255 255 / 0.1),
     0 24px 60px -20px rgb(0 0 0 / 0.7),
     0 2px 6px rgb(0 0 0 / 0.25);
 }
@@ -775,7 +775,7 @@ html[data-loop-fade="true"] .win .view canvas:not(.fx) {
 }
 
 .nk-vt-scrollbar-thumb {
-  background-color: rgb(var(--overlay) / 0.2);
+  background-color: rgb(255 255 255 / 0.2);
 }
 
 .nk-vt-jump-live {
@@ -792,12 +792,12 @@ html[data-loop-fade="true"] .win .view canvas:not(.fx) {
   color: var(--ink);
   font: 12.5px var(--mono);
   box-shadow:
-    inset 0 1px 0 rgb(var(--overlay) / 0.08),
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
     0 12px 30px -10px rgb(0 0 0 / 0.8);
 }
 
 .nk-vt-jump-live:hover {
-  border-color: rgb(var(--overlay) / 0.28);
+  border-color: rgb(255 255 255 / 0.28);
   background: rgb(18 21 26 / 0.9);
 }
 
@@ -963,8 +963,8 @@ html.go .scene .stage::before {
 
 .play:hover,
 .speed:hover {
-  border-color: rgb(var(--overlay) / 0.28);
-  background: rgb(var(--overlay) / 0.05);
+  border-color: rgb(255 255 255 / 0.28);
+  background: rgb(255 255 255 / 0.05);
 }
 
 .foot .plays {
@@ -998,7 +998,7 @@ html.go .scene .stage::before {
 
 .foot .nk-scrubber-track {
   height: 2px;
-  background: rgb(var(--overlay) / 0.15);
+  background: rgb(255 255 255 / 0.15);
 }
 
 .foot .nk-scrubber-fill {
@@ -1091,7 +1091,7 @@ html.go .scene .stage::before {
   height: 12px;
   border-radius: 50%;
   border: 1px solid rgb(0 0 0 / 0.35);
-  box-shadow: 0 0 0 0.5px rgb(var(--overlay) / 0.14);
+  box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.14);
   opacity: 0.72;
   transition:
     box-shadow 0.12s,
@@ -1147,10 +1147,10 @@ html.go .scene .stage::before {
   margin: 26px auto 0;
   padding: 8px 8px 8px 12px;
   border-radius: 14px;
-  border: 1px solid rgb(var(--overlay) / 0.12);
+  border: 1px solid rgb(255 255 255 / 0.12);
   background: rgb(10 12 16 / 0.86);
   box-shadow:
-    inset 0 1px 0 rgb(var(--overlay) / 0.08),
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
     0 18px 50px -12px rgb(0 0 0 / 0.7);
   font: 11.5px var(--mono);
   color: var(--dim);
@@ -1175,7 +1175,7 @@ html.go .scene .stage::before {
   gap: 1px;
   padding: 2px;
   border-radius: 8px;
-  background: rgb(var(--overlay) / 0.06);
+  background: rgb(255 255 255 / 0.06);
 }
 
 .seg button {
@@ -1194,7 +1194,7 @@ html.go .scene .stage::before {
 }
 
 .seg button[aria-pressed="true"] {
-  background: rgb(var(--overlay) / 0.14);
+  background: rgb(255 255 255 / 0.14);
   color: var(--ink);
 }
 
@@ -1208,7 +1208,7 @@ html.go .scene .stage::before {
   height: 24px;
   border-radius: 5px;
   background: #1a222b center / cover;
-  box-shadow: 0 0 0 1px rgb(var(--overlay) / 0.18);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18);
   opacity: 0.72;
   transition:
     opacity 0.12s,
@@ -1246,7 +1246,7 @@ html.go .scene .stage::before {
   height: 28px;
   padding: 0 11px;
   border-radius: 8px;
-  background: rgb(var(--overlay) / 0.06);
+  background: rgb(255 255 255 / 0.06);
   color: var(--mut);
   font: 11.5px var(--mono);
   transition:
@@ -1256,7 +1256,7 @@ html.go .scene .stage::before {
 
 .tunebtn:hover {
   color: var(--ink);
-  background: rgb(var(--overlay) / 0.12);
+  background: rgb(255 255 255 / 0.12);
 }
 
 /* Playground and sandbox panels */
@@ -1312,7 +1312,7 @@ html.go .scene .stage::before {
   padding: 10px 12px;
   border-radius: 9px;
   border: 1px solid var(--hair);
-  background: rgb(var(--overlay) / 0.03);
+  background: rgb(255 255 255 / 0.03);
   font: 11.5px/1.6 var(--mono);
   color: var(--dim);
 }
