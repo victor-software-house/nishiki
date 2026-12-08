@@ -44,6 +44,7 @@ import {
   formatSelectedText,
   MULTI_CLICK_MS,
   MULTI_CLICK_PX,
+  pointIndex,
   spacer,
 } from "@/terminal/selection";
 import { keyEventToVt } from "@/terminal/vt-keys";
@@ -129,6 +130,7 @@ export class GhosttyViewport {
   private readonly fgPtr: number;
   private readonly bgPtr: number;
   private readonly cellRawPtr: number;
+  private readonly paintBuffers: WasmPaintBuffers;
 
   private metrics: CellMetrics;
   private dpr: number;
@@ -241,6 +243,17 @@ export class GhosttyViewport {
     this.fgPtr = api.ghostty_wasm_alloc(4);
     this.bgPtr = api.ghostty_wasm_alloc(4);
     this.cellRawPtr = api.ghostty_wasm_alloc(16);
+    this.paintBuffers = {
+      rowIt: this.rowIt,
+      rowCells: this.rowCells,
+      handleBufPtr: this.handleBufPtr,
+      cellRawPtr: this.cellRawPtr,
+      stylePtr: this.stylePtr,
+      fgPtr: this.fgPtr,
+      bgPtr: this.bgPtr,
+      gbufPtr: this.gbufPtr,
+      utf8Ptr: this.utf8Ptr,
+    };
 
     if (opts.scrollback > 0) {
       new DataView(api.memory.buffer).setUint32(this.scratchPtr, opts.scrollback, true);
@@ -1019,25 +1032,11 @@ export class GhosttyViewport {
     this.full = true;
   }
 
-  private paintBuffers(): WasmPaintBuffers {
-    return {
-      rowIt: this.rowIt,
-      rowCells: this.rowCells,
-      handleBufPtr: this.handleBufPtr,
-      cellRawPtr: this.cellRawPtr,
-      stylePtr: this.stylePtr,
-      fgPtr: this.fgPtr,
-      bgPtr: this.bgPtr,
-      gbufPtr: this.gbufPtr,
-      utf8Ptr: this.utf8Ptr,
-    };
-  }
-
   private paintCells(rowY: number): void {
     paintRowCells(
       {
         api: this.api,
-        buffers: this.paintBuffers(),
+        buffers: this.paintBuffers,
         ctx: this.ctx,
         metrics: this.metrics,
         cell: this.cell,
@@ -1051,7 +1050,7 @@ export class GhosttyViewport {
   }
 
   private cellGlyph(): string | null {
-    return readCellGlyph(this.api, this.paintBuffers());
+    return readCellGlyph(this.api, this.paintBuffers);
   }
 
   /** Fills the selected columns of scrollback line `line`, drawn at `rowY`. */

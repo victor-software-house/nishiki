@@ -3,15 +3,18 @@ import { buildInspectorContent, findTokenAt, shortSampleLabel } from "@/playgrou
 import type { HighlightResponse } from "@/wasm/nishiki-wasm";
 
 const SAMPLE_RESULT: HighlightResponse = {
-  language: "rust",
-  languageSource: "explicit",
+  resolvedLanguage: "rust",
+  tier: "compiled",
+  detection: null,
   themeName: "tokyo-night",
   themeScheme: "dark",
   themeFg: "#c0caf5",
   themeBg: "#1a1b26",
-  lexUs: 12,
   html: "",
   styles: [],
+  spanCount: 2,
+  tokenCount: 2,
+  uniqueStacks: 2,
   lines: [
     {
       text: "pub fn main()",
