@@ -264,19 +264,23 @@ export const Workbench = Html.component({
         .onMount(MountStreamScene({}))
         .children(
           StageHeader(h, model),
-          StreamTab(h, model),
-          h.section
-            .key("tab-playground")
-            .id("playground-host-shell")
-            .class(model.tab === "playground" ? "tab tab-fill" : "hidden")
-            .children(
-              h.div
-                .key("playground-inner")
-                .class("panel glass cv")
-                .attr("style", revealDelay(0))
-                .onMount(MountPlayground({}).pipe(Mount.map(() => M.SetOpenSelect({ key: null })))),
-            ),
-          SandboxTab(h, model),
+          h.main.class("contents").children(
+            StreamTab(h, model),
+            h.section
+              .key("tab-playground")
+              .id("playground-host-shell")
+              .class(model.tab === "playground" ? "tab tab-fill" : "hidden")
+              .children(
+                h.div
+                  .key("playground-inner")
+                  .class("panel glass cv")
+                  .attr("style", revealDelay(0))
+                  .onMount(
+                    MountPlayground({}).pipe(Mount.map(() => M.SetOpenSelect({ key: null }))),
+                  ),
+              ),
+            SandboxTab(h, model),
+          ),
         ),
       TuneDialog(h, model),
       CommandPalette(h, {

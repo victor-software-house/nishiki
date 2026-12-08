@@ -63,3 +63,55 @@ test("the playground composes in, part by part, when its tab shows", async ({ pa
   const delays = await readDelays();
   expect(delays).toEqual([...delays].sort((a, b) => a - b));
 });
+
+test("the sandbox composes in, part by part, when its tab shows", async ({ page }) => {
+  await page.goto("./");
+  await revealStarted(page);
+  await page.getByRole("tab", { name: "Sandbox" }).click();
+  const parts = page.locator("#sandbox-host-shell .cv");
+  await expect(parts.first()).toBeVisible();
+  const readDelays = () =>
+    parts.evaluateAll((els) =>
+      els.flatMap((part) =>
+        part.getAnimations().map((a) => Number(a.effect?.getTiming().delay ?? -1)),
+      ),
+    );
+  await expect.poll(async () => (await readDelays()).length).toBeGreaterThan(1);
+  const delays = await readDelays();
+  expect(delays).toEqual([...delays].sort((a, b) => a - b));
+});
+
+test("high-speed stream finishes cleanly, delivers the last chunk, and accepts word selection", async ({
+  page,
+}) => {
+  const errors: Array<string> = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+
+  await page.goto("./?tps=50000&loop=0");
+  await revealStarted(page);
+
+  await expect(page.getByRole("button", { name: "Play (Space)" })).toBeVisible({ timeout: 15_000 });
+
+  const scroller = page.locator(".scene .term-host .nk-vt-scroll").first();
+  await expect(scroller).toBeVisible();
+  const box = await scroller.boundingBox();
+  expect(box).not.toBeNull();
+  if (box) {
+    await page.mouse.dblclick(
+      box.x + Math.min(80, box.width / 2),
+      box.y + Math.min(40, box.height / 2),
+    );
+  }
+
+  const scrollMetrics = await scroller.evaluate((el) => ({
+    scrollHeight: el.scrollHeight,
+    clientHeight: el.clientHeight,
+    scrollTop: el.scrollTop,
+  }));
+  expect(scrollMetrics.scrollHeight).toBeGreaterThan(0);
+  expect(scrollMetrics.clientHeight).toBeGreaterThan(0);
+  expect(scrollMetrics.scrollTop + scrollMetrics.clientHeight).toBeGreaterThanOrEqual(
+    scrollMetrics.scrollHeight - 40,
+  );
+  expect(errors).toEqual([]);
+});

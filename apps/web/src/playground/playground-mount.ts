@@ -207,6 +207,9 @@ export const MountPlayground = Mount.makeStream(
           editorHead.append(detectBadge, headRight);
 
           const editorScroll = el("div", "min-h-0 flex-1 overflow-auto");
+          editorScroll.tabIndex = 0;
+          editorScroll.setAttribute("role", "region");
+          editorScroll.setAttribute("aria-label", "Code editor viewport");
           const gutter = el(
             "div",
             [
@@ -236,6 +239,8 @@ export const MountPlayground = Mount.makeStream(
             "aside",
             "min-h-0 overflow-auto rounded-[9px] border border-border",
           );
+          inspectorPanel.tabIndex = 0;
+          inspectorPanel.setAttribute("aria-label", "Token scope inspector");
           body.append(editorCard, inspectorPanel);
 
           const statusBar = el(
