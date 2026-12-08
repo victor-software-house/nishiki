@@ -33,6 +33,10 @@ describe("colour", () => {
     },
   );
 
+  it.prop("lift reaches 4.5:1 on a dark ground", [Colour, DarkGround], ([c, ground]) => {
+    assert.isAtLeast(contrast(lift(c, ground), ground), 4.5);
+  });
+
   it("lift keeps a colour that already reads", () => {
     assert.deepStrictEqual(lift([255, 255, 255], [0, 0, 0]), [255, 255, 255]);
   });

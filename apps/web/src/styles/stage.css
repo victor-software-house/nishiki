@@ -12,8 +12,8 @@
   --sans: "Geist", system-ui, sans-serif;
   --mono: "Geist Mono", ui-monospace, Menlo, monospace;
   --glass-blur: 12px;
-  --glass-tint: 0.16;
-  --glass-sat: 0.7;
+  --glass-tint: 0.06;
+  --glass-sat: 0.9;
   --glass-rgb: 13, 17, 23;
   transition: --accent 0.6s var(--ease);
 }

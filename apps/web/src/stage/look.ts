@@ -22,7 +22,7 @@ const ACCENTS = new Map<string, string>([
 const FALLBACK_ACCENT = "#e3b341";
 
 /** How much of the theme background tints the glass, from 0 to 1, as `--glass-tint` in `stage.css`. */
-const GLASS_TINT = 0.16;
+const GLASS_TINT = 0.06;
 
 /** The ground under the glass when no photograph is shown. */
 const PLAIN_GROUND: Rgb = [30, 38, 47];

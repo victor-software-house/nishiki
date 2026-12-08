@@ -16,30 +16,70 @@ export function rgbHex(c: Rgb): string {
     .join("")}`;
 }
 
-function toHsl(c: Rgb): readonly [number, number, number] {
-  const r = c[0] / 255;
-  const g = c[1] / 255;
-  const b = c[2] / 255;
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const l = (max + min) / 2;
-  if (max === min) {
-    return [0, 0, l];
-  }
-  const d = max - min;
-  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-  const h =
-    max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return [h / 6, s, l];
+function linear(v: number): number {
+  const x = v / 255;
+  return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
 }
 
-function fromHsl(h: number, s: number, l: number): Rgb {
-  const f = (n: number): number => {
-    const k = (n + h * 12) % 12;
-    const a = s * Math.min(l, 1 - l);
-    return Math.round((l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))) * 255);
-  };
-  return [f(0), f(8), f(4)];
+function gamma(x: number): number {
+  return (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055) * 255;
+}
+
+/** An OKLCH colour: lightness 0 to 1, chroma, and hue in radians. */
+type Oklch = readonly [number, number, number];
+
+function toOklch(c: Rgb): Oklch {
+  const r = linear(c[0]);
+  const g = linear(c[1]);
+  const b = linear(c[2]);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return [L, Math.hypot(A, B), Math.atan2(B, A)];
+}
+
+/** The linear sRGB channels of an OKLCH colour, which fall outside 0 to 1 when it is out of gamut. */
+function oklchLinear(L: number, C: number, h: number): readonly [number, number, number] {
+  const A = C * Math.cos(h);
+  const B = C * Math.sin(h);
+  const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3;
+  const m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3;
+  const s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3;
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ];
+}
+
+function inGamut(c: readonly [number, number, number]): boolean {
+  return c.every((v) => v >= -1e-4 && v <= 1 + 1e-4);
+}
+
+/** The sRGB colour at this OKLCH lightness and hue, with the most chroma up to `C` that sRGB can show. */
+function fromOklch(L: number, C: number, h: number): Rgb {
+  let lo = 0;
+  let hi = C;
+  if (!inGamut(oklchLinear(L, hi, h))) {
+    for (let i = 0; i < 16; i++) {
+      const mid = (lo + hi) / 2;
+      if (inGamut(oklchLinear(L, mid, h))) {
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+    hi = lo;
+  }
+  const [r, g, b] = oklchLinear(L, hi, h);
+  return [
+    gamma(Math.min(1, Math.max(0, r))),
+    gamma(Math.min(1, Math.max(0, g))),
+    gamma(Math.min(1, Math.max(0, b))),
+  ];
 }
 
 function channel(v: number): number {
@@ -64,25 +104,24 @@ export function mix(a: Rgb, b: Rgb, k: number): Rgb {
   return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 }
 
+/** The contrast a lifted colour reaches on its ground: WCAG AA for body text. */
+const LIFT_CONTRAST = 4.5;
+
 /**
- * Raises a colour's HSL lightness until it reads on `ground`.
+ * Raises a colour's OKLCH lightness until it reads on `ground`.
  *
- * Greys (chroma under 48) need 4.6:1, other colours 6:1.
- * Hue and saturation stay, so a theme keeps its character.
+ * Hue and chroma stay, so a theme keeps its colour.
+ * Chroma drops only where sRGB cannot show it at the new lightness.
  */
 export function lift(c: Rgb, ground: Rgb): Rgb {
-  const grey = Math.max(...c) - Math.min(...c) < 48;
-  const target = grey ? 4.6 : 6;
-  if (contrast(c, ground) >= target) {
+  if (contrast(c, ground) >= LIFT_CONTRAST) {
     return c;
   }
-  const [h, s, start] = toHsl(c);
-  let l = start;
+  const [start, chroma, hue] = toOklch(c);
   let out = c;
-  while (l < 0.97) {
-    l = Math.min(0.97, l + 0.01);
-    out = fromHsl(h, s, l);
-    if (contrast(out, ground) >= target) {
+  for (let L = start + 0.01; L <= 1; L += 0.01) {
+    out = fromOklch(L, chroma, hue);
+    if (contrast(out, ground) >= LIFT_CONTRAST) {
       break;
     }
   }
