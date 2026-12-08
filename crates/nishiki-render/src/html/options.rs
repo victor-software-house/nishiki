@@ -57,6 +57,11 @@ pub struct HtmlOptions {
     pub pre_class: Option<&'static str>,
     /// Optional class attribute placed on `<code>`.
     pub code_class: Option<&'static str>,
+    /// Paint a token's own theme background (default `false`).
+    ///
+    /// Shiki draws no token backgrounds, so the default matches its output.
+    /// The editor background on `<pre>` is drawn either way.
+    pub token_backgrounds: bool,
 }
 
 impl Default for HtmlOptions {
@@ -80,6 +85,7 @@ impl HtmlOptions {
             provisional_class: "nk-provisional",
             pre_class: None,
             code_class: None,
+            token_backgrounds: false,
         }
     }
 
@@ -176,6 +182,14 @@ impl HtmlOptionsBuilder {
     #[must_use]
     pub const fn code_class(mut self, class: &'static str) -> Self {
         self.inner.code_class = Some(class);
+        self
+    }
+
+    /// Sets [`HtmlOptions::token_backgrounds`].
+    #[inline]
+    #[must_use]
+    pub const fn token_backgrounds(mut self, enabled: bool) -> Self {
+        self.inner.token_backgrounds = enabled;
         self
     }
 

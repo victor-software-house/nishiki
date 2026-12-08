@@ -56,13 +56,29 @@ fn inline_html_escapes_entities_and_coalesces_adjacent_punctuation() {
     assert!(html.ends_with("</code></pre>"));
     let missing: Vec<_> = [
         r#"<span style="color:#FF00AA;font-weight:bold">let</span>"#,
-        r#"<span style="color:#00CC88;background-color:#223322;font-style:italic">"&lt;x&amp;y&gt;"</span>"#,
+        r#"<span style="color:#00CC88;font-style:italic">"&lt;x&amp;y&gt;"</span>"#,
         r#"<span style="color:#888888">;;</span>"#,
     ]
     .into_iter()
     .filter(|fragment| !html.contains(fragment))
     .collect();
     assert!(missing.is_empty(), "missing {missing:?} in {html}");
+}
+
+#[test]
+fn token_backgrounds_paint_only_when_enabled() {
+    let theme = dark_theme();
+    let options = HtmlOptions::builder().wrapper(HtmlWrapper::Code);
+    let mut painted = HtmlRenderer::new(options.token_backgrounds(true).build());
+    assert_eq!(
+        painted.highlight(r#""s""#, MiniSyntax, &theme),
+        r#"<code><span style="color:#00CC88;background-color:#223322;font-style:italic">"s"</span></code>"#,
+    );
+    let mut plain = HtmlRenderer::new(options.build());
+    assert_eq!(
+        plain.highlight(r#""s""#, MiniSyntax, &theme),
+        r#"<code><span style="color:#00CC88;font-style:italic">"s"</span></code>"#,
+    );
 }
 
 #[test]

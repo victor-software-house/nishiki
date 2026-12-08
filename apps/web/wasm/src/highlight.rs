@@ -211,12 +211,11 @@ fn inspect_document<S: Syntax>(
     }
     doc.lex(Until::End);
 
-    let mut html_renderer = HtmlRenderer::new(
-        HtmlOptions::builder()
-            .wrapper(HtmlWrapper::None)
-            .shiki_lines(true)
-            .build(),
-    );
+    let html_options = HtmlOptions::builder()
+        .wrapper(HtmlWrapper::None)
+        .shiki_lines(true)
+        .build();
+    let mut html_renderer = HtmlRenderer::new(html_options);
     let mut html = String::with_capacity(code.len().saturating_mul(3));
     html_renderer.render_document_into(&doc, &mut html);
 
@@ -306,7 +305,10 @@ fn inspect_document<S: Syntax>(
         .iter()
         .enumerate()
         .map(|(idx, &style)| {
-            let bg_opt = if style.background != default_bg && style.background.a > 0 {
+            let bg_opt = if html_options.token_backgrounds
+                && style.background != default_bg
+                && style.background.a > 0
+            {
                 Some(hex_rgb(style.background))
             } else {
                 None
