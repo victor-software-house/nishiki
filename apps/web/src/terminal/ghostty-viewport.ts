@@ -377,6 +377,8 @@ export class GhosttyViewport {
   private dragEdge = 0;
   /** Set when the top band shrinks: the view then stays put until the stream reaches it. */
   private holdFollow = false;
+  /** Set once the stream has written its last byte, until it runs again. */
+  private ended = false;
   /**
    * The follow goal of the last frame of a hold, null before its first frame.
    *
@@ -793,6 +795,19 @@ export class GhosttyViewport {
     return this.cursorLine;
   }
 
+  /**
+   * Marks the stream as ended or running again.
+   *
+   * An ended stream keeps no empty rows below its last row, so the view glides down to close them.
+   */
+  setEnded(ended: boolean): void {
+    if (ended === this.ended) {
+      return;
+    }
+    this.ended = ended;
+    this.wake();
+  }
+
   /** The writing row from which the view starts to scroll while it follows. */
   steadyLine(): number {
     return Math.max(0, Math.floor(this.viewHeight / this.metrics.height) - 1 - this.spareRows);
@@ -968,21 +983,21 @@ export class GhosttyViewport {
   /**
    * The scroll position that keeps the writing row `spareRows` above the view's bottom edge.
    *
+   * An ended stream keeps its last row on the bottom edge.
    * With `glide`, the position moves through the writing row as the row fills.
    * Without it, the position stays on whole rows.
    */
   private followGoal(): number {
     const rowHeight = this.metrics.height;
+    const spare = this.ended ? 0 : this.spareRows;
     if (!this.glide) {
       const hidden = Math.ceil(this.topInset / rowHeight);
-      return (
-        Math.max(0, this.cursorLine + 1 + this.spareRows + hidden - this.visibleRows) * rowHeight
-      );
+      return Math.max(0, this.cursorLine + 1 + spare + hidden - this.visibleRows) * rowHeight;
     }
     const frac = Math.min(1, this.cursorCol / Math.max(8, this.rowWidth));
     return Math.max(
       0,
-      (this.cursorLine + 1 + this.spareRows + frac) * rowHeight + this.topInset - this.viewHeight,
+      (this.cursorLine + 1 + spare + frac) * rowHeight + this.topInset - this.viewHeight,
     );
   }
 

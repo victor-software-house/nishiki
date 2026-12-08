@@ -515,6 +515,8 @@ class LabRuntime {
       this.seeks += 1;
     }
     this.lastStep = res;
+    this.fastTerm?.setEnded(res.done);
+    this.zeroTerm?.setEnded(res.done);
 
     if (res.resetFlickers && res.tMs <= 0.01) {
       // Only clear recorded flicker history on a true restart or loop to 0;
