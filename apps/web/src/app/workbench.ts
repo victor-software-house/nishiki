@@ -525,10 +525,13 @@ function buildCommands(m: WorkbenchModelType): Array<CommandItem<WorkbenchMsgTyp
     });
   }
 
-  for (const t of m.themes) {
+  const darkFirst = [...m.themes].sort(
+    (a, b) => Number(stageLook.isLightTheme(a)) - Number(stageLook.isLightTheme(b)),
+  );
+  for (const t of darkFirst) {
     items.push({
       id: `th-${t}`,
-      group: "Themes",
+      group: stageLook.isLightTheme(t) ? "Light Themes" : "Dark Themes",
       label: t,
       msg: M.SetTheme({ theme: t }),
     });

@@ -85,6 +85,11 @@ class StageLook implements ColourLift {
     });
   }
 
+  /** Whether a registered theme is a light one. */
+  isLightTheme(name: string): boolean {
+    return this.themes.get(name)?.scheme === "light";
+  }
+
   setTheme(name: string): void {
     this.theme = this.themes.get(name) ?? null;
     this.accent = this.theme

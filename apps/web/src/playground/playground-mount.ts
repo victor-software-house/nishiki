@@ -601,11 +601,16 @@ export const MountPlayground = Mount.makeStream(
               return;
             }
             themeSelect.replaceChildren();
-            for (const t of meta.themes) {
-              const opt = document.createElement("option");
-              opt.value = t.name;
-              opt.textContent = t.name;
-              themeSelect.append(opt);
+            for (const scheme of ["dark", "light"] as const) {
+              const group = document.createElement("optgroup");
+              group.label = scheme === "dark" ? "Dark" : "Light";
+              for (const t of meta.themes.filter((entry) => entry.scheme === scheme)) {
+                const opt = document.createElement("option");
+                opt.value = t.name;
+                opt.textContent = t.name;
+                group.append(opt);
+              }
+              themeSelect.append(group);
             }
             themeSelect.value = state.theme;
             const current = currentThemeEntry();
