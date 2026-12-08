@@ -7,12 +7,13 @@ import { defineConfig, searchForWorkspaceRoot } from "vite";
 const base = process.env.VITE_BASE ?? "/";
 
 /**
- * The installed unkernel package's directory.
- *
- * Bun links packages from a cache outside the workspace.
- * The dev server must serve this directory, since the sandbox fetches unkernel's wasm from it.
+ * Package directories Bun links from its cache outside the workspace.
+ * The dev server must allow them so the sandbox and terminal load their wasm assets.
  */
 const unkernelDir = fileURLToPath(new URL(".", import.meta.resolve("unkernel/web")));
+const ghosttyWasmDir = fileURLToPath(
+  new URL(".", import.meta.resolve("@victor-software-house/ghostty-wasm/package.json")),
+);
 
 /**
  * Injects `<link rel="preload" as="fetch" crossorigin>` hints for every
@@ -59,7 +60,7 @@ export default defineConfig({
   server: {
     port: 47_835,
     fs: {
-      allow: [searchForWorkspaceRoot(process.cwd()), unkernelDir],
+      allow: [searchForWorkspaceRoot(process.cwd()), unkernelDir, ghosttyWasmDir],
     },
   },
 });
