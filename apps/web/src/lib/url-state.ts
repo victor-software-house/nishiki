@@ -1,4 +1,5 @@
 import type { DeadlineMode, FrameCap, Sparks, TabKind } from "@/app/model";
+import { parseTps } from "@/lib/tps";
 
 export interface UrlParamsState {
   readonly tab: TabKind | null;
@@ -46,10 +47,7 @@ export function readUrlState(): UrlParamsState {
   const depth = depthRaw === "256" || depthRaw === "16" ? depthRaw : "truecolor";
   const layoutRaw = qs.get("layout");
   const layout = layoutRaw === "split" || layoutRaw === "fast" ? layoutRaw : "zero";
-  const tpsRaw = qs.get("tps");
-  const tpsNum = tpsRaw !== null && tpsRaw !== "" ? Number(tpsRaw) : DEFAULTS.tps;
-  const tps =
-    Number.isFinite(tpsNum) && tpsNum >= 10 && tpsNum <= 50_000 ? Math.round(tpsNum) : DEFAULTS.tps;
+  const tps = parseTps(qs.get("tps") ?? "") ?? DEFAULTS.tps;
   const loop = qs.get("loop") !== "0";
   const frameCap: FrameCap = qs.get("fps") === "uncapped" ? "uncapped" : "raf";
   const deadlineMode: DeadlineMode = qs.get("deadline") === "raw-delta" ? "raw-delta" : "wait";

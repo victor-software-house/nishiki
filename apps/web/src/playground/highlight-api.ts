@@ -116,7 +116,7 @@ export function textCursor(root: Node): (offset: number) => TextPoint {
 }
 
 /** The character offset of a line's first character in `result`. */
-export function lineStart(result: HighlightResponse, lineIdx: number): number {
+export function lineStart(result: Pick<HighlightResponse, "lines">, lineIdx: number): number {
   let offset = 0;
   for (let i = 0; i < lineIdx && i < result.lines.length; i += 1) {
     offset += (result.lines[i]?.text.length ?? 0) + 1;
