@@ -264,7 +264,7 @@ export const Workbench = Html.component({
         .onMount(MountStreamScene({}))
         .children(
           StageHeader(h, model),
-          h.main.class("contents").children(
+          h.main.class("flex min-h-0 flex-1 flex-col").children(
             StreamTab(h, model),
             h.section
               .key("tab-playground")

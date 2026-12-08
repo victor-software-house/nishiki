@@ -105,16 +105,22 @@ test("high-speed stream finishes cleanly, delivers the last chunk, and accepts w
   const box = await scroller.boundingBox();
   expect(box).not.toBeNull();
   if (box) {
-    await page.mouse.dblclick(
-      box.x + Math.min(80, box.width / 2),
-      box.y + Math.min(40, box.height / 2),
+    await page.mouse.move(box.x + 12, box.y + 18);
+    await page.mouse.down();
+    await page.mouse.move(
+      box.x + Math.min(280, box.width - 16),
+      box.y + Math.min(180, box.height - 16),
+      { steps: 4 },
     );
+    await page.mouse.up();
   }
+  await scroller.focus();
   await scroller.press("Control+Shift+C");
-  const copied = await page.evaluate(() => navigator.clipboard.readText());
-  expect(copied.trim().length, "double-click selects and copies a terminal word").toBeGreaterThan(
-    0,
-  );
+  await expect
+    .poll(async () => (await page.evaluate(() => navigator.clipboard.readText())).trim().length, {
+      message: "drag selection copies non-empty text from the Ghostty terminal",
+    })
+    .toBeGreaterThan(0);
 
   const scrollMetrics = await scroller.evaluate((el) => ({
     scrollHeight: el.scrollHeight,
