@@ -34,6 +34,19 @@ sources = ["wasm/src/**/*", "wasm/Cargo.toml", "../../crates/**/*"]
 outputs = ["wasm/target/wasm32-unknown-unknown/release/nishiki_wasm.wasm"]
 run = "cargo build --manifest-path wasm/Cargo.toml --target wasm32-unknown-unknown --release"
 
+[tasks.test]
+description = "Run the unit, Story and Scene tests with Vitest"
+run = "vitest run"
+
+[tasks."e2e:browsers"]
+description = "Install the Chromium build that Playwright drives"
+run = "playwright install --with-deps chromium"
+
+[tasks.e2e]
+description = "Run the Playwright browser tests against the built bundle"
+depends = ["build"]
+run = "playwright test"
+
 [tasks.smoke]
 description = "Verify compiled nishiki_wasm.wasm exports, themes, and live streaming"
 run = "bun tests/smoke-wasm.ts"
@@ -52,6 +65,6 @@ outputs = ["dist/**/*"]
 run = "vite build"
 
 [tasks.verify]
-description = "Run web typecheck, lint, wasm smoke test, and production build"
-depends = ["typecheck", "lint", "smoke"]
+description = "Run web typecheck, lint, tests, wasm smoke test, and production build"
+depends = ["typecheck", "lint", "test", "smoke"]
 run = [{ task = "build" }]

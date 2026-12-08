@@ -1,0 +1,55 @@
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+
+/** Waits for the load reveal to start, which sets `go` on the root element. */
+async function revealStarted(page: Page): Promise<void> {
+  await expect(page.locator("html")).toHaveClass(/\bgo\b/);
+}
+
+/** One scroll gesture over the stream window, then the time the scene takes to answer it. */
+async function scrollStep(page: Page): Promise<void> {
+  await page.mouse.move(600, 400);
+  await page.mouse.wheel(0, 120);
+  await page.waitForTimeout(700);
+}
+
+test("a scroll during the load reveal fades the heading and keeps the window's reveal", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await revealStarted(page);
+  await page.mouse.move(600, 400);
+  await page.mouse.wheel(0, 120);
+  const windowReveal = await page
+    .locator(".scene .win")
+    .evaluate((win) => win.getAnimations().map((a) => a.playState));
+  expect(windowReveal, "the window's reveal runs on after the first scroll").toContain("running");
+  await page.waitForTimeout(700);
+  await scrollStep(page);
+  const heading = await page.locator(".scene .hero h1").evaluate((h1) => {
+    const style = getComputedStyle(h1);
+    return {
+      revealEnded: document.documentElement.classList.contains("settled"),
+      opacity: Number(style.opacity),
+      fade: Number(style.getPropertyValue("--hero-o").trim() || "1"),
+    };
+  });
+  expect(heading.revealEnded, "the check runs before the reveal's own end").toBe(false);
+  expect(heading.fade, "two scroll steps fade the heading out").toBeLessThan(0.1);
+  expect(heading.opacity, "the heading follows the scene's fade").toBeCloseTo(heading.fade, 1);
+});
+
+test("the playground composes in, part by part, when its tab shows", async ({ page }) => {
+  await page.goto("./");
+  await revealStarted(page);
+  await page.getByRole("tab", { name: "Playground" }).click();
+  const delays = await page
+    .locator("#playground-host-shell .cv")
+    .evaluateAll((parts) =>
+      parts.flatMap((part) =>
+        part.getAnimations().map((a) => Number(a.effect?.getTiming().delay ?? -1)),
+      ),
+    );
+  expect(delays.length).toBeGreaterThan(1);
+  expect(delays).toEqual([...delays].sort((a, b) => a - b));
+});

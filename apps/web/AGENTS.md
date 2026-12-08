@@ -22,6 +22,19 @@ Rules for working on the static `nishiki` browser workbench.
    `vite.config.ts` adds a `<link rel="preload">` hint for each emitted wasm file.
    The build keeps both files out of `public/`.
 
+## Tests
+
+1. Unit and property tests sit next to their module, as `<module>.test.ts`.
+   Property tests use `it.prop` from `@effect/vitest`, with Schema inputs.
+2. Effect UI tests follow `@effect/ui/testing`, next to the component:
+   - `<component>.story.test.ts` drives `update` with a `Story`;
+   - `<component>.scene.test.ts` drives the view with an `HtmlScene`;
+   - `<component>.play.test.ts` runs the runtime on `TestHost`.
+3. Browser tests in `e2e/` cover what happy-dom cannot run: mounts, CSS animations, scrolling and the canvas viewport.
+   They run with Playwright against the built bundle.
+4. A bug fix adds a test that fails without the fix.
+5. No test file or `@effect/ui/testing` import reaches the production bundle.
+
 ## Tasks
 
 Run tasks through mise monorepo addressing from the repository root:
@@ -30,4 +43,7 @@ Run tasks through mise monorepo addressing from the repository root:
 - `mise run //apps/web:wasm`: compile `wasm/` into `wasm/target/wasm32-unknown-unknown/release/nishiki_wasm.wasm`.
 - `mise run //apps/web:ghostty-vt`: fetch the pinned `libghostty-vt` 1.0.2 into `vendor/ghostty-vt.wasm`.
   `dev` and `build` run it first.
-- `mise run //apps/web:verify`: typecheck, lint, smoke-test `nishiki_wasm.wasm`, and build `dist/`.
+- `mise run //apps/web:test`: run the Vitest tests under `src/`.
+- `mise run //apps/web:e2e`: build `dist/` and run the Playwright tests in `e2e/`.
+  `mise run //apps/web:e2e:browsers` installs Chromium first.
+- `mise run //apps/web:verify`: typecheck, lint, the Vitest tests, smoke-test `nishiki_wasm.wasm`, and build `dist/`.
