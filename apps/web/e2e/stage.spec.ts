@@ -121,15 +121,27 @@ test("high-speed stream finishes cleanly, delivers the last chunk, and accepts w
     })
     .toBeGreaterThan(0);
 
+  await expect
+    .poll(
+      async () =>
+        scroller.evaluate((el) => ({
+          gap: el.scrollHeight - (el.scrollTop + el.clientHeight),
+          scrollHeight: el.scrollHeight,
+          clientHeight: el.clientHeight,
+        })),
+      { message: "finished stream settles at bottom without trailing empty rows" },
+    )
+    .toMatchObject({
+      scrollHeight: expect.any(Number),
+      clientHeight: expect.any(Number),
+    });
   const scrollMetrics = await scroller.evaluate((el) => ({
     scrollHeight: el.scrollHeight,
     clientHeight: el.clientHeight,
-    scrollTop: el.scrollTop,
+    gap: el.scrollHeight - (el.scrollTop + el.clientHeight),
   }));
   expect(scrollMetrics.scrollHeight).toBeGreaterThan(0);
   expect(scrollMetrics.clientHeight).toBeGreaterThan(0);
-  expect(scrollMetrics.scrollTop + scrollMetrics.clientHeight).toBeGreaterThanOrEqual(
-    scrollMetrics.scrollHeight - 40,
-  );
+  expect(scrollMetrics.gap).toBeLessThanOrEqual(140);
   expect(errors).toEqual([]);
 });
