@@ -5,7 +5,6 @@ import type {
 } from "@victor-software-house/ghostty-wasm";
 import {
   allocOpaqueHandle,
-  extractGhosttyVtExports,
   GHOSTTY_STYLE_FLAG_BOLD,
   GHOSTTY_STYLE_FLAG_FAINT,
   GHOSTTY_STYLE_FLAG_INVERSE,
@@ -23,6 +22,7 @@ import {
   GhosttyTerminalData,
   GhosttyTerminalOption,
   GhosttyTerminalScrollViewportTag,
+  instantiateGhosttyVt,
   parseHexRgb,
 } from "@victor-software-house/ghostty-wasm";
 import ghosttyVtSmallWasmUrl from "@victor-software-house/ghostty-wasm/ghostty-vt-small.wasm?url";
@@ -87,37 +87,17 @@ export function resolvePalette(name: string): ThemePalette {
 let cachedGhosttyPromise: Promise<LibGhosttyVtExports> | null = null;
 let cachedGhosttyExports: LibGhosttyVtExports | null = null;
 
-async function instantiateGhosttyWasm(): Promise<LibGhosttyVtExports> {
-  const resp = await fetch(ghosttyVtSmallWasmUrl);
-  if (!resp.ok) {
-    throw new Error(`Failed to fetch ghostty-vt-small.wasm (HTTP ${resp.status})`);
-  }
-  const imports: WebAssembly.Imports = {
-    env: {
-      log: () => undefined,
-    },
-  };
-  let result: WebAssembly.WebAssemblyInstantiatedSource;
-  if (typeof WebAssembly.instantiateStreaming === "function") {
-    try {
-      result = await WebAssembly.instantiateStreaming(resp.clone(), imports);
-    } catch {
-      result = await WebAssembly.instantiate(await resp.arrayBuffer(), imports);
-    }
-  } else {
-    result = await WebAssembly.instantiate(await resp.arrayBuffer(), imports);
-  }
-  const api = extractGhosttyVtExports(result.instance.exports);
-  cachedGhosttyExports = api;
-  return api;
-}
-
 export function ensureGhosttyReady(): Promise<void> {
   if (!cachedGhosttyPromise) {
-    cachedGhosttyPromise = instantiateGhosttyWasm().catch((error_: unknown) => {
-      cachedGhosttyPromise = null;
-      throw error_;
-    });
+    cachedGhosttyPromise = instantiateGhosttyVt(ghosttyVtSmallWasmUrl)
+      .then((api) => {
+        cachedGhosttyExports = api;
+        return api;
+      })
+      .catch((error_: unknown) => {
+        cachedGhosttyPromise = null;
+        throw error_;
+      });
   }
   return cachedGhosttyPromise.then(() => undefined);
 }

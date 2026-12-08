@@ -347,8 +347,8 @@ archive:
       @victor-software-house/ghostty-wasm.
     completed: 2026-12-08T19:27:07
     evidence:
-      - apps/web depends on @victor-software-house/ghostty-wasm@0.0.1.
-      - ghostty-viewport.ts loads ghostty-vt-small.wasm via package asset import.
+      - apps/web depends on @victor-software-house/ghostty-wasm@0.0.2.
+      - ghostty-viewport.ts loads ghostty-vt-small.wasm via instantiateGhosttyVt.
       - libghostty-vt.ts and the ghostty-vt curl task are removed.
     disposition: completed
 
