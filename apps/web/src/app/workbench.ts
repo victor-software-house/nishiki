@@ -23,6 +23,7 @@ import { MountPlayground } from "@/playground/playground-mount";
 import { MountLinuxSandbox, sendSandboxCommand } from "@/sandbox/sandbox-mount";
 import { boot } from "@/stage/boot";
 import { MountCopyInstall } from "@/stage/install";
+import { MountStreamScene, watchSceneCut } from "@/stage/stream-scene";
 import { stageLook } from "@/stage/look";
 import { backdrop, MountBackdrop, MountSceneCaption, PLAIN_BACKDROP, SCENES } from "@/stage/scenes";
 import { setSparksOn, SparkShower } from "@/stage/sparks";
@@ -40,51 +41,10 @@ const DOCS_URL = "https://docs.rs/nishiki";
 /** The stream window's row height, the hero page's airy rows. */
 const STREAM_ROW_PX = 26;
 
-/** The fewest and the most rows the stream window shows. */
-const STREAM_ROWS = { min: 8, max: 26 } as const;
-
-/**
- * The page margin kept under the transport bar.
- *
- * It is smaller than the top padding of the line under the windows, so that line starts below the fold.
- */
-const STREAM_MARGIN_PX = 16;
-
 /** The stream font follows the window width, as on the hero page: 12 px to 14.5 px. */
 function streamCell(): CellStyle {
   const fontSize = Math.min(14.5, Math.max(12, window.innerWidth * 0.0126));
   return { fontSize, lineHeight: STREAM_ROW_PX / fontSize };
-}
-
-/**
- * The view height that lets the whole stream window fit on screen, transport bar included.
- *
- * The transport bar sits inside a single window, or under the stage when two windows compare.
- * The top is summed from offsets, so the reveal's transforms do not move it.
- */
-function streamHeight(host: HTMLElement, rowHeight: number): number {
-  const page = host.closest<HTMLElement>(".page");
-  let top = host.offsetTop;
-  let anchor = host.offsetParent;
-  for (let el = host.parentElement; el && el !== page; el = el.parentElement) {
-    if (el === anchor) {
-      top += el.offsetTop;
-      anchor = el.offsetParent;
-    }
-  }
-  const style = getComputedStyle(host);
-  const padding = Number.parseFloat(style.paddingTop) + Number.parseFloat(style.paddingBottom);
-  const win = host.closest<HTMLElement>(".win");
-  const foot = win?.querySelector<HTMLElement>(".foot");
-  const shared = page?.querySelector<HTMLElement>(".transport");
-  const transport = foot
-    ? foot.offsetHeight + (win ? win.offsetHeight - win.clientHeight : 0)
-    : shared
-      ? shared.offsetHeight + Number.parseFloat(getComputedStyle(shared).marginTop)
-      : 0;
-  const free =
-    (page?.clientHeight ?? window.innerHeight) - top - padding - transport - STREAM_MARGIN_PX;
-  return Math.max(STREAM_ROWS.min * rowHeight, Math.min(STREAM_ROWS.max * rowHeight, free));
 }
 
 /** Empty rows kept below the writing row in the stream window. */
@@ -242,7 +202,7 @@ const MountGhosttyStream = Mount.makeStream(
           let vp: GhosttyViewport | null = null;
           let shower: SparkShower | null = null;
           let unlook: (() => void) | null = null;
-          let heroWatch: ResizeObserver | null = null;
+          let unwatchCut: (() => void) | null = null;
           void ensureGhosttyReady().then(() => {
             if (disposed) {
               return;
@@ -254,7 +214,6 @@ const MountGhosttyStream = Mount.makeStream(
               cell: streamCell,
               spareRows: STREAM_SPARE_ROWS,
               glide: true,
-              fitHeight: (rowHeight) => streamHeight(host, rowHeight),
               colours: stageLook,
               onResize: (cols, rows) => {
                 if (args.lane === "zero" || labRuntime.zeroTerm === null) {
@@ -263,15 +222,8 @@ const MountGhosttyStream = Mount.makeStream(
               },
             });
             vp = term;
-            const hero = host.closest(".page")?.querySelector(".hero");
-            if (hero) {
-              heroWatch = new ResizeObserver(() => {
-                if (!disposed) {
-                  term.refit();
-                }
-              });
-              heroWatch.observe(hero);
-            }
+            const page = host.closest<HTMLElement>(".page");
+            unwatchCut = page ? watchSceneCut(page, (cut) => term.setTopInset(cut)) : null;
             void document.fonts.ready.then(() => {
               if (!disposed) {
                 term.refit();
@@ -314,7 +266,7 @@ const MountGhosttyStream = Mount.makeStream(
               labRuntime.zeroTerm = null;
             }
             unlook?.();
-            heroWatch?.disconnect();
+            unwatchCut?.();
             shower?.dispose();
             vp?.dispose();
           };
@@ -876,12 +828,12 @@ function Hero(h: H) {
           .class("install glass")
           .children(
             h.b.children("$"),
-            h.span.children("cargo add nishiki"),
+            h.span.class("cmd").children("cargo add nishiki"),
             h.button
-              .class("copy")
-              .attr("type", "button")
+              .class("clip")
+              .attrs({ type: "button", "aria-label": "Copy the install command", title: "Copy" })
               .onMount(MountCopyInstall({}))
-              .children("Copy"),
+              .children(h.span.class("ic ic-copy"), h.span.class("ic ic-check")),
           ),
         h.a
           .class("more")
@@ -1088,56 +1040,58 @@ function StreamTab(h: H, model: WorkbenchModelType) {
     model.layout === "split" ? ["fast", "zero"] : [model.layout === "fast" ? "fast" : "zero"];
   return h.section
     .key("tab-stream")
-    .class(model.tab === "stream" ? "tab" : "hidden")
+    .class(model.tab === "stream" ? "tab scene" : "hidden")
     .children(
-      Hero(h),
-      h.div
-        .class("stage")
-        .attr("data-compare", String(compare))
-        .children(...lanes.map((lane) => LaneWindow(h, model, lane, !compare))),
-      compare
-        ? h.div
-            .class("transport glass rv")
-            .attr("style", revealDelay(860))
-            .children(Transport(h, model))
-        : null,
-      h.div
-        .class("under rv")
-        .attr("style", revealDelay(920))
-        .children(
-          h.div
-            .class("facts")
-            .children(
-              h.span.children("Shiki-exact output"),
-              h.span.children("Nothing fetched at run time"),
-              h.span.children("MIT or Apache-2.0"),
-            ),
-          ThemeRow(h, model),
-        ),
-      model.optionsOpen ? OptionsDock(h, model) : null,
-      h.footer
-        .class("caps rv")
-        .attr("style", revealDelay(1000))
-        .children(
-          h.span.children(
-            "Streams live through nishiki.wasm · ",
-            h.button
-              .class("prog")
-              .attrs({ type: "button", "aria-expanded": model.optionsOpen ? "true" : "false" })
-              .on("click", () => M.ToggleOptions())
-              .children("Options"),
-            " · ",
-            h.button
-              .class("prog")
-              .attr("type", "button")
-              .on("click", () => M.OpenPalette())
-              .children("Commands ⌘K"),
-            " · ",
-            h.i.attr("aria-hidden", "true"),
-            h.span.class("meter").onMount(MountStreamMeter({})),
+      h.div.class("frame").children(
+        Hero(h),
+        h.div
+          .class("stage")
+          .attr("data-compare", String(compare))
+          .children(...lanes.map((lane) => LaneWindow(h, model, lane, !compare))),
+        compare
+          ? h.div
+              .class("transport glass rv")
+              .attr("style", revealDelay(860))
+              .children(Transport(h, model))
+          : null,
+        h.div
+          .class("under rv")
+          .attr("style", revealDelay(920))
+          .children(
+            h.div
+              .class("facts")
+              .children(
+                h.span.children("Shiki-exact output"),
+                h.span.children("Nothing fetched at run time"),
+                h.span.children("MIT or Apache-2.0"),
+              ),
+            ThemeRow(h, model),
           ),
-          h.span.class("caption").attr("data-on", "false").onMount(MountSceneCaption({})),
-        ),
+        model.optionsOpen ? OptionsDock(h, model) : null,
+        h.footer
+          .class("caps rv")
+          .attr("style", revealDelay(1000))
+          .children(
+            h.span.children(
+              "Streams live through nishiki.wasm · ",
+              h.button
+                .class("prog")
+                .attrs({ type: "button", "aria-expanded": model.optionsOpen ? "true" : "false" })
+                .on("click", () => M.ToggleOptions())
+                .children("Options"),
+              " · ",
+              h.button
+                .class("prog")
+                .attr("type", "button")
+                .on("click", () => M.OpenPalette())
+                .children("Commands ⌘K"),
+              " · ",
+              h.i.attr("aria-hidden", "true"),
+              h.span.class("meter").onMount(MountStreamMeter({})),
+            ),
+            h.span.class("caption").attr("data-on", "false").onMount(MountSceneCaption({})),
+          ),
+      ),
     );
 }
 
@@ -1443,6 +1397,7 @@ export const Workbench = Html.component({
       h.div
         .class("page")
         .attr("data-tab", model.tab)
+        .onMount(MountStreamScene({}))
         .children(
           StageHeader(h, model),
           StreamTab(h, model),

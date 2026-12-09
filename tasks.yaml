@@ -234,12 +234,18 @@ queue:
     title: Give the web stream window more of the screen
     scope: apps/web/src
     outcome: >-
-      On large screens the window takes most of the screen once the reader scrolls
-      down.
+      The stream tab is one frame that fills the screen and moves between three
+      states: open, compact and full.
     blocked_by: []
     acceptance:
-      - The space above the window shrinks on large screens; small screens keep their layout.
-      - Scrolling grows the window without a jump or a stream restart.
+      - The page has no scroll bar; a wheel gesture, a swipe or an arrow key moves the frame one state.
+      - The compact state keeps a small title with the install line beside it.
+      - The full state lets the window fill the frame and cover the heading.
+      - The window, its bar and the line under it stay in view in every state, and the terminal never resizes.
+      - Over the terminal, the wheel scrolls its history whenever it has history that way.
+    notes:
+      - 'The open state is skipped when it shows less than half the terminal, such as at 953x572.'
+      - 'Unchecked: a real trackpad, a notched mouse wheel, Safari, Firefox and touch.'
 
   - id: NSK-049
     title: Show the web demo Tune options in a side panel
