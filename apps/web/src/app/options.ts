@@ -119,17 +119,17 @@ export function revealDelay(ms: number): string {
  * `wasm/src/catalog.rs` carries the same labels.
  * This map covers a `nishiki.wasm` built before that file changed.
  */
-const SCENARIO_LABELS: Readonly<Record<string, string>> = {
-  "agent-uv-docker": "uv in Docker · Polyglot MD",
-  "agent-hono-workers": "Hono Workers · Polyglot MD",
-  "polyglot-md": "Polyglot Markdown",
-  "recolor-stress": "Rust · Recolor Stress",
-  "rust-deep": "Rust · Deep Generics",
-};
+const SCENARIO_LABELS = new Map<string, string>([
+  ["agent-uv-docker", "uv in Docker · Polyglot MD"],
+  ["agent-hono-workers", "Hono Workers · Polyglot MD"],
+  ["polyglot-md", "Polyglot Markdown"],
+  ["recolor-stress", "Rust · Recolor Stress"],
+  ["rust-deep", "Rust · Deep Generics"],
+]);
 
 /** The label a scenario shows: its short label when it has one, else the catalog's. */
 export function scenarioLabel(scenario: { readonly id: string; readonly label: string }): string {
-  return SCENARIO_LABELS[scenario.id] ?? scenario.label;
+  return SCENARIO_LABELS.get(scenario.id) ?? scenario.label;
 }
 
 export function scenarioOptions(model: WorkbenchModelType): Array<SelectOption> {

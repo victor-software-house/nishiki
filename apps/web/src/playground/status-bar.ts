@@ -18,6 +18,17 @@ export const StatusFactsSchema = Schema.Struct({
 });
 export type StatusFacts = typeof StatusFactsSchema.Type;
 
+export interface RendererIndicator {
+  readonly text: string;
+  readonly title: string;
+}
+
+export interface StatusFactsText {
+  readonly language: string;
+  readonly timing: string;
+  readonly counts: string;
+}
+
 export function countOf(n: number, one: string, many: string): string {
   return `${n.toLocaleString("en")} ${n === 1 ? one : many}`;
 }
@@ -27,14 +38,13 @@ export function rendererIndicator(
   renderer: RenderMode,
   spanCount: number,
   highlightApiSupported: boolean,
-): { readonly text: string; readonly title: string } {
+): RendererIndicator {
   if (renderer === "highlight-api") {
     return {
       text: "Zero-DOM highlights",
-      title: [
-        "CSS Custom Highlight API: the browser paints the colours over plain text,",
-        "with no extra DOM nodes. Click to render HTML spans instead.",
-      ].join(" "),
+      title:
+        "CSS Custom Highlight API: paints colours over plain text with no extra DOM nodes. " +
+        "Click to render HTML spans instead.",
     };
   }
   const spans = countOf(spanCount, "span", "spans");
@@ -48,16 +58,10 @@ export function rendererIndicator(
 }
 
 /** The status bar's facts line, such as `markdown · compiled`, `1.50 ms`, `35 lines · 216 tokens`. */
-export function statusFactsText(facts: StatusFacts): {
-  readonly language: string;
-  readonly timing: string;
-  readonly counts: string;
-} {
+export function statusFactsText(facts: StatusFacts): StatusFactsText {
   return {
     language: `${facts.language} · ${facts.tier}`,
     timing: `${facts.elapsedMs.toFixed(2)} ms`,
-    counts: [countOf(facts.lines, "line", "lines"), countOf(facts.tokens, "token", "tokens")].join(
-      " · ",
-    ),
+    counts: `${countOf(facts.lines, "line", "lines")} · ${countOf(facts.tokens, "token", "tokens")}`,
   };
 }

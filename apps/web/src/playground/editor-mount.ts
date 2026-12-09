@@ -8,6 +8,9 @@ import {
   tokenSpanOf,
   writeSelection,
 } from "@/playground/caret";
+import type { TextSelection } from "@/playground/caret";
+import { createEditHistory, inferEdit } from "@/playground/edit-history";
+import type { EditSnapshot } from "@/playground/edit-history";
 import type { EditorNodes } from "@/playground/editor-paint";
 import { buildEditorNodes, paintGutter, paintTheme, paintWrap } from "@/playground/editor-paint";
 import {
@@ -78,6 +81,10 @@ interface EditorState {
   disposed: boolean;
 }
 
+function hasDraggedFiles(ev: DragEvent): boolean {
+  return ev.dataTransfer?.types.includes("Files") === true;
+}
+
 /**
  * Runs the editor's hot path inside `host`.
  *
@@ -108,6 +115,8 @@ function attachPlaygroundEditor(
     hoverFrame: 0,
     disposed: false,
   };
+  const history = createEditHistory({ code: initial.code, selection: { start: 0, end: 0 } });
+  let pendingBeforeSelection: TextSelection | null = null;
 
   const tokenAtOffset = (offset: number): Picked => {
     if (!state.result) {
@@ -257,6 +266,7 @@ function attachPlaygroundEditor(
     } else if (next.code !== state.shownCode) {
       state.shownCode = next.code;
       state.caret = null;
+      history.reset({ code: next.code, selection: { start: 0, end: 0 } });
       replaced = true;
     }
     if (prev.wrap !== next.wrap) {
@@ -288,6 +298,28 @@ function attachPlaygroundEditor(
     }
   };
 
+  const applySnapshot = (snapshot: EditSnapshot | null) => {
+    if (!snapshot) {
+      return;
+    }
+    if (state.stopStream) {
+      stopStreaming();
+      emit(M.FinishedStreaming());
+    }
+    state.shownCode = snapshot.code;
+    state.sentEdits.push(snapshot.code);
+    emit(M.EditedCode({ code: snapshot.code }));
+    highlight(snapshot.code, false);
+    writeSelection(nodes.code, snapshot.selection);
+    if (state.args.inspectorOpen) {
+      pickFromSelection(false);
+    }
+  };
+
+  const onBeforeInput = () => {
+    pendingBeforeSelection = readSelection(nodes.code);
+  };
+
   const onInput = () => {
     if (state.stopStream) {
       stopStreaming();
@@ -295,9 +327,25 @@ function attachPlaygroundEditor(
       emit(M.FinishedStreaming());
       return;
     }
+    const prevCode = state.shownCode;
+    const afterSelection = readSelection(nodes.code) ?? { start: 0, end: 0 };
     nodes.code.normalize();
     const plain = [...nodes.code.childNodes].every((node) => node.nodeType === Node.TEXT_NODE);
     const text = (plain ? nodes.code.textContent : nodes.code.innerText).replaceAll("\r", "");
+    const beforeSelection = pendingBeforeSelection ?? {
+      start: prevCode.length,
+      end: prevCode.length,
+    };
+    pendingBeforeSelection = null;
+    const inferred = inferEdit(prevCode, text);
+    history.record({
+      beforeSelection,
+      nextCode: text,
+      nextSelection: afterSelection,
+      kind: inferred.kind,
+      changedText: inferred.changedText,
+      now: performance.now(),
+    });
     state.shownCode = text;
     state.sentEdits.push(text);
     emit(M.EditedCode({ code: text }));
@@ -305,9 +353,35 @@ function attachPlaygroundEditor(
   };
 
   const onKeyDown = (ev: KeyboardEvent) => {
+    const mod = ev.metaKey || ev.ctrlKey;
+    const key = ev.key.toLowerCase();
+    if (mod && !ev.altKey && key === "z") {
+      ev.preventDefault();
+      applySnapshot(ev.shiftKey ? history.redo() : history.undo());
+      return;
+    }
+    if (ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.shiftKey && key === "y") {
+      ev.preventDefault();
+      applySnapshot(history.redo());
+      return;
+    }
     if (ev.key === "Tab" && !ev.shiftKey) {
       ev.preventDefault();
-      document.execCommand("insertText", false, "  ");
+      const sel = readSelection(nodes.code);
+      if (!sel) {
+        return;
+      }
+      const nextCode = `${state.shownCode.slice(0, sel.start)}  ${state.shownCode.slice(sel.end)}`;
+      const nextSel: TextSelection = { start: sel.start + 2, end: sel.start + 2 };
+      history.record({
+        beforeSelection: sel,
+        nextCode,
+        nextSelection: nextSel,
+        kind: "other",
+        changedText: "  ",
+        now: performance.now(),
+      });
+      applySnapshot({ code: nextCode, selection: nextSel });
       return;
     }
     state.navigationPending =
@@ -373,6 +447,9 @@ function attachPlaygroundEditor(
   };
 
   const onDragOver = (ev: DragEvent) => {
+    if (!hasDraggedFiles(ev)) {
+      return;
+    }
     ev.preventDefault();
     card.style.outline = "2px dashed var(--fluid-accent)";
   };
@@ -380,14 +457,18 @@ function attachPlaygroundEditor(
     card.style.outline = "";
   };
   const onDrop = (ev: DragEvent) => {
-    ev.preventDefault();
     card.style.outline = "";
+    if (!hasDraggedFiles(ev)) {
+      return;
+    }
+    ev.preventDefault();
     const file = ev.dataTransfer?.files[0];
     if (file) {
       emit(M.DroppedImportFile({ file }));
     }
   };
 
+  nodes.code.addEventListener("beforeinput", onBeforeInput);
   nodes.code.addEventListener("input", onInput);
   nodes.code.addEventListener("keydown", onKeyDown);
   nodes.code.addEventListener("pointerdown", onPointerDown);

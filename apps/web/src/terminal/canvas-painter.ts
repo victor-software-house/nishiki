@@ -142,7 +142,7 @@ export function paintRowCells(paint: RowPaintContext, rowY: number): void {
     }
     const spanCols = wideKind === GhosttyCellWide.WIDE ? 2 : 1;
     const contentTag = lo32 & 0x3;
-    const rawCodepoint = (lo32 >>> 2) & 0x1fffff;
+    const rawCodepoint = (lo32 >>> 2) & 0x1f_ffff;
 
     api.ghostty_render_state_row_cells_get(
       buffers.rowCells,

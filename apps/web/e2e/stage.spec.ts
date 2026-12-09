@@ -355,3 +355,28 @@ for (const width of [1024, 1280]) {
     expect(clipped, "no scenario label ends in an ellipsis while the strip has room").toEqual([]);
   });
 }
+
+test("playground editor supports word-grouped Cmd/Ctrl+Z undo and redo", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("./?tab=playground");
+  await revealStarted(page);
+
+  const editor = page.locator("#playground-host-shell [role='textbox']");
+  await expect(editor).toBeVisible();
+  const initial = (await editor.textContent()) ?? "";
+  await editor.click();
+  await page.keyboard.press("End");
+  await page.keyboard.type(" alpha ");
+  await page.keyboard.type("beta");
+  await expect(editor).toContainText("alpha beta");
+
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(editor).toContainText("alpha ");
+  await expect(editor).not.toContainText("alpha beta");
+
+  await page.keyboard.press("ControlOrMeta+z");
+  expect((await editor.textContent()) ?? "").toBe(initial);
+
+  await page.keyboard.press("ControlOrMeta+Shift+z");
+  await expect(editor).toContainText("alpha ");
+});

@@ -27,21 +27,20 @@ export interface FluidTooltipProps<Msg> {
   readonly side?: "top" | "bottom";
 }
 
-function stateAttrs(state: TipButtonState | undefined): Record<string, string> {
-  const attrs: Record<string, string> = {};
-  if (state?.pressed !== undefined) {
-    attrs["aria-pressed"] = String(state.pressed);
-  }
-  if (state?.expanded !== undefined) {
-    attrs["aria-expanded"] = String(state.expanded);
-  }
-  if (state?.controls !== undefined) {
-    attrs["aria-controls"] = state.controls;
-  }
-  if (state?.on === true) {
-    attrs["data-on"] = "";
-  }
-  return attrs;
+export interface TipButtonAttrs {
+  readonly "aria-pressed"?: string;
+  readonly "aria-expanded"?: string;
+  readonly "aria-controls"?: string;
+  readonly "data-on"?: string;
+}
+
+function stateAttrs(state: TipButtonState | undefined): TipButtonAttrs {
+  return {
+    ...(state?.pressed === undefined ? {} : { "aria-pressed": String(state.pressed) }),
+    ...(state?.expanded === undefined ? {} : { "aria-expanded": String(state.expanded) }),
+    ...(state?.controls === undefined ? {} : { "aria-controls": state.controls }),
+    ...(state?.on === true ? { "data-on": "" } : {}),
+  };
 }
 
 /**

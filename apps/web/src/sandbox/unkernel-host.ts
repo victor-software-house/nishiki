@@ -1,4 +1,5 @@
 import { sandboxWorkFiles } from "@/playground/samples";
+import CLI_HELP from "@/sandbox/fixtures/cli-help.txt?raw";
 import { ensureGhosttyReady, GhosttyViewport } from "@/terminal/ghostty-viewport";
 import type { NishikiWasm } from "@/wasm/nishiki-wasm";
 import { getPreloadedKernelModule, loadNishikiWasm } from "@/wasm/nishiki-wasm";
@@ -62,23 +63,6 @@ function parseNishikiArgs(args: ReadonlyArray<string>): ParsedCliArgs {
   }
   return { help, listThemes, listLangs, theme, language, depth, file };
 }
-
-const CLI_HELP = [
-  "nishiki (browser WASM + Linux 7.x sandbox)",
-  "",
-  "Usage: nishiki [OPTIONS] [FILE]",
-  "       cat FILE | nishiki [OPTIONS]",
-  "",
-  "Options:",
-  "  -l, --lang <id|auto>          Language id or auto-detect (default: auto)",
-  "  -t, --theme <name>            Bundled VS Code theme (default: github-dark)",
-  "  -d, --depth <truecolor|256|16> ANSI colour depth (default: truecolor)",
-  "      --detect                  Auto-detect language via nishiki-detect",
-  "      --themes                  List all 64 bundled themes",
-  "      --langs                   List compiled and TextMate languages",
-  "  -h, --help                    Print this help",
-  "",
-].join("\n");
 
 async function readStreamText(stream: ReadableStream<Uint8Array>): Promise<string> {
   const reader = stream.getReader();

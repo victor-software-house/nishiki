@@ -123,11 +123,12 @@ export function attachInspectorSplitter(
   const onFocusIn = () => {
     focusedInside = true;
   };
-  const onFocusOut = (ev: FocusEvent) => {
-    const next = ev.relatedTarget;
-    if (next instanceof Node && !(cell?.contains(next) ?? false)) {
-      focusedInside = false;
-    }
+  const onFocusOut = () => {
+    queueMicrotask(() => {
+      if (!(cell?.matches(":focus-within") ?? false)) {
+        focusedInside = false;
+      }
+    });
   };
 
   const measure = () => {

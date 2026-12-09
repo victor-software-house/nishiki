@@ -3,7 +3,9 @@ import { lineColAt, tokenSpanOf } from "@/playground/caret";
 
 describe("playground caret helpers", () => {
   it("maps character offsets onto zero-based line and UTF-16 columns", () => {
-    const sample = ["alpha", "", "beta"].join("\n");
+    const sample = `alpha
+
+beta`;
     expect(lineColAt(sample, 0)).toEqual({ lineIdx: 0, utf16Col: 0 });
     expect(lineColAt(sample, 5)).toEqual({ lineIdx: 0, utf16Col: 5 });
     expect(lineColAt(sample, 6)).toEqual({ lineIdx: 1, utf16Col: 0 });
@@ -12,7 +14,8 @@ describe("playground caret helpers", () => {
   });
 
   it("clamps out-of-range offsets safely", () => {
-    const sample = ["ab", "cd"].join("\n");
+    const sample = `ab
+cd`;
     expect(lineColAt(sample, -10)).toEqual({ lineIdx: 0, utf16Col: 0 });
     expect(lineColAt(sample, 999)).toEqual({ lineIdx: 1, utf16Col: 2 });
   });

@@ -48,3 +48,4 @@ if (problems.length > 0) {
 console.log(
   `✔ no literal in ${files.length} TypeScript files spells multiline text with escaped line feeds`,
 );
+await $`ast-grep scan --globs '*.ts' --error=unused-suppression --error=no-suppress-all`;

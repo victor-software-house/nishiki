@@ -42,6 +42,12 @@ export function SwatchDots<Msg>(h: Html.H<Msg>, colors: ReadonlyArray<string>) {
     );
 }
 
+function kitItems(options: ReadonlyArray<ComboboxOption>) {
+  return options.map(({ value, label, group }) =>
+    group === undefined ? { value, label } : { value, label, group },
+  );
+}
+
 /**
  * A compact picker whose search field opens inside its popup.
  *
@@ -52,10 +58,6 @@ export function SwatchDots<Msg>(h: Html.H<Msg>, colors: ReadonlyArray<string>) {
 export function FluidCombobox<Msg>(h: Html.H<Msg>, props: FluidComboboxProps<Msg>) {
   const current = props.items.find((item) => item.value === props.value);
   const byValue = new Map(props.filtered.map((item) => [item.value, item]));
-  const kitItems = (options: ReadonlyArray<ComboboxOption>) =>
-    options.map(({ value, label, group }) =>
-      group === undefined ? { value, label } : { value, label, group },
-    );
 
   return KitCombobox(h, {
     key: props.key,

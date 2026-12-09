@@ -246,7 +246,12 @@ export const PlaygroundPanelNoDeps = PlaygroundPanelDef.make({
       ClickedToggleInspector: () => ($.model.inspectorOpen ? closeInspector() : openInspector({})),
       ClickedCloseInspector: closeInspector,
       PressedInspectorEscape: () => ($.model.compact ? closeInspector() : $.model),
-      EditedCode: ({ code }) => saved({ code }),
+      EditedCode: ({ code }) => {
+        const next: PlaygroundPanelModel = { ...$.model, code };
+        return $.set(next).run(
+          SavePlaygroundState.make({ state: persistedOf(next), debounceMs: 300 }),
+        );
+      },
       SelectedEditorToken: ({ token }) =>
         $.model.inspectorOpen
           ? $.evolve({ caretToken: token })

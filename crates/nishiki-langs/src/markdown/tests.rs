@@ -2808,23 +2808,10 @@ fn a_lookbehind_at_an_embedded_start_reads_the_line_before_it() {
 #[cfg(all(feature = "lang-rust", feature = "lang-typescript"))]
 #[test]
 fn nested_markdown_fences_keep_embedded_scopes_across_lengths_and_delimiters() {
-    let nested = indoc! {r#"
-        `````markdown
-        ## Outer
-        ````markdown
-        ### Inner
-        ```rust
-        let inner_rust = 1;
-        ```
-        ````
-        `````
-
-        ~~~markdown
-        ```ts
-        const inside_tilde = 1;
-        ```
-        ~~~
-    "#};
+    let nested = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/fixtures/markdown/valid-nested.md"
+    ));
     assert_eq!(scope_of(nested, "let"), "storage.type.rust");
     assert_eq!(scope_of(nested, "const"), "storage.type.ts");
 }
@@ -2837,28 +2824,22 @@ fn nested_markdown_fences_keep_embedded_scopes_across_lengths_and_delimiters() {
 #[cfg(feature = "lang-rust")]
 #[test]
 fn malformed_nested_markdown_fences_recover_without_panicking() {
-    let same_length = indoc! {r#"
-        ```markdown
-        ```rust
-        let after_early_close = 1;
-        ```
-        ```
-        # Heading
-    "#};
+    let same_length = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/fixtures/markdown/malformed-same-length.md"
+    ));
+    // Line 4's three backticks close both nested three-tick fences, so line 5's
+    // three backticks open a new plain fence that contains `# Heading` cleanly.
+    assert_eq!(scope_of(same_length, "let"), "storage.type.rust");
     assert_eq!(
-        scope_of(same_length, "Heading"),
-        "entity.name.section.markdown"
+        stack_of(same_length, "# Heading"),
+        ["text.html.markdown", "markup.fenced_code.block.markdown"]
     );
 
-    let mismatched_and_unclosed = indoc! {r#"
-        ````markdown
-        ```rust
-        let inside = 1;
-        ```
-        ```` not-a-close
-        ~~~
-        # Still
-    "#};
+    let mismatched_and_unclosed = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/fixtures/markdown/malformed-unclosed.md"
+    ));
     assert_eq!(
         scope_of(mismatched_and_unclosed, "let"),
         "storage.type.rust"

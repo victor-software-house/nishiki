@@ -1,6 +1,6 @@
 import { Command } from "@effect/ui";
 import { HtmlFiles } from "@effect/ui/html";
-import { Effect, Layer, Schema } from "effect";
+import { Duration, Effect, Layer, Schema } from "effect";
 import { supportsCustomHighlightApi } from "@/playground/highlight-api";
 import type { PersistedState } from "@/playground/persistence";
 import { loadPersisted, PersistedSchema, savePersisted } from "@/playground/persistence";
@@ -75,13 +75,19 @@ export class LoadPlaygroundState extends Command.Service<LoadPlaygroundState>()(
 
 export class SavePlaygroundState extends Command.Service<SavePlaygroundState>()(
   "playground/SavePlaygroundState",
-  { args: { state: PersistedSchema }, mode: "switch" },
+  {
+    args: { state: PersistedSchema, debounceMs: Schema.optionalKey(Schema.Number) },
+    mode: "switch",
+  },
 ) {
-  static readonly live = this.toLayer(({ state }) =>
-    Effect.sync(() => {
+  static readonly live = this.toLayer(({ state, debounceMs }) => {
+    const write = Effect.sync(() => {
       savePersisted(state);
-    }),
-  );
+    });
+    return debounceMs !== undefined && debounceMs > 0
+      ? Effect.sleep(Duration.millis(debounceMs)).pipe(Effect.andThen(write))
+      : write;
+  });
 }
 
 export class ImportPlaygroundJson extends Command.Service<ImportPlaygroundJson>()(
