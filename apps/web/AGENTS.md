@@ -17,7 +17,7 @@ Rules for working on the static `nishiki` browser workbench.
    Every internal import uses `@/*` path aliases, enforced by `oxlint` and `tsrs`.
 
 4. **Content-hashed WebAssembly loading.**
-   The app loads `nishiki_wasm.wasm` and `ghostty-vt.wasm` with `new URL(…, import.meta.url)`.
+   The app loads `nishiki_wasm.wasm` with `new URL(…, import.meta.url)` and imports `@victor-software-house/ghostty-wasm/ghostty-vt-small.wasm?url`.
    Vite hashes and emits both files, so deployments never serve stale cached binaries.
    `vite.config.ts` adds a `<link rel="preload">` hint for each emitted wasm file.
    The build keeps both files out of `public/`.
@@ -41,8 +41,6 @@ Run tasks through mise monorepo addressing from the repository root:
 
 - `mise run //apps/web:dev`: start Vite dev server with live reload.
 - `mise run //apps/web:wasm`: compile `wasm/` into `wasm/target/wasm32-unknown-unknown/release/nishiki_wasm.wasm`.
-- `mise run //apps/web:ghostty-vt`: fetch the pinned `libghostty-vt` 1.0.2 into `vendor/ghostty-vt.wasm`.
-  `dev` and `build` run it first.
 - `mise run //apps/web:test`: run the Vitest tests under `src/`.
 - `mise run //apps/web:e2e`: build `dist/` and run the Playwright tests in `e2e/`.
   `mise run //apps/web:e2e:browsers` installs Chromium first.

@@ -1,47 +1,41 @@
-import { followScrollTop } from "@/terminal/follow";
-import type { LibGhosttyVtExports, RgbColor, ScrollbarInfo } from "@/terminal/libghostty-vt";
+import type {
+  GhosttyTerminalScrollViewportTag as GhosttyScrollViewportTag,
+  LibGhosttyVtExports,
+  RgbColor,
+} from "@victor-software-house/ghostty-wasm";
 import {
   allocOpaqueHandle,
-  CELL_WIDE_SPACER_HEAD,
-  CELL_WIDE_SPACER_TAIL,
-  CELL_WIDE_WIDE,
-  ensureLibGhosttyReady,
-  getLibGhosttySync,
-  GHOSTTY_SUCCESS,
+  GHOSTTY_STYLE_FLAG_BOLD,
+  GHOSTTY_STYLE_FLAG_FAINT,
+  GHOSTTY_STYLE_FLAG_INVERSE,
+  GHOSTTY_STYLE_FLAG_INVISIBLE,
+  GHOSTTY_STYLE_FLAG_ITALIC,
+  GHOSTTY_STYLE_FLAG_STRIKETHROUGH,
+  GHOSTTY_STYLE_UNDERLINE_MASK,
+  GhosttyCellWide,
+  GhosttyRenderStateData,
+  GhosttyRenderStateDirty,
+  GhosttyRenderStateRowCellsData,
+  GhosttyRenderStateRowData,
+  GhosttyResult,
+  GhosttyRowData,
+  GhosttyTerminalData,
+  GhosttyTerminalOption,
+  GhosttyTerminalScrollViewportTag,
+  instantiateGhosttyVt,
   parseHexRgb,
-  RS_CELL_BG_COLOR,
-  RS_CELL_FG_COLOR,
-  RS_CELL_GRAPHEMES_UTF8,
-  RS_CELL_RAW,
-  RS_CELL_STYLE,
-  RS_DATA_CURSOR,
-  RS_DATA_DIRTY,
-  RS_DATA_ROW_ITERATOR,
-  RS_DIRTY_FALSE,
-  RS_DIRTY_FULL,
-  RS_ROW_CELLS,
-  ROW_DATA_WRAP,
-  RS_ROW_DIRTY,
-  RS_ROW_RAW,
-  RS_ROW_VIEWPORT_Y,
-  SCROLL_BOTTOM,
-  SCROLL_DELTA,
-  STYLE_FLAG_BOLD,
-  STYLE_FLAG_FAINT,
-  STYLE_FLAG_INVERSE,
-  STYLE_FLAG_INVISIBLE,
-  STYLE_FLAG_ITALIC,
-  STYLE_FLAG_STRIKETHROUGH,
-  STYLE_FLAG_UNDERLINE_MASK,
-  TERM_DATA_SCROLLBAR,
-  TERM_OPT_COLOR_BG,
-  TERM_OPT_COLOR_CURSOR,
-  TERM_OPT_COLOR_FG,
-  TERM_OPT_SCROLLBACK_MAX_LINES,
-} from "@/terminal/libghostty-vt";
+} from "@victor-software-house/ghostty-wasm";
+import ghosttyVtSmallWasmUrl from "@victor-software-house/ghostty-wasm/ghostty-vt-small.wasm?url";
 import { requestFrame } from "@/stage/frame-clock";
 import type { ColourLift } from "@/stage/look";
 import type { CaretSample } from "@/stage/sparks";
+import { followScrollTop } from "@/terminal/follow";
+
+export interface ScrollbarInfo {
+  readonly total: number;
+  readonly offset: number;
+  readonly len: number;
+}
 
 export interface ThemePalette {
   readonly bg: string;
@@ -90,8 +84,22 @@ export function resolvePalette(name: string): ThemePalette {
   return entry ? entry[1] : THEME_PALETTES["github-dark-default"];
 }
 
+let cachedGhosttyPromise: Promise<LibGhosttyVtExports> | null = null;
+let cachedGhosttyExports: LibGhosttyVtExports | null = null;
+
 export function ensureGhosttyReady(): Promise<void> {
-  return ensureLibGhosttyReady().then(() => undefined);
+  if (!cachedGhosttyPromise) {
+    cachedGhosttyPromise = instantiateGhosttyVt(ghosttyVtSmallWasmUrl)
+      .then((api) => {
+        cachedGhosttyExports = api;
+        return api;
+      })
+      .catch((error_: unknown) => {
+        cachedGhosttyPromise = null;
+        throw error_;
+      });
+  }
+  return cachedGhosttyPromise.then(() => undefined);
 }
 
 /** The terminal's font size and line height, as a multiple of the font size. */
@@ -271,7 +279,7 @@ function wordCell(cells: ReadonlyArray<string>, col: number): boolean {
 /** Whether a raw cell's high word marks a spacer: the second cell of a wide glyph, or the cell it skips at a line end. */
 function spacer(hi32: number): boolean {
   const wide = (hi32 >>> 10) & 0x3;
-  return wide === CELL_WIDE_SPACER_TAIL || wide === CELL_WIDE_SPACER_HEAD;
+  return wide === GhosttyCellWide.SPACER_TAIL || wide === GhosttyCellWide.SPACER_HEAD;
 }
 
 function pointIndex(point: GridEdge, cols: number): number {
@@ -393,7 +401,7 @@ export class GhosttyViewport {
   rows = 0;
 
   constructor(host: HTMLElement, opts: GhosttyHostOptions) {
-    const api = getLibGhosttySync();
+    const api = cachedGhosttyExports;
     if (!api) {
       throw new Error("ensureGhosttyReady() must resolve before constructing GhosttyViewport");
     }
@@ -439,7 +447,11 @@ export class GhosttyViewport {
 
     if (opts.scrollback > 0) {
       new DataView(api.memory.buffer).setUint32(this.scratchPtr, opts.scrollback, true);
-      api.ghostty_terminal_set(this.term, TERM_OPT_SCROLLBACK_MAX_LINES, this.scratchPtr);
+      api.ghostty_terminal_set(
+        this.term,
+        GhosttyTerminalOption.SCROLLBACK_MAX_LINES,
+        this.scratchPtr,
+      );
     }
     this.applyColorsToWasm();
 
@@ -735,17 +747,25 @@ export class GhosttyViewport {
     u8[this.scratchPtr] = this.fgRgb.r;
     u8[this.scratchPtr + 1] = this.fgRgb.g;
     u8[this.scratchPtr + 2] = this.fgRgb.b;
-    this.api.ghostty_terminal_set(this.term, TERM_OPT_COLOR_FG, this.scratchPtr);
+    this.api.ghostty_terminal_set(
+      this.term,
+      GhosttyTerminalOption.COLOR_FOREGROUND,
+      this.scratchPtr,
+    );
 
     u8[this.scratchPtr] = this.bgRgb.r;
     u8[this.scratchPtr + 1] = this.bgRgb.g;
     u8[this.scratchPtr + 2] = this.bgRgb.b;
-    this.api.ghostty_terminal_set(this.term, TERM_OPT_COLOR_BG, this.scratchPtr);
+    this.api.ghostty_terminal_set(
+      this.term,
+      GhosttyTerminalOption.COLOR_BACKGROUND,
+      this.scratchPtr,
+    );
 
     u8[this.scratchPtr] = this.cursorRgb.r;
     u8[this.scratchPtr + 1] = this.cursorRgb.g;
     u8[this.scratchPtr + 2] = this.cursorRgb.b;
-    this.api.ghostty_terminal_set(this.term, TERM_OPT_COLOR_CURSOR, this.scratchPtr);
+    this.api.ghostty_terminal_set(this.term, GhosttyTerminalOption.COLOR_CURSOR, this.scratchPtr);
   }
 
   setPalette(pal: ThemePalette): void {
@@ -815,7 +835,7 @@ export class GhosttyViewport {
   }
 
   readScrollbar(): ScrollbarInfo {
-    this.api.ghostty_terminal_get(this.term, TERM_DATA_SCROLLBAR, this.scratchPtr);
+    this.api.ghostty_terminal_get(this.term, GhosttyTerminalData.SCROLLBAR, this.scratchPtr);
     const dv = new DataView(this.api.memory.buffer);
     const total = Number(dv.getBigUint64(this.scratchPtr, true));
     const offset = Number(dv.getBigUint64(this.scratchPtr + 8, true));
@@ -924,7 +944,7 @@ export class GhosttyViewport {
     this.frame(now);
   };
 
-  private moveViewport(kind: number, delta: number): void {
+  private moveViewport(kind: GhosttyScrollViewportTag, delta: number): void {
     const dv = new DataView(this.api.memory.buffer);
     dv.setInt32(this.scrollBufPtr, kind, true);
     dv.setInt32(this.scrollBufPtr + 8, delta, true);
@@ -934,7 +954,7 @@ export class GhosttyViewport {
   private readCursorState(): CursorState {
     const dv = new DataView(this.api.memory.buffer);
     dv.setUint32(this.scratchPtr, 20, true);
-    this.api.ghostty_render_state_get(this.rs, RS_DATA_CURSOR, this.scratchPtr);
+    this.api.ghostty_render_state_get(this.rs, GhosttyRenderStateData.CURSOR, this.scratchPtr);
     const cur = new DataView(this.api.memory.buffer);
     return {
       inViewport: cur.getUint8(this.scratchPtr + 4) !== 0,
@@ -955,7 +975,7 @@ export class GhosttyViewport {
     this.api.ghostty_render_state_update(this.rs, this.term);
     let cur = this.readCursorState();
     if (!cur.inViewport) {
-      this.moveViewport(SCROLL_BOTTOM, 0);
+      this.moveViewport(GhosttyTerminalScrollViewportTag.BOTTOM, 0);
       sb = this.readScrollbar();
       this.api.ghostty_render_state_update(this.rs, this.term);
       cur = this.readCursorState();
@@ -1041,7 +1061,7 @@ export class GhosttyViewport {
     const maxOffset = Math.max(0, sb.total - sb.len);
     const offset = Math.max(0, Math.min(maxOffset, Math.floor(this.placedY / rowHeight)));
     if (offset !== sb.offset) {
-      this.moveViewport(SCROLL_DELTA, offset - sb.offset);
+      this.moveViewport(GhosttyTerminalScrollViewportTag.DELTA, offset - sb.offset);
       sb = this.readScrollbar();
       this.full = true;
     }
@@ -1106,12 +1126,12 @@ export class GhosttyViewport {
   private paint(forceFull: boolean, offset: number): void {
     const api = this.api;
     api.ghostty_render_state_update(this.rs, this.term);
-    api.ghostty_render_state_get(this.rs, RS_DATA_DIRTY, this.scratchPtr);
+    api.ghostty_render_state_get(this.rs, GhosttyRenderStateData.DIRTY, this.scratchPtr);
     const dirtyState = new DataView(api.memory.buffer).getInt32(this.scratchPtr, true);
-    if (!forceFull && dirtyState === RS_DIRTY_FALSE) {
+    if (!forceFull && dirtyState === GhosttyRenderStateDirty.FALSE) {
       return;
     }
-    const repaintAll = forceFull || dirtyState === RS_DIRTY_FULL;
+    const repaintAll = forceFull || dirtyState === GhosttyRenderStateDirty.FULL;
 
     const cursor = this.readCursorState();
     const cursorX = cursor.x;
@@ -1130,16 +1150,24 @@ export class GhosttyViewport {
     }
 
     new DataView(api.memory.buffer).setUint32(this.handleBufPtr, this.rowIt, true);
-    api.ghostty_render_state_get(this.rs, RS_DATA_ROW_ITERATOR, this.handleBufPtr);
+    api.ghostty_render_state_get(this.rs, GhosttyRenderStateData.ROW_ITERATOR, this.handleBufPtr);
 
     let rowIdx = 0;
     while (api.ghostty_render_state_row_iterator_next(this.rowIt) !== 0) {
-      api.ghostty_render_state_row_get(this.rowIt, RS_ROW_VIEWPORT_Y, this.scratchPtr);
+      api.ghostty_render_state_row_get(
+        this.rowIt,
+        GhosttyRenderStateRowData.VIEWPORT_Y,
+        this.scratchPtr,
+      );
       const yRow = new DataView(api.memory.buffer).getInt32(this.scratchPtr, true);
       const drawRow = yRow >= 0 && yRow < this.rows ? yRow : rowIdx;
       rowIdx += 1;
 
-      api.ghostty_render_state_row_get(this.rowIt, RS_ROW_DIRTY, this.scratchPtr);
+      api.ghostty_render_state_row_get(
+        this.rowIt,
+        GhosttyRenderStateRowData.DIRTY,
+        this.scratchPtr,
+      );
       const rowDirty = new Uint8Array(api.memory.buffer)[this.scratchPtr] !== 0;
       const cursorTouched = drawRow === prevCursorRow || drawRow === nextCursorRow;
 
@@ -1174,10 +1202,10 @@ export class GhosttyViewport {
     const api = this.api;
     const cellH = this.metrics.height;
     const rowY = this.rows * cellH;
-    this.moveViewport(SCROLL_DELTA, 1);
+    this.moveViewport(GhosttyTerminalScrollViewportTag.DELTA, 1);
     api.ghostty_render_state_update(this.rs, this.term);
     new DataView(api.memory.buffer).setUint32(this.handleBufPtr, this.rowIt, true);
-    api.ghostty_render_state_get(this.rs, RS_DATA_ROW_ITERATOR, this.handleBufPtr);
+    api.ghostty_render_state_get(this.rs, GhosttyRenderStateData.ROW_ITERATOR, this.handleBufPtr);
     let rowIdx = 0;
     while (api.ghostty_render_state_row_iterator_next(this.rowIt) !== 0) {
       rowIdx += 1;
@@ -1188,7 +1216,7 @@ export class GhosttyViewport {
       this.paintCells(rowY);
       this.paintSelection(offset + this.rows, rowY);
     }
-    this.moveViewport(SCROLL_DELTA, -1);
+    this.moveViewport(GhosttyTerminalScrollViewportTag.DELTA, -1);
     api.ghostty_render_state_update(this.rs, this.term);
     api.ghostty_render_state_clean(this.rs);
     this.full = true;
@@ -1211,37 +1239,55 @@ export class GhosttyViewport {
     const plainBg = this.bgRgb;
 
     new DataView(api.memory.buffer).setUint32(this.handleBufPtr, this.rowCells, true);
-    api.ghostty_render_state_row_get(this.rowIt, RS_ROW_CELLS, this.handleBufPtr);
+    api.ghostty_render_state_row_get(
+      this.rowIt,
+      GhosttyRenderStateRowData.CELLS,
+      this.handleBufPtr,
+    );
 
     let col = 0;
     let lastFont = "";
 
     while (api.ghostty_render_state_row_cells_next(this.rowCells) !== 0) {
-      api.ghostty_render_state_row_cells_get(this.rowCells, RS_CELL_RAW, this.cellRawPtr);
+      api.ghostty_render_state_row_cells_get(
+        this.rowCells,
+        GhosttyRenderStateRowCellsData.RAW,
+        this.cellRawPtr,
+      );
       const hi32 = new DataView(api.memory.buffer).getUint32(this.cellRawPtr + 4, true);
       const wideKind = (hi32 >>> 10) & 0x3;
-      if (wideKind === CELL_WIDE_SPACER_TAIL) {
+      if (wideKind === GhosttyCellWide.SPACER_TAIL) {
         col += 1;
         continue;
       }
-      const spanCols = wideKind === CELL_WIDE_WIDE ? 2 : 1;
+      const spanCols = wideKind === GhosttyCellWide.WIDE ? 2 : 1;
 
-      api.ghostty_render_state_row_cells_get(this.rowCells, RS_CELL_STYLE, this.stylePtr);
+      api.ghostty_render_state_row_cells_get(
+        this.rowCells,
+        GhosttyRenderStateRowCellsData.STYLE,
+        this.stylePtr,
+      );
       const flags = new DataView(api.memory.buffer).getUint16(this.stylePtr + 12, true);
-      const bold = (flags & STYLE_FLAG_BOLD) !== 0;
-      const italic = (flags & STYLE_FLAG_ITALIC) !== 0;
-      const faint = (flags & STYLE_FLAG_FAINT) !== 0;
-      const inverse = (flags & STYLE_FLAG_INVERSE) !== 0;
-      const invisible = (flags & STYLE_FLAG_INVISIBLE) !== 0;
-      const strike = (flags & STYLE_FLAG_STRIKETHROUGH) !== 0;
-      const underline = (flags & STYLE_FLAG_UNDERLINE_MASK) !== 0;
+      const bold = (flags & GHOSTTY_STYLE_FLAG_BOLD) !== 0;
+      const italic = (flags & GHOSTTY_STYLE_FLAG_ITALIC) !== 0;
+      const faint = (flags & GHOSTTY_STYLE_FLAG_FAINT) !== 0;
+      const inverse = (flags & GHOSTTY_STYLE_FLAG_INVERSE) !== 0;
+      const invisible = (flags & GHOSTTY_STYLE_FLAG_INVISIBLE) !== 0;
+      const strike = (flags & GHOSTTY_STYLE_FLAG_STRIKETHROUGH) !== 0;
+      const underline = (flags & GHOSTTY_STYLE_UNDERLINE_MASK) !== 0;
 
       const hasFg =
-        api.ghostty_render_state_row_cells_get(this.rowCells, RS_CELL_FG_COLOR, this.fgPtr) ===
-        GHOSTTY_SUCCESS;
+        api.ghostty_render_state_row_cells_get(
+          this.rowCells,
+          GhosttyRenderStateRowCellsData.FG_COLOR,
+          this.fgPtr,
+        ) === GhosttyResult.SUCCESS;
       const hasBg =
-        api.ghostty_render_state_row_cells_get(this.rowCells, RS_CELL_BG_COLOR, this.bgPtr) ===
-        GHOSTTY_SUCCESS;
+        api.ghostty_render_state_row_cells_get(
+          this.rowCells,
+          GhosttyRenderStateRowCellsData.BG_COLOR,
+          this.bgPtr,
+        ) === GhosttyResult.SUCCESS;
       const memU8 = new Uint8Array(api.memory.buffer);
       let fr = hasFg ? (memU8[this.fgPtr] ?? this.fgRgb.r) : this.fgRgb.r;
       let fg = hasFg ? (memU8[this.fgPtr + 1] ?? this.fgRgb.g) : this.fgRgb.g;
@@ -1311,11 +1357,11 @@ export class GhosttyViewport {
     dv.setUint32(this.gbufPtr + 8, 0, true);
     const rc = api.ghostty_render_state_row_cells_get(
       this.rowCells,
-      RS_CELL_GRAPHEMES_UTF8,
+      GhosttyRenderStateRowCellsData.GRAPHEMES_UTF8,
       this.gbufPtr,
     );
     const len = new DataView(api.memory.buffer).getUint32(this.gbufPtr + 8, true);
-    if (rc !== GHOSTTY_SUCCESS || len === 0) {
+    if (rc !== GhosttyResult.SUCCESS || len === 0) {
       return null;
     }
     return decoder.decode(new Uint8Array(api.memory.buffer, this.utf8Ptr, len));
@@ -1438,11 +1484,11 @@ export class GhosttyViewport {
     let at = home.offset;
     for (let start = from; start <= to; start += Math.max(1, this.rows)) {
       const want = Math.max(0, Math.min(maxOffset, start));
-      this.moveViewport(SCROLL_DELTA, want - at);
+      this.moveViewport(GhosttyTerminalScrollViewportTag.DELTA, want - at);
       at = want;
       api.ghostty_render_state_update(this.rs, this.term);
       new DataView(api.memory.buffer).setUint32(this.handleBufPtr, this.rowIt, true);
-      api.ghostty_render_state_get(this.rs, RS_DATA_ROW_ITERATOR, this.handleBufPtr);
+      api.ghostty_render_state_get(this.rs, GhosttyRenderStateData.ROW_ITERATOR, this.handleBufPtr);
       let rowIdx = 0;
       while (api.ghostty_render_state_row_iterator_next(this.rowIt) !== 0) {
         const line = at + rowIdx;
@@ -1453,7 +1499,7 @@ export class GhosttyViewport {
         out.push(this.rowGlyphs());
       }
     }
-    this.moveViewport(SCROLL_DELTA, home.offset - at);
+    this.moveViewport(GhosttyTerminalScrollViewportTag.DELTA, home.offset - at);
     api.ghostty_render_state_update(this.rs, this.term);
     this.full = true;
     return out;
@@ -1462,14 +1508,22 @@ export class GhosttyViewport {
   private rowGlyphs(): GlyphRow {
     const api = this.api;
     const cells: Array<string> = [];
-    api.ghostty_render_state_row_get(this.rowIt, RS_ROW_RAW, this.scratchPtr);
+    api.ghostty_render_state_row_get(this.rowIt, GhosttyRenderStateRowData.RAW, this.scratchPtr);
     const row = new DataView(api.memory.buffer).getBigUint64(this.scratchPtr, true);
-    api.ghostty_row_get(row, ROW_DATA_WRAP, this.scratchPtr);
+    api.ghostty_row_get(row, GhosttyRowData.WRAP, this.scratchPtr);
     const wrapped = new DataView(api.memory.buffer).getUint8(this.scratchPtr) !== 0;
     new DataView(api.memory.buffer).setUint32(this.handleBufPtr, this.rowCells, true);
-    api.ghostty_render_state_row_get(this.rowIt, RS_ROW_CELLS, this.handleBufPtr);
+    api.ghostty_render_state_row_get(
+      this.rowIt,
+      GhosttyRenderStateRowData.CELLS,
+      this.handleBufPtr,
+    );
     while (api.ghostty_render_state_row_cells_next(this.rowCells) !== 0) {
-      api.ghostty_render_state_row_cells_get(this.rowCells, RS_CELL_RAW, this.cellRawPtr);
+      api.ghostty_render_state_row_cells_get(
+        this.rowCells,
+        GhosttyRenderStateRowCellsData.RAW,
+        this.cellRawPtr,
+      );
       const hi32 = new DataView(api.memory.buffer).getUint32(this.cellRawPtr + 4, true);
       cells.push(spacer(hi32) ? "" : (this.cellGlyph() ?? " "));
     }

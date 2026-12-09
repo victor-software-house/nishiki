@@ -265,17 +265,6 @@ queue:
       - Token details sit in a fixed-width side column, so hover moves nothing.
       - A wrap toggle sits in the Playground toolbar.
 
-  - id: NSK-051
-    title: Use the ghostty-wasm package in the web demo
-    scope: apps/web
-    outcome: >-
-      The web demo loads libghostty-vt and its bindings from
-      @victor-software-house/ghostty-wasm.
-    blocked_by: []
-    acceptance:
-      - apps/web depends on a published ghostty-wasm release.
-      - libghostty-vt.ts and the ghostty-vt curl task are gone.
-
   - id: NSK-052
     title: Split the web workbench into per-tab modules
     scope: apps/web/src
@@ -350,6 +339,19 @@ queue:
       - 'axe on every tab: region (moderate); the hero, cards and controls sit outside landmarks.'
       - The contrast fix changes the look, so it needs the operator to pick from previews.
 archive:
+  - id: NSK-051
+    title: Use the ghostty-wasm package in the web demo
+    scope: apps/web
+    outcome: >-
+      The web demo loads libghostty-vt and its bindings from
+      @victor-software-house/ghostty-wasm.
+    completed: 2026-12-08T19:27:07
+    evidence:
+      - apps/web depends on @victor-software-house/ghostty-wasm@0.0.2.
+      - ghostty-viewport.ts loads ghostty-vt-small.wasm via instantiateGhosttyVt.
+      - libghostty-vt.ts and the ghostty-vt curl task are removed.
+    disposition: completed
+
   - id: NSK-041
     title: Remove comments in apps/web that credit other sites for its styles
     scope: apps/web/src
