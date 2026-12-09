@@ -137,6 +137,10 @@ class LabRuntime {
   private measuredFps = 0;
   private onEndedCb: (() => void) | null = null;
   private steadyStartMs: number | null = null;
+  private measuredFinalKey: string | null = null;
+  private measuredFastTerm: GhosttyViewport | null = null;
+  private measuredZeroTerm: GhosttyViewport | null = null;
+  private cancelRepaint: (() => void) | null = null;
   private sparkDraw: (() => void) | null = null;
   private readonly hudListeners = new Set<HudListener>();
   private seeks = 0;
@@ -284,6 +288,11 @@ class LabRuntime {
     this.lastStep = null;
     this.seeks += 1;
     this.steadyStartMs = null;
+    this.measuredFinalKey = null;
+    this.measuredFastTerm = null;
+    this.measuredZeroTerm = null;
+    this.fastTerm?.setFinalLine(null);
+    this.zeroTerm?.setFinalLine(null);
 
     this.executeStep(0, true);
     this.settleStart();
@@ -291,6 +300,17 @@ class LabRuntime {
       this.lastTickPerfMs = performance.now();
       this.scheduleNextTick();
     }
+  }
+
+  /** Coalesces viewport resize repaints into one animation frame across all lanes. */
+  scheduleRepaint(): void {
+    if (this.cancelRepaint !== null) {
+      return;
+    }
+    this.cancelRepaint = requestFrame("stream", () => {
+      this.cancelRepaint = null;
+      this.repaintCurrent();
+    });
   }
 
   repaintCurrent(): void {
@@ -301,7 +321,63 @@ class LabRuntime {
       this.settleStart();
       return;
     }
+    this.measureFinalLine();
     this.executeStep(this.playheadMs, true);
+  }
+
+  /**
+   * Measures each mounted terminal's final row without mutating telemetry.
+   * Following then keeps one spare row mid-stream and stops cleanly at the last row.
+   */
+  private measureFinalLine(): void {
+    if (this.totalDurationMs <= 0 || !this.wasm) {
+      this.measuredFinalKey = null;
+      this.measuredFastTerm = null;
+      this.measuredZeroTerm = null;
+      this.fastTerm?.setFinalLine(null);
+      this.zeroTerm?.setFinalLine(null);
+      return;
+    }
+    const key = `${this.generation}:${this.fastTerm?.cols ?? 0}:${this.zeroTerm?.cols ?? 0}`;
+    if (
+      key === this.measuredFinalKey &&
+      this.measuredFastTerm === this.fastTerm &&
+      this.measuredZeroTerm === this.zeroTerm
+    ) {
+      return;
+    }
+    let res: StreamStepResult;
+    try {
+      res = this.wasm.streamStep({
+        targetMs: this.totalDurationMs,
+        deadlineMode: this.pacing.deadlineMode,
+        budgetUs: this.pacing.budgetUs,
+        simLagUs: this.pacing.simLagUs,
+        forceRender: true,
+      });
+    } catch {
+      return;
+    }
+    if (res.resetTerminal) {
+      if (res.fast.ansi.length > 0) {
+        this.fastTerm?.resetAndWrite(res.fast.ansi);
+      }
+      if (res.zero.ansi.length > 0) {
+        this.zeroTerm?.resetAndWrite(res.zero.ansi);
+      }
+    } else {
+      if (res.fast.ansi.length > 0) {
+        this.fastTerm?.writeRaw(res.fast.ansi);
+      }
+      if (res.zero.ansi.length > 0) {
+        this.zeroTerm?.writeRaw(res.zero.ansi);
+      }
+    }
+    this.fastTerm?.setFinalLine(this.fastTerm.writtenLine());
+    this.zeroTerm?.setFinalLine(this.zeroTerm.writtenLine());
+    this.measuredFinalKey = key;
+    this.measuredFastTerm = this.fastTerm;
+    this.measuredZeroTerm = this.zeroTerm;
   }
 
   private startMs(): number {
@@ -329,6 +405,7 @@ class LabRuntime {
     if (!term || this.totalDurationMs <= 0) {
       return;
     }
+    this.measureFinalLine();
     const steadyLine = term.steadyLine();
     let lo = 0;
     let hi = this.totalDurationMs;
@@ -641,6 +718,10 @@ class LabRuntime {
     if (this.cancelTick !== null) {
       this.cancelTick();
       this.cancelTick = null;
+    }
+    if (this.cancelRepaint !== null) {
+      this.cancelRepaint();
+      this.cancelRepaint = null;
     }
     if (this.uncappedChannel) {
       this.uncappedChannel.port1.onmessage = null;

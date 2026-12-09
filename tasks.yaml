@@ -291,17 +291,6 @@ queue:
       - Rust unit tests in apps/web/wasm prove every scenario ends on its last chunk at every speed.
       - The Pages workflow runs both on every pull request that touches apps/web.
 
-  - id: NSK-055
-    title: Restructure the web workbench the Effect UI way
-    scope: web
-    outcome: "The workbench follows the @effect/ui layout, with side effects as Commands and tested components."
-    blocked_by: []
-    acceptance:
-      - update holds no direct calls to labRuntime, history or the DOM; each is a Command whose Story test names it.
-      - workbench.ts is split into model, update and per-part view components under the @effect/ui layout.
-      - Each component has Story and Scene tests, and named Cases in a .cases.ts file.
-      - Every screen matches its frames from before the split in Ego.
-
   - id: NSK-057
     title: Cover the web regressions, accessibility and screenshots with Playwright
     scope: web
@@ -318,7 +307,18 @@ queue:
       - 'axe on the Playground tab: scrollable-region-focusable (serious) on the output pane.'
       - 'axe on every tab: region (moderate); the hero, cards and controls sit outside landmarks.'
       - The contrast fix changes the look, so it needs the operator to pick from previews.
+      - 'Regressions and full axe gate (with Option A contrast) landed in #280 and #281.'
+      - 'Remaining for archive: CI baseline screenshots per named Case.'
 archive:
+  - id: NSK-055
+    title: Restructure the web workbench the Effect UI way
+    scope: web
+    outcome: "The workbench follows the @effect/ui layout, with side effects as Commands and tested components."
+    completed: 2026-12-09T00:16:01
+    evidence:
+      - 'Commands, views, cases, Story/Scene/Play tests landed in #274 and #279; layout verified.'
+    disposition: completed
+
   - id: NSK-056
     title: Test the workbench runtime with Effect UI Play tests
     scope: web

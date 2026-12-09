@@ -8,7 +8,7 @@ export const DOCS_URL = "https://docs.rs/nishiki";
 export const STREAM_ROW_PX = 26;
 
 /** Empty rows kept below the writing row in the stream window. */
-export const STREAM_SPARE_ROWS = 3;
+export const STREAM_SPARE_ROWS = 1;
 
 export const SANDBOX_ACCEPTED_KEY = "nishiki.sandbox.accepted";
 

@@ -81,7 +81,7 @@ test("the sandbox composes in, part by part, when its tab shows", async ({ page 
   expect(delays).toEqual([...delays].sort((a, b) => a - b));
 });
 
-test("high-speed stream finishes cleanly, delivers the last chunk, and accepts word selection", async ({
+test("high-speed stream finishes cleanly without end-of-stream drop and accepts word selection", async ({
   context,
   page,
 }) => {
@@ -89,10 +89,41 @@ test("high-speed stream finishes cleanly, delivers the last chunk, and accepts w
   page.on("pageerror", (err) => errors.push(err.message));
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
 
+  await page.addInitScript(() => {
+    let maxScrollTop = 0;
+    let maxDrop = 0;
+    let samples = 0;
+    const tick = () => {
+      const el = document.querySelector<HTMLElement>(".scene .term-host .nk-vt-scroll");
+      if (el) {
+        const y = el.scrollTop;
+        if (y > maxScrollTop) {
+          maxScrollTop = y;
+        } else if (maxScrollTop - y > maxDrop) {
+          maxDrop = maxScrollTop - y;
+        }
+        samples += 1;
+        document.documentElement.dataset["nkMaxDrop"] = String(maxDrop);
+        document.documentElement.dataset["nkSamples"] = String(samples);
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+
   await page.goto("./?tps=50000&loop=0");
   await revealStarted(page);
 
   await expect(page.getByRole("button", { name: "Play (Space)" })).toBeVisible({ timeout: 15_000 });
+  await page.waitForTimeout(300);
+
+  const track = await page.evaluate(() => ({
+    maxDrop: Number(document.documentElement.dataset["nkMaxDrop"] ?? "-1"),
+    samples: Number(document.documentElement.dataset["nkSamples"] ?? "0"),
+  }));
+  expect(track.samples, "scroll tracker observed frames").toBeGreaterThan(2);
+  expect(track.maxDrop, "stream end never jumps scrollTop backward").toBeGreaterThanOrEqual(0);
+  expect(track.maxDrop, "stream end never jumps scrollTop backward").toBeLessThanOrEqual(2);
 
   const slider = page.getByRole("slider", { name: "Timeline scrubber" });
   const nowVal = Number(await slider.getAttribute("aria-valuenow"));
@@ -124,9 +155,9 @@ test("high-speed stream finishes cleanly, delivers the last chunk, and accepts w
   await expect
     .poll(
       async () => scroller.evaluate((el) => el.scrollHeight - (el.scrollTop + el.clientHeight)),
-      { message: "finished stream settles at bottom without trailing empty rows" },
+      { message: "finished stream settles flush at the bottom without phantom empty rows" },
     )
-    .toBeLessThanOrEqual(140);
+    .toBeLessThanOrEqual(24);
   const scrollMetrics = await scroller.evaluate((el) => ({
     scrollHeight: el.scrollHeight,
     clientHeight: el.clientHeight,
@@ -134,4 +165,33 @@ test("high-speed stream finishes cleanly, delivers the last chunk, and accepts w
   expect(scrollMetrics.scrollHeight).toBeGreaterThan(0);
   expect(scrollMetrics.clientHeight).toBeGreaterThan(0);
   expect(errors).toEqual([]);
+});
+
+test("playground keeps the token inspector as a right sidebar on compact desktop widths", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 860, height: 680 });
+  await page.goto("./");
+  await revealStarted(page);
+  await page.getByRole("tab", { name: "Playground" }).click();
+
+  const editor = page.getByRole("region", { name: "Code editor viewport" });
+  const inspector = page.getByRole("complementary", { name: "Token scope inspector" });
+  await expect(editor).toBeVisible();
+  await expect(inspector).toBeVisible();
+
+  const editorBox = await editor.boundingBox();
+  const inspectorBox = await inspector.boundingBox();
+  expect(editorBox).not.toBeNull();
+  expect(inspectorBox).not.toBeNull();
+  if (editorBox && inspectorBox) {
+    expect(
+      inspectorBox.x,
+      "inspector sits to the right of the editor, never stacked below it",
+    ).toBeGreaterThanOrEqual(editorBox.x + editorBox.width - 2);
+    expect(
+      editorBox.height,
+      "editor retains full vertical height next to the sidebar",
+    ).toBeGreaterThanOrEqual(260);
+  }
 });

@@ -71,6 +71,7 @@ export const MountPlayground = Mount.makeStream(
           const defaultSample = PLAYGROUND_SAMPLES[0];
           const saved = loadPersisted();
           const savedSample = PLAYGROUND_SAMPLES.find((s) => s.id === saved?.sampleId);
+          const startsCompact = (host.clientWidth || window.innerWidth) < 680;
           const state: PlaygroundRuntimeState = {
             sampleId: saved?.sampleId ?? defaultSample?.id ?? "markdown-llm",
             filename: savedSample?.filename ?? defaultSample?.filename ?? "reply.md",
@@ -80,18 +81,21 @@ export const MountPlayground = Mount.makeStream(
               saved?.renderMode ?? (supportsCustomHighlightApi() ? "highlight-api" : "html"),
             stability: saved?.stability ?? "zero-flicker",
             code: saved?.code ?? defaultSample?.code ?? "",
-            inspectOpen: true,
+            inspectOpen: !startsCompact,
             wrap: false,
             speedTps: 60,
             streaming: false,
             streamPos: 0,
           };
 
-          const root = el("div", "flex min-h-0 flex-1 flex-col overflow-hidden bg-surface-1");
+          const root = el(
+            "div",
+            "nk-pg-root flex min-h-0 flex-1 flex-col overflow-hidden bg-surface-1",
+          );
 
           const toolbar = el(
             "div",
-            "flex flex-none flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-2 px-3 py-1.5",
+            "flex flex-none flex-wrap items-center justify-between gap-x-2 gap-y-1.5 border-b border-border bg-surface-2 px-2.5 py-1.5",
           );
           const toolbarLeft = el("div", "flex flex-wrap items-center gap-1.5");
           const toolbarRight = el("div", "flex flex-wrap items-center gap-1.5");
@@ -99,20 +103,20 @@ export const MountPlayground = Mount.makeStream(
           const langFilter = el(
             "input",
             [
-              "h-[27px] w-24 rounded-md border border-transparent bg-surface-1 px-2",
+              "h-[27px] w-[78px] min-[1040px]:w-24 rounded-md border border-transparent bg-surface-1 px-2",
               "text-[11.5px] text-foreground placeholder:text-muted-foreground",
               "focus:border-border",
             ].join(" "),
           );
-          langFilter.placeholder = "Filter lang…";
+          langFilter.placeholder = "Filter…";
           langFilter.setAttribute("aria-label", "Filter languages");
 
-          const langSelect = el("select", "nk-pg-select max-w-[165px]");
+          const langSelect = el("select", "nk-pg-select max-w-[125px] min-[1040px]:max-w-[165px]");
           langSelect.setAttribute("aria-label", "Language");
 
           const sep1 = el("span", "mx-0.5 h-3.5 w-px bg-border");
           const themeDotsSlot = el("span", "inline-flex items-center pl-1");
-          const themeSelect = el("select", "nk-pg-select max-w-[175px]");
+          const themeSelect = el("select", "nk-pg-select max-w-[140px] min-[1040px]:max-w-[175px]");
           themeSelect.setAttribute("aria-label", "Theme");
 
           toolbarLeft.append(langFilter, langSelect, sep1, themeDotsSlot, themeSelect);
@@ -138,7 +142,7 @@ export const MountPlayground = Mount.makeStream(
           const inspectBtn = el("button", "ff-btn", "Inspect");
           inspectBtn.type = "button";
           inspectBtn.dataset["variant"] = "ghost";
-          inspectBtn.dataset["active"] = "true";
+          inspectBtn.dataset["active"] = state.inspectOpen ? "true" : "false";
 
           const streamBtn = el("button", "ff-btn", "▶ Stream");
           streamBtn.type = "button";
@@ -177,10 +181,8 @@ export const MountPlayground = Mount.makeStream(
             sampleStrip.append(btn);
           }
 
-          const body = el(
-            "div",
-            "grid min-h-0 flex-1 grid-cols-1 gap-2.5 overflow-hidden p-2.5 min-[880px]:grid-cols-[minmax(0,1fr)_340px]",
-          );
+          const body = el("div", "nk-pg-body");
+          body.dataset["inspect"] = state.inspectOpen ? "true" : "false";
 
           const editorCard = el(
             "section",
@@ -237,8 +239,9 @@ export const MountPlayground = Mount.makeStream(
 
           const inspectorPanel = el(
             "aside",
-            "min-h-0 overflow-auto rounded-[9px] border border-border",
+            "nk-pg-inspector min-h-0 overflow-auto rounded-[9px] border border-border",
           );
+          inspectorPanel.classList.toggle("hidden", !state.inspectOpen);
           inspectorPanel.tabIndex = 0;
           inspectorPanel.setAttribute("aria-label", "Token scope inspector");
           body.append(editorCard, inspectorPanel);
@@ -246,9 +249,9 @@ export const MountPlayground = Mount.makeStream(
           const statusBar = el(
             "footer",
             [
-              "flex flex-none flex-wrap items-center justify-between gap-2",
-              "border-t border-border bg-surface-2 px-3.5 py-1.5 font-mono",
-              "text-[12px] text-foreground/85 tabular-nums",
+              "flex flex-none flex-wrap items-center justify-between gap-x-3 gap-y-1",
+              "border-t border-border bg-surface-2 px-3 py-1.5 font-mono",
+              "text-[11.5px] text-foreground/85 tabular-nums",
             ].join(" "),
           );
           const statusLeft = el("div", "flex flex-wrap items-center gap-2.5");
@@ -601,7 +604,7 @@ export const MountPlayground = Mount.makeStream(
             state.inspectOpen = !state.inspectOpen;
             inspectBtn.dataset["active"] = state.inspectOpen ? "true" : "false";
             inspectorPanel.classList.toggle("hidden", !state.inspectOpen);
-            body.style.gridTemplateColumns = state.inspectOpen ? "" : "minmax(0, 1fr)";
+            body.dataset["inspect"] = state.inspectOpen ? "true" : "false";
           });
 
           wrapBtn.addEventListener("click", () => {

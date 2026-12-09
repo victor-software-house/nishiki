@@ -12,7 +12,7 @@ export interface FollowView {
   readonly spareRows: number;
   /** Whether the stream has delivered its last chunk. */
   readonly ended: boolean;
-  /** Whether the position moves through the writing row as the row fills. */
+  /** Whether the viewport eases smoothly between rows rather than snapping to whole rows. */
   readonly glide: boolean;
   /** The part of the first row hidden under the view's top edge. */
   readonly topInset: number;
@@ -20,22 +20,24 @@ export interface FollowView {
   readonly viewHeight: number;
   /** The whole rows the view shows. */
   readonly visibleRows: number;
+  /** Final scrollback row of the stream when known, capping spare rows at the document end. */
+  readonly finalLine?: number | undefined;
 }
 
 /**
- * The scroll position that keeps the writing row `spareRows` above the view's bottom edge.
+ * Computes the scroll position that keeps `spareRows` below the writing row.
  *
- * An ended stream keeps its last row on the bottom edge, with no part of a row below it.
- * With `glide`, the position moves through the writing row as the row fills.
- * Without it, the position stays on whole rows.
+ * Clamps at `finalLine` when known.
+ * The viewport then stops as the stream reaches its last row instead of dropping backward.
  */
 export function followScrollTop(view: FollowView): number {
-  const { rowHeight, cursorLine, spareRows, ended, topInset, viewHeight } = view;
+  const { rowHeight, cursorLine, spareRows, ended, topInset, viewHeight, finalLine } = view;
   const spare = ended ? 0 : spareRows;
+  const targetLine =
+    finalLine !== undefined ? Math.min(cursorLine + spare, finalLine) : cursorLine + spare;
   if (!view.glide) {
     const hidden = Math.ceil(topInset / rowHeight);
-    return Math.max(0, cursorLine + 1 + spare + hidden - view.visibleRows) * rowHeight;
+    return Math.max(0, targetLine + 1 + hidden - view.visibleRows) * rowHeight;
   }
-  const frac = ended ? 0 : Math.min(1, view.cursorCol / Math.max(8, view.rowWidth));
-  return Math.max(0, (cursorLine + 1 + spare + frac) * rowHeight + topInset - viewHeight);
+  return Math.max(0, (targetLine + 1) * rowHeight + topInset - viewHeight);
 }

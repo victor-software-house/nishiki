@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
 async function ready(page: Page): Promise<void> {
-  await expect(page.locator("html")).toHaveClass(/\bgo\b/);
+  await expect(page.locator("html")).toHaveClass(/\bsettled\b/, { timeout: 10_000 });
 }
 
 async function analyzeBlocking(page: Page) {
@@ -14,7 +14,7 @@ async function analyzeBlocking(page: Page) {
         v.id === "region" ||
         v.id === "scrollable-region-focusable" ||
         v.impact === "critical" ||
-        (v.impact === "serious" && v.id !== "color-contrast"),
+        v.impact === "serious",
     )
     .map((v) => ({
       id: v.id,

@@ -30,6 +30,7 @@ update_manifest() {
 }
 
 for manifest in \
+  apps/web/wasm/Cargo.toml \
   codegen/Cargo.toml \
   bench/Cargo.toml \
   bench/compare/Cargo.toml \
