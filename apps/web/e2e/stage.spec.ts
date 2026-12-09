@@ -90,18 +90,21 @@ test("high-speed stream finishes cleanly without end-of-stream drop and accepts 
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
 
   await page.addInitScript(() => {
-    const tracker = { maxScrollTop: 0, maxDrop: 0, samples: 0 };
-    (window as unknown as Record<string, unknown>)["__nkScrollTrack"] = tracker;
+    let maxScrollTop = 0;
+    let maxDrop = 0;
+    let samples = 0;
     const tick = () => {
       const el = document.querySelector<HTMLElement>(".scene .term-host .nk-vt-scroll");
       if (el) {
         const y = el.scrollTop;
-        if (y > tracker.maxScrollTop) {
-          tracker.maxScrollTop = y;
-        } else if (tracker.maxScrollTop - y > tracker.maxDrop) {
-          tracker.maxDrop = tracker.maxScrollTop - y;
+        if (y > maxScrollTop) {
+          maxScrollTop = y;
+        } else if (maxScrollTop - y > maxDrop) {
+          maxDrop = maxScrollTop - y;
         }
-        tracker.samples += 1;
+        samples += 1;
+        document.documentElement.dataset["nkMaxDrop"] = String(maxDrop);
+        document.documentElement.dataset["nkSamples"] = String(samples);
       }
       requestAnimationFrame(tick);
     };
@@ -114,15 +117,12 @@ test("high-speed stream finishes cleanly without end-of-stream drop and accepts 
   await expect(page.getByRole("button", { name: "Play (Space)" })).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(300);
 
-  const track = await page.evaluate(
-    () =>
-      (
-        window as unknown as {
-          __nkScrollTrack: { maxScrollTop: number; maxDrop: number; samples: number };
-        }
-      ).__nkScrollTrack,
-  );
+  const track = await page.evaluate(() => ({
+    maxDrop: Number(document.documentElement.dataset["nkMaxDrop"] ?? "-1"),
+    samples: Number(document.documentElement.dataset["nkSamples"] ?? "0"),
+  }));
   expect(track.samples, "scroll tracker observed frames").toBeGreaterThan(2);
+  expect(track.maxDrop, "stream end never jumps scrollTop backward").toBeGreaterThanOrEqual(0);
   expect(track.maxDrop, "stream end never jumps scrollTop backward").toBeLessThanOrEqual(2);
 
   const slider = page.getByRole("slider", { name: "Timeline scrubber" });
