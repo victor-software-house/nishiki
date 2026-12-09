@@ -138,6 +138,8 @@ class LabRuntime {
   private onEndedCb: (() => void) | null = null;
   private steadyStartMs: number | null = null;
   private measuredFinalKey: string | null = null;
+  private measuredFastTerm: GhosttyViewport | null = null;
+  private measuredZeroTerm: GhosttyViewport | null = null;
   private cancelRepaint: (() => void) | null = null;
   private sparkDraw: (() => void) | null = null;
   private readonly hudListeners = new Set<HudListener>();
@@ -287,6 +289,8 @@ class LabRuntime {
     this.seeks += 1;
     this.steadyStartMs = null;
     this.measuredFinalKey = null;
+    this.measuredFastTerm = null;
+    this.measuredZeroTerm = null;
     this.fastTerm?.setFinalLine(null);
     this.zeroTerm?.setFinalLine(null);
 
@@ -328,12 +332,18 @@ class LabRuntime {
   private measureFinalLine(): void {
     if (this.totalDurationMs <= 0 || !this.wasm) {
       this.measuredFinalKey = null;
+      this.measuredFastTerm = null;
+      this.measuredZeroTerm = null;
       this.fastTerm?.setFinalLine(null);
       this.zeroTerm?.setFinalLine(null);
       return;
     }
     const key = `${this.generation}:${this.fastTerm?.cols ?? 0}:${this.zeroTerm?.cols ?? 0}`;
-    if (key === this.measuredFinalKey) {
+    if (
+      key === this.measuredFinalKey &&
+      this.measuredFastTerm === this.fastTerm &&
+      this.measuredZeroTerm === this.zeroTerm
+    ) {
       return;
     }
     let res: StreamStepResult;
@@ -366,6 +376,8 @@ class LabRuntime {
     this.fastTerm?.setFinalLine(this.fastTerm.writtenLine());
     this.zeroTerm?.setFinalLine(this.zeroTerm.writtenLine());
     this.measuredFinalKey = key;
+    this.measuredFastTerm = this.fastTerm;
+    this.measuredZeroTerm = this.zeroTerm;
   }
 
   private startMs(): number {
