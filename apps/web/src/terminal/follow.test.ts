@@ -37,6 +37,12 @@ describe("followScrollTop", () => {
     assert.isAtMost(ended, running);
   });
 
+  it.prop("without spare rows, ending the stream never jumps or drops scrollTop", [View], ([v]) => {
+    const running = followScrollTop(view({ ...v, spareRows: 0, ended: false }));
+    const ended = followScrollTop(view({ ...v, spareRows: 0, ended: true }));
+    assert.strictEqual(ended, running);
+  });
+
   it.prop("without glide, the position stays on whole rows", [View], ([v]) => {
     const top = followScrollTop(view({ ...v, glide: false }));
     assert.strictEqual(top % v.rowHeight, 0);
@@ -55,20 +61,21 @@ describe("followScrollTop", () => {
     },
   );
 
-  it("an ended stream drops the spare rows and the partial row below its last line", () => {
+  it("keeps the active row on the bottom edge without predictive overshoot", () => {
     const base: FollowView = {
       rowHeight: 20,
       cursorLine: 99,
       cursorCol: 30,
       rowWidth: 60,
-      spareRows: 3,
+      spareRows: 0,
       ended: false,
       glide: true,
       topInset: 0,
       viewHeight: 400,
       visibleRows: 20,
     };
-    assert.strictEqual(followScrollTop(base), (100 + 3 + 0.5) * 20 - 400);
+    assert.strictEqual(followScrollTop(base), 100 * 20 - 400);
     assert.strictEqual(followScrollTop({ ...base, ended: true }), 100 * 20 - 400);
+    assert.strictEqual(followScrollTop({ ...base, spareRows: 3 }), (100 + 3) * 20 - 400);
   });
 });

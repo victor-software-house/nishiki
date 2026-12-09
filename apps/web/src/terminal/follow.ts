@@ -12,7 +12,7 @@ export interface FollowView {
   readonly spareRows: number;
   /** Whether the stream has delivered its last chunk. */
   readonly ended: boolean;
-  /** Whether the position moves through the writing row as the row fills. */
+  /** Whether the viewport eases smoothly between rows rather than snapping to whole rows. */
   readonly glide: boolean;
   /** The part of the first row hidden under the view's top edge. */
   readonly topInset: number;
@@ -25,9 +25,8 @@ export interface FollowView {
 /**
  * The scroll position that keeps the writing row `spareRows` above the view's bottom edge.
  *
- * An ended stream keeps its last row on the bottom edge, with no part of a row below it.
- * With `glide`, the position moves through the writing row as the row fills.
- * Without it, the position stays on whole rows.
+ * Never overshoots past the current writing line with a predictive partial row,
+ * so ending a stream with `spareRows = 0` stays monotonic with zero sudden drop.
  */
 export function followScrollTop(view: FollowView): number {
   const { rowHeight, cursorLine, spareRows, ended, topInset, viewHeight } = view;
@@ -36,6 +35,5 @@ export function followScrollTop(view: FollowView): number {
     const hidden = Math.ceil(topInset / rowHeight);
     return Math.max(0, cursorLine + 1 + spare + hidden - view.visibleRows) * rowHeight;
   }
-  const frac = ended ? 0 : Math.min(1, view.cursorCol / Math.max(8, view.rowWidth));
-  return Math.max(0, (cursorLine + 1 + spare + frac) * rowHeight + topInset - viewHeight);
+  return Math.max(0, (cursorLine + 1 + spare) * rowHeight + topInset - viewHeight);
 }

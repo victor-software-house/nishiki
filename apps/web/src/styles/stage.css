@@ -439,6 +439,45 @@ html.go .bg {
   tab-size: 2;
 }
 
+.nk-pg-root {
+  container-type: inline-size;
+  container-name: pg;
+}
+
+.nk-pg-body {
+  position: relative;
+  display: grid;
+  min-height: 0;
+  flex: 1 1 0%;
+  grid-template-columns: minmax(0, 1fr) clamp(240px, 31cqi, 340px);
+  gap: 10px;
+  overflow: hidden;
+  padding: 10px;
+}
+
+.nk-pg-body[data-inspect="false"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@container pg (max-width: 679px) {
+  .nk-pg-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nk-pg-inspector {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    bottom: 10px;
+    z-index: 12;
+    width: min(320px, calc(100% - 20px));
+    background: rgb(18 22 28 / 0.94);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: -14px 0 36px rgb(0 0 0 / 0.48);
+  }
+}
+
 .ic-wrap {
   --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3.5h12M2 8h9.5a2.5 2.5 0 0 1 0 5H8.5'/%3E%3Cpath d='M10 11.3 8.3 13l1.7 1.7M2 12.5h3.5'/%3E%3C/svg%3E");
 }
@@ -1030,7 +1069,8 @@ html.go .scene .stage::before {
   padding: 14px 2px 0;
   font: 11px var(--mono);
   letter-spacing: 0.02em;
-  color: var(--dim);
+  color: rgb(244 243 239 / 0.64);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
 }
 
 .under .slot {

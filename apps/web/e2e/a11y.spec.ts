@@ -14,7 +14,7 @@ async function analyzeBlocking(page: Page) {
         v.id === "region" ||
         v.id === "scrollable-region-focusable" ||
         v.impact === "critical" ||
-        (v.impact === "serious" && v.id !== "color-contrast"),
+        v.impact === "serious",
     )
     .map((v) => ({
       id: v.id,

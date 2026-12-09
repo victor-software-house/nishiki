@@ -833,7 +833,8 @@ export class GhosttyViewport {
     const rowHeight = this.metrics.height;
     let sb = this.locateCursor(true);
 
-    const spacerRows = Math.max(sb.total, this.cursorLine + this.spareRows + 2);
+    const extra = this.ended ? 0 : this.spareRows;
+    const spacerRows = Math.max(sb.total, this.cursorLine + extra + 1);
     if (spacerRows !== this.spacerRows) {
       this.spacerRows = spacerRows;
       this.sizeSpacer();
