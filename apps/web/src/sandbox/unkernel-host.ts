@@ -188,20 +188,27 @@ export async function bootLinuxSandbox(
     };
   }
 
-  await vm.exec("cp", ["/etc/nishiki/shrc", "/root/.profile"]);
-
-  const pty = await vm.spawn("sh", ["-l"], {
-    cols: vp.cols,
-    rows: vp.rows,
-    cwd: "/work",
-    env: {
-      ENV: "/etc/nishiki/shrc",
-      TERM: "xterm-256color",
-      COLORTERM: "truecolor",
-      CLICOLOR: "1",
-      NISHIKI_THEME: activeTheme,
-    },
-  });
+  let pty: Awaited<ReturnType<typeof vm.spawn>>;
+  try {
+    await vm.exec("cp", ["/etc/nishiki/shrc", "/root/.profile"]).catch(() => undefined);
+    pty = await vm.spawn("sh", ["-l"], {
+      cols: vp.cols,
+      rows: vp.rows,
+      cwd: "/work",
+      env: {
+        ENV: "/etc/nishiki/shrc",
+        TERM: "xterm-256color",
+        COLORTERM: "truecolor",
+        CLICOLOR: "1",
+        NISHIKI_THEME: activeTheme,
+      },
+    });
+  } catch (error: unknown) {
+    unlook();
+    void vm.stop();
+    vp.dispose();
+    throw error;
+  }
 
   sendInput = (data: string) => {
     void pty.write(data);
