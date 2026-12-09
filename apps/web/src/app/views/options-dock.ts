@@ -5,10 +5,10 @@ import {
   countActiveTuningOverrides,
   LAYOUT_OPTIONS,
   SPARK_OPTIONS,
+  themeSelectOptions,
   TPS_PRESETS,
 } from "@/app/options";
 import { SparklineMount } from "@/components/sparkline";
-import type { SelectOption } from "@/components/ui";
 import { FluidSelect } from "@/components/ui";
 import { PLAIN_BACKDROP, SCENES } from "@/stage/scenes";
 
@@ -41,7 +41,7 @@ export function Segmented<T extends string | number>(
 }
 
 export function OptionsDock(h: H, model: WorkbenchModelType) {
-  const themeOptions: Array<SelectOption> = model.themes.map((t) => ({ value: t, label: t }));
+  const themeOptions = themeSelectOptions(model.themes);
   return h.div
     .key("dock")
     .class("dock")

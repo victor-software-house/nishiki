@@ -1,5 +1,6 @@
 import type { DeadlineMode, FrameCap, Sparks, TabKind, WorkbenchModelType } from "@/app/model";
 import type { SelectOption } from "@/components/ui";
+import { resolvePalette } from "@/terminal/palettes";
 
 export const GITHUB_URL = "https://github.com/victor-software-house/nishiki";
 export const DOCS_URL = "https://docs.rs/nishiki";
@@ -138,4 +139,22 @@ export function scenarioOptions(model: WorkbenchModelType): Array<SelectOption> 
     label: scenarioLabel(s),
     group: s.group === "corpus" ? "Corpus" : "Probes",
   }));
+}
+
+/** Theme options grouped Dark then Light, with each theme's colour dots. */
+export function themeSelectOptions(themes: ReadonlyArray<string>): Array<SelectOption> {
+  const dark: Array<SelectOption> = [];
+  const light: Array<SelectOption> = [];
+  for (const name of themes) {
+    const pal = resolvePalette(name);
+    const isLight = pal.scheme === "light";
+    const opt: SelectOption = {
+      value: name,
+      label: name,
+      group: isLight ? "Light" : "Dark",
+      swatches: pal.swatches ? [pal.fg, ...pal.swatches] : [pal.fg, pal.bg],
+    };
+    (isLight ? light : dark).push(opt);
+  }
+  return [...dark, ...light];
 }

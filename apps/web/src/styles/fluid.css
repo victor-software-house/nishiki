@@ -49,7 +49,10 @@
   --dim: rgb(244 243 239 / 0.46);
   --faint: rgb(244 243 239 / 0.26);
   --hair: rgb(255 255 255 / 0.11);
-  --popup: rgb(11 13 17 / 0.92);
+  --popup: rgb(32 40 52 / 0.68);
+  --glass-popup-bg:
+    linear-gradient(180deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.03)),
+    rgb(32 40 52 / 0.56);
 
   --surface-1: rgb(255 255 255 / 0.02);
   --surface-2: rgb(255 255 255 / 0.04);
@@ -356,13 +359,13 @@ body,
   overflow-y: auto;
   padding: 4px;
   border-radius: 10px;
-  border: 0.5px solid rgb(255 255 255 / 0.08);
-  background-color: rgb(var(--glass-rgb, 13, 17, 23), 0.56);
-  backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 0.7));
+  border: 0.5px solid rgb(255 255 255 / 0.16);
+  background: var(--glass-popup-bg);
+  backdrop-filter: blur(22px) saturate(1.25);
   box-shadow:
-    inset 0 0.5px 0 rgb(255 255 255 / 0.1),
-    0 24px 60px -20px rgb(0 0 0 / 0.7),
-    0 2px 6px rgb(0 0 0 / 0.25);
+    inset 0 0.5px 0 rgb(255 255 255 / 0.16),
+    0 24px 60px -20px rgb(0 0 0 / 0.55),
+    0 2px 6px rgb(0 0 0 / 0.22);
   color: var(--foreground);
   transform-origin: var(--transform-origin, top left);
   transition:
@@ -390,7 +393,7 @@ body,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   padding: 5px 8px;
   border-radius: 5px;
   font-size: 12px;
@@ -398,6 +401,11 @@ body,
   cursor: pointer;
   outline: none;
   user-select: none;
+}
+
+.ff-select-item-label {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .ff-select-item[data-highlighted] {
@@ -587,7 +595,7 @@ body,
 .ff-dialog-backdrop {
   position: fixed;
   inset: 0;
-  background-color: rgb(0 0 0 / 0.55);
+  background-color: rgb(0 0 0 / 0.34);
   backdrop-filter: blur(6px);
   transition: opacity 130ms ease-out;
 }
@@ -610,9 +618,12 @@ body,
 .ff-dialog-popup {
   pointer-events: auto;
   width: min(560px, calc(100vw - 24px));
+  border: 0.5px solid rgb(255 255 255 / 0.16);
   border-radius: 14px;
-  background-color: var(--popup);
-  backdrop-filter: blur(18px) saturate(1.1);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.02)),
+    var(--popup);
+  backdrop-filter: blur(22px) saturate(1.25);
   box-shadow: var(--shadow-popup);
   overflow: hidden;
   transition:
@@ -871,13 +882,15 @@ body,
 .ff-tooltip {
   max-width: 280px;
   padding: 4px 8px;
-  border: 0.5px solid rgb(255 255 255 / 0.1);
+  border: 0.5px solid rgb(255 255 255 / 0.16);
   border-radius: 6px;
-  background-color: rgb(var(--glass-rgb, 13, 17, 23), 0.86);
-  backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 0.7));
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.02)),
+    rgb(32 40 52 / 0.72);
+  backdrop-filter: blur(16px) saturate(1.2);
   box-shadow:
-    inset 0 0.5px 0 rgb(255 255 255 / 0.1),
-    0 8px 24px -8px rgb(0 0 0 / 0.6);
+    inset 0 0.5px 0 rgb(255 255 255 / 0.14),
+    0 8px 24px -8px rgb(0 0 0 / 0.5);
   color: var(--foreground);
   font-size: 11.5px;
   font-weight: 500;

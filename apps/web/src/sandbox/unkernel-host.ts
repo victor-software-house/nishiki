@@ -88,7 +88,7 @@ export async function bootLinuxSandbox(
   host: HTMLElement,
   callbacks: SandboxCallbacks,
 ): Promise<SandboxHandle> {
-  callbacks.onStatus("Loading ghostty-web + Linux 7.x kernel…", false);
+  callbacks.onStatus("Booting…", false);
 
   const [wasm, unkernel] = await Promise.all([
     loadNishikiWasm(),

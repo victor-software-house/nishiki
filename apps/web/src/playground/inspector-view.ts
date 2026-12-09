@@ -1,3 +1,4 @@
+import type { View } from "@effect/ui";
 import type { Html } from "@effect/ui/html";
 import { FluidIconButton } from "@/components/fluid-tooltip";
 import { editorSurfaceBg } from "@/playground/editor-paint";
@@ -9,15 +10,34 @@ type H = Html.H<PlaygroundPanelMessage>;
 const M = PlaygroundPanelMessage;
 
 const SECTION_TITLE = "text-[10px] font-semibold uppercase tracking-wider text-muted-foreground";
-const SWATCH = "inline-block h-3 w-3 rounded-sm border border-border";
-const MONO_ROW = "flex items-center gap-2 font-mono text-[11.5px]";
+const SWATCH = "inline-block h-3 w-3 flex-none rounded-sm border border-border";
+const MONO_ROW = "flex items-start gap-2 font-mono text-[11.5px] leading-snug";
+
+function wrapDotted(h: H, value: string): Array<View.Input<PlaygroundPanelMessage>> {
+  const parts = value.split(".");
+  if (parts.length <= 1) {
+    return [value];
+  }
+  const out: Array<View.Input<PlaygroundPanelMessage>> = [];
+  for (let i = 0; i < parts.length; i += 1) {
+    const part = parts[i] ?? "";
+    const last = i === parts.length - 1;
+    out.push(last ? part : `${part}.`);
+    if (!last) {
+      out.push(h.wbr.key(`wbr-${i}`));
+    }
+  }
+  return out;
+}
 
 function TokenDetails(h: H, inspected: InspectedToken) {
   const { token } = inspected;
   return h.div.class("flex flex-col").children(
     h.div.class("flex flex-col items-start gap-1.5 border-b border-border px-3.5 py-2.5").children(
       h.code
-        .class("rounded border border-border px-1.5 py-0.5 font-mono text-[12px] font-semibold")
+        .class(
+          "max-w-full break-all rounded border border-border px-1.5 py-0.5 font-mono text-[12px] font-semibold",
+        )
         .style({ color: token.fg, backgroundColor: editorSurfaceBg(inspected.themeBg) })
         .children(JSON.stringify(inspected.text)),
       h.span
@@ -27,12 +47,14 @@ function TokenDetails(h: H, inspected: InspectedToken) {
     h.div.class("flex flex-col gap-4 px-3.5 py-3").children(
       h.div.class("flex flex-col gap-1").children(
         h.div.class(SECTION_TITLE).children("TextMate Scope Stack"),
-        h.ol.class("m-0 flex flex-col gap-0.5 pl-4 font-mono text-[11.5px]").children(
+        h.ol.class("m-0 flex flex-col gap-1 pl-4 font-mono text-[11.5px] leading-snug").children(
           ...token.scopes.map((scope, i) =>
             h.li
               .key(`scope-${i}`)
-              .class(i === 0 ? "text-foreground font-semibold" : "text-muted-foreground")
-              .children(scope),
+              .class(
+                `${i === 0 ? "text-foreground font-semibold" : "text-muted-foreground"} min-w-0 break-words [overflow-wrap:anywhere]`,
+              )
+              .children(...wrapDotted(h, scope)),
           ),
         ),
       ),
@@ -43,28 +65,39 @@ function TokenDetails(h: H, inspected: InspectedToken) {
           h.div
             .class(MONO_ROW)
             .children(
-              h.span.class(SWATCH).style({ backgroundColor: token.fg }),
+              h.span.class(`${SWATCH} mt-0.5`).style({ backgroundColor: token.fg }),
               h.span
-                .class("text-foreground")
-                .children(`${token.fg} ← ${token.fgSelector ?? "(theme default)"}`),
+                .class("min-w-0 break-words [overflow-wrap:anywhere] text-foreground")
+                .children(
+                  ...wrapDotted(h, `${token.fg} ← ${token.fgSelector ?? "(theme default)"}`),
+                ),
             ),
           token.bg === null
             ? null
             : h.div
                 .class(MONO_ROW)
                 .children(
-                  h.span.class(SWATCH).style({ backgroundColor: token.bg }),
+                  h.span.class(`${SWATCH} mt-0.5`).style({ backgroundColor: token.bg }),
                   h.span
-                    .class("text-muted-foreground")
-                    .children(`bg ${token.bg} ← ${token.bgSelector ?? "(rule)"}`),
+                    .class("min-w-0 break-words [overflow-wrap:anywhere] text-muted-foreground")
+                    .children(...wrapDotted(h, `bg ${token.bg} ← ${token.bgSelector ?? "(rule)"}`)),
                 ),
           token.font.length === 0
             ? null
             : h.div
-                .class("font-mono text-[11.5px] text-muted-foreground")
-                .children(`font: ${token.font.join(", ")} ← ${token.fontSelector ?? "(default)"}`),
+                .class(
+                  "font-mono text-[11.5px] leading-snug break-words [overflow-wrap:anywhere] text-muted-foreground",
+                )
+                .children(
+                  ...wrapDotted(
+                    h,
+                    `font: ${token.font.join(", ")} ← ${token.fontSelector ?? "(default)"}`,
+                  ),
+                ),
           h.div
-            .class("font-mono text-[11px] text-muted-foreground")
+            .class(
+              "font-mono text-[11px] leading-snug break-words [overflow-wrap:anywhere] text-muted-foreground",
+            )
             .children(
               `style: nk-s-${token.styleId} · ${inspected.themeName} (${inspected.themeScheme})`,
             ),

@@ -3,8 +3,7 @@ import type { Html } from "@effect/ui/html";
 import { Button as KitButton } from "@effect/ui-kit";
 import type { WorkbenchModelType, WorkbenchMsgType } from "@/app/model";
 import { WorkbenchMsg } from "@/app/model";
-import { revealDelay, SANDBOX_INTRO, SANDBOX_NOTICE } from "@/app/options";
-import type { SelectOption } from "@/components/ui";
+import { revealDelay, SANDBOX_INTRO, SANDBOX_NOTICE, themeSelectOptions } from "@/app/options";
 import { FluidBadge, FluidSelect } from "@/components/ui";
 import { MountLinuxSandbox } from "@/sandbox/sandbox-mount";
 
@@ -26,7 +25,7 @@ const SANDBOX_PRESETS: ReadonlyArray<SandboxPreset> = [
 ];
 
 export function SandboxTab(h: Html.H<WorkbenchMsgType>, model: WorkbenchModelType) {
-  const themeOptions: Array<SelectOption> = model.themes.map((t) => ({ value: t, label: t }));
+  const themeOptions = themeSelectOptions(model.themes);
   return h.section
     .key("tab-sandbox")
     .id("sandbox-host-shell")
@@ -98,13 +97,18 @@ export function SandboxTab(h: Html.H<WorkbenchMsgType>, model: WorkbenchModelTyp
                   ),
                 ),
               h.div
-                .key(`sandbox-${model.sandboxBootId}`)
-                .class("term-host cv")
+                .key("sandbox-term-wrap")
+                .class("nk-sb-term-wrap cv")
                 .attr("style", revealDelay(80))
-                .onMount(
-                  MountLinuxSandbox({ bootId: model.sandboxBootId, theme: model.theme }).pipe(
-                    Mount.map(({ status, ready }) => M.SandboxStatusUpdated({ status, ready })),
-                  ),
+                .children(
+                  h.div
+                    .key(`sandbox-${model.sandboxBootId}`)
+                    .class("term-host")
+                    .onMount(
+                      MountLinuxSandbox({ bootId: model.sandboxBootId, theme: model.theme }).pipe(
+                        Mount.map(({ status, ready }) => M.SandboxStatusUpdated({ status, ready })),
+                      ),
+                    ),
                 ),
             )
         : h.div

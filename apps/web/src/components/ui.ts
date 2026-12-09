@@ -1,6 +1,7 @@
 import type { View } from "@effect/ui";
 import type { Html } from "@effect/ui/html";
 import { Button as KitButton, Select as KitSelect, Switch as KitSwitch } from "@effect/ui-kit";
+import { SwatchDots } from "@/components/fluid-combobox";
 import { FluidHoverMount } from "@/lib/fluid-hover";
 
 export function KeyCap<Msg>(h: Html.H<Msg>, label: string) {
@@ -80,6 +81,7 @@ export interface SelectOption {
   readonly value: string;
   readonly label: string;
   readonly group?: string;
+  readonly swatches?: ReadonlyArray<string>;
 }
 
 export function FluidSelect<Msg>(
@@ -144,11 +146,9 @@ export function FluidSelect<Msg>(
               .attr("aria-label", props.label),
           )
           .children(
+            current?.swatches ? SwatchDots(h, current.swatches) : null,
             h.span.class("truncate").children(current?.label ?? props.value),
-            h.span
-              .class("text-[10px] text-muted-foreground")
-              .attr("aria-hidden", "true")
-              .children("▾"),
+            h.span.class("ff-select-caret").attr("aria-hidden", "true").children("▾"),
           ),
         select.positioner(h.div)?.children(
           select
@@ -178,9 +178,10 @@ export function FluidSelect<Msg>(
                             .attr("data-fluid-hover-item", ""),
                         })
                         .children(
-                          h.span.class("truncate").children(item.label),
+                          item.swatches ? SwatchDots(h, item.swatches) : null,
+                          h.span.class("ff-select-item-label truncate").children(item.label),
                           item.value === props.value
-                            ? h.span.class("text-[11px] text-[var(--fluid-accent)]").children("✔")
+                            ? h.span.class("ff-combobox-check").children("✔")
                             : null,
                         ),
                     );

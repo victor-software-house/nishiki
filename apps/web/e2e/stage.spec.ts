@@ -470,15 +470,24 @@ test("playground inspector sidebar and its toggle beside Wrap lines animate on c
   await expect(toggle).toBeVisible();
   await expect.poll(() => toggle.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
 
+  const headClosed = await page.locator(".nk-pg-editor-head").boundingBox();
   const wrapClosed = await wrap.boundingBox();
   const toggleBox = await toggle.boundingBox();
+  expect(headClosed).not.toBeNull();
   expect(wrapClosed).not.toBeNull();
   expect(toggleBox).not.toBeNull();
-  if (wrapOpen && wrapClosed && toggleBox) {
-    expect(wrapClosed.x, "Wrap lines moved left to make room").toBeLessThan(wrapOpen.x - 20);
+  if (headClosed && wrapClosed && toggleBox) {
+    expect(
+      headClosed.x + headClosed.width - (wrapClosed.x + wrapClosed.width),
+      "Wrap lines left room at the right edge for the toggle",
+    ).toBeGreaterThanOrEqual(30);
     expect(toggleBox.x, "the toggle sits right of Wrap lines").toBeGreaterThanOrEqual(
       wrapClosed.x + wrapClosed.width,
     );
+    expect(
+      headClosed.x + headClosed.width - (toggleBox.x + toggleBox.width),
+      "the toggle sits at the right edge once revealed",
+    ).toBeLessThanOrEqual(4);
     expect(toggleBox.width).toBe(28);
   }
 
