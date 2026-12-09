@@ -37,9 +37,15 @@ describe("followScrollTop", () => {
     assert.isAtMost(ended, running);
   });
 
-  it.prop("without spare rows, ending the stream never jumps or drops scrollTop", [View], ([v]) => {
-    const running = followScrollTop(view({ ...v, spareRows: 0, ended: false }));
-    const ended = followScrollTop(view({ ...v, spareRows: 0, ended: true }));
+  it.prop("clamped to finalLine, ending on the last row never drops scrollTop", [View], ([v]) => {
+    const running = followScrollTop({
+      ...view({ ...v, ended: false }),
+      finalLine: v.cursorLine,
+    });
+    const ended = followScrollTop({
+      ...view({ ...v, ended: true }),
+      finalLine: v.cursorLine,
+    });
     assert.strictEqual(ended, running);
   });
 
@@ -61,21 +67,27 @@ describe("followScrollTop", () => {
     },
   );
 
-  it("keeps the active row on the bottom edge without predictive overshoot", () => {
+  it("keeps one row of padding while revealing and stops smoothly at finalLine", () => {
     const base: FollowView = {
       rowHeight: 20,
-      cursorLine: 99,
+      cursorLine: 98,
       cursorCol: 30,
       rowWidth: 60,
-      spareRows: 0,
+      spareRows: 1,
       ended: false,
       glide: true,
       topInset: 0,
       viewHeight: 400,
       visibleRows: 20,
+      finalLine: 100,
     };
+    // Mid-stream: 1 row of breathing room below row 98 (target row 99).
     assert.strictEqual(followScrollTop(base), 100 * 20 - 400);
-    assert.strictEqual(followScrollTop({ ...base, ended: true }), 100 * 20 - 400);
-    assert.strictEqual(followScrollTop({ ...base, spareRows: 3 }), (100 + 3) * 20 - 400);
+    // Penultimate row 99: scrolls to final row 100 (1 row of padding below row 99).
+    assert.strictEqual(followScrollTop({ ...base, cursorLine: 99 }), 101 * 20 - 400);
+    // Final row 100 while still revealing: stops at row 100 without overshooting.
+    assert.strictEqual(followScrollTop({ ...base, cursorLine: 100 }), 101 * 20 - 400);
+    // Final row 100 after ended flips true: exact same scrollTop (0 px drop).
+    assert.strictEqual(followScrollTop({ ...base, cursorLine: 100, ended: true }), 101 * 20 - 400);
   });
 });

@@ -187,6 +187,8 @@ export class GhosttyViewport {
   private holdFollow = false;
   /** Set once the stream has written its last byte, until it runs again. */
   private ended = false;
+  /** Final scrollback row of the stream when known, capping spare rows at the document end. */
+  private finalLine: number | null = null;
   /**
    * The follow goal of the last frame of a hold, null before its first frame.
    *
@@ -639,6 +641,15 @@ export class GhosttyViewport {
     this.wake();
   }
 
+  /** Sets the final scrollback row of the stream so following stops cleanly at the last row. */
+  setFinalLine(line: number | null): void {
+    if (line === this.finalLine) {
+      return;
+    }
+    this.finalLine = line;
+    this.wake();
+  }
+
   /** The writing row from which the view starts to scroll while it follows. */
   steadyLine(): number {
     return Math.max(0, Math.floor(this.viewHeight / this.metrics.height) - 1 - this.spareRows);
@@ -824,6 +835,7 @@ export class GhosttyViewport {
       topInset: this.topInset,
       viewHeight: this.viewHeight,
       visibleRows: this.visibleRows,
+      finalLine: this.finalLine ?? undefined,
     });
   }
 
@@ -834,7 +846,11 @@ export class GhosttyViewport {
     let sb = this.locateCursor(true);
 
     const extra = this.ended ? 0 : this.spareRows;
-    const spacerRows = Math.max(sb.total, this.cursorLine + extra + 1);
+    const targetLine =
+      this.finalLine !== null
+        ? Math.min(this.cursorLine + extra, this.finalLine)
+        : this.cursorLine + extra;
+    const spacerRows = Math.max(sb.total, targetLine + 1);
     if (spacerRows !== this.spacerRows) {
       this.spacerRows = spacerRows;
       this.sizeSpacer();

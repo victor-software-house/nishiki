@@ -20,20 +20,24 @@ export interface FollowView {
   readonly viewHeight: number;
   /** The whole rows the view shows. */
   readonly visibleRows: number;
+  /** Final scrollback row of the stream when known, capping spare rows at the document end. */
+  readonly finalLine?: number | undefined;
 }
 
 /**
- * The scroll position that keeps the writing row `spareRows` above the view's bottom edge.
+ * Computes the scroll position that keeps `spareRows` below the writing row.
  *
- * Never overshoots past the current writing line with a predictive partial row,
- * so ending a stream with `spareRows = 0` stays monotonic with zero sudden drop.
+ * Clamps at `finalLine` when known.
+ * The viewport then stops as the stream reaches its last row instead of dropping backward.
  */
 export function followScrollTop(view: FollowView): number {
-  const { rowHeight, cursorLine, spareRows, ended, topInset, viewHeight } = view;
+  const { rowHeight, cursorLine, spareRows, ended, topInset, viewHeight, finalLine } = view;
   const spare = ended ? 0 : spareRows;
+  const targetLine =
+    finalLine !== undefined ? Math.min(cursorLine + spare, finalLine) : cursorLine + spare;
   if (!view.glide) {
     const hidden = Math.ceil(topInset / rowHeight);
-    return Math.max(0, cursorLine + 1 + spare + hidden - view.visibleRows) * rowHeight;
+    return Math.max(0, targetLine + 1 + hidden - view.visibleRows) * rowHeight;
   }
-  return Math.max(0, (cursorLine + 1 + spare) * rowHeight + topInset - viewHeight);
+  return Math.max(0, (targetLine + 1) * rowHeight + topInset - viewHeight);
 }

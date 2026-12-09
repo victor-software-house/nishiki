@@ -301,7 +301,31 @@ class LabRuntime {
       this.settleStart();
       return;
     }
+    this.measureFinalLine();
     this.executeStep(this.playheadMs, true);
+  }
+
+  /**
+   * Measures each mounted terminal's final row without mutating telemetry.
+   * Following then keeps one spare row mid-stream and stops cleanly at the last row.
+   */
+  private measureFinalLine(): void {
+    if (this.totalDurationMs <= 0) {
+      return;
+    }
+    const savedFlickers = this.flickers.slice();
+    const savedFast = this.fastLatency.slice();
+    const savedZero = this.zeroLatency.slice();
+    const savedSeeks = this.seeks;
+    const savedStep = this.lastStep;
+    this.executeStep(this.totalDurationMs, true);
+    this.fastTerm?.setFinalLine(this.fastTerm.writtenLine());
+    this.zeroTerm?.setFinalLine(this.zeroTerm.writtenLine());
+    this.flickers = savedFlickers;
+    this.fastLatency = savedFast;
+    this.zeroLatency = savedZero;
+    this.seeks = savedSeeks;
+    this.lastStep = savedStep;
   }
 
   private startMs(): number {
@@ -329,6 +353,7 @@ class LabRuntime {
     if (!term || this.totalDurationMs <= 0) {
       return;
     }
+    this.measureFinalLine();
     const steadyLine = term.steadyLine();
     let lo = 0;
     let hi = this.totalDurationMs;
