@@ -11,6 +11,7 @@ import {
 } from "@/playground/highlight-api";
 import type { TextPoint, TokenSpan } from "@/playground/highlight-api";
 import { PLAYGROUND_SAMPLES } from "@/playground/samples";
+import { hexRgb, isLight } from "@/stage/colour";
 import type {
   HighlightResponse,
   LanguageEntry,
@@ -197,23 +198,6 @@ function writeSelection(root: HTMLElement, selection: TextSelection): void {
   const start = pointAt(root, selection.start);
   const end = pointAt(root, selection.end);
   document.getSelection()?.setBaseAndExtent(start.node, start.offset, end.node, end.offset);
-}
-
-/**
- * Whether a `#rrggbb` colour is light, by its relative luminance.
- *
- * Over the dark glass, a light theme's background needs to stay nearly opaque, or its colours lose their contrast.
- */
-function isLightColour(hex: string): boolean {
-  const value = Number.parseInt(hex.replace("#", "").slice(0, 6), 16);
-  if (Number.isNaN(value)) {
-    return false;
-  }
-  const channel = (shift: number) => {
-    const c = ((value >> shift) & 0xff) / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * channel(16) + 0.7152 * channel(8) + 0.0722 * channel(0) > 0.4;
 }
 
 /** The rows a wrapped line takes, from the line boxes its text draws. */
@@ -617,11 +601,16 @@ export const MountPlayground = Mount.makeStream(
               return;
             }
             themeSelect.replaceChildren();
-            for (const t of meta.themes) {
-              const opt = document.createElement("option");
-              opt.value = t.name;
-              opt.textContent = t.name;
-              themeSelect.append(opt);
+            for (const scheme of ["dark", "light"] as const) {
+              const group = document.createElement("optgroup");
+              group.label = scheme === "dark" ? "Dark" : "Light";
+              for (const t of meta.themes.filter((entry) => entry.scheme === scheme)) {
+                const opt = document.createElement("option");
+                opt.value = t.name;
+                opt.textContent = t.name;
+                group.append(opt);
+              }
+              themeSelect.append(group);
             }
             themeSelect.value = state.theme;
             const current = currentThemeEntry();
@@ -711,9 +700,9 @@ export const MountPlayground = Mount.makeStream(
               const elapsedMs = performance.now() - t0;
               lastResult = res;
 
-              const light = isLightColour(res.themeBg);
-              editorScroll.style.backgroundColor = `color-mix(in srgb, ${res.themeBg} ${light ? 96 : 40}%, transparent)`;
-              gutter.style.backgroundColor = `color-mix(in srgb, ${res.themeBg} ${light ? 100 : 88}%, transparent)`;
+              const light = isLight(hexRgb(res.themeBg));
+              editorScroll.style.backgroundColor = `color-mix(in srgb, ${res.themeBg} ${light ? 80 : 40}%, transparent)`;
+              gutter.style.backgroundColor = `color-mix(in srgb, ${res.themeBg} ${light ? 86 : 88}%, transparent)`;
               gutter.style.color = `color-mix(in srgb, ${res.themeFg} 42%, transparent)`;
               editor.style.color = res.themeFg;
               editor.style.caretColor = res.themeFg;

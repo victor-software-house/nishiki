@@ -525,10 +525,13 @@ function buildCommands(m: WorkbenchModelType): Array<CommandItem<WorkbenchMsgTyp
     });
   }
 
-  for (const t of m.themes) {
+  const darkFirst = [...m.themes].sort(
+    (a, b) => Number(stageLook.isLightTheme(a)) - Number(stageLook.isLightTheme(b)),
+  );
+  for (const t of darkFirst) {
     items.push({
       id: `th-${t}`,
-      group: "Themes",
+      group: stageLook.isLightTheme(t) ? "Light Themes" : "Dark Themes",
       label: t,
       msg: M.SetTheme({ theme: t }),
     });
@@ -870,22 +873,24 @@ function Transport(h: H, model: WorkbenchModelType) {
   const nextPreset =
     TPS_PRESETS[(TPS_PRESETS.findIndex((p) => p.value === model.tps) + 1) % TPS_PRESETS.length];
   return h.div.class("foot").children(
-    h.button
-      .class("play")
-      .attrs({
-        type: "button",
-        "aria-label": model.paused ? "Play (Space)" : "Pause (Space)",
-        title: model.paused ? "Play (Space)" : "Pause (Space)",
-      })
-      .on("click", () => M.TogglePause())
-      .children(
-        h.span.class(model.paused ? "ic ic-play" : "ic ic-pause").attr("aria-hidden", "true"),
-      ),
-    h.button
-      .class("play")
-      .attrs({ type: "button", "aria-label": "Restart (R)", title: "Restart (R)" })
-      .on("click", () => M.RestartStream())
-      .children(h.span.class("ic ic-restart").attr("aria-hidden", "true")),
+    h.div.class("plays").children(
+      h.button
+        .class("play")
+        .attrs({
+          type: "button",
+          "aria-label": model.paused ? "Play (Space)" : "Pause (Space)",
+          title: model.paused ? "Play (Space)" : "Pause (Space)",
+        })
+        .on("click", () => M.TogglePause())
+        .children(
+          h.span.class(model.paused ? "ic ic-play" : "ic ic-pause").attr("aria-hidden", "true"),
+        ),
+      h.button
+        .class("play")
+        .attrs({ type: "button", "aria-label": "Restart (R)", title: "Restart (R)" })
+        .on("click", () => M.RestartStream())
+        .children(h.span.class("ic ic-restart").attr("aria-hidden", "true")),
+    ),
     h.div.class("track").onMount(MountPlaybarScrubber({})),
     h.div.class("sep").attr("aria-hidden", "true"),
     h.button

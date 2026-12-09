@@ -10,6 +10,7 @@ export interface ColourLift {
 /** The accent picked by hand for the themes the stage shows first. */
 const ACCENTS = new Map<string, string>([
   ["github-dark-default", "#e3b341"],
+  ["monokai", "#e6db74"],
   ["vesper", "#ffc799"],
   ["rose-pine", "#f6c177"],
   ["nord", "#ebcb8b"],
@@ -22,7 +23,7 @@ const ACCENTS = new Map<string, string>([
 const FALLBACK_ACCENT = "#e3b341";
 
 /** How much of the theme background tints the glass, from 0 to 1, as `--glass-tint` in `stage.css`. */
-const GLASS_TINT = 0.16;
+const GLASS_TINT = 0.06;
 
 /** The ground under the glass when no photograph is shown. */
 const PLAIN_GROUND: Rgb = [30, 38, 47];
@@ -82,6 +83,11 @@ class StageLook implements ColourLift {
       const t = this.themes.get(name);
       return t ? [t] : [];
     });
+  }
+
+  /** Whether a registered theme is a light one. */
+  isLightTheme(name: string): boolean {
+    return this.themes.get(name)?.scheme === "light";
   }
 
   setTheme(name: string): void {

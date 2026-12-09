@@ -12,8 +12,11 @@
   --sans: "Geist", system-ui, sans-serif;
   --mono: "Geist Mono", ui-monospace, Menlo, monospace;
   --glass-blur: 12px;
-  --glass-tint: 0.16;
-  --glass-sat: 0.7;
+  --glass-tint: 0.06;
+  --glass-sat: 0.9;
+  --glass-shadow:
+    0 34px 80px -28px rgb(0 0 0 / 0.72),
+    0 2px 6px rgb(0 0 0 / 0.25);
   --glass-rgb: 13, 17, 23;
   transition: --accent 0.6s var(--ease);
 }
@@ -320,9 +323,7 @@ html.go .bg {
   border: 0.5px solid rgb(255 255 255 / 0.06);
   background-color: transparent;
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
-  box-shadow:
-    0 34px 80px -28px rgb(0 0 0 / 0.72),
-    0 2px 6px rgb(0 0 0 / 0.25);
+  box-shadow: var(--glass-shadow);
 }
 
 .glass::before {
@@ -868,9 +869,24 @@ html.scene-moved .scene .hero .lede {
 }
 
 .scene .stage {
+  position: relative;
   display: grid;
   flex: 1 1 auto;
   min-height: 0;
+}
+
+/* The window's clip path cuts off its own shadow, so the stage draws it around the visible part. */
+.scene .stage::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--cut, 0px) - var(--unfold, 0px)) 0 0;
+  border-radius: 14px;
+  box-shadow: var(--glass-shadow);
+  pointer-events: none;
+}
+
+html.go .scene .stage::before {
+  animation: rvwin 1.3s var(--ease) 460ms both;
 }
 
 .scene .stage > .win {
@@ -949,6 +965,12 @@ html.scene-moved .scene .hero .lede {
 .speed:hover {
   border-color: rgb(255 255 255 / 0.28);
   background: rgb(255 255 255 / 0.05);
+}
+
+.foot .plays {
+  display: flex;
+  flex: none;
+  gap: 10px;
 }
 
 .foot .track {
