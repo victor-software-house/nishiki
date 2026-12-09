@@ -1,0 +1,16 @@
+---
+source: apps/web/wasm/src/cli/tests.rs
+expression: "head_lines(&langs.output, 12)"
+---
+Supported languages
+
+┌────────────────────┬──────────┬──────────────────────┐
+│ language           ┆ tier     ┆ aliases              │
+╞════════════════════╪══════════╪══════════════════════╡
+│ abap               ┆ textmate ┆                      │
+│ actionscript-3     ┆ textmate ┆                      │
+│ ahk                ┆ textmate ┆                      │
+│ angular-html       ┆ textmate ┆                      │
+│ angular-ts         ┆ textmate ┆                      │
+│ apache             ┆ textmate ┆                      │
+│ apex               ┆ textmate ┆                      │

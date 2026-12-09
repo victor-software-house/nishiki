@@ -28,19 +28,34 @@ export interface FluidTooltipProps<Msg> {
 }
 
 export interface TipButtonAttrs {
-  readonly "aria-pressed"?: string;
-  readonly "aria-expanded"?: string;
+  readonly "aria-pressed"?: "true" | "false";
+  readonly "aria-expanded"?: "true" | "false";
   readonly "aria-controls"?: string;
   readonly "data-on"?: string;
 }
 
+interface MutableTipButtonAttrs {
+  "aria-pressed"?: "true" | "false";
+  "aria-expanded"?: "true" | "false";
+  "aria-controls"?: string;
+  "data-on"?: string;
+}
+
 function stateAttrs(state: TipButtonState | undefined): TipButtonAttrs {
-  return {
-    ...(state?.pressed === undefined ? {} : { "aria-pressed": String(state.pressed) }),
-    ...(state?.expanded === undefined ? {} : { "aria-expanded": String(state.expanded) }),
-    ...(state?.controls === undefined ? {} : { "aria-controls": state.controls }),
-    ...(state?.on === true ? { "data-on": "" } : {}),
-  };
+  const attrs: MutableTipButtonAttrs = {};
+  if (state?.pressed !== undefined) {
+    attrs["aria-pressed"] = state.pressed ? "true" : "false";
+  }
+  if (state?.expanded !== undefined) {
+    attrs["aria-expanded"] = state.expanded ? "true" : "false";
+  }
+  if (state?.controls !== undefined) {
+    attrs["aria-controls"] = state.controls;
+  }
+  if (state?.on === true) {
+    attrs["data-on"] = "";
+  }
+  return attrs;
 }
 
 /**

@@ -1,4 +1,4 @@
-//! Pure client-side Fast vs ZeroFlicker ANSI streaming engine for
+//! Pure client-side Fast vs `ZeroFlicker` ANSI streaming engine for
 //! `nishiki-wasm`.
 //!
 //! Provides both:
@@ -12,6 +12,7 @@ mod lane;
 mod session;
 
 use std::collections::HashMap;
+use std::{hint, mem};
 
 use nishiki::{AnsiBackground, AnsiOptions, ColorDepth, Language, Stability, Theme};
 use serde::{Deserialize, Serialize};
@@ -25,6 +26,10 @@ use crate::stream::lane::LaneState;
 pub(crate) use crate::stream::session::LiveStreamSession;
 
 #[cfg(target_arch = "wasm32")]
+#[expect(
+    unsafe_code,
+    reason = "imports host monotonic clock from WebAssembly env module"
+)]
 #[link(wasm_import_module = "env")]
 unsafe extern "C" {
     /// Host-provided monotonic clock in microseconds (`performance.now() *
@@ -33,6 +38,13 @@ unsafe extern "C" {
 }
 
 #[inline]
+#[cfg_attr(
+    target_arch = "wasm32",
+    expect(
+        unsafe_code,
+        reason = "calls WebAssembly host clock import env.nk_now_us"
+    )
+)]
 pub(crate) fn now_us() -> f64 {
     #[cfg(target_arch = "wasm32")]
     {
@@ -55,7 +67,7 @@ pub(crate) fn busy_wait_us(wait_us: f64) {
     }
     let deadline = start + wait_us;
     while now_us() < deadline {
-        std::hint::spin_loop();
+        hint::spin_loop();
     }
 }
 
@@ -102,6 +114,10 @@ pub(crate) struct StreamOpenRequest {
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
+#[expect(
+    clippy::struct_field_names,
+    reason = "JSON wire schema fields expected by TypeScript StreamOpenResult"
+)]
 pub(crate) struct StreamOpenResponse {
     pub(crate) total_chunks: usize,
     pub(crate) total_bytes: usize,
@@ -152,6 +168,10 @@ pub(crate) struct FlickerEventOut {
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "JSON wire schema flags expected by TypeScript StreamStepResult"
+)]
 pub(crate) struct LiveStepOut<'a> {
     pub(crate) dirty: bool,
     pub(crate) reset_terminal: bool,
@@ -277,7 +297,7 @@ pub(crate) fn stream_replay(
             done: is_last,
             fast: fast.replay_metrics(bytes_f, chunks_f, sim_s),
             zero: zero.replay_metrics(bytes_f, chunks_f, sim_s),
-            new_flickers: std::mem::take(&mut pending_flickers),
+            new_flickers: mem::take(&mut pending_flickers),
         });
     }
 

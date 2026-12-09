@@ -1,0 +1,5 @@
+---
+source: apps/web/wasm/src/cli/tests.rs
+expression: piped_res.output
+---
+[91mSELECT[97m [94m1[97m [91mAS[97m ok;[0m

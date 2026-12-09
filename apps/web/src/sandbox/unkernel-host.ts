@@ -1,5 +1,4 @@
 import { sandboxWorkFiles } from "@/playground/samples";
-import CLI_HELP from "@/sandbox/fixtures/cli-help.txt?raw";
 import { ensureGhosttyReady, GhosttyViewport } from "@/terminal/ghostty-viewport";
 import type { NishikiWasm } from "@/wasm/nishiki-wasm";
 import { getPreloadedKernelModule, loadNishikiWasm } from "@/wasm/nishiki-wasm";
@@ -13,55 +12,13 @@ export interface SandboxCallbacks {
   readonly onStatus: (status: string, ready: boolean) => void;
 }
 
-interface ParsedCliArgs {
-  readonly help: boolean;
-  readonly listThemes: boolean;
-  readonly listLangs: boolean;
-  readonly theme: string;
-  readonly language: string;
-  readonly depth: "truecolor" | "256" | "16";
-  readonly file: string | null;
-}
-
-function parseNishikiArgs(args: ReadonlyArray<string>): ParsedCliArgs {
-  let help = false;
-  let listThemes = false;
-  let listLangs = false;
-  let theme = "github-dark";
-  let language = "auto";
-  let depth: "truecolor" | "256" | "16" = "truecolor";
-  let file: string | null = null;
-
-  for (let i = 0; i < args.length; i += 1) {
-    const arg = args[i];
-    if (!arg) {
-      continue;
-    }
-    if (arg === "-h" || arg === "--help") {
-      help = true;
-    } else if (arg === "--themes") {
-      listThemes = true;
-    } else if (arg === "--langs") {
-      listLangs = true;
-    } else if (arg === "--detect") {
-      language = "auto";
-    } else if ((arg === "-t" || arg === "--theme") && args[i + 1]) {
-      theme = args[i + 1] ?? theme;
-      i += 1;
-    } else if ((arg === "-l" || arg === "--lang") && args[i + 1]) {
-      language = args[i + 1] ?? language;
-      i += 1;
-    } else if ((arg === "-d" || arg === "--depth") && args[i + 1]) {
-      const d = args[i + 1];
-      if (d === "16" || d === "256" || d === "truecolor") {
-        depth = d;
-      }
-      i += 1;
-    } else if (!arg.startsWith("-") && file === null) {
-      file = arg;
-    }
-  }
-  return { help, listThemes, listLangs, theme, language, depth, file };
+interface HostCommandCtx {
+  readonly args: ReadonlyArray<string>;
+  readonly cwd: string;
+  readonly stdin: ReadableStream<Uint8Array>;
+  readonly stdout: WritableStream<Uint8Array | string>;
+  readonly stderr: WritableStream<Uint8Array | string>;
+  readonly isTTY: { readonly stdin: boolean };
 }
 
 async function readStreamText(stream: ReadableStream<Uint8Array>): Promise<string> {
@@ -79,83 +36,53 @@ async function readStreamText(stream: ReadableStream<Uint8Array>): Promise<strin
   return out;
 }
 
-function resolveWorkPath(
-  cwd: string,
-  file: string,
-  files: Readonly<Record<string, string>>,
-): string | null {
-  const normalized = file.startsWith("/") ? file : `${cwd.replace(/\/$/, "")}/${file}`;
-  const match = /^\/work\/(.+)$/.exec(normalized);
-  if (!match?.[1]) {
-    return null;
+async function writeStreamText(
+  stream: WritableStream<Uint8Array | string>,
+  text: string,
+): Promise<void> {
+  const writer = stream.getWriter();
+  try {
+    await writer.write(text);
+  } finally {
+    writer.releaseLock();
   }
-  return files[match[1]] ?? null;
 }
 
-function runNishikiCommand(
+async function runNishikiCommand(
   wasm: NishikiWasm,
   files: Readonly<Record<string, string>>,
-  args: ReadonlyArray<string>,
-  cwd: string,
-  stdin: ReadableStream<Uint8Array>,
-  isStdinTty: boolean,
-): Promise<string | { readonly exitCode: number }> {
-  const parsed = parseNishikiArgs(args);
-  if (parsed.help) {
-    return Promise.resolve(CLI_HELP);
+  cols: () => number,
+  ctx: HostCommandCtx,
+): Promise<{ readonly exitCode: number }> {
+  const stdin = ctx.isTTY.stdin ? undefined : await readStreamText(ctx.stdin);
+  const res =
+    stdin === undefined
+      ? wasm.cli({
+          args: ctx.args,
+          cols: cols(),
+          cwd: ctx.cwd,
+          files,
+          isStdinTty: ctx.isTTY.stdin,
+        })
+      : wasm.cli({
+          args: ctx.args,
+          cols: cols(),
+          cwd: ctx.cwd,
+          files,
+          stdin,
+          isStdinTty: ctx.isTTY.stdin,
+        });
+  const target = res.exitCode === 0 ? ctx.stdout : ctx.stderr;
+  if (res.output.length > 0) {
+    await writeStreamText(target, res.output);
   }
-  if (parsed.listThemes) {
-    const meta = wasm.meta();
-    const lines = meta.themes.map((t) => `${t.name} (${t.scheme})`);
-    lines.push("");
-    return Promise.resolve(lines.join("\n"));
-  }
-  if (parsed.listLangs) {
-    const meta = wasm.meta();
-    const lines = meta.languages.map((l) => `${l.id} [${l.tier}]`);
-    lines.push("");
-    return Promise.resolve(lines.join("\n"));
-  }
-
-  return (async () => {
-    let source: string;
-    let filename: string | undefined;
-    if (parsed.file !== null) {
-      filename = parsed.file;
-      const content = resolveWorkPath(cwd, parsed.file, files);
-      if (content === null) {
-        return `nishiki: ${parsed.file}: readable sample files live under /work/ (try: ls /work)\n`;
-      }
-      source = content;
-    } else if (!isStdinTty) {
-      source = await readStreamText(stdin);
-    } else {
-      return CLI_HELP;
-    }
-
-    const res =
-      filename !== undefined
-        ? wasm.ansi({
-            code: source,
-            language: parsed.language,
-            theme: parsed.theme,
-            depth: parsed.depth,
-            filename,
-          })
-        : wasm.ansi({
-            code: source,
-            language: parsed.language,
-            theme: parsed.theme,
-            depth: parsed.depth,
-          });
-    return `${res.ansi}\n`;
-  })();
+  return { exitCode: res.exitCode };
 }
 
 /**
  * Lazily imports `unkernel/web` (pithings/unkernel) ONLY when invoked,
  * boots a real Linux 7.x kernel on WebAssembly with `/work` sample files
- * and a `nishiki` host command, and binds a PTY shell to `ghostty-web`.
+ * and a `ctl-core`-backed `nishiki` CLI command, and binds a PTY shell to `ghostty-web`.
  */
 export async function bootLinuxSandbox(
   host: HTMLElement,
@@ -206,12 +133,7 @@ export async function bootLinuxSandbox(
       "/work": workFiles,
     },
     commands: {
-      nishiki: (ctx: {
-        readonly args: ReadonlyArray<string>;
-        readonly cwd: string;
-        readonly stdin: ReadableStream<Uint8Array>;
-        readonly isTTY: { readonly stdin: boolean };
-      }) => runNishikiCommand(wasm, workFiles, ctx.args, ctx.cwd, ctx.stdin, ctx.isTTY.stdin),
+      nishiki: (ctx: HostCommandCtx) => runNishikiCommand(wasm, workFiles, () => vp.cols, ctx),
     },
     onProgress: (p: { readonly stage: string }) => {
       if (!disposed) {
@@ -257,7 +179,7 @@ export async function bootLinuxSandbox(
 
   callbacks.onStatus("Linux 7.x ready · /work mounted · nishiki CLI available", true);
   vp.focus();
-  void pty.write("cat /work/README.txt\n");
+  void pty.write("nishiki /work/README.md\n");
 
   return {
     writeCommand(cmd: string) {

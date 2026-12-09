@@ -51,7 +51,13 @@ impl LiveStreamSession {
         };
 
         let fast = LaneState::new("fast", Stability::Fast, lang, theme.clone(), opts);
-        let zero = LaneState::new("zero-flicker", Stability::ZeroFlicker, lang, theme.clone(), opts);
+        let zero = LaneState::new(
+            "zero-flicker",
+            Stability::ZeroFlicker,
+            lang,
+            theme.clone(),
+            opts,
+        );
 
         let session = Self {
             text,
@@ -200,8 +206,12 @@ impl LiveStreamSession {
             total_bytes: self.text.len(),
             done: self.cursor >= total_chunks && fast_stale == 0 && zero_stale == 0,
             frame_lex_us: (frame_lex_us * 10.0).round() / 10.0,
-            fast: self.fast.live_view(dirty, bytes_f, chunks_f, sim_s, fast_stale),
-            zero: self.zero.live_view(dirty, bytes_f, chunks_f, sim_s, zero_stale),
+            fast: self
+                .fast
+                .live_view(dirty, bytes_f, chunks_f, sim_s, fast_stale),
+            zero: self
+                .zero
+                .live_view(dirty, bytes_f, chunks_f, sim_s, zero_stale),
             new_flickers,
         }
     }
@@ -213,7 +223,10 @@ impl LiveStreamSession {
     ) -> (bool, f64) {
         let mut pushed_any = false;
         while self.cursor < target_cursor {
-            let slice = self.text.get(self.schedule[self.cursor].range.clone()).unwrap_or("");
+            let slice = self
+                .text
+                .get(self.schedule[self.cursor].range.clone())
+                .unwrap_or("");
             self.fast.push_str(slice);
             self.zero.push_str(slice);
             self.bytes_sent = self.bytes_sent.saturating_add(slice.len());
@@ -240,7 +253,10 @@ impl LiveStreamSession {
         let mut frame_lex_us = 0.0_f64;
 
         while self.cursor < target_cursor {
-            let slice = self.text.get(self.schedule[self.cursor].range.clone()).unwrap_or("");
+            let slice = self
+                .text
+                .get(self.schedule[self.cursor].range.clone())
+                .unwrap_or("");
             self.fast.push_str(slice);
             self.zero.push_str(slice);
             self.bytes_sent = self.bytes_sent.saturating_add(slice.len());

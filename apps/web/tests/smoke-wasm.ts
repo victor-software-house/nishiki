@@ -7,7 +7,7 @@
  */
 
 const wasmPath = new URL(
-  "../wasm/target/wasm32-unknown-unknown/release/nishiki_wasm.wasm",
+  "../wasm/target/wasm32-unknown-unknown/wasm-release/nishiki_wasm.wasm",
   import.meta.url,
 );
 const bytes = await Bun.file(wasmPath).arrayBuffer();
@@ -26,6 +26,7 @@ const exports = instance.exports as {
   nk_stream_open: (ptr: number, len: number) => number;
   nk_stream_step: (ptr: number, len: number) => number;
   nk_stream_replay: (ptr: number, len: number) => number;
+  nk_cli: (ptr: number, len: number) => number;
 };
 
 const enc = new TextEncoder();
@@ -190,3 +191,35 @@ for (const scenario of SCENARIOS) {
   }
 }
 console.log(`✔ every scenario ends on its last chunk at ${SPEEDS.join(", ")} tok/s`);
+
+const helpRes = callJson(exports.nk_cli, {
+  args: ["--help"],
+  cols: 88,
+  cwd: "/work",
+  files: {},
+  isStdinTty: true,
+}) as { output: string; exitCode: number };
+if (helpRes.exitCode !== 0 || !helpRes.output.includes("\x1b[")) {
+  throw new Error("nk_cli --help failed to render styled ctl-core ANSI help");
+}
+const themesRes = callJson(exports.nk_cli, {
+  args: ["--themes"],
+  cols: 88,
+  cwd: "/work",
+  files: {},
+  isStdinTty: true,
+}) as { output: string; exitCode: number };
+if (themesRes.exitCode !== 0 || !themesRes.output.includes("github-dark")) {
+  throw new Error("nk_cli --themes failed to render bundled themes table");
+}
+const errRes = callJson(exports.nk_cli, {
+  args: ["--not-a-flag"],
+  cols: 88,
+  cwd: "/work",
+  files: {},
+  isStdinTty: true,
+}) as { output: string; exitCode: number };
+if (errRes.exitCode !== 2 || !errRes.output.includes("\x1b[")) {
+  throw new Error("nk_cli invalid flag failed to return styled ctl-core diagnostic with exit 2");
+}
+console.log("✔ ctl-core nishiki sandbox CLI smoke tests passed");

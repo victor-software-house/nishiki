@@ -23,12 +23,12 @@ description = "Compile nishiki-wasm for the browser workbench"
 sources = [
   "wasm/src/**/*",
   "wasm/Cargo.toml",
-  "wasm/Cargo.lock",
   "{{ vars.monorepo_root }}/Cargo.toml",
+  "{{ vars.monorepo_root }}/Cargo.lock",
   "{{ vars.monorepo_root }}/crates/**/*",
 ]
-outputs = ["wasm/target/wasm32-unknown-unknown/release/nishiki_wasm.wasm"]
-run = "cargo build --locked --manifest-path wasm/Cargo.toml --target wasm32-unknown-unknown --release"
+outputs = ["wasm/target/wasm32-unknown-unknown/wasm-release/nishiki_wasm.wasm"]
+run = "cargo build --locked -p nishiki-wasm --target wasm32-unknown-unknown --profile wasm-release --target-dir wasm/target"
 
 [tasks.test]
 description = "Run the unit, Story and Scene tests with Vitest"
@@ -53,7 +53,7 @@ sources = [
   "src/**/*",
   "index.html",
   "vite.config.ts",
-  "wasm/target/wasm32-unknown-unknown/release/nishiki_wasm.wasm",
+  "wasm/target/wasm32-unknown-unknown/wasm-release/nishiki_wasm.wasm",
 ]
 outputs = ["dist/**/*"]
 run = "vite build"

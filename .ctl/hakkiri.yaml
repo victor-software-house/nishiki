@@ -44,3 +44,6 @@ files:
   "tests/fixtures/**": {styles: []}
   # Test fixtures live under crates/*/tests/fixtures/**; skip prose lint.
   "crates/*/tests/fixtures/**": {styles: []}
+  # Interactive playground and streaming demo fixtures; skip prose lint.
+  "apps/web/src/playground/fixtures/**": {styles: []}
+  "apps/web/wasm/src/assets/**": {styles: []}

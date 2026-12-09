@@ -1,0 +1,5 @@
+---
+source: apps/web/wasm/src/cli/tests.rs
+expression: res.output
+---
+[1m[31merror[0m · /work/missing.rs: readable sample files live under /work/ (try: ls /work)

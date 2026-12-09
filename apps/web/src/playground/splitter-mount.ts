@@ -8,13 +8,6 @@ import {
 } from "@/playground/inspector-dock";
 import { DEFAULT_LAYOUT } from "@/playground/persistence";
 
-/**
- * How long `data-animate` stays on the body after an open, close, key press or reset.
- * It outlasts the 240 ms column transition in `stage.css`.
- * Drags and container resizes move the columns without it, so they follow at once.
- */
-const ANIMATE_MS = 320;
-
 export interface SplitterArgs {
   readonly open: boolean;
   /** The width the user chose; the inspector shows it clamped to the body. */
@@ -40,7 +33,7 @@ interface DragStart {
 /**
  * Drives the splitter between the editor and the inspector inside `body`.
  *
- * Owns `--nk-inspector-w`, the separator's value attributes, `data-animate`, and `data-resizing`.
+ * Owns `--nk-inspector-w`, the separator's value attributes, and `data-resizing`.
  * Dragging updates the width on every move and reports once on release.
  * Key presses, double-click resets, and drawer transitions report immediately.
  * Closing returns focus to the inspector toggle when focus was inside the inspector.
@@ -57,7 +50,6 @@ export function attachInspectorSplitter(
   let drag: DragStart | null = null;
   let compact: boolean | null = null;
   let focusedInside = false;
-  let animateTimer: ReturnType<typeof setTimeout> | undefined;
 
   const bodyWidth = () => body.clientWidth || Number.POSITIVE_INFINITY;
   const shownWidth = () => clampInspectorWidth(width, bodyWidth());
@@ -68,12 +60,6 @@ export function attachInspectorSplitter(
     handle?.setAttribute("aria-valuemax", String(inspectorMaxWidth(bodyWidth())));
     handle?.setAttribute("aria-valuenow", String(shown));
     handle?.setAttribute("aria-valuetext", `${shown} pixels wide`);
-  };
-
-  const animateNextChange = () => {
-    body.dataset["animate"] = "true";
-    clearTimeout(animateTimer);
-    animateTimer = setTimeout(() => delete body.dataset["animate"], ANIMATE_MS);
   };
 
   const choose = (next: number) => {
@@ -108,7 +94,6 @@ export function attachInspectorSplitter(
     report({ _tag: "Moved", width });
   };
   const onDoubleClick = () => {
-    animateNextChange();
     choose(DEFAULT_LAYOUT.inspectorWidth);
   };
   const onKeyDown = (ev: KeyboardEvent) => {
@@ -117,7 +102,6 @@ export function attachInspectorSplitter(
       return;
     }
     ev.preventDefault();
-    animateNextChange();
     choose(next);
   };
   const onFocusIn = () => {
@@ -161,7 +145,6 @@ export function attachInspectorSplitter(
       }
       if (args.open !== open) {
         open = args.open;
-        animateNextChange();
         if (!open && focusedInside) {
           focusedInside = false;
           body
@@ -172,7 +155,6 @@ export function attachInspectorSplitter(
       }
     },
     dispose: () => {
-      clearTimeout(animateTimer);
       resizeWatch.disconnect();
       handle?.removeEventListener("pointerdown", onPointerDown);
       handle?.removeEventListener("pointermove", onPointerMove);

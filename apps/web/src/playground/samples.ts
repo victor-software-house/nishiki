@@ -4,7 +4,7 @@ import deploySh from "@/playground/fixtures/deploy.sh?raw";
 import nestedMd from "@/playground/fixtures/nested.md?raw";
 import querySql from "@/playground/fixtures/query.sql?raw";
 import replyMd from "@/playground/fixtures/reply.md?raw";
-import sandboxReadme from "@/playground/fixtures/sandbox-readme.txt?raw";
+import sandboxReadme from "@/playground/fixtures/sandbox-readme.md?raw";
 import workerPy from "@/playground/fixtures/worker.py?raw";
 
 export interface PlaygroundSample {
@@ -74,7 +74,7 @@ export const PLAYGROUND_SAMPLES: ReadonlyArray<PlaygroundSample> = [
 export type SandboxFileMap = { readonly [filename: string]: string };
 
 export function sandboxWorkFiles(): SandboxFileMap {
-  const entries: Array<readonly [string, string]> = [["README.txt", sandboxReadme]];
+  const entries: Array<readonly [string, string]> = [["README.md", sandboxReadme]];
   for (const sample of PLAYGROUND_SAMPLES) {
     entries.push([sample.filename, `${sample.code}\n`]);
   }

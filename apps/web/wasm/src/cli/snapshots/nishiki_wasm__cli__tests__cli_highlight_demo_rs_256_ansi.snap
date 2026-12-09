@@ -1,0 +1,5 @@
+---
+source: apps/web/wasm/src/cli/tests.rs
+expression: ansi256.output
+---
+[38;5;210mpub[38;5;254m [38;5;210mfn[38;5;254m [38;5;141manswer[38;5;254m() [38;5;210m->[38;5;254m [38;5;141mu32[38;5;254m { [38;5;111m42[38;5;254m }[0m

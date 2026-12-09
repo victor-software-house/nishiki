@@ -380,3 +380,41 @@ test("playground editor supports word-grouped Cmd/Ctrl+Z undo and redo", async (
   await page.keyboard.press("ControlOrMeta+Shift+z");
   await expect(editor).toContainText("alpha ");
 });
+
+test("playground inspector sidebar animates smoothly on both close and open", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("./?tab=playground");
+  await revealStarted(page);
+
+  const body = page.locator(".nk-pg-body");
+  await expect(body).toHaveAttribute("data-inspect", "true");
+
+  await page.evaluate(() => {
+    const target = document.querySelector<HTMLElement>(".nk-pg-body");
+    if (!target) {
+      return;
+    }
+    target.dataset["transitions"] = "";
+    target.addEventListener("transitionrun", (ev) => {
+      if (ev.target !== target || !("propertyName" in ev) || typeof ev.propertyName !== "string") {
+        return;
+      }
+      const inspect = target.getAttribute("data-inspect") ?? "";
+      const prev = target.dataset["transitions"] ?? "";
+      target.dataset["transitions"] = `${prev}${prev ? "," : ""}${inspect}:${ev.propertyName}`;
+    });
+  });
+
+  const toggle = page.locator("[data-inspector-toggle]");
+  await toggle.click();
+  await expect(body).toHaveAttribute("data-inspect", "false");
+  await expect
+    .poll(async () => (await body.getAttribute("data-transitions")) ?? "")
+    .toContain("false:grid-template-columns");
+
+  await toggle.click();
+  await expect(body).toHaveAttribute("data-inspect", "true");
+  await expect
+    .poll(async () => (await body.getAttribute("data-transitions")) ?? "")
+    .toContain("true:grid-template-columns");
+});

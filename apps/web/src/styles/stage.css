@@ -645,24 +645,18 @@ html.go .bg {
   min-height: 0;
   padding: 10px;
   overflow: hidden;
+  transition: grid-template-columns 240ms var(--ease);
 }
 
 .nk-pg-body[data-inspect="false"] {
   grid-template-columns: minmax(0, 1fr) 0px 0px;
-}
-
-/* Only opening, closing and key presses animate the columns; a drag or a window resize follows at once. */
-.nk-pg-body[data-animate] {
-  transition: grid-template-columns 240ms var(--ease);
-}
-
-.nk-pg-body[data-animate][data-inspect="false"] {
   transition-duration: 160ms;
 }
 
 .nk-pg-body[data-resizing] {
   cursor: col-resize;
   user-select: none;
+  transition: none;
 }
 
 .nk-pg-editor {

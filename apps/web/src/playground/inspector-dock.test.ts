@@ -58,7 +58,7 @@ describe("inspector dock", () => {
     expect(reports.at(-1)).toEqual({ _tag: "Moved", width: 300 });
 
     splitter.update({ open: false, width: 300 });
-    expect(body.dataset["animate"]).toBe("true");
+    expect(body.dataset["resizing"]).toBeUndefined();
     splitter.dispose();
     body.remove();
   });

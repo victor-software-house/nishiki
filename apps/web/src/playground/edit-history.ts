@@ -53,10 +53,12 @@ function sameSelection(a: TextSelection, b: TextSelection): boolean {
  * Computes the single inserted or deleted slice between two versions of `code` when possible,
  * so word/punctuation boundaries can break undo groups even without `beforeinput` metadata.
  */
-export function inferEdit(
-  prev: string,
-  next: string,
-): { readonly kind: EditKind; readonly changedText: string } {
+export interface InferredEdit {
+  readonly kind: EditKind;
+  readonly changedText: string;
+}
+
+export function inferEdit(prev: string, next: string): InferredEdit {
   if (next.length > prev.length) {
     let prefix = 0;
     while (prefix < prev.length && prev.charCodeAt(prefix) === next.charCodeAt(prefix)) {

@@ -1,0 +1,41 @@
+---
+source: apps/web/wasm/src/cli/tests.rs
+expression: res.output
+---
+Usage: nishiki [OPTIONS] [FILE]
+
+Highlight source files to ANSI in the browser Linux sandbox
+
+Arguments
+┌──┬──────┬──┬─────────────────────────────────────────────────────────────────┐
+│  ┆ FILE ┆  ┆ Sample file under /work to highlight (reads stdin when omitted) │
+└──┴──────┴──┴─────────────────────────────────────────────────────────────────┘
+
+Options
+┌────┬────────────┬─────────────────────┬─────────────────────────────────────────┐
+│ -l ┆ --lang     ┆ ID|AUTO             ┆ Language id or `auto` for automatic     │
+│    ┆            ┆                     ┆ detection [default: auto]               │
+│ -t ┆ --theme    ┆ NAME                ┆ Bundled VS Code theme name [default:    │
+│    ┆            ┆                     ┆ github-dark]                            │
+│ -d ┆ --depth    ┆ [truecolor|256|16]  ┆ ANSI color depth [default: truecolor]   │
+│    ┆ --detect   ┆                     ┆ Auto-detect language via nishiki-detect │
+│    ┆ --themes   ┆                     ┆ List all bundled VS Code themes         │
+│    ┆ --langs    ┆                     ┆ List compiled and grammar languages     │
+│    ┆ --color    ┆ [auto|always|never] ┆ Color policy for help, tables, and      │
+│    ┆            ┆                     ┆ diagnostics [default: auto]             │
+│    ┆ --no-color ┆                     ┆ Disable ANSI color on help, tables, and │
+│    ┆            ┆                     ┆ diagnostics                             │
+│ -V ┆ --version  ┆                     ┆ Print version                           │
+└────┴────────────┴─────────────────────┴─────────────────────────────────────────┘
+
+Help
+┌────┬────────┬──┬─────────────────────────────────────┐
+│ -h ┆ --help ┆  ┆ Print help (see more with '--help') │
+└────┴────────┴──┴─────────────────────────────────────┘
+
+Examples
+nishiki /work/demo.rs
+nishiki --theme tokyo-night --depth 16 /work/reply.md
+cat /work/demo.ts | nishiki --detect --theme catppuccin-mocha
+nishiki --themes
+nishiki --langs
