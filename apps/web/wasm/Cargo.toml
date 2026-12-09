@@ -24,7 +24,7 @@ nishiki = { path = "../../../crates/nishiki", features = [
   "textmate",
   "themes",
 ] }
-serde = { version = "1.0.229", features = ["derive"] }
+serde = { version = "1.0.230", features = ["derive"] }
 serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
 
 [profile.release]

@@ -20,9 +20,9 @@ run = "oxlint --type-aware --type-check"
 
 [tasks.wasm]
 description = "Compile nishiki-wasm for the browser workbench"
-sources = ["wasm/src/**/*", "wasm/Cargo.toml", "../../crates/**/*"]
+sources = ["wasm/src/**/*", "wasm/Cargo.toml", "wasm/Cargo.lock", "../../crates/**/*"]
 outputs = ["wasm/target/wasm32-unknown-unknown/release/nishiki_wasm.wasm"]
-run = "cargo build --manifest-path wasm/Cargo.toml --target wasm32-unknown-unknown --release"
+run = "cargo build --locked --manifest-path wasm/Cargo.toml --target wasm32-unknown-unknown --release"
 
 [tasks.test]
 description = "Run the unit, Story and Scene tests with Vitest"

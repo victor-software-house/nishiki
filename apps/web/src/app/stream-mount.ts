@@ -57,7 +57,7 @@ export const MountGhosttyStream = Mount.makeStream(
               colours: stageLook,
               onResize: (cols, rows) => {
                 if (labRuntime.ready) {
-                  labRuntime.repaintCurrent();
+                  labRuntime.scheduleRepaint();
                 }
                 if (args.lane === "zero" || labRuntime.zeroTerm === null) {
                   Queue.offerUnsafe(queue, { _tag: "Resized", cols, rows });
