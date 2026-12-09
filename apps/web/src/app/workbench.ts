@@ -18,6 +18,7 @@ import { FlickerInspector } from "@/components/flicker-inspector";
 import { SparklineMount } from "@/components/sparkline";
 import type { SelectOption } from "@/components/ui";
 import { FluidBadge, FluidButton, FluidSelect, FluidSwitch, KeyCap } from "@/components/ui";
+import { clampTps, parseTps, TPS_MAX, TPS_MIN } from "@/lib/tps";
 import { readUrlState, writeUrlState } from "@/lib/url-state";
 import { MountPlayground } from "@/playground/playground-mount";
 import { MountLinuxSandbox, sendSandboxCommand } from "@/sandbox/sandbox-mount";
@@ -97,14 +98,6 @@ const TPS_PRESETS: ReadonlyArray<{
   { value: 2000, label: "2,000 tok/s · firehose", short: "2k" },
   { value: 10_000, label: "10,000 tok/s · flood", short: "10k" },
 ];
-
-function parseCustomTps(raw: string): number | null {
-  const n = Number(raw.trim());
-  if (!Number.isFinite(n) || n < 10 || n > 50_000) {
-    return null;
-  }
-  return Math.round(n);
-}
 
 type DepthValue = "truecolor" | "256" | "16";
 
@@ -662,13 +655,13 @@ function TuneDialog(h: Html.H<WorkbenchMsgType>, model: WorkbenchModelType) {
                           .value(String(model.tps))
                           .attrs({
                             type: "number",
-                            min: "10",
-                            max: "50000",
+                            min: String(TPS_MIN),
+                            max: String(TPS_MAX),
                             step: "10",
                             "aria-label": "Custom speed in tokens per second",
                           })
                           .on("change", ({ value }) => {
-                            const parsed = parseCustomTps(value);
+                            const parsed = parseTps(value);
                             return parsed !== null ? M.SetTps({ tps: parsed }) : undefined;
                           }),
                         h.span
@@ -1311,7 +1304,7 @@ export const Workbench = Html.component({
         });
       },
       SetTps: ({ tps }) => {
-        const clamped = Math.max(10, Math.min(50_000, Math.round(tps)));
+        const clamped = clampTps(tps);
         syncUrl({ ...$.model, tps: clamped });
         return $.evolve({
           tps: clamped,

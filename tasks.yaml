@@ -344,6 +344,11 @@ queue:
       - 'Each fix in #264 to #269 has a browser test that fails without it.'
       - axe reports no serious or critical violation on any tab.
       - Screenshots per named Case match CI baselines.
+    notes:
+      - 'axe on the Stream tab: color-contrast (serious) on .facts and .caption.'
+      - 'axe on the Playground tab: scrollable-region-focusable (serious) on the output pane.'
+      - 'axe on every tab: region (moderate); the hero, cards and controls sit outside landmarks.'
+      - The contrast fix changes the look, so it needs the operator to pick from previews.
 archive:
   - id: NSK-041
     title: Remove comments in apps/web that credit other sites for its styles
