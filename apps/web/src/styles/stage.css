@@ -836,7 +836,9 @@ html[data-loop-fade="true"] .win .view canvas:not(.fx) {
   scale: var(--title-scale, 1);
 }
 
-html.settled .scene .hero h1 {
+/* The heading and the lede follow the scene's fades once the reveal ends or the scene first moves. */
+html.settled .scene .hero h1,
+html.scene-moved .scene .hero h1 {
   opacity: var(--hero-o, 1);
 }
 
@@ -844,9 +846,15 @@ html.settled .scene .hero h1 {
   opacity: calc(var(--hero-o, 1) * var(--row-o, 1));
 }
 
-html.settled .scene .hero .lede {
+html.settled .scene .hero .lede,
+html.scene-moved .scene .hero .lede {
   opacity: var(--lede-o, 1);
   translate: 0 var(--lede-y, 0px);
+}
+
+/* A move during the reveal ends only the lede's rise; the other parts keep their reveal. */
+html.scene-moved .scene .hero .lede {
+  animation: none;
 }
 
 .scene .hero .row {
