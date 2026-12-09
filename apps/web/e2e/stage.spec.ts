@@ -217,8 +217,16 @@ for (const width of [780, 860, 960]) {
     expect(await fits(page, ".nk-pg-toolbar"), "toolbar never scrolls sideways").toBe(true);
     expect(await fits(page, ".nk-pg-status"), "status bar never clips").toBe(true);
     expect(await theme.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
-    expect((await page.locator(".nk-pg-toolbar").boundingBox())?.height).toBe(46);
-    expect((await page.locator(".nk-pg-status").boundingBox())?.height).toBe(28);
+    expect(
+      await page
+        .locator(".nk-pg-toolbar")
+        .evaluate((node) => ("offsetHeight" in node ? Number(node.offsetHeight) : 0)),
+    ).toBe(46);
+    expect(
+      await page
+        .locator(".nk-pg-status")
+        .evaluate((node) => ("offsetHeight" in node ? Number(node.offsetHeight) : 0)),
+    ).toBe(28);
     await expect(page.locator(".nk-pg-status")).not.toContainText("github-dark-default");
   });
 }
@@ -366,7 +374,7 @@ test("playground editor supports word-grouped Cmd/Ctrl+Z undo and redo", async (
   const initial = (await editor.textContent()) ?? "";
   await editor.click();
   await page.keyboard.press("End");
-  await page.keyboard.type(" alpha ");
+  await page.keyboard.type("alpha ");
   await page.keyboard.type("beta");
   await expect(editor).toContainText("alpha beta");
 

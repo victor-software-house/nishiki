@@ -73,6 +73,40 @@ export class LoadPlaygroundState extends Command.Service<LoadPlaygroundState>()(
   );
 }
 
+let pendingSave: PersistedState | null = null;
+let flushHooksBound = false;
+
+/** Writes any debounced playground state immediately before tab hide or unload. */
+export function flushPendingPlaygroundSave(): void {
+  if (pendingSave === null) {
+    return;
+  }
+  const state = pendingSave;
+  pendingSave = null;
+  savePersisted(state);
+}
+
+/** Records a debounced playground save so `pagehide` / `visibilitychange` can flush it. */
+export function queuePendingPlaygroundSave(state: PersistedState): void {
+  bindFlushHooks();
+  pendingSave = state;
+}
+
+function bindFlushHooks(): void {
+  if (flushHooksBound || typeof window === "undefined") {
+    return;
+  }
+  flushHooksBound = true;
+  window.addEventListener("pagehide", flushPendingPlaygroundSave);
+  if (typeof document !== "undefined") {
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        flushPendingPlaygroundSave();
+      }
+    });
+  }
+}
+
 export class SavePlaygroundState extends Command.Service<SavePlaygroundState>()(
   "playground/SavePlaygroundState",
   {
@@ -81,12 +115,23 @@ export class SavePlaygroundState extends Command.Service<SavePlaygroundState>()(
   },
 ) {
   static readonly live = this.toLayer(({ state, debounceMs }) => {
-    const write = Effect.sync(() => {
+    if (debounceMs !== undefined && debounceMs > 0) {
+      queuePendingPlaygroundSave(state);
+      return Effect.sleep(Duration.millis(debounceMs)).pipe(
+        Effect.andThen(
+          Effect.sync(() => {
+            if (pendingSave === state) {
+              pendingSave = null;
+            }
+            savePersisted(state);
+          }),
+        ),
+      );
+    }
+    pendingSave = null;
+    return Effect.sync(() => {
       savePersisted(state);
     });
-    return debounceMs !== undefined && debounceMs > 0
-      ? Effect.sleep(Duration.millis(debounceMs)).pipe(Effect.andThen(write))
-      : write;
   });
 }
 

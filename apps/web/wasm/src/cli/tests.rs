@@ -130,6 +130,30 @@ fn highlights_work_file_truecolor_snapshot() {
 }
 
 #[test]
+fn requests_stdin_lazily_only_when_no_file_or_listing_flag_was_given() {
+    let mut piped_empty = request(&["--detect"]);
+    piped_empty.is_stdin_tty = false;
+    let ask = run_cli(&piped_empty, &HashMap::new(), &HashMap::new());
+    assert!(ask.needs_stdin, "missing stdin on pipe must request stdin");
+    assert_eq!(ask.exit_code, 0);
+
+    let mut piped_file = request(&["/work/demo.rs"]);
+    piped_file.is_stdin_tty = false;
+    let file_res = run_cli(&piped_file, &HashMap::new(), &HashMap::new());
+    assert!(
+        !file_res.needs_stdin,
+        "explicit FILE must not wait on piped stdin"
+    );
+    assert_eq!(file_res.exit_code, 0);
+
+    let mut piped_help = request(&["--help"]);
+    piped_help.is_stdin_tty = false;
+    let help_res = run_cli(&piped_help, &HashMap::new(), &HashMap::new());
+    assert!(!help_res.needs_stdin, "--help must not wait on piped stdin");
+    assert_eq!(help_res.exit_code, 0);
+}
+
+#[test]
 fn highlights_piped_stdin_ansi16_snapshot() {
     let mut piped = request(&["--detect", "--depth", "16", "--color=always"]);
     piped.is_stdin_tty = false;

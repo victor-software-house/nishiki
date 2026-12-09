@@ -1,5 +1,11 @@
 import { assert, describe, it } from "@effect/vitest";
-import { importJsonText, persistedOf } from "@/playground/playground-commands";
+import { loadPersisted } from "@/playground/persistence";
+import {
+  flushPendingPlaygroundSave,
+  importJsonText,
+  persistedOf,
+  queuePendingPlaygroundSave,
+} from "@/playground/playground-commands";
 import { INITIAL_PLAYGROUND } from "@/playground/playground-panel";
 import type {
   MetaResponse,
@@ -84,5 +90,15 @@ describe("persistedOf", () => {
     const state = persistedOf({ ...INITIAL_PLAYGROUND, inspectorOpen: false });
     assert.isTrue(state.inspectorOpen);
     assert.strictEqual(state.inspectorWidth, 300);
+  });
+
+  it("flushes debounced edits immediately on pagehide", () => {
+    localStorage.clear();
+    const state = persistedOf({ ...INITIAL_PLAYGROUND, code: "fn flushed() {}" });
+    queuePendingPlaygroundSave(state);
+    assert.isNull(loadPersisted());
+    window.dispatchEvent(new Event("pagehide"));
+    assert.strictEqual(loadPersisted()?.code, "fn flushed() {}");
+    flushPendingPlaygroundSave();
   });
 });

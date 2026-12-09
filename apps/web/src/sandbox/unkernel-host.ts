@@ -54,24 +54,18 @@ async function runNishikiCommand(
   cols: () => number,
   ctx: HostCommandCtx,
 ): Promise<{ readonly exitCode: number }> {
-  const stdin = ctx.isTTY.stdin ? undefined : await readStreamText(ctx.stdin);
-  const res =
-    stdin === undefined
-      ? wasm.cli({
-          args: ctx.args,
-          cols: cols(),
-          cwd: ctx.cwd,
-          files,
-          isStdinTty: ctx.isTTY.stdin,
-        })
-      : wasm.cli({
-          args: ctx.args,
-          cols: cols(),
-          cwd: ctx.cwd,
-          files,
-          stdin,
-          isStdinTty: ctx.isTTY.stdin,
-        });
+  const baseParams = {
+    args: ctx.args,
+    cols: cols(),
+    cwd: ctx.cwd,
+    files,
+    isStdinTty: ctx.isTTY.stdin,
+  };
+  let res = wasm.cli(baseParams);
+  if (res.needsStdin) {
+    const stdin = await readStreamText(ctx.stdin);
+    res = wasm.cli({ ...baseParams, stdin });
+  }
   const target = res.exitCode === 0 ? ctx.stdout : ctx.stderr;
   if (res.output.length > 0) {
     await writeStreamText(target, res.output);

@@ -104,7 +104,7 @@ function ThemeRow(h: H, model: WorkbenchModelType) {
           title: t.name,
           "aria-label": `Theme ${t.name}`,
           "aria-pressed": t.name === model.theme ? "true" : "false",
-          style: `background: linear-gradient(135deg, ${t.swatches[0]} 0 50%, ${t.swatches[1]} 50% 100%)`,
+          style: `--sw-bg: linear-gradient(135deg, ${t.swatches[0]} 0 50%, ${t.swatches[1]} 50% 100%)`,
         })
         .on("click", () => M.SetTheme({ theme: t.name })),
     ),

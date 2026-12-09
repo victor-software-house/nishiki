@@ -154,6 +154,8 @@ pub(crate) struct CliRequest {
 pub(crate) struct CliResponse {
     pub(crate) output: String,
     pub(crate) exit_code: i32,
+    #[serde(default)]
+    pub(crate) needs_stdin: bool,
 }
 
 fn color_mode_from_raw(args: &[String]) -> ColorMode {
@@ -232,6 +234,22 @@ fn resolve_work_path<'a>(
     files.get(rel).map(String::as_str)
 }
 
+fn ok_output(output: String) -> CliResponse {
+    CliResponse {
+        output,
+        exit_code: 0,
+        needs_stdin: false,
+    }
+}
+
+fn err_output(output: String, exit_code: i32) -> CliResponse {
+    CliResponse {
+        output,
+        exit_code,
+        needs_stdin: false,
+    }
+}
+
 /// Runs the sandbox `nishiki` CLI over `req` and returns rendered terminal
 /// output plus an exit code.
 pub(crate) fn run_cli(
@@ -251,16 +269,10 @@ pub(crate) fn run_cli(
         Ok(matches) => matches,
         Err(err) => {
             if err.kind() == ErrorKind::DisplayHelp {
-                return CliResponse {
-                    output: render_help(raw_color, cols),
-                    exit_code: 0,
-                };
+                return ok_output(render_help(raw_color, cols));
             }
             if err.kind() == ErrorKind::DisplayVersion {
-                return CliResponse {
-                    output: format!("nishiki {}\n", env!("CARGO_PKG_VERSION")),
-                    exit_code: 0,
-                };
+                return ok_output(format!("nishiki {}\n", env!("CARGO_PKG_VERSION")));
             }
             let message = err
                 .to_string()
@@ -270,10 +282,7 @@ pub(crate) fn run_cli(
             let document = Document::new()
                 .notice(Notice::new(NoticeLevel::Error, message))
                 .paragraph("Run `nishiki --help` for usage.");
-            return CliResponse {
-                output: render_doc(&document, raw_color, cols),
-                exit_code: 2,
-            };
+            return err_output(render_doc(&document, raw_color, cols), 2);
         }
     };
 
@@ -281,26 +290,17 @@ pub(crate) fn run_cli(
         Ok(cli) => cli,
         Err(err) => {
             let document = Document::new().notice(Notice::new(NoticeLevel::Error, err.to_string()));
-            return CliResponse {
-                output: render_doc(&document, raw_color, cols),
-                exit_code: 2,
-            };
+            return err_output(render_doc(&document, raw_color, cols), 2);
         }
     };
 
     let color = if cli.no_color { ColorMode::Never } else { cli.color.render_mode() };
 
     if cli.themes {
-        return CliResponse {
-            output: render_themes(custom_themes, color, cols),
-            exit_code: 0,
-        };
+        return ok_output(render_themes(custom_themes, color, cols));
     }
     if cli.langs {
-        return CliResponse {
-            output: render_langs(custom_themes, custom_grammars, color, cols),
-            exit_code: 0,
-        };
+        return ok_output(render_langs(custom_themes, custom_grammars, color, cols));
     }
 
     let (source, filename) = if let Some(file) = cli.file.as_deref() {
@@ -309,21 +309,20 @@ pub(crate) fn run_cli(
                 NoticeLevel::Error,
                 format!("{file}: readable sample files live under /work/ (try: ls /work)"),
             ));
-            return CliResponse {
-                output: render_doc(&document, color, cols),
-                exit_code: 1,
-            };
+            return err_output(render_doc(&document, color, cols), 1);
         };
         (content.to_owned(), Some(file.to_owned()))
-    } else if !req.is_stdin_tty
-        && let Some(stdin) = req.stdin.as_deref()
-    {
+    } else if !req.is_stdin_tty {
+        let Some(stdin) = req.stdin.as_deref() else {
+            return CliResponse {
+                output: String::new(),
+                exit_code: 0,
+                needs_stdin: true,
+            };
+        };
         (stdin.to_owned(), None)
     } else {
-        return CliResponse {
-            output: render_help(color, cols),
-            exit_code: 0,
-        };
+        return ok_output(render_help(color, cols));
     };
 
     let language = if cli.detect { "auto".to_owned() } else { cli.lang };
@@ -342,10 +341,7 @@ pub(crate) fn run_cli(
     if !output.ends_with('\n') {
         output.push('\n');
     }
-    CliResponse {
-        output,
-        exit_code: 0,
-    }
+    ok_output(output)
 }
 
 #[cfg(test)]

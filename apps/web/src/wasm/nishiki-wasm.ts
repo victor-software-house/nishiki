@@ -144,6 +144,7 @@ export type AnsiResponse = typeof AnsiResponseSchema.Type;
 export const CliResponseSchema = Schema.Struct({
   output: Schema.String,
   exitCode: Schema.Number,
+  needsStdin: Schema.Boolean,
 });
 export type CliResponse = typeof CliResponseSchema.Type;
 

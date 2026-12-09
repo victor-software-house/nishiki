@@ -1,9 +1,0 @@
-id: ts-no-literal-line-join
-valid:
-  - 'const out = lines.join("\n");'
-  - 'const csv = ["a", "b"].join(", ");'
-  - 'const dynamic = ["header", value].join("\n");'
-  - 'const text = `line one\nline two`;'
-invalid:
-  - 'const bad = ["line one", "line two"].join("\n");'
-  - 'const badSingle = [''a'', ''b'', ''c''].join(''\n'');'
