@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Rgb } from "@/stage/colour";
-import { contrast, hexRgb } from "@/stage/colour";
+import { contrast, hexRgb, luminance } from "@/stage/colour";
 import {
   buildAnsi256Palette,
   registerThemePalettes,
@@ -58,9 +58,11 @@ describe("terminal palettes", () => {
       for (const slot of [1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14]) {
         expect(contrast(slotRgb(buf, slot), bgRgb)).toBeGreaterThanOrEqual(4.2);
       }
-      expect(contrast(slotRgb(buf, 7), bgRgb)).toBeGreaterThanOrEqual(3.0);
-      expect(contrast(slotRgb(buf, 15), bgRgb)).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(slotRgb(buf, 0), slotRgb(buf, 7))).toBeGreaterThanOrEqual(3.0);
+      expect(contrast(slotRgb(buf, 0), slotRgb(buf, 7))).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(slotRgb(buf, 8), slotRgb(buf, 15))).toBeGreaterThanOrEqual(4.5);
+      expect(luminance(slotRgb(buf, 0))).toBeLessThan(luminance(slotRgb(buf, 8)));
+      expect(luminance(slotRgb(buf, 8))).toBeLessThan(luminance(slotRgb(buf, 7)));
+      expect(luminance(slotRgb(buf, 7))).toBeLessThan(luminance(slotRgb(buf, 15)));
       expect(slotRgb(buf, 16)).toEqual([0, 0, 0]);
       expect(slotRgb(buf, 231)).toEqual([255, 255, 255]);
       expect(slotRgb(buf, 232)).toEqual([8, 8, 8]);
