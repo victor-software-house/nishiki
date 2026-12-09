@@ -7,6 +7,7 @@ import {
   setActiveTokenHighlight,
   setHoverTokenHighlight,
   supportsCustomHighlightApi,
+  textCursor,
 } from "@/playground/highlight-api";
 import type { TextPoint, TokenSpan } from "@/playground/highlight-api";
 import { PLAYGROUND_SAMPLES } from "@/playground/samples";
@@ -657,10 +658,11 @@ export const MountPlayground = Mount.makeStream(
               Number.parseFloat(style.lineHeight) || Number.parseFloat(style.fontSize) * 1.65;
             const range = document.createRange();
             const rows: Array<HTMLElement> = [];
+            const at = textCursor(editor);
             let offset = 0;
             for (const [i, line] of (lastResult?.lines ?? []).entries()) {
-              const start = pointAt(editor, offset);
-              const end = pointAt(editor, offset + line.text.length);
+              const start = at(offset);
+              const end = at(offset + line.text.length);
               range.setStart(start.node, start.offset);
               range.setEnd(end.node, end.offset);
               const row = el("div", "", String(i + 1));
@@ -932,7 +934,12 @@ export const MountPlayground = Mount.makeStream(
           });
 
           editor.addEventListener("input", () => {
+            const streaming = state.streaming;
             stopStreaming();
+            if (streaming) {
+              runHighlight(state.code, false);
+              return;
+            }
             editor.normalize();
             const plain = [...editor.childNodes].every((node) => node.nodeType === Node.TEXT_NODE);
             state.code = (plain ? editor.textContent : editor.innerText).replaceAll("\r", "");

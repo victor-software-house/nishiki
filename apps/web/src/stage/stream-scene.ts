@@ -144,6 +144,14 @@ function isElement(target: EventTarget): target is HTMLElement {
   return "scrollTop" in target && "classList" in target;
 }
 
+/** Whether a node the stage adds or removes is the hero, a stream window or a view, or contains one. */
+function isScenePart(node: Node): boolean {
+  return (
+    isElement(node) &&
+    (node.matches(".hero, .win, .view") || node.querySelector(".hero, .win > .view") !== null)
+  );
+}
+
 /**
  * Measures the stream scene and returns where each state puts the heading and the window.
  *
@@ -367,6 +375,8 @@ export const MountStreamScene = Mount.make("MountStreamScene", { args: {} }, (pa
       let rowSlot: "home" | "compact" = "home";
       let cues: Array<Cue> = [];
       let ticking = false;
+      let disposed = false;
+      let cancelTick: (() => void) | null = null;
       let last = 0;
 
       const scene = () => page.querySelector<HTMLElement>(".scene");
@@ -443,22 +453,27 @@ export const MountStreamScene = Mount.make("MountStreamScene", { args: {} }, (pa
       };
 
       const tick = (now: number) => {
+        if (disposed) {
+          ticking = false;
+          return;
+        }
         const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
         last = now;
         const moving = step(dt, now);
         paint();
         if (moving) {
-          requestFrame("stream", tick);
+          cancelTick = requestFrame("stream", tick);
         } else {
           ticking = false;
+          cancelTick = null;
         }
       };
 
       const wake = () => {
-        if (!ticking) {
+        if (!ticking && !disposed) {
           ticking = true;
           last = performance.now();
-          requestFrame("stream", tick);
+          cancelTick = requestFrame("stream", tick);
         }
       };
 
@@ -510,6 +525,9 @@ export const MountStreamScene = Mount.make("MountStreamScene", { args: {} }, (pa
       };
 
       const settle = () => {
+        if (disposed) {
+          return;
+        }
         fold = measure(page);
         if (!fold) {
           return;
@@ -537,6 +555,7 @@ export const MountStreamScene = Mount.make("MountStreamScene", { args: {} }, (pa
       let lastSize = 0;
       let stepped = false;
       let steppedAt = 0;
+      let lastSign = 0;
       let sizes: Array<number> = [];
       const coasting = () => {
         if (sizes.length < 2 * MOMENTUM_WINDOW) {
@@ -567,15 +586,13 @@ export const MountStreamScene = Mount.make("MountStreamScene", { args: {} }, (pa
         lastWheel = now;
         const rising = now - steppedAt > GESTURE_MIN_LOCK_MS && size > lastSize + GESTURE_RISE_PX;
         lastSize = size;
-        if (
-          gap > GESTURE_GAP_MS ||
-          (stepped && rising) ||
-          (travel !== 0 && Math.sign(deltaY) !== Math.sign(travel))
-        ) {
+        const sign = Math.sign(deltaY);
+        if (gap > GESTURE_GAP_MS || (stepped && rising) || (lastSign !== 0 && sign !== lastSign)) {
           stepped = false;
           travel = 0;
           sizes = [];
         }
+        lastSign = sign;
         sizes.push(size);
         if (sizes.length > 2 * MOMENTUM_WINDOW) {
           sizes.shift();
@@ -629,9 +646,22 @@ export const MountStreamScene = Mount.make("MountStreamScene", { args: {} }, (pa
       };
 
       const watch = new ResizeObserver(settle);
+      const observeParts = () => {
+        for (const part of page.querySelectorAll(".scene .hero, .scene .win > .view")) {
+          watch.observe(part);
+        }
+      };
       watch.observe(page);
-      for (const part of page.querySelectorAll(".scene .hero, .scene .win > .view")) {
-        watch.observe(part);
+      observeParts();
+      const views = new MutationObserver((records) => {
+        if (records.some((r) => [...r.addedNodes, ...r.removedNodes].some(isScenePart))) {
+          observeParts();
+          settle();
+        }
+      });
+      const stage = page.querySelector(".stage");
+      if (stage) {
+        views.observe(stage, { childList: true, subtree: true });
       }
       page.addEventListener("wheel", onWheel, { passive: false });
       page.addEventListener("touchstart", onTouchStart, { passive: true });
@@ -639,7 +669,10 @@ export const MountStreamScene = Mount.make("MountStreamScene", { args: {} }, (pa
       globalThis.addEventListener("keydown", onKey);
       settle();
       return () => {
+        disposed = true;
+        cancelTick?.();
         watch.disconnect();
+        views.disconnect();
         page.removeEventListener("wheel", onWheel);
         page.removeEventListener("touchstart", onTouchStart);
         page.removeEventListener("touchend", onTouchEnd);
