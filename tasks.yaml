@@ -300,6 +300,50 @@ queue:
     notes:
       - session.rs treats any advance over 24 tokens as a big jump and rewrites the whole terminal.
       - At 2000 tok/s and 60 frames per second every frame is such a jump, and each rewrite snaps the view.
+
+  - id: NSK-054
+    title: Cover the web app pure modules and the wasm stream with unit and property tests
+    scope: web
+    outcome: >-
+      Every pure module in apps/web/src and the wasm chunker and session have unit
+      and property tests that run in CI.
+    blocked_by: []
+    acceptance:
+      - Vitest tests cover colour, URL state, scene maths, the viewport follow maths, the TPS parser and the text cursor.
+      - Rust unit tests in apps/web/wasm prove every scenario ends on its last chunk at every speed.
+      - The Pages workflow runs both on every pull request that touches apps/web.
+
+  - id: NSK-055
+    title: Restructure the web workbench the Effect UI way
+    scope: web
+    outcome: "The workbench follows the @effect/ui layout, with side effects as Commands and tested components."
+    blocked_by: []
+    acceptance:
+      - update holds no direct calls to labRuntime, history or the DOM; each is a Command whose Story test names it.
+      - workbench.ts is split into model, update and per-part view components under the @effect/ui layout.
+      - Each component has Story and Scene tests, and named Cases in a .cases.ts file.
+      - Every screen matches its frames from before the split in Ego.
+
+  - id: NSK-056
+    title: Test the workbench runtime with Effect UI Play tests
+    scope: web
+    outcome: Play tests run the workbench on TestHost with TestClock and TestAnimationFrames.
+    blocked_by: []
+    acceptance:
+      - Play tests cover playback, loop, restart and the sandbox boot status.
+      - The timeline stays the same for every TestHost flush order.
+
+  - id: NSK-057
+    title: Cover the web regressions, accessibility and screenshots with Playwright
+    scope: web
+    outcome: >-
+      Playwright tests in apps/web/e2e reproduce every web bug fixed in stack 251 and
+      check accessibility and screenshots.
+    blocked_by: []
+    acceptance:
+      - 'Each fix in #264 to #269 has a browser test that fails without it.'
+      - axe reports no serious or critical violation on any tab.
+      - Screenshots per named Case match CI baselines.
 archive:
   - id: NSK-041
     title: Remove comments in apps/web that credit other sites for its styles
@@ -706,3 +750,12 @@ horizon:
         grammar extensions (naming samuelcolvin.jinjahtml as a concrete target)
         and custom dialect formats like MkDocs admonitions (!!! tip with indented
         fences).
+
+  - id: NSK-058
+    title: Decide where the stream Restart button rewinds to
+    scope: web
+    outcome: Restart rewinds to the point the operator picks.
+    reason: evaluation
+    open: >-
+      The operator decides whether Restart rewinds to the first byte or to the
+      pre-filled start.

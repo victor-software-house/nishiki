@@ -27,7 +27,7 @@ export default defineConfig({
   },
   overrides: [
     {
-      files: ["vite.config.ts", "oxlint.config.ts"],
+      files: ["vite.config.ts", "vitest.config.ts", "playwright.config.ts", "oxlint.config.ts"],
       rules: { "import/no-default-export": "off" },
     },
     {

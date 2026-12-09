@@ -83,6 +83,16 @@ jobs:
           VITE_BASE: /nishiki/
         run: mise run //apps/web:verify
 
+      - name: Install Chromium for the browser tests
+        timeout-minutes: 5
+        run: mise run //apps/web:e2e:browsers
+
+      - name: Run the browser tests
+        timeout-minutes: 10
+        env:
+          VITE_BASE: /nishiki/
+        run: mise run //apps/web:e2e
+
       - name: Upload Pages artifact
         if: ${{ github.event_name != 'pull_request' }}
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

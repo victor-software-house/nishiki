@@ -47,6 +47,8 @@ mr-boxington = "1.31.0"
 "github:obi1kenobi/cargo-semver-checks" = "0.51.0"
 jq = "1.8.2"
 bun = "1.4.4"
+# Vitest, Playwright and oxlint in apps/web run on Node.
+node = "26.14.0"
 taplo = "0.10.0"
 "aqua:oxc-project/oxc/oxfmt" = "0.72.0"
 
