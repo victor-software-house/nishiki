@@ -2,11 +2,12 @@ import type { HighlightResponse, StyleEntry } from "@/wasm/nishiki-wasm";
 
 const HIGHLIGHT_STYLE_EL_ID = "nk-custom-highlight-rules";
 const ACTIVE_TOKEN_HIGHLIGHT = "nk-active-token";
+const HOVER_TOKEN_HIGHLIGHT = "nk-hover-token";
 const registeredNames = new Set<string>();
-let activeTextNode: Text | null = null;
 
 interface HighlightInstanceLike {
   readonly size: number;
+  priority: number;
 }
 
 interface HighlightRegistryLike {
@@ -57,42 +58,111 @@ export function clearCustomHighlights(): void {
   }
   registeredNames.clear();
   reg.delete(ACTIVE_TOKEN_HIGHLIGHT);
-  activeTextNode = null;
+  reg.delete(HOVER_TOKEN_HIGHLIGHT);
 }
 
-export function setActiveTokenHighlight(
+function isText(node: Node): node is Text {
+  return node.nodeType === Node.TEXT_NODE;
+}
+
+/** A position in the DOM: a node and an offset into it. */
+export interface TextPoint {
+  readonly node: Node;
+  readonly offset: number;
+}
+
+/** The character range of one token, on one line. */
+export interface TokenSpan {
+  readonly lineIdx: number;
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+}
+
+/** The text node and offset at a character offset into the text of `root`. */
+export function pointAt(root: Node, offset: number): TextPoint {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let left = Math.max(0, offset);
+  let last: Text | null = null;
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!isText(node)) {
+      continue;
+    }
+    last = node;
+    if (left <= node.data.length) {
+      return { node, offset: left };
+    }
+    left -= node.data.length;
+  }
+  return last ? { node: last, offset: last.data.length } : { node: root, offset: 0 };
+}
+
+/** The character offset of a line's first character in `result`. */
+export function lineStart(result: HighlightResponse, lineIdx: number): number {
+  let offset = 0;
+  for (let i = 0; i < lineIdx && i < result.lines.length; i += 1) {
+    offset += (result.lines[i]?.text.length ?? 0) + 1;
+  }
+  return offset;
+}
+
+function markToken(
+  name: string,
+  priority: number,
+  container: HTMLElement,
   result: HighlightResponse,
-  lineIdx: number,
-  startUtf16: number,
-  endUtf16: number,
+  token: {
+    readonly lineIdx: number;
+    readonly startUtf16: number;
+    readonly endUtf16: number;
+  } | null,
 ): void {
   const reg = getHighlightRegistry();
   const HighlightClass = getHighlightCtor();
-  if (!reg || !HighlightClass || !activeTextNode) {
+  if (!reg || !HighlightClass) {
     return;
   }
-  let lineOffset = 0;
-  for (let i = 0; i < lineIdx && i < result.lines.length; i += 1) {
-    lineOffset += (result.lines[i]?.text.length ?? 0) + 1;
-  }
-  const maxLen = activeTextNode.data.length;
-  const start = Math.max(0, Math.min(maxLen, lineOffset + startUtf16));
-  const end = Math.max(start, Math.min(maxLen, lineOffset + endUtf16));
-  if (end <= start) {
-    reg.delete(ACTIVE_TOKEN_HIGHLIGHT);
+  if (!token || token.endUtf16 <= token.startUtf16) {
+    reg.delete(name);
     return;
   }
+  const base = lineStart(result, token.lineIdx);
+  const start = pointAt(container, base + token.startUtf16);
+  const end = pointAt(container, base + token.endUtf16);
   const range = new StaticRange({
-    startContainer: activeTextNode,
-    startOffset: start,
-    endContainer: activeTextNode,
-    endOffset: end,
+    startContainer: start.node,
+    startOffset: start.offset,
+    endContainer: end.node,
+    endOffset: end.offset,
   });
-  reg.set(ACTIVE_TOKEN_HIGHLIGHT, new HighlightClass(range));
+  const highlight = new HighlightClass(range);
+  highlight.priority = priority;
+  reg.set(name, highlight);
 }
 
-export function clearActiveTokenHighlight(): void {
-  getHighlightRegistry()?.delete(ACTIVE_TOKEN_HIGHLIGHT);
+/** Marks the token under the caret, or clears the mark when `token` is null. */
+export function setActiveTokenHighlight(
+  container: HTMLElement,
+  result: HighlightResponse,
+  token: {
+    readonly lineIdx: number;
+    readonly startUtf16: number;
+    readonly endUtf16: number;
+  } | null,
+): void {
+  markToken(ACTIVE_TOKEN_HIGHLIGHT, 2, container, result, token);
+}
+
+/** Marks the token under the pointer, or clears the mark when `token` is null. */
+export function setHoverTokenHighlight(
+  container: HTMLElement,
+  result: HighlightResponse,
+  token: {
+    readonly lineIdx: number;
+    readonly startUtf16: number;
+    readonly endUtf16: number;
+  } | null,
+): void {
+  markToken(HOVER_TOKEN_HIGHLIGHT, 1, container, result, token);
 }
 
 function buildStyleSheet(styles: ReadonlyArray<StyleEntry>): string {
@@ -103,7 +173,14 @@ function buildStyleSheet(styles: ReadonlyArray<StyleEntry>): string {
     "text-decoration-color: rgb(245 184 46 / 0.8);",
     "}",
   ].join(" ");
-  const rules: Array<string> = [activeRule];
+  const hoverRule = [
+    `::highlight(${HOVER_TOKEN_HIGHLIGHT}) {`,
+    "background-color: rgb(255 255 255 / 0.09);",
+    "text-decoration: underline dotted;",
+    "text-decoration-color: rgb(255 255 255 / 0.5);",
+    "}",
+  ].join(" ");
+  const rules: Array<string> = [activeRule, hoverRule];
   for (const st of styles) {
     const decls: Array<string> = [`color: ${st.fg}`];
     if (st.bg !== null) {
@@ -136,6 +213,8 @@ function ensureStyleElement(): HTMLElement {
  * Renders `result` into `container` as a single plain Text node styled
  * exclusively via `CSS.highlights` (`::highlight(nk-s-<id>)`), creating
  * literally 0 DOM `<span>` elements.
+ *
+ * A container that already contains exactly this text keeps its node, so an editor keeps its caret and its undo history.
  */
 export function renderWithCustomHighlightApi(
   container: HTMLElement,
@@ -150,9 +229,12 @@ export function renderWithCustomHighlightApi(
   clearCustomHighlights();
 
   const fullText = result.lines.map((line) => line.text).join("\n");
-  const textNode = document.createTextNode(fullText);
-  activeTextNode = textNode;
-  container.replaceChildren(textNode);
+  const kept = container.childNodes.length === 1 ? container.firstChild : null;
+  const textNode =
+    kept && isText(kept) && kept.data === fullText ? kept : document.createTextNode(fullText);
+  if (textNode !== kept) {
+    container.replaceChildren(textNode);
+  }
 
   ensureStyleElement().textContent = buildStyleSheet(result.styles);
 

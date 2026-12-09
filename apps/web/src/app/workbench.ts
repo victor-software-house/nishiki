@@ -67,6 +67,25 @@ const SANDBOX_NOTICE = [
   "Requires WebAssembly JSPI (Chrome/Edge 137+, Firefox 153+, Safari 27+).",
 ].join(" ");
 
+const SANDBOX_ACCEPTED_KEY = "nishiki.sandbox.accepted";
+
+/** Whether the reader booted the sandbox before, so the tab boots it at once. */
+function sandboxAccepted(): boolean {
+  try {
+    return globalThis.localStorage.getItem(SANDBOX_ACCEPTED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function rememberSandbox(): void {
+  try {
+    globalThis.localStorage.setItem(SANDBOX_ACCEPTED_KEY, "1");
+  } catch {
+    return;
+  }
+}
+
 const TPS_PRESETS: ReadonlyArray<{
   readonly value: number;
   readonly label: string;
@@ -930,8 +949,6 @@ function LaneWindow(
 
 function ThemeRow(h: H, model: WorkbenchModelType) {
   return h.div.class("themes").children(
-    h.span.children("Theme"),
-    h.em.children(model.theme),
     ...stageLook.featuredThemes().map((t) =>
       h.button
         .key(t.name)
@@ -1054,43 +1071,39 @@ function StreamTab(h: H, model: WorkbenchModelType) {
               .attr("style", revealDelay(860))
               .children(Transport(h, model))
           : null,
-        h.div
+        h.footer
           .class("under rv")
           .attr("style", revealDelay(920))
           .children(
             h.div
-              .class("facts")
+              .class("slot")
               .children(
-                h.span.children("Shiki-exact output"),
-                h.span.children("Nothing fetched at run time"),
-                h.span.children("MIT or Apache-2.0"),
+                h.span
+                  .class("facts")
+                  .children("Shiki-exact · nothing fetched at run time · MIT or Apache-2.0"),
+                h.span
+                  .class("live")
+                  .children(
+                    h.i.attr("aria-hidden", "true"),
+                    h.span.class("meter").onMount(MountStreamMeter({})),
+                  ),
               ),
-            ThemeRow(h, model),
-          ),
-        model.optionsOpen ? OptionsDock(h, model) : null,
-        h.footer
-          .class("caps rv")
-          .attr("style", revealDelay(1000))
-          .children(
-            h.span.children(
-              "Streams live through nishiki.wasm · ",
+            h.div.class("tools").children(
+              ThemeRow(h, model),
               h.button
                 .class("prog")
                 .attrs({ type: "button", "aria-expanded": model.optionsOpen ? "true" : "false" })
                 .on("click", () => M.ToggleOptions())
                 .children("Options"),
-              " · ",
               h.button
                 .class("prog")
-                .attr("type", "button")
+                .attrs({ type: "button", title: "Commands" })
                 .on("click", () => M.OpenPalette())
-                .children("Commands ⌘K"),
-              " · ",
-              h.i.attr("aria-hidden", "true"),
-              h.span.class("meter").onMount(MountStreamMeter({})),
+                .children("⌘K"),
+              h.span.class("caption").attr("data-on", "false").onMount(MountSceneCaption({})),
             ),
-            h.span.class("caption").attr("data-on", "false").onMount(MountSceneCaption({})),
           ),
+        model.optionsOpen ? OptionsDock(h, model) : null,
       ),
     );
 }
@@ -1221,9 +1234,12 @@ export const Workbench = Html.component({
       paused: false,
       cols: 84,
       rows: 26,
-      sandboxBooted: false,
+      sandboxBooted: url.tab === "sandbox" && sandboxAccepted(),
       sandboxBootId: 1,
-      sandboxStatus: "Ready to boot Linux 7.x on demand",
+      sandboxStatus:
+        url.tab === "sandbox" && sandboxAccepted()
+          ? "Booting Linux 7.x kernel…"
+          : "Ready to boot Linux 7.x on demand",
       sandboxReady: false,
       openSelect: null,
       tuneOpen: false,
@@ -1243,7 +1259,16 @@ export const Workbench = Html.component({
         }
         labRuntime.setTabVisible(tab === "stream");
         syncUrl({ ...$.model, tab });
-        return $.evolve({ tab, openSelect: null, paletteOpen: false, tuneOpen: false });
+        const boot = tab === "sandbox" && !$.model.sandboxBooted && sandboxAccepted();
+        const shown = $.evolve({ tab, openSelect: null, paletteOpen: false, tuneOpen: false });
+        if (!boot) {
+          return shown;
+        }
+        return shown.evolve({
+          sandboxBooted: true,
+          sandboxStatus: "Booting Linux 7.x kernel…",
+          sandboxReady: false,
+        });
       },
       SetScenario: ({ scenario }) => {
         syncUrl({ ...$.model, scenario });
@@ -1366,6 +1391,7 @@ export const Workbench = Html.component({
       CloseFlickerDrawer: () => $.evolve({ flickerDrawerSide: null }),
       BootSandbox: () => {
         preloadSandboxModule();
+        rememberSandbox();
         return $.evolve({
           sandboxBooted: true,
           sandboxStatus: "Booting Linux 7.x kernel…",
