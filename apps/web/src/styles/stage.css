@@ -1802,7 +1802,6 @@ html.go .scene .stage::before {
 
 .panel .term-host {
   flex: 1 1 auto;
-  transition: background-color 180ms var(--ease);
 }
 
 .cmds {

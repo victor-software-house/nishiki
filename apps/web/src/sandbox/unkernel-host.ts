@@ -1,6 +1,5 @@
 import { sandboxWorkFiles } from "@/playground/samples";
 import SANDBOX_SHRC from "@/sandbox/fixtures/shrc.sh?raw";
-import { hexRgb, isLight } from "@/stage/colour";
 import { stageLook } from "@/stage/look";
 import { ensureGhosttyReady, GhosttyViewport, resolvePalette } from "@/terminal/ghostty-viewport";
 import type { NishikiWasm } from "@/wasm/nishiki-wasm";
@@ -80,12 +79,6 @@ async function runNishikiCommand(
   return { exitCode: res.exitCode };
 }
 
-function applyTerminalSurface(host: HTMLElement, themeBg: string): void {
-  const light = isLight(hexRgb(themeBg));
-  host.style.backgroundColor = `color-mix(in srgb, ${themeBg} ${light ? 92 : 76}%, transparent)`;
-  host.dataset["scheme"] = light ? "light" : "dark";
-}
-
 /**
  * Lazily imports `unkernel/web` (pithings/unkernel) ONLY when invoked,
  * boots a real Linux 7.x kernel on WebAssembly with `/work` sample files,
@@ -115,13 +108,11 @@ export async function bootLinuxSandbox(
   let sendInput: ((data: string) => void) | null = null;
   let onResizePty: ((cols: number, rows: number) => void) | null = null;
 
-  const initialPalette = resolvePalette(activeTheme);
-  applyTerminalSurface(host, initialPalette.bg);
-
   const vp = new GhosttyViewport(host, {
     scrollback: 5000,
-    palette: initialPalette,
+    palette: resolvePalette(activeTheme),
     interactive: true,
+    colours: stageLook,
     onData: (seq) => {
       sendInput?.(seq);
     },
@@ -133,9 +124,7 @@ export async function bootLinuxSandbox(
 
   const applyTheme = (theme: string) => {
     activeTheme = theme;
-    const pal = resolvePalette(theme);
-    applyTerminalSurface(host, pal.bg);
-    vp.setPalette(pal);
+    vp.setPalette(resolvePalette(theme));
     vp.setCursorColour(stageLook.accent);
   };
 
