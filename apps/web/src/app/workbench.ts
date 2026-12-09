@@ -793,24 +793,26 @@ function StageHeader(h: H, model: WorkbenchModelType) {
           .class("link keep")
           .attrs({ href: GITHUB_URL, target: "_blank", rel: "noopener noreferrer" })
           .children("GitHub", h.sup.children("↗")),
-        h.button
-          .class("round")
-          .attrs({
-            type: "button",
-            title: "Commands (⌘K)",
-            "aria-label": "Open the command palette",
-          })
-          .on("click", () => M.OpenPalette())
-          .children(h.span.class("ic ic-command").attr("aria-hidden", "true")),
-        h.button
-          .class("round")
-          .attrs({
-            type: "button",
-            title: "Change the photograph (B)",
-            "aria-label": "Change the photograph",
-          })
-          .on("click", () => M.SetBackdrop({ backdrop: model.backdrop + 1 }))
-          .children(h.span.class("ic ic-photo").attr("aria-hidden", "true")),
+        h.div.class("actions").children(
+          h.button
+            .class("round")
+            .attrs({
+              type: "button",
+              title: "Commands (⌘K)",
+              "aria-label": "Open the command palette",
+            })
+            .on("click", () => M.OpenPalette())
+            .children(h.span.class("ic ic-command").attr("aria-hidden", "true")),
+          h.button
+            .class("round")
+            .attrs({
+              type: "button",
+              title: "Change the photograph (B)",
+              "aria-label": "Change the photograph",
+            })
+            .on("click", () => M.SetBackdrop({ backdrop: model.backdrop + 1 }))
+            .children(h.span.class("ic ic-photo").attr("aria-hidden", "true")),
+        ),
       ),
     );
 }

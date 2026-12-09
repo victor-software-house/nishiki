@@ -57,43 +57,36 @@ export function CommandPalette<Msg>(
         dialog.portal(h.div.class("ff-dialog-portal"))?.children(
           dialog.backdrop(h.div.class("ff-dialog-backdrop")),
           dialog.viewport(h.div.class("ff-dialog-viewport")).children(
-            dialog.popup(h.div.class("ff-dialog-popup")).children(
+            dialog.popup(h.div.class("ff-dialog-popup palette")).children(
               dialog.title(h.h2.class("sr-only")).children("Command palette"),
-              h.div
-                .class("flex items-center gap-2 border-b border-border px-3 py-2.5 bg-surface-2")
-                .children(
-                  h.span.class("font-mono text-xs text-muted-foreground select-none").children(">"),
-                  dialog.initialFocus(
-                    h.input
-                      .class(
-                        "w-full bg-transparent text-[13px] text-foreground placeholder:text-muted-foreground outline-none",
-                      )
-                      .value(props.query)
-                      .attrs({
-                        type: "text",
-                        placeholder:
-                          "Jump to scenario, theme, speed (tok/s), depth, or flicker event...",
-                        "aria-label": "Filter commands",
-                      })
-                      .on("input", ({ value }) => props.onQuery(value))
-                      .on("keydown", ({ key }) => {
-                        if (key === "Enter" && filtered[0]) {
-                          return props.onPick(filtered[0].msg);
-                        }
-                        return undefined;
-                      }),
-                  ),
-                  KeyCap(h, "Esc"),
+              h.div.class("palette-query").children(
+                h.span.class("palette-prompt").children(">"),
+                dialog.initialFocus(
+                  h.input
+                    .class("palette-input")
+                    .value(props.query)
+                    .attrs({
+                      type: "text",
+                      placeholder: "Search commands, scenarios and themes…",
+                      "aria-label": "Filter commands",
+                    })
+                    .on("input", ({ value }) => props.onQuery(value))
+                    .on("keydown", ({ key }) => {
+                      if (key === "Enter" && filtered[0]) {
+                        return props.onPick(filtered[0].msg);
+                      }
+                      return undefined;
+                    }),
                 ),
+                KeyCap(h, "Esc"),
+              ),
               h.div
-                .class("max-h-[340px] overflow-y-auto p-1.5")
+                .class("palette-list")
                 .attr("data-fluid-hover-container", "")
                 .onMount(FluidHoverMount({}))
                 .children(
                   grouped.length === 0
-                    ? h.div
-                        .class("px-3 py-6 text-center text-xs text-muted-foreground")
-                        .children("No matching commands.")
+                    ? h.div.class("palette-empty").children("No matching commands.")
                     : grouped.flatMap((grp) => [
                         h.div
                           .key(`cg-${grp.group}`)
@@ -102,7 +95,7 @@ export function CommandPalette<Msg>(
                         ...grp.items.map((item) =>
                           h.button
                             .key(item.id)
-                            .class("ff-select-item w-full border-0 bg-transparent text-left")
+                            .class("ff-select-item")
                             .attrs({
                               type: "button",
                               "data-fluid-hover-item": "",
@@ -110,15 +103,11 @@ export function CommandPalette<Msg>(
                             .on("click", props.onPick(item.msg))
                             .children(
                               h.div
-                                .class("flex min-w-0 items-center gap-2")
+                                .class("palette-label")
                                 .children(
-                                  h.span.class("truncate text-[12px]").children(item.label),
+                                  h.span.class("truncate").children(item.label),
                                   item.hint
-                                    ? h.span
-                                        .class(
-                                          "truncate font-mono text-[10.5px] text-muted-foreground",
-                                        )
-                                        .children(item.hint)
+                                    ? h.span.class("palette-hint truncate").children(item.hint)
                                     : null,
                                 ),
                               item.shortcut ? KeyCap(h, item.shortcut) : null,
