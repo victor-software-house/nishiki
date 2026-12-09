@@ -141,8 +141,8 @@ function drawRoundedCorner(
   h: number,
   light: number,
 ): void {
-  const cx = x + Math.floor(w * 0.5) + light * 0.5;
-  const cy = y + Math.floor(h * 0.5) + light * 0.5;
+  const cx = Math.round(x + (w - light) * 0.5) + light * 0.5;
+  const cy = Math.round(y + (h - light) * 0.5) + light * 0.5;
   const radius = Math.min(w, h) * 0.45;
   ctx.save();
   ctx.strokeStyle = ctx.fillStyle;
@@ -181,7 +181,7 @@ function drawDashed(
 ): void {
   const thick = spec.heavy ? heavy : light;
   if (spec.vertical) {
-    const cx = x + Math.floor((w - thick) * 0.5);
+    const cx = Math.round(x + (w - thick) * 0.5);
     const step = h / spec.count;
     const seg = Math.max(1, Math.floor(step * 0.6));
     const pad = Math.floor((step - seg) * 0.5);
@@ -189,7 +189,7 @@ function drawDashed(
       ctx.fillRect(cx, Math.round(y + i * step + pad), thick, seg);
     }
   } else {
-    const cy = y + Math.floor((h - thick) * 0.5);
+    const cy = Math.round(y + (h - thick) * 0.5);
     const step = w / spec.count;
     const seg = Math.max(1, Math.floor(step * 0.6));
     const pad = Math.floor((step - seg) * 0.5);

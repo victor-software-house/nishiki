@@ -6,6 +6,7 @@
 
 use std::collections::HashMap;
 use std::ffi::OsString;
+use std::fmt::Write as _;
 
 use clap::error::ErrorKind;
 use clap::{CommandFactory, FromArgMatches, Parser, ValueEnum};
@@ -183,6 +184,65 @@ fn render_help(color: ColorMode, cols: u16) -> String {
     render_doc(&document, color, cols)
 }
 
+fn parse_hex_rgb(hex: &str) -> Option<(u8, u8, u8)> {
+    let digits = hex.strip_prefix('#')?;
+    if digits.len() != 6 || !digits.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        return None;
+    }
+    let r = u8::from_str_radix(digits.get(0..2)?, 16).ok()?;
+    let g = u8::from_str_radix(digits.get(2..4)?, 16).ok()?;
+    let b = u8::from_str_radix(digits.get(4..6)?, 16).ok()?;
+    Some((r, g, b))
+}
+
+fn srgb_luminance(channel: u8) -> f64 {
+    let s = f64::from(channel) / 255.0;
+    if s <= 0.04045 { s / 12.92 } else { ((s + 0.055) / 1.055).powf(2.4) }
+}
+
+/// Chooses crisp dark or white ink to maximize WCAG contrast against `(r, g,
+/// b)`.
+fn contrast_ink(r: u8, g: u8, b: u8) -> (u8, u8, u8) {
+    let lum = 0.2126 * srgb_luminance(r) + 0.7152 * srgb_luminance(g) + 0.0722 * srgb_luminance(b);
+    if lum > 0.186 { (11, 13, 17) } else { (255, 255, 255) }
+}
+
+/// Paints padded `#rrggbb` table cells (` #rrggbb `) as truecolor swatches with
+/// high-contrast ink while preserving `ctl-core` column widths.
+fn colorize_hex_cells(rendered: &str) -> String {
+    let mut out = String::with_capacity(rendered.len().saturating_add(rendered.len() / 2));
+    let mut rest = rendered;
+    while let Some(pos) = rest.find(" #") {
+        let Some(candidate) = rest.get(pos.saturating_add(1)..pos.saturating_add(8)) else {
+            out.push_str(rest);
+            return out;
+        };
+        let trailing_space = rest
+            .as_bytes()
+            .get(pos.saturating_add(8))
+            .is_some_and(|&byte| byte == b' ');
+        if trailing_space && let Some((r, g, b)) = parse_hex_rgb(candidate) {
+            if let Some(prefix) = rest.get(..pos) {
+                out.push_str(prefix);
+            }
+            let (ir, ig, ib) = contrast_ink(r, g, b);
+            let _ = write!(
+                out,
+                "\x1b[48;2;{r};{g};{b};38;2;{ir};{ig};{ib}m {candidate} \x1b[0m"
+            );
+            rest = rest.get(pos.saturating_add(9)..).unwrap_or_default();
+        } else {
+            let advance = pos.saturating_add(2);
+            if let Some(prefix) = rest.get(..advance) {
+                out.push_str(prefix);
+            }
+            rest = rest.get(advance..).unwrap_or_default();
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
 fn render_themes(custom_themes: &HashMap<String, Theme>, color: ColorMode, cols: u16) -> String {
     let meta = build_meta(custom_themes, &[]);
     let mut table = Table::new(["theme", "scheme", "bg", "fg"]).id_column(0);
@@ -190,7 +250,12 @@ fn render_themes(custom_themes: &HashMap<String, Theme>, color: ColorMode, cols:
         table = table.row([entry.name, entry.scheme.to_owned(), entry.bg, entry.fg]);
     }
     let document = Document::new().heading("Bundled themes").table(table);
-    render_doc(&document, color, cols)
+    let rendered = render_doc(&document, color, cols);
+    if color == ColorMode::Always {
+        colorize_hex_cells(&rendered)
+    } else {
+        rendered
+    }
 }
 
 fn render_langs(

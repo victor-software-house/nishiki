@@ -101,10 +101,21 @@ fn themes_table_renders_styled_ctl_core_snapshot() {
     let themes = run_cli(&request(&["--themes"]), &HashMap::new(), &HashMap::new());
     assert_eq!(themes.exit_code, 0);
     assert!(
-        themes.output.contains("\x1b["),
-        "themes table must be colored"
+        themes.output.contains("\x1b[48;2;"),
+        "themes table must paint truecolor swatches on bg and fg cells"
     );
     assert_snapshot!("cli_themes_head_ansi", head_lines(&themes.output, 12));
+
+    let plain = run_cli(
+        &request(&["--themes", "--no-color"]),
+        &HashMap::new(),
+        &HashMap::new(),
+    );
+    assert_eq!(plain.exit_code, 0);
+    assert!(
+        !plain.output.contains('\x1b'),
+        "--themes --no-color must strip all ANSI escapes"
+    );
 }
 
 #[test]

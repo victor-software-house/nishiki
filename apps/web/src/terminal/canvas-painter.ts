@@ -242,10 +242,11 @@ export function paintRowCells(paint: RowPaintContext, rowY: number): void {
         ctx.font = fontSpec;
         lastFont = fontSpec;
       }
-      const fgKey = (fr << 17) | (fg << 9) | (fb << 1) | (inverse ? 1 : 0);
+      const useLift = colours !== null && !inverse && !drawBg;
+      const fgKey = (fr << 17) | (fg << 9) | (fb << 1) | (useLift ? 1 : 0);
       if (fgKey !== lastFgKey) {
         lastFgKey = fgKey;
-        lastFgCss = colours && !inverse ? colours.css(fr, fg, fb) : rgbCss(fr, fg, fb);
+        lastFgCss = useLift ? colours.css(fr, fg, fb) : rgbCss(fr, fg, fb);
       }
       setFill(lastFgCss);
       const alpha = faint ? 0.55 : 1;
