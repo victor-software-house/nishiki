@@ -166,6 +166,9 @@ impl LaneState {
 
     /// Progressively lexes stale lines under a per-frame time budget.
     /// Returns `(elapsed_us, lexed_any)`.
+    ///
+    /// Each call lexes at least one stale line, even when the simulated lag exceeds the budget.
+    /// A call that finds no stale line skips the simulated lag and the final lex.
     pub(crate) fn lex_budgeted(
         &mut self,
         raw_delta: bool,
@@ -191,7 +194,7 @@ impl LaneState {
                 break;
             }
             if sim_lag_us > 0.0 {
-                if (now_us() - start) + sim_lag_us > budget_us {
+                if lexed_any && (now_us() - start) + sim_lag_us > budget_us {
                     break;
                 }
                 busy_wait_us(sim_lag_us);
@@ -202,7 +205,7 @@ impl LaneState {
                 break;
             }
         }
-        if self.first_stale_line().is_none() && (now_us() - start) < budget_us {
+        if lexed_any && self.first_stale_line().is_none() && (now_us() - start) < budget_us {
             if sim_lag_us > 0.0 && (now_us() - start) + sim_lag_us <= budget_us {
                 busy_wait_us(sim_lag_us);
                 self.doc.lex(Until::End);

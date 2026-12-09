@@ -2,18 +2,22 @@ import { BrowserHost } from "@effect/ui/html";
 import { Effect, Layer } from "effect";
 import type { WorkbenchProps } from "@/app/model";
 import { Workbench } from "@/app/workbench";
+import { fontsReady, startReveal } from "@/stage/boot";
+import { stageLook } from "@/stage/look";
 import { ensureGhosttyReady, registerThemePalettes } from "@/terminal/ghostty-viewport";
 import { loadNishikiWasm, preloadSandboxModule } from "@/wasm/nishiki-wasm";
 import "@/styles/fluid.css";
+import "@/styles/stage.css";
 
 async function loadWorkbenchProps(): Promise<WorkbenchProps> {
-  // Initialize nishiki.wasm and ghostty-web in parallel from byte 0.
-  const ghosttyReady = ensureGhosttyReady().catch(() => undefined);
-  const wasm = await loadNishikiWasm();
-  void ghosttyReady;
-
+  const [wasm] = await Promise.all([
+    loadNishikiWasm(),
+    ensureGhosttyReady().catch(() => undefined),
+    fontsReady(),
+  ]);
   const meta = wasm.meta();
   registerThemePalettes(meta.themes);
+  stageLook.registerThemes(meta.themes);
   return {
     title: "nishiki",
     scenarios: meta.scenarios.map((s) => ({ id: s.id, group: s.group, label: s.label })),
@@ -36,4 +40,5 @@ if (!host) {
 
 const props = await loadWorkbenchProps();
 Layer.launch(Layer.suspend(() => BrowserHost.mount(Workbench, props, host))).pipe(Effect.runFork);
+startReveal();
 scheduleIdlePreloads();

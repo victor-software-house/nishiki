@@ -2,9 +2,17 @@ import { fileURLToPath } from "node:url";
 
 import tailwindcss from "@tailwindcss/vite";
 import type { Plugin } from "vite";
-import { defineConfig } from "vite";
+import { defineConfig, searchForWorkspaceRoot } from "vite";
 
 const base = process.env.VITE_BASE ?? "/";
+
+/**
+ * The installed unkernel package's directory.
+ *
+ * Bun links packages from a cache outside the workspace.
+ * The dev server must serve this directory, since the sandbox fetches unkernel's wasm from it.
+ */
+const unkernelDir = fileURLToPath(new URL(".", import.meta.resolve("unkernel/web")));
 
 /**
  * Injects `<link rel="preload" as="fetch" crossorigin>` hints for every
@@ -51,7 +59,7 @@ export default defineConfig({
   server: {
     port: 47_835,
     fs: {
-      strict: false,
+      allow: [searchForWorkspaceRoot(process.cwd()), unkernelDir],
     },
   },
 });

@@ -1,4 +1,5 @@
 import type { DeadlineMode, FrameCap } from "@/app/model";
+import { requestFrame } from "@/stage/frame-clock";
 import type { GhosttyViewport, ThemePalette } from "@/terminal/ghostty-viewport";
 import type { NishikiWasm, StreamOpenParams, StreamStepResult } from "@/wasm/nishiki-wasm";
 import { getNishikiWasmSync, loadNishikiWasm } from "@/wasm/nishiki-wasm";
@@ -77,7 +78,16 @@ type HudListener = (snap: HudSnapshot) => void;
 
 const SPARK_CAP = 96;
 const FPS_WINDOW_MS = 500;
-const LOOP_PAUSE_MS = 450;
+/** How long the finished stream stays on screen before it fades out. */
+const LOOP_HOLD_MS = 1250;
+/** How long the fade takes before the loop starts over, matching `stage.css`. */
+const LOOP_FADE_MS = 550;
+/** Steps of the search for the steady start; the window then opens within 1/16384 of the stream. */
+const START_SEARCH_STEPS = 14;
+
+function setLoopFade(on: boolean): void {
+  document.documentElement.dataset["loopFade"] = String(on);
+}
 
 /**
  * Live display-synced (rAF) or uncapped streaming engine backed by stateful
@@ -114,7 +124,7 @@ class LabRuntime {
   zeroTerm: GhosttyViewport | null = null;
 
   private wasm: NishikiWasm | null = null;
-  private rafId: number | null = null;
+  private cancelTick: (() => void) | null = null;
   private uncappedChannel: MessageChannel | null = null;
   private uncappedScheduled = false;
   private loopResetTimer: ReturnType<typeof setTimeout> | null = null;
@@ -122,12 +132,24 @@ class LabRuntime {
   private lastStep: StreamStepResult | null = null;
   private scrubbing = false;
   private pendingScrubMs: number | null = null;
-  private scrubRafId: number | null = null;
+  private cancelScrub: (() => void) | null = null;
   private readonly frameTimestamps: Array<number> = [];
   private measuredFps = 0;
   private onEndedCb: (() => void) | null = null;
+  private steadyStartMs: number | null = null;
   private sparkDraw: (() => void) | null = null;
   private readonly hudListeners = new Set<HudListener>();
+
+  /** True while the playhead advances. */
+  writing(): boolean {
+    return (
+      this.ready &&
+      !this.paused &&
+      !this.scrubbing &&
+      this.tabVisible &&
+      this.playheadMs < this.totalDurationMs
+    );
+  }
 
   registerSparkline(draw: (() => void) | null): void {
     this.sparkDraw = draw;
@@ -254,8 +276,10 @@ class LabRuntime {
     this.frameTimestamps.length = 0;
     this.measuredFps = 0;
     this.lastStep = null;
+    this.steadyStartMs = null;
 
     this.executeStep(0, true);
+    this.settleStart();
     if (this.tabVisible) {
       this.lastTickPerfMs = performance.now();
       this.scheduleNextTick();
@@ -266,7 +290,57 @@ class LabRuntime {
     if (!this.ready || !this.wasm) {
       return;
     }
+    if (this.steadyStartMs === null) {
+      this.settleStart();
+      return;
+    }
     this.executeStep(this.playheadMs, true);
+  }
+
+  private startMs(): number {
+    return this.steadyStartMs ?? 0;
+  }
+
+  /** Moves the playhead back to the start and clears the last pass's flickers and latencies. */
+  private rewind(): void {
+    this.playheadMs = this.startMs();
+    this.flickers = [];
+    this.fastLatency = [];
+    this.zeroLatency = [];
+    this.executeStep(this.playheadMs, true);
+  }
+
+  /**
+   * Moves the playhead to where the writing row first reaches the row where the view starts to scroll.
+   *
+   * The window then opens full of code.
+   * The writing row never walks down an empty window.
+   * A stream too short to fill the window starts at 0.
+   */
+  private settleStart(): void {
+    const term = this.zeroTerm ?? this.fastTerm;
+    if (!term || this.totalDurationMs <= 0) {
+      return;
+    }
+    const steadyLine = term.steadyLine();
+    let lo = 0;
+    let hi = this.totalDurationMs;
+    for (let i = 0; i < START_SEARCH_STEPS; i++) {
+      const mid = (lo + hi) / 2;
+      this.executeStep(mid, true);
+      if (term.writtenLine() >= steadyLine) {
+        hi = mid;
+      } else {
+        lo = mid;
+      }
+    }
+    this.steadyStartMs = hi < this.totalDurationMs * 0.9 ? hi : 0;
+    this.flickers = [];
+    this.fastLatency = [];
+    this.zeroLatency = [];
+    this.playheadMs = this.steadyStartMs;
+    this.executeStep(this.steadyStartMs, true);
+    this.lastTickPerfMs = performance.now();
   }
 
   setTabVisible(visible: boolean): void {
@@ -290,8 +364,7 @@ class LabRuntime {
     this.paused = false;
     if (this.playheadMs >= this.totalDurationMs && this.totalDurationMs > 0) {
       this.currentPass += 1;
-      this.playheadMs = 0;
-      this.executeStep(0, true);
+      this.rewind();
     } else {
       this.emitHud();
     }
@@ -306,9 +379,8 @@ class LabRuntime {
     this.stopLoop();
     this.paused = false;
     this.currentPass = 1;
-    this.playheadMs = 0;
     this.frameTimestamps.length = 0;
-    this.executeStep(0, true);
+    this.rewind();
     this.lastTickPerfMs = performance.now();
     this.scheduleNextTick();
   }
@@ -347,9 +419,9 @@ class LabRuntime {
       return;
     }
     this.pendingScrubMs = Math.max(0, Math.min(this.totalDurationMs, targetMs));
-    if (this.scrubRafId === null) {
-      this.scrubRafId = requestAnimationFrame(() => {
-        this.scrubRafId = null;
+    if (this.cancelScrub === null) {
+      this.cancelScrub = requestFrame("stream", () => {
+        this.cancelScrub = null;
         if (this.pendingScrubMs !== null) {
           const ms = this.pendingScrubMs;
           this.pendingScrubMs = null;
@@ -361,9 +433,9 @@ class LabRuntime {
   }
 
   endScrub(): void {
-    if (this.scrubRafId !== null) {
-      cancelAnimationFrame(this.scrubRafId);
-      this.scrubRafId = null;
+    if (this.cancelScrub !== null) {
+      this.cancelScrub();
+      this.cancelScrub = null;
     }
     if (this.pendingScrubMs !== null) {
       const ms = this.pendingScrubMs;
@@ -390,11 +462,12 @@ class LabRuntime {
     if (this.loopResetTimer !== null) {
       clearTimeout(this.loopResetTimer);
       this.loopResetTimer = null;
+      setLoopFade(false);
     }
     this.executeStep(clamped, true);
     if (!this.scrubbing && !this.paused && this.tabVisible) {
       this.lastTickPerfMs = performance.now();
-      if (this.rafId === null && !this.uncappedScheduled) {
+      if (this.cancelTick === null && !this.uncappedScheduled) {
         this.scheduleNextTick();
       }
     }
@@ -418,13 +491,19 @@ class LabRuntime {
     if (!this.wasm) {
       return null;
     }
-    const res = this.wasm.streamStep({
-      targetMs,
-      deadlineMode: this.pacing.deadlineMode,
-      budgetUs: this.pacing.budgetUs,
-      simLagUs: this.pacing.simLagUs,
-      forceRender,
-    });
+    let res: StreamStepResult;
+    try {
+      res = this.wasm.streamStep({
+        targetMs,
+        deadlineMode: this.pacing.deadlineMode,
+        budgetUs: this.pacing.budgetUs,
+        simLagUs: this.pacing.simLagUs,
+        forceRender,
+      });
+    } catch (error_) {
+      this.setError(error_ instanceof Error ? error_.message : String(error_));
+      return null;
+    }
     this.lastStep = res;
 
     if (res.resetFlickers && res.tMs <= 0.01) {
@@ -486,20 +565,27 @@ class LabRuntime {
 
     this.recordFps(performance.now());
     const res = this.executeStep(this.playheadMs, false);
+    if (!res) {
+      return;
+    }
 
-    if (res?.done) {
+    if (res.done) {
       if (this.pacing.loop) {
         this.loopResetTimer = setTimeout(() => {
-          this.loopResetTimer = null;
-          if (this.scrubbing || this.paused || !this.tabVisible || !this.ready) {
-            return;
-          }
-          this.currentPass += 1;
-          this.playheadMs = 0;
-          this.executeStep(0, true);
-          this.lastTickPerfMs = performance.now();
-          this.scheduleNextTick();
-        }, LOOP_PAUSE_MS);
+          setLoopFade(true);
+          this.loopResetTimer = setTimeout(() => {
+            this.loopResetTimer = null;
+            if (this.scrubbing || this.paused || !this.tabVisible || !this.ready) {
+              setLoopFade(false);
+              return;
+            }
+            this.currentPass += 1;
+            this.rewind();
+            requestAnimationFrame(() => setLoopFade(false));
+            this.lastTickPerfMs = performance.now();
+            this.scheduleNextTick();
+          }, LOOP_FADE_MS);
+        }, LOOP_HOLD_MS);
       } else {
         this.paused = true;
         this.measuredFps = 0;
@@ -513,7 +599,7 @@ class LabRuntime {
   }
 
   private scheduleNextTick(): void {
-    if (this.paused || !this.tabVisible || !this.ready) {
+    if (this.paused || !this.tabVisible || !this.ready || this.lastError !== null) {
       return;
     }
     if (this.pacing.frameCap === "uncapped") {
@@ -531,18 +617,18 @@ class LabRuntime {
       return;
     }
 
-    if (this.rafId === null) {
-      this.rafId = requestAnimationFrame((ts) => {
-        this.rafId = null;
+    if (this.cancelTick === null) {
+      this.cancelTick = requestFrame("stream", (ts) => {
+        this.cancelTick = null;
         this.onTick(ts);
       });
     }
   }
 
   stopLoop(): void {
-    if (this.rafId !== null) {
-      cancelAnimationFrame(this.rafId);
-      this.rafId = null;
+    if (this.cancelTick !== null) {
+      this.cancelTick();
+      this.cancelTick = null;
     }
     if (this.uncappedChannel) {
       this.uncappedChannel.port1.onmessage = null;
@@ -554,6 +640,7 @@ class LabRuntime {
     if (this.loopResetTimer !== null) {
       clearTimeout(this.loopResetTimer);
       this.loopResetTimer = null;
+      setLoopFade(false);
     }
   }
 }

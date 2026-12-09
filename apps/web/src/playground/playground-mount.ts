@@ -342,7 +342,7 @@ interface PlaygroundRuntimeState {
 
 export const MountPlayground = Mount.makeStream(
   "MountPlayground",
-  { args: { uiMode: Schema.Literals(["dark", "light"]) } },
+  { args: {} },
   (host: HTMLElement) =>
     Stream.callback<{ readonly _tag: "Ready" }>((queue) =>
       Effect.acquireRelease(
@@ -373,7 +373,6 @@ export const MountPlayground = Mount.makeStream(
 
           const root = el("div", "flex min-h-0 flex-1 flex-col overflow-hidden bg-surface-1");
 
-          // 1. Calm single-row control header (limn-inspired)
           const toolbar = el(
             "div",
             "flex flex-none flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-2 px-3 py-1.5",
@@ -448,7 +447,6 @@ export const MountPlayground = Mount.makeStream(
           );
           toolbar.append(toolbarLeft, toolbarRight);
 
-          // 2. Horizontal sample tab strip (limn-inspired)
           const sampleStrip = el(
             "div",
             "flex flex-none items-center gap-0.5 overflow-x-auto border-b border-border bg-surface-1 px-2.5",
@@ -463,7 +461,6 @@ export const MountPlayground = Mount.makeStream(
             sampleStrip.append(btn);
           }
 
-          // 3. Split editor + line-numbered live preview
           const split = el(
             "div",
             "grid min-h-0 flex-1 grid-cols-1 gap-2.5 overflow-hidden p-2.5 lg:grid-cols-2",
@@ -533,13 +530,11 @@ export const MountPlayground = Mount.makeStream(
 
           split.append(editorCard, previewCard);
 
-          // 4. Collapsible Scope-Stack Inspector panel
           const inspectorPanel = el(
             "section",
             "flex-none max-h-[172px] overflow-auto border-t border-border bg-surface-2",
           );
 
-          // 5. Razor-thin limn-style bottom status bar
           const statusBar = el(
             "footer",
             [
@@ -650,7 +645,7 @@ export const MountPlayground = Mount.makeStream(
               const elapsedMs = performance.now() - t0;
               lastResult = res;
 
-              previewScroll.style.backgroundColor = res.themeBg;
+              previewScroll.style.backgroundColor = `color-mix(in srgb, ${res.themeBg} 62%, transparent)`;
               previewPre.style.color = res.themeFg;
               updateLineGutter(gutter, res.lines.length);
 

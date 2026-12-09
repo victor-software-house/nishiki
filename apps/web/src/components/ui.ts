@@ -148,6 +148,7 @@ export function FluidSelect<Msg>(
     readonly onOpenChange: (open: boolean) => Msg;
     readonly onPick: (value: string) => Msg;
     readonly widthClass?: string;
+    readonly hideLabel?: boolean;
   },
 ) {
   const current = props.items.find((i) => i.value === props.value);
@@ -185,7 +186,11 @@ export function FluidSelect<Msg>(
     view: (select) =>
       h.div.class("inline-flex items-center gap-1.5").children(
         h.span
-          .class("text-[11px] font-medium text-muted-foreground select-none")
+          .class(
+            props.hideLabel === true
+              ? "sr-only"
+              : "text-[11px] font-medium text-muted-foreground select-none",
+          )
           .children(props.label),
         select
           .trigger(
