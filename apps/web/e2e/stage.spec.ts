@@ -63,3 +63,75 @@ test("the playground composes in, part by part, when its tab shows", async ({ pa
   const delays = await readDelays();
   expect(delays).toEqual([...delays].sort((a, b) => a - b));
 });
+
+test("the sandbox composes in, part by part, when its tab shows", async ({ page }) => {
+  await page.goto("./");
+  await revealStarted(page);
+  await page.getByRole("tab", { name: "Sandbox" }).click();
+  const parts = page.locator("#sandbox-host-shell .cv");
+  await expect(parts.first()).toBeVisible();
+  const readDelays = () =>
+    parts.evaluateAll((els) =>
+      els.flatMap((part) =>
+        part.getAnimations().map((a) => Number(a.effect?.getTiming().delay ?? -1)),
+      ),
+    );
+  await expect.poll(async () => (await readDelays()).length).toBeGreaterThan(1);
+  const delays = await readDelays();
+  expect(delays).toEqual([...delays].sort((a, b) => a - b));
+});
+
+test("high-speed stream finishes cleanly, delivers the last chunk, and accepts word selection", async ({
+  context,
+  page,
+}) => {
+  const errors: Array<string> = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+
+  await page.goto("./?tps=50000&loop=0");
+  await revealStarted(page);
+
+  await expect(page.getByRole("button", { name: "Play (Space)" })).toBeVisible({ timeout: 15_000 });
+
+  const slider = page.getByRole("slider", { name: "Timeline scrubber" });
+  const nowVal = Number(await slider.getAttribute("aria-valuenow"));
+  const maxVal = Number(await slider.getAttribute("aria-valuemax"));
+  expect(maxVal, "stream has non-zero timeline duration").toBeGreaterThan(0);
+  expect(nowVal, "high-speed stream delivered the final chunk").toBeGreaterThanOrEqual(maxVal - 50);
+
+  const scroller = page.locator(".scene .term-host .nk-vt-scroll").first();
+  await expect(scroller).toBeVisible();
+  const box = await scroller.boundingBox();
+  const stripBox = await page.locator(".scene .win .strip").first().boundingBox();
+  expect(box).not.toBeNull();
+  if (box) {
+    const visibleTop = Math.max(box.y + 18, (stripBox ? stripBox.y + stripBox.height : box.y) + 18);
+    const dragEndY = Math.min(box.y + box.height - 18, visibleTop + 120);
+    await page.mouse.move(box.x + 16, visibleTop);
+    await page.mouse.down();
+    await page.mouse.move(box.x + Math.min(280, box.width - 16), dragEndY, { steps: 4 });
+    await page.mouse.up();
+  }
+  await scroller.focus();
+  await scroller.press("Control+Shift+C");
+  await expect
+    .poll(async () => (await page.evaluate(() => navigator.clipboard.readText())).trim().length, {
+      message: "drag selection copies non-empty text from the Ghostty terminal",
+    })
+    .toBeGreaterThan(0);
+
+  await expect
+    .poll(
+      async () => scroller.evaluate((el) => el.scrollHeight - (el.scrollTop + el.clientHeight)),
+      { message: "finished stream settles at bottom without trailing empty rows" },
+    )
+    .toBeLessThanOrEqual(140);
+  const scrollMetrics = await scroller.evaluate((el) => ({
+    scrollHeight: el.scrollHeight,
+    clientHeight: el.clientHeight,
+  }));
+  expect(scrollMetrics.scrollHeight).toBeGreaterThan(0);
+  expect(scrollMetrics.clientHeight).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+});

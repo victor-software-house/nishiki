@@ -20,7 +20,7 @@ export const TABS: ReadonlyArray<{ readonly value: TabKind; readonly label: stri
 
 export const SANDBOX_INTRO = [
   "Boots a Linux 7.x kernel on WebAssembly using pithings/unkernel",
-  "inside ghostty-web with zero backend server.",
+  "inside libghostty-vt with zero backend server.",
   "Sample files live under /work with a nishiki command backed by nishiki.wasm.",
 ].join(" ");
 

@@ -257,26 +257,30 @@ export const Workbench = Html.component({
 
   view: (h, model) =>
     h.div.class("shell").children(
-      h.div.key("bg").class("bg").onMount(MountBackdrop({})),
+      h.div.key("bg").class("bg").attr("aria-hidden", "true").onMount(MountBackdrop({})),
       h.div
         .class("page")
         .attr("data-tab", model.tab)
         .onMount(MountStreamScene({}))
         .children(
           StageHeader(h, model),
-          StreamTab(h, model),
-          h.section
-            .key("tab-playground")
-            .id("playground-host-shell")
-            .class(model.tab === "playground" ? "tab tab-fill" : "hidden")
-            .children(
-              h.div
-                .key("playground-inner")
-                .class("panel glass cv")
-                .attr("style", revealDelay(0))
-                .onMount(MountPlayground({}).pipe(Mount.map(() => M.SetOpenSelect({ key: null })))),
-            ),
-          SandboxTab(h, model),
+          h.main.class("flex min-h-0 flex-1 flex-col").children(
+            StreamTab(h, model),
+            h.section
+              .key("tab-playground")
+              .id("playground-host-shell")
+              .class(model.tab === "playground" ? "tab tab-fill" : "hidden")
+              .children(
+                h.div
+                  .key("playground-inner")
+                  .class("panel glass cv")
+                  .attr("style", revealDelay(0))
+                  .onMount(
+                    MountPlayground({}).pipe(Mount.map(() => M.SetOpenSelect({ key: null }))),
+                  ),
+              ),
+            SandboxTab(h, model),
+          ),
         ),
       TuneDialog(h, model),
       CommandPalette(h, {
