@@ -244,7 +244,7 @@ test("the inspector splitter resizes by key, collapses and keeps its width", asy
   await page.keyboard.press("Shift+ArrowLeft");
   await expect(splitter).toHaveAttribute("aria-valuenow", "364");
 
-  await page.getByRole("button", { name: "Hide token inspector" }).click();
+  await page.getByRole("button", { name: "Close token inspector" }).click();
   await expect(page.locator(".nk-pg-body")).toHaveAttribute("data-inspect", "false");
   await page.getByRole("button", { name: "Show token inspector" }).click();
   await expect(page.locator(".nk-pg-body")).toHaveAttribute("data-inspect", "true");
@@ -389,40 +389,125 @@ test("playground editor supports word-grouped Cmd/Ctrl+Z undo and redo", async (
   await expect(editor).toContainText("alpha ");
 });
 
-test("playground inspector sidebar animates smoothly on both close and open", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("./?tab=playground");
-  await revealStarted(page);
-
-  const body = page.locator(".nk-pg-body");
-  await expect(body).toHaveAttribute("data-inspect", "true");
-
-  await page.evaluate(() => {
-    const target = document.querySelector<HTMLElement>(".nk-pg-body");
+/**
+ * Records each transition that starts on the element `selector` finds, and on its descendants.
+ *
+ * Each entry reads `<data-inspect of .nk-pg-body>:<target>:<property>`, in the element's `data-transitions`.
+ * The target is `self`, `icon` for an icon button inside, or `other`.
+ */
+async function recordTransitions(page: Page, selector: string): Promise<void> {
+  await page.evaluate((sel) => {
+    const target = document.querySelector<HTMLElement>(sel);
     if (!target) {
       return;
     }
     target.dataset["transitions"] = "";
     target.addEventListener("transitionrun", (ev) => {
-      if (ev.target !== target || !("propertyName" in ev) || typeof ev.propertyName !== "string") {
+      const node = ev.target;
+      if (
+        typeof node !== "object" ||
+        node === null ||
+        !("className" in node) ||
+        typeof node.className !== "string" ||
+        !("propertyName" in ev) ||
+        typeof ev.propertyName !== "string"
+      ) {
         return;
       }
-      const inspect = target.getAttribute("data-inspect") ?? "";
+      const inspect = document.querySelector(".nk-pg-body")?.getAttribute("data-inspect") ?? "";
+      const kind =
+        node === target
+          ? "self"
+          : node.className.split(" ").includes("nk-pg-icon")
+            ? "icon"
+            : "other";
       const prev = target.dataset["transitions"] ?? "";
-      target.dataset["transitions"] = `${prev}${prev ? "," : ""}${inspect}:${ev.propertyName}`;
+      target.dataset["transitions"] =
+        `${prev}${prev ? "," : ""}${inspect}:${kind}:${ev.propertyName}`;
     });
-  });
+  }, selector);
+}
 
+test("playground inspector sidebar and its toggle beside Wrap lines animate on close and open", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("./?tab=playground");
+  await revealStarted(page);
+
+  const body = page.locator(".nk-pg-body");
+  const reveal = page.locator(".nk-pg-reveal");
   const toggle = page.locator("[data-inspector-toggle]");
-  await toggle.click();
+  const wrap = page.getByRole("button", { name: "Wrap lines" });
+  await expect(body).toHaveAttribute("data-inspect", "true");
+  await expect(reveal).toHaveAttribute("inert", "");
+  await expect(toggle).toBeHidden();
+  await recordTransitions(page, ".nk-pg-body");
+  await recordTransitions(page, ".nk-pg-reveal");
+
+  const head = await page.locator(".nk-pg-editor-head").boundingBox();
+  const wrapOpen = await wrap.boundingBox();
+  expect(head).not.toBeNull();
+  expect(wrapOpen).not.toBeNull();
+  if (head && wrapOpen) {
+    expect(
+      head.x + head.width - (wrapOpen.x + wrapOpen.width),
+      "Wrap lines sits at the right edge while the inspector is open",
+    ).toBeLessThanOrEqual(4);
+  }
+
+  await page.getByRole("button", { name: "Close token inspector" }).click();
   await expect(body).toHaveAttribute("data-inspect", "false");
   await expect
     .poll(async () => (await body.getAttribute("data-transitions")) ?? "")
-    .toContain("false:grid-template-columns");
+    .toContain("false:self:grid-template-columns");
+  await expect
+    .poll(async () => (await reveal.getAttribute("data-transitions")) ?? "")
+    .toContain("false:self:width");
+  await expect
+    .poll(async () => (await reveal.getAttribute("data-transitions")) ?? "")
+    .toContain("false:icon:opacity");
+  await expect(toggle).toBeVisible();
+  await expect.poll(() => toggle.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+
+  const wrapClosed = await wrap.boundingBox();
+  const toggleBox = await toggle.boundingBox();
+  expect(wrapClosed).not.toBeNull();
+  expect(toggleBox).not.toBeNull();
+  if (wrapOpen && wrapClosed && toggleBox) {
+    expect(wrapClosed.x, "Wrap lines moved left to make room").toBeLessThan(wrapOpen.x - 20);
+    expect(toggleBox.x, "the toggle sits right of Wrap lines").toBeGreaterThanOrEqual(
+      wrapClosed.x + wrapClosed.width,
+    );
+    expect(toggleBox.width).toBe(28);
+  }
 
   await toggle.click();
   await expect(body).toHaveAttribute("data-inspect", "true");
   await expect
     .poll(async () => (await body.getAttribute("data-transitions")) ?? "")
-    .toContain("true:grid-template-columns");
+    .toContain("true:self:grid-template-columns");
+  await expect
+    .poll(async () => (await reveal.getAttribute("data-transitions")) ?? "")
+    .toContain("true:self:width");
+  await expect(reveal).toHaveAttribute("inert", "");
+  await expect(toggle).toBeHidden();
+  await expect(page.locator(".ff-tooltip", { hasText: "Show token inspector" })).toHaveCount(0);
+});
+
+test("closing the inspector from the keyboard returns focus to its toggle", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("./?tab=playground");
+  await revealStarted(page);
+
+  const close = page.getByRole("button", { name: "Close token inspector" });
+  const toggle = page.locator("[data-inspector-toggle]");
+  await close.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".nk-pg-body")).toHaveAttribute("data-inspect", "false");
+  await expect(toggle).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".nk-pg-body")).toHaveAttribute("data-inspect", "true");
+  await expect(page.locator(".nk-pg-reveal")).toHaveAttribute("inert", "");
 });

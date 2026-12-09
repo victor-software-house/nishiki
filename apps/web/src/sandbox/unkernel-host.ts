@@ -162,9 +162,30 @@ export async function bootLinuxSandbox(
       }
     },
   };
-  const vm = kernel
-    ? await unkernel.createKernel({ ...baseKernelOpts, kernel })
-    : await unkernel.createKernel(baseKernelOpts);
+  let vm: Awaited<ReturnType<typeof unkernel.createKernel>>;
+  try {
+    vm = kernel
+      ? await unkernel.createKernel({ ...baseKernelOpts, kernel })
+      : await unkernel.createKernel(baseKernelOpts);
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : String(error);
+    vp.writeRaw(`\u001b[31m[unkernel] ${msg}\u001b[0m\r\n`);
+    vp.writeRaw("\u001b[90mPress Reboot to retry.\u001b[0m\r\n");
+    callbacks.onStatus("Boot failed", false);
+    return {
+      writeCommand: () => undefined,
+      setTheme: (theme: string) => {
+        if (!disposed) {
+          applyTheme(theme);
+        }
+      },
+      dispose: () => {
+        disposed = true;
+        unlook();
+        vp.dispose();
+      },
+    };
+  }
 
   if (disposed) {
     unlook();
@@ -218,7 +239,7 @@ export async function bootLinuxSandbox(
     }),
   );
 
-  callbacks.onStatus("Ready · /work", true);
+  callbacks.onStatus("Ready", true);
   vp.focus();
 
   return {

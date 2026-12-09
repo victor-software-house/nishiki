@@ -4,7 +4,7 @@ import type { ComboboxOption } from "@/components/fluid-combobox";
 import { FluidCombobox } from "@/components/fluid-combobox";
 import { FluidIconButton, FluidTooltip } from "@/components/fluid-tooltip";
 import { FluidSelect } from "@/components/ui";
-import { INSPECTOR_ID, shortSampleLabel } from "@/playground/inspector";
+import { shortSampleLabel } from "@/playground/inspector";
 import { STREAM_SPEEDS } from "@/playground/persistence";
 import { PlaygroundPanelMessage } from "@/playground/playground-model";
 import type {
@@ -112,7 +112,7 @@ function tipProps(model: PlaygroundPanelModel, tip: PlaygroundTip) {
  * The playground's one-row toolbar.
  *
  * The left group picks the language and the theme, each with its search inside its popup.
- * The right group contains the stream controls, renderer toggle, JSON import, and inspector toggle.
+ * The right group contains the stream controls, the renderer toggle and the JSON import.
  */
 export function Toolbar(h: H, model: PlaygroundPanelModel) {
   const languages = languageOptions(model.catalog, model.language, model.languageQuery);
@@ -201,14 +201,6 @@ export function Toolbar(h: H, model: PlaygroundPanelModel) {
             label: "Import VS Code theme or TextMate grammar (.json)",
             icons: ["ic-import"],
             onPress: M.ClickedImport(),
-          }),
-          FluidIconButton(h, {
-            ...tipProps(model, "inspector"),
-            label: model.inspectorOpen ? "Hide token inspector" : "Show token inspector",
-            icons: ["ic-panel-right"],
-            state: { expanded: model.inspectorOpen, controls: INSPECTOR_ID },
-            attrs: { "data-inspector-toggle": "" },
-            onPress: M.ClickedToggleInspector(),
           }),
         ),
       ),

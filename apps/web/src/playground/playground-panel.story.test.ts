@@ -67,6 +67,64 @@ describe("PlaygroundPanel Story", () => {
     }),
   );
 
+  it.effect("opening the inspector dismisses the toggle's tooltip and refuses a late open", () =>
+    Effect.gen(function* () {
+      const s = yield* Story.make(PlaygroundPanelNoDeps, {});
+      s.resolve(LoadPlaygroundState, loaded(false));
+      s.send(M.ClickedCloseInspector());
+      s.resolve(SavePlaygroundState, Component.noop);
+
+      s.send(M.RequestedOpenTooltip({ tip: "inspector" }));
+      assert.strictEqual(s.model.tip, "inspector");
+      s.send(M.ClickedToggleInspector());
+      s.resolve(SavePlaygroundState, Component.noop);
+      assert.isTrue(s.model.inspectorOpen);
+      assert.isNull(s.model.tip);
+
+      s.send(M.RequestedOpenTooltip({ tip: "inspector" }));
+      assert.isNull(s.model.tip);
+      s.send(M.RequestedOpenTooltip({ tip: "wrap" }));
+      assert.strictEqual(s.model.tip, "wrap");
+    }),
+  );
+
+  it.effect(
+    "closing the inspector dismisses its close button's tooltip and refuses a late open",
+    () =>
+      Effect.gen(function* () {
+        const s = yield* Story.make(PlaygroundPanelNoDeps, {});
+        s.resolve(LoadPlaygroundState, loaded(false));
+
+        s.send(M.RequestedOpenTooltip({ tip: "close-inspector" }));
+        assert.strictEqual(s.model.tip, "close-inspector");
+        s.send(M.ClickedCloseInspector());
+        s.resolve(SavePlaygroundState, Component.noop);
+        assert.isFalse(s.model.inspectorOpen);
+        assert.isNull(s.model.tip);
+
+        s.send(M.RequestedOpenTooltip({ tip: "close-inspector" }));
+        assert.isNull(s.model.tip);
+      }),
+  );
+
+  it.effect("a switch to the drawer and back dismisses the tooltip of the hidden control", () =>
+    Effect.gen(function* () {
+      const s = yield* Story.make(PlaygroundPanelNoDeps, {});
+      s.resolve(LoadPlaygroundState, loaded(false));
+
+      s.send(M.RequestedOpenTooltip({ tip: "close-inspector" }));
+      s.send(M.ResizedPlaygroundBody({ compact: true }));
+      assert.isFalse(s.model.inspectorOpen);
+      assert.isNull(s.model.tip);
+
+      s.send(M.RequestedOpenTooltip({ tip: "inspector" }));
+      assert.strictEqual(s.model.tip, "inspector");
+      s.send(M.ResizedPlaygroundBody({ compact: false }));
+      assert.isTrue(s.model.inspectorOpen);
+      assert.isNull(s.model.tip);
+    }),
+  );
+
   it.effect("a selection reopens a closed inspector, and a caret move or hover never does", () =>
     Effect.gen(function* () {
       const s = yield* Story.make(PlaygroundPanelNoDeps, {});

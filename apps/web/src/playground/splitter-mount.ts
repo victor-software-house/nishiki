@@ -36,7 +36,8 @@ interface DragStart {
  * Owns `--nk-inspector-w`, the separator's value attributes, and `data-resizing`.
  * Dragging updates the width on every move and reports once on release.
  * Key presses, double-click resets, and drawer transitions report immediately.
- * Closing returns focus to the inspector toggle when focus was inside the inspector.
+ * Closing returns focus to the inspector toggle when focus was inside the inspector,
+ * once the toggle's slot becomes active.
  */
 export function attachInspectorSplitter(
   body: HTMLElement,
@@ -115,6 +116,31 @@ export function attachInspectorSplitter(
     });
   };
 
+  let focusFrame = 0;
+  /**
+   * Focuses the inspector toggle once its slot becomes active.
+   *
+   * A slot still inert gets one more try on the next frame.
+   * The try is dropped when the inspector opened again or focus moved to another control.
+   */
+  const returnFocus = (retry: boolean) => {
+    focusFrame = 0;
+    const toggle = body
+      .closest(".nk-pg-root")
+      ?.querySelector<HTMLElement>("[data-inspector-toggle]");
+    const active = document.activeElement;
+    const focusLost =
+      active === null || active === document.body || cell?.contains(active) === true;
+    if (open || toggle === null || toggle === undefined || !focusLost) {
+      return;
+    }
+    if (toggle.closest("[inert]") === null) {
+      toggle.focus({ preventScroll: true });
+    } else if (retry) {
+      focusFrame = requestAnimationFrame(() => returnFocus(false));
+    }
+  };
+
   const measure = () => {
     applyWidth();
     const nextCompact = body.clientWidth > 0 && body.clientWidth < COMPACT_MAX_PX;
@@ -147,14 +173,12 @@ export function attachInspectorSplitter(
         open = args.open;
         if (!open && focusedInside) {
           focusedInside = false;
-          body
-            .closest(".nk-pg-root")
-            ?.querySelector<HTMLElement>("[data-inspector-toggle]")
-            ?.focus({ preventScroll: true });
+          returnFocus(true);
         }
       }
     },
     dispose: () => {
+      cancelAnimationFrame(focusFrame);
       resizeWatch.disconnect();
       handle?.removeEventListener("pointerdown", onPointerDown);
       handle?.removeEventListener("pointermove", onPointerMove);

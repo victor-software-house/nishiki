@@ -58,7 +58,7 @@ describe("PlaygroundPanel HtmlScene", () => {
     }),
   );
 
-  it.effect("names every toolbar button and marks wrap as pressed by default", () =>
+  it.effect("names every toolbar and editor button and marks wrap as pressed by default", () =>
     Effect.gen(function* () {
       const s = yield* HtmlScene.make(PlaygroundPanelNoDeps, {});
       loadPanel(s);
@@ -67,12 +67,30 @@ describe("PlaygroundPanel HtmlScene", () => {
       s.expect(buttonLabelled("CSS Custom Highlight API")).toHaveAttribute("aria-pressed", "false");
       s.expect(buttonLabelled("Import VS Code theme or TextMate grammar (.json)")).toExist();
       s.expect(buttonLabelled("Wrap lines")).toHaveAttribute("aria-pressed", "true");
-      s.expect(buttonLabelled("Hide token inspector")).toHaveAttribute("aria-expanded", "true");
       s.expect(HtmlLocator.role("separator", { name: "Resize token inspector" })).toExist();
     }),
   );
 
-  it.effect("the close button hides the inspector and the toggle reports it closed", () =>
+  it.effect("the inspector toggle sits beside Wrap lines, inert while the inspector is open", () =>
+    Effect.gen(function* () {
+      const s = yield* HtmlScene.make(PlaygroundPanelNoDeps, {});
+      loadPanel(s);
+
+      s.expect(
+        Locator.inside(Locator.className("nk-pg-toolbar"), Locator.attr("data-inspector-toggle")),
+      ).toBeAbsent();
+      s.expect(
+        Locator.inside(
+          Locator.className("nk-pg-editor-actions"),
+          Locator.attr("data-inspector-toggle"),
+        ),
+      ).toExist();
+      s.expect(buttonLabelled("Show token inspector")).toHaveAttribute("aria-expanded", "true");
+      s.expect(Locator.className("nk-pg-reveal")).toHaveAttribute("inert", "");
+    }),
+  );
+
+  it.effect("the close button hides the inspector and reveals the toggle beside Wrap lines", () =>
     Effect.gen(function* () {
       const s = yield* HtmlScene.make(PlaygroundPanelNoDeps, {});
       loadPanel(s);
@@ -81,7 +99,14 @@ describe("PlaygroundPanel HtmlScene", () => {
       s.resolve(SavePlaygroundState, Component.noop);
       s.expectMount(MountInspectorSplitter({ open: false, width: 300 }));
       s.expect(buttonLabelled("Show token inspector")).toHaveAttribute("aria-expanded", "false");
+      s.expect(Locator.className("nk-pg-reveal")).toHaveAttribute("inert", false);
       s.expect(Locator.attr("data-inspect", "false")).toExist();
+
+      s.click(buttonLabelled("Show token inspector"));
+      s.resolve(SavePlaygroundState, Component.noop);
+      s.expectMount(MountInspectorSplitter({ open: true, width: 300 }));
+      s.expect(Locator.className("nk-pg-reveal")).toHaveAttribute("inert", "");
+      s.expect(Locator.attr("data-inspect", "true")).toExist();
     }),
   );
 });

@@ -1,5 +1,6 @@
 import { Component, Mount } from "@effect/ui";
 import { Html, HtmlFiles } from "@effect/ui/html";
+import { TooltipProvider } from "@effect/ui-kit";
 import { FluidIconButton } from "@/components/fluid-tooltip";
 import { MountPlaygroundEditor } from "@/playground/editor-mount";
 import { InspectorPanel } from "@/playground/inspector-view";
@@ -72,12 +73,19 @@ const PlaygroundPanelDef = Html.component({
   }),
 });
 
-function EditorCard(h: Html.H<PlaygroundPanelMessage>, model: PlaygroundPanelModel) {
-  return h.section.class("nk-pg-editor").children(
-    h.div.class("nk-pg-editor-head").children(
-      h.span.class("nk-pg-editor-badge").children(model.badge),
-      h.div.class("flex min-w-0 items-center gap-2").children(
-        h.span.class("nk-pg-editor-badge").attr("role", "status").children(model.notice),
+/**
+ * The editor's header buttons: Wrap lines, then the inspector toggle at its right.
+ *
+ * The toggle's slot is inert while the inspector is open.
+ * Its slot then collapses to nothing, so Wrap lines sits at the right edge.
+ * Closing the inspector opens the slot and Wrap lines glides left to make room.
+ */
+function EditorActions(h: Html.H<PlaygroundPanelMessage>, model: PlaygroundPanelModel) {
+  return TooltipProvider(h, {
+    key: "editor-tips",
+    props: {},
+    view: () =>
+      h.div.class("nk-pg-editor-actions").children(
         FluidIconButton(h, {
           key: "tip-wrap",
           label: "Wrap lines",
@@ -88,8 +96,39 @@ function EditorCard(h: Html.H<PlaygroundPanelMessage>, model: PlaygroundPanelMod
           icons: ["ic-wrap"],
           state: { pressed: model.wrap },
         }),
+        h.span
+          .class("nk-pg-reveal")
+          .attr("inert", model.inspectorOpen ? "" : undefined)
+          .children(
+            FluidIconButton(h, {
+              key: "tip-inspector",
+              label: "Show token inspector",
+              open: model.tip === "inspector" && !model.inspectorOpen,
+              onOpen: M.RequestedOpenTooltip({ tip: "inspector" }),
+              onClose: M.RequestedCloseTooltip({ tip: "inspector" }),
+              onPress: M.ClickedToggleInspector(),
+              icons: ["ic-panel-right"],
+              state: { expanded: model.inspectorOpen, controls: INSPECTOR_ID },
+              attrs: { "data-inspector-toggle": "" },
+            }),
+          ),
       ),
-    ),
+  });
+}
+
+function EditorCard(h: Html.H<PlaygroundPanelMessage>, model: PlaygroundPanelModel) {
+  return h.section.class("nk-pg-editor").children(
+    h.div
+      .class("nk-pg-editor-head")
+      .children(
+        h.span.class("nk-pg-editor-badge").children(model.badge),
+        h.div
+          .class("flex min-w-0 items-center gap-2")
+          .children(
+            h.span.class("nk-pg-editor-badge").attr("role", "status").children(model.notice),
+            EditorActions(h, model),
+          ),
+      ),
     model.restored
       ? h.div
           .key("editor-host")
@@ -156,17 +195,21 @@ export const PlaygroundPanelNoDeps = PlaygroundPanelDef.make({
       const next: PlaygroundPanelModel = { ...$.model, ...fields };
       return $.set(next).run(SavePlaygroundState.make({ state: persistedOf(next) }));
     };
+    const tipWithInspector = (open: boolean) =>
+      $.model.tip === (open ? "inspector" : "close-inspector") ? null : $.model.tip;
     const closeInspector = () =>
       saved({
         inspectorOpen: false,
         caretToken: null,
         hoverToken: null,
+        tip: tipWithInspector(false),
         savedInspectorOpen: $.model.compact ? $.model.savedInspectorOpen : false,
       });
     const openInspector = (fields: Partial<PlaygroundPanelModel>) =>
       saved({
         ...fields,
         inspectorOpen: true,
+        tip: tipWithInspector(true),
         savedInspectorOpen: $.model.compact ? $.model.savedInspectorOpen : true,
       });
     const switchRenderer = () =>
@@ -223,7 +266,11 @@ export const PlaygroundPanelNoDeps = PlaygroundPanelDef.make({
       PickedTheme: ({ theme }) => saved({ theme, openControl: null }),
       PickedSpeed: ({ speedTps }) => saved({ speedTps, openControl: null }),
       PickedStability: ({ stability }) => saved({ stability, openControl: null }),
-      RequestedOpenTooltip: ({ tip }) => $.evolve({ tip }),
+      RequestedOpenTooltip: ({ tip }) =>
+        (tip === "inspector" && $.model.inspectorOpen) ||
+        (tip === "close-inspector" && !$.model.inspectorOpen)
+          ? $.model
+          : $.evolve({ tip }),
       RequestedCloseTooltip: ({ tip }) => ($.model.tip === tip ? $.evolve({ tip: null }) : $.model),
       ClickedStream: () => $.evolve({ streaming: !$.model.streaming }),
       ClickedWrap: () => saved({ wrap: !$.model.wrap }),
@@ -269,8 +316,18 @@ export const PlaygroundPanelNoDeps = PlaygroundPanelDef.make({
           return $.model;
         }
         return compact
-          ? $.evolve({ compact, inspectorOpen: false, caretToken: null, hoverToken: null })
-          : $.evolve({ compact, inspectorOpen: $.model.savedInspectorOpen });
+          ? $.evolve({
+              compact,
+              inspectorOpen: false,
+              caretToken: null,
+              hoverToken: null,
+              tip: tipWithInspector(false),
+            })
+          : $.evolve({
+              compact,
+              inspectorOpen: $.model.savedInspectorOpen,
+              tip: tipWithInspector($.model.savedInspectorOpen),
+            });
       },
     });
   },

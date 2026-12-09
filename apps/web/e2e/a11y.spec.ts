@@ -33,6 +33,18 @@ test("Playground tab has no axe violations", async ({ page }) => {
   expect(await violations(page)).toEqual([]);
 });
 
+test("Playground with the inspector closed has no axe violations", async ({ page }) => {
+  await page.goto("./");
+  await ready(page);
+  await page.getByRole("tab", { name: "Playground" }).click();
+  await expect(page.locator("#playground-host-shell [role='textbox']")).toBeVisible();
+  await page.getByRole("button", { name: "Close token inspector" }).click();
+  const toggle = page.locator("[data-inspector-toggle]");
+  await expect(toggle).toBeVisible();
+  await expect.poll(() => toggle.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+  expect(await violations(page)).toEqual([]);
+});
+
 test("Playground with an open combobox has no axe violations", async ({ page }) => {
   await page.goto("./");
   await ready(page);

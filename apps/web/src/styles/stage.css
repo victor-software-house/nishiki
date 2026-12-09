@@ -699,6 +699,83 @@ html.go .bg {
   color: var(--mut);
 }
 
+.nk-pg-editor-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+/* The header leaves 3 px around its buttons, so the ring sits 1 px out and the card never clips it. */
+.nk-pg-editor-actions .nk-pg-icon:focus-visible {
+  outline-offset: 1px;
+}
+
+/*
+ * The inspector toggle's slot, at the right of Wrap lines.
+ * Opening widens it to 28 px, so Wrap lines glides left, and the toggle fades,
+ * scales and sharpens in place at the slot's right edge.
+ * Collapsing is one tier quicker, and the slot hides once it reaches 0 px.
+ */
+.nk-pg-reveal {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  width: 28px;
+  margin-left: 2px;
+  transition:
+    width 160ms var(--ease),
+    margin-left 160ms var(--ease),
+    visibility 0s;
+}
+
+.nk-pg-reveal .nk-pg-icon {
+  transition:
+    color 80ms ease-out,
+    background-color 80ms ease-out,
+    opacity 160ms ease-out 40ms,
+    scale 160ms var(--ease) 40ms,
+    filter 160ms ease-out 40ms;
+}
+
+.nk-pg-reveal[inert] {
+  width: 0;
+  margin-left: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    width 120ms ease-in,
+    margin-left 120ms ease-in,
+    visibility 0s linear 120ms;
+}
+
+.nk-pg-reveal[inert] .nk-pg-icon {
+  opacity: 0;
+  scale: 0.6;
+  filter: blur(2px);
+  color: var(--mut);
+  background-color: transparent;
+  transition:
+    opacity 80ms ease-in,
+    scale 80ms ease-in,
+    filter 80ms ease-in;
+}
+
+/* Reduced motion keeps the fade and drops the travel: the slot snaps and the toggle never scales. */
+@media (prefers-reduced-motion: reduce) {
+  .nk-pg-reveal {
+    transition: none;
+  }
+
+  .nk-pg-reveal[inert] {
+    transition: visibility 0s linear 80ms;
+  }
+
+  .nk-pg-reveal[inert] .nk-pg-icon {
+    scale: none;
+    filter: none;
+  }
+}
+
 /* A 10 px hit target with a hairline that lights up while it is hovered, focused or dragged. */
 .nk-pg-splitter {
   position: relative;
@@ -953,6 +1030,10 @@ html.go .bg {
 
 .ic-check {
   --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.6l3.1 3L13 4.6'/%3E%3C/svg%3E");
+}
+
+.ic-refresh {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.45' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.2 8a5.2 5.2 0 1 1-1.4-3.5L13.5 6'/%3E%3Cpath d='M13.5 2.5V6H10'/%3E%3C/svg%3E");
 }
 
 .copy {
@@ -1804,14 +1885,101 @@ html.go .scene .stage::before {
   flex: 1 1 auto;
 }
 
-.cmds {
-  gap: 4px;
+.nk-sb-strip {
+  gap: 10px;
 }
 
-.cmds .ff-btn,
-.cmds .ff-select-trigger {
+.nk-sb-title {
+  flex: 0 0 auto;
+}
+
+.nk-sb-strip .ff-badge {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nk-sb-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.nk-sb-actions .ff-select-trigger {
   height: 28px;
   font: 11.5px var(--mono);
+}
+
+.nk-sb-cmds {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 22px 0 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  border-bottom: 0.5px solid var(--hair);
+  scrollbar-width: none;
+  mask-image: linear-gradient(
+    to right,
+    #000 0,
+    #000 calc(100% - 28px),
+    transparent 100%
+  );
+}
+
+@media (max-width: 580px) {
+  .nk-sb-strip .dots,
+  .nk-sb-title {
+    display: none;
+  }
+}
+
+.nk-sb-cmds::-webkit-scrollbar {
+  display: none;
+}
+
+.nk-sb-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border: 0.5px solid rgb(255 255 255 / 0.1);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.04);
+  color: var(--mut);
+  font: 11.5px/1 var(--mono);
+  white-space: nowrap;
+  transition:
+    color 120ms ease-out,
+    background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    transform 80ms ease-out;
+}
+
+.nk-sb-chip-prompt {
+  color: var(--accent);
+  opacity: 0.85;
+}
+
+@media (hover: hover) {
+  .nk-sb-chip:hover {
+    color: var(--ink);
+    background: rgb(255 255 255 / 0.09);
+    border-color: rgb(255 255 255 / 0.2);
+  }
+}
+
+.nk-sb-chip:active {
+  transform: scale(0.98);
 }
 
 .card {
