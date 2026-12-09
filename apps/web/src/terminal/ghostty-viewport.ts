@@ -5,31 +5,52 @@ import type {
 } from "@victor-software-house/ghostty-wasm/abi";
 import {
   allocOpaqueHandle,
-  GHOSTTY_STYLE_FLAG_BOLD,
-  GHOSTTY_STYLE_FLAG_FAINT,
-  GHOSTTY_STYLE_FLAG_INVERSE,
-  GHOSTTY_STYLE_FLAG_INVISIBLE,
-  GHOSTTY_STYLE_FLAG_ITALIC,
-  GHOSTTY_STYLE_FLAG_STRIKETHROUGH,
-  GHOSTTY_STYLE_UNDERLINE_MASK,
-  GhosttyCellWide,
   GhosttyRenderStateData,
   GhosttyRenderStateDirty,
   GhosttyRenderStateRowCellsData,
   GhosttyRenderStateRowData,
-  GhosttyResult,
   GhosttyRowData,
   GhosttyTerminalData,
   GhosttyTerminalOption,
   GhosttyTerminalScrollViewportTag,
-  instantiateGhosttyVt,
   parseHexRgb,
 } from "@victor-software-house/ghostty-wasm/abi";
-import ghosttyVtSmallWasmUrl from "@victor-software-house/ghostty-wasm/ghostty-vt-small.wasm?url";
 import { requestFrame } from "@/stage/frame-clock";
 import type { ColourLift } from "@/stage/look";
 import type { CaretSample } from "@/stage/sparks";
+import type { WasmPaintBuffers } from "@/terminal/canvas-painter";
+import { paintRowCells, paintRowSelection, readCellGlyph } from "@/terminal/canvas-painter";
 import { followScrollTop } from "@/terminal/follow";
+import { ensureGhosttyReady, getGhosttyExportsSync } from "@/terminal/ghostty-loader";
+import type { CellMetrics, CellStyle, GridSize, ThemePalette } from "@/terminal/palettes";
+import {
+  CURSOR_HEX,
+  DEFAULT_CELL,
+  getTermFont,
+  measureCell,
+  registerThemePalettes,
+  resolvePalette,
+  THEME_PALETTES,
+} from "@/terminal/palettes";
+import type {
+  GlyphRow,
+  GridPoint,
+  GridSelection,
+  GridSpan,
+  SelectUnit,
+} from "@/terminal/selection";
+import {
+  computeSelectionSpan,
+  formatSelectedText,
+  MULTI_CLICK_MS,
+  MULTI_CLICK_PX,
+  pointIndex,
+  spacer,
+} from "@/terminal/selection";
+import { keyEventToVt } from "@/terminal/vt-keys";
+
+export type { CellMetrics, CellStyle, GridSize, ThemePalette };
+export { ensureGhosttyReady, measureCell, registerThemePalettes, resolvePalette, THEME_PALETTES };
 
 export interface ScrollbarInfo {
   readonly total: number;
@@ -37,156 +58,9 @@ export interface ScrollbarInfo {
   readonly len: number;
 }
 
-export interface ThemePalette {
-  readonly bg: string;
-  readonly fg: string;
-}
-
-export interface CellMetrics {
-  readonly width: number;
-  readonly height: number;
-  readonly ascent: number;
-}
-
-export interface GridSize {
-  readonly cols: number;
-  readonly rows: number;
-}
-
-export const THEME_PALETTES = {
-  "github-dark-default": { bg: "#0d1117", fg: "#e6edf3" },
-  "github-dark": { bg: "#24292e", fg: "#e1e4e8" },
-  monokai: { bg: "#272822", fg: "#f8f8f2" },
-  "tokyo-night": { bg: "#1a1b26", fg: "#c0caf5" },
-  "catppuccin-mocha": { bg: "#1e1e2e", fg: "#cdd6f4" },
-  "rose-pine": { bg: "#191724", fg: "#e0def4" },
-  dracula: { bg: "#282a36", fg: "#f8f8f2" },
-  nord: { bg: "#2e3440", fg: "#d8dee9" },
-  "vitesse-dark": { bg: "#121212", fg: "#dbd7ca" },
-} as const satisfies Record<string, ThemePalette>;
-
-const dynamicPalettes = new Map<string, ThemePalette>();
-
-export function registerThemePalettes(
-  themes: ReadonlyArray<{ readonly name: string; readonly bg: string; readonly fg: string }>,
-): void {
-  for (const t of themes) {
-    dynamicPalettes.set(t.name, { bg: t.bg, fg: t.fg });
-  }
-}
-
-export function resolvePalette(name: string): ThemePalette {
-  const dyn = dynamicPalettes.get(name);
-  if (dyn) {
-    return dyn;
-  }
-  const entry = Object.entries(THEME_PALETTES).find(([k]) => k === name);
-  return entry ? entry[1] : THEME_PALETTES["github-dark-default"];
-}
-
-let cachedGhosttyPromise: Promise<LibGhosttyVtExports> | null = null;
-let cachedGhosttyExports: LibGhosttyVtExports | null = null;
-
-export function ensureGhosttyReady(): Promise<void> {
-  if (!cachedGhosttyPromise) {
-    cachedGhosttyPromise = instantiateGhosttyVt(ghosttyVtSmallWasmUrl)
-      .then((api) => {
-        cachedGhosttyExports = api;
-        return api;
-      })
-      .catch((error_: unknown) => {
-        cachedGhosttyPromise = null;
-        throw error_;
-      });
-  }
-  return cachedGhosttyPromise.then(() => undefined);
-}
-
-/** The terminal's font size and line height, as a multiple of the font size. */
-export interface CellStyle {
-  readonly fontSize: number;
-  readonly lineHeight: number;
-}
-
-const DEFAULT_CELL: CellStyle = { fontSize: 14, lineHeight: 1.42 };
 const defaultCell = (): CellStyle => DEFAULT_CELL;
-const CURSOR_HEX = "#e3b341";
 
 const encoder = new TextEncoder();
-const decoder = new TextDecoder();
-
-function getTermFont(): string {
-  const raw = getComputedStyle(document.documentElement).getPropertyValue("--term-font").trim();
-  return raw || '"Geist Mono", ui-monospace, Menlo, monospace';
-}
-
-export function measureCell(style: CellStyle = DEFAULT_CELL): CellMetrics {
-  const fontSize = style.fontSize;
-  const dpr = window.devicePixelRatio || 1;
-  const ctx = document.createElement("canvas").getContext("2d");
-  if (!ctx) {
-    return { width: 8.4, height: Math.ceil(fontSize * style.lineHeight), ascent: fontSize };
-  }
-  ctx.font = `400 ${fontSize}px ${getTermFont()}`;
-  const m = ctx.measureText("M");
-  const width = Math.max(5, Math.round(m.width * dpr) / dpr);
-  const rawH =
-    m.fontBoundingBoxAscent > 0 && m.fontBoundingBoxDescent >= 0
-      ? m.fontBoundingBoxAscent + m.fontBoundingBoxDescent
-      : fontSize * 1.25;
-  const height = Math.max(fontSize + 4, Math.ceil(Math.max(rawH, fontSize * style.lineHeight)));
-  const ascent = Math.round((height - rawH) * 0.5 + (m.fontBoundingBoxAscent || fontSize * 0.85));
-  return { width, height, ascent };
-}
-
-function rgbCss(r: number, g: number, b: number): string {
-  return `rgb(${r} ${g} ${b})`;
-}
-
-function keyEventToVt(ev: KeyboardEvent): string | null {
-  if (ev.metaKey) {
-    return null;
-  }
-  if (ev.ctrlKey && !ev.altKey && ev.key.length === 1) {
-    const code = ev.key.toUpperCase().charCodeAt(0);
-    if (code >= 64 && code <= 95) {
-      return String.fromCharCode(code - 64);
-    }
-  }
-  switch (ev.key) {
-    case "Enter":
-      return "\r";
-    case "Backspace":
-      return "\u007f";
-    case "Tab":
-      return ev.shiftKey ? "\u001b[Z" : "\t";
-    case "Escape":
-      return "\u001b";
-    case "ArrowUp":
-      return "\u001b[A";
-    case "ArrowDown":
-      return "\u001b[B";
-    case "ArrowRight":
-      return "\u001b[C";
-    case "ArrowLeft":
-      return "\u001b[D";
-    case "Home":
-      return "\u001b[H";
-    case "End":
-      return "\u001b[F";
-    case "Delete":
-      return "\u001b[3~";
-    case "PageUp":
-      return "\u001b[5~";
-    case "PageDown":
-      return "\u001b[6~";
-    default:
-      if (ev.key.length === 1 && !ev.ctrlKey && !ev.altKey) {
-        return ev.key;
-      }
-      return null;
-  }
-}
 
 export interface GhosttyHostOptions {
   readonly scrollback: number;
@@ -208,82 +82,6 @@ export interface GhosttyHostOptions {
    */
   readonly fitHeight?: (rowHeight: number) => number;
   readonly colours?: ColourLift;
-}
-
-/** A boundary between two cells: a line of the scrollback and a column from 0 to the column count. */
-/** A cell boundary on a scrollback line: `col` 0 is the left edge, `col` cols the right edge. */
-interface GridEdge {
-  readonly line: number;
-  readonly col: number;
-}
-
-/** A pointer position: its nearest cell boundary, and the cell under it. */
-interface GridPoint extends GridEdge {
-  readonly cell: number;
-}
-
-/** The glyphs of one scrollback line, and whether it wraps onto the next. */
-interface GlyphRow {
-  readonly cells: ReadonlyArray<string>;
-  readonly wrapped: boolean;
-}
-
-/** What a drag selects: cells, whole words or whole lines, as one, two or three clicks start it. */
-type SelectUnit = "cell" | "word" | "line";
-
-interface GridSelection {
-  readonly anchor: GridPoint;
-  readonly head: GridPoint;
-  readonly unit: SelectUnit;
-}
-
-/** The selected span, from `start` up to `end`, both boundaries. */
-interface GridSpan {
-  readonly start: GridEdge;
-  readonly end: GridEdge;
-}
-
-/** The characters that end a word for a double click, as Ghostty's `selection-word-chars` default. */
-const WORD_BREAKS: ReadonlySet<string> = new Set([
-  " ",
-  "\t",
-  "'",
-  '"',
-  "│",
-  "`",
-  "|",
-  ":",
-  ";",
-  ",",
-  "(",
-  ")",
-  "[",
-  "]",
-  "{",
-  "}",
-  "<",
-  ">",
-  "$",
-]);
-const SELECTION_FILL = "rgb(120 160 225 / 0.34)";
-/** Presses this close in time and place count as one double or triple click; pointer events carry no click count. */
-const MULTI_CLICK_MS = 400;
-const MULTI_CLICK_PX = 4;
-
-/** Whether the cell at `col` belongs to a word, for a double click; a wide glyph's spacer goes with its glyph. */
-function wordCell(cells: ReadonlyArray<string>, col: number): boolean {
-  const glyph = cells[col] ?? " ";
-  return glyph === "" ? col > 0 && wordCell(cells, col - 1) : !WORD_BREAKS.has(glyph);
-}
-
-/** Whether a raw cell's high word marks a spacer: the second cell of a wide glyph, or the cell it skips at a line end. */
-function spacer(hi32: number): boolean {
-  const wide = (hi32 >>> 10) & 0x3;
-  return wide === GhosttyCellWide.SPACER_TAIL || wide === GhosttyCellWide.SPACER_HEAD;
-}
-
-function pointIndex(point: GridEdge, cols: number): number {
-  return point.line * (cols + 1) + point.col;
 }
 
 interface CursorState {
@@ -332,6 +130,7 @@ export class GhosttyViewport {
   private readonly fgPtr: number;
   private readonly bgPtr: number;
   private readonly cellRawPtr: number;
+  private readonly paintBuffers: WasmPaintBuffers;
 
   private metrics: CellMetrics;
   private dpr: number;
@@ -401,7 +200,7 @@ export class GhosttyViewport {
   rows = 0;
 
   constructor(host: HTMLElement, opts: GhosttyHostOptions) {
-    const api = cachedGhosttyExports;
+    const api = getGhosttyExportsSync();
     if (!api) {
       throw new Error("ensureGhosttyReady() must resolve before constructing GhosttyViewport");
     }
@@ -444,6 +243,17 @@ export class GhosttyViewport {
     this.fgPtr = api.ghostty_wasm_alloc(4);
     this.bgPtr = api.ghostty_wasm_alloc(4);
     this.cellRawPtr = api.ghostty_wasm_alloc(16);
+    this.paintBuffers = {
+      rowIt: this.rowIt,
+      rowCells: this.rowCells,
+      handleBufPtr: this.handleBufPtr,
+      cellRawPtr: this.cellRawPtr,
+      stylePtr: this.stylePtr,
+      fgPtr: this.fgPtr,
+      bgPtr: this.bgPtr,
+      gbufPtr: this.gbufPtr,
+      utf8Ptr: this.utf8Ptr,
+    };
 
     if (opts.scrollback > 0) {
       new DataView(api.memory.buffer).setUint32(this.scratchPtr, opts.scrollback, true);
@@ -1222,165 +1032,30 @@ export class GhosttyViewport {
     this.full = true;
   }
 
-  /**
-   * Paints the cells of the row iterator's current row at `rowY`.
-   *
-   * The wide-character kind comes from the packed u64 cell: bits 42 and 43, bits 10 and 11 of its high u32.
-   * Reading it there avoids a BigInt and an extra call into the module.
-   * The style flags sit at offset 12 of the 16-byte style.
-   */
   private paintCells(rowY: number): void {
-    const api = this.api;
-    const ctx = this.ctx;
-    const cellW = this.metrics.width;
-    const cellH = this.metrics.height;
-    const ascent = this.metrics.ascent;
-    const lift = this.colours;
-    const plainBg = this.bgRgb;
-
-    new DataView(api.memory.buffer).setUint32(this.handleBufPtr, this.rowCells, true);
-    api.ghostty_render_state_row_get(
-      this.rowIt,
-      GhosttyRenderStateRowData.CELLS,
-      this.handleBufPtr,
+    paintRowCells(
+      {
+        api: this.api,
+        buffers: this.paintBuffers,
+        ctx: this.ctx,
+        metrics: this.metrics,
+        cell: this.cell,
+        fontBase: this.fontBase,
+        fgRgb: this.fgRgb,
+        bgRgb: this.bgRgb,
+        colours: this.colours,
+      },
+      rowY,
     );
-
-    let col = 0;
-    let lastFont = "";
-
-    while (api.ghostty_render_state_row_cells_next(this.rowCells) !== 0) {
-      api.ghostty_render_state_row_cells_get(
-        this.rowCells,
-        GhosttyRenderStateRowCellsData.RAW,
-        this.cellRawPtr,
-      );
-      const hi32 = new DataView(api.memory.buffer).getUint32(this.cellRawPtr + 4, true);
-      const wideKind = (hi32 >>> 10) & 0x3;
-      if (wideKind === GhosttyCellWide.SPACER_TAIL) {
-        col += 1;
-        continue;
-      }
-      const spanCols = wideKind === GhosttyCellWide.WIDE ? 2 : 1;
-
-      api.ghostty_render_state_row_cells_get(
-        this.rowCells,
-        GhosttyRenderStateRowCellsData.STYLE,
-        this.stylePtr,
-      );
-      const flags = new DataView(api.memory.buffer).getUint16(this.stylePtr + 12, true);
-      const bold = (flags & GHOSTTY_STYLE_FLAG_BOLD) !== 0;
-      const italic = (flags & GHOSTTY_STYLE_FLAG_ITALIC) !== 0;
-      const faint = (flags & GHOSTTY_STYLE_FLAG_FAINT) !== 0;
-      const inverse = (flags & GHOSTTY_STYLE_FLAG_INVERSE) !== 0;
-      const invisible = (flags & GHOSTTY_STYLE_FLAG_INVISIBLE) !== 0;
-      const strike = (flags & GHOSTTY_STYLE_FLAG_STRIKETHROUGH) !== 0;
-      const underline = (flags & GHOSTTY_STYLE_UNDERLINE_MASK) !== 0;
-
-      const hasFg =
-        api.ghostty_render_state_row_cells_get(
-          this.rowCells,
-          GhosttyRenderStateRowCellsData.FG_COLOR,
-          this.fgPtr,
-        ) === GhosttyResult.SUCCESS;
-      const hasBg =
-        api.ghostty_render_state_row_cells_get(
-          this.rowCells,
-          GhosttyRenderStateRowCellsData.BG_COLOR,
-          this.bgPtr,
-        ) === GhosttyResult.SUCCESS;
-      const memU8 = new Uint8Array(api.memory.buffer);
-      let fr = hasFg ? (memU8[this.fgPtr] ?? this.fgRgb.r) : this.fgRgb.r;
-      let fg = hasFg ? (memU8[this.fgPtr + 1] ?? this.fgRgb.g) : this.fgRgb.g;
-      let fb = hasFg ? (memU8[this.fgPtr + 2] ?? this.fgRgb.b) : this.fgRgb.b;
-
-      let drawBg = hasBg;
-      let br = hasBg ? (memU8[this.bgPtr] ?? this.bgRgb.r) : this.bgRgb.r;
-      let bg = hasBg ? (memU8[this.bgPtr + 1] ?? this.bgRgb.g) : this.bgRgb.g;
-      let bb = hasBg ? (memU8[this.bgPtr + 2] ?? this.bgRgb.b) : this.bgRgb.b;
-
-      if (inverse) {
-        const tr = fr;
-        const tg = fg;
-        const tb = fb;
-        fr = br;
-        fg = bg;
-        fb = bb;
-        br = tr;
-        bg = tg;
-        bb = tb;
-        drawBg = true;
-      }
-
-      const x = col * cellW;
-      const w = spanCols * cellW;
-
-      if (drawBg && !inverse && br === plainBg.r && bg === plainBg.g && bb === plainBg.b) {
-        drawBg = false;
-      }
-      if (drawBg) {
-        ctx.fillStyle = rgbCss(br, bg, bb);
-        ctx.fillRect(x, rowY, Math.ceil(w), cellH);
-      }
-
-      const glyph = invisible ? null : this.cellGlyph();
-      if (glyph !== null && glyph !== " ") {
-        const fontSpec = `${italic ? "italic " : ""}${bold ? "600 " : "400 "}${this.cell.fontSize}px ${this.fontBase}`;
-        if (fontSpec !== lastFont) {
-          ctx.font = fontSpec;
-          lastFont = fontSpec;
-        }
-        ctx.fillStyle = lift && !inverse ? lift.css(fr, fg, fb) : rgbCss(fr, fg, fb);
-        ctx.globalAlpha = faint ? 0.55 : 1;
-        ctx.fillText(glyph, x, rowY + ascent);
-        ctx.globalAlpha = 1;
-      }
-
-      if (underline) {
-        ctx.fillStyle = rgbCss(fr, fg, fb);
-        ctx.fillRect(x, rowY + ascent + 2, Math.ceil(w), 1);
-      }
-      if (strike) {
-        ctx.fillStyle = rgbCss(fr, fg, fb);
-        ctx.fillRect(x, rowY + Math.round(cellH * 0.52), Math.ceil(w), 1);
-      }
-
-      col += spanCols;
-    }
   }
 
-  /** The grapheme cluster of the cell iterator's current cell, or null when it has none. */
   private cellGlyph(): string | null {
-    const api = this.api;
-    const dv = new DataView(api.memory.buffer);
-    dv.setUint32(this.gbufPtr, this.utf8Ptr, true);
-    dv.setUint32(this.gbufPtr + 4, 64, true);
-    dv.setUint32(this.gbufPtr + 8, 0, true);
-    const rc = api.ghostty_render_state_row_cells_get(
-      this.rowCells,
-      GhosttyRenderStateRowCellsData.GRAPHEMES_UTF8,
-      this.gbufPtr,
-    );
-    const len = new DataView(api.memory.buffer).getUint32(this.gbufPtr + 8, true);
-    if (rc !== GhosttyResult.SUCCESS || len === 0) {
-      return null;
-    }
-    return decoder.decode(new Uint8Array(api.memory.buffer, this.utf8Ptr, len));
+    return readCellGlyph(this.api, this.paintBuffers);
   }
 
   /** Fills the selected columns of scrollback line `line`, drawn at `rowY`. */
   private paintSelection(line: number, rowY: number): void {
-    const span = this.span;
-    if (!span || line < span.start.line || line > span.end.line) {
-      return;
-    }
-    const from = line === span.start.line ? span.start.col : 0;
-    const to = line === span.end.line ? span.end.col : this.cols;
-    if (to <= from) {
-      return;
-    }
-    const cellW = this.metrics.width;
-    this.ctx.fillStyle = SELECTION_FILL;
-    this.ctx.fillRect(from * cellW, rowY, (to - from) * cellW, this.metrics.height);
+    paintRowSelection(this.ctx, this.span, this.cols, this.metrics, line, rowY);
   }
 
   /** The cell boundary and the cell under a point on the screen, in scrollback lines. */
@@ -1426,33 +1101,7 @@ export class GhosttyViewport {
 
   /** The span a selection covers, with words and lines grown to their edges. */
   private spanOf(sel: GridSelection): GridSpan {
-    const anchorIndex = pointIndex(sel.anchor, this.cols);
-    const headIndex = pointIndex(sel.head, this.cols);
-    const forward =
-      anchorIndex < headIndex || (anchorIndex === headIndex && sel.anchor.cell <= sel.head.cell);
-    const first = forward ? sel.anchor : sel.head;
-    const last = forward ? sel.head : sel.anchor;
-    if (sel.unit === "line") {
-      return { start: { line: first.line, col: 0 }, end: { line: last.line, col: this.cols } };
-    }
-    if (sel.unit === "cell") {
-      return { start: first, end: last };
-    }
-    const firstCells = this.wordRow(first.line);
-    const lastCells = last.line === first.line ? firstCells : this.wordRow(last.line);
-    let startCol = first.cell;
-    if (wordCell(firstCells, startCol)) {
-      while (startCol > 0 && wordCell(firstCells, startCol - 1)) {
-        startCol -= 1;
-      }
-    }
-    let endCol = (last.line === first.line ? Math.max(last.cell, startCol) : last.cell) + 1;
-    if (wordCell(lastCells, endCol - 1)) {
-      while (endCol < this.cols && wordCell(lastCells, endCol)) {
-        endCol += 1;
-      }
-    }
-    return { start: { line: first.line, col: startCol }, end: { line: last.line, col: endCol } };
+    return computeSelectionSpan(sel, this.cols, (line) => this.wordRow(line));
   }
 
   /**
@@ -1542,22 +1191,7 @@ export class GhosttyViewport {
       return "";
     }
     const lines = this.readGlyphs(span.start.line, span.end.line);
-    let text = "";
-    for (const [i, { cells, wrapped }] of lines.entries()) {
-      const line = span.start.line + i;
-      const from = line === span.start.line ? span.start.col : 0;
-      const to = line === span.end.line ? span.end.col : this.cols;
-      const chunk = cells.slice(from, to).join("");
-      if (line < span.end.line && wrapped) {
-        text += chunk;
-      } else {
-        text += chunk.trimEnd();
-      }
-      if (line < span.end.line && !wrapped) {
-        text += "\n";
-      }
-    }
-    return text;
+    return formatSelectedText(span, this.cols, lines);
   }
 
   focus(): void {
