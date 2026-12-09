@@ -13,6 +13,7 @@ import {
   GhosttyResult,
 } from "@victor-software-house/ghostty-wasm/abi";
 import type { ColourLift } from "@/stage/look";
+import { drawBoxDrawing } from "@/terminal/box-drawing";
 import type { CellMetrics, CellStyle } from "@/terminal/palettes";
 import { rgbCss } from "@/terminal/palettes";
 import type { GridSpan } from "@/terminal/selection";
@@ -252,7 +253,9 @@ export function paintRowCells(paint: RowPaintContext, rowY: number): void {
         ctx.globalAlpha = alpha;
         lastAlpha = alpha;
       }
-      ctx.fillText(glyph, x, rowY + ascent);
+      if (glyph.length !== 1 || !drawBoxDrawing(ctx, glyph.charCodeAt(0), x, rowY, w, cellH)) {
+        ctx.fillText(glyph, x, rowY + ascent);
+      }
     }
 
     if (underline || strike) {

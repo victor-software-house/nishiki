@@ -37,7 +37,7 @@ export const THEME_PALETTES = {
   "vitesse-dark": { bg: "#121212", fg: "#dbd7ca", scheme: "dark" },
 } as const satisfies Record<string, ThemePalette>;
 
-export const DEFAULT_CELL: CellStyle = { fontSize: 14, lineHeight: 1.42 };
+export const DEFAULT_CELL: CellStyle = { fontSize: 14, lineHeight: 1.35 };
 export const CURSOR_HEX = "#e3b341";
 
 const dynamicPalettes = new Map<string, ThemePalette>();
@@ -222,14 +222,14 @@ export function getTermFont(): string {
 
 export function measureCell(style: CellStyle = DEFAULT_CELL): CellMetrics {
   const fontSize = style.fontSize;
-  const dpr = window.devicePixelRatio || 1;
   const ctx = document.createElement("canvas").getContext("2d");
   if (!ctx) {
     return { width: 8.4, height: Math.ceil(fontSize * style.lineHeight), ascent: fontSize };
   }
   ctx.font = `400 ${fontSize}px ${getTermFont()}`;
   const m = ctx.measureText("M");
-  const width = Math.max(5, Math.round(m.width * dpr) / dpr);
+  const avg = ctx.measureText("MMMMMMMMMM").width / 10;
+  const width = Math.max(5, avg > 0 ? avg : m.width);
   const rawH =
     m.fontBoundingBoxAscent > 0 && m.fontBoundingBoxDescent >= 0
       ? m.fontBoundingBoxAscent + m.fontBoundingBoxDescent

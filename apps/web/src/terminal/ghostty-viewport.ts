@@ -533,7 +533,12 @@ export class GhosttyViewport {
         if (this.host.clientWidth < 32) {
           return;
         }
-        const before = { cols: this.cols, rows: this.rows, rowHeight: this.metrics.height };
+        const before = {
+          cols: this.cols,
+          rows: this.rows,
+          cellWidth: this.metrics.width,
+          rowHeight: this.metrics.height,
+        };
         this.cell = this.cellStyle();
         this.metrics = measureCell(this.cell);
         this.dpr = window.devicePixelRatio || 1;
@@ -541,6 +546,7 @@ export class GhosttyViewport {
         if (
           before.cols === this.cols &&
           before.rows === this.rows &&
+          before.cellWidth === this.metrics.width &&
           before.rowHeight === this.metrics.height
         ) {
           this.wake();
@@ -569,7 +575,14 @@ export class GhosttyViewport {
     if (this.fitHeight) {
       window.addEventListener("resize", onResize);
     }
+    let fontsCancelled = false;
+    void document.fonts?.ready.then(() => {
+      if (!fontsCancelled) {
+        onResize();
+      }
+    });
     this.cleanupFns.push(() => {
+      fontsCancelled = true;
       clearTimeout(resizeTimer);
       ro.disconnect();
       window.removeEventListener("resize", onResize);
