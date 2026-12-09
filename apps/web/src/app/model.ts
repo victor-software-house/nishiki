@@ -82,6 +82,7 @@ export const WorkbenchMsg = UiSchema.TaggedEnum({
   PlaybackEnded: {},
   SeekMs: { targetMs: Schema.Number },
   StepMs: { deltaMs: Schema.Number },
+  StepApplied: { paused: Schema.Boolean },
   ResizedStream: { cols: Schema.Number, rows: Schema.Number },
   SetOpenSelect: { key: Schema.NullOr(Schema.String) },
   OpenPalette: {},
