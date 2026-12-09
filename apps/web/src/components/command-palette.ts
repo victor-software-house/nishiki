@@ -83,7 +83,7 @@ export function CommandPalette<Msg>(
               h.div
                 .class("palette-list")
                 .attr("data-fluid-hover-container", "")
-                .onMount(FluidHoverMount({}))
+                .onMount(FluidHoverMount({ scope: "command-palette" }))
                 .children(
                   grouped.length === 0
                     ? h.div.class("palette-empty").children("No matching commands.")

@@ -1,5 +1,5 @@
 import { Component, Mount } from "@effect/ui";
-import { Effect } from "effect";
+import { Effect, Schema } from "effect";
 import { animate } from "motion";
 import { prefersReducedMotion, spring } from "@/lib/springs";
 
@@ -9,7 +9,7 @@ import { prefersReducedMotion, spring } from "@/lib/springs";
  */
 export const FluidHoverMount = Mount.make(
   "FluidHoverMount",
-  { args: {} },
+  { args: { scope: Schema.String } },
   (container: HTMLElement) =>
     Effect.acquireRelease(
       Effect.sync(() => mountFluidHover(container)),

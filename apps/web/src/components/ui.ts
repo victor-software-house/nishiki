@@ -1,6 +1,6 @@
 import type { View } from "@effect/ui";
 import type { Html } from "@effect/ui/html";
-import { Select as KitSelect, Switch as KitSwitch, Tabs as KitTabs } from "@effect/ui-kit";
+import { Button as KitButton, Select as KitSelect, Switch as KitSwitch } from "@effect/ui-kit";
 import { FluidHoverMount } from "@/lib/fluid-hover";
 
 export function KeyCap<Msg>(h: Html.H<Msg>, label: string) {
@@ -30,18 +30,18 @@ export interface FluidButtonProps<Msg> {
 
 export function FluidButton<Msg>(h: Html.H<Msg>, props: FluidButtonProps<Msg>) {
   const variant = props.variant ?? "secondary";
-  return h.button
+  return KitButton(h, {
+    props: { disabled: props.disabled ?? false, type: "button" },
+    onPress: props.onPress,
+  })
     .class(`ff-btn ${props.className ?? ""}`.trim())
     .attrs({
-      type: "button",
       "data-variant": variant,
       "data-active": props.active ? "true" : "false",
       "data-icon-only": props.iconOnly ? "true" : "false",
       title: props.title ?? props.label,
       "aria-label": props.title ?? props.label,
-      disabled: props.disabled ? "" : undefined,
     })
-    .on("click", props.onPress)
     .children(
       props.iconOnly ? props.label : GhostWeight(h, props.label),
       props.shortcut ? KeyCap(h, props.shortcut) : null,
@@ -59,76 +59,21 @@ export interface FluidBadgeProps<Msg> {
 export function FluidBadge<Msg>(h: Html.H<Msg>, props: FluidBadgeProps<Msg>) {
   const tone = props.tone ?? "neutral";
   if (props.onPress !== undefined) {
-    return h.button
+    return KitButton(h, {
+      props: { type: "button" },
+      onPress: props.onPress,
+    })
       .class("ff-badge ff-badge-btn")
       .attrs({
-        type: "button",
         "data-tone": tone,
         title: props.title ?? props.text,
       })
-      .on("click", props.onPress)
       .children(props.dot ? h.span.class("ff-dot").attr("aria-hidden", "true") : null, props.text);
   }
   return h.span
     .class("ff-badge")
     .attrs({ "data-tone": tone, title: props.title })
     .children(props.dot ? h.span.class("ff-dot").attr("aria-hidden", "true") : null, props.text);
-}
-
-export interface TabOption {
-  readonly value: string;
-  readonly label: string;
-  readonly shortcut?: string;
-}
-
-export function FluidTabs<Msg>(
-  h: Html.H<Msg>,
-  props: {
-    readonly key: string;
-    readonly value: string;
-    readonly label: string;
-    readonly items: ReadonlyArray<TabOption>;
-    readonly onSelect: (value: string) => Msg;
-  },
-) {
-  return KitTabs(h, {
-    key: props.key,
-    props: {
-      value: props.value,
-      tabs: props.items.map(({ value }) => ({ value })),
-      keepMounted: true,
-    },
-    onEmit: {
-      Selected: ({ value }) => props.onSelect(value),
-    },
-    view: (tabs) =>
-      tabs.root(h.div).children(
-        tabs
-          .list(
-            h.div
-              .class("ff-tabs-list")
-              .attrs({ "aria-label": props.label, "data-fluid-hover-container": "" })
-              .onMount(FluidHoverMount({})),
-          )
-          .children(
-            tabs.indicator(h.div.class("ff-tabs-indicator")),
-            ...props.items.map((item) =>
-              tabs
-                .tab({
-                  value: item.value,
-                  element: h.button
-                    .key(item.value)
-                    .class("ff-tab")
-                    .attr("data-fluid-hover-item", ""),
-                })
-                .children(
-                  GhostWeight(h, item.label),
-                  item.shortcut ? KeyCap(h, item.shortcut) : null,
-                ),
-            ),
-          ),
-      ),
-  });
 }
 
 export interface SelectOption {
@@ -211,7 +156,7 @@ export function FluidSelect<Msg>(
               h.div
                 .class("ff-popup")
                 .attr("data-fluid-hover-container", "")
-                .onMount(FluidHoverMount({})),
+                .onMount(FluidHoverMount({ scope: props.key })),
             )
             .children(
               select.list(h.div).children(

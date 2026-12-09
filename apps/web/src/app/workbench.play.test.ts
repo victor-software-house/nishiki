@@ -109,6 +109,71 @@ describe("Workbench Play (TestHost)", () => {
     }).pipe(Effect.scoped, Effect.provide(TestHost.layer())),
   );
 
+  it.effect("toggles loop playback inside TuneDialog and forwards ControlStream", () =>
+    Effect.gen(function* () {
+      const { layer, recorded } = makeRecordedCommandLayer();
+      const play = yield* Play.make(Workbench, sampleWorkbenchProps).pipe(Effect.provide(layer));
+
+      assert.isTrue(play.root.model()?.loop);
+      yield* play.click(Locator.text("Options", { exact: true }));
+      yield* play.click(Locator.attr("title", "Frame cap, budget, lag, depth and loop"));
+      assert.isTrue(play.root.model()?.tuneOpen);
+
+      yield* play.click(Locator.attr("role", "switch"));
+      assert.isFalse(play.root.model()?.loop);
+      assert.isTrue(
+        recorded.some(
+          (r) =>
+            r.kind === "ControlStream" &&
+            typeof r.args === "object" &&
+            r.args !== null &&
+            "action" in r.args &&
+            r.args.action === "updatePacing" &&
+            "loop" in r.args &&
+            r.args.loop === false,
+        ),
+      );
+    }).pipe(Effect.scoped, Effect.provide(TestHost.layer())),
+  );
+
+  it.effect("produces the exact same timeline under every TestHost flush order", () =>
+    Effect.gen(function* () {
+      const flushes: ReadonlyArray<TestHost.Flush> = ["queued", "first", "last", { seed: 42 }];
+      const summaries: Array<string> = [];
+
+      for (const flush of flushes) {
+        const snapshot = yield* Effect.gen(function* () {
+          const { layer, recorded } = makeRecordedCommandLayer();
+          const play = yield* Play.make(Workbench, sampleWorkbenchProps).pipe(
+            Effect.provide(layer),
+          );
+          yield* play.click(Locator.attr("aria-label", "Pause (Space)"));
+          yield* play.click(Locator.attr("aria-label", "Restart (R)"));
+          yield* play.click(Locator.text("Options", { exact: true }));
+          yield* play.click(Locator.attr("title", "Frame cap, budget, lag, depth and loop"));
+          yield* play.click(Locator.attr("role", "switch"));
+          yield* play.click(tabNamed("Sandbox"));
+          yield* play.click(Locator.text("Boot Linux 7.x", { exact: true }));
+          yield* play.mounted(MountLinuxSandbox, { status: "Linux 7.x ready", ready: true });
+          const model = play.root.model();
+          return JSON.stringify({
+            tab: model?.tab,
+            paused: model?.paused,
+            loop: model?.loop,
+            sandboxReady: model?.sandboxReady,
+            sandboxStatus: model?.sandboxStatus,
+            commands: recorded.map((r) => r.kind),
+          });
+        }).pipe(Effect.scoped, Effect.provide(TestHost.layer({ flush })));
+        summaries.push(snapshot);
+      }
+
+      for (const summary of summaries.slice(1)) {
+        assert.strictEqual(summary, summaries[0]);
+      }
+    }),
+  );
+
   it.effect("mounts named WorkbenchCases cleanly", () =>
     Effect.gen(function* () {
       const stream = yield* Play.fromCase(WorkbenchCases.streamDefault);

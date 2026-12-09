@@ -53,7 +53,7 @@ export function FlickerInspector<Msg>(
               h.div
                 .class("max-h-[340px] overflow-y-auto p-2 flex flex-col gap-1")
                 .attr("data-fluid-hover-container", "")
-                .onMount(FluidHoverMount({}))
+                .onMount(FluidHoverMount({ scope: "flicker-inspector" }))
                 .children(
                   items.length === 0
                     ? h.div
