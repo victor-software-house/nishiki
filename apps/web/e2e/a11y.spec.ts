@@ -6,48 +6,46 @@ async function ready(page: Page): Promise<void> {
   await expect(page.locator("html")).toHaveClass(/\bsettled\b/, { timeout: 10_000 });
 }
 
-async function analyzeBlocking(page: Page) {
-  const results = await new AxeBuilder({ page }).analyze();
-  return results.violations
-    .filter(
-      (v) =>
-        v.id === "region" ||
-        v.id === "scrollable-region-focusable" ||
-        v.impact === "critical" ||
-        v.impact === "serious",
-    )
-    .map((v) => ({
-      id: v.id,
-      impact: v.impact,
-      nodes: v.nodes.length,
-      targets: v.nodes.map((n) => n.target),
-    }));
+/** Every axe violation on the page, WCAG AA colour contrast included. */
+async function violations(page: Page) {
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
+    .analyze();
+  return results.violations.map((v) => ({
+    id: v.id,
+    impact: v.impact,
+    targets: v.nodes.map((n) => n.target),
+  }));
 }
 
-test("Stream tab has no critical, landmark, or keyboard-scroll axe violations", async ({
-  page,
-}) => {
+test("Stream tab has no axe violations", async ({ page }) => {
   await page.goto("./");
   await ready(page);
-  expect(await analyzeBlocking(page)).toEqual([]);
+  expect(await violations(page)).toEqual([]);
 });
 
-test("Playground tab has no critical, landmark, or keyboard-scroll axe violations", async ({
-  page,
-}) => {
+test("Playground tab has no axe violations", async ({ page }) => {
   await page.goto("./");
   await ready(page);
   await page.getByRole("tab", { name: "Playground" }).click();
   await expect(page.locator("#playground-host-shell [role='textbox']")).toBeVisible();
-  expect(await analyzeBlocking(page)).toEqual([]);
+  await expect(page.locator(".nk-pg-status-mode")).toBeVisible();
+  expect(await violations(page)).toEqual([]);
 });
 
-test("Sandbox tab has no critical, landmark, or keyboard-scroll axe violations", async ({
-  page,
-}) => {
+test("Playground with an open combobox has no axe violations", async ({ page }) => {
+  await page.goto("./");
+  await ready(page);
+  await page.getByRole("tab", { name: "Playground" }).click();
+  await page.getByRole("combobox", { name: "Theme", exact: true }).click();
+  await expect(page.getByRole("combobox", { name: "Search theme", exact: true })).toBeFocused();
+  expect(await violations(page)).toEqual([]);
+});
+
+test("Sandbox tab has no axe violations", async ({ page }) => {
   await page.goto("./");
   await ready(page);
   await page.getByRole("tab", { name: "Sandbox" }).click();
   await expect(page.getByRole("button", { name: "Boot Linux 7.x" })).toBeVisible();
-  expect(await analyzeBlocking(page)).toEqual([]);
+  expect(await violations(page)).toEqual([]);
 });

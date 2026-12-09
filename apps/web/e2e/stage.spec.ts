@@ -195,3 +195,163 @@ test("playground keeps the token inspector as a right sidebar on compact desktop
     ).toBeGreaterThanOrEqual(260);
   }
 });
+
+/** Whether an element's content fits its box, so it neither scrolls nor clips. */
+async function fits(page: Page, selector: string): Promise<boolean> {
+  return page
+    .locator(selector)
+    .first()
+    .evaluate((node) => node.scrollWidth <= node.clientWidth);
+}
+
+for (const width of [780, 860, 960]) {
+  test(`playground toolbar and status bar keep one row at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 720 });
+    await page.goto("./");
+    await revealStarted(page);
+    await page.getByRole("tab", { name: "Playground" }).click();
+    const theme = page.getByRole("combobox", { name: "Theme", exact: true });
+    await expect(theme).toContainText("github-dark-default");
+    await expect(page.locator(".nk-pg-status-mode")).toHaveAttribute("data-renderer", /.+/);
+
+    expect(await fits(page, ".nk-pg-toolbar"), "toolbar never scrolls sideways").toBe(true);
+    expect(await fits(page, ".nk-pg-status"), "status bar never clips").toBe(true);
+    expect(await theme.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+    expect((await page.locator(".nk-pg-toolbar").boundingBox())?.height).toBe(46);
+    expect((await page.locator(".nk-pg-status").boundingBox())?.height).toBe(28);
+    await expect(page.locator(".nk-pg-status")).not.toContainText("github-dark-default");
+  });
+}
+
+test("the inspector splitter resizes by key, collapses and keeps its width", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("./");
+  await revealStarted(page);
+  await page.getByRole("tab", { name: "Playground" }).click();
+
+  const splitter = page.getByRole("separator", { name: "Resize token inspector" });
+  await expect(splitter).toHaveAttribute("aria-valuenow", "300");
+  await splitter.focus();
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("Shift+ArrowLeft");
+  await expect(splitter).toHaveAttribute("aria-valuenow", "364");
+
+  await page.getByRole("button", { name: "Hide token inspector" }).click();
+  await expect(page.locator(".nk-pg-body")).toHaveAttribute("data-inspect", "false");
+  await page.getByRole("button", { name: "Show token inspector" }).click();
+  await expect(page.locator(".nk-pg-body")).toHaveAttribute("data-inspect", "true");
+
+  await page.reload();
+  await revealStarted(page);
+  await page.getByRole("tab", { name: "Playground" }).click();
+  await expect(splitter).toHaveAttribute("aria-valuenow", "364");
+  await expect(page.getByRole("button", { name: "Wrap lines" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+
+test("the language combobox searches inside its popup and picks with Enter", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("./");
+  await revealStarted(page);
+  await page.getByRole("tab", { name: "Playground" }).click();
+
+  const language = page.getByRole("combobox", { name: "Language", exact: true });
+  await expect(language).toContainText("Auto");
+  await expect(page.getByRole("button", { name: /^Search/ })).toHaveCount(0);
+
+  await language.click();
+  const search = page.getByRole("combobox", { name: "Search language", exact: true });
+  await expect(search).toBeFocused();
+  await search.fill("pyth");
+  await expect(page.getByRole("option", { name: /^python/ })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(search).toBeHidden();
+  await expect(language).toContainText("python");
+
+  await language.click();
+  await page.keyboard.press("Escape");
+  await expect(language).toBeFocused();
+});
+
+/** Whether each token mark is set, and how many ranges the selection holds. */
+async function marks(page: Page) {
+  return page.evaluate(() => ({
+    active: CSS.highlights.has("nk-active-token"),
+    hover: CSS.highlights.has("nk-hover-token"),
+    ranges: document.getSelection()?.rangeCount ?? 0,
+  }));
+}
+
+test("closing the inspector clears its marks, and a click in the editor reopens it", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("./");
+  await revealStarted(page);
+  await page.getByRole("tab", { name: "Playground" }).click();
+
+  const code = page.getByRole("textbox", { name: "Code" });
+  const body = page.locator(".nk-pg-body");
+  await code.click({ position: { x: 24, y: 10 } });
+  await expect.poll(async () => (await marks(page)).active).toBe(true);
+
+  await page.getByRole("button", { name: "Close token inspector" }).click();
+  await expect(body).toHaveAttribute("data-inspect", "false");
+  expect(await marks(page)).toEqual({ active: false, hover: false, ranges: 0 });
+
+  await code.hover({ position: { x: 60, y: 10 } });
+  await page.waitForTimeout(150);
+  await expect(body, "hover alone never reopens the inspector").toHaveAttribute(
+    "data-inspect",
+    "false",
+  );
+  expect((await marks(page)).hover).toBe(false);
+
+  await code.click({ position: { x: 24, y: 10 } });
+  await expect(body).toHaveAttribute("data-inspect", "true");
+  await expect.poll(async () => (await marks(page)).active).toBe(true);
+});
+
+test("the inspector splitter follows a pointer drag and resets on double-click", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("./");
+  await revealStarted(page);
+  await page.getByRole("tab", { name: "Playground" }).click();
+
+  const splitter = page.getByRole("separator", { name: "Resize token inspector" });
+  await expect(splitter).toHaveAttribute("aria-valuenow", "300");
+  const box = await splitter.boundingBox();
+  expect(box).not.toBeNull();
+  if (box) {
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 60, y, { steps: 6 });
+    await page.mouse.up();
+  }
+  const width = Number(await splitter.getAttribute("aria-valuenow"));
+  expect(width).toBeGreaterThanOrEqual(350);
+  expect(width).toBeLessThanOrEqual(370);
+
+  await splitter.dblclick();
+  await expect(splitter).toHaveAttribute("aria-valuenow", "300");
+});
+
+for (const width of [1024, 1280]) {
+  test(`the stream strip shows the whole scenario label at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("./");
+    await revealStarted(page);
+    const labels = page.locator(".strip .path .ff-select-trigger > .truncate");
+    await expect(labels.first()).toBeVisible();
+    const clipped = await labels.evaluateAll((spans) =>
+      spans.filter((span) => span.scrollWidth > span.clientWidth).map((span) => span.textContent),
+    );
+    expect(clipped, "no scenario label ends in an ellipsis while the strip has room").toEqual([]);
+  });
+}

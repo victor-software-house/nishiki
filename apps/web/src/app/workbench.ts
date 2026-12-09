@@ -1,4 +1,4 @@
-import { Component, Mount } from "@effect/ui";
+import { Component } from "@effect/ui";
 import { Html } from "@effect/ui/html";
 import {
   ApplyStageVisuals,
@@ -26,7 +26,7 @@ import { CommandPalette } from "@/components/command-palette";
 import { FlickerInspector } from "@/components/flicker-inspector";
 import { clampTps } from "@/lib/tps";
 import { readUrlState } from "@/lib/url-state";
-import { MountPlayground } from "@/playground/playground-mount";
+import { PlaygroundPanel } from "@/playground/playground-panel";
 import { MountBackdrop, SCENES } from "@/stage/scenes";
 import { MountStreamScene } from "@/stage/stream-scene";
 import { labRuntime } from "@/stream/store";
@@ -275,9 +275,7 @@ export const Workbench = Html.component({
                   .key("playground-inner")
                   .class("panel glass cv")
                   .attr("style", revealDelay(0))
-                  .onMount(
-                    MountPlayground({}).pipe(Mount.map(() => M.SetOpenSelect({ key: null }))),
-                  ),
+                  .children(PlaygroundPanel(h, { props: {} })),
               ),
             SandboxTab(h, model),
           ),

@@ -15,7 +15,6 @@ import { Workbench } from "@/app/workbench";
 import { sampleWorkbenchProps as props } from "@/app/workbench.cases";
 import { SparklineMount } from "@/components/sparkline";
 import { FluidHoverMount } from "@/lib/fluid-hover";
-import { MountPlayground } from "@/playground/playground-mount";
 import { MountLinuxSandbox } from "@/sandbox/sandbox-mount";
 import { MountCopyInstall } from "@/stage/install";
 import { MountBackdrop, MountSceneCaption } from "@/stage/scenes";
@@ -34,8 +33,7 @@ function acknowledgeInitialMounts(s: HtmlScene.Steps<typeof Workbench>): void {
     .expectMount(MountGhosttyStream({ lane: "zero", theme: "github-dark-default" }))
     .expectMount(MountPlaybarScrubber({}))
     .expectMount(MountStreamMeter({}))
-    .expectMount(MountSceneCaption({}))
-    .expectMount(MountPlayground({}));
+    .expectMount(MountSceneCaption({}));
 }
 
 describe("Workbench HtmlScene", () => {

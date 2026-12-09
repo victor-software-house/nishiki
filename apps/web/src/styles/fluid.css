@@ -717,9 +717,11 @@ body,
 }
 
 /* Playground sample tabs and selects */
+/* Sample tabs: the label lifts to foreground and an accent underline marks the active one. */
 .nk-sample-tab {
   position: relative;
-  height: 30px;
+  flex: none;
+  height: 32px;
   padding: 0 10px;
   border: 0;
   background: transparent;
@@ -728,64 +730,171 @@ body,
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 110ms ease-out;
+  transition: color 80ms ease-out;
 }
 
-.nk-sample-tab:hover {
-  color: var(--foreground);
-}
-
+.nk-sample-tab:hover,
 .nk-sample-tab[data-active="true"] {
   color: var(--foreground);
-  font-weight: 600;
+}
+
+.nk-sample-tab::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 1.5px;
+  border-radius: 1px;
+  background-color: var(--fluid-accent);
+  opacity: 0;
+  scale: 0.6 1;
+  transition:
+    opacity 80ms ease-out,
+    scale 160ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .nk-sample-tab[data-active="true"]::after {
-  content: "";
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  bottom: 0;
-  height: 2px;
-  border-radius: 2px;
-  background-color: var(--fluid-accent);
+  opacity: 1;
+  scale: 1 1;
 }
 
-.nk-pg-select {
-  appearance: none;
-  height: 27px;
-  padding: 0 24px 0 8px;
-  border-radius: 6px;
-  border: 1px solid transparent;
-  background-color: transparent;
-  background-image:
-    linear-gradient(45deg, transparent 50%, var(--muted-foreground) 50%),
-    linear-gradient(135deg, var(--muted-foreground) 50%, transparent 50%);
-  background-position:
-    calc(100% - 12px) 11px,
-    calc(100% - 8px) 11px;
-  background-size:
-    4px 4px,
-    4px 4px;
-  background-repeat: no-repeat;
+/* A compact select that sizes to its chosen option, so a long theme name never clips. */
+/* Combobox: a Select trigger whose search field opens at the top of its popup. */
+.ff-combobox {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.ff-select-trigger > .truncate {
+  min-width: 0;
+}
+
+.ff-select-caret {
+  flex: none;
+  font-size: 10px;
+  color: var(--muted-foreground);
+}
+
+.ff-swatches {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+}
+
+.ff-swatch {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.2);
+}
+
+.ff-combobox-popup {
+  display: flex;
+  flex-direction: column;
+  min-width: 240px;
+  max-height: 360px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.ff-combobox-input {
+  flex: none;
+  height: 32px;
+  margin: 5px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  outline: none;
+  background-color: var(--surface-4);
   color: var(--foreground);
   font-size: 12px;
   font-weight: 500;
-  cursor: pointer;
-  transition:
-    background-color 110ms ease-out,
-    border-color 110ms ease-out;
 }
 
-.nk-pg-select:hover,
-.nk-pg-select:focus-visible {
-  background-color: var(--surface-3);
-  border-color: var(--border);
+.ff-combobox-input::placeholder {
+  color: var(--muted-foreground);
 }
 
-.nk-pg-select option {
-  background-color: #111318;
+.ff-combobox-input:focus-visible {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fluid-accent) 60%, transparent);
+}
+
+.ff-combobox-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 4px;
+  border-top: 0.5px solid var(--hair);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.ff-combobox-list .ff-select-item > .truncate {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ff-combobox-hint {
+  flex: none;
+  font: 400 10.5px var(--mono);
+  color: var(--muted-foreground);
+}
+
+.ff-combobox-check {
+  flex: none;
+  font-size: 11px;
+  color: var(--fluid-accent);
+}
+
+.ff-combobox-empty {
+  padding: 18px 10px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+
+/* Tooltip: a dark glass bubble that names an icon button; the anchor adds no box of its own. */
+.ff-tip-anchor {
+  display: contents;
+}
+
+[popover].ff-tooltip-positioner {
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+.ff-tooltip {
+  max-width: 280px;
+  padding: 4px 8px;
+  border: 0.5px solid rgb(255 255 255 / 0.1);
+  border-radius: 6px;
+  background-color: rgb(var(--glass-rgb, 13, 17, 23), 0.86);
+  backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 0.7));
+  box-shadow:
+    inset 0 0.5px 0 rgb(255 255 255 / 0.1),
+    0 8px 24px -8px rgb(0 0 0 / 0.6);
   color: var(--foreground);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  transition:
+    opacity 80ms ease-out,
+    scale 80ms ease-out;
+}
+
+.ff-tooltip[data-starting-style],
+.ff-tooltip[data-ending-style] {
+  opacity: 0;
+  scale: 0.96;
+}
+
+.ff-tooltip[data-instant] {
+  transition: none;
 }
 
 .nk-preview pre,

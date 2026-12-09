@@ -1,6 +1,6 @@
 import type { WorkbenchModelType, WorkbenchMsgType } from "@/app/model";
 import { WorkbenchMsg } from "@/app/model";
-import { DEPTH_OPTIONS, TPS_PRESETS } from "@/app/options";
+import { DEPTH_OPTIONS, scenarioLabel, TPS_PRESETS } from "@/app/options";
 import type { CommandItem } from "@/components/command-palette";
 import { stageLook } from "@/stage/look";
 import type { FlickerEntry } from "@/stream/store";
@@ -103,7 +103,7 @@ export function buildCommands(
     items.push({
       id: `sc-${s.id}`,
       group: s.group === "corpus" ? "Corpus Scenarios" : "Micro Probes",
-      label: s.label,
+      label: scenarioLabel(s),
       hint: s.id,
       msg: M.SetScenario({ scenario: s.id }),
     });

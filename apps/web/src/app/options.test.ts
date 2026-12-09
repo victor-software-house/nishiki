@@ -2,7 +2,7 @@ import { assert, describe, it } from "@effect/vitest";
 import { Schema } from "effect";
 import { WorkbenchModel } from "@/app/model";
 import type { WorkbenchModelType } from "@/app/model";
-import { countActiveTuningOverrides } from "@/app/options";
+import { countActiveTuningOverrides, scenarioLabel, scenarioOptions } from "@/app/options";
 import { buildCommands } from "@/app/palette-commands";
 
 const baseModel: WorkbenchModelType = {
@@ -62,6 +62,17 @@ describe("workbench options and palette commands", () => {
     );
   });
 
+  it("scenarioOptions shows the short label of a known scenario and keeps any other", () => {
+    assert.deepStrictEqual(
+      scenarioOptions(baseModel).map((o) => o.label),
+      ["uv in Docker · Polyglot MD", "Rust · Recolor Stress"],
+    );
+    assert.strictEqual(
+      scenarioLabel({ id: "custom", label: "Custom scenario" }),
+      "Custom scenario",
+    );
+  });
+
   it("buildCommands includes scenarios, themes, presets, and capped flicker events", () => {
     const flickers = Array.from({ length: 15 }, (_, i) => ({
       side: "fast" as const,
@@ -73,7 +84,10 @@ describe("workbench options and palette commands", () => {
       targetMs: i * 100,
     }));
     const commands = buildCommands(baseModel, flickers);
-    assert.isTrue(commands.some((c) => c.id === "sc-agent-uv-docker"));
+    assert.strictEqual(
+      commands.find((c) => c.id === "sc-agent-uv-docker")?.label,
+      "uv in Docker · Polyglot MD",
+    );
     assert.isTrue(commands.some((c) => c.id === "th-catppuccin-mocha"));
     const flickerCmds = commands.filter((c) => c.id.startsWith("fl-cmd-"));
     assert.strictEqual(flickerCmds.length, 12);

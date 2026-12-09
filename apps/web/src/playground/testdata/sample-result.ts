@@ -1,0 +1,56 @@
+import type { HighlightResponse } from "@/wasm/nishiki-wasm";
+
+/** A two-line Rust highlight, `pub fn main()` and an empty line, for the inspector tests. */
+export const SAMPLE_RESULT: HighlightResponse = {
+  resolvedLanguage: "rust",
+  tier: "compiled",
+  detection: null,
+  themeName: "tokyo-night",
+  themeScheme: "dark",
+  themeFg: "#c0caf5",
+  themeBg: "#1a1b26",
+  html: "",
+  styles: [],
+  spanCount: 2,
+  tokenCount: 2,
+  uniqueStacks: 2,
+  lines: [
+    {
+      text: "pub fn main()",
+      runs: [],
+      tokens: [
+        {
+          startByte: 0,
+          endByte: 3,
+          startUtf16: 0,
+          endUtf16: 3,
+          stackId: 7,
+          styleId: 1,
+          scopes: ["storage.modifier.rust", "source.rust"],
+          fg: "#f97583",
+          bg: null,
+          font: ["bold"],
+          fgSelector: "storage.modifier",
+          bgSelector: null,
+          fontSelector: "storage",
+        },
+        {
+          startByte: 4,
+          endByte: 6,
+          startUtf16: 4,
+          endUtf16: 6,
+          stackId: 8,
+          styleId: 2,
+          scopes: ["keyword.declaration.rust", "source.rust"],
+          fg: "#bb9af7",
+          bg: null,
+          font: [],
+          fgSelector: "keyword",
+          bgSelector: null,
+          fontSelector: null,
+        },
+      ],
+    },
+    { text: "", runs: [], tokens: [] },
+  ],
+};

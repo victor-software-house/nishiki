@@ -1,0 +1,87 @@
+import { Component } from "@effect/ui";
+import { HtmlLocator, HtmlScene } from "@effect/ui/html/testing";
+import { Locator } from "@effect/ui/testing";
+import { describe, it } from "@effect/vitest";
+import { Effect } from "effect";
+import { FluidHoverMount } from "@/lib/fluid-hover";
+import { MountPlaygroundEditor } from "@/playground/editor-mount";
+import { LoadPlaygroundState, SavePlaygroundState } from "@/playground/playground-commands";
+import { PlaygroundPanelMessage as M } from "@/playground/playground-model";
+import { INITIAL_PLAYGROUND, PlaygroundPanelNoDeps } from "@/playground/playground-panel";
+import { MountSampleStripScroll } from "@/playground/sample-strip-mount";
+import { MountInspectorSplitter } from "@/playground/splitter-mount";
+
+type Steps = HtmlScene.Steps<typeof PlaygroundPanelNoDeps>;
+
+/** Acknowledges the popup hover mounts, the splitter, and the editor once the state loads. */
+function loadPanel(s: Steps): void {
+  s.expectMount(FluidHoverMount({ scope: "pg-language" }))
+    .expectMount(FluidHoverMount({ scope: "pg-theme" }))
+    .expectMount(FluidHoverMount({ scope: "pg-speed" }))
+    .expectMount(FluidHoverMount({ scope: "pg-stability" }))
+    .expectMount(MountSampleStripScroll({ sampleId: INITIAL_PLAYGROUND.sampleId }))
+    .expectMount(MountInspectorSplitter({ open: true, width: 300 }));
+  s.resolve(
+    LoadPlaygroundState,
+    M.CompletedLoadPlaygroundState({ saved: null, highlightApiSupported: false }),
+  );
+  s.expectMount(
+    MountPlaygroundEditor({
+      code: INITIAL_PLAYGROUND.code,
+      language: "auto",
+      theme: INITIAL_PLAYGROUND.theme,
+      filename: INITIAL_PLAYGROUND.filename,
+      renderMode: "html",
+      stability: "zero-flicker",
+      wrap: true,
+      streaming: false,
+      speedTps: 150,
+      inspectorOpen: true,
+    }),
+  );
+}
+
+const buttonLabelled = (label: string | RegExp) =>
+  Locator.and(Locator.tag("button"), Locator.attr("aria-label", label));
+
+describe("PlaygroundPanel HtmlScene", () => {
+  it.effect("draws compact comboboxes whose search sits inside the popup", () =>
+    Effect.gen(function* () {
+      const s = yield* HtmlScene.make(PlaygroundPanelNoDeps, {});
+      loadPanel(s);
+
+      s.expect(buttonLabelled("Language")).toHaveText(/^Auto/);
+      s.expect(buttonLabelled("Theme")).toExist();
+      s.expect(Locator.attr("aria-label", "Search language")).toExist();
+      s.expect(Locator.attr("aria-label", "Search theme")).toExist();
+      s.expect(buttonLabelled(/^Search/)).toBeAbsent();
+    }),
+  );
+
+  it.effect("names every toolbar button and marks wrap as pressed by default", () =>
+    Effect.gen(function* () {
+      const s = yield* HtmlScene.make(PlaygroundPanelNoDeps, {});
+      loadPanel(s);
+
+      s.expect(buttonLabelled("Stream code")).toExist();
+      s.expect(buttonLabelled("CSS Custom Highlight API")).toHaveAttribute("aria-pressed", "false");
+      s.expect(buttonLabelled("Import VS Code theme or TextMate grammar (.json)")).toExist();
+      s.expect(buttonLabelled("Wrap lines")).toHaveAttribute("aria-pressed", "true");
+      s.expect(buttonLabelled("Hide token inspector")).toHaveAttribute("aria-expanded", "true");
+      s.expect(HtmlLocator.role("separator", { name: "Resize token inspector" })).toExist();
+    }),
+  );
+
+  it.effect("the close button hides the inspector and the toggle reports it closed", () =>
+    Effect.gen(function* () {
+      const s = yield* HtmlScene.make(PlaygroundPanelNoDeps, {});
+      loadPanel(s);
+
+      s.click(buttonLabelled("Close token inspector"));
+      s.resolve(SavePlaygroundState, Component.noop);
+      s.expectMount(MountInspectorSplitter({ open: false, width: 300 }));
+      s.expect(buttonLabelled("Show token inspector")).toHaveAttribute("aria-expanded", "false");
+      s.expect(Locator.attr("data-inspect", "false")).toExist();
+    }),
+  );
+});

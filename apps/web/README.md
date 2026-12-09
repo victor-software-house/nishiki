@@ -11,6 +11,7 @@ The site opens on the stage: one glass window over a photograph, streaming code 
 - The page comes into focus once its fonts load (`src/stage/boot.ts`).
 - **Options** under the window, or the **O** key, opens the photograph, layout, sparks, speed and highlight controls.
 - Playground and Sandbox sit on the same glass.
+- The Playground highlights code as you type, beside a token inspector you can resize or hide, and replays it as a stream at a chosen speed (`src/playground/`).
 
 `src/assets/` contains the fonts and photographs, with their licences.
 
