@@ -30,15 +30,5 @@ export default defineConfig({
       files: ["vite.config.ts", "vitest.config.ts", "playwright.config.ts", "oxlint.config.ts"],
       rules: { "import/no-default-export": "off" },
     },
-    {
-      // Isolated bridge over ghostty-web 0.4.0 private class fields; remove
-      // once upstream exposes public options.
-      files: ["src/terminal/ghostty-patch.ts"],
-      rules: {
-        "quality/no-object-parameters": "off",
-        "quality/no-reflect-apply": "off",
-        "quality/no-reflect-get": "off",
-      },
-    },
   ],
 });
