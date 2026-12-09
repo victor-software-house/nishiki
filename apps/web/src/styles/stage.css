@@ -1373,6 +1373,21 @@ html.settled .hero h1 .ln2 {
   animation: none;
 }
 
+/* The playground and sandbox parts compose in each time their tab shows, as the stream scene does on load. */
+.cv {
+  opacity: 0;
+}
+
+html.go .tab:not(.hidden) .cv {
+  animation: rv 0.6s var(--ease) both;
+  animation-delay: calc(var(--d, 0) * 1ms);
+}
+
+html.go .tab:not(.hidden) .glass.cv {
+  animation-name: rvwin;
+  animation-duration: 1.3s;
+}
+
 @media (max-height: 760px) {
   .hero {
     padding-bottom: 16px;
@@ -1482,6 +1497,8 @@ html.settled .hero h1 .ln2 {
   }
 
   html.go .rv,
+  html.go .tab:not(.hidden) .cv,
+  html.go .tab:not(.hidden) .glass.cv,
   html.go .hero h1 .ln1,
   html.go .hero h1 .ln2,
   .dock {

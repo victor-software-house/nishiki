@@ -1119,51 +1119,56 @@ function SandboxTab(h: H, model: WorkbenchModelType) {
       model.sandboxBooted
         ? h.div
             .key("sandbox-live")
-            .class("win glass panel")
+            .class("win glass panel cv")
+            .attr("style", revealDelay(0))
             .children(
-              h.div.class("strip").children(
-                h.div.class("dots").attr("aria-hidden", "true").children(h.i, h.i, h.i),
-                h.div.class("path").children(h.b.children("Linux 7.x"), " on WebAssembly"),
-                FluidBadge(h, {
-                  text: model.sandboxStatus,
-                  tone: model.sandboxReady ? "good" : "neutral",
-                  dot: true,
-                }),
-                h.div.class("where cmds").children(
-                  FluidButton(h, {
-                    label: "nishiki demo.rs",
-                    variant: "ghost",
-                    onPress: M.RunSandboxCmd({ cmd: "nishiki /work/demo.rs" }),
+              h.div
+                .class("strip cv")
+                .attr("style", revealDelay(40))
+                .children(
+                  h.div.class("dots").attr("aria-hidden", "true").children(h.i, h.i, h.i),
+                  h.div.class("path").children(h.b.children("Linux 7.x"), " on WebAssembly"),
+                  FluidBadge(h, {
+                    text: model.sandboxStatus,
+                    tone: model.sandboxReady ? "good" : "neutral",
+                    dot: true,
                   }),
-                  FluidButton(h, {
-                    label: "ANSI-16 reply.md",
-                    variant: "ghost",
-                    onPress: M.RunSandboxCmd({
-                      cmd: "nishiki --theme tokyo-night --depth 16 /work/reply.md",
+                  h.div.class("where cmds").children(
+                    FluidButton(h, {
+                      label: "nishiki demo.rs",
+                      variant: "ghost",
+                      onPress: M.RunSandboxCmd({ cmd: "nishiki /work/demo.rs" }),
                     }),
-                  }),
-                  FluidButton(h, {
-                    label: "Pipe + Detect",
-                    variant: "ghost",
-                    onPress: M.RunSandboxCmd({
-                      cmd: "cat /work/demo.ts | nishiki --detect --theme catppuccin-mocha",
+                    FluidButton(h, {
+                      label: "ANSI-16 reply.md",
+                      variant: "ghost",
+                      onPress: M.RunSandboxCmd({
+                        cmd: "nishiki --theme tokyo-night --depth 16 /work/reply.md",
+                      }),
                     }),
-                  }),
-                  FluidButton(h, {
-                    label: "uname -a",
-                    variant: "ghost",
-                    onPress: M.RunSandboxCmd({ cmd: "uname -a && ls -la /work" }),
-                  }),
-                  FluidButton(h, {
-                    label: "Reboot",
-                    variant: "secondary",
-                    onPress: M.RestartSandbox(),
-                  }),
+                    FluidButton(h, {
+                      label: "Pipe + Detect",
+                      variant: "ghost",
+                      onPress: M.RunSandboxCmd({
+                        cmd: "cat /work/demo.ts | nishiki --detect --theme catppuccin-mocha",
+                      }),
+                    }),
+                    FluidButton(h, {
+                      label: "uname -a",
+                      variant: "ghost",
+                      onPress: M.RunSandboxCmd({ cmd: "uname -a && ls -la /work" }),
+                    }),
+                    FluidButton(h, {
+                      label: "Reboot",
+                      variant: "secondary",
+                      onPress: M.RestartSandbox(),
+                    }),
+                  ),
                 ),
-              ),
               h.div
                 .key(`sandbox-${model.sandboxBootId}`)
-                .class("term-host")
+                .class("term-host cv")
+                .attr("style", revealDelay(80))
                 .onMount(
                   MountLinuxSandbox({ bootId: model.sandboxBootId }).pipe(
                     Mount.map(({ status, ready }) => M.SandboxStatusUpdated({ status, ready })),
@@ -1172,26 +1177,30 @@ function SandboxTab(h: H, model: WorkbenchModelType) {
             )
         : h.div
             .key("sandbox-intro")
-            .class("card glass")
+            .class("card glass cv")
+            .attr("style", revealDelay(0))
             .children(
-              h.h2.children("Linux 7.x Sandbox"),
-              h.p.children(SANDBOX_INTRO),
-              h.div.class("notice").children(SANDBOX_NOTICE),
-              h.div.class("row").children(
-                h.button
-                  .class("copy")
-                  .attr("type", "button")
-                  .on("click", () => M.BootSandbox())
-                  .children("Boot Linux 7.x"),
-                h.a
-                  .class("more")
-                  .attrs({
-                    href: "https://github.com/pithings/unkernel",
-                    target: "_blank",
-                    rel: "noopener noreferrer",
-                  })
-                  .children("pithings/unkernel (GPL-2.0) ", h.u.children("→")),
-              ),
+              h.h2.class("cv").attr("style", revealDelay(40)).children("Linux 7.x Sandbox"),
+              h.p.class("cv").attr("style", revealDelay(80)).children(SANDBOX_INTRO),
+              h.div.class("notice cv").attr("style", revealDelay(120)).children(SANDBOX_NOTICE),
+              h.div
+                .class("row cv")
+                .attr("style", revealDelay(160))
+                .children(
+                  h.button
+                    .class("copy")
+                    .attr("type", "button")
+                    .on("click", () => M.BootSandbox())
+                    .children("Boot Linux 7.x"),
+                  h.a
+                    .class("more")
+                    .attrs({
+                      href: "https://github.com/pithings/unkernel",
+                      target: "_blank",
+                      rel: "noopener noreferrer",
+                    })
+                    .children("pithings/unkernel (GPL-2.0) ", h.u.children("→")),
+                ),
             ),
     );
 }
@@ -1436,7 +1445,8 @@ export const Workbench = Html.component({
             .children(
               h.div
                 .key("playground-inner")
-                .class("panel glass")
+                .class("panel glass cv")
+                .attr("style", revealDelay(0))
                 .onMount(MountPlayground({}).pipe(Mount.map(() => M.SetOpenSelect({ key: null })))),
             ),
           SandboxTab(h, model),
