@@ -6,8 +6,16 @@ async function revealStarted(page: Page): Promise<void> {
   await expect(page.locator("html")).toHaveClass(/\bgo\b/);
 }
 
-/** One scroll gesture over the stream window, then 600 ms on the page clock for the scene to answer it. */
+/**
+ * One scroll gesture over the stream window, then 600 ms on the page clock for the scene to answer it.
+ *
+ * The scene starts a new wheel gesture after a 200 ms gap in `event.timeStamp`.
+ * That time stamp follows real time and not the page clock.
+ * So the step first waits 250 ms of real time.
+ * The page clock stays paused through that wait, so the reveal's own end cannot fire.
+ */
 async function scrollStep(page: Page): Promise<void> {
+  await page.waitForTimeout(250);
   await page.mouse.move(600, 400);
   await page.mouse.wheel(0, 120);
   await page.clock.runFor(600);
