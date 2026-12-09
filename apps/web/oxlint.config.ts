@@ -4,7 +4,7 @@ import { defineConfig } from "oxlint";
 export default defineConfig({
   extends: [cloudflare],
   env: cloudflare.env,
-  ignorePatterns: ["dist/**", "smoke-wasm.ts"],
+  ignorePatterns: ["dist/**", "tests/**"],
   jsPlugins: [
     {
       name: "@limegrass/import-alias",

@@ -76,7 +76,7 @@ jobs:
         run: |
           rustup target add wasm32-unknown-unknown
           mise run //apps/web:wasm
-          ls -lh apps/web/public/nishiki.wasm
+          ls -lh apps/web/wasm/target/wasm32-unknown-unknown/release/nishiki_wasm.wasm
 
       - name: Verify and build static web bundle
         env:

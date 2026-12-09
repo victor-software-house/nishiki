@@ -6,7 +6,10 @@
  * end-to-end before Pages deploys.
  */
 
-const wasmPath = new URL("./public/nishiki.wasm", import.meta.url);
+const wasmPath = new URL(
+  "../wasm/target/wasm32-unknown-unknown/release/nishiki_wasm.wasm",
+  import.meta.url,
+);
 const bytes = await Bun.file(wasmPath).arrayBuffer();
 const { instance } = await WebAssembly.instantiate(bytes, {
   env: {
@@ -20,6 +23,8 @@ const exports = instance.exports as {
   nk_result_ptr: () => number;
   nk_result_len: () => number;
   nk_highlight: (ptr: number, len: number) => number;
+  nk_stream_open: (ptr: number, len: number) => number;
+  nk_stream_step: (ptr: number, len: number) => number;
   nk_stream_replay: (ptr: number, len: number) => number;
 };
 
@@ -97,8 +102,7 @@ const frames = callJson(exports.nk_stream_replay, {
   scenario: "agent-uv-docker",
   theme: "github-dark",
   depth: "truecolor",
-  cadence: "llm",
-  durationS: 12,
+  tps: 250,
   cols: 84,
   rows: 26,
 }) as Array<{
@@ -129,3 +133,26 @@ console.log(
     `stream uv-docker ${frames.length} frames (fast flickers=${lastFrame.fast.flickers}, zero=${lastFrame.zero.flickers}, ` +
     `fast=${lastFrame.fast.mib_s.toFixed(1)} MiB/s p99=${lastFrame.fast.p99_us} us)`,
 );
+
+const opened = callJson(exports.nk_stream_open, {
+  scenario: "agent-uv-docker",
+  theme: "github-dark-default",
+  depth: "truecolor",
+  tps: 250,
+  cols: 84,
+  rows: 26,
+}) as { totalChunks: number; totalBytes: number; totalDurationMs: number };
+if (opened.totalChunks < 1000) {
+  throw new Error(`nk_stream_open produced only ${opened.totalChunks} chunks; expected >= 1000`);
+}
+const step = callJson(exports.nk_stream_step, {
+  targetMs: 2400,
+  deadlineMode: "raw-delta",
+  budgetUs: 5000,
+  simLagUs: 0,
+  forceRender: true,
+}) as { dirty: boolean; bytes: number; fast: { ansi: string } };
+if (!step.dirty || step.bytes <= 0 || !step.fast.ansi.includes("\x1b[38;2;")) {
+  throw new Error("nk_stream_step failed to emit colored live ANSI viewport");
+}
+console.log(`✔ live stream session passed: ${opened.totalChunks} chunks, step@2.4s=${step.bytes}B`);

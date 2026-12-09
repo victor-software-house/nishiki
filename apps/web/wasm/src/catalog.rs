@@ -96,7 +96,6 @@ pub(crate) fn scheme_name(scheme: ColorScheme) -> &'static str {
     match scheme {
         ColorScheme::Dark => "dark",
         ColorScheme::Light => "light",
-        _ => "dark",
     }
 }
 

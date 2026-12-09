@@ -8,6 +8,7 @@ _.path = ["{{config_root}}/node_modules/.bin"]
 [tasks.dev]
 description = "Run Vite dev server with hot module replacement"
 interactive = true
+depends = ["ghostty-vt"]
 run = "vite"
 
 [tasks.typecheck]
@@ -18,23 +19,35 @@ run = "bun check -b"
 description = "Run type-aware oxlint checks"
 run = "oxlint --type-aware --type-check"
 
-[tasks.wasm]
-description = "Compile nishiki-wasm for wasm32-unknown-unknown"
-sources = ["wasm/src/**/*", "wasm/Cargo.toml", "../../crates/**/*"]
-outputs = ["public/nishiki.wasm"]
+[tasks."ghostty-vt"]
+description = "Fetch official signed libghostty-vt 1.0.2 WebAssembly binary"
+outputs = ["vendor/ghostty-vt.wasm"]
 run = [
-  "cargo build --manifest-path wasm/Cargo.toml --target wasm32-unknown-unknown --release",
-  "mkdir -p public",
-  "cp wasm/target/wasm32-unknown-unknown/release/nishiki_wasm.wasm public/nishiki.wasm",
+  "mkdir -p vendor",
+  "curl -fsSL https://release.files.ghostty.org/libghostty-vt/1.0.2/ghostty-vt-1.0.2-small.wasm -o vendor/ghostty-vt.wasm",
+  'echo "db63f0ed3525b5b562bdc80158bdca2bbdc1e978f8db5baf28d0db56b3fbdc2a  vendor/ghostty-vt.wasm" | shasum -a 256 -c -',
 ]
 
+[tasks.wasm]
+description = "Compile nishiki-wasm for the browser workbench"
+sources = ["wasm/src/**/*", "wasm/Cargo.toml", "../../crates/**/*"]
+outputs = ["wasm/target/wasm32-unknown-unknown/release/nishiki_wasm.wasm"]
+run = "cargo build --manifest-path wasm/Cargo.toml --target wasm32-unknown-unknown --release"
+
 [tasks.smoke]
-description = "Verify compiled nishiki.wasm exports, themes, and streaming replay"
-run = "bun smoke-wasm.ts"
+description = "Verify compiled nishiki_wasm.wasm exports, themes, and live streaming"
+run = "bun tests/smoke-wasm.ts"
 
 [tasks.build]
 description = "Build production static bundle"
-sources = ["src/**/*", "index.html", "vite.config.ts", "public/nishiki.wasm"]
+depends = ["ghostty-vt"]
+sources = [
+  "src/**/*",
+  "index.html",
+  "vite.config.ts",
+  "wasm/target/wasm32-unknown-unknown/release/nishiki_wasm.wasm",
+  "vendor/ghostty-vt.wasm",
+]
 outputs = ["dist/**/*"]
 run = "vite build"
 

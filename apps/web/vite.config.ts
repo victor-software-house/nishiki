@@ -1,48 +1,46 @@
-import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import tailwindcss from "@tailwindcss/vite";
 import type { Plugin } from "vite";
 import { defineConfig } from "vite";
 
-function computeWasmHash(): string {
-  const wasmPath = fileURLToPath(new URL("./public/nishiki.wasm", import.meta.url));
-  if (!existsSync(wasmPath)) {
-    return "dev";
-  }
-  return createHash("sha256").update(readFileSync(wasmPath)).digest("hex").slice(0, 12);
-}
-
 const base = process.env.VITE_BASE ?? "/";
-const wasmHash = computeWasmHash();
 
-function preloadWasmPlugin(): Plugin {
-  const href = `${base}nishiki.wasm?v=${wasmHash}`;
+/**
+ * Injects `<link rel="preload" as="fetch" crossorigin>` hints for every
+ * content-hashed WebAssembly asset emitted by Rollup so browsers stream and
+ * compile WASM modules in parallel with initial document parsing.
+ */
+function preloadEmittedWasmPlugin(): Plugin {
   return {
     name: "nishiki-preload-wasm",
-    transformIndexHtml(html) {
-      return html.replace(
-        "</head>",
-        `    <link rel="preload" href="${href}" as="fetch" crossorigin />\n  </head>`,
-      );
+    transformIndexHtml: {
+      order: "post",
+      handler(html, ctx) {
+        if (!ctx.bundle) {
+          return html;
+        }
+        const tags = Object.keys(ctx.bundle)
+          .filter((fileName) => fileName.endsWith(".wasm"))
+          .sort()
+          .map(
+            (fileName) =>
+              `    <link rel="preload" href="${base}${fileName}" as="fetch" crossorigin />`,
+          )
+          .join("\n");
+        return tags ? html.replace("</head>", `${tags}\n  </head>`) : html;
+      },
     },
   };
 }
 
 export default defineConfig({
   base,
-  define: {
-    __WASM_HASH__: JSON.stringify(wasmHash),
-  },
-  plugins: [tailwindcss(), preloadWasmPlugin()],
+  plugins: [tailwindcss(), preloadEmittedWasmPlugin()],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
     },
-  },
-  worker: {
-    format: "es",
   },
   build: {
     target: "es2022",
@@ -52,5 +50,8 @@ export default defineConfig({
   },
   server: {
     port: 47_835,
+    fs: {
+      strict: false,
+    },
   },
 });
