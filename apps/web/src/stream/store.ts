@@ -307,7 +307,7 @@ class LabRuntime {
     if (this.cancelRepaint !== null) {
       return;
     }
-    this.cancelRepaint = requestFrame("stream-repaint", () => {
+    this.cancelRepaint = requestFrame("stream", () => {
       this.cancelRepaint = null;
       this.repaintCurrent();
     });
