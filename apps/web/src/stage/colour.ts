@@ -115,6 +115,23 @@ export function isLight(c: Rgb): boolean {
 /** The contrast a lifted colour reaches on its ground: the WCAG minimum for large text and interface parts. */
 const LIFT_CONTRAST = 3;
 
+/** Raises or lowers a colour's OKLCH lightness until its contrast against `ground` reaches `minRatio`. */
+export function ensureContrast(c: Rgb, ground: Rgb, minRatio = 4.5): Rgb {
+  if (contrast(c, ground) >= minRatio) {
+    return c;
+  }
+  const [start, chroma, hue] = toOklch(c);
+  const step = isLight(ground) ? -0.015 : 0.015;
+  let out = c;
+  for (let L = start + step; step > 0 ? L <= 1 : L >= 0; L += step) {
+    out = fromOklch(Math.max(0, Math.min(1, L)), chroma, hue);
+    if (contrast(out, ground) >= minRatio) {
+      return out;
+    }
+  }
+  return out;
+}
+
 /**
  * Raises a colour's OKLCH lightness until it reads on `ground`.
  *
@@ -122,16 +139,5 @@ const LIFT_CONTRAST = 3;
  * Chroma drops only where sRGB cannot show it at the new lightness.
  */
 export function lift(c: Rgb, ground: Rgb): Rgb {
-  if (contrast(c, ground) >= LIFT_CONTRAST) {
-    return c;
-  }
-  const [start, chroma, hue] = toOklch(c);
-  let out = c;
-  for (let L = start + 0.01; L <= 1; L += 0.01) {
-    out = fromOklch(L, chroma, hue);
-    if (contrast(out, ground) >= LIFT_CONTRAST) {
-      break;
-    }
-  }
-  return out;
+  return ensureContrast(c, ground, LIFT_CONTRAST);
 }

@@ -16,6 +16,7 @@ fn request(args: &[&str]) -> CliRequest {
         )]),
         stdin: None,
         is_stdin_tty: true,
+        default_theme: None,
     }
 }
 
@@ -161,6 +162,24 @@ fn highlights_piped_stdin_ansi16_snapshot() {
     let piped_res = run_cli(&piped, &HashMap::new(), &HashMap::new());
     assert_eq!(piped_res.exit_code, 0);
     assert_snapshot!("cli_highlight_piped_16_ansi", piped_res.output);
+}
+
+#[test]
+fn default_theme_applies_when_flag_is_omitted_and_flag_overrides_it() {
+    let mut with_default = request(&["demo.rs"]);
+    with_default.default_theme = Some("tokyo-night".to_owned());
+    let from_default = run_cli(&with_default, &HashMap::new(), &HashMap::new());
+    let explicit = run_cli(
+        &request(&["--theme", "tokyo-night", "demo.rs"]),
+        &HashMap::new(),
+        &HashMap::new(),
+    );
+    assert_eq!(from_default.output, explicit.output);
+
+    let mut overridden = request(&["--theme", "github-dark", "demo.rs"]);
+    overridden.default_theme = Some("tokyo-night".to_owned());
+    let from_override = run_cli(&overridden, &HashMap::new(), &HashMap::new());
+    assert_ne!(from_override.output, from_default.output);
 }
 
 #[test]

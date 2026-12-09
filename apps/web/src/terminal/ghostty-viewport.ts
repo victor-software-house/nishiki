@@ -24,6 +24,7 @@ import { followScrollTop } from "@/terminal/follow";
 import { ensureGhosttyReady, getGhosttyExportsSync } from "@/terminal/ghostty-loader";
 import type { CellMetrics, CellStyle, GridSize, ThemePalette } from "@/terminal/palettes";
 import {
+  buildAnsi256Palette,
   CURSOR_HEX,
   DEFAULT_CELL,
   getTermFont,
@@ -132,6 +133,7 @@ export class GhosttyViewport {
   private readonly fgPtr: number;
   private readonly bgPtr: number;
   private readonly cellRawPtr: number;
+  private readonly palettePtr: number;
   private readonly paintBuffers: WasmPaintBuffers;
 
   private metrics: CellMetrics;
@@ -249,6 +251,7 @@ export class GhosttyViewport {
     this.fgPtr = api.ghostty_wasm_alloc(4);
     this.bgPtr = api.ghostty_wasm_alloc(4);
     this.cellRawPtr = api.ghostty_wasm_alloc(16);
+    this.palettePtr = api.ghostty_wasm_alloc(256 * 3);
     this.paintBuffers = {
       rowIt: this.rowIt,
       rowCells: this.rowCells,
@@ -650,6 +653,10 @@ export class GhosttyViewport {
     u8[this.scratchPtr + 1] = this.cursorRgb.g;
     u8[this.scratchPtr + 2] = this.cursorRgb.b;
     this.api.ghostty_terminal_set(this.term, GhosttyTerminalOption.COLOR_CURSOR, this.scratchPtr);
+
+    const ansi256 = buildAnsi256Palette(this.palette);
+    new Uint8Array(this.api.memory.buffer, this.palettePtr, ansi256.length).set(ansi256);
+    this.api.ghostty_terminal_set(this.term, GhosttyTerminalOption.COLOR_PALETTE, this.palettePtr);
   }
 
   setPalette(pal: ThemePalette): void {
@@ -1383,6 +1390,7 @@ export class GhosttyViewport {
     api.ghostty_wasm_free(this.fgPtr, 4);
     api.ghostty_wasm_free(this.bgPtr, 4);
     api.ghostty_wasm_free(this.cellRawPtr, 16);
+    api.ghostty_wasm_free(this.palettePtr, 256 * 3);
     this.host.replaceChildren();
   }
 }

@@ -96,14 +96,9 @@ struct NishikiCli {
     )]
     lang: String,
 
-    /// Bundled VS Code theme name.
-    #[arg(
-        short = 't',
-        long = "theme",
-        value_name = "NAME",
-        default_value = "github-dark"
-    )]
-    theme: String,
+    /// Bundled VS Code theme name (defaults to the active workbench theme).
+    #[arg(short = 't', long = "theme", value_name = "NAME")]
+    theme: Option<String>,
 
     /// ANSI color depth.
     #[arg(short = 'd', long = "depth", value_enum, default_value_t = CliDepth::TrueColor)]
@@ -146,6 +141,7 @@ pub(crate) struct CliRequest {
     pub(crate) stdin: Option<String>,
     #[serde(default)]
     pub(crate) is_stdin_tty: bool,
+    pub(crate) default_theme: Option<String>,
 }
 
 /// JSON response payload returned by `nk_cli`.
@@ -326,11 +322,15 @@ pub(crate) fn run_cli(
     };
 
     let language = if cli.detect { "auto".to_owned() } else { cli.lang };
+    let theme = cli
+        .theme
+        .or_else(|| req.default_theme.clone())
+        .unwrap_or_else(|| "github-dark".to_owned());
     let rendered = render_ansi(
         &AnsiRequest {
             code: source,
             language,
-            theme: cli.theme,
+            theme,
             depth: cli.depth.as_str().to_owned(),
             filename,
         },

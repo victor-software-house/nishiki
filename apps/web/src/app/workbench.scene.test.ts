@@ -112,12 +112,13 @@ describe("Workbench HtmlScene", () => {
 
       s.click(Locator.text("Boot Linux 7.x", { exact: true }));
       s.resolve(ControlSandbox, Component.noop);
-      s.expectMount(MountLinuxSandbox({ bootId: 1 }));
+      s.expectMount(MountLinuxSandbox({ bootId: 1, theme: "github-dark-default" }));
+      s.expectMount(FluidHoverMount({ scope: "sel-sandbox-theme" }));
 
       const reboot = Locator.and(Locator.tag("button"), Locator.attr("aria-label", "Reboot"));
       s.expect(reboot).toExist();
       s.click(reboot);
-      s.expectMount(MountLinuxSandbox({ bootId: 2 }));
+      s.expectMount(MountLinuxSandbox({ bootId: 2, theme: "github-dark-default" }));
       s.expect(Locator.text("Rebooting Linux 7.x…", { exact: true })).toExist();
     }),
   );

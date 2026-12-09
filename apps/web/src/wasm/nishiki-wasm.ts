@@ -394,6 +394,7 @@ export interface CliParams {
   readonly files: Readonly<Record<string, string>>;
   readonly stdin?: string;
   readonly isStdinTty: boolean;
+  readonly defaultTheme?: string;
 }
 
 export class NishikiWasm {

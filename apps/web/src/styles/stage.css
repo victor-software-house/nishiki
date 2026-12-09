@@ -1802,13 +1802,15 @@ html.go .scene .stage::before {
 
 .panel .term-host {
   flex: 1 1 auto;
+  transition: background-color 180ms var(--ease);
 }
 
 .cmds {
-  gap: 2px;
+  gap: 4px;
 }
 
-.cmds .ff-btn {
+.cmds .ff-btn,
+.cmds .ff-select-trigger {
   height: 28px;
   font: 11.5px var(--mono);
 }

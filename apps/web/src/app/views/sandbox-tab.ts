@@ -3,12 +3,14 @@ import type { Html } from "@effect/ui/html";
 import type { WorkbenchModelType, WorkbenchMsgType } from "@/app/model";
 import { WorkbenchMsg } from "@/app/model";
 import { revealDelay, SANDBOX_INTRO, SANDBOX_NOTICE } from "@/app/options";
-import { FluidBadge, FluidButton } from "@/components/ui";
+import type { SelectOption } from "@/components/ui";
+import { FluidBadge, FluidButton, FluidSelect } from "@/components/ui";
 import { MountLinuxSandbox } from "@/sandbox/sandbox-mount";
 
 const M = WorkbenchMsg;
 
 export function SandboxTab(h: Html.H<WorkbenchMsgType>, model: WorkbenchModelType) {
+  const themeOptions: Array<SelectOption> = model.themes.map((t) => ({ value: t, label: t }));
   return h.section
     .key("tab-sandbox")
     .id("sandbox-host-shell")
@@ -32,29 +34,36 @@ export function SandboxTab(h: Html.H<WorkbenchMsgType>, model: WorkbenchModelTyp
                     dot: true,
                   }),
                   h.div.class("where cmds").children(
+                    FluidSelect(h, {
+                      key: "sel-sandbox-theme",
+                      label: "Sandbox theme",
+                      hideLabel: true,
+                      value: model.theme,
+                      open: model.openSelect === "sandbox-theme",
+                      items: themeOptions,
+                      onOpenChange: (open) =>
+                        M.SetOpenSelect({ key: open ? "sandbox-theme" : null }),
+                      onPick: (theme) => M.SetTheme({ theme }),
+                    }),
                     FluidButton(h, {
-                      label: "nishiki demo.rs",
+                      label: "nishiki --help",
+                      variant: "ghost",
+                      onPress: M.RunSandboxCmd({ cmd: "nishiki --help" }),
+                    }),
+                    FluidButton(h, {
+                      label: "demo.rs",
                       variant: "ghost",
                       onPress: M.RunSandboxCmd({ cmd: "nishiki /work/demo.rs" }),
                     }),
                     FluidButton(h, {
-                      label: "ANSI-16 reply.md",
-                      variant: "ghost",
-                      onPress: M.RunSandboxCmd({
-                        cmd: "nishiki --theme tokyo-night --depth 16 /work/reply.md",
-                      }),
-                    }),
-                    FluidButton(h, {
                       label: "Pipe + Detect",
                       variant: "ghost",
-                      onPress: M.RunSandboxCmd({
-                        cmd: "cat /work/demo.ts | nishiki --detect --theme catppuccin-mocha",
-                      }),
+                      onPress: M.RunSandboxCmd({ cmd: "cat /work/demo.ts | nishiki --detect" }),
                     }),
                     FluidButton(h, {
-                      label: "uname -a",
+                      label: "ls -la",
                       variant: "ghost",
-                      onPress: M.RunSandboxCmd({ cmd: "uname -a && ls -la /work" }),
+                      onPress: M.RunSandboxCmd({ cmd: "ls -la /work" }),
                     }),
                     FluidButton(h, {
                       label: "Reboot",
@@ -68,7 +77,7 @@ export function SandboxTab(h: Html.H<WorkbenchMsgType>, model: WorkbenchModelTyp
                 .class("term-host cv")
                 .attr("style", revealDelay(80))
                 .onMount(
-                  MountLinuxSandbox({ bootId: model.sandboxBootId }).pipe(
+                  MountLinuxSandbox({ bootId: model.sandboxBootId, theme: model.theme }).pipe(
                     Mount.map(({ status, ready }) => M.SandboxStatusUpdated({ status, ready })),
                   ),
                 ),

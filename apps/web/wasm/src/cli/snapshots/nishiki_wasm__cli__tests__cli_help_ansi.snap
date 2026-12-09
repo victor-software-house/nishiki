@@ -12,21 +12,21 @@ Highlight source files to ANSI in the browser Linux sandbox
 └──┴──────┴──┴─────────────────────────────────────────────────────────────────┘
 
 [1m[36mOptions[0m
-┌────┬────────────┬─────────────────────┬─────────────────────────────────────────┐
-│ [1m[32m-l[0m ┆ [1m[32m--lang[0m     ┆ [1m[33mID|AUTO[0m             ┆ Language id or `auto` for automatic     │
-│    ┆            ┆                     ┆ detection [90m[default: auto][0m               │
-│ [1m[32m-t[0m ┆ [1m[32m--theme[0m    ┆ [1m[33mNAME[0m                ┆ Bundled VS Code theme name [90m[default:[0m    │
-│    ┆            ┆                     ┆ [90mgithub-dark][0m                            │
-│ [1m[32m-d[0m ┆ [1m[32m--depth[0m    ┆ [1m[33m[truecolor|256|16][0m  ┆ ANSI color depth [90m[default: truecolor][0m   │
-│    ┆ [1m[32m--detect[0m   ┆                     ┆ Auto-detect language via nishiki-detect │
-│    ┆ [1m[32m--themes[0m   ┆                     ┆ List all bundled VS Code themes         │
-│    ┆ [1m[32m--langs[0m    ┆                     ┆ List compiled and grammar languages     │
-│    ┆ [1m[32m--color[0m    ┆ [1m[33m[auto|always|never][0m ┆ Color policy for help, tables, and      │
-│    ┆            ┆                     ┆ diagnostics [90m[default: auto][0m             │
-│    ┆ [1m[32m--no-color[0m ┆                     ┆ Disable ANSI color on help, tables, and │
-│    ┆            ┆                     ┆ diagnostics                             │
-│ [1m[32m-V[0m ┆ [1m[32m--version[0m  ┆                     ┆ Print version                           │
-└────┴────────────┴─────────────────────┴─────────────────────────────────────────┘
+┌────┬────────────┬─────────────────────┬─────────────────────────────────────────────┐
+│ [1m[32m-l[0m ┆ [1m[32m--lang[0m     ┆ [1m[33mID|AUTO[0m             ┆ Language id or `auto` for automatic         │
+│    ┆            ┆                     ┆ detection [90m[default: auto][0m                   │
+│ [1m[32m-t[0m ┆ [1m[32m--theme[0m    ┆ [1m[33mNAME[0m                ┆ Bundled VS Code theme name (defaults to the │
+│    ┆            ┆                     ┆ active workbench theme)                     │
+│ [1m[32m-d[0m ┆ [1m[32m--depth[0m    ┆ [1m[33m[truecolor|256|16][0m  ┆ ANSI color depth [90m[default: truecolor][0m       │
+│    ┆ [1m[32m--detect[0m   ┆                     ┆ Auto-detect language via nishiki-detect     │
+│    ┆ [1m[32m--themes[0m   ┆                     ┆ List all bundled VS Code themes             │
+│    ┆ [1m[32m--langs[0m    ┆                     ┆ List compiled and grammar languages         │
+│    ┆ [1m[32m--color[0m    ┆ [1m[33m[auto|always|never][0m ┆ Color policy for help, tables, and          │
+│    ┆            ┆                     ┆ diagnostics [90m[default: auto][0m                 │
+│    ┆ [1m[32m--no-color[0m ┆                     ┆ Disable ANSI color on help, tables, and     │
+│    ┆            ┆                     ┆ diagnostics                                 │
+│ [1m[32m-V[0m ┆ [1m[32m--version[0m  ┆                     ┆ Print version                               │
+└────┴────────────┴─────────────────────┴─────────────────────────────────────────────┘
 
 [1m[36mHelp[0m
 ┌────┬────────┬──┬─────────────────────────────────────┐
