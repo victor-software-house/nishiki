@@ -175,10 +175,10 @@ export function buildAnsi256Palette(palette: ThemePalette): Uint8Array {
   const black = light ? ensureContrast(mix(bg, fg, 0.96), white, 4.5) : mix(bg, fg, 0.14);
   const brightBlack = light
     ? ensureContrast(mix(bg, fg, 0.72), bg, 5.5)
-    : ensureContrast(mix(bg, fg, 0.42), bg, 3.0);
+    : ensureContrast(mix(bg, fg, 0.26), bg, 2.4);
   const brightWhite = light
-    ? mix(bg, fg, 0.08)
-    : ensureContrast(mix(fg, [255, 255, 255], 0.35), bg, 7.0);
+    ? mix(bg, [255, 255, 255], 0.15)
+    : ensureContrast(mix(fg, [255, 255, 255], 0.65), bg, 7.0);
 
   writeRgb(out, 0, black);
   writeRgb(out, 7, white);

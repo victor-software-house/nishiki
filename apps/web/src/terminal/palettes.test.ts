@@ -71,7 +71,7 @@ describe("terminal palettes", () => {
         expect(contrast(slotRgb(buf, slot), bgRgb)).toBeGreaterThanOrEqual(4.2);
       }
       expect(contrast(slotRgb(buf, 0), slotRgb(buf, 7))).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(slotRgb(buf, 8), slotRgb(buf, 15))).toBeGreaterThanOrEqual(3.0);
+      expect(contrast(slotRgb(buf, 8), slotRgb(buf, 15))).toBeGreaterThanOrEqual(4.5);
       expect(luminance(slotRgb(buf, 0))).toBeLessThan(luminance(slotRgb(buf, 8)));
       expect(luminance(slotRgb(buf, 8))).toBeLessThan(luminance(slotRgb(buf, 7)));
       expect(luminance(slotRgb(buf, 7))).toBeLessThan(luminance(slotRgb(buf, 15)));
