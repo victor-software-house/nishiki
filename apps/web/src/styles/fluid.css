@@ -651,6 +651,8 @@ body,
 .nk-vt-scroll {
   position: absolute;
   inset: 0;
+  cursor: text;
+  user-select: none;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;

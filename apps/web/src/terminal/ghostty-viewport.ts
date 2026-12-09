@@ -198,6 +198,64 @@ export interface GhosttyHostOptions {
   readonly colours?: ColourLift;
 }
 
+/** A boundary between two cells: a line of the scrollback and a column from 0 to the column count. */
+interface GridPoint {
+  readonly line: number;
+  readonly col: number;
+}
+
+/** What a drag selects: cells, whole words or whole lines, as one, two or three clicks start it. */
+type SelectUnit = "cell" | "word" | "line";
+
+interface GridSelection {
+  readonly anchor: GridPoint;
+  readonly head: GridPoint;
+  readonly unit: SelectUnit;
+}
+
+/** The selected span, from `start` up to `end`, both boundaries. */
+interface GridSpan {
+  readonly start: GridPoint;
+  readonly end: GridPoint;
+}
+
+/** The characters that end a word for a double click, as Ghostty's `selection-word-chars` default. */
+const WORD_BREAKS: ReadonlySet<string> = new Set([
+  " ",
+  "\t",
+  "'",
+  '"',
+  "│",
+  "`",
+  "|",
+  ":",
+  ";",
+  ",",
+  "(",
+  ")",
+  "[",
+  "]",
+  "{",
+  "}",
+  "<",
+  ">",
+  "$",
+]);
+const SELECTION_FILL = "rgb(120 160 225 / 0.34)";
+/** Presses this close in time and place count as one double or triple click; pointer events carry no click count. */
+const MULTI_CLICK_MS = 400;
+const MULTI_CLICK_PX = 4;
+
+/** Whether the cell at `col` belongs to a word, for a double click. */
+function wordCell(cells: ReadonlyArray<string>, col: number): boolean {
+  const glyph = cells[col] ?? " ";
+  return glyph !== "" && !WORD_BREAKS.has(glyph);
+}
+
+function pointIndex(point: GridPoint, cols: number): number {
+  return point.line * (cols + 1) + point.col;
+}
+
 interface CursorState {
   readonly inViewport: boolean;
   readonly visible: boolean;
@@ -288,6 +346,12 @@ export class GhosttyViewport {
   private full = true;
   private cancelFrame: (() => void) | null = null;
   private refitSoon: () => void = () => undefined;
+  private selection: GridSelection | null = null;
+  private span: GridSpan | null = null;
+  private selecting = false;
+  private dragX = 0;
+  private dragY = 0;
+  private dragEdge = 0;
 
   cols = 0;
   rows = 0;
@@ -435,12 +499,82 @@ export class GhosttyViewport {
       this.scrollTrack.removeEventListener("pointercancel", onBarUp);
     });
 
+    let lastPress = { at: -Infinity, x: 0, y: 0, count: 0 };
+    const onSelectDown = (ev: PointerEvent) => {
+      if (ev.button !== 0 || ev.pointerType === "touch") {
+        return;
+      }
+      ev.preventDefault();
+      this.scroller.focus({ preventScroll: true });
+      const point = this.pointAt(ev.clientX, ev.clientY);
+      const near =
+        ev.timeStamp - lastPress.at < MULTI_CLICK_MS &&
+        Math.hypot(ev.clientX - lastPress.x, ev.clientY - lastPress.y) < MULTI_CLICK_PX;
+      const presses = near ? (lastPress.count % 3) + 1 : 1;
+      lastPress = { at: ev.timeStamp, x: ev.clientX, y: ev.clientY, count: presses };
+      const unit: SelectUnit = presses === 3 ? "line" : presses === 2 ? "word" : "cell";
+      this.selecting = true;
+      this.dragX = ev.clientX;
+      this.dragY = ev.clientY;
+      this.scroller.setPointerCapture(ev.pointerId);
+      this.select({ anchor: point, head: point, unit });
+    };
+    const onSelectMove = (ev: PointerEvent) => {
+      if (!this.selecting || !this.selection) {
+        return;
+      }
+      this.dragX = ev.clientX;
+      this.dragY = ev.clientY;
+      this.dragFrom();
+    };
+    const onSelectUp = (ev: PointerEvent) => {
+      if (!this.selecting) {
+        return;
+      }
+      this.selecting = false;
+      this.dragEdge = 0;
+      if (this.scroller.hasPointerCapture(ev.pointerId)) {
+        this.scroller.releasePointerCapture(ev.pointerId);
+      }
+      const sel = this.selection;
+      if (
+        sel?.unit === "cell" &&
+        pointIndex(sel.anchor, this.cols) === pointIndex(sel.head, this.cols)
+      ) {
+        this.select(null);
+      }
+    };
+    const onCopyKey = (ev: KeyboardEvent) => {
+      const copy = (ev.metaKey && ev.key === "c") || (ev.ctrlKey && ev.shiftKey && ev.key === "C");
+      if (!copy || !this.span) {
+        return;
+      }
+      ev.preventDefault();
+      void navigator.clipboard.writeText(this.selectedText());
+    };
+    this.scroller.addEventListener("pointerdown", onSelectDown);
+    this.scroller.addEventListener("pointermove", onSelectMove);
+    this.scroller.addEventListener("pointerup", onSelectUp);
+    this.scroller.addEventListener("pointercancel", onSelectUp);
+    this.scroller.addEventListener("keydown", onCopyKey);
+    this.cleanupFns.push(() => {
+      this.scroller.removeEventListener("pointerdown", onSelectDown);
+      this.scroller.removeEventListener("pointermove", onSelectMove);
+      this.scroller.removeEventListener("pointerup", onSelectUp);
+      this.scroller.removeEventListener("pointercancel", onSelectUp);
+      this.scroller.removeEventListener("keydown", onCopyKey);
+    });
+
     if (opts.onData) {
       const sendData = opts.onData;
       const onKeyDown = (ev: KeyboardEvent) => {
+        if (ev.defaultPrevented) {
+          return;
+        }
         const seq = keyEventToVt(ev);
         if (seq !== null) {
           ev.preventDefault();
+          this.select(null);
           sendData(seq);
         }
       };
@@ -535,9 +669,19 @@ export class GhosttyViewport {
     this.rows = this.glide ? Math.ceil(this.viewHeight / rowHeight) + 1 : this.visibleRows;
   }
 
+  /**
+   * The rows the canvas draws.
+   *
+   * Without `glide`, the terminal has only the rows the view shows whole.
+   * The canvas then has one more, for the row a scroll position between rows cuts at the bottom.
+   */
+  private paintRows(): number {
+    return this.glide ? this.rows : this.rows + 1;
+  }
+
   private sizeCanvas(): void {
     const cssW = Math.ceil(this.cols * this.metrics.width);
-    const cssH = Math.ceil(this.rows * this.metrics.height);
+    const cssH = Math.ceil(this.paintRows() * this.metrics.height);
     this.canvas.style.width = `${cssW}px`;
     this.canvas.style.height = `${cssH}px`;
     this.canvas.width = Math.ceil(cssW * this.dpr);
@@ -830,8 +974,17 @@ export class GhosttyViewport {
       sb = this.readScrollbar();
       this.full = true;
     }
-    this.paint(this.full);
+    this.paint(this.full, sb.offset);
     this.full = false;
+    const cut = this.placedY - offset * rowHeight > 0.5;
+    if (!this.glide && cut && sb.offset < maxOffset) {
+      this.paintRowBelow(sb.offset);
+    }
+    if (this.selecting && this.dragEdge !== 0) {
+      this.scroller.scrollTop += this.dragEdge * rowHeight * 0.5;
+      this.dragFrom();
+      settling = true;
+    }
 
     this.canvasY = this.padTop + this.topInset + sb.offset * rowHeight - this.placedY;
     this.canvas.style.transform = `translate3d(${this.padLeft}px, ${this.canvasY}px, 0)`;
@@ -874,8 +1027,12 @@ export class GhosttyViewport {
     }
   }
 
-  /** Paints the rows the render state marks dirty, or every row. */
-  private paint(forceFull: boolean): void {
+  /**
+   * Paints the rows the render state marks dirty, or every row.
+   *
+   * `offset` is the scrollback line of the terminal's first viewport row, so the selection lands on its lines.
+   */
+  private paint(forceFull: boolean, offset: number): void {
     const api = this.api;
     api.ghostty_render_state_update(this.rs, this.term);
     api.ghostty_render_state_get(this.rs, RS_DATA_DIRTY, this.scratchPtr);
@@ -891,17 +1048,14 @@ export class GhosttyViewport {
     const nextCursorRow = cursor.inViewport && cursor.visible ? cursor.y : -1;
     this.lastCursorRow = nextCursorRow;
     this.lastCursorCol = cursorX;
-    const lift = this.colours;
-    const plainBg = this.bgRgb;
 
     const ctx = this.ctx;
     const cellW = this.metrics.width;
     const cellH = this.metrics.height;
-    const ascent = this.metrics.ascent;
     const rowWidthPx = Math.ceil(this.cols * cellW);
 
     if (repaintAll) {
-      ctx.clearRect(0, 0, rowWidthPx + 4, Math.ceil(this.rows * cellH) + 4);
+      ctx.clearRect(0, 0, rowWidthPx + 4, Math.ceil(this.paintRows() * cellH) + 4);
     }
 
     new DataView(api.memory.buffer).setUint32(this.handleBufPtr, this.rowIt, true);
@@ -926,117 +1080,9 @@ export class GhosttyViewport {
       if (!repaintAll) {
         ctx.clearRect(0, rowY, rowWidthPx + 4, cellH);
       }
+      this.paintCells(rowY);
+      this.paintSelection(offset + drawRow, rowY);
 
-      new DataView(api.memory.buffer).setUint32(this.handleBufPtr, this.rowCells, true);
-      api.ghostty_render_state_row_get(this.rowIt, RS_ROW_CELLS, this.handleBufPtr);
-
-      let col = 0;
-      let lastFont = "";
-
-      while (api.ghostty_render_state_row_cells_next(this.rowCells) !== 0) {
-        // Read wide-character bits directly from packed u64 GhosttyCell
-        // (bits 42..43 => high u32 bits 10..11) to avoid BigInt & extra FFI calls.
-        api.ghostty_render_state_row_cells_get(this.rowCells, RS_CELL_RAW, this.cellRawPtr);
-        const hi32 = new DataView(api.memory.buffer).getUint32(this.cellRawPtr + 4, true);
-        const wideKind = (hi32 >>> 10) & 0x3;
-        if (wideKind === CELL_WIDE_SPACER_TAIL) {
-          col += 1;
-          continue;
-        }
-        const spanCols = wideKind === CELL_WIDE_WIDE ? 2 : 1;
-
-        // Read style flags (offset 12 in 16-byte GhosttyStyle).
-        api.ghostty_render_state_row_cells_get(this.rowCells, RS_CELL_STYLE, this.stylePtr);
-        const flags = new DataView(api.memory.buffer).getUint16(this.stylePtr + 12, true);
-        const bold = (flags & STYLE_FLAG_BOLD) !== 0;
-        const italic = (flags & STYLE_FLAG_ITALIC) !== 0;
-        const faint = (flags & STYLE_FLAG_FAINT) !== 0;
-        const inverse = (flags & STYLE_FLAG_INVERSE) !== 0;
-        const invisible = (flags & STYLE_FLAG_INVISIBLE) !== 0;
-        const strike = (flags & STYLE_FLAG_STRIKETHROUGH) !== 0;
-        const underline = (flags & STYLE_FLAG_UNDERLINE_MASK) !== 0;
-
-        // Resolve fg/bg RGB.
-        const hasFg =
-          api.ghostty_render_state_row_cells_get(this.rowCells, RS_CELL_FG_COLOR, this.fgPtr) ===
-          GHOSTTY_SUCCESS;
-        const hasBg =
-          api.ghostty_render_state_row_cells_get(this.rowCells, RS_CELL_BG_COLOR, this.bgPtr) ===
-          GHOSTTY_SUCCESS;
-        const memU8 = new Uint8Array(api.memory.buffer);
-        let fr = hasFg ? (memU8[this.fgPtr] ?? this.fgRgb.r) : this.fgRgb.r;
-        let fg = hasFg ? (memU8[this.fgPtr + 1] ?? this.fgRgb.g) : this.fgRgb.g;
-        let fb = hasFg ? (memU8[this.fgPtr + 2] ?? this.fgRgb.b) : this.fgRgb.b;
-
-        let drawBg = hasBg;
-        let br = hasBg ? (memU8[this.bgPtr] ?? this.bgRgb.r) : this.bgRgb.r;
-        let bg = hasBg ? (memU8[this.bgPtr + 1] ?? this.bgRgb.g) : this.bgRgb.g;
-        let bb = hasBg ? (memU8[this.bgPtr + 2] ?? this.bgRgb.b) : this.bgRgb.b;
-
-        if (inverse) {
-          const tr = fr;
-          const tg = fg;
-          const tb = fb;
-          fr = br;
-          fg = bg;
-          fb = bb;
-          br = tr;
-          bg = tg;
-          bb = tb;
-          drawBg = true;
-        }
-
-        const x = col * cellW;
-        const w = spanCols * cellW;
-
-        if (drawBg && !inverse && br === plainBg.r && bg === plainBg.g && bb === plainBg.b) {
-          drawBg = false;
-        }
-        if (drawBg) {
-          ctx.fillStyle = rgbCss(br, bg, bb);
-          ctx.fillRect(x, rowY, Math.ceil(w), cellH);
-        }
-
-        // Decode UTF-8 grapheme cluster for this cell.
-        const dvG = new DataView(api.memory.buffer);
-        dvG.setUint32(this.gbufPtr, this.utf8Ptr, true);
-        dvG.setUint32(this.gbufPtr + 4, 64, true);
-        dvG.setUint32(this.gbufPtr + 8, 0, true);
-        const grc = api.ghostty_render_state_row_cells_get(
-          this.rowCells,
-          RS_CELL_GRAPHEMES_UTF8,
-          this.gbufPtr,
-        );
-        const glen = new DataView(api.memory.buffer).getUint32(this.gbufPtr + 8, true);
-
-        if (!invisible && grc === GHOSTTY_SUCCESS && glen > 0) {
-          const glyph = decoder.decode(new Uint8Array(api.memory.buffer, this.utf8Ptr, glen));
-          if (glyph !== " ") {
-            const fontSpec = `${italic ? "italic " : ""}${bold ? "600 " : "400 "}${this.cell.fontSize}px ${this.fontBase}`;
-            if (fontSpec !== lastFont) {
-              ctx.font = fontSpec;
-              lastFont = fontSpec;
-            }
-            ctx.fillStyle = lift && !inverse ? lift.css(fr, fg, fb) : rgbCss(fr, fg, fb);
-            ctx.globalAlpha = faint ? 0.55 : 1;
-            ctx.fillText(glyph, x, rowY + ascent);
-            ctx.globalAlpha = 1;
-          }
-        }
-
-        if (underline) {
-          ctx.fillStyle = rgbCss(fr, fg, fb);
-          ctx.fillRect(x, rowY + ascent + 2, Math.ceil(w), 1);
-        }
-        if (strike) {
-          ctx.fillStyle = rgbCss(fr, fg, fb);
-          ctx.fillRect(x, rowY + Math.round(cellH * 0.52), Math.ceil(w), 1);
-        }
-
-        col += spanCols;
-      }
-
-      // Draw crisp amber cursor bar/block on the active cursor row.
       if (drawRow === nextCursorRow && cursorX < this.cols) {
         const cx = cursorX * cellW;
         ctx.fillStyle = `rgb(${this.cursorRgb.r} ${this.cursorRgb.g} ${this.cursorRgb.b} / 0.85)`;
@@ -1045,6 +1091,316 @@ export class GhosttyViewport {
     }
 
     api.ghostty_render_state_clean(this.rs);
+  }
+
+  /**
+   * Paints the line under the terminal's last viewport row into the canvas row below it.
+   *
+   * The viewport moves down a line to read it, then back.
+   * The next frame repaints every row, because the move marks them dirty.
+   */
+  private paintRowBelow(offset: number): void {
+    const api = this.api;
+    const cellH = this.metrics.height;
+    const rowY = this.rows * cellH;
+    this.moveViewport(SCROLL_DELTA, 1);
+    api.ghostty_render_state_update(this.rs, this.term);
+    new DataView(api.memory.buffer).setUint32(this.handleBufPtr, this.rowIt, true);
+    api.ghostty_render_state_get(this.rs, RS_DATA_ROW_ITERATOR, this.handleBufPtr);
+    let rowIdx = 0;
+    while (api.ghostty_render_state_row_iterator_next(this.rowIt) !== 0) {
+      rowIdx += 1;
+      if (rowIdx < this.rows) {
+        continue;
+      }
+      this.ctx.clearRect(0, rowY, Math.ceil(this.cols * this.metrics.width) + 4, cellH);
+      this.paintCells(rowY);
+      this.paintSelection(offset + this.rows, rowY);
+    }
+    this.moveViewport(SCROLL_DELTA, -1);
+    api.ghostty_render_state_update(this.rs, this.term);
+    api.ghostty_render_state_clean(this.rs);
+    this.full = true;
+  }
+
+  /**
+   * Paints the cells of the row iterator's current row at `rowY`.
+   *
+   * The wide-character kind comes from the packed u64 cell: bits 42 and 43, bits 10 and 11 of its high u32.
+   * Reading it there avoids a BigInt and an extra call into the module.
+   * The style flags sit at offset 12 of the 16-byte style.
+   */
+  private paintCells(rowY: number): void {
+    const api = this.api;
+    const ctx = this.ctx;
+    const cellW = this.metrics.width;
+    const cellH = this.metrics.height;
+    const ascent = this.metrics.ascent;
+    const lift = this.colours;
+    const plainBg = this.bgRgb;
+
+    new DataView(api.memory.buffer).setUint32(this.handleBufPtr, this.rowCells, true);
+    api.ghostty_render_state_row_get(this.rowIt, RS_ROW_CELLS, this.handleBufPtr);
+
+    let col = 0;
+    let lastFont = "";
+
+    while (api.ghostty_render_state_row_cells_next(this.rowCells) !== 0) {
+      api.ghostty_render_state_row_cells_get(this.rowCells, RS_CELL_RAW, this.cellRawPtr);
+      const hi32 = new DataView(api.memory.buffer).getUint32(this.cellRawPtr + 4, true);
+      const wideKind = (hi32 >>> 10) & 0x3;
+      if (wideKind === CELL_WIDE_SPACER_TAIL) {
+        col += 1;
+        continue;
+      }
+      const spanCols = wideKind === CELL_WIDE_WIDE ? 2 : 1;
+
+      api.ghostty_render_state_row_cells_get(this.rowCells, RS_CELL_STYLE, this.stylePtr);
+      const flags = new DataView(api.memory.buffer).getUint16(this.stylePtr + 12, true);
+      const bold = (flags & STYLE_FLAG_BOLD) !== 0;
+      const italic = (flags & STYLE_FLAG_ITALIC) !== 0;
+      const faint = (flags & STYLE_FLAG_FAINT) !== 0;
+      const inverse = (flags & STYLE_FLAG_INVERSE) !== 0;
+      const invisible = (flags & STYLE_FLAG_INVISIBLE) !== 0;
+      const strike = (flags & STYLE_FLAG_STRIKETHROUGH) !== 0;
+      const underline = (flags & STYLE_FLAG_UNDERLINE_MASK) !== 0;
+
+      const hasFg =
+        api.ghostty_render_state_row_cells_get(this.rowCells, RS_CELL_FG_COLOR, this.fgPtr) ===
+        GHOSTTY_SUCCESS;
+      const hasBg =
+        api.ghostty_render_state_row_cells_get(this.rowCells, RS_CELL_BG_COLOR, this.bgPtr) ===
+        GHOSTTY_SUCCESS;
+      const memU8 = new Uint8Array(api.memory.buffer);
+      let fr = hasFg ? (memU8[this.fgPtr] ?? this.fgRgb.r) : this.fgRgb.r;
+      let fg = hasFg ? (memU8[this.fgPtr + 1] ?? this.fgRgb.g) : this.fgRgb.g;
+      let fb = hasFg ? (memU8[this.fgPtr + 2] ?? this.fgRgb.b) : this.fgRgb.b;
+
+      let drawBg = hasBg;
+      let br = hasBg ? (memU8[this.bgPtr] ?? this.bgRgb.r) : this.bgRgb.r;
+      let bg = hasBg ? (memU8[this.bgPtr + 1] ?? this.bgRgb.g) : this.bgRgb.g;
+      let bb = hasBg ? (memU8[this.bgPtr + 2] ?? this.bgRgb.b) : this.bgRgb.b;
+
+      if (inverse) {
+        const tr = fr;
+        const tg = fg;
+        const tb = fb;
+        fr = br;
+        fg = bg;
+        fb = bb;
+        br = tr;
+        bg = tg;
+        bb = tb;
+        drawBg = true;
+      }
+
+      const x = col * cellW;
+      const w = spanCols * cellW;
+
+      if (drawBg && !inverse && br === plainBg.r && bg === plainBg.g && bb === plainBg.b) {
+        drawBg = false;
+      }
+      if (drawBg) {
+        ctx.fillStyle = rgbCss(br, bg, bb);
+        ctx.fillRect(x, rowY, Math.ceil(w), cellH);
+      }
+
+      const glyph = invisible ? null : this.cellGlyph();
+      if (glyph !== null && glyph !== " ") {
+        const fontSpec = `${italic ? "italic " : ""}${bold ? "600 " : "400 "}${this.cell.fontSize}px ${this.fontBase}`;
+        if (fontSpec !== lastFont) {
+          ctx.font = fontSpec;
+          lastFont = fontSpec;
+        }
+        ctx.fillStyle = lift && !inverse ? lift.css(fr, fg, fb) : rgbCss(fr, fg, fb);
+        ctx.globalAlpha = faint ? 0.55 : 1;
+        ctx.fillText(glyph, x, rowY + ascent);
+        ctx.globalAlpha = 1;
+      }
+
+      if (underline) {
+        ctx.fillStyle = rgbCss(fr, fg, fb);
+        ctx.fillRect(x, rowY + ascent + 2, Math.ceil(w), 1);
+      }
+      if (strike) {
+        ctx.fillStyle = rgbCss(fr, fg, fb);
+        ctx.fillRect(x, rowY + Math.round(cellH * 0.52), Math.ceil(w), 1);
+      }
+
+      col += spanCols;
+    }
+  }
+
+  /** The grapheme cluster of the cell iterator's current cell, or null when it has none. */
+  private cellGlyph(): string | null {
+    const api = this.api;
+    const dv = new DataView(api.memory.buffer);
+    dv.setUint32(this.gbufPtr, this.utf8Ptr, true);
+    dv.setUint32(this.gbufPtr + 4, 64, true);
+    dv.setUint32(this.gbufPtr + 8, 0, true);
+    const rc = api.ghostty_render_state_row_cells_get(
+      this.rowCells,
+      RS_CELL_GRAPHEMES_UTF8,
+      this.gbufPtr,
+    );
+    const len = new DataView(api.memory.buffer).getUint32(this.gbufPtr + 8, true);
+    if (rc !== GHOSTTY_SUCCESS || len === 0) {
+      return null;
+    }
+    return decoder.decode(new Uint8Array(api.memory.buffer, this.utf8Ptr, len));
+  }
+
+  /** Fills the selected columns of scrollback line `line`, drawn at `rowY`. */
+  private paintSelection(line: number, rowY: number): void {
+    const span = this.span;
+    if (!span || line < span.start.line || line > span.end.line) {
+      return;
+    }
+    const from = line === span.start.line ? span.start.col : 0;
+    const to = line === span.end.line ? span.end.col : this.cols;
+    if (to <= from) {
+      return;
+    }
+    const cellW = this.metrics.width;
+    this.ctx.fillStyle = SELECTION_FILL;
+    this.ctx.fillRect(from * cellW, rowY, (to - from) * cellW, this.metrics.height);
+  }
+
+  /** The cell boundary under a point on the screen, in scrollback lines. */
+  private pointAt(clientX: number, clientY: number): GridPoint {
+    const rect = this.host.getBoundingClientRect();
+    const rowHeight = this.metrics.height;
+    const y = clientY - rect.top - this.padTop - this.topInset + this.scroller.scrollTop;
+    const line = Math.max(0, Math.min(this.spacerRows - 1, Math.floor(y / rowHeight)));
+    const x = (clientX - rect.left - this.padLeft) / this.metrics.width;
+    return { line, col: Math.max(0, Math.min(this.cols, Math.round(x))) };
+  }
+
+  /** Moves the selection's free end to the pointer and scrolls when the pointer is past an edge. */
+  private dragFrom(): void {
+    const sel = this.selection;
+    if (!sel) {
+      return;
+    }
+    const rect = this.scroller.getBoundingClientRect();
+    const top = rect.top + this.padTop + this.topInset;
+    const bottom = rect.bottom - this.padBottom;
+    this.dragEdge = this.dragY < top ? -1 : this.dragY > bottom ? 1 : 0;
+    if (this.dragEdge !== 0) {
+      this.wake();
+    }
+    this.select({ ...sel, head: this.pointAt(this.dragX, this.dragY) });
+  }
+
+  private select(next: GridSelection | null): void {
+    this.selection = next;
+    this.span = next ? this.spanOf(next) : null;
+    this.full = true;
+    this.wake();
+  }
+
+  /** The span a selection covers, with words and lines grown to their edges. */
+  private spanOf(sel: GridSelection): GridSpan {
+    const forward = pointIndex(sel.anchor, this.cols) <= pointIndex(sel.head, this.cols);
+    const first = forward ? sel.anchor : sel.head;
+    const last = forward ? sel.head : sel.anchor;
+    if (sel.unit === "line") {
+      return { start: { line: first.line, col: 0 }, end: { line: last.line, col: this.cols } };
+    }
+    if (sel.unit === "cell") {
+      return { start: first, end: last };
+    }
+    const [firstCells = [], lastCells = []] = [
+      this.readGlyphs(first.line, first.line)[0],
+      this.readGlyphs(last.line, last.line)[0],
+    ];
+    let startCol = Math.min(first.col, this.cols - 1);
+    if (wordCell(firstCells, startCol)) {
+      while (startCol > 0 && wordCell(firstCells, startCol - 1)) {
+        startCol -= 1;
+      }
+    }
+    let endCol = Math.max(last.col, startCol + 1);
+    if (wordCell(lastCells, endCol - 1)) {
+      while (endCol < this.cols && wordCell(lastCells, endCol)) {
+        endCol += 1;
+      }
+    }
+    return { start: { line: first.line, col: startCol }, end: { line: last.line, col: endCol } };
+  }
+
+  /**
+   * The glyph of every cell on scrollback lines `from` to `to`, one array per line.
+   *
+   * A wide character's second cell is an empty string.
+   * The viewport moves to each block of lines to read it, then back.
+   */
+  private readGlyphs(from: number, to: number): Array<Array<string>> {
+    const api = this.api;
+    const out: Array<Array<string>> = [];
+    const home = this.readScrollbar();
+    const maxOffset = Math.max(0, home.total - home.len);
+    let at = home.offset;
+    for (let start = from; start <= to; start += Math.max(1, this.rows)) {
+      const want = Math.max(0, Math.min(maxOffset, start));
+      this.moveViewport(SCROLL_DELTA, want - at);
+      at = want;
+      api.ghostty_render_state_update(this.rs, this.term);
+      new DataView(api.memory.buffer).setUint32(this.handleBufPtr, this.rowIt, true);
+      api.ghostty_render_state_get(this.rs, RS_DATA_ROW_ITERATOR, this.handleBufPtr);
+      let rowIdx = 0;
+      while (api.ghostty_render_state_row_iterator_next(this.rowIt) !== 0) {
+        const line = at + rowIdx;
+        rowIdx += 1;
+        if (line < start || line > to || line - from !== out.length) {
+          continue;
+        }
+        out.push(this.rowGlyphs());
+      }
+    }
+    this.moveViewport(SCROLL_DELTA, home.offset - at);
+    api.ghostty_render_state_update(this.rs, this.term);
+    this.full = true;
+    return out;
+  }
+
+  private rowGlyphs(): Array<string> {
+    const api = this.api;
+    const cells: Array<string> = [];
+    new DataView(api.memory.buffer).setUint32(this.handleBufPtr, this.rowCells, true);
+    api.ghostty_render_state_row_get(this.rowIt, RS_ROW_CELLS, this.handleBufPtr);
+    while (api.ghostty_render_state_row_cells_next(this.rowCells) !== 0) {
+      api.ghostty_render_state_row_cells_get(this.rowCells, RS_CELL_RAW, this.cellRawPtr);
+      const hi32 = new DataView(api.memory.buffer).getUint32(this.cellRawPtr + 4, true);
+      cells.push(((hi32 >>> 10) & 0x3) === CELL_WIDE_SPACER_TAIL ? "" : (this.cellGlyph() ?? " "));
+    }
+    return cells;
+  }
+
+  /**
+   * The selected text.
+   *
+   * Trailing blanks drop from each line.
+   * A line that fills every column joins the next without a line break, as a wrapped line does.
+   */
+  selectedText(): string {
+    const span = this.span;
+    if (!span) {
+      return "";
+    }
+    const lines = this.readGlyphs(span.start.line, span.end.line);
+    let text = "";
+    for (const [i, cells] of lines.entries()) {
+      const line = span.start.line + i;
+      const from = line === span.start.line ? span.start.col : 0;
+      const to = line === span.end.line ? span.end.col : this.cols;
+      text += cells.slice(from, to).join("").trimEnd();
+      const full = (cells[this.cols - 1] ?? " ") !== " ";
+      if (line < span.end.line && !full) {
+        text += "\n";
+      }
+    }
+    return text;
   }
 
   focus(): void {
