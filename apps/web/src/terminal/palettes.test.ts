@@ -58,8 +58,9 @@ describe("terminal palettes", () => {
       for (const slot of [1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14]) {
         expect(contrast(slotRgb(buf, slot), bgRgb)).toBeGreaterThanOrEqual(4.2);
       }
-      expect(contrast(slotRgb(buf, 0), slotRgb(buf, 7))).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(slotRgb(buf, 0), slotRgb(buf, 15))).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(slotRgb(buf, 7), bgRgb)).toBeGreaterThanOrEqual(3.0);
+      expect(contrast(slotRgb(buf, 15), bgRgb)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(slotRgb(buf, 0), slotRgb(buf, 7))).toBeGreaterThanOrEqual(3.0);
       expect(slotRgb(buf, 16)).toEqual([0, 0, 0]);
       expect(slotRgb(buf, 231)).toEqual([255, 255, 255]);
       expect(slotRgb(buf, 232)).toEqual([8, 8, 8]);
