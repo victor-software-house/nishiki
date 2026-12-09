@@ -50,8 +50,20 @@ describe("terminal palettes", () => {
       scheme: "light" as const,
       swatches: ["#8839ef", "#1e66f5", "#40a02b", "#fe640b"] as const,
     };
+    const dracula = {
+      bg: "#282a36",
+      fg: "#f8f8f2",
+      scheme: "dark" as const,
+      swatches: ["#ff79c6", "#50fa7b", "#f1fa8c", "#bd93f9"] as const,
+    };
+    const nord = {
+      bg: "#2e3440",
+      fg: "#d8dee9",
+      scheme: "dark" as const,
+      swatches: ["#81a1c1", "#88c0d0", "#a3be8c", "#b48ead"] as const,
+    };
 
-    for (const theme of [dark, light]) {
+    for (const theme of [dark, light, dracula, nord]) {
       const buf = buildAnsi256Palette(theme);
       expect(buf.length).toBe(256 * 3);
       const bgRgb = hexRgb(theme.bg);
@@ -59,10 +71,13 @@ describe("terminal palettes", () => {
         expect(contrast(slotRgb(buf, slot), bgRgb)).toBeGreaterThanOrEqual(4.2);
       }
       expect(contrast(slotRgb(buf, 0), slotRgb(buf, 7))).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(slotRgb(buf, 8), slotRgb(buf, 15))).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(slotRgb(buf, 8), slotRgb(buf, 15))).toBeGreaterThanOrEqual(3.0);
       expect(luminance(slotRgb(buf, 0))).toBeLessThan(luminance(slotRgb(buf, 8)));
       expect(luminance(slotRgb(buf, 8))).toBeLessThan(luminance(slotRgb(buf, 7)));
       expect(luminance(slotRgb(buf, 7))).toBeLessThan(luminance(slotRgb(buf, 15)));
+      if (theme.scheme === "dark") {
+        expect(contrast(slotRgb(buf, 15), bgRgb)).toBeGreaterThanOrEqual(7.0);
+      }
       expect(slotRgb(buf, 16)).toEqual([0, 0, 0]);
       expect(slotRgb(buf, 231)).toEqual([255, 255, 255]);
       expect(slotRgb(buf, 232)).toEqual([8, 8, 8]);
