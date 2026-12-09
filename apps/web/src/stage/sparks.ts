@@ -10,7 +10,6 @@ export interface CaretSample {
   readonly y: number;
   readonly cellW: number;
   readonly cellH: number;
-  readonly resets: number;
 }
 
 /** What the shower reads each frame. */
@@ -18,7 +17,25 @@ export interface SparkSource {
   caret(): CaretSample | null;
   /** True while the stream advances. */
   writing(): boolean;
+  /** How many times the stream went back: on a restart, a loop or a seek. */
+  seeks(): number;
 }
+
+/**
+ * How the caret moved since the last frame.
+ *
+ * - `cells` counts the cells it advanced, on one row or onto the next.
+ *   A column that goes back on the same row is a line the terminal rewrote, so it counts too.
+ * - `rows` means it passed more than one row, as it does at high speeds.
+ * - `cut` means it went back a row, or the stream went back on a restart, a loop or a seek.
+ *   The shower then starts again where the caret is.
+ *
+ * A terminal rewritten in full keeps the caret where it was, so a rewrite is no cut.
+ */
+type Advance =
+  | { readonly kind: "cells"; readonly n: number }
+  | { readonly kind: "rows" }
+  | { readonly kind: "cut" };
 
 interface Spark {
   readonly ember: boolean;
@@ -62,6 +79,7 @@ const T = {
   lagFastS: 0.7,
   lagYS: 0.06,
   spinUpS: 0.9,
+  fastSpinUp: 0.8,
 } as const;
 
 const RAMP_STEPS = 32;
@@ -145,6 +163,7 @@ export class SparkShower {
   private srcY = 0;
   private primed = false;
   private prev: CaretSample | null = null;
+  private seeks = 0;
   private enabled = sparksOn;
   private readonly calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -259,35 +278,38 @@ export class SparkShower {
     }
   }
 
-  /** Cells the caret advanced since the last frame, or null when the stream jumped. */
-  private advanced(c: CaretSample): number | null {
+  /** How the caret moved since the last frame. */
+  private advanced(c: CaretSample): Advance {
     const p = this.prev;
     this.prev = c;
-    if (!p || p.resets !== c.resets) {
-      return null;
+    if (!p) {
+      return { kind: "cut" };
     }
-    if (c.row === p.row && c.col >= p.col) {
-      return c.col - p.col;
+    if (c.row === p.row) {
+      return { kind: "cells", n: c.col >= p.col ? c.col - p.col : c.col + 1 };
     }
-    if (c.row >= p.row && c.row <= p.row + 4) {
-      return c.col + 1;
+    if (c.row === p.row + 1) {
+      return { kind: "cells", n: c.col + 1 };
     }
-    return null;
+    return c.row > p.row ? { kind: "rows" } : { kind: "cut" };
   }
 
   private step(dt: number, box: DOMRect): void {
     const c = this.source.caret();
     const ready = this.ready();
-    const moved = c ? this.advanced(c) : null;
+    const seeks = this.source.seeks();
+    const sought = seeks !== this.seeks;
+    this.seeks = seeks;
+    const advance: Advance = c ? this.advanced(c) : { kind: "cut" };
+    const moved: Advance = sought ? { kind: "cut" } : advance;
     const active = ready && this.source.writing() && c !== null;
-    if (ready && this.spin < 1) {
-      this.spin = Math.min(1, this.spin + dt / T.spinUpS);
-    }
-    const cut = !this.primed || moved === null;
-    const steps = moved ?? 0;
+    const pace = moved.kind === "rows" ? 1 : moved.kind === "cells" ? (moved.n - 2) / 6 : 0;
     this.hot +=
-      ((active ? Math.max(0, Math.min(1, (steps - 2) / 6)) : 0) - this.hot) *
-      (1 - Math.exp(-dt / 0.2));
+      ((active ? Math.max(0, Math.min(1, pace)) : 0) - this.hot) * (1 - Math.exp(-dt / 0.2));
+    if (ready && this.spin < 1) {
+      this.spin = Math.min(1, this.spin + dt / (T.spinUpS * (1 - T.fastSpinUp * this.hot)));
+    }
+    const cut = !this.primed || moved.kind === "cut";
     if (c) {
       const lagX = T.lagRestS + T.lagFastS * this.hot;
       this.headX += (c.x - this.headX) * (1 - Math.exp(-dt / lagX));
@@ -309,7 +331,7 @@ export class SparkShower {
       );
       const px0 = this.srcX;
       const py0 = this.srcY;
-      const jump = cut || Math.abs(sx - this.srcX) > box.width * 0.5;
+      const jump = cut || moved.kind === "rows" || Math.abs(sx - this.srcX) > box.width * 0.5;
       this.srcX = sx;
       this.srcY = sy;
       const inView = c.y > -c.cellH * 0.5 && c.y < box.height - c.cellH * 0.5;

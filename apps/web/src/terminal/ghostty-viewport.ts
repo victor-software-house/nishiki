@@ -285,7 +285,6 @@ export class GhosttyViewport {
   private lastCursorCol = 0;
   private lastFrame = 0;
   private full = true;
-  private resets = 0;
   private cancelFrame: (() => void) | null = null;
   private refitSoon: () => void = () => undefined;
 
@@ -604,7 +603,6 @@ export class GhosttyViewport {
       y: this.canvasY + this.lastCursorRow * this.metrics.height,
       cellW: this.metrics.width,
       cellH: this.metrics.height,
-      resets: this.resets,
     };
   }
 
@@ -641,7 +639,6 @@ export class GhosttyViewport {
    * The view follows the writing row again, without easing.
    */
   resetAndWrite(ansi: string): void {
-    this.resets += 1;
     this.api.ghostty_terminal_reset(this.term);
     this.applyColorsToWasm();
     this.following = true;

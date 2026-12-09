@@ -280,6 +280,20 @@ queue:
     acceptance:
       - workbench.ts holds only the shell and routing; each tab has its own module.
       - Each Fluid component that duplicates an @effect/ui-kit component is replaced by it.
+
+  - id: NSK-053
+    title: Write fast forward frames of the web stream without a terminal reset
+    scope: apps/web/wasm/src/stream
+    outcome: >-
+      A frame that advances more than 24 tokens appends to the terminal and keeps the
+      follow scroll easing.
+    blocked_by: []
+    acceptance:
+      - At 2000 tok/s and 60 frames per second, the stream writes no full snapshot after its first frame.
+      - Seeking back still rewrites the terminal in full.
+    notes:
+      - session.rs treats any advance over 24 tokens as a big jump and rewrites the whole terminal.
+      - At 2000 tok/s and 60 frames per second every frame is such a jump, and each rewrite snaps the view.
 archive:
   - id: NSK-041
     title: Remove comments in apps/web that credit other sites for its styles

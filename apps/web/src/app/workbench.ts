@@ -281,7 +281,11 @@ const MountGhosttyStream = Mount.makeStream(
             shower = new SparkShower(
               host,
               () => host.closest(".win"),
-              { caret: () => term.caret(), writing: () => labRuntime.writing() },
+              {
+                caret: () => term.caret(),
+                writing: () => labRuntime.writing(),
+                seeks: () => labRuntime.seekCount(),
+              },
               () => boot.sparks,
             );
             shower.setAccent(stageLook.accent);
