@@ -6,9 +6,10 @@
 use std::collections::{HashMap, HashSet};
 
 use nishiki::{
-    AnsiBackground, AnsiOptions, AnsiRenderer, ColorDepth, DetectionSource, Detector, Document,
-    FontStyle, Grammar, Grammars, Highlighter, HtmlOptions, HtmlRenderer, HtmlWrapper, Language,
-    Stability, Stack, StylePalette, Syntax, Theme, Until, coalesce_utf16_runs, grammars, themes,
+    AnsiBackground, AnsiOptions, AnsiRenderer, Color, ColorDepth, DetectionSource, Detector,
+    Document, FontStyle, Grammar, Grammars, Highlighter, HtmlOptions, HtmlRenderer, HtmlWrapper,
+    Language, Stability, Stack, Style, StylePalette, Syntax, Theme, Until, coalesce_utf16_runs,
+    grammars, themes,
 };
 use serde::{Deserialize, Serialize};
 
@@ -40,6 +41,8 @@ pub(crate) struct HighlightRequest {
     pub(crate) filename: Option<String>,
     pub(crate) stability: Option<String>,
     pub(crate) provisional: Option<bool>,
+    /// Paint each token's own theme background, off by default as in Shiki.
+    pub(crate) token_backgrounds: Option<bool>,
 }
 
 #[derive(Serialize)]
@@ -187,6 +190,12 @@ fn parse_stability(raw: Option<&str>) -> Stability {
     }
 }
 
+/// The token background the rendered HTML draws, if any.
+fn drawn_background(style: Style, default_bg: Color, token_backgrounds: bool) -> Option<String> {
+    (token_backgrounds && style.background != default_bg && style.background.a > 0)
+        .then(|| hex_rgb(style.background))
+}
+
 struct RenderedInspection {
     html: String,
     styles: Vec<StyleEntry>,
@@ -202,6 +211,7 @@ fn inspect_document<S: Syntax>(
     theme: &Theme,
     stability: Stability,
     provisional: bool,
+    token_backgrounds: bool,
 ) -> RenderedInspection {
     let mut doc = Document::for_syntax(highlighter, theme.clone());
     doc.set_stability(stability);
@@ -211,12 +221,12 @@ fn inspect_document<S: Syntax>(
     }
     doc.lex(Until::End);
 
-    let mut html_renderer = HtmlRenderer::new(
-        HtmlOptions::builder()
-            .wrapper(HtmlWrapper::None)
-            .shiki_lines(true)
-            .build(),
-    );
+    let html_options = HtmlOptions::builder()
+        .wrapper(HtmlWrapper::None)
+        .shiki_lines(true)
+        .token_backgrounds(token_backgrounds)
+        .build();
+    let mut html_renderer = HtmlRenderer::new(html_options);
     let mut html = String::with_capacity(code.len().saturating_mul(3));
     html_renderer.render_document_into(&doc, &mut html);
 
@@ -266,11 +276,7 @@ fn inspect_document<S: Syntax>(
             let style = explained.style;
             let style_id = palette.intern(style);
 
-            let bg_opt = if style.background != default_bg && style.background.a > 0 {
-                Some(hex_rgb(style.background))
-            } else {
-                None
-            };
+            let bg_opt = drawn_background(style, default_bg, token_backgrounds);
             let scopes: Vec<String> = hl.scopes(stack).map(str::to_owned).collect();
 
             out_tokens.push(InspectedToken {
@@ -306,11 +312,7 @@ fn inspect_document<S: Syntax>(
         .iter()
         .enumerate()
         .map(|(idx, &style)| {
-            let bg_opt = if style.background != default_bg && style.background.a > 0 {
-                Some(hex_rgb(style.background))
-            } else {
-                None
-            };
+            let bg_opt = drawn_background(style, default_bg, token_backgrounds);
             StyleEntry {
                 id: u32::try_from(idx).unwrap_or(u32::MAX),
                 fg: hex_rgb(style.foreground),
@@ -369,6 +371,7 @@ pub(crate) fn highlight(
     let (theme_name, theme) = resolve_theme(&req.theme, custom_themes);
     let stability = parse_stability(req.stability.as_deref());
     let provisional = req.provisional.unwrap_or(false);
+    let token_backgrounds = req.token_backgrounds.unwrap_or(false);
 
     let (requested, detection) = if req.language.eq_ignore_ascii_case("auto") {
         let det = detect(&DetectRequest {
@@ -386,7 +389,14 @@ pub(crate) fn highlight(
     if let Some(&grammar) = custom_grammars.get(&requested) {
         let set = Grammars::new();
         if let Ok(hl) = Highlighter::for_grammar(grammar, &set) {
-            let inspected = inspect_document(hl, &req.code, &theme, stability, provisional);
+            let inspected = inspect_document(
+                hl,
+                &req.code,
+                &theme,
+                stability,
+                provisional,
+                token_backgrounds,
+            );
             return into_response(
                 requested, "custom", detection, theme_name, &theme, inspected,
             );
@@ -395,7 +405,14 @@ pub(crate) fn highlight(
 
     if let Some(lang) = Language::from_name(&requested) {
         let hl = Highlighter::new(lang);
-        let inspected = inspect_document(hl, &req.code, &theme, stability, provisional);
+        let inspected = inspect_document(
+            hl,
+            &req.code,
+            &theme,
+            stability,
+            provisional,
+            token_backgrounds,
+        );
         return into_response(
             lang.id().to_owned(),
             "compiled",
@@ -409,14 +426,28 @@ pub(crate) fn highlight(
     if let Some((grammar, set)) = grammars::load(&requested)
         && let Ok(hl) = Highlighter::for_grammar(grammar, &set)
     {
-        let inspected = inspect_document(hl, &req.code, &theme, stability, provisional);
+        let inspected = inspect_document(
+            hl,
+            &req.code,
+            &theme,
+            stability,
+            provisional,
+            token_backgrounds,
+        );
         return into_response(
             requested, "textmate", detection, theme_name, &theme, inspected,
         );
     }
 
     let hl = Highlighter::new(Language::Markdown);
-    let inspected = inspect_document(hl, &req.code, &theme, stability, provisional);
+    let inspected = inspect_document(
+        hl,
+        &req.code,
+        &theme,
+        stability,
+        provisional,
+        token_backgrounds,
+    );
     into_response(
         "markdown".to_owned(),
         "compiled",

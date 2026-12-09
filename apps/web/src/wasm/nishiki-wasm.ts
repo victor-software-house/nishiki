@@ -252,6 +252,8 @@ export interface HighlightParams {
   readonly filename?: string;
   readonly stability?: "fast" | "balanced" | "zero-flicker";
   readonly provisional?: boolean;
+  /** Paint each token's own theme background, off by default as in Shiki. */
+  readonly tokenBackgrounds?: boolean;
 }
 
 export interface StreamOpenParams {

@@ -365,7 +365,7 @@ impl HtmlRenderer {
             self,
             |renderer, stack| {
                 renderer.single_cache.get_or_insert_range(stack, |s, buf| {
-                    let style = resolve_style(s);
+                    let style = format::drawn_style(&renderer.options, theme, resolve_style(s));
                     let key = StyleKey::from_style(style);
                     match style_mode {
                         HtmlStyleMode::Inline => {

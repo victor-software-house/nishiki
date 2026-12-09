@@ -47,6 +47,19 @@ pub(super) fn push_bg_color(theme: &Theme, style: Style, out: &mut String) {
     }
 }
 
+/// The style the renderer draws for a token.
+///
+/// It keeps the token's own background only with
+/// [`HtmlOptions::token_backgrounds`].
+#[inline]
+pub(super) fn drawn_style(options: &HtmlOptions, theme: &Theme, style: Style) -> Style {
+    if options.token_backgrounds {
+        style
+    } else {
+        style.with_background_of(theme.defaults())
+    }
+}
+
 #[inline]
 pub(super) fn has_distinct_background(theme: &Theme, style: Style) -> bool {
     let defaults = theme.defaults();

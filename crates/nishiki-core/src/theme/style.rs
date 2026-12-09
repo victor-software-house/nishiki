@@ -378,6 +378,17 @@ impl Style {
         self.css.background().is_some()
     }
 
+    /// This style with the background of `source`, its CSS colour included.
+    ///
+    /// A renderer that draws no token backgrounds passes the theme defaults.
+    #[inline]
+    #[must_use]
+    pub fn with_background_of(mut self, source: Self) -> Self {
+        self.background = source.background;
+        self.css.set_background(source.css.background());
+        self
+    }
+
     #[inline]
     pub(super) const fn foreground_css_id(self) -> Option<NonZeroU16> {
         self.css.foreground()

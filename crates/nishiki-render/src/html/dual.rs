@@ -182,12 +182,20 @@ impl HtmlRenderer {
             self,
             |renderer, stack| {
                 renderer.dual_cache.get_or_insert_range(stack, |s, buf| {
-                    let light_style = highlighter
-                        .cached_style(light, s)
-                        .unwrap_or_else(|| light.style(highlighter.scopes(s)));
-                    let dark_style = highlighter
-                        .cached_style(dark, s)
-                        .unwrap_or_else(|| dark.style(highlighter.scopes(s)));
+                    let light_style = format::drawn_style(
+                        &renderer.options,
+                        light,
+                        highlighter
+                            .cached_style(light, s)
+                            .unwrap_or_else(|| light.style(highlighter.scopes(s))),
+                    );
+                    let dark_style = format::drawn_style(
+                        &renderer.options,
+                        dark,
+                        highlighter
+                            .cached_style(dark, s)
+                            .unwrap_or_else(|| dark.style(highlighter.scopes(s))),
+                    );
                     let key = DualStyleKey::from_styles(light_style, dark_style);
                     match style_mode {
                         HtmlStyleMode::Inline => {
