@@ -21,6 +21,9 @@ const ACCENTS = new Map<string, string>([
 
 const FALLBACK_ACCENT = "#e3b341";
 
+/** How much of the theme background tints the glass, from 0 to 1, as `--glass-tint` in `stage.css`. */
+const GLASS_TINT = 0.16;
+
 /** The ground under the glass when no photograph is shown. */
 const PLAIN_GROUND: Rgb = [30, 38, 47];
 
@@ -64,8 +67,6 @@ class StageLook implements ColourLift {
   private theme: ThemeEntry | null = null;
   private photo: Rgb = PLAIN_GROUND;
   private ground: Rgb = PLAIN_GROUND;
-  /** How much of the theme background tints the glass, from 0 to 1. */
-  private tint = 0.3;
   private readonly lifted = new Map<number, string>();
   private readonly listeners = new Set<() => void>();
 
@@ -88,11 +89,6 @@ class StageLook implements ColourLift {
     this.accent = this.theme
       ? (ACCENTS.get(this.theme.name) ?? warmAccent(this.theme))
       : FALLBACK_ACCENT;
-    this.refresh();
-  }
-
-  setTint(tint: number): void {
-    this.tint = tint;
     this.refresh();
   }
 
@@ -121,7 +117,7 @@ class StageLook implements ColourLift {
 
   private refresh(): void {
     const bg: Rgb = this.theme ? hexRgb(this.theme.bg) : PLAIN_GROUND;
-    this.ground = mix(this.photo, bg, this.tint);
+    this.ground = mix(this.photo, bg, GLASS_TINT);
     this.lifted.clear();
     const root = document.documentElement.style;
     root.setProperty("--accent", this.accent);

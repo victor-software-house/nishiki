@@ -5,7 +5,6 @@ import { Effect, Queue, Schema, Stream } from "effect";
 import type {
   DeadlineMode,
   FrameCap,
-  Glass,
   Sparks,
   TabKind,
   WorkbenchModelType,
@@ -24,7 +23,6 @@ import { MountPlayground } from "@/playground/playground-mount";
 import { MountLinuxSandbox, sendSandboxCommand } from "@/sandbox/sandbox-mount";
 import { boot } from "@/stage/boot";
 import { MountCopyInstall } from "@/stage/install";
-import { mountLens, setGlass } from "@/stage/lens";
 import { stageLook } from "@/stage/look";
 import { backdrop, MountBackdrop, MountSceneCaption, PLAIN_BACKDROP, SCENES } from "@/stage/scenes";
 import { setSparksOn, SparkShower } from "@/stage/sparks";
@@ -150,12 +148,6 @@ const SPARK_OPTIONS: ReadonlyArray<{ readonly value: Sparks; readonly label: str
   { value: "off", label: "Off" },
 ];
 
-const GLASS_OPTIONS: ReadonlyArray<{ readonly value: Glass; readonly label: string }> = [
-  { value: "frosted", label: "Frosted" },
-  { value: "liquid", label: "Liquid" },
-  { value: "clear", label: "Clear" },
-];
-
 const FRAME_CAP_OPTIONS: ReadonlyArray<{ readonly value: FrameCap; readonly label: string }> = [
   { value: "raf", label: "Display (rAF)" },
   { value: "uncapped", label: "Uncapped" },
@@ -196,7 +188,6 @@ function syncUrl(m: WorkbenchModelType): void {
     simLagUs: m.simLagUs,
     backdrop: m.backdrop,
     sparks: m.sparks,
-    glass: m.glass,
   });
 }
 
@@ -252,7 +243,6 @@ const MountGhosttyStream = Mount.makeStream(
           let shower: SparkShower | null = null;
           let unlook: (() => void) | null = null;
           let heroWatch: ResizeObserver | null = null;
-          let unlens: (() => void) | null = null;
           void ensureGhosttyReady().then(() => {
             if (disposed) {
               return;
@@ -273,8 +263,6 @@ const MountGhosttyStream = Mount.makeStream(
               },
             });
             vp = term;
-            const lens = host.closest(".win")?.querySelector<HTMLElement>(":scope > .lens");
-            unlens = lens ? mountLens(lens) : null;
             const hero = host.closest(".page")?.querySelector(".hero");
             if (hero) {
               heroWatch = new ResizeObserver(() => {
@@ -323,7 +311,6 @@ const MountGhosttyStream = Mount.makeStream(
             }
             unlook?.();
             heroWatch?.disconnect();
-            unlens?.();
             shower?.dispose();
             vp?.dispose();
           };
@@ -953,7 +940,6 @@ function LaneWindow(
     .class("win glass rv")
     .attr("style", revealDelay(460))
     .children(
-      h.div.class("lens").attr("aria-hidden", "true"),
       h.div.class("strip").children(
         h.div.class("dots").attr("aria-hidden", "true").children(h.i, h.i, h.i),
         h.div.class("path").children(
@@ -1035,7 +1021,6 @@ function OptionsDock(h: H, model: WorkbenchModelType) {
       ),
       Segmented(h, "Layout", LAYOUT_OPTIONS, model.layout, (layout) => M.SetLayout({ layout })),
       Segmented(h, "Sparks", SPARK_OPTIONS, model.sparks, (sparks) => M.SetSparks({ sparks })),
-      Segmented(h, "Glass", GLASS_OPTIONS, model.glass, (glass) => M.SetGlass({ glass })),
       Segmented(
         h,
         "Speed",
@@ -1253,7 +1238,6 @@ export const Workbench = Html.component({
     stageLook.setTheme(validTheme);
     backdrop.index = url.backdrop % SCENES.length;
     setSparksOn(url.sparks === "fire");
-    setGlass(url.glass);
     const pal = resolvePalette(validTheme);
     document.documentElement.style.setProperty("--term-bg", pal.bg);
     document.documentElement.style.setProperty("--term-fg", pal.fg);
@@ -1275,7 +1259,6 @@ export const Workbench = Html.component({
       simLagUs: url.simLagUs,
       backdrop: url.backdrop % SCENES.length,
       sparks: url.sparks,
-      glass: url.glass,
       optionsOpen: false,
       paused: false,
       cols: 84,
@@ -1385,11 +1368,6 @@ export const Workbench = Html.component({
         setSparksOn(sparks === "fire");
         syncUrl({ ...$.model, sparks });
         return $.evolve({ sparks, paletteOpen: false });
-      },
-      SetGlass: ({ glass }) => {
-        setGlass(glass);
-        syncUrl({ ...$.model, glass });
-        return $.evolve({ glass });
       },
       ToggleOptions: () => $.evolve({ optionsOpen: !$.model.optionsOpen, paletteOpen: false }),
       RestartStream: () => {

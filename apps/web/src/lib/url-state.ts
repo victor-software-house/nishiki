@@ -1,4 +1,4 @@
-import type { DeadlineMode, FrameCap, Glass, Sparks, TabKind } from "@/app/model";
+import type { DeadlineMode, FrameCap, Sparks, TabKind } from "@/app/model";
 
 export interface UrlParamsState {
   readonly tab: TabKind | null;
@@ -14,7 +14,6 @@ export interface UrlParamsState {
   readonly simLagUs: number;
   readonly backdrop: number;
   readonly sparks: Sparks;
-  readonly glass: Glass;
 }
 
 const DEFAULTS: UrlParamsState = {
@@ -31,7 +30,6 @@ const DEFAULTS: UrlParamsState = {
   simLagUs: 0,
   backdrop: 0,
   sparks: "fire",
-  glass: "liquid",
 };
 
 function parseTab(raw: string | null): TabKind | null {
@@ -65,8 +63,6 @@ export function readUrlState(): UrlParamsState {
   const backdrop =
     Number.isInteger(backdropNum) && backdropNum >= 0 ? backdropNum : DEFAULTS.backdrop;
   const sparks: Sparks = qs.get("sparks") === "off" ? "off" : "fire";
-  const glassRaw = qs.get("glass");
-  const glass: Glass = glassRaw === "frosted" || glassRaw === "clear" ? glassRaw : DEFAULTS.glass;
 
   return {
     tab,
@@ -82,7 +78,6 @@ export function readUrlState(): UrlParamsState {
     simLagUs,
     backdrop,
     sparks,
-    glass,
   };
 }
 
@@ -126,9 +121,6 @@ export function writeUrlState(state: UrlParamsState): void {
   }
   if (state.sparks !== DEFAULTS.sparks) {
     qs.set("sparks", state.sparks);
-  }
-  if (state.glass !== DEFAULTS.glass) {
-    qs.set("glass", state.glass);
   }
 
   const query = qs.toString();

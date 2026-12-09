@@ -20,9 +20,6 @@ export type DeadlineMode = typeof DeadlineModeSchema.Type;
 export const SparksSchema = Schema.Literals(["fire", "off"]);
 export type Sparks = typeof SparksSchema.Type;
 
-export const GlassSchema = Schema.Literals(["frosted", "liquid", "clear"]);
-export type Glass = typeof GlassSchema.Type;
-
 export const WorkbenchPropsSchema = Schema.Struct({
   title: Schema.String,
   scenarios: Schema.Array(ScenarioMetaSchema),
@@ -47,7 +44,6 @@ export const WorkbenchModel = Schema.Struct({
   simLagUs: Schema.Number,
   backdrop: Schema.Number,
   sparks: SparksSchema,
-  glass: GlassSchema,
   optionsOpen: Schema.Boolean,
   paused: Schema.Boolean,
   cols: Schema.Number,
@@ -80,7 +76,6 @@ export const WorkbenchMsg = UiSchema.TaggedEnum({
   CloseTune: {},
   SetBackdrop: { backdrop: Schema.Number },
   SetSparks: { sparks: SparksSchema },
-  SetGlass: { glass: GlassSchema },
   ToggleOptions: {},
   RestartStream: {},
   TogglePause: {},
