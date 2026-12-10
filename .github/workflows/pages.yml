@@ -80,7 +80,7 @@ jobs:
 
       - name: Verify and build static web bundle
         env:
-          VITE_BASE: /nishiki/
+          VITE_BASE: /
         run: mise run //apps/web:verify
 
       - name: Install Chromium for the browser tests
@@ -90,7 +90,7 @@ jobs:
       - name: Run the browser tests
         timeout-minutes: 10
         env:
-          VITE_BASE: /nishiki/
+          VITE_BASE: /
         run: mise run //apps/web:e2e
 
       - name: Upload Pages artifact
