@@ -218,12 +218,15 @@ function nestedTakes(event: Event, page: HTMLElement, deltaY: number): boolean {
     if (!isElement(target)) {
       continue;
     }
-    const overflow = getComputedStyle(target).overflowY;
-    if (overflow !== "auto" && overflow !== "scroll") {
-      continue;
+    const isTerminal = target.classList.contains("nk-vt-scroll");
+    if (!isTerminal) {
+      const overflow = getComputedStyle(target).overflowY;
+      if (overflow !== "auto" && overflow !== "scroll") {
+        continue;
+      }
     }
     const live =
-      target.classList.contains("nk-vt-scroll") &&
+      isTerminal &&
       target.parentElement?.querySelector(".nk-vt-scrollbar")?.getAttribute("data-live") === "true";
     const room =
       deltaY < 0

@@ -1,14 +1,31 @@
 import { Mount } from "@effect/ui";
 import type { Html } from "@effect/ui/html";
+import { Button as KitButton } from "@effect/ui-kit";
 import type { WorkbenchModelType, WorkbenchMsgType } from "@/app/model";
 import { WorkbenchMsg } from "@/app/model";
-import { revealDelay, SANDBOX_INTRO, SANDBOX_NOTICE } from "@/app/options";
-import { FluidBadge, FluidButton } from "@/components/ui";
+import { revealDelay, SANDBOX_INTRO, SANDBOX_NOTICE, themeSelectOptions } from "@/app/options";
+import { FluidBadge, FluidSelect } from "@/components/ui";
 import { MountLinuxSandbox } from "@/sandbox/sandbox-mount";
 
 const M = WorkbenchMsg;
 
+interface SandboxPreset {
+  readonly label: string;
+  readonly cmd: string;
+}
+
+const SANDBOX_PRESETS: ReadonlyArray<SandboxPreset> = [
+  { label: "nishiki --help", cmd: "nishiki --help" },
+  { label: "demo.rs", cmd: "nishiki /work/demo.rs" },
+  { label: "Pipe + Detect", cmd: "cat /work/demo.ts | nishiki --detect" },
+  { label: "--themes", cmd: "nishiki --themes" },
+  { label: "--langs", cmd: "nishiki --langs" },
+  { label: "ls -la /work", cmd: "ls -la /work" },
+  { label: "tree /work", cmd: "tree /work" },
+];
+
 export function SandboxTab(h: Html.H<WorkbenchMsgType>, model: WorkbenchModelType) {
+  const themeOptions = themeSelectOptions(model.themes);
   return h.section
     .key("tab-sandbox")
     .id("sandbox-host-shell")
@@ -21,56 +38,77 @@ export function SandboxTab(h: Html.H<WorkbenchMsgType>, model: WorkbenchModelTyp
             .attr("style", revealDelay(0))
             .children(
               h.div
-                .class("strip cv")
+                .class("strip nk-sb-strip cv")
                 .attr("style", revealDelay(40))
                 .children(
                   h.div.class("dots").attr("aria-hidden", "true").children(h.i, h.i, h.i),
-                  h.div.class("path").children(h.b.children("Linux 7.x"), " on WebAssembly"),
+                  h.div.class("path nk-sb-title").children(h.b.children("Linux 7.x")),
                   FluidBadge(h, {
                     text: model.sandboxStatus,
                     tone: model.sandboxReady ? "good" : "neutral",
                     dot: true,
+                    title: model.sandboxStatus,
                   }),
-                  h.div.class("where cmds").children(
-                    FluidButton(h, {
-                      label: "nishiki demo.rs",
-                      variant: "ghost",
-                      onPress: M.RunSandboxCmd({ cmd: "nishiki /work/demo.rs" }),
+                  h.div.class("nk-sb-actions").children(
+                    FluidSelect(h, {
+                      key: "sel-sandbox-theme",
+                      label: "Sandbox theme",
+                      hideLabel: true,
+                      value: model.theme,
+                      open: model.openSelect === "sandbox-theme",
+                      items: themeOptions,
+                      onOpenChange: (open) =>
+                        M.SetOpenSelect({ key: open ? "sandbox-theme" : null }),
+                      onPick: (theme) => M.SetTheme({ theme }),
                     }),
-                    FluidButton(h, {
-                      label: "ANSI-16 reply.md",
-                      variant: "ghost",
-                      onPress: M.RunSandboxCmd({
-                        cmd: "nishiki --theme tokyo-night --depth 16 /work/reply.md",
-                      }),
-                    }),
-                    FluidButton(h, {
-                      label: "Pipe + Detect",
-                      variant: "ghost",
-                      onPress: M.RunSandboxCmd({
-                        cmd: "cat /work/demo.ts | nishiki --detect --theme catppuccin-mocha",
-                      }),
-                    }),
-                    FluidButton(h, {
-                      label: "uname -a",
-                      variant: "ghost",
-                      onPress: M.RunSandboxCmd({ cmd: "uname -a && ls -la /work" }),
-                    }),
-                    FluidButton(h, {
-                      label: "Reboot",
-                      variant: "secondary",
+                    KitButton(h, {
+                      props: { type: "button" },
                       onPress: M.RestartSandbox(),
-                    }),
+                    })
+                      .class("nk-pg-icon")
+                      .attrs({
+                        "aria-label": "Reboot",
+                        title: "Reboot Linux 7.x",
+                      })
+                      .children(
+                        h.span.class("ic ic-refresh").attr("aria-hidden", "true"),
+                        h.span.class("sr-only").children("Reboot"),
+                      ),
                   ),
                 ),
               h.div
-                .key(`sandbox-${model.sandboxBootId}`)
-                .class("term-host cv")
-                .attr("style", revealDelay(80))
-                .onMount(
-                  MountLinuxSandbox({ bootId: model.sandboxBootId }).pipe(
-                    Mount.map(({ status, ready }) => M.SandboxStatusUpdated({ status, ready })),
+                .class("nk-sb-cmds cv")
+                .attr("style", revealDelay(60))
+                .attr("role", "toolbar")
+                .attr("aria-label", "Sandbox command shortcuts")
+                .children(
+                  ...SANDBOX_PRESETS.map((preset) =>
+                    KitButton(h, {
+                      props: { type: "button" },
+                      onPress: M.RunSandboxCmd({ cmd: preset.cmd }),
+                    })
+                      .key(preset.cmd)
+                      .class("nk-sb-chip")
+                      .attrs({ title: preset.cmd })
+                      .children(
+                        h.span.class("nk-sb-chip-prompt").attr("aria-hidden", "true").children("›"),
+                        h.span.children(preset.label),
+                      ),
                   ),
+                ),
+              h.div
+                .key("sandbox-term-wrap")
+                .class("nk-sb-term-wrap cv")
+                .attr("style", revealDelay(80))
+                .children(
+                  h.div
+                    .key(`sandbox-${model.sandboxBootId}`)
+                    .class("term-host")
+                    .onMount(
+                      MountLinuxSandbox({ bootId: model.sandboxBootId, theme: model.theme }).pipe(
+                        Mount.map(({ status, ready }) => M.SandboxStatusUpdated({ status, ready })),
+                      ),
+                    ),
                 ),
             )
         : h.div

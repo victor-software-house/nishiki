@@ -3,6 +3,7 @@
 //! flicker tracking.
 
 use std::fmt::Write as _;
+use std::mem;
 
 use nishiki::{
     AnsiOptions, AnsiRenderer, Document, Freshness, Language, SYNC_END, SYNC_START, Stability,
@@ -167,8 +168,9 @@ impl LaneState {
     /// Progressively lexes stale lines under a per-frame time budget.
     /// Returns `(elapsed_us, lexed_any)`.
     ///
-    /// Each call lexes at least one stale line, even when the simulated lag exceeds the budget.
-    /// A call that finds no stale line skips the simulated lag and the final lex.
+    /// Each call lexes at least one stale line, even when the simulated lag
+    /// exceeds the budget. A call that finds no stale line skips the simulated
+    /// lag and the final lex.
     pub(crate) fn lex_budgeted(
         &mut self,
         raw_delta: bool,
@@ -303,7 +305,7 @@ impl LaneState {
                 }
             }
             if let Some(slot) = self.prev_styles.get_mut(line_idx) {
-                std::mem::swap(slot, &mut self.scratch_styles);
+                mem::swap(slot, &mut self.scratch_styles);
             }
         }
     }
@@ -355,7 +357,8 @@ impl LaneState {
         true
     }
 
-    /// Renders every line from `0..total` to repopulate full scrollback cleanly.
+    /// Renders every line from `0..total` to repopulate full scrollback
+    /// cleanly.
     pub(crate) fn render_full(&mut self) {
         self.ansi.clear();
         self.ansi.push_str(SYNC_START);
@@ -412,11 +415,7 @@ impl LaneState {
     /// from line 0 after a full rewrite) and accounts emitted ANSI bytes.
     pub(crate) fn commit_emission(&mut self, cols: usize, full_rewrite: bool) {
         let total = self.doc.line_count();
-        let start = if full_rewrite {
-            0
-        } else {
-            self.dirty_start.min(self.emitted_vrows.len())
-        };
+        let start = if full_rewrite { 0 } else { self.dirty_start.min(self.emitted_vrows.len()) };
         self.emitted_vrows.truncate(start);
         self.emitted_vrows.reserve(total.saturating_sub(start));
         for idx in start..total {
@@ -460,12 +459,7 @@ impl LaneState {
     }
 
     /// Produces owned replay metrics for batch `.cast` frame serialization.
-    pub(crate) fn replay_metrics(
-        &self,
-        bytes_f: f64,
-        chunks_f: f64,
-        sim_s: f64,
-    ) -> LaneMetricsOut {
+    pub(crate) fn replay_metrics(&self, bytes_f: f64, chunks_f: f64, sim_s: f64) -> LaneMetricsOut {
         let secs = self.elapsed_s(sim_s);
         LaneMetricsOut {
             mib_s: bytes_f / (1024.0 * 1024.0) / secs,
@@ -487,7 +481,7 @@ fn fill_committed_styles(doc: &Document<Language>, line_idx: usize, out: &mut Ve
     let committed_end = match line.freshness() {
         Freshness::Exact => text.len(),
         Freshness::Provisional { stable } => stable.min(text.len()),
-        _ => 0,
+        Freshness::Stale | _ => 0,
     };
     if committed_end == 0 {
         return;

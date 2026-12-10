@@ -36,11 +36,7 @@ pub(crate) fn clamp_utf8_prefix(text: &str, max_bytes: usize) -> &str {
 /// tokens per second.
 #[inline]
 pub(crate) fn duration_ms_for_tps(total_bytes: usize, tps: f64) -> f64 {
-    let clamped_tps = if tps.is_finite() {
-        tps.clamp(MIN_TPS, MAX_TPS)
-    } else {
-        250.0
-    };
+    let clamped_tps = if tps.is_finite() { tps.clamp(MIN_TPS, MAX_TPS) } else { 250.0 };
     let bytes_f = f64::from(u32::try_from(total_bytes).unwrap_or(u32::MAX));
     let tokens = (bytes_f / BYTES_PER_TOKEN).max(1.0);
     (tokens / clamped_tps) * 1000.0
@@ -69,8 +65,9 @@ pub(crate) fn build_chunks(text: &str) -> Vec<Range<usize>> {
 /// Maps chunks onto constant-velocity arrival timestamps matching `tps`
 /// tokens per second.
 ///
-/// No chunk arrives after `duration_ms`, so a step to the end delivers every chunk.
-/// The product and quotient for the last chunk can round one unit past it.
+/// No chunk arrives after `duration_ms`, so a step to the end delivers every
+/// chunk. The product and quotient for the last chunk can round one unit past
+/// it.
 pub(crate) fn build_schedule(text: &str, tps: f64) -> (Vec<ScheduledChunk>, f64) {
     let duration_ms = duration_ms_for_tps(text.len(), tps);
     let ranges = build_chunks(text);

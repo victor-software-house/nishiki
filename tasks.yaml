@@ -309,6 +309,29 @@ queue:
       - The contrast fix changes the look, so it needs the operator to pick from previews.
       - 'Regressions and full axe gate (with Option A contrast) landed in #280 and #281.'
       - 'Remaining for archive: CI baseline screenshots per named Case.'
+
+  - id: NSK-059
+    title: Add generalized embeddable language options and opt-in embedded styling
+    scope: api
+    outcome: >-
+      Callers configure nesting/embedding bounds and opt-in embedded style transforms
+      across all embeddable languages while keeping Shiki-exact defaults.
+    blocked_by: []
+    acceptance:
+      - Expose EmbedOptions (depth, allow/deny, fence-close mode) across all embeddable languages.
+      - Expose opt-in EmbeddedStyle on renderers (default off; depth dim, tint, sub-theme, policy).
+      - Cover nested valid and malformed embedded blocks in Rust tests for 0.2.0-rc.* before 0.2.0.
+    notes:
+      - Applies to Markdown, HTML, Vue, PHP, LaTeX, frontmatter, and TextMate embeddings.
+
+  - id: NSK-062
+    title: Adopt templates v0.0.222 bun-app component in apps/web
+    scope: apps/web
+    outcome: "apps/web runs the rendered bun-app layer: component wiring and repository-level bun CI from templates v0.0.222."
+    blocked_by: []
+    acceptance:
+      - copier update applies templates v0.0.222 cleanly with apps/web declared in components[].
+      - Template check, bun CI, and Playwright E2E pass on the adoption PR.
 archive:
   - id: NSK-055
     title: Restructure the web workbench the Effect UI way
@@ -769,3 +792,23 @@ horizon:
     open: >-
       The operator decides whether Restart rewinds to the first byte or to the
       pre-filled start.
+
+  - id: NSK-060
+    title: Spike bursty jumping-emitter sparks at 400+ tok/s
+    scope: apps/web/src/stage/sparks.ts
+    outcome: >-
+      Sparks at 400 tok/s and above feel like the 60 tok/s shower with larger sudden
+      emitter jumps instead of a stalled emitter or horizontal line smear.
+    reason: deferred
+    open: Stable 0.2.0 ships.
+    notes:
+      - Current lagX expands to 0.75 s under high hotness, pinning the emitter horizontally at 400+ tok/s. Coordinates with NSK-047.
+
+  - id: NSK-061
+    title: Add subtle accent animation to the web hero heading
+    scope: apps/web/src/app/views/hero.ts
+    outcome: >-
+      The hero heading carries a restrained typographic or accent effect that
+      respects prefers-reduced-motion.
+    reason: deferred
+    open: Stable 0.2.0 ships.

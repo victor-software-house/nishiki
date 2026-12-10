@@ -1,15 +1,14 @@
 //! Highlighting, CSS Custom Highlight API range extraction, ANSI rendering,
-//! and TextMate scope-stack inspection for `nishiki-wasm`, built directly on
+//! and `TextMate` scope-stack inspection for `nishiki-wasm`, built directly on
 //! `nishiki`'s `Theme::explain`, `Stack::as_u32`, `StylePalette`, and
 //! `coalesce_utf16_runs` primitives.
 
 use std::collections::{HashMap, HashSet};
 
 use nishiki::{
-    AnsiBackground, AnsiOptions, AnsiRenderer, Color, ColorDepth, DetectionSource, Detector,
-    Document, FontStyle, Grammar, Grammars, Highlighter, HtmlOptions, HtmlRenderer, HtmlWrapper,
-    Language, Stability, Stack, Style, StylePalette, Syntax, Theme, Until, coalesce_utf16_runs,
-    grammars, themes,
+    Color, DetectionSource, Detector, Document, FontStyle, Grammar, Grammars, Highlighter,
+    HtmlOptions, HtmlRenderer, HtmlWrapper, Language, Stability, Stack, Style, StyleMatch,
+    StylePalette, Syntax, Theme, ThemeSource, Until, coalesce_utf16_runs, grammars, themes,
 };
 use serde::{Deserialize, Serialize};
 
@@ -47,6 +46,10 @@ pub(crate) struct HighlightRequest {
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "JSON wire schema for CSS Custom Highlight API font flags"
+)]
 pub(crate) struct StyleEntry {
     pub(crate) id: u32,
     pub(crate) fg: String,
@@ -109,24 +112,6 @@ pub(crate) struct HighlightResponse {
     pub(crate) unique_stacks: usize,
 }
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct AnsiRequest {
-    pub(crate) code: String,
-    pub(crate) language: String,
-    pub(crate) theme: String,
-    pub(crate) depth: String,
-    pub(crate) filename: Option<String>,
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct AnsiResponse {
-    pub(crate) resolved_language: String,
-    pub(crate) ansi: String,
-    pub(crate) lines: usize,
-}
-
 fn source_label(source: DetectionSource) -> &'static str {
     match source {
         DetectionSource::Filename => "filename",
@@ -136,8 +121,7 @@ fn source_label(source: DetectionSource) -> &'static str {
         DetectionSource::Shebang => "shebang",
         DetectionSource::Modeline => "modeline",
         DetectionSource::ShellCommand => "shell",
-        DetectionSource::Content => "content",
-        _ => "content",
+        DetectionSource::Content | _ => "content",
     }
 }
 
@@ -161,7 +145,7 @@ pub(crate) fn resolve_theme(name: &str, custom_themes: &HashMap<String, Theme>) 
     }
     (
         "github-dark".to_owned(),
-        themes::by_name("github-dark").unwrap_or_else(|| Theme::new(nishiki::ThemeSource::new())),
+        themes::by_name("github-dark").unwrap_or_else(|| Theme::new(ThemeSource::new())),
     )
 }
 
@@ -185,7 +169,7 @@ fn font_labels(font: FontStyle) -> Vec<&'static str> {
 fn parse_stability(raw: Option<&str>) -> Stability {
     match raw {
         Some("balanced") => Stability::Balanced,
-        Some("zero-flicker") | Some("zero") => Stability::ZeroFlicker,
+        Some("zero-flicker" | "zero") => Stability::ZeroFlicker,
         _ => Stability::Fast,
     }
 }
@@ -194,6 +178,30 @@ fn parse_stability(raw: Option<&str>) -> Stability {
 fn drawn_background(style: Style, default_bg: Color, token_backgrounds: bool) -> Option<String> {
     (token_backgrounds && style.background != default_bg && style.background.a > 0)
         .then(|| hex_rgb(style.background))
+}
+
+fn collect_style_entries(
+    palette: &StylePalette,
+    default_bg: Color,
+    token_backgrounds: bool,
+) -> Vec<StyleEntry> {
+    palette
+        .styles()
+        .iter()
+        .enumerate()
+        .map(|(idx, &style)| {
+            let bg_opt = drawn_background(style, default_bg, token_backgrounds);
+            StyleEntry {
+                id: u32::try_from(idx).unwrap_or(u32::MAX),
+                fg: hex_rgb(style.foreground),
+                bg: bg_opt,
+                bold: style.font.contains(FontStyle::BOLD),
+                italic: style.font.contains(FontStyle::ITALIC),
+                underline: style.font.contains(FontStyle::UNDERLINE),
+                strike: style.font.contains(FontStyle::STRIKETHROUGH),
+            }
+        })
+        .collect()
 }
 
 struct RenderedInspection {
@@ -235,7 +243,7 @@ fn inspect_document<S: Syntax>(
 
     let mut palette = StylePalette::new();
     let mut seen_stacks: HashSet<Stack> = HashSet::new();
-    let mut explained_cache: HashMap<Stack, nishiki::StyleMatch> = HashMap::new();
+    let mut explained_cache: HashMap<Stack, StyleMatch> = HashMap::new();
     let mut utf16_buf = Vec::new();
     let mut lines: Vec<InspectedLine> = Vec::with_capacity(doc.line_count());
     let mut token_count = 0_usize;
@@ -307,23 +315,7 @@ fn inspect_document<S: Syntax>(
         });
     }
 
-    let styles: Vec<StyleEntry> = palette
-        .styles()
-        .iter()
-        .enumerate()
-        .map(|(idx, &style)| {
-            let bg_opt = drawn_background(style, default_bg, token_backgrounds);
-            StyleEntry {
-                id: u32::try_from(idx).unwrap_or(u32::MAX),
-                fg: hex_rgb(style.foreground),
-                bg: bg_opt,
-                bold: style.font.contains(FontStyle::BOLD),
-                italic: style.font.contains(FontStyle::ITALIC),
-                underline: style.font.contains(FontStyle::UNDERLINE),
-                strike: style.font.contains(FontStyle::STRIKETHROUGH),
-            }
-        })
-        .collect();
+    let styles = collect_style_entries(&palette, default_bg, token_backgrounds);
 
     let span_count = html.matches("<span style=").count();
     let unique_stacks = seen_stacks.len();
@@ -456,64 +448,4 @@ pub(crate) fn highlight(
         &theme,
         inspected,
     )
-}
-
-pub(crate) fn render_ansi(
-    req: &AnsiRequest,
-    custom_themes: &HashMap<String, Theme>,
-    custom_grammars: &HashMap<String, Grammar>,
-) -> AnsiResponse {
-    let (_, theme) = resolve_theme(&req.theme, custom_themes);
-    let depth = match req.depth.as_str() {
-        "16" | "ansi16" => ColorDepth::Ansi16,
-        "256" | "ansi256" => ColorDepth::Ansi256,
-        _ => ColorDepth::TrueColor,
-    };
-    let mut renderer = AnsiRenderer::new(
-        AnsiOptions::builder()
-            .color_depth(depth)
-            .background(AnsiBackground::None)
-            .reset_at_eol(true)
-            .build(),
-    );
-
-    let requested = if req.language.eq_ignore_ascii_case("auto") {
-        detect(&DetectRequest {
-            filename: req.filename.clone(),
-            text: req.code.clone(),
-        })
-        .map_or_else(|| "markdown".to_owned(), |d| d.language)
-    } else {
-        req.language.clone()
-    };
-
-    let mut ansi = String::with_capacity(req.code.len().saturating_mul(2));
-    let resolved_language = if let Some(&grammar) = custom_grammars.get(&requested) {
-        let set = Grammars::new();
-        if let Ok(mut hl) = Highlighter::for_grammar(grammar, &set) {
-            renderer.highlight_with_highlighter_into(&req.code, &mut hl, &theme, &mut ansi);
-            requested
-        } else {
-            ansi.push_str(&req.code);
-            "plain".to_owned()
-        }
-    } else if let Some(lang) = Language::from_name(&requested) {
-        renderer.highlight_into(&req.code, lang, &theme, &mut ansi);
-        lang.id().to_owned()
-    } else if let Some((grammar, set)) = grammars::load(&requested)
-        && let Ok(mut hl) = Highlighter::for_grammar(grammar, &set)
-    {
-        renderer.highlight_with_highlighter_into(&req.code, &mut hl, &theme, &mut ansi);
-        requested
-    } else {
-        ansi.push_str(&req.code);
-        "plain".to_owned()
-    };
-
-    let lines = req.code.lines().count().max(1);
-    AnsiResponse {
-        resolved_language,
-        ansi,
-        lines,
-    }
 }

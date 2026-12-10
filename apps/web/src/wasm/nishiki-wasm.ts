@@ -141,6 +141,13 @@ export const AnsiResponseSchema = Schema.Struct({
 });
 export type AnsiResponse = typeof AnsiResponseSchema.Type;
 
+export const CliResponseSchema = Schema.Struct({
+  output: Schema.String,
+  exitCode: Schema.Number,
+  needsStdin: Schema.Boolean,
+});
+export type CliResponse = typeof CliResponseSchema.Type;
+
 export const RegisterThemeResponseSchema = Schema.Struct({
   ok: Schema.Boolean,
   name: Schema.NullOr(Schema.String),
@@ -176,6 +183,7 @@ interface WasmExports {
   readonly nk_stream_step: (ptr: number, len: number) => number;
   readonly nk_stream_replay: (ptr: number, len: number) => number;
   readonly nk_ansi: (ptr: number, len: number) => number;
+  readonly nk_cli: (ptr: number, len: number) => number;
   readonly nk_register_theme: (ptr: number, len: number) => number;
   readonly nk_register_grammar: (ptr: number, len: number) => number;
 }
@@ -205,6 +213,7 @@ function extractExports(raw: WebAssembly.Exports): WasmExports {
   const nk_stream_step = raw["nk_stream_step"];
   const nk_stream_replay = raw["nk_stream_replay"];
   const nk_ansi = raw["nk_ansi"];
+  const nk_cli = raw["nk_cli"];
   const nk_register_theme = raw["nk_register_theme"];
   const nk_register_grammar = raw["nk_register_grammar"];
 
@@ -220,6 +229,7 @@ function extractExports(raw: WebAssembly.Exports): WasmExports {
     !isFn(nk_stream_step) ||
     !isFn(nk_stream_replay) ||
     !isFn(nk_ansi) ||
+    !isFn(nk_cli) ||
     !isFn(nk_register_theme) ||
     !isFn(nk_register_grammar)
   ) {
@@ -237,6 +247,7 @@ function extractExports(raw: WebAssembly.Exports): WasmExports {
     nk_stream_step,
     nk_stream_replay,
     nk_ansi,
+    nk_cli,
     nk_register_theme,
     nk_register_grammar,
   };
@@ -376,6 +387,16 @@ export interface AnsiParams {
   readonly filename?: string;
 }
 
+export interface CliParams {
+  readonly args: ReadonlyArray<string>;
+  readonly cols: number;
+  readonly cwd: string;
+  readonly files: Readonly<Record<string, string>>;
+  readonly stdin?: string;
+  readonly isStdinTty: boolean;
+  readonly defaultTheme?: string;
+}
+
 export class NishikiWasm {
   private readonly api: WasmExports;
 
@@ -438,6 +459,12 @@ export class NishikiWasm {
     return Schema.decodeUnknownSync(AnsiResponseSchema)(parsed);
   }
 
+  cli(params: CliParams): CliResponse {
+    const text = this.callJsonText((ptr, len) => this.api.nk_cli(ptr, len), params);
+    const parsed: unknown = JSON.parse(text);
+    return Schema.decodeUnknownSync(CliResponseSchema)(parsed);
+  }
+
   registerTheme(name: string, json: string): RegisterThemeResponse {
     const text = this.callJsonText((ptr, len) => this.api.nk_register_theme(ptr, len), {
       name,
@@ -471,7 +498,7 @@ function wasmImports(): WebAssembly.Imports {
 
 async function instantiateWasm(): Promise<NishikiWasm> {
   const url = new URL(
-    "../../wasm/target/wasm32-unknown-unknown/release/nishiki_wasm.wasm",
+    "../../wasm/target/wasm32-unknown-unknown/wasm-release/nishiki_wasm.wasm",
     import.meta.url,
   );
   const resp = await fetch(url);

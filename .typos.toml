@@ -98,4 +98,7 @@ extend-exclude = [
   "oracle/facts/*.json",
   "tests/fixtures/**",
   "crates/*/tests/fixtures/**",
+  "apps/web/src/playground/fixtures/**",
+  "apps/web/wasm/src/assets/**",
+  "apps/web/wasm/src/cli/snapshots/**",
 ]

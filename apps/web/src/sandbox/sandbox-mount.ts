@@ -15,49 +15,60 @@ export function sendSandboxCommand(cmd: string): void {
 
 export const MountLinuxSandbox = Mount.makeStream(
   "MountLinuxSandbox",
-  { args: { bootId: Schema.Number } },
-  (host: HTMLElement) =>
-    Stream.callback<SandboxStatusEvent>((queue) =>
-      Effect.acquireRelease(
-        Effect.sync(() => {
-          let disposed = false;
-          let localHandle: SandboxHandle | null = null;
+  { args: { bootId: Schema.Number, theme: Schema.String } },
+  (host: HTMLElement, initialArgs, changes) =>
+    Stream.callback<SandboxStatusEvent>(
+      Effect.fnUntraced(function* (queue) {
+        let disposed = false;
+        let currentTheme = initialArgs.theme;
+        let localHandle: SandboxHandle | null = null;
 
-          void import("@/sandbox/unkernel-host")
-            .then(({ bootLinuxSandbox }) =>
-              bootLinuxSandbox(host, {
-                onStatus: (status, ready) => {
-                  if (!disposed) {
-                    Queue.offerUnsafe(queue, { status, ready });
-                  }
-                },
-              }),
-            )
-            .then((handle) => {
-              if (disposed) {
-                handle.dispose();
-                return;
+        yield* Effect.acquireRelease(
+          Effect.sync(() => {
+            void import("@/sandbox/unkernel-host")
+              .then(({ bootLinuxSandbox }) =>
+                bootLinuxSandbox(host, {
+                  theme: currentTheme,
+                  onStatus: (status, ready) => {
+                    if (!disposed) {
+                      Queue.offerUnsafe(queue, { status, ready });
+                    }
+                  },
+                }),
+              )
+              .then((handle) => {
+                if (disposed) {
+                  handle.dispose();
+                  return;
+                }
+                localHandle = handle;
+                activeSandbox = handle;
+                handle.setTheme(currentTheme);
+              })
+              .catch((error: unknown) => {
+                if (!disposed) {
+                  const msg = error instanceof Error ? error.message : String(error);
+                  Queue.offerUnsafe(queue, { status: msg, ready: false });
+                }
+              });
+          }),
+          () =>
+            Effect.sync(() => {
+              disposed = true;
+              if (activeSandbox === localHandle) {
+                activeSandbox = null;
               }
-              localHandle = handle;
-              activeSandbox = handle;
-            })
-            .catch((error: unknown) => {
-              if (!disposed) {
-                const msg = error instanceof Error ? error.message : String(error);
-                Queue.offerUnsafe(queue, { status: msg, ready: false });
-              }
-            });
+              localHandle?.dispose();
+              host.replaceChildren();
+            }),
+        );
 
-          return () => {
-            disposed = true;
-            if (activeSandbox === localHandle) {
-              activeSandbox = null;
-            }
-            localHandle?.dispose();
-            host.replaceChildren();
-          };
-        }),
-        (cleanup) => Effect.sync(cleanup),
-      ),
+        yield* Stream.runForEach(changes, (next) =>
+          Effect.sync(() => {
+            currentTheme = next.theme;
+            localHandle?.setTheme(next.theme);
+          }),
+        ).pipe(Effect.forkScoped);
+      }),
     ),
 );

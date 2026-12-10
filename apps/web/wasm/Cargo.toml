@@ -1,21 +1,21 @@
-# Standalone WebAssembly bridge for the static nishiki browser playground.
-# Excluded from the root Cargo workspace so published crates carry zero
-# wasm glue or serde_json runtime dependencies.
-[workspace]
-
 [package]
 name = "nishiki-wasm"
 version = "0.0.0"
-edition = "2024"
-rust-version = "1.100.0"
-license = "MIT OR Apache-2.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
 publish = false
 
 [lib]
-crate-type = ["cdylib"]
+crate-type = ["cdylib", "rlib"]
+
+[lints]
+workspace = true
 
 [dependencies]
-nishiki = { path = "../../../crates/nishiki", features = [
+clap.workspace = true
+ctl-core.workspace = true
+nishiki = { workspace = true, features = [
   "all",
   "ansi",
   "detect",
@@ -24,12 +24,8 @@ nishiki = { path = "../../../crates/nishiki", features = [
   "textmate",
   "themes",
 ] }
-serde = { version = "1.0.230", features = ["derive"] }
-serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true, features = ["float_roundtrip"] }
 
-[profile.release]
-opt-level = "z"
-lto = "fat"
-codegen-units = 1
-panic = "abort"
-strip = true
+[dev-dependencies]
+insta.workspace = true

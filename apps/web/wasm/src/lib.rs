@@ -1,23 +1,25 @@
 //! Pure-Rust WebAssembly bridge for the `nishiki` static browser playground,
 //! scope inspector, Ghostty Stream Lab, and browser Linux sandbox command.
 
+mod ansi;
 mod assets;
 mod catalog;
+mod cli;
 mod highlight;
 mod stream;
 
 use std::alloc::{Layout, alloc, dealloc};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
-use std::slice;
+use std::{ptr, slice, str};
 
 use nishiki::{Grammar, Theme};
 use serde::{Deserialize, Serialize};
 
+use crate::ansi::{AnsiRequest, render_ansi};
 use crate::catalog::{build_meta, hex_rgb, scheme_name, theme_swatches};
-use crate::highlight::{
-    AnsiRequest, DetectRequest, HighlightRequest, detect, highlight, render_ansi,
-};
+use crate::cli::{CliRequest, run_cli};
+use crate::highlight::{DetectRequest, HighlightRequest, detect, highlight};
 use crate::stream::{
     LiveStreamSession, StreamOpenRequest, StreamReplayRequest, StreamStepRequest, stream_replay,
 };
@@ -94,6 +96,10 @@ fn store_json<T: Serialize>(value: &T) -> usize {
     })
 }
 
+#[expect(
+    unsafe_code,
+    reason = "reads host-allocated UTF-8 slice passed across the WebAssembly C ABI"
+)]
 fn read_input(ptr: *const u8, len: usize) -> Result<String, String> {
     if ptr.is_null() || len == 0 {
         return Ok(String::new());
@@ -101,25 +107,39 @@ fn read_input(ptr: *const u8, len: usize) -> Result<String, String> {
     // SAFETY: Caller allocated `len` bytes via `nk_alloc` and the buffer
     // contains valid initialized UTF-8 input for the synchronous FFI call.
     let bytes = unsafe { slice::from_raw_parts(ptr, len) };
-    std::str::from_utf8(bytes)
+    str::from_utf8(bytes)
         .map(str::to_owned)
         .map_err(|err| err.to_string())
 }
 
 /// Allocates `len` bytes in linear memory for host-to-WASM JSON input.
+#[expect(
+    unsafe_code,
+    reason = "C ABI WebAssembly export allocating host input buffer"
+)]
+#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn nk_alloc(len: usize) -> *mut u8 {
     let size = len.max(1);
     let Ok(layout) = Layout::from_size_align(size, 1) else {
-        return std::ptr::null_mut();
+        return ptr::null_mut();
     };
     // SAFETY: `size >= 1` and alignment is 1, satisfying `GlobalAlloc::alloc`.
     unsafe { alloc(layout) }
 }
 
 /// Frees a buffer allocated by [`nk_alloc`].
+///
+/// # Safety
+///
+/// `ptr` must be null or a pointer returned by `nk_alloc(len)` that has not yet
+/// been freed.
+#[expect(
+    unsafe_code,
+    reason = "C ABI WebAssembly export freeing host input buffer"
+)]
 #[unsafe(no_mangle)]
-pub extern "C" fn nk_dealloc(ptr: *mut u8, len: usize) {
+pub unsafe extern "C" fn nk_dealloc(ptr: *mut u8, len: usize) {
     if ptr.is_null() {
         return;
     }
@@ -132,18 +152,24 @@ pub extern "C" fn nk_dealloc(ptr: *mut u8, len: usize) {
 }
 
 /// Returns the pointer to the latest JSON result bytes in linear memory.
+#[expect(unsafe_code, reason = "C ABI WebAssembly export")]
+#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn nk_result_ptr() -> *const u8 {
     STATE.with(|cell| cell.borrow().result_buf.as_ptr())
 }
 
 /// Returns the byte length of the latest JSON result in linear memory.
+#[expect(unsafe_code, reason = "C ABI WebAssembly export")]
+#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn nk_result_len() -> usize {
     STATE.with(|cell| cell.borrow().result_buf.len())
 }
 
 /// Serializes catalog metadata (languages, bundled themes, built-in scenarios).
+#[expect(unsafe_code, reason = "C ABI WebAssembly export")]
+#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn nk_meta() -> usize {
     let meta = STATE.with(|cell| {
@@ -155,6 +181,8 @@ pub extern "C" fn nk_meta() -> usize {
 }
 
 /// Runs `nishiki-detect` on `{ filename?, text }`.
+#[expect(unsafe_code, reason = "C ABI WebAssembly export")]
+#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn nk_detect(ptr: *const u8, len: usize) -> usize {
     match read_input(ptr, len)
@@ -166,7 +194,9 @@ pub extern "C" fn nk_detect(ptr: *const u8, len: usize) -> usize {
 }
 
 /// Highlights code and extracts coalesced HTML, Highlight API styles, and
-/// per-token TextMate scope stacks.
+/// per-token `TextMate` scope stacks.
+#[expect(unsafe_code, reason = "C ABI WebAssembly export")]
+#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn nk_highlight(ptr: *const u8, len: usize) -> usize {
     let req = match read_input(ptr, len)
@@ -183,6 +213,8 @@ pub extern "C" fn nk_highlight(ptr: *const u8, len: usize) -> usize {
 }
 
 /// Opens a stateful live streaming session for frame-by-frame advancement.
+#[expect(unsafe_code, reason = "C ABI WebAssembly export")]
+#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn nk_stream_open(ptr: *const u8, len: usize) -> usize {
     let req = match read_input(ptr, len)
@@ -202,6 +234,8 @@ pub extern "C" fn nk_stream_open(ptr: *const u8, len: usize) -> usize {
 
 /// Advances or seeks the active live streaming session under a highlight
 /// budget.
+#[expect(unsafe_code, reason = "C ABI WebAssembly export")]
+#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn nk_stream_step(ptr: *const u8, len: usize) -> usize {
     let req = match read_input(ptr, len)
@@ -232,7 +266,9 @@ pub extern "C" fn nk_stream_step(ptr: *const u8, len: usize) -> usize {
     })
 }
 
-/// Runs the Fast vs ZeroFlicker ANSI streaming replay in the browser.
+/// Runs the Fast vs `ZeroFlicker` ANSI streaming replay in the browser.
+#[expect(unsafe_code, reason = "C ABI WebAssembly export")]
+#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn nk_stream_replay(ptr: *const u8, len: usize) -> usize {
     let req = match read_input(ptr, len).and_then(|s| {
@@ -249,6 +285,8 @@ pub extern "C" fn nk_stream_replay(ptr: *const u8, len: usize) -> usize {
 }
 
 /// Highlights code into ANSI escapes for the Linux sandbox `nishiki` command.
+#[expect(unsafe_code, reason = "C ABI WebAssembly export")]
+#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn nk_ansi(ptr: *const u8, len: usize) -> usize {
     let req = match read_input(ptr, len)
@@ -264,7 +302,28 @@ pub extern "C" fn nk_ansi(ptr: *const u8, len: usize) -> usize {
     store_json(&response)
 }
 
+/// Runs the `ctl-core`-backed sandbox `nishiki` CLI and returns rendered
+/// terminal output plus an exit code.
+#[expect(unsafe_code, reason = "C ABI WebAssembly export")]
+#[must_use]
+#[unsafe(no_mangle)]
+pub extern "C" fn nk_cli(ptr: *const u8, len: usize) -> usize {
+    let req = match read_input(ptr, len)
+        .and_then(|s| serde_json::from_str::<CliRequest>(&s).map_err(|err| err.to_string()))
+    {
+        Ok(req) => req,
+        Err(error) => return store_json(&ErrorResponse { error }),
+    };
+    let response = STATE.with(|cell| {
+        let state = cell.borrow();
+        run_cli(&req, &state.custom_themes, &state.custom_grammars)
+    });
+    store_json(&response)
+}
+
 /// Registers a user-supplied VS Code / Shiki JSON theme at runtime.
+#[expect(unsafe_code, reason = "C ABI WebAssembly export")]
+#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn nk_register_theme(ptr: *const u8, len: usize) -> usize {
     let req = match read_input(ptr, len)
@@ -330,7 +389,10 @@ pub extern "C" fn nk_register_theme(ptr: *const u8, len: usize) -> usize {
     }
 }
 
-/// Registers a user-supplied Shiki / VS Code TextMate JSON grammar at runtime.
+/// Registers a user-supplied Shiki / VS Code `TextMate` JSON grammar at
+/// runtime.
+#[expect(unsafe_code, reason = "C ABI WebAssembly export")]
+#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn nk_register_grammar(ptr: *const u8, len: usize) -> usize {
     let req = match read_input(ptr, len)
@@ -386,3 +448,6 @@ pub extern "C" fn nk_register_grammar(ptr: *const u8, len: usize) -> usize {
         }),
     }
 }
+
+#[cfg(test)]
+mod tests;

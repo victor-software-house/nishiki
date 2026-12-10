@@ -13,6 +13,7 @@ import {
   GhosttyResult,
 } from "@victor-software-house/ghostty-wasm/abi";
 import type { ColourLift } from "@/stage/look";
+import { drawBoxDrawing } from "@/terminal/box-drawing";
 import type { CellMetrics, CellStyle } from "@/terminal/palettes";
 import { rgbCss } from "@/terminal/palettes";
 import type { GridSpan } from "@/terminal/selection";
@@ -46,7 +47,8 @@ export interface RowPaintContext {
 
 /** Reads the grapheme cluster of the row-cell iterator's current cell, or null when empty. */
 export function readCellGlyph(api: LibGhosttyVtExports, buffers: WasmPaintBuffers): string | null {
-  const dv = new DataView(api.memory.buffer);
+  let buf = api.memory.buffer;
+  let dv = new DataView(buf);
   dv.setUint32(buffers.gbufPtr, buffers.utf8Ptr, true);
   dv.setUint32(buffers.gbufPtr + 4, 64, true);
   dv.setUint32(buffers.gbufPtr + 8, 0, true);
@@ -55,11 +57,22 @@ export function readCellGlyph(api: LibGhosttyVtExports, buffers: WasmPaintBuffer
     GhosttyRenderStateRowCellsData.GRAPHEMES_UTF8,
     buffers.gbufPtr,
   );
-  const len = new DataView(api.memory.buffer).getUint32(buffers.gbufPtr + 8, true);
+  if (api.memory.buffer !== buf) {
+    buf = api.memory.buffer;
+    dv = new DataView(buf);
+  }
+  const len = dv.getUint32(buffers.gbufPtr + 8, true);
   if (rc !== GhosttyResult.SUCCESS || len === 0) {
     return null;
   }
-  return decoder.decode(new Uint8Array(api.memory.buffer, buffers.utf8Ptr, len));
+  const u8 = new Uint8Array(buf);
+  if (len === 1) {
+    const code = u8[buffers.utf8Ptr] ?? 0;
+    if (code < 0x80) {
+      return String.fromCharCode(code);
+    }
+  }
+  return decoder.decode(u8.subarray(buffers.utf8Ptr, buffers.utf8Ptr + len));
 }
 
 /**
@@ -73,8 +86,23 @@ export function paintRowCells(paint: RowPaintContext, rowY: number): void {
   const cellW = metrics.width;
   const cellH = metrics.height;
   const ascent = metrics.ascent;
+  const fontNormal = `400 ${cell.fontSize}px ${fontBase}`;
+  const fontBold = `600 ${cell.fontSize}px ${fontBase}`;
+  const fontItalic = `italic 400 ${cell.fontSize}px ${fontBase}`;
+  const fontBoldItalic = `italic 600 ${cell.fontSize}px ${fontBase}`;
 
-  new DataView(api.memory.buffer).setUint32(buffers.handleBufPtr, buffers.rowCells, true);
+  let buf = api.memory.buffer;
+  let dv = new DataView(buf);
+  let u8 = new Uint8Array(buf);
+  const syncMem = () => {
+    if (api.memory.buffer !== buf) {
+      buf = api.memory.buffer;
+      dv = new DataView(buf);
+      u8 = new Uint8Array(buf);
+    }
+  };
+
+  dv.setUint32(buffers.handleBufPtr, buffers.rowCells, true);
   api.ghostty_render_state_row_get(
     buffers.rowIt,
     GhosttyRenderStateRowData.CELLS,
@@ -83,6 +111,17 @@ export function paintRowCells(paint: RowPaintContext, rowY: number): void {
 
   let col = 0;
   let lastFont = "";
+  let lastFill = "";
+  let lastFgKey = -1;
+  let lastFgCss = "";
+  let lastAlpha = 1;
+
+  const setFill = (css: string) => {
+    if (css !== lastFill) {
+      ctx.fillStyle = css;
+      lastFill = css;
+    }
+  };
 
   while (api.ghostty_render_state_row_cells_next(buffers.rowCells) !== 0) {
     api.ghostty_render_state_row_cells_get(
@@ -90,20 +129,29 @@ export function paintRowCells(paint: RowPaintContext, rowY: number): void {
       GhosttyRenderStateRowCellsData.RAW,
       buffers.cellRawPtr,
     );
-    const hi32 = new DataView(api.memory.buffer).getUint32(buffers.cellRawPtr + 4, true);
+    syncMem();
+    const lo32 = dv.getUint32(buffers.cellRawPtr, true);
+    const hi32 = dv.getUint32(buffers.cellRawPtr + 4, true);
+    if (lo32 === 0 && hi32 === 0) {
+      col += 1;
+      continue;
+    }
     const wideKind = (hi32 >>> 10) & 0x3;
     if (wideKind === GhosttyCellWide.SPACER_TAIL) {
       col += 1;
       continue;
     }
     const spanCols = wideKind === GhosttyCellWide.WIDE ? 2 : 1;
+    const contentTag = lo32 & 0x3;
+    const rawCodepoint = (lo32 >>> 2) & 0x1f_ff_ff;
 
     api.ghostty_render_state_row_cells_get(
       buffers.rowCells,
       GhosttyRenderStateRowCellsData.STYLE,
       buffers.stylePtr,
     );
-    const flags = new DataView(api.memory.buffer).getUint16(buffers.stylePtr + 12, true);
+    syncMem();
+    const flags = dv.getUint16(buffers.stylePtr + 12, true);
     const bold = (flags & GHOSTTY_STYLE_FLAG_BOLD) !== 0;
     const italic = (flags & GHOSTTY_STYLE_FLAG_ITALIC) !== 0;
     const faint = (flags & GHOSTTY_STYLE_FLAG_FAINT) !== 0;
@@ -124,15 +172,15 @@ export function paintRowCells(paint: RowPaintContext, rowY: number): void {
         GhosttyRenderStateRowCellsData.BG_COLOR,
         buffers.bgPtr,
       ) === GhosttyResult.SUCCESS;
-    const memU8 = new Uint8Array(api.memory.buffer);
-    let fr = hasFg ? (memU8[buffers.fgPtr] ?? fgRgb.r) : fgRgb.r;
-    let fg = hasFg ? (memU8[buffers.fgPtr + 1] ?? fgRgb.g) : fgRgb.g;
-    let fb = hasFg ? (memU8[buffers.fgPtr + 2] ?? fgRgb.b) : fgRgb.b;
+    syncMem();
+    let fr = hasFg ? (u8[buffers.fgPtr] ?? fgRgb.r) : fgRgb.r;
+    let fg = hasFg ? (u8[buffers.fgPtr + 1] ?? fgRgb.g) : fgRgb.g;
+    let fb = hasFg ? (u8[buffers.fgPtr + 2] ?? fgRgb.b) : fgRgb.b;
 
     let drawBg = hasBg;
-    let br = hasBg ? (memU8[buffers.bgPtr] ?? bgRgb.r) : bgRgb.r;
-    let bg = hasBg ? (memU8[buffers.bgPtr + 1] ?? bgRgb.g) : bgRgb.g;
-    let bb = hasBg ? (memU8[buffers.bgPtr + 2] ?? bgRgb.b) : bgRgb.b;
+    let br = hasBg ? (u8[buffers.bgPtr] ?? bgRgb.r) : bgRgb.r;
+    let bg = hasBg ? (u8[buffers.bgPtr + 1] ?? bgRgb.g) : bgRgb.g;
+    let bb = hasBg ? (u8[buffers.bgPtr + 2] ?? bgRgb.b) : bgRgb.b;
 
     if (inverse) {
       const tr = fr;
@@ -154,33 +202,82 @@ export function paintRowCells(paint: RowPaintContext, rowY: number): void {
       drawBg = false;
     }
     if (drawBg) {
-      ctx.fillStyle = rgbCss(br, bg, bb);
+      if (lastAlpha !== 1) {
+        ctx.globalAlpha = 1;
+        lastAlpha = 1;
+      }
+      setFill(rgbCss(br, bg, bb));
       ctx.fillRect(x, rowY, Math.ceil(w), cellH);
     }
 
-    const glyph = invisible ? null : readCellGlyph(api, buffers);
+    let glyph: string | null = null;
+    if (!invisible) {
+      if (contentTag === 0) {
+        if (rawCodepoint > 0x20) {
+          glyph =
+            rawCodepoint < 0x80
+              ? String.fromCharCode(rawCodepoint)
+              : String.fromCodePoint(rawCodepoint);
+        }
+      } else if (contentTag === 1) {
+        dv.setUint32(buffers.gbufPtr, buffers.utf8Ptr, true);
+        dv.setUint32(buffers.gbufPtr + 4, 64, true);
+        dv.setUint32(buffers.gbufPtr + 8, 0, true);
+        const rc = api.ghostty_render_state_row_cells_get(
+          buffers.rowCells,
+          GhosttyRenderStateRowCellsData.GRAPHEMES_UTF8,
+          buffers.gbufPtr,
+        );
+        syncMem();
+        const len = dv.getUint32(buffers.gbufPtr + 8, true);
+        if (rc === GhosttyResult.SUCCESS && len > 0) {
+          glyph = decoder.decode(u8.subarray(buffers.utf8Ptr, buffers.utf8Ptr + len));
+        }
+      }
+    }
+
     if (glyph !== null && glyph !== " ") {
-      const fontSpec = `${italic ? "italic " : ""}${bold ? "600 " : "400 "}${cell.fontSize}px ${fontBase}`;
+      const fontSpec = italic ? (bold ? fontBoldItalic : fontItalic) : bold ? fontBold : fontNormal;
       if (fontSpec !== lastFont) {
         ctx.font = fontSpec;
         lastFont = fontSpec;
       }
-      ctx.fillStyle = colours && !inverse ? colours.css(fr, fg, fb) : rgbCss(fr, fg, fb);
-      ctx.globalAlpha = faint ? 0.55 : 1;
-      ctx.fillText(glyph, x, rowY + ascent);
-      ctx.globalAlpha = 1;
+      const useLift = colours !== null && !inverse && !drawBg;
+      const fgKey = (fr << 17) | (fg << 9) | (fb << 1) | (useLift ? 1 : 0);
+      if (fgKey !== lastFgKey) {
+        lastFgKey = fgKey;
+        lastFgCss = useLift ? colours.css(fr, fg, fb) : rgbCss(fr, fg, fb);
+      }
+      setFill(lastFgCss);
+      const alpha = faint ? 0.55 : 1;
+      if (alpha !== lastAlpha) {
+        ctx.globalAlpha = alpha;
+        lastAlpha = alpha;
+      }
+      if (glyph.length !== 1 || !drawBoxDrawing(ctx, glyph.charCodeAt(0), x, rowY, w, cellH)) {
+        ctx.fillText(glyph, x, rowY + ascent);
+      }
     }
 
-    if (underline) {
-      ctx.fillStyle = rgbCss(fr, fg, fb);
-      ctx.fillRect(x, rowY + ascent + 2, Math.ceil(w), 1);
-    }
-    if (strike) {
-      ctx.fillStyle = rgbCss(fr, fg, fb);
-      ctx.fillRect(x, rowY + Math.round(cellH * 0.52), Math.ceil(w), 1);
+    if (underline || strike) {
+      if (lastAlpha !== 1) {
+        ctx.globalAlpha = 1;
+        lastAlpha = 1;
+      }
+      setFill(rgbCss(fr, fg, fb));
+      if (underline) {
+        ctx.fillRect(x, rowY + ascent + 2, Math.ceil(w), 1);
+      }
+      if (strike) {
+        ctx.fillRect(x, rowY + Math.round(cellH * 0.52), Math.ceil(w), 1);
+      }
     }
 
     col += spanCols;
+  }
+
+  if (lastAlpha !== 1) {
+    ctx.globalAlpha = 1;
   }
 }
 

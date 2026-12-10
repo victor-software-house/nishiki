@@ -24,6 +24,7 @@ import { followScrollTop } from "@/terminal/follow";
 import { ensureGhosttyReady, getGhosttyExportsSync } from "@/terminal/ghostty-loader";
 import type { CellMetrics, CellStyle, GridSize, ThemePalette } from "@/terminal/palettes";
 import {
+  buildAnsi256Palette,
   CURSOR_HEX,
   DEFAULT_CELL,
   getTermFont,
@@ -109,6 +110,8 @@ export class GhosttyViewport {
   private readonly host: HTMLElement;
   private readonly canvas: HTMLCanvasElement;
   private readonly ctx: CanvasRenderingContext2D;
+  private readonly blitCanvas: HTMLCanvasElement;
+  private readonly blitCtx: CanvasRenderingContext2D | null;
   private readonly scroller: HTMLDivElement;
   private readonly spacer: HTMLDivElement;
   private readonly scrollTrack: HTMLDivElement;
@@ -130,6 +133,7 @@ export class GhosttyViewport {
   private readonly fgPtr: number;
   private readonly bgPtr: number;
   private readonly cellRawPtr: number;
+  private readonly palettePtr: number;
   private readonly paintBuffers: WasmPaintBuffers;
 
   private metrics: CellMetrics;
@@ -171,6 +175,8 @@ export class GhosttyViewport {
   private canvasY = 0;
   /** The scrollback line of the first row the canvas shows. */
   private shownOffset = 0;
+  private maxOffset = 0;
+  private contentDirty = true;
   private lastCursorRow = -1;
   private lastCursorCol = 0;
   private lastFrame = 0;
@@ -245,6 +251,7 @@ export class GhosttyViewport {
     this.fgPtr = api.ghostty_wasm_alloc(4);
     this.bgPtr = api.ghostty_wasm_alloc(4);
     this.cellRawPtr = api.ghostty_wasm_alloc(16);
+    this.palettePtr = api.ghostty_wasm_alloc(256 * 3);
     this.paintBuffers = {
       rowIt: this.rowIt,
       rowCells: this.rowCells,
@@ -275,6 +282,8 @@ export class GhosttyViewport {
       throw new Error("2D canvas context unavailable");
     }
     this.ctx = ctx;
+    this.blitCanvas = document.createElement("canvas");
+    this.blitCtx = this.blitCanvas.getContext("2d");
 
     this.scroller = document.createElement("div");
     this.scroller.className = "nk-vt-scroll";
@@ -315,10 +324,73 @@ export class GhosttyViewport {
         this.awayLine = null;
       }
       this.placedScrollTop = top;
+      if (!this.following && !this.selecting && !this.contentDirty && !this.full && this.glide) {
+        const rowHeight = this.metrics.height;
+        const offset = Math.max(0, Math.min(this.maxOffset, Math.floor(top / rowHeight)));
+        if (offset === this.shownOffset) {
+          this.placedY = top;
+          this.followY = top;
+          this.placeCanvas();
+          this.updateScrollbarUi();
+          return;
+        }
+      }
       this.wake();
     };
     this.scroller.addEventListener("scroll", onScroll, { passive: true });
-    this.cleanupFns.push(() => this.scroller.removeEventListener("scroll", onScroll));
+    const onWheel = (ev: WheelEvent) => {
+      if (ev.ctrlKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY) || ev.deltaY === 0) {
+        return;
+      }
+      const max = this.scroller.scrollHeight - this.scroller.clientHeight;
+      if (max <= 0) {
+        return;
+      }
+      const cur = this.scroller.scrollTop;
+      const canUp = ev.deltaY < 0 && cur > 0;
+      const canDown = ev.deltaY > 0 && !this.following && cur < max - 1;
+      if (!canUp && !canDown) {
+        return;
+      }
+      ev.preventDefault();
+      ev.stopPropagation();
+      const rowHeight = this.metrics.height;
+      // Ghostty / VS Code / a-tui scroll feel: 3 rows per discrete wheel notch,
+      // 2.5x pixel multiplier on trackpad scrolling.
+      const stepPx =
+        ev.deltaMode === 1
+          ? ev.deltaY * rowHeight * 3
+          : ev.deltaMode === 2
+            ? ev.deltaY * this.scroller.clientHeight
+            : ev.deltaY * 2.5;
+      const next = Math.max(0, Math.min(max, cur + stepPx));
+      if (this.following && next < cur) {
+        this.following = false;
+        this.awayLine = this.cursorLine;
+      } else if (!this.following && next >= max - 1) {
+        this.following = true;
+        this.awayLine = null;
+      }
+      this.scroller.scrollTop = next;
+      const settled = this.scroller.scrollTop;
+      this.placedScrollTop = settled;
+      if (!this.following && !this.selecting && !this.contentDirty && !this.full && this.glide) {
+        const offset = Math.max(0, Math.min(this.maxOffset, Math.floor(settled / rowHeight)));
+        if (offset === this.shownOffset) {
+          this.placedY = settled;
+          this.followY = settled;
+          this.placeCanvas();
+          this.updateScrollbarUi();
+          return;
+        }
+      }
+      this.wake();
+    };
+    this.scroller.addEventListener("wheel", onWheel, { passive: false });
+    this.cleanupFns.push(() => {
+      this.scroller.removeEventListener("scroll", onScroll);
+      this.scroller.removeEventListener("wheel", onWheel);
+    });
 
     let draggingBar = false;
     const scrollFromBarY = (clientY: number) => {
@@ -461,7 +533,12 @@ export class GhosttyViewport {
         if (this.host.clientWidth < 32) {
           return;
         }
-        const before = { cols: this.cols, rows: this.rows, rowHeight: this.metrics.height };
+        const before = {
+          cols: this.cols,
+          rows: this.rows,
+          cellWidth: this.metrics.width,
+          rowHeight: this.metrics.height,
+        };
         this.cell = this.cellStyle();
         this.metrics = measureCell(this.cell);
         this.dpr = window.devicePixelRatio || 1;
@@ -469,6 +546,7 @@ export class GhosttyViewport {
         if (
           before.cols === this.cols &&
           before.rows === this.rows &&
+          before.cellWidth === this.metrics.width &&
           before.rowHeight === this.metrics.height
         ) {
           this.wake();
@@ -484,6 +562,7 @@ export class GhosttyViewport {
         this.sizeCanvas();
         this.wordRows.clear();
         this.holdFollow = false;
+        this.contentDirty = true;
         this.full = true;
         this.jumpNext = true;
         this.wake();
@@ -496,7 +575,14 @@ export class GhosttyViewport {
     if (this.fitHeight) {
       window.addEventListener("resize", onResize);
     }
+    let fontsCancelled = false;
+    void document.fonts?.ready.then(() => {
+      if (!fontsCancelled) {
+        onResize();
+      }
+    });
     this.cleanupFns.push(() => {
+      fontsCancelled = true;
       clearTimeout(resizeTimer);
       ro.disconnect();
       window.removeEventListener("resize", onResize);
@@ -549,6 +635,8 @@ export class GhosttyViewport {
     this.canvas.style.height = `${cssH}px`;
     this.canvas.width = Math.ceil(cssW * this.dpr);
     this.canvas.height = Math.ceil(cssH * this.dpr);
+    this.blitCanvas.width = this.canvas.width;
+    this.blitCanvas.height = this.canvas.height;
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     this.ctx.textBaseline = "alphabetic";
     this.ctx.textAlign = "left";
@@ -578,6 +666,10 @@ export class GhosttyViewport {
     u8[this.scratchPtr + 1] = this.cursorRgb.g;
     u8[this.scratchPtr + 2] = this.cursorRgb.b;
     this.api.ghostty_terminal_set(this.term, GhosttyTerminalOption.COLOR_CURSOR, this.scratchPtr);
+
+    const ansi256 = buildAnsi256Palette(this.palette);
+    new Uint8Array(this.api.memory.buffer, this.palettePtr, ansi256.length).set(ansi256);
+    this.api.ghostty_terminal_set(this.term, GhosttyTerminalOption.COLOR_PALETTE, this.palettePtr);
   }
 
   setPalette(pal: ThemePalette): void {
@@ -735,6 +827,7 @@ export class GhosttyViewport {
     this.jumpNext = true;
     this.awayLine = null;
     this.rowWidthLine = -1;
+    this.contentDirty = true;
     this.full = true;
     this.writeRaw(ansi);
   }
@@ -752,6 +845,7 @@ export class GhosttyViewport {
     } finally {
       this.api.ghostty_wasm_free(ptr, bytes.length);
     }
+    this.contentDirty = true;
     this.wordRows.clear();
     this.wake();
   }
@@ -843,7 +937,14 @@ export class GhosttyViewport {
     const dt = this.lastFrame > 0 ? Math.min(0.05, Math.max(0, (now - this.lastFrame) / 1000)) : 0;
     this.lastFrame = now;
     const rowHeight = this.metrics.height;
-    let sb = this.locateCursor(true);
+    const wasContentDirty = this.contentDirty;
+    let sb: ScrollbarInfo;
+    if (wasContentDirty) {
+      sb = this.locateCursor(true);
+      this.contentDirty = false;
+    } else {
+      sb = this.readScrollbar();
+    }
 
     const extra = this.ended ? 0 : this.spareRows;
     const targetLine =
@@ -886,14 +987,33 @@ export class GhosttyViewport {
     }
 
     const maxOffset = Math.max(0, sb.total - sb.len);
+    this.maxOffset = maxOffset;
     const offset = Math.max(0, Math.min(maxOffset, Math.floor(this.placedY / rowHeight)));
+    let scrollBlit: { readonly delta: number; readonly from: number; readonly to: number } | null =
+      null;
     if (offset !== sb.offset) {
-      this.moveViewport(GhosttyTerminalScrollViewportTag.DELTA, offset - sb.offset);
+      const delta = offset - sb.offset;
+      this.moveViewport(GhosttyTerminalScrollViewportTag.DELTA, delta);
       sb = this.readScrollbar();
-      this.full = true;
+      const rowPx = rowHeight * this.dpr;
+      const canBlit =
+        !this.full &&
+        this.glide &&
+        !wasContentDirty &&
+        this.blitCtx !== null &&
+        this.shownOffset === offset - delta &&
+        Math.abs(delta) < this.rows &&
+        Math.abs(rowPx - Math.round(rowPx)) < 1e-3;
+      if (canBlit) {
+        scrollBlit = this.shiftCanvasRows(delta);
+      } else {
+        this.full = true;
+      }
     }
-    this.paint(this.full, sb.offset);
-    this.full = false;
+    if (this.full || wasContentDirty || scrollBlit !== null) {
+      this.paint(this.full, sb.offset, scrollBlit);
+      this.full = false;
+    }
     const cut = this.placedY - offset * rowHeight > 0.5;
     if (!this.glide && cut && sb.offset < maxOffset) {
       this.paintRowBelow(sb.offset);
@@ -910,6 +1030,37 @@ export class GhosttyViewport {
     if (settling) {
       this.wake();
     }
+  }
+
+  /**
+   * Shifts surviving rows inside the canvas when the viewport scrolls by fewer than `this.rows`.
+   * Returns the exposed row slice `[from, to)` that still needs painting.
+   */
+  private shiftCanvasRows(delta: number): {
+    readonly delta: number;
+    readonly from: number;
+    readonly to: number;
+  } {
+    const shift = Math.abs(delta);
+    const keep = this.rows - shift;
+    const rowPx = Math.round(this.metrics.height * this.dpr);
+    const keepPx = keep * rowPx;
+    const shiftPx = shift * rowPx;
+    const cw = this.canvas.width;
+    const srcY = delta > 0 ? shiftPx : 0;
+    const dstY = delta > 0 ? 0 : shiftPx;
+    const blitCtx = this.blitCtx;
+    if (blitCtx) {
+      blitCtx.globalCompositeOperation = "copy";
+      blitCtx.drawImage(this.canvas, 0, srcY, cw, keepPx, 0, 0, cw, keepPx);
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalCompositeOperation = "copy";
+      ctx.drawImage(this.blitCanvas, 0, 0, cw, keepPx, 0, dstY, cw, keepPx);
+      ctx.restore();
+    }
+    return delta > 0 ? { delta, from: keep, to: this.rows } : { delta, from: 0, to: shift };
   }
 
   private updateScrollbarUi(): void {
@@ -950,15 +1101,20 @@ export class GhosttyViewport {
    *
    * `offset` is the scrollback line of the terminal's first viewport row, so the selection lands on its lines.
    */
-  private paint(forceFull: boolean, offset: number): void {
+  private paint(
+    forceFull: boolean,
+    offset: number,
+    scrollBlit: { readonly delta: number; readonly from: number; readonly to: number } | null,
+  ): void {
     const api = this.api;
     api.ghostty_render_state_update(this.rs, this.term);
     api.ghostty_render_state_get(this.rs, GhosttyRenderStateData.DIRTY, this.scratchPtr);
     const dirtyState = new DataView(api.memory.buffer).getInt32(this.scratchPtr, true);
-    if (!forceFull && dirtyState === GhosttyRenderStateDirty.FALSE) {
+    if (!forceFull && scrollBlit === null && dirtyState === GhosttyRenderStateDirty.FALSE) {
       return;
     }
-    const repaintAll = forceFull || dirtyState === GhosttyRenderStateDirty.FULL;
+    const repaintAll =
+      scrollBlit === null && (forceFull || dirtyState === GhosttyRenderStateDirty.FULL);
 
     const cursor = this.readCursorState();
     const cursorX = cursor.x;
@@ -966,6 +1122,8 @@ export class GhosttyViewport {
     const nextCursorRow = cursor.inViewport && cursor.visible ? cursor.y : -1;
     this.lastCursorRow = nextCursorRow;
     this.lastCursorCol = cursorX;
+    const shiftedPrevCursor =
+      scrollBlit !== null && prevCursorRow >= 0 ? prevCursorRow - scrollBlit.delta : prevCursorRow;
 
     const ctx = this.ctx;
     const cellW = this.metrics.width;
@@ -990,20 +1148,28 @@ export class GhosttyViewport {
       const drawRow = yRow >= 0 && yRow < this.rows ? yRow : rowIdx;
       rowIdx += 1;
 
-      api.ghostty_render_state_row_get(
-        this.rowIt,
-        GhosttyRenderStateRowData.DIRTY,
-        this.scratchPtr,
-      );
-      const rowDirty = new Uint8Array(api.memory.buffer)[this.scratchPtr] !== 0;
-      const cursorTouched = drawRow === prevCursorRow || drawRow === nextCursorRow;
-
-      if (!repaintAll && !rowDirty && !cursorTouched) {
-        continue;
+      const cursorTouched = drawRow === shiftedPrevCursor || drawRow === nextCursorRow;
+      let alreadyCleared = repaintAll;
+      if (scrollBlit !== null) {
+        const inExposed = drawRow >= scrollBlit.from && drawRow < scrollBlit.to;
+        if (!inExposed && !cursorTouched) {
+          continue;
+        }
+        alreadyCleared = inExposed;
+      } else if (!repaintAll) {
+        api.ghostty_render_state_row_get(
+          this.rowIt,
+          GhosttyRenderStateRowData.DIRTY,
+          this.scratchPtr,
+        );
+        const rowDirty = new Uint8Array(api.memory.buffer)[this.scratchPtr] !== 0;
+        if (!rowDirty && !cursorTouched) {
+          continue;
+        }
       }
 
       const rowY = drawRow * cellH;
-      if (!repaintAll) {
+      if (!alreadyCleared) {
         ctx.clearRect(0, rowY, rowWidthPx + 4, cellH);
       }
       this.paintCells(rowY);
@@ -1237,6 +1403,7 @@ export class GhosttyViewport {
     api.ghostty_wasm_free(this.fgPtr, 4);
     api.ghostty_wasm_free(this.bgPtr, 4);
     api.ghostty_wasm_free(this.cellRawPtr, 16);
+    api.ghostty_wasm_free(this.palettePtr, 256 * 3);
     this.host.replaceChildren();
   }
 }
