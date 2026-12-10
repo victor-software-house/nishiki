@@ -246,10 +246,14 @@ function attachPlaygroundEditor(
    */
   const pickFromSelection = (userDriven: boolean) => {
     const selection = readSelection(nodes.code);
-    if (!selection || (userDriven && !state.args.inspectorOpen && isPhone())) {
+    if (!selection) {
       return;
     }
     const hit = tokenAtOffset(selection.start);
+    if (userDriven && !state.args.inspectorOpen && isPhone()) {
+      state.caret = hit;
+      return;
+    }
     if (userDriven) {
       state.caret = hit;
       drawMarks();
@@ -283,7 +287,12 @@ function attachPlaygroundEditor(
     if (prev.inspectorOpen && !next.inspectorOpen) {
       clearPicks();
     } else if (!prev.inspectorOpen && next.inspectorOpen) {
-      drawMarks();
+      if (state.caret) {
+        drawMarks();
+        emit(M.MovedEditorCaret({ token: inspected(state.caret) }));
+      } else {
+        pickFromSelection(false);
+      }
     }
     if (next.streaming && (!prev.streaming || prev.speedTps !== next.speedTps || replaced)) {
       startStreaming(prev.streaming && !replaced ? state.streamPos : 0);
