@@ -1,7 +1,7 @@
 import type { Html } from "@effect/ui/html";
 import type { WorkbenchModelType, WorkbenchMsgType } from "@/app/model";
 import { WorkbenchMsg } from "@/app/model";
-import { DOCS_URL, GITHUB_URL, revealDelay, TABS } from "@/app/options";
+import { DOCS_URL, GITHUB_URL, revealDelay, TABS, X_URL } from "@/app/options";
 
 const M = WorkbenchMsg;
 
@@ -36,11 +36,28 @@ export function StageHeader(h: Html.H<WorkbenchMsgType>, model: WorkbenchModelTy
           .class("link")
           .attrs({ href: DOCS_URL, target: "_blank", rel: "noopener noreferrer" })
           .children("Docs"),
-        h.a
-          .class("link keep")
-          .attrs({ href: GITHUB_URL, target: "_blank", rel: "noopener noreferrer" })
-          .children("GitHub", h.sup.children("↗")),
         h.div.class("actions").children(
+          h.a
+            .class("round")
+            .attrs({
+              href: X_URL,
+              target: "_blank",
+              rel: "noopener noreferrer",
+              title: "@verymuchvictor on X",
+              "aria-label": "X (@verymuchvictor)",
+            })
+            .children(h.span.class("ic ic-x").attr("aria-hidden", "true")),
+          h.a
+            .class("round")
+            .attrs({
+              href: GITHUB_URL,
+              target: "_blank",
+              rel: "noopener noreferrer",
+              title: "GitHub",
+              "aria-label": "GitHub",
+            })
+            .children(h.span.class("ic ic-github").attr("aria-hidden", "true")),
+          h.span.class("actions-sep").attr("aria-hidden", "true"),
           h.button
             .class("round")
             .attrs({
