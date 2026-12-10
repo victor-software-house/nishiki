@@ -32,11 +32,18 @@ export function StageHeader(h: Html.H<WorkbenchMsgType>, model: WorkbenchModelTy
                 .children(t.label),
             ),
           ),
-        h.a
-          .class("link")
-          .attrs({ href: DOCS_URL, target: "_blank", rel: "noopener noreferrer" })
-          .children("Docs"),
+        h.span.class("nav-sep").attr("aria-hidden", "true"),
         h.div.class("actions").children(
+          h.a
+            .class("round")
+            .attrs({
+              href: DOCS_URL,
+              target: "_blank",
+              rel: "noopener noreferrer",
+              title: "Docs (docs.rs)",
+              "aria-label": "Docs",
+            })
+            .children(h.span.class("ic ic-docs").attr("aria-hidden", "true")),
           h.a
             .class("round")
             .attrs({
@@ -57,7 +64,7 @@ export function StageHeader(h: Html.H<WorkbenchMsgType>, model: WorkbenchModelTy
               "aria-label": "GitHub",
             })
             .children(h.span.class("ic ic-github").attr("aria-hidden", "true")),
-          h.span.class("actions-sep").attr("aria-hidden", "true"),
+          h.span.class("nav-sep").attr("aria-hidden", "true"),
           h.button
             .class("round")
             .attrs({

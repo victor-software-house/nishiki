@@ -45,6 +45,10 @@ describe("Workbench HtmlScene", () => {
 
       s.expect(tabNamed("Stream")).toHaveAttribute("aria-selected", "true");
       s.expect(Locator.tag("h1")).toExist();
+      s.expect(Locator.and(Locator.tag("a"), Locator.attr("aria-label", "Docs"))).toHaveAttribute(
+        "href",
+        "https://docs.rs/nishiki",
+      );
       s.expect(
         Locator.and(Locator.tag("a"), Locator.attr("aria-label", "X (@verymuchvictor)")),
       ).toHaveAttribute("href", "https://x.com/verymuchvictor");
