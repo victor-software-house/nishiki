@@ -14,11 +14,13 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@cloudflare/oxlint-config": "0.2.0",
+    "@cloudflare/vite-plugin": "2.0.2",
     "@effect/vitest": "4.2.1",
     "@limegrass/eslint-plugin-import-alias": "1.6.1",
     "@playwright/test": "1.65.2",
     "@tailwindcss/vite": "4.2.2",
     "@types/node": "26.6.11",
+    "cf": "1.0.0",
     "happy-dom": "21.0.4",
     "knip": "6.41.0",
     "oxfmt": "0.81.0",
