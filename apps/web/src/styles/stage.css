@@ -226,14 +226,14 @@ html.go .bg {
   display: flex;
   flex: none;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  gap: 8px;
   height: 64px;
 }
 
 .mark {
   display: inline-flex;
   flex: none;
+  margin-right: auto;
   white-space: nowrap;
   align-items: baseline;
   gap: 7px;
@@ -2228,26 +2228,24 @@ html.go .tab:not(.hidden) .glass.cv {
     padding: 12px 0 10px;
   }
 
-  .nav {
-    display: contents;
-  }
-
   .mark {
     order: 1;
   }
 
   .actions {
     order: 2;
-    margin-left: auto;
   }
 
-  .nav > .nav-sep {
+  .top > .nav-sep {
     display: none;
   }
 
-  .tabs {
+  .nav {
     order: 3;
     flex: 1 0 100%;
+  }
+
+  .tabs {
     gap: 20px;
   }
 }
