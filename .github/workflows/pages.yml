@@ -147,7 +147,7 @@ jobs:
         shell: bash
         run: |
           if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
-            echo "::notice::Skipping Cloudflare deploy until secrets are configured (NSK-065)."
-            exit 0
+            echo "::error::CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID must be set (NSK-065)."
+            exit 1
           fi
           mise run //apps/web:deploy:prebuilt
