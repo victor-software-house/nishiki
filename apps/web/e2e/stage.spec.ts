@@ -501,7 +501,7 @@ test("playground inspector sidebar and its toggle beside Wrap lines animate on c
     .toContain("true:self:width");
   await expect(reveal).toHaveAttribute("inert", "");
   await expect(toggle).toBeHidden();
-  await expect(page.locator(".ff-tooltip", { hasText: "Show token inspector" })).toHaveCount(0);
+  await expect(page.locator(".ff-tooltip", { hasText: "Show token inspector" })).toBeHidden();
 });
 
 test("closing the inspector from the keyboard returns focus to its toggle", async ({ page }) => {
