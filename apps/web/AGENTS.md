@@ -42,6 +42,7 @@ Run tasks through mise monorepo addressing from the repository root:
 - `mise run //apps/web:dev`: start Vite dev server with live reload.
 - `mise run //apps/web:wasm`: compile `wasm/` into `wasm/target/wasm32-unknown-unknown/wasm-release/nishiki_wasm.wasm`.
 - `mise run //apps/web:test`: run the Vitest tests under `src/`.
-- `mise run //apps/web:e2e`: build `dist/` and run the Playwright tests in `e2e/`.
+- `mise run //apps/web:e2e`: build `.cloudflare/output` and run the Playwright tests in `e2e/` against the Cloudflare preview server.
   `mise run //apps/web:e2e:browsers` installs Chromium first.
-- `mise run //apps/web:verify`: check formatting (`oxfmt`), lint (`oxlint`), typecheck (`tsrs`), check dependencies (`knip`), run the Vitest tests, smoke-test `nishiki_wasm.wasm`, and build `dist/`.
+- `mise run //apps/web:verify`: check formatting (`oxfmt`), lint (`oxlint`), typecheck (`tsrs`), check dependencies (`knip`), run the Vitest tests, smoke-test `nishiki_wasm.wasm`, and build `.cloudflare/output` via `cf build --mode production`.
+- `mise run //apps/web:deploy`: deploy the prebuilt `.cloudflare/output` static assets to Cloudflare Workers on `nishiki.vsh.dev`.
