@@ -1,6 +1,6 @@
 import type { View } from "@effect/ui";
-import type { Html } from "@effect/ui/html";
 import { Button as KitButton, Select as KitSelect, Switch as KitSwitch } from "@effect/ui-kit";
+import type { Html } from "@effect/ui/html";
 import { SwatchDots } from "@/components/fluid-combobox";
 import { FluidHoverMount } from "@/lib/fluid-hover";
 

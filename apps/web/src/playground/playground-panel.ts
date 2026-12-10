@@ -1,11 +1,11 @@
 import { Component, Mount } from "@effect/ui";
-import { Html, HtmlFiles } from "@effect/ui/html";
 import { TooltipProvider } from "@effect/ui-kit";
+import { Html, HtmlFiles } from "@effect/ui/html";
 import { FluidIconButton } from "@/components/fluid-tooltip";
 import { MountPlaygroundEditor } from "@/playground/editor-mount";
-import { InspectorPanel } from "@/playground/inspector-view";
 import { INSPECTOR_ID } from "@/playground/inspector";
 import { INSPECTOR_MIN_PX } from "@/playground/inspector-dock";
+import { InspectorPanel } from "@/playground/inspector-view";
 import { DEFAULT_LAYOUT, layoutOf } from "@/playground/persistence";
 import {
   ImportPlaygroundJson,

@@ -332,6 +332,18 @@ queue:
     acceptance:
       - copier update applies templates v0.0.222 cleanly with apps/web declared in components[].
       - Template check, bun CI, and Playwright E2E pass on the adoption PR.
+
+  - id: NSK-063
+    title: Upgrade root Copier template from v0.0.201 to v0.0.222+
+    scope: template, crates, codegen, bench
+    outcome: >-
+      Root nishiki updates cleanly to templates v0.0.222+ with check:structure and
+      all new ast-grep rules passing.
+    blocked_by: []
+    acceptance:
+      - Split the four test files over 800 lines (pattern_lists/tests.rs, markdown/tests.rs, typescript/tests.rs, textmate_tests.rs).
+      - Resolve standalone workspace path dependencies in bench/, bench/compare/, and codegen/ against check-structure.py.
+      - Clear findings from the new v0.0.222 ast-grep rules and pass copier update + Template CI check.
 archive:
   - id: NSK-055
     title: Restructure the web workbench the Effect UI way

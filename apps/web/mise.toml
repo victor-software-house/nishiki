@@ -11,12 +11,8 @@ interactive = true
 run = "vite"
 
 [tasks.typecheck]
-description = "Type-check TypeScript sources with tsrs"
+description = "Type-check TypeScript project references with tsrs"
 run = "bun check -b"
-
-[tasks.lint]
-description = "Run type-aware oxlint checks"
-run = "oxlint --type-aware --type-check"
 
 [tasks.wasm]
 description = "Compile nishiki-wasm for the browser workbench"
@@ -29,10 +25,6 @@ sources = [
 ]
 outputs = ["wasm/target/wasm32-unknown-unknown/wasm-release/nishiki_wasm.wasm"]
 run = "cargo build --locked -p nishiki-wasm --target wasm32-unknown-unknown --profile wasm-release --target-dir wasm/target"
-
-[tasks.test]
-description = "Run the unit, Story and Scene tests with Vitest"
-run = "vitest run"
 
 [tasks."e2e:browsers"]
 description = "Install the Chromium build that Playwright drives"
@@ -59,6 +51,6 @@ outputs = ["dist/**/*"]
 run = "vite build"
 
 [tasks.verify]
-description = "Run web typecheck, lint, tests, wasm smoke test, and production build"
-depends = ["typecheck", "lint", "test", "smoke"]
+description = "Run web format, lint, typecheck, deps, tests, wasm smoke test, and production build"
+depends = ["format:check", "lint", "typecheck", "deps", "test", "smoke"]
 run = [{ task = "build" }]

@@ -1,6 +1,5 @@
 import { assert, describe, it } from "@effect/vitest";
 import { Schema } from "effect";
-
 import { contrast, hexRgb, lift, mix, rgbHex } from "@/stage/colour";
 
 const Channel = Schema.Int.pipe(Schema.check(Schema.isBetween({ minimum: 0, maximum: 255 })));

@@ -1,6 +1,5 @@
 import { assert, describe, it } from "@effect/vitest";
 import { Schema } from "effect";
-
 import { lineStart, pointAt, textCursor } from "@/playground/highlight-api";
 import type { TextPoint } from "@/playground/highlight-api";
 

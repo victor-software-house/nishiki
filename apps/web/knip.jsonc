@@ -1,0 +1,7 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  // The trailing ! marks production files, which --strict checks against
+  // dependencies.
+  "entry": ["src/entry.ts!"],
+  "project": ["src/**/*.ts!", "!src/**/*.test.ts", "!src/**/*.cases.ts", "!src/playground/fixtures/**"]
+}
