@@ -32,7 +32,10 @@ export function StageHeader(h: Html.H<WorkbenchMsgType>, model: WorkbenchModelTy
                     "aria-selected": model.tab === t.value ? "true" : "false",
                   })
                   .on("click", () => M.SetTab({ tab: t.value }))
-                  .children(t.label),
+                  .children(
+                    h.span.class(`ic ic-tab-${t.value}`).attr("aria-hidden", "true"),
+                    t.label,
+                  ),
               ),
             ),
         ),

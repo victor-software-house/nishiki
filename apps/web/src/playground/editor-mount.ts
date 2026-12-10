@@ -1,5 +1,6 @@
 import { Mount } from "@effect/ui";
 import { Effect, Queue, Schema, Stream } from "effect";
+import { isPhone } from "@/playground/bottom-sheet-mount";
 import {
   caretAtPoint,
   lineColAt,
@@ -237,9 +238,15 @@ function attachPlaygroundEditor(
     }
   };
 
+  /**
+   * Reports the token at the caret.
+   *
+   * A click or tap opens the inspector on it, except on a phone,
+   * where the inspector is a bottom sheet that only its Inspect button opens.
+   */
   const pickFromSelection = (userDriven: boolean) => {
     const selection = readSelection(nodes.code);
-    if (!selection) {
+    if (!selection || (userDriven && !state.args.inspectorOpen && isPhone())) {
       return;
     }
     const hit = tokenAtOffset(selection.start);

@@ -19,9 +19,16 @@ import {
   PlaygroundPanelModel,
   PlaygroundPanelProps,
 } from "@/playground/playground-model";
-import { SampleStrip, StatusBar, Toolbar } from "@/playground/playground-views";
+import {
+  QuickActions,
+  SampleStrip,
+  SheetScrim,
+  StatusBar,
+  Toolbar,
+} from "@/playground/playground-views";
 import { PLAYGROUND_SAMPLES } from "@/playground/samples";
 import { MountInspectorSplitter } from "@/playground/splitter-mount";
+import { statusFactsText } from "@/playground/status-bar";
 
 const M = PlaygroundPanelMessage;
 const DEFAULT_THEME = "github-dark-default";
@@ -44,6 +51,7 @@ export const INITIAL_PLAYGROUND: PlaygroundPanelModel = {
   savedInspectorOpen: DEFAULT_LAYOUT.inspectorOpen,
   inspectorWidth: DEFAULT_LAYOUT.inspectorWidth,
   compact: false,
+  settingsOpen: false,
   openControl: null,
   languageQuery: "",
   themeQuery: "",
@@ -66,6 +74,7 @@ const PlaygroundPanelDef = Html.component({
   restore: (model) => ({
     ...model,
     streaming: false,
+    settingsOpen: false,
     openControl: null,
     tip: null,
     caretToken: null,
@@ -122,6 +131,9 @@ function EditorCard(h: Html.H<PlaygroundPanelMessage>, model: PlaygroundPanelMod
       .class("nk-pg-editor-head")
       .children(
         h.span.class("nk-pg-editor-badge").children(model.badge),
+        h.span
+          .class("nk-pg-editor-facts")
+          .children(model.facts === null ? "" : statusFactsText(model.facts).timing),
         h.div
           .class("flex min-w-0 items-center gap-2")
           .children(
@@ -183,6 +195,9 @@ function PlaygroundBody(h: Html.H<PlaygroundPanelMessage>, model: PlaygroundPane
 /**
  * The playground: the toolbar, the sample strip, the editor beside the token inspector,
  * and the status bar.
+ *
+ * At 640 px and below the sample tabs share one row with the quick actions,
+ * the toolbar becomes the settings sheet, and the inspector becomes a bottom sheet.
  *
  * The saved inspector state is the desktop one.
  * Opening or closing the compact drawer leaves it as it was.
@@ -290,6 +305,9 @@ export const PlaygroundPanelNoDeps = PlaygroundPanelDef.make({
           ? saved({ language: name, catalog, notice: `Loaded grammar: ${name}` })
           : saved({ theme: name, catalog, notice: `Loaded theme: ${name}` }),
       FailedImportPlaygroundJson: ({ notice }) => $.evolve({ notice }),
+      ClickedSettings: () =>
+        $.evolve({ settingsOpen: !$.model.settingsOpen, openControl: null, tip: null }),
+      ClosedSettings: () => $.evolve({ settingsOpen: false, openControl: null }),
       ClickedToggleInspector: () => ($.model.inspectorOpen ? closeInspector() : openInspector({})),
       ClickedCloseInspector: closeInspector,
       PressedInspectorEscape: () => ($.model.compact ? closeInspector() : $.model),
@@ -338,6 +356,8 @@ export const PlaygroundPanelNoDeps = PlaygroundPanelDef.make({
       .children(
         Toolbar(h, model),
         SampleStrip(h, model),
+        QuickActions(h, model),
+        SheetScrim(h, model),
         PlaygroundBody(h, model),
         StatusBar(h, model),
       ),
