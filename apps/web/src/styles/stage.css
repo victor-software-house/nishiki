@@ -911,8 +911,8 @@ html.go .bg {
   }
 }
 
-/* Below 680 px the theme trigger drops its palette dots while on one row, then restores them when wrapped. */
-@container pg (max-width: 679px) and (min-width: 521px) {
+/* Below 680 px the theme trigger drops its palette dots and keeps the name. */
+@container pg (max-width: 679px) {
   .nk-pg-toolbar .ff-select-trigger > .ff-swatches {
     display: none;
   }
@@ -939,25 +939,17 @@ html.go .bg {
   }
 }
 
+/* On narrow phones keep the Playground toolbar on one compact 36 px row by collapsing secondary stream selects. */
 @container pg (max-width: 520px) {
   .nk-pg-toolbar {
-    flex-wrap: wrap;
-    height: auto;
-    padding: 6px 8px;
-    row-gap: 6px;
+    height: 36px;
+    padding: 0 6px;
+    gap: 4px;
   }
 
-  .nk-pg-group {
-    flex: 1 1 100%;
-    justify-content: flex-start;
-  }
-
-  .nk-pg-group:last-child .nk-pg-divider {
-    display: none;
-  }
-
-  .nk-pg-group:last-child .nk-pg-cluster {
-    margin-right: auto;
+  .nk-pg-group:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
   .nk-pg-group:first-child .ff-combobox:last-child {
@@ -967,6 +959,39 @@ html.go .bg {
 
   .nk-pg-group:first-child .ff-combobox:last-child .ff-select-trigger {
     max-width: 100%;
+  }
+
+  .nk-pg-cluster {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .nk-pg-cluster > div {
+    display: none;
+  }
+
+  .nk-pg-group:last-child .nk-pg-divider {
+    display: none;
+  }
+
+  .nk-pg-samples {
+    height: 26px;
+    padding: 0 18px 0 6px;
+  }
+
+  .nk-sample-tab {
+    font-size: 11px;
+  }
+
+  .nk-pg-body {
+    padding: 6px;
+  }
+
+  .nk-pg-editor-head,
+  .nk-pg-inspector-head {
+    height: 28px;
+    padding: 0 3px 0 8px;
   }
 }
 
@@ -2223,17 +2248,28 @@ html.go .tab:not(.hidden) .glass.cv {
 @media (max-width: 640px) {
   .top {
     flex-wrap: wrap;
-    row-gap: 10px;
+    row-gap: 4px;
     height: auto;
-    padding: 12px 0 10px;
+    padding: 8px 0 6px;
   }
 
   .mark {
     order: 1;
+    font-size: 17px;
+  }
+
+  .mark i {
+    font-size: 15px;
   }
 
   .actions {
     order: 2;
+    gap: 1px;
+  }
+
+  .round {
+    width: 26px;
+    height: 26px;
   }
 
   .top > .nav-sep {
@@ -2243,10 +2279,11 @@ html.go .tab:not(.hidden) .glass.cv {
   .nav {
     order: 3;
     flex: 1 0 100%;
+    font-size: 13px;
   }
 
   .tabs {
-    gap: 20px;
+    gap: 16px;
   }
 }
 
