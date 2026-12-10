@@ -1,5 +1,71 @@
 # Changelog
 
+## nishiki 0.2.0
+
+### Breaking
+
+- Rename `ThemeErrorKind` / `ThemeError::kind` to `ThemeErrorReason` / `ThemeError::reason` and `GrammarErrorKind` / `GrammarError::kind` to `GrammarErrorReason` / `GrammarError::reason` ([`1b69b06`](https://github.com/victor-software-house/nishiki/commit/1b69b0627b67effb9f680d8f9b4d18c19c36ef5c)).
+
+### Changed
+
+- Extract all 73 compiled language lexers and the shared rule engine into
+  `nishiki-langs`, move the public facade into `crates/nishiki/`, and switch the
+  repository root to a pure Cargo virtual workspace ([`cddde47`](https://github.com/victor-software-house/nishiki/commit/cddde47cf0d221084e225350f8eb4ea8b5b9aec5)).
+- Mark growable public types `#[non_exhaustive]`, add builder and constructor helpers, and sort `Language` variants alphabetically ([`5a19938`](https://github.com/victor-software-house/nishiki/commit/5a19938f40ae07a1679240f20849c964e814e3da)):
+
+  - Mark `Limits`, `Limit`, `RuleScope`, `ThemeRule`, `ThemeSource`, `Style`, `Work`, and `Budget` `#[non_exhaustive]` alongside `Language`.
+  - Add `Limits::new`, `Limits::builder`, `Limits::to_builder`, `LimitsBuilder`, `Work::new`, `Budget::new` (`with_*`), `ThemeRule::new` (`with_*`), `ThemeSource::new` (`with_*`), and `Style::new`.
+  - Move TextMate and per-language recursion bounds (`max_end_patterns`, `max_regex_instructions`, `max_regex_calls`, `max_type_depth`, `max_qualified_segments`, and `max_loop_iterations`) into `Limits` and `Limit`.
+  - Accept `impl RangeBounds<usize>` in `Document::replace` and return named iterators `StyledTokens`, `StyleDeltas`, and `ReachedLimits`.
+  - Implement `FromStr` and `Display` on `Language` and `Color`, complete `FontStyle` bitflag traits, add `ThemeErrorKind` and `GrammarErrorKind`, and add an opt-in `serde` feature.
+  - Preserve non-hex CSS colour strings (`var(--...)`, `color(display-p3 ...)`) in `Theme` (`Theme::foreground_css`, `Theme::background_css`, `Style::has_css_foreground`, `Style::has_css_background`) while keeping hex themes allocation-free.
+  - Sort `Language` variants and `Language::ALL` alphabetically to match `README.md` and `Cargo.toml`.
+- Add the `nishiki-themes` crate and additive `themes` feature on `nishiki`, bundling 64 pre-baked permissive Shiki themes with zero runtime JSON parsing ([`57e2197`](https://github.com/victor-software-house/nishiki/commit/57e21979e3cc30cd58a0052dc0ea5be62eccc085)).
+- Add the `nishiki-render` sans-IO HTML and ANSI renderer crate built on `nishiki-core` and `memchr`, with per-`Stack` caching, adjacent same-style coalescing, dual `light-dark()` HTML themes, and 16/256/truecolor ANSI delta escapes ([`f2b09c9`](https://github.com/victor-software-house/nishiki/commit/f2b09c980bdd28cf9e06a5c983529beb7d8aa23a)).
+- Add the `nishiki-grammars` crate and additive `grammars` feature on `nishiki`, bundling 153 audited permissive long-tail Shiki grammars in compact compressed form ([`d9209f7`](https://github.com/victor-software-house/nishiki/commit/d9209f735895ae56b6cc4881d7dd348526c58488)).
+- Add the `nishiki-detect` zero-allocation language detection crate behind the additive `detect` feature on `nishiki`.
+  It resolves all 242 Shiki languages from filenames, compound extensions, shebangs, editor modelines, shell commands, and a `<= 4 KiB` quantized `int8` content classifier ([`42c4bb5`](https://github.com/victor-software-house/nishiki/commit/42c4bb54a2856448f1df884901d9af0503c939e1)).
+- Add `Document::shrink_to_fit` and reduce multi-document and large-file resident memory ([`a254b6c`](https://github.com/victor-software-house/nishiki/commit/a254b6c04b7984e00637d6172a96de57c28be865)):
+
+  - Pack `Entry` to 32 bytes and `Arena`'s child cache to 768 bytes.
+  - Box the remaining 16 rule-engine and shell scratch fields and make `shell::Scratch::pushes` lazy.
+  - Release transient scratch and trim buffers explicitly via `Document::shrink_to_fit`.
+- Add streaming stability, long-line checkpoints, and style deltas to `Document` ([`bd3c415`](https://github.com/victor-software-house/nishiki/commit/bd3c4150704645cf321b6e34df1cc9fc81549ad6)):
+
+  - Add `Stability` (`Fast`, `Balanced`, `ZeroFlicker`) so open lines defer
+    lookahead-sensitive tails.
+  - Add mid-line checkpoints on long streamed JSON lines past 512 bytes.
+  - Add `Document::take_style_deltas` for incremental style updates.
+- Extract the `TextMate` compiler, linker, regex VM, tokenizer, `Grammar`, `Grammars`, `ToTokens`, and `to_rust` into the `nishiki-textmate` workspace crate under `crates/nishiki-textmate/` ([`94fd040`](https://github.com/victor-software-house/nishiki/commit/94fd040cb4c4446704124133f9d9c5622c181d6e)).
+- Extract core types, arena, themes, limits, `Highlighter<S>`, and generic streaming `Document<S>` into the `nishiki-core` workspace crate under `crates/nishiki-core/` ([`3b4c1ef`](https://github.com/victor-software-house/nishiki/commit/3b4c1ef5f9c017513aece2b7ff804c227c6a78bc)).
+- Move all 48 rule-engine language table generators into `codegen/` in Rust and compact generated grammar tables ([`f41665f`](https://github.com/victor-software-house/nishiki/commit/f41665f60f9d4fbd9417f1f40a1f4729ad8cd714)):
+
+  - Generate every rule-engine `scope.rs`, `grammar.rs`, word table, and companion table in Rust from committed Shiki grammars and Oniguruma fact files.
+  - Compact generated rule and pattern tables while keeping 100% Shiki oracle parity across all 48 languages.
+  - Remove the legacy Bun rule-grammar scripts and JSON pattern/start snapshots.
+- Tighten `\G` anchor start-byte tables in rule-engine grammars.
+  Python lexing uses 7.5% fewer instructions, and CSS, LaTeX, Swift, Ruby, Svelte, Astro, and C++ also improve with unchanged output ([`6f5dc58`](https://github.com/victor-software-house/nishiki/commit/6f5dc589b1bf16b74b09a41ebc299d10de2d2196)).
+- Speed up rule-engine lexing with compile-time word bitmask sets, per-position word memoization, and inline byte-table lookups.
+  Instruction counts drop by 6% to 15% on Objective-C, Ruby, GDScript, Go, Zig, PHP, and Python, and improve across C++, Java, Swift, Scala, Elixir, Perl, and Blade with unchanged output ([`e141d38`](https://github.com/victor-software-house/nishiki/commit/e141d38084701047e0c72c939ffef12d6eb2584a)).
+- Speed up the TypeScript, JavaScript, TSX, and JSX lexers with compile-time byte dispatch tables and inlined cursor helpers.
+  TypeScript and JavaScript lexing uses 25% fewer instructions, and embedded Svelte, Vue, and Astro lexing improves 10% to 15% with unchanged output ([`c4ca4f6`](https://github.com/victor-software-house/nishiki/commit/c4ca4f6b5decb50312bbd42d27e17d0e31812f73)).
+- Speed up SQL lexing by dispatching root patterns on the current byte and sharing one lowercased word scan across keyword, type, and function matchers ([`5d03810`](https://github.com/victor-software-house/nishiki/commit/5d03810efe17b046d1a032276577ede29bde3586)).
+- Speed up the Rust lexer with single-pass identifier scanning and direct per-context word dispatch.
+  Rust lexing uses 29% fewer instructions with unchanged tokens and allocations ([`25a7562`](https://github.com/victor-software-house/nishiki/commit/25a7562aecc02004f451d726031e41be5895ef40)).
+- Speed up rule-engine lexing in TeX, LaTeX, Perl, ShaderLab, and High-Level Shading Language (HLSL).
+  Mark UTF-8 continuation paths cold, add ASCII TeX letter scanning, and use a `WordSet` for Perl control keywords ([`9103abf`](https://github.com/victor-software-house/nishiki/commit/9103abfdc2f2ca0c3b69da755aab7178da464e0c)).
+- Speed up HTML rendering by removing duplicate per-run `StackCache` lookups and skipping hook attribute splicing when no hooks are attached.
+  Add a clean-span fast path to `escape_html_text_into` and reuse cached highlighter styles on cold renderer misses ([`b9d13b6`](https://github.com/victor-software-house/nishiki/commit/b9d13b6da1d8abfa660f704662d1f65203fa5727)).
+- Speed up C++ and Go lexing with anchored `memchr` ahead-checks, bitmask word rejection, and ASCII fast paths for hot matchers ([`cd04a0b`](https://github.com/victor-software-house/nishiki/commit/cd04a0b3ac5ce46655afd1fd117df9e885e72636)).
+- Speed up deep scope styling by resolving cached-parent theme misses in one step without heap allocation.
+  Build Shell and C dispatch tables with fixed bitmasks instead of per-byte heap vectors to cut cold-start overhead ([`1e600d2`](https://github.com/victor-software-house/nishiki/commit/1e600d264c2f0782ea8275941d8925b023ee1114)).
+- Preserve chromatic hues under `ColorDepth::Ansi16` so pastel themes render in distinct 16-colour ANSI codes instead of collapsing into grey ([`057a828`](https://github.com/victor-software-house/nishiki/commit/057a8282869920a66b25651a924e892764cb1328)).
+- Fix 32-bit theme trie slot hashing (`home(hash, mask)`) so `wasm32-unknown-unknown` and other 32-bit targets resolve VS Code and bundled themes identically to 64-bit targets ([`56967e6`](https://github.com/victor-software-house/nishiki/commit/56967e6a86748724ca876b3849dc2cd6a5a9d9c1)).
+- `HtmlRenderer` paints no token background by default, as Shiki does.
+  `HtmlOptions::token_backgrounds` turns them on.
+  `Style::with_background_of` copies one style's background onto another ([`a87a7f5`](https://github.com/victor-software-house/nishiki/commit/a87a7f5129987c2b03b0357d95e712db6bfb0884)).
+- Add `Theme::explain` (`StyleMatch`) for winning TextMate selector attribution, make `Stack::as_u32` and `Language::names` public, and add `StylePalette`, `Utf16Run`, and `coalesce_utf16_runs` in `nishiki-render` for browser CSS Custom Highlight API and editor integrations ([`2319274`](https://github.com/victor-software-house/nishiki/commit/23192741b24a582a819b9fae2e801442752f2806)).
+
 ## nishiki 0.2.0-rc.4
 
 - Speed up deep scope styling by resolving cached-parent theme misses in one step without heap allocation.
