@@ -4,7 +4,7 @@ import { defineConfig } from "oxlint";
 export default defineConfig({
   extends: [cloudflare],
   env: cloudflare.env,
-  ignorePatterns: ["dist/**", "tests/**", "src/playground/fixtures/**"],
+  ignorePatterns: ["dist/**", ".cloudflare/**", "tests/**", "src/playground/fixtures/**"],
   jsPlugins: [
     {
       name: "@limegrass/import-alias",
@@ -27,7 +27,13 @@ export default defineConfig({
   },
   overrides: [
     {
-      files: ["vite.config.ts", "vitest.config.ts", "playwright.config.ts", "oxlint.config.ts"],
+      files: [
+        "cloudflare.config.ts",
+        "vite.config.ts",
+        "vitest.config.ts",
+        "playwright.config.ts",
+        "oxlint.config.ts",
+      ],
       rules: { "import/no-default-export": "off" },
     },
   ],
