@@ -344,6 +344,34 @@ queue:
       - Split the four test files over 800 lines (pattern_lists/tests.rs, markdown/tests.rs, typescript/tests.rs, textmate_tests.rs).
       - Resolve standalone workspace path dependencies in bench/, bench/compare/, and codegen/ against check-structure.py.
       - Clear findings from the new v0.0.222 ast-grep rules and pass copier update + Template CI check.
+
+  - id: NSK-064
+    title: Polish web mobile and desktop workbench follow-ups
+    scope: apps/web
+    outcome: >-
+      Mobile and desktop workbench clear the minor follow-ups from the phone layout
+      overhaul.
+    blocked_by: []
+    acceptance:
+      - Command palette placeholder fits 390 px without clipping.
+      - Desktop reduced-motion compact state hides hero text behind the install row.
+      - Desktop keyboard Tab focus scrolls half-hidden sample tabs fully into view.
+    notes:
+      - Decide whether mobile code font stays 13.5 px or moves to 16 px.
+      - Review Tab-indentation escape from code textbox to inspector close button.
+
+  - id: NSK-065
+    title: Cut over nishiki.vsh.dev deploy secrets and repo homepage
+    scope: apps/web, .github/workflows
+    outcome: >-
+      nishiki.vsh.dev serves Cloudflare Workers Static Assets and repo homepage
+      points there.
+    blocked_by: []
+    acceptance:
+      - Mint Cloudflare token for nishiki deploy (Workers Scripts Edit; vsh.dev Zone Read, Routes Edit).
+      - Store CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in GitHub Actions secrets.
+      - Verify https://nishiki.vsh.dev serves immutable hashed WASM with Brotli and HTTP/3.
+      - Disable GitHub Pages on nishiki and set repo homepage URL to https://nishiki.vsh.dev.
 archive:
   - id: NSK-055
     title: Restructure the web workbench the Effect UI way
