@@ -206,9 +206,9 @@ dependencies = [
 
 [[package]]
 name = "ferriki"
-version = "1.4.1"
+version = "1.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f41735198fb71700d568e2ad08a2e99220453d1166fd3706ad5a79a83503b308"
+checksum = "ab192a060e1d44c6ca49e1bc6d106bc86ffcfadfdf08e325182dda5f84343a82"
 dependencies = [
  "ferriki-asset-gen",
  "ferriki-textmate",
@@ -220,9 +220,9 @@ dependencies = [
 
 [[package]]
 name = "ferriki-asset-gen"
-version = "1.4.1"
+version = "1.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f6dd93e703681f6ec23a6cdf88852aafa79802a071e5b62244e9b6ee6b848d55"
+checksum = "98abf3f7b8ffa4a5fb5e05983e3478dcea75cea4b6762b78952b5a32b31f7365"
 dependencies = [
  "ferriki-textmate",
  "postcard",
@@ -233,9 +233,9 @@ dependencies = [
 
 [[package]]
 name = "ferriki-textmate"
-version = "1.4.1"
+version = "1.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b2455fb400fc135cf6c405af65f948635092671abd5e9dcd08617b29c669abfe"
+checksum = "bac9126f61e15b3886d1ec01401282a6e4e77238b3ac28408ff88b0b4382117b"
 dependencies = [
  "ferroni",
  "serde",
@@ -347,9 +347,9 @@ dependencies = [
 
 [[package]]
 name = "irosashi"
-version = "0.3.2"
+version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "529e9f17ea70aabcbe8c18abb908a665c7423dd50b7e655cd18dfecd1fbc37ff"
+checksum = "505d4e5d4496ddf47bd54aa4cd5ea14765d69aa9daff049ecdcdb689c47b92bd"
 dependencies = [
  "bitflags",
  "ferroni",
@@ -883,9 +883,9 @@ dependencies = [
 
 [[package]]
 name = "tree-sitter-c-sharp"
-version = "0.23.5"
+version = "0.24.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c1aac67f1ad71de1d6d39708d34811081c26dfa495658de6c14c34200849357c"
+checksum = "54b3cdb7aeae9018e60908aa18937708de29338c83ecf3701de534b23d365c30"
 dependencies = [
  "cc",
  "tree-sitter-language",
