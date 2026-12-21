@@ -35,7 +35,7 @@ Every published crate in the workspace SHALL inherit `version.workspace = true` 
 
 #### Scenario: Version check validates internal pins
 
-- **WHEN** `mise run ver check` runs on a branch
+- **WHEN** `ver check` runs on a branch
 - **THEN** all sibling crate requirements match the workspace version
 
 ### Requirement: Hand-written Rust files stay within the file-size ceiling
