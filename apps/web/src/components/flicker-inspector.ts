@@ -1,5 +1,5 @@
-import type { Html } from "@effect/ui/html";
 import { Dialog as KitDialog } from "@effect/ui-kit";
+import type { Html } from "@effect/ui/html";
 import { KeyCap } from "@/components/ui";
 import { FluidHoverMount } from "@/lib/fluid-hover";
 import type { FlickerEntry } from "@/stream/store";

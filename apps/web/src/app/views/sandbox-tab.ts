@@ -1,6 +1,6 @@
 import { Mount } from "@effect/ui";
-import type { Html } from "@effect/ui/html";
 import { Button as KitButton } from "@effect/ui-kit";
+import type { Html } from "@effect/ui/html";
 import type { WorkbenchModelType, WorkbenchMsgType } from "@/app/model";
 import { WorkbenchMsg } from "@/app/model";
 import { revealDelay, SANDBOX_INTRO, SANDBOX_NOTICE, themeSelectOptions } from "@/app/options";

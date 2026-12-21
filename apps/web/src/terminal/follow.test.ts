@@ -1,6 +1,5 @@
 import { assert, describe, it } from "@effect/vitest";
 import { Schema } from "effect";
-
 import { followScrollTop } from "@/terminal/follow";
 import type { FollowView } from "@/terminal/follow";
 
