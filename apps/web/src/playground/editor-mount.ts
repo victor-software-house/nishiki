@@ -170,8 +170,10 @@ function attachPlaygroundEditor(
     }
     paintGutter(nodes, res, args.wrap);
     state.hover = null;
-    if (kept && args.inspectorOpen) {
-      state.caret = tokenAtOffset(kept.start);
+    if (kept) {
+      state.caret = args.inspectorOpen || isPhone() ? tokenAtOffset(kept.start) : null;
+    } else if (!args.inspectorOpen) {
+      state.caret = null;
     }
     drawMarks();
 
@@ -246,10 +248,14 @@ function attachPlaygroundEditor(
    */
   const pickFromSelection = (userDriven: boolean) => {
     const selection = readSelection(nodes.code);
-    if (!selection || (userDriven && !state.args.inspectorOpen && isPhone())) {
+    if (!selection) {
       return;
     }
     const hit = tokenAtOffset(selection.start);
+    if (!state.args.inspectorOpen && isPhone()) {
+      state.caret = hit;
+      return;
+    }
     if (userDriven) {
       state.caret = hit;
       drawMarks();
@@ -283,7 +289,14 @@ function attachPlaygroundEditor(
     if (prev.inspectorOpen && !next.inspectorOpen) {
       clearPicks();
     } else if (!prev.inspectorOpen && next.inspectorOpen) {
+      const selection = readSelection(nodes.code);
+      if (selection) {
+        state.caret = tokenAtOffset(selection.start);
+      }
       drawMarks();
+      if (state.caret) {
+        emit(M.MovedEditorCaret({ token: inspected(state.caret) }));
+      }
     }
     if (next.streaming && (!prev.streaming || prev.speedTps !== next.speedTps || replaced)) {
       startStreaming(prev.streaming && !replaced ? state.streamPos : 0);

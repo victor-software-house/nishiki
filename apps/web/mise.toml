@@ -40,15 +40,26 @@ description = "Verify compiled nishiki_wasm.wasm exports, themes, and live strea
 run = "bun tests/smoke-wasm.ts"
 
 [tasks.build]
-description = "Build production static bundle"
+description = "Build production static bundle and Cloudflare output"
 sources = [
   "src/**/*",
+  "public/**/*",
   "index.html",
+  "cloudflare.config.ts",
   "vite.config.ts",
   "wasm/target/wasm32-unknown-unknown/wasm-release/nishiki_wasm.wasm",
 ]
-outputs = ["dist/**/*"]
-run = "vite build"
+outputs = [".cloudflare/output/**/*"]
+run = "cf build --mode production"
+
+[tasks."deploy:prebuilt"]
+description = "Deploy already-built .cloudflare/output static assets to Cloudflare Workers"
+run = "cf deploy --prebuilt --mode production"
+
+[tasks.deploy]
+description = "Verify, build, and deploy static assets to Cloudflare Workers on nishiki.vsh.dev"
+depends = ["verify"]
+run = [{ task = "deploy:prebuilt" }]
 
 [tasks.verify]
 description = "Run web format, lint, typecheck, deps, tests, wasm smoke test, and production build"

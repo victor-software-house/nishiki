@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import type { Plugin } from "vite";
 import { defineConfig, searchForWorkspaceRoot } from "vite";
@@ -52,7 +53,7 @@ function preloadEmittedWasmPlugin(): Plugin {
 
 export default defineConfig({
   base,
-  plugins: [tailwindcss(), preloadEmittedWasmPlugin()],
+  plugins: [cloudflare(), tailwindcss(), preloadEmittedWasmPlugin()],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

@@ -1,5 +1,7 @@
 node_modules/
 dist/
+.cloudflare/
+.wrangler/
 *.tsbuildinfo
 test-results/
 playwright-report/
