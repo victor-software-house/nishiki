@@ -132,9 +132,9 @@ jobs:
           persist-credentials: false
       - name: Install mise
         timeout-minutes: 3
-        uses: jdx/mise-action@6612f0ef07ed2a736cd1e00a94a065522dd41195 # v5.2.5
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.2
+          version: 2026.12.12
           install: false
           cache: false
       - name: Install bun
@@ -160,9 +160,9 @@ jobs:
           persist-credentials: false
       - name: Install mise
         timeout-minutes: 3
-        uses: jdx/mise-action@6612f0ef07ed2a736cd1e00a94a065522dd41195 # v5.2.5
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.2
+          version: 2026.12.12
           install: false
           cache: false
       - name: Install bun
@@ -188,9 +188,9 @@ jobs:
           persist-credentials: false
       - name: Install mise
         timeout-minutes: 3
-        uses: jdx/mise-action@6612f0ef07ed2a736cd1e00a94a065522dd41195 # v5.2.5
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.2
+          version: 2026.12.12
           install: false
           cache: false
       - name: Install bun
@@ -216,9 +216,9 @@ jobs:
           persist-credentials: false
       - name: Install mise
         timeout-minutes: 3
-        uses: jdx/mise-action@6612f0ef07ed2a736cd1e00a94a065522dd41195 # v5.2.5
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.2
+          version: 2026.12.12
           install: false
           cache: false
       - name: Install bun
