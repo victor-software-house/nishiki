@@ -4,6 +4,7 @@ import { resolvePalette } from "@/terminal/palettes";
 
 export const GITHUB_URL = "https://github.com/victor-software-house/nishiki";
 export const DOCS_URL = "https://docs.rs/nishiki";
+export const X_URL = "https://x.com/verymuchvictor";
 
 /** The stream window's row height, the hero page's airy rows. */
 export const STREAM_ROW_PX = 26;

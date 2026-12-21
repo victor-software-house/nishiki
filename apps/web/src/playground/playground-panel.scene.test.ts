@@ -4,6 +4,7 @@ import { Locator } from "@effect/ui/testing";
 import { describe, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { FluidHoverMount } from "@/lib/fluid-hover";
+import { MountBottomSheet } from "@/playground/bottom-sheet-mount";
 import { MountPlaygroundEditor } from "@/playground/editor-mount";
 import { LoadPlaygroundState, SavePlaygroundState } from "@/playground/playground-commands";
 import { PlaygroundPanelMessage as M } from "@/playground/playground-model";
@@ -13,13 +14,21 @@ import { MountInspectorSplitter } from "@/playground/splitter-mount";
 
 type Steps = HtmlScene.Steps<typeof PlaygroundPanelNoDeps>;
 
-/** Acknowledges the popup hover mounts, the splitter, and the editor once the state loads. */
+/** The inspector sheet's mount while the inspector is open or closed. */
+const inspectorSheet = (open: boolean) =>
+  MountBottomSheet({ open, takesFocus: false, returnTo: "[data-inspector-toggle]" });
+
+/** Acknowledges the popup hover mounts, the sheets, the splitter, and the editor after the load. */
 function loadPanel(s: Steps): void {
+  s.expectMount(
+    MountBottomSheet({ open: false, takesFocus: true, returnTo: "[data-settings-toggle]" }),
+  );
   s.expectMount(FluidHoverMount({ scope: "pg-language" }))
     .expectMount(FluidHoverMount({ scope: "pg-theme" }))
     .expectMount(FluidHoverMount({ scope: "pg-speed" }))
     .expectMount(FluidHoverMount({ scope: "pg-stability" }))
     .expectMount(MountSampleStripScroll({ sampleId: INITIAL_PLAYGROUND.sampleId }))
+    .expectMount(inspectorSheet(true))
     .expectMount(MountInspectorSplitter({ open: true, width: 300 }));
   s.resolve(
     LoadPlaygroundState,
@@ -97,6 +106,7 @@ describe("PlaygroundPanel HtmlScene", () => {
 
       s.click(buttonLabelled("Close token inspector"));
       s.resolve(SavePlaygroundState, Component.noop);
+      s.expectMount(inspectorSheet(false));
       s.expectMount(MountInspectorSplitter({ open: false, width: 300 }));
       s.expect(buttonLabelled("Show token inspector")).toHaveAttribute("aria-expanded", "false");
       s.expect(Locator.className("nk-pg-reveal")).toHaveAttribute("inert", false);
@@ -104,6 +114,7 @@ describe("PlaygroundPanel HtmlScene", () => {
 
       s.click(buttonLabelled("Show token inspector"));
       s.resolve(SavePlaygroundState, Component.noop);
+      s.expectMount(inspectorSheet(true));
       s.expectMount(MountInspectorSplitter({ open: true, width: 300 }));
       s.expect(Locator.className("nk-pg-reveal")).toHaveAttribute("inert", "");
       s.expect(Locator.attr("data-inspect", "true")).toExist();

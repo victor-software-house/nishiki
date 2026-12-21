@@ -1,6 +1,8 @@
 import type { View } from "@effect/ui";
+import { Mount } from "@effect/ui";
 import type { Html } from "@effect/ui/html";
 import { FluidIconButton } from "@/components/fluid-tooltip";
+import { MountBottomSheet } from "@/playground/bottom-sheet-mount";
 import { editorSurfaceBg } from "@/playground/editor-paint";
 import { INSPECTOR_HINT, INSPECTOR_ID, tokenSpanSummary } from "@/playground/inspector";
 import { PlaygroundPanelMessage } from "@/playground/playground-model";
@@ -113,6 +115,7 @@ export function shownToken(model: PlaygroundPanelModel): InspectedToken | null {
 
 /**
  * The token inspector at the right of the playground body, or a drawer over the code.
+ * At 640 px and below it is a bottom sheet that a drag on its head dismisses.
  *
  * Escape closes the drawer; `update` ignores it beside the code.
  */
@@ -121,6 +124,13 @@ export function InspectorPanel(h: H, model: PlaygroundPanelModel) {
   return h.div
     .class("nk-pg-inspector-cell")
     .attr("inert", model.inspectorOpen ? undefined : "")
+    .onMount(
+      MountBottomSheet({
+        open: model.inspectorOpen,
+        takesFocus: false,
+        returnTo: "[data-inspector-toggle]",
+      }).pipe(Mount.map(() => M.ClickedCloseInspector())),
+    )
     .children(
       h.aside
         .id(INSPECTOR_ID)
@@ -128,18 +138,22 @@ export function InspectorPanel(h: H, model: PlaygroundPanelModel) {
         .attr("aria-label", "Token scope inspector")
         .on("keydown", ({ key }) => (key === "Escape" ? M.PressedInspectorEscape() : undefined))
         .children(
-          h.div.class("nk-pg-inspector-head").children(
-            h.span.class("nk-pg-inspector-title").children("Token inspector"),
-            FluidIconButton(h, {
-              key: "tip-close-inspector",
-              label: "Close token inspector",
-              open: model.tip === "close-inspector",
-              onOpen: M.RequestedOpenTooltip({ tip: "close-inspector" }),
-              onClose: M.RequestedCloseTooltip({ tip: "close-inspector" }),
-              onPress: M.ClickedCloseInspector(),
-              icons: ["ic-close"],
-            }),
-          ),
+          h.div
+            .class("nk-pg-inspector-head")
+            .attr("data-sheet-handle", "")
+            .children(
+              h.span.class("nk-pg-sheet-grip").attr("aria-hidden", "true"),
+              h.span.class("nk-pg-inspector-title").children("Token inspector"),
+              FluidIconButton(h, {
+                key: "tip-close-inspector",
+                label: "Close token inspector",
+                open: model.tip === "close-inspector",
+                onOpen: M.RequestedOpenTooltip({ tip: "close-inspector" }),
+                onClose: M.RequestedCloseTooltip({ tip: "close-inspector" }),
+                onPress: M.ClickedCloseInspector(),
+                icons: ["ic-close"],
+              }),
+            ),
           h.div
             .class("nk-pg-inspector-body")
             .attrs({ tabindex: "0", role: "region", "aria-label": "Token details" })
