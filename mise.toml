@@ -45,13 +45,13 @@ rust = [
 ]
 mr-boxington = "1.31.0"
 "aqua:nextest-rs/nextest/cargo-nextest" = "0.9.152"
-"github:EmbarkStudios/cargo-deny" = "0.21.0"
+"github:EmbarkStudios/cargo-deny" = "0.22.3"
 "github:bnjbvr/cargo-machete" = "0.10.1"
-"github:obi1kenobi/cargo-semver-checks" = "0.51.0"
+"github:obi1kenobi/cargo-semver-checks" = "v0.52.0"
 jq = "1.8.2"
-bun = "1.4.4"
+bun = "1.5.0"
 # Vitest, Playwright and oxlint in apps/web run on Node.
-node = "26.14.0"
+node = "26.15.1"
 taplo = "0.10.0"
 "aqua:oxc-project/oxc/oxfmt" = "0.72.0"
 
