@@ -38,9 +38,10 @@ jobs:
       actions: read
       contents: read
       id-token: write
-    uses: victor-software-house/actions/.github/workflows/rust-perf.yml@dbf0dd5a88740349d22a50d72fbc8ef022f62d46 # main, 2026-12-05
+    uses: victor-software-house/actions/.github/workflows/rust-perf.yml@d28604022bd5671838ffd0357064e195b5d8b658 # main, 2026-12-21
     with:
-      mise-version: 2026.12.2
+      mise-version: 2026.12.11
+      manifest-path: bench/perf/Cargo.toml
       shards: 4
       tolerance-pct: "0.5"
       cache-sim: true
