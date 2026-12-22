@@ -1,4 +1,4 @@
-L FROM alpine:3.20 AS base
+L FROM alpine:3.25 AS base
 T 4 source.dockerfile keyword.other.special-method.dockerfile
 T 17 source.dockerfile
 T 19 source.dockerfile keyword.other.special-method.dockerfile
