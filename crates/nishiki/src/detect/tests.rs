@@ -94,22 +94,22 @@ fn comment_header_css_sql_and_go_fences_never_flash_wrong_language() {
 fn tagged_fence_closer_does_not_corrupt_following_untagged_fence() {
     let mut doc = Document::new(Language::Markdown, Theme::new(ThemeSource::new()));
     let mut auto = FenceAutoDetector::default();
-    let lines = [
-        "```sql",
-        "SELECT 1;",
-        "```",
-        "Here is some Go code:",
-        "```",
-        "// Copyright 2026",
-        "package main",
-        r#"import "fmt""#,
-        "func main() {",
-        r#"    fmt.Println("hello")"#,
-        "}",
-        "```",
-    ];
+    let text = indoc::indoc! {r#"
+        ```sql
+        SELECT 1;
+        ```
+        Here is some Go code:
+        ```
+        // Copyright 2026
+        package main
+        import "fmt"
+        func main() {
+            fmt.Println("hello")
+        }
+        ```
+    "#};
     let mut locked: Option<(usize, Language)> = None;
-    for line in lines {
+    for line in text.lines() {
         doc.push_str(line);
         doc.push_str("\n");
         doc.lex(Until::End);

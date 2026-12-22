@@ -1,5 +1,6 @@
 use indoc::indoc;
 use nishiki_core::{Limit, Limits, Work};
+use rstest::rstest;
 
 use crate::test_support::rows::Row;
 use crate::{Highlighter, Language, State, test_support};
@@ -294,26 +295,28 @@ fn a_fence_embeds_a_makefile_with_its_start_of_line_anchor() {
     );
 }
 
-#[test]
+#[rstest]
+#[case("makefile")]
+#[case("Makefile")]
+#[case("GNUmakefile")]
+#[case("OCamlMakefile")]
 #[cfg(feature = "lang-markdown")]
-fn a_fence_by_any_of_the_grammars_names_embeds_a_makefile() {
-    for info in ["makefile", "Makefile", "GNUmakefile", "OCamlMakefile"] {
-        let mut highlighter = Highlighter::new(Language::Markdown);
-        let rows = lex_with(
-            &mut highlighter,
-            &indoc::formatdoc!(
-                "
-                ```{info}
-                A = b"
-            ),
-        );
-        assert!(
-            rows[1]
-                .iter()
-                .any(|(_, scopes)| scopes.iter().any(|s| s == "meta.embedded.block.makefile")),
-            "{info}"
-        );
-    }
+fn a_fence_by_any_of_the_grammars_names_embeds_a_makefile(#[case] info: &str) {
+    let mut highlighter = Highlighter::new(Language::Markdown);
+    let rows = lex_with(
+        &mut highlighter,
+        &indoc::formatdoc!(
+            "
+            ```{info}
+            A = b"
+        ),
+    );
+    assert!(
+        rows[1]
+            .iter()
+            .any(|(_, scopes)| scopes.iter().any(|s| s == "meta.embedded.block.makefile")),
+        "{info}"
+    );
 }
 
 #[test]

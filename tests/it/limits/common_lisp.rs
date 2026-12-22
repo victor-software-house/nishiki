@@ -4,93 +4,96 @@
 //! with tokens that cover it, rather than running on.
 
 use nishiki::{Highlighter, Language, Limit};
+use rstest::rstest;
 
-use super::{lex, steps_spent};
+use super::{hostile_line, lex, steps_spent};
 
-#[test]
-fn hostile_common_lisp_lines_finish_within_the_default_limits() {
+#[rstest]
+#[case("", r#"""#, 12_000, "")]
+#[case("", "|", 12_000, "")]
+#[case("", "(", 12_000, "")]
+#[case("", ")", 12_000, "")]
+#[case("", "#|", 6_000, "")]
+#[case("", ";", 12_000, "")]
+#[case("", "'", 12_000, "")]
+#[case("", "`", 12_000, "")]
+#[case("", ",@", 6_000, "")]
+#[case("", "#'", 6_000, "")]
+#[case("", "#\\", 6_000, "")]
+#[case("(defun f (", "&optional ", 1_000, "")]
+#[case(r#"(format t ""#, "~a~%", 3_000, r#"")"#)]
+#[case("", ":", 12_000, "x")]
+#[case("", "\u{a0}", 4_000, "x")]
+#[case("", "x", 12_000, "")]
+#[case(r#"""#, "~", 12_000, "")]
+#[case(r#"""#, "~'", 6_000, "")]
+#[case(r#"""#, "~(", 6_000, "")]
+#[case(r#"""#, "~(~'~", 3_000, r#"""#)]
+#[case(r#""~"#, "'~", 6_000, r#"""#)]
+#[case(r#""~"#, "1,", 6_000, r#"""#)]
+#[case(r#""~/"#, "a", 12_000, r#"""#)]
+#[case(r#"""#, "~/a", 4_000, r#"""#)]
+#[case("", ",a", 6_000, "")]
+#[case("", ",'a", 4_000, "")]
+#[case("'", "a:", 6_000, "")]
+#[case("'", ":+a", 4_000, "")]
+#[case("", "(defun (", 1_500, "")]
+#[case("", "(defun ", 2_000, "")]
+#[case("", "#1#", 4_000, "")]
+#[case("", "+a", 6_000, "")]
+fn hostile_common_lisp_lines_finish_within_the_default_limits(
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] count: usize,
+    #[case] suffix: &str,
+) {
     let mut highlighter = Highlighter::new(Language::CommonLisp);
-    for line in [
-        r#"""#.repeat(12_000),
-        "|".repeat(12_000),
-        "(".repeat(12_000),
-        ")".repeat(12_000),
-        "#|".repeat(6_000),
-        ";".repeat(12_000),
-        "'".repeat(12_000),
-        "`".repeat(12_000),
-        ",@".repeat(6_000),
-        "#'".repeat(6_000),
-        "#\\".repeat(6_000),
-        format!("(defun f ({}", "&optional ".repeat(1_000)),
-        format!(r#"(format t "{}")"#, "~a~%".repeat(3_000)),
-        format!("{}x", ":".repeat(12_000)),
-        format!("{}x", "\u{a0}".repeat(4_000)),
-        "x".repeat(12_000),
-        format!(r#""{}"#, "~".repeat(12_000)),
-        format!(r#""{}"#, "~'".repeat(6_000)),
-        format!(r#""{}"#, "~(".repeat(6_000)),
-        format!(r#""{}""#, "~(~'~".repeat(3_000)),
-        format!(r#""~{}""#, "'~".repeat(6_000)),
-        format!(r#""~{}""#, "1,".repeat(6_000)),
-        format!(r#""~/{}""#, "a".repeat(12_000)),
-        format!(r#""{}""#, "~/a".repeat(4_000)),
-        ",a".repeat(6_000),
-        ",'a".repeat(4_000),
-        format!("'{}", "a:".repeat(6_000)),
-        format!("'{}", ":+a".repeat(4_000)),
-        "(defun (".repeat(1_500),
-        "(defun ".repeat(2_000),
-        "#1#".repeat(4_000),
-        "+a".repeat(6_000),
-    ] {
-        let (rows, _) = lex(&mut highlighter, &[&line]);
-        let report = rows[0].1;
-        assert!(
-            report
-                .limits()
-                .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
-            "{:?} reached {:?}",
-            line.chars().take(4).collect::<String>(),
-            report.limits().collect::<Vec<_>>()
-        );
-    }
+    let line = hostile_line(prefix, unit, count, suffix);
+    let (rows, _) = lex(&mut highlighter, &[&line]);
+    let report = rows[0].1;
+    assert!(
+        report
+            .limits()
+            .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
+        "{:?} reached {:?}",
+        line.chars().take(4).collect::<String>(),
+        report.limits().collect::<Vec<_>>()
+    );
 }
-
-/// Hostile lines whose cost should grow with their length and no faster:
-/// a head, a unit repeated, and a tail.
-/// A matcher that searched the rest of the line again from each place fails
-/// here.
-const LINEAR: &[(&str, &str, &str)] = &[
-    (r#"""#, "~", r#"""#),
-    (r#"""#, "~'", r#"""#),
-    (r#""~"#, "'~", r#"""#),
-    (r#"""#, "~(~'~", r#"""#),
-    (r#""~"#, "1,", r#"""#),
-    (r#"""#, "~/a", r#"""#),
-    ("", ",a", ""),
-    ("", ",'a", ""),
-    ("'", "a:", ""),
-    ("'", ":+a", ""),
-    ("", "(defun (", ""),
-    ("", "+a", ""),
-];
 
 /// The line of `count` units between `head` and `tail`.
 fn hostile(head: &str, unit: &str, tail: &str, count: usize) -> String {
     format!("{head}{}{tail}", unit.repeat(count))
 }
 
-#[test]
-fn hostile_common_lisp_lines_spend_work_linear_in_their_length() {
-    for &(head, unit, tail) in LINEAR {
-        let short = steps_spent(Language::CommonLisp, &hostile(head, unit, tail, 1_000));
-        let long = steps_spent(Language::CommonLisp, &hostile(head, unit, tail, 2_000));
-        assert!(
-            long <= 2 * short + 64,
-            "{unit:?} spent {short} steps at 1,000 and {long} at 2,000"
-        );
-    }
+/// Hostile lines whose cost should grow with their length and no faster:
+/// a head, a unit repeated, and a tail.
+/// A matcher that searched the rest of the line again from each place fails
+/// here.
+#[rstest]
+#[case(r#"""#, "~", r#"""#)]
+#[case(r#"""#, "~'", r#"""#)]
+#[case(r#""~"#, "'~", r#"""#)]
+#[case(r#"""#, "~(~'~", r#"""#)]
+#[case(r#""~"#, "1,", r#"""#)]
+#[case(r#"""#, "~/a", r#"""#)]
+#[case("", ",a", "")]
+#[case("", ",'a", "")]
+#[case("'", "a:", "")]
+#[case("'", ":+a", "")]
+#[case("", "(defun (", "")]
+#[case("", "+a", "")]
+fn hostile_common_lisp_lines_spend_work_linear_in_their_length(
+    #[case] head: &str,
+    #[case] unit: &str,
+    #[case] tail: &str,
+) {
+    let short = steps_spent(Language::CommonLisp, &hostile(head, unit, tail, 1_000));
+    let long = steps_spent(Language::CommonLisp, &hostile(head, unit, tail, 2_000));
+    assert!(
+        long <= 2 * short + 64,
+        "{unit:?} spent {short} steps at 1,000 and {long} at 2,000"
+    );
 }
 
 /// Block comments nest, each level a context of its own.

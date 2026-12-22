@@ -9,46 +9,50 @@
 //! walks a run from each of its bytes.
 
 use nishiki::{Highlighter, Language, Limit};
+use rstest::rstest;
 
-use super::lex;
+use super::{hostile_line, lex};
 
-#[test]
-fn hostile_matlab_lines_finish_within_the_default_limits() {
+#[rstest]
+#[case("", r#"""#, 12_000, "")]
+#[case("", "'", 12_000, "")]
+#[case("", "(", 12_000, "")]
+#[case("", "[", 12_000, "")]
+#[case("", "{", 12_000, "")]
+#[case("", "%", 12_000, "")]
+#[case("", "...", 4_000, "")]
+#[case("a = ", "f(", 4_000, "")]
+#[case("x = ", "a'", 6_000, "")]
+#[case("if a ", "if b ", 2_000, "")]
+#[case("", " ", 12_000, "%")]
+#[case("", "\u{a0}", 4_000, "x")]
+#[case("", "x", 12_000, "")]
+#[case("", "a", 12_000, " x")]
+#[case("hold ", "on ", 4_000, "")]
+#[case("disp .", "a ", 6_000, "")]
+#[case("disp .x", "'a' ", 3_000, "")]
+#[case("", " ", 12_000, "")]
+#[case("", "a.", 6_000, "{")]
+#[case("x = ", "1e5", 4_000, "")]
+#[case("x = '", "%d", 6_000, "'")]
+fn hostile_matlab_lines_finish_within_the_default_limits(
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] count: usize,
+    #[case] suffix: &str,
+) {
     let mut highlighter = Highlighter::new(Language::Matlab);
-    for line in [
-        r#"""#.repeat(12_000),
-        "'".repeat(12_000),
-        "(".repeat(12_000),
-        "[".repeat(12_000),
-        "{".repeat(12_000),
-        "%".repeat(12_000),
-        "...".repeat(4_000),
-        format!("a = {}", "f(".repeat(4_000)),
-        format!("x = {}", "a'".repeat(6_000)),
-        format!("if a {}", "if b ".repeat(2_000)),
-        format!("{}%", " ".repeat(12_000)),
-        format!("{}x", "\u{a0}".repeat(4_000)),
-        "x".repeat(12_000),
-        format!("{} x", "a".repeat(12_000)),
-        format!("hold {}", "on ".repeat(4_000)),
-        format!("disp .{}", "a ".repeat(6_000)),
-        format!("disp .x{}", "'a' ".repeat(3_000)),
-        " ".repeat(12_000),
-        format!("{}{{", "a.".repeat(6_000)),
-        format!("x = {}", "1e5".repeat(4_000)),
-        format!("x = '{}'", "%d".repeat(6_000)),
-    ] {
-        let (rows, _) = lex(&mut highlighter, &[&line]);
-        let report = rows[0].1;
-        assert!(
-            report
-                .limits()
-                .all(|limit| matches!(limit, Limit::Depth | Limit::Work | Limit::TypeDepth)),
-            "{:?} reached {:?}",
-            line.chars().take(4).collect::<String>(),
-            report.limits().collect::<Vec<_>>()
-        );
-    }
+    let line = hostile_line(prefix, unit, count, suffix);
+    let (rows, _) = lex(&mut highlighter, &[&line]);
+    let report = rows[0].1;
+    assert!(
+        report
+            .limits()
+            .all(|limit| matches!(limit, Limit::Depth | Limit::Work | Limit::TypeDepth)),
+        "{:?} reached {:?}",
+        line.chars().take(4).collect::<String>(),
+        report.limits().collect::<Vec<_>>()
+    );
 }
 
 /// Nested block comments open a rule per `%{`, so they stop at the depth

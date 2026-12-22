@@ -1,5 +1,6 @@
 use indoc::indoc;
 use nishiki_core::{Limit, Limits};
+use rstest::rstest;
 
 use crate::test_support::embedded::{self, Embedded};
 use crate::test_support::rows::Row;
@@ -46,46 +47,40 @@ fn a_constant_key_is_a_constant_not_a_tag() {
     assert_eq!(scope_of("1: x", "1"), "constant.numeric.integer");
 }
 
-#[test]
-fn numbers_follow_the_yaml_1_1_patterns() {
-    for (value, scope) in [
-        ("0x1F", "constant.numeric.integer"),
-        ("012", "constant.numeric.integer"),
-        ("1_000", "constant.numeric.integer"),
-        ("1:30:00", "constant.numeric.integer"),
-        ("1.5.2", "constant.numeric.float"),
-        ("-.inf", "constant.numeric.float"),
-        ("1.5e+3", "constant.numeric.float"),
-        ("2001-12-14", "constant.other.timestamp"),
-        ("2001-12-14 21:59:43.10 Z", "constant.other.timestamp"),
-        ("~", "constant.language.null"),
-        ("Off", "constant.language.boolean"),
-        ("<<", "constant.language.merge"),
-    ] {
-        assert_eq!(scope_of(&format!("k: {value}"), value), scope, "{value}");
-    }
+#[rstest]
+#[case("0x1F", "constant.numeric.integer")]
+#[case("012", "constant.numeric.integer")]
+#[case("1_000", "constant.numeric.integer")]
+#[case("1:30:00", "constant.numeric.integer")]
+#[case("1.5.2", "constant.numeric.float")]
+#[case("-.inf", "constant.numeric.float")]
+#[case("1.5e+3", "constant.numeric.float")]
+#[case("2001-12-14", "constant.other.timestamp")]
+#[case("2001-12-14 21:59:43.10 Z", "constant.other.timestamp")]
+#[case("~", "constant.language.null")]
+#[case("Off", "constant.language.boolean")]
+#[case("<<", "constant.language.merge")]
+fn numbers_follow_the_yaml_1_1_patterns(#[case] value: &str, #[case] scope: &str) {
+    assert_eq!(scope_of(&format!("k: {value}"), value), scope, "{value}");
 }
 
 /// The grammar has no `0o`.
 /// An exponent needs its sign.
 /// The zone has no blank before `-5`.
-#[test]
-fn a_scalar_that_nearly_matches_is_plain() {
-    for value in [
-        "0o17",
-        "1e3",
-        "1.5e3",
-        "2001-12-14 21:59:43.10 -5",
-        "true x",
-    ] {
-        let lines = lex(&format!("k: {value}"));
-        assert!(
-            lines[0].iter().skip(3).all(|(_, scopes)| scopes
-                .last()
-                .is_some_and(|s| s == "string.unquoted.plain.out")),
-            "{value}: {lines:?}"
-        );
-    }
+#[rstest]
+#[case("0o17")]
+#[case("1e3")]
+#[case("1.5e3")]
+#[case("2001-12-14 21:59:43.10 -5")]
+#[case("true x")]
+fn a_scalar_that_nearly_matches_is_plain(#[case] value: &str) {
+    let lines = lex(&format!("k: {value}"));
+    assert!(
+        lines[0].iter().skip(3).all(|(_, scopes)| scopes
+            .last()
+            .is_some_and(|s| s == "string.unquoted.plain.out")),
+        "{value}: {lines:?}"
+    );
 }
 
 #[test]
@@ -165,28 +160,49 @@ fn a_block_header_takes_one_indicator_and_a_comment() {
     );
 }
 
-/// The `u` is added apart.
-/// This source then contains no unicode escape.
+/// The unicode escape of `A`.
+/// The `u` is added apart, so this source contains no unicode escape.
+fn unicode_escape() -> String {
+    format!("\\{}0041", 'u')
+}
+
+/// A double-quoted string of escapes.
 /// The letter in `\x4a` ends that escape.
 /// `\q` is no escape.
+fn quoted_escapes() -> String {
+    let unicode = unicode_escape();
+    format!(r#"a: "\n\x41\x4a{unicode}\q\p""#)
+}
+
+#[rstest]
+#[case("\\n")]
+#[case("\\x41")]
+#[case("\\p")]
+fn escapes_in_double_quotes_take_decimal_digits(#[case] escape: &str) {
+    assert_eq!(
+        scope_of(&quoted_escapes(), escape),
+        "string.quoted.double constant.character.escape",
+        "{escape}"
+    );
+}
+
 #[test]
-fn escapes_in_double_quotes_take_decimal_digits_only() {
-    let unicode = format!("\\{}0041", 'u');
-    let text = format!(r#"a: "\n\x41\x4a{unicode}\q\p""#);
-    for escape in ["\\n", "\\x41", unicode.as_str(), "\\p"] {
-        assert_eq!(
-            scope_of(&text, escape),
-            "string.quoted.double constant.character.escape",
-            "{escape}"
-        );
-    }
-    let lines = lex(&text);
-    for plain in ["\\x4a", "\\q"] {
-        assert!(
-            lines[0].iter().any(|(t, s)| t == plain && s.len() == 2),
-            "{plain}: {lines:?}"
-        );
-    }
+fn a_unicode_escape_in_double_quotes_takes_decimal_digits() {
+    assert_eq!(
+        scope_of(&quoted_escapes(), &unicode_escape()),
+        "string.quoted.double constant.character.escape"
+    );
+}
+
+#[rstest]
+#[case("\\x4a")]
+#[case("\\q")]
+fn a_letter_ends_an_escape_in_double_quotes(#[case] plain: &str) {
+    let lines = lex(&quoted_escapes());
+    assert!(
+        lines[0].iter().any(|(t, s)| t == plain && s.len() == 2),
+        "{plain}: {lines:?}"
+    );
 }
 
 #[test]
@@ -472,33 +488,35 @@ fn depth_limit_stops_nesting_flow_collections() {
 /// It does not separate before a `#`.
 /// Only a space or a tab makes a comment.
 /// A tag before a Unicode space is not a valid tag.
-#[test]
-fn unicode_spaces_separate_as_blanks_where_the_grammar_reads_them() {
-    for space in ["\u{a0}", "\u{85}", "\u{2003}", "\u{3000}"] {
-        let text = format!("a:{space}b");
-        assert_eq!(
-            scope_of(&text, "a"),
-            "string.unquoted.plain.out entity.name.tag",
-            "{space:?}"
-        );
-        assert_eq!(
-            scope_of(&format!("-{space}a"), "-"),
-            "punctuation.definition.block.sequence.item",
-            "{space:?}"
-        );
-        let text = format!("a: b{space}# c");
-        assert!(
-            !lex(&text)[0].iter().any(|(_, scopes)| scopes
-                .iter()
-                .any(|scope| scope == "comment.line.number-sign")),
-            "{space:?}"
-        );
-        assert_eq!(
-            scope_of(&format!("a: !!str{space}b"), "!!str"),
-            "meta.property invalid.illegal.tag-handle",
-            "{space:?}"
-        );
-    }
+#[rstest]
+#[case("\u{a0}")]
+#[case("\u{85}")]
+#[case("\u{2003}")]
+#[case("\u{3000}")]
+fn unicode_spaces_separate_as_blanks_where_the_grammar_reads_them(#[case] space: &str) {
+    let text = format!("a:{space}b");
+    assert_eq!(
+        scope_of(&text, "a"),
+        "string.unquoted.plain.out entity.name.tag",
+        "{space:?}"
+    );
+    assert_eq!(
+        scope_of(&format!("-{space}a"), "-"),
+        "punctuation.definition.block.sequence.item",
+        "{space:?}"
+    );
+    let text = format!("a: b{space}# c");
+    assert!(
+        !lex(&text)[0].iter().any(|(_, scopes)| scopes
+            .iter()
+            .any(|scope| scope == "comment.line.number-sign")),
+        "{space:?}"
+    );
+    assert_eq!(
+        scope_of(&format!("a: !!str{space}b"), "!!str"),
+        "meta.property invalid.illegal.tag-handle",
+        "{space:?}"
+    );
 }
 
 /// YAML as another language embeds it.

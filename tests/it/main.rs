@@ -2,6 +2,7 @@
 
 mod alloc;
 mod ansi_snapshots;
+mod common;
 mod fuzz;
 mod grammars;
 mod limits;

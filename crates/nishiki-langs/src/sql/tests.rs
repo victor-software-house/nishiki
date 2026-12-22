@@ -1,5 +1,7 @@
 use nishiki_core::{Limit, Limits, Work};
+use rstest::rstest;
 
+use super::words::{FUNCTIONS, GLOBALS, KEYWORDS};
 use crate::test_support::rows::Row;
 use crate::{Highlighter, Language, State, test_support};
 
@@ -70,71 +72,76 @@ fn a_case_fold_of_the_unicode_engine_reads_a_long_s_as_s_and_kelvin_as_k() {
 /// Under `(?i)`, one character then matches two or three letters of a
 /// keyword.
 /// Each case is Shiki's answer on the line.
-#[test]
-fn a_multi_letter_case_fold_stands_for_its_letters() {
-    for (text, token, scopes) in [
-        (
-            "    addre\u{df}  VARCHAR(40) NULL,",
-            "addre\u{df}",
-            &["keyword.other.sql"][..],
-        ),
-        (
-            "    addre\u{1e9e}  VARCHAR(40)",
-            "addre\u{1e9e}",
-            &["keyword.other.sql"],
-        ),
-        (
-            "explain (costs o\u{fb00})",
-            "o\u{fb00}",
-            &["keyword.other.DDL.create.II.sql"],
-        ),
-        ("USE ma\u{fb06}er", "ma\u{fb06}er", &["keyword.other.sql"]),
-        (
-            "if exi\u{fb05}s (select 1)",
-            "exi\u{fb05}s",
-            &["keyword.other.sql"],
-        ),
-        ("x \u{fb01}rst y", "\u{fb01}rst", &["keyword.other.sql"]),
-        (
-            "ALTER a\u{fb03}nity x",
-            "a\u{fb03}nity",
-            &["keyword.other.sql"],
-        ),
-        (
-            "if CA\u{fb06}(x AS INT)",
-            "CA\u{fb06}",
-            &["support.function.conversion.sql"],
-        ),
-        (
-            "(partkey time\u{fb06}amp)",
-            "time\u{fb06}amp",
-            &["storage.type.sql"],
-        ),
-        (
-            "    CON\u{fb06}RAINT x PRIMARY KEY (c1)",
-            "CON\u{fb06}RAINT",
-            &["storage.modifier.sql"],
-        ),
-        (
-            "CREATE OPERATOR CLA\u{df} t FOR TYPE int4",
-            "OPERATOR CLA\u{df}",
-            &["meta.create.sql", "keyword.other.sql"],
-        ),
-    ] {
-        assert_eq!(scopes_of(text, token), names(scopes), "{text:?}");
-    }
-    for (text, folded) in [
-        ("x of\u{fb00} y", '\u{fb00}'),
-        ("USE ma\u{df}ter", '\u{df}'),
-    ] {
-        assert!(
-            lex(text)[0]
-                .iter()
-                .filter(|(t, _)| t.contains(folded))
-                .all(|(_, scopes)| scopes.is_empty()),
-            "{text:?}: a fold that spells other letters matches no keyword"
-        );
-    }
+#[rstest]
+#[case(
+    "    addre\u{df}  VARCHAR(40) NULL,",
+    "addre\u{df}",
+    &["keyword.other.sql"],
+)]
+#[case(
+    "    addre\u{1e9e}  VARCHAR(40)",
+    "addre\u{1e9e}",
+    &["keyword.other.sql"],
+)]
+#[case(
+    "explain (costs o\u{fb00})",
+    "o\u{fb00}",
+    &["keyword.other.DDL.create.II.sql"],
+)]
+#[case("USE ma\u{fb06}er", "ma\u{fb06}er", &["keyword.other.sql"])]
+#[case(
+    "if exi\u{fb05}s (select 1)",
+    "exi\u{fb05}s",
+    &["keyword.other.sql"],
+)]
+#[case("x \u{fb01}rst y", "\u{fb01}rst", &["keyword.other.sql"])]
+#[case(
+    "ALTER a\u{fb03}nity x",
+    "a\u{fb03}nity",
+    &["keyword.other.sql"],
+)]
+#[case(
+    "if CA\u{fb06}(x AS INT)",
+    "CA\u{fb06}",
+    &["support.function.conversion.sql"],
+)]
+#[case(
+    "(partkey time\u{fb06}amp)",
+    "time\u{fb06}amp",
+    &["storage.type.sql"],
+)]
+#[case(
+    "    CON\u{fb06}RAINT x PRIMARY KEY (c1)",
+    "CON\u{fb06}RAINT",
+    &["storage.modifier.sql"],
+)]
+#[case(
+    "CREATE OPERATOR CLA\u{df} t FOR TYPE int4",
+    "OPERATOR CLA\u{df}",
+    &["meta.create.sql", "keyword.other.sql"],
+)]
+fn a_multi_letter_case_fold_stands_for_its_letters(
+    #[case] text: &str,
+    #[case] token: &str,
+    #[case] scopes: &[&str],
+) {
+    assert_eq!(scopes_of(text, token), names(scopes), "{text:?}");
+}
+
+#[rstest]
+#[case("x of\u{fb00} y", '\u{fb00}')]
+#[case("USE ma\u{df}ter", '\u{df}')]
+fn a_multi_letter_case_fold_that_spells_other_letters_matches_no_keyword(
+    #[case] text: &str,
+    #[case] folded: char,
+) {
+    assert!(
+        lex(text)[0]
+            .iter()
+            .filter(|(t, _)| t.contains(folded))
+            .all(|(_, scopes)| scopes.is_empty()),
+        "{text:?}"
+    );
 }
 
 #[test]
@@ -362,32 +369,34 @@ fn the_keyword_that_a_grammar_bug_extends_needs_literal_backslashes() {
     );
 }
 
-#[test]
+#[rstest]
+#[case("sql")]
+#[case("ddl")]
+#[case("dml")]
+#[case("SQL")]
 #[cfg(feature = "lang-markdown")]
-fn a_fence_embeds_sql_without_its_source_scope() {
-    for info in ["sql", "ddl", "dml", "SQL"] {
-        let mut highlighter = Highlighter::new(Language::Markdown);
-        let rows = lex_with(
-            &mut highlighter,
-            &indoc::formatdoc!(
-                "
-                ```{info}
-                select 1"
-            ),
-        );
-        assert_eq!(
-            rows[1][0],
-            (
-                "select".to_owned(),
-                names(&[
-                    "markup.fenced_code.block.markdown",
-                    "meta.embedded.block.sql",
-                    "keyword.other.DML.sql"
-                ])
-            ),
-            "{info}"
-        );
-    }
+fn a_fence_embeds_sql_without_its_source_scope(#[case] info: &str) {
+    let mut highlighter = Highlighter::new(Language::Markdown);
+    let rows = lex_with(
+        &mut highlighter,
+        &indoc::formatdoc!(
+            "
+            ```{info}
+            select 1"
+        ),
+    );
+    assert_eq!(
+        rows[1][0],
+        (
+            "select".to_owned(),
+            names(&[
+                "markup.fenced_code.block.markdown",
+                "meta.embedded.block.sql",
+                "keyword.other.DML.sql"
+            ])
+        ),
+        "{info}"
+    );
 }
 
 #[test]
@@ -404,17 +413,20 @@ fn running_out_of_work_leaves_the_rest_of_the_line_in_the_open_rules() {
 
 /// The matchers binary-search the word tables.
 /// That works only while each table is sorted and contains no word twice.
+#[rstest]
+#[case::keywords(KEYWORDS)]
+#[case::globals(GLOBALS)]
+fn word_tables_are_sorted(#[case] table: &[&str]) {
+    for pair in table.windows(2) {
+        assert!(pair[0] < pair[1], "{pair:?} is out of order");
+    }
+}
+
+/// The function table is sorted by its names, for the same binary search.
 #[test]
-fn word_tables_are_sorted() {
-    use super::words::{FUNCTIONS, GLOBALS, KEYWORDS};
-    let functions: Vec<&str> = FUNCTIONS.iter().map(|&(name, _)| name).collect();
-    for (name, table) in [
-        ("KEYWORDS", KEYWORDS),
-        ("FUNCTIONS", functions.as_slice()),
-        ("GLOBALS", GLOBALS),
-    ] {
-        for pair in table.windows(2) {
-            assert!(pair[0] < pair[1], "{name}: {pair:?} is out of order");
-        }
+fn the_function_table_is_sorted_by_name() {
+    for pair in FUNCTIONS.windows(2) {
+        let (first, second) = (pair[0].0, pair[1].0);
+        assert!(first < second, "{first:?}, {second:?} is out of order");
     }
 }

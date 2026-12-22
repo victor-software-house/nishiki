@@ -11,6 +11,7 @@ use nishiki_core::__internal::limits::Steps;
 use nishiki_langs::__internal::TABLES;
 use nishiki_textmate::__internal::table::Grammar;
 use nishiki_textmate::__internal::tokenizer::{self, TextMateScratch};
+use rstest::rstest;
 
 use super::table;
 use crate::{Limit, Limits, LineReport, Token, Work};
@@ -337,23 +338,23 @@ fn budgeted(lines: &[&str], last: &Limits) -> (u64, bool, bool) {
 /// - Objective-C in a Markdown fence in a filter.
 ///
 /// Under the default limits each line spends more.
-#[test]
-fn a_hand_off_spends_only_what_the_host_line_has_left() {
+#[rstest]
+#[case::ruby(&[], "= ", "a + b * c - d / e % f && g || h; ")]
+#[case::javascript(&[":javascript"], "  ", "let a = b + c * d - e / f; ")]
+#[case::objective_c(&[":markdown", "  ```objc"], "  ", "a = b + c * d - e / f; ")]
+fn a_hand_off_spends_only_what_the_host_line_has_left(
+    #[case] opening: &[&str],
+    #[case] prefix: &str,
+    #[case] code: &str,
+) {
     let tight = Limits::builder().work(Some(Work::new(0, 2))).build();
-    let ruby = format!("= {}", "a + b * c - d / e % f && g || h; ".repeat(40));
-    let javascript = format!("  {}", "let a = b + c * d - e / f; ".repeat(40));
-    let objective_c = format!("  {}", "a = b + c * d - e / f; ".repeat(40));
-    let documents = [
-        vec![ruby.as_str()],
-        vec![":javascript", javascript.as_str()],
-        vec![":markdown", "  ```objc", objective_c.as_str()],
-    ];
-    for lines in documents {
-        let (free, _, _) = budgeted(&lines, &Limits::default());
-        assert!(free > 2, "{:?} spends {free} steps", lines[0]);
-        let (spent, ran_out, covered) = budgeted(&lines, &tight);
-        assert!(ran_out, "{:?} never ran out", lines[0]);
-        assert!(spent <= 2, "{:?} spent {spent} steps", lines[0]);
-        assert!(covered, "{:?} left its line uncovered", lines[0]);
-    }
+    let costly = format!("{prefix}{}", code.repeat(40));
+    let mut lines = opening.to_vec();
+    lines.push(&costly);
+    let (free, _, _) = budgeted(&lines, &Limits::default());
+    assert!(free > 2, "{:?} spends {free} steps", lines[0]);
+    let (spent, ran_out, covered) = budgeted(&lines, &tight);
+    assert!(ran_out, "{:?} never ran out", lines[0]);
+    assert!(spent <= 2, "{:?} spent {spent} steps", lines[0]);
+    assert!(covered, "{:?} left its line uncovered", lines[0]);
 }

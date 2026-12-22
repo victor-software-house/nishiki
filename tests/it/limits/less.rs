@@ -1,90 +1,88 @@
 //! Hostile lines for the less lexer, under the default limits.
 
 use nishiki::{Highlighter, Language, Limit};
+use rstest::rstest;
 
-use super::lex;
+use super::{hostile_line, lex};
 
-#[test]
-fn hostile_less_lines_finish_within_the_default_limits() {
+#[rstest]
+#[case("", r#"""#, 300_000, "")]
+#[case("", "'", 300_000, "")]
+#[case("", r#"~""#, 150_000, "")]
+#[case("", "\\", 300_000, "")]
+#[case("", "/*", 150_000, "")]
+#[case("", "//", 150_000, "")]
+#[case("", "(", 300_000, "")]
+#[case("", "[", 300_000, "")]
+#[case("", "{", 300_000, "")]
+#[case("", "}", 300_000, "")]
+#[case("", "@{", 150_000, "")]
+#[case("", "@{a}", 75_000, "")]
+#[case("a@{b}", "}", 150_000, ":x")]
+#[case("", "{a:", 100_000, "")]
+#[case("", "@a:", 100_000, "")]
+#[case("", "@a", 150_000, "")]
+#[case("", "@@a", 100_000, "")]
+#[case("", "-", 300_000, "")]
+#[case("", "--", 150_000, "x")]
+#[case("", "a-", 150_000, "^")]
+#[case("", "-a", 150_000, "^")]
+#[case("", "a-", 150_000, "A")]
+#[case("", "#a", 150_000, "^")]
+#[case("", ".a", 150_000, "^")]
+#[case("", "&a", 150_000, "")]
+#[case("", ">", 300_000, "")]
+#[case("", "+_", 150_000, "")]
+#[case("", ".m() when ", 30_000, "")]
+#[case("", r#"[a=""#, 75_000, "")]
+#[case("", "[a='", 75_000, "")]
+#[case("", "[a$=", 75_000, "")]
+#[case("", "@import ", 30_000, "")]
+#[case("", "@media ", 40_000, "")]
+#[case("", "@media (", 40_000, "")]
+#[case("", "@keyframes ", 25_000, "")]
+#[case("@keyframes x {", "1", 300_000, "")]
+#[case("@media (a: ", "1", 300_000, "")]
+#[case("", "@counter-style ", 20_000, "")]
+#[case("", "@page ", 40_000, "")]
+#[case("", ":nth-child(", 30_000, "")]
+#[case(":nth-child(", "n", 300_000, "")]
+#[case("", "::-webkit-", 30_000, "")]
+#[case("a{b:", "a(", 100_000, "")]
+#[case("a{b:", "rgba(", 60_000, "")]
+#[case("a{b:", "1px ", 75_000, "")]
+#[case("a{b:", "1.5e5", 60_000, "deg")]
+#[case("a{b:", "1", 300_000, "x")]
+#[case("a{b:", "#", 300_000, "")]
+#[case("a{b:", "u+", 150_000, "")]
+#[case("a{b:", "- ", 150_000, "")]
+#[case("a{b:", "auto-", 60_000, "")]
+#[case("a{", "-webkit-", 30_000, "x")]
+#[case("a{", "border-", 40_000, "")]
+#[case("a{", "font ", 50_000, "")]
+#[case("a{", " ", 300_000, "x")]
+#[case("a{font-family:", "a ", 150_000, "")]
+#[case("a{transition:", "a ", 150_000, "")]
+#[case("", "\u{a0}", 100_000, "x{")]
+#[case("", "x", 300_000, "")]
+#[case("", "\u{e9}", 150_000, "")]
+#[case(".", "\u{e9}", 150_000, "^")]
+#[case("[", "\u{e9}", 150_000, "")]
+#[case("a{b:", "\u{e9}", 150_000, "")]
+fn hostile_less_lines_finish_within_the_default_limits(
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] count: usize,
+    #[case] suffix: &str,
+) {
     let mut highlighter = Highlighter::new(Language::Less);
-    // `prefix`, then `unit` `count` times, then `suffix`.
-    let line = |prefix: &str, unit: &str, count: usize, suffix: &str| {
-        format!("{prefix}{}{suffix}", unit.repeat(count))
-    };
-    let lines = [
-        line("", r#"""#, 300_000, ""),
-        line("", "'", 300_000, ""),
-        line("", r#"~""#, 150_000, ""),
-        line("", "\\", 300_000, ""),
-        line("", "/*", 150_000, ""),
-        line("", "//", 150_000, ""),
-        line("", "(", 300_000, ""),
-        line("", "[", 300_000, ""),
-        line("", "{", 300_000, ""),
-        line("", "}", 300_000, ""),
-        line("", "@{", 150_000, ""),
-        line("", "@{a}", 75_000, ""),
-        line("a@{b}", "}", 150_000, ":x"),
-        line("", "{a:", 100_000, ""),
-        line("", "@a:", 100_000, ""),
-        line("", "@a", 150_000, ""),
-        line("", "@@a", 100_000, ""),
-        line("", "-", 300_000, ""),
-        line("", "--", 150_000, "x"),
-        line("", "a-", 150_000, "^"),
-        line("", "-a", 150_000, "^"),
-        line("", "a-", 150_000, "A"),
-        line("", "#a", 150_000, "^"),
-        line("", ".a", 150_000, "^"),
-        line("", "&a", 150_000, ""),
-        line("", ">", 300_000, ""),
-        line("", "+_", 150_000, ""),
-        line("", ".m() when ", 30_000, ""),
-        line("", r#"[a=""#, 75_000, ""),
-        line("", "[a='", 75_000, ""),
-        line("", "[a$=", 75_000, ""),
-        line("", "@import ", 30_000, ""),
-        line("", "@media ", 40_000, ""),
-        line("", "@media (", 40_000, ""),
-        line("", "@keyframes ", 25_000, ""),
-        line("@keyframes x {", "1", 300_000, ""),
-        line("@media (a: ", "1", 300_000, ""),
-        line("", "@counter-style ", 20_000, ""),
-        line("", "@page ", 40_000, ""),
-        line("", ":nth-child(", 30_000, ""),
-        line(":nth-child(", "n", 300_000, ""),
-        line("", "::-webkit-", 30_000, ""),
-        line("a{b:", "a(", 100_000, ""),
-        line("a{b:", "rgba(", 60_000, ""),
-        line("a{b:", "1px ", 75_000, ""),
-        line("a{b:", "1.5e5", 60_000, "deg"),
-        line("a{b:", "1", 300_000, "x"),
-        line("a{b:", "#", 300_000, ""),
-        line("a{b:", "u+", 150_000, ""),
-        line("a{b:", "- ", 150_000, ""),
-        line("a{b:", "auto-", 60_000, ""),
-        line("a{", "-webkit-", 30_000, "x"),
-        line("a{", "border-", 40_000, ""),
-        line("a{", "font ", 50_000, ""),
-        line("a{", " ", 300_000, "x"),
-        line("a{font-family:", "a ", 150_000, ""),
-        line("a{transition:", "a ", 150_000, ""),
-        line("", "\u{a0}", 100_000, "x{"),
-        line("", "x", 300_000, ""),
-        line("", "\u{e9}", 150_000, ""),
-        line(".", "\u{e9}", 150_000, "^"),
-        line("[", "\u{e9}", 150_000, ""),
-        line("a{b:", "\u{e9}", 150_000, ""),
-    ];
-    for text in lines {
-        let (rows, _) = lex(&mut highlighter, &[&text]);
-        let report = rows[0].1;
-        assert!(
-            report.limits().all(|limit| limit == Limit::Depth),
-            "{:?} reached {:?}",
-            text.chars().take(6).collect::<String>(),
-            report.limits().collect::<Vec<_>>()
-        );
-        highlighter = Highlighter::new(Language::Less);
-    }
+    let text = hostile_line(prefix, unit, count, suffix);
+    let (rows, _) = lex(&mut highlighter, &[&text]);
+    let report = rows[0].1;
+    assert!(
+        report.limits().all(|limit| limit == Limit::Depth),
+        "{:?} reached {:?}",
+        text.chars().take(6).collect::<String>(),
+        report.limits().collect::<Vec<_>>()
+    );
 }

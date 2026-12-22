@@ -1,31 +1,36 @@
 //! Fences of the languages that a feature of their own turns on.
 
 use indoc::{formatdoc, indoc};
+use rstest::rstest;
 
 use super::{lex, stack_of};
 
 /// The `php` rule includes `text.html.basic` and then `source.php`. HTML
 /// takes the tags under the rule's own scope, with or without `lang-php`.
-#[test]
-fn php_fences_embed_html_under_the_php_scope() {
-    for info in ["php", "php3", "php4", "aw", "ctp", "PHTML title=x"] {
-        let text = formatdoc! {"
-            ```{info}
-            <b>x</b>
-            ```
-        "};
-        assert_eq!(
-            stack_of(&text, "b"),
-            [
-                "text.html.markdown",
-                "markup.fenced_code.block.markdown",
-                "meta.embedded.block.php",
-                "meta.tag.inline.b.start.html",
-                "entity.name.tag.html",
-            ],
-            "{info}"
-        );
-    }
+#[rstest]
+#[case("php")]
+#[case("php3")]
+#[case("php4")]
+#[case("aw")]
+#[case("ctp")]
+#[case("PHTML title=x")]
+fn php_fences_embed_html_under_the_php_scope(#[case] info: &str) {
+    let text = formatdoc! {"
+        ```{info}
+        <b>x</b>
+        ```
+    "};
+    assert_eq!(
+        stack_of(&text, "b"),
+        [
+            "text.html.markdown",
+            "markup.fenced_code.block.markdown",
+            "meta.embedded.block.php",
+            "meta.tag.inline.b.start.html",
+            "entity.name.tag.html",
+        ],
+        "{info}"
+    );
 }
 
 /// With `lang-php`, PHP's fence root tries HTML first and PHP where HTML
@@ -107,27 +112,27 @@ fn elixir_fences_embed_elixir() {
 /// A `latex` fence and a `tex` fence both embed LaTeX under LaTeX's embedded
 /// scope, as Shiki does.
 #[cfg(feature = "lang-latex")]
-#[test]
-fn latex_and_tex_fences_embed_latex() {
-    for name in ["latex", "tex"] {
-        let text = formatdoc! {r"
-            ```{name}
-            \section{{A}}
-            ```
-        "};
-        let stack = stack_of(&text, "section");
-        assert!(
-            stack
-                .iter()
-                .any(|scope| scope == "meta.embedded.block.latex"),
-            "{name}: {stack:?}"
-        );
-        assert_eq!(
-            stack.last().and_then(|scope| scope.rsplit('.').next()),
-            Some("latex"),
-            "{name}: {stack:?}"
-        );
-    }
+#[rstest]
+#[case("latex")]
+#[case("tex")]
+fn latex_and_tex_fences_embed_latex(#[case] name: &str) {
+    let text = formatdoc! {r"
+        ```{name}
+        \section{{A}}
+        ```
+    "};
+    let stack = stack_of(&text, "section");
+    assert!(
+        stack
+            .iter()
+            .any(|scope| scope == "meta.embedded.block.latex"),
+        "{name}: {stack:?}"
+    );
+    assert_eq!(
+        stack.last().and_then(|scope| scope.rsplit('.').next()),
+        Some("latex"),
+        "{name}: {stack:?}"
+    );
 }
 
 /// A `vb` fence embeds Visual Basic under the grammar's `vs_net` scope, as
@@ -171,97 +176,100 @@ fn a_batch_fence_takes_no_loop_parameters() {
 /// A Batch fence embeds the Batch lexer, which lexes the fence's body line by
 /// line while Markdown finds the closing fence.
 #[cfg(feature = "lang-bat")]
-#[test]
-fn batch_fences_embed_the_batch_lexer_without_its_root() {
-    for info in ["batch", "Bat x"] {
-        let text = formatdoc! {"
-            ```{info}
-            rem hi
-            ```
-        "};
-        assert_eq!(
-            stack_of(&text, "rem"),
-            [
-                "text.html.markdown",
-                "markup.fenced_code.block.markdown",
-                "meta.embedded.block.dosbatch",
-                "comment.line.rem.batchfile",
-                "keyword.command.rem.batchfile",
-            ],
-            "{info}"
-        );
-    }
+#[rstest]
+#[case("batch")]
+#[case("Bat x")]
+fn batch_fences_embed_the_batch_lexer_without_its_root(#[case] info: &str) {
+    let text = formatdoc! {"
+        ```{info}
+        rem hi
+        ```
+    "};
+    assert_eq!(
+        stack_of(&text, "rem"),
+        [
+            "text.html.markdown",
+            "markup.fenced_code.block.markdown",
+            "meta.embedded.block.dosbatch",
+            "comment.line.rem.batchfile",
+            "keyword.command.rem.batchfile",
+        ],
+        "{info}"
+    );
 }
 
 /// A fence named by any of the grammar's three words embeds CoffeeScript.
 #[cfg(feature = "lang-coffee")]
-#[test]
-fn coffee_fences_embed_the_coffee_lexer() {
-    for info in ["coffee", "Cakefile", "COFFEE.erb x"] {
-        let text = formatdoc! {"
-            ```{info}
-            x = 1
-            ```
-        "};
-        let stack = stack_of(&text, "1");
-        assert!(
-            stack
-                .iter()
-                .any(|scope| scope == "meta.embedded.block.coffee"),
-            "{info}: {stack:?}"
-        );
-        assert!(
-            stack.last().is_some_and(|scope| scope.ends_with(".coffee")),
-            "{info}: {stack:?}"
-        );
-    }
+#[rstest]
+#[case("coffee")]
+#[case("Cakefile")]
+#[case("COFFEE.erb x")]
+fn coffee_fences_embed_the_coffee_lexer(#[case] info: &str) {
+    let text = formatdoc! {"
+        ```{info}
+        x = 1
+        ```
+    "};
+    let stack = stack_of(&text, "1");
+    assert!(
+        stack
+            .iter()
+            .any(|scope| scope == "meta.embedded.block.coffee"),
+        "{info}: {stack:?}"
+    );
+    assert!(
+        stack.last().is_some_and(|scope| scope.ends_with(".coffee")),
+        "{info}: {stack:?}"
+    );
 }
 
 #[cfg(feature = "lang-scss")]
-#[test]
-fn scss_fences_embed_the_scss_lexer_without_its_root() {
-    for info in ["scss", "SCSS", "scss title=x"] {
-        let text = formatdoc! {"
-            ```{info}
-            $a: 1;
-            ```
-        "};
-        assert_eq!(
-            stack_of(&text, "$a"),
-            [
-                "text.html.markdown",
-                "markup.fenced_code.block.markdown",
-                "meta.embedded.block.scss",
-                "meta.definition.variable.scss",
-                "variable.scss",
-            ],
-            "{info}"
-        );
-    }
+#[rstest]
+#[case("scss")]
+#[case("SCSS")]
+#[case("scss title=x")]
+fn scss_fences_embed_the_scss_lexer_without_its_root(#[case] info: &str) {
+    let text = formatdoc! {"
+        ```{info}
+        $a: 1;
+        ```
+    "};
+    assert_eq!(
+        stack_of(&text, "$a"),
+        [
+            "text.html.markdown",
+            "markup.fenced_code.block.markdown",
+            "meta.embedded.block.scss",
+            "meta.definition.variable.scss",
+            "variable.scss",
+        ],
+        "{info}"
+    );
 }
 
 #[cfg(feature = "lang-less")]
-#[test]
-fn less_fences_embed_the_less_lexer_without_its_root() {
-    for info in ["less", "LESS", "less title=x"] {
-        let text = formatdoc! {"
-            ```{info}
-            @a: 1;
-            ```
-        "};
-        assert_eq!(
-            stack_of(&text, "a"),
-            [
-                "text.html.markdown",
-                "markup.fenced_code.block.markdown",
-                "meta.embedded.block.less",
-                "meta.property-value.less",
-                "variable.other.readwrite.less",
-                "support.other.variable.less",
-            ],
-            "{info}"
-        );
-    }
+#[rstest]
+#[case("less")]
+#[case("LESS")]
+#[case("less title=x")]
+fn less_fences_embed_the_less_lexer_without_its_root(#[case] info: &str) {
+    let text = formatdoc! {"
+        ```{info}
+        @a: 1;
+        ```
+    "};
+    assert_eq!(
+        stack_of(&text, "a"),
+        [
+            "text.html.markdown",
+            "markup.fenced_code.block.markdown",
+            "meta.embedded.block.less",
+            "meta.property-value.less",
+            "variable.other.readwrite.less",
+            "support.other.variable.less",
+        ],
+        "{info}"
+    );
 }
 
 /// A `}` at Less's root after a closed rule pops the fence's body mid-line.

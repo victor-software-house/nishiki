@@ -4,6 +4,7 @@ use std::{env, fs, iter};
 
 use regex_automata::meta;
 use regex_syntax::hir::Hir;
+use rstest::rstest;
 
 use super::ast::orbit;
 use super::folds::{MULTI, UNFOLD};
@@ -179,14 +180,24 @@ fn a_reversed_interval_is_a_possessive_one() {
 }
 
 /// `\u` takes exactly four hex digits, as Oniguruma's `\uHHHH` does.
-/// A pattern with fewer is refused.
 #[test]
 fn a_unicode_escape_takes_exactly_four_digits() {
     assert_eq!(find("\\u00410", "A0"), Some((0, 2)));
     assert_eq!(find("[\\u0041-\\u0043]+", "xABCD"), Some((1, 4)));
-    parse::parse("\\u20", Dialect::Grammar).unwrap_err();
-    parse::parse("[\\u20]", Dialect::Grammar).unwrap_err();
     assert_eq!(find("a\\u", "au"), Some((0, 2)));
+}
+
+/// A pattern with fewer than four hex digits after `\u` is refused.
+#[rstest]
+#[case("\\u20")]
+#[case("[\\u20]")]
+fn a_unicode_escape_with_fewer_than_four_digits_is_refused(#[case] pattern: &str) {
+    let error = parse::parse(pattern, Dialect::Grammar).unwrap_err();
+    assert_eq!(
+        error,
+        parse::Error("\\u takes four hex digits".to_owned()),
+        "{pattern}"
+    );
 }
 
 /// The class a pattern of one class parses to.
@@ -198,29 +209,26 @@ fn class_of(pattern: &str) -> super::ast::Class {
     *class
 }
 
-#[test]
-fn a_class_knows_its_ascii_members_as_it_matches_them() {
-    for pattern in [
-        "[a-z]",
-        "[^a-z]",
-        "[a-z&&[^aeiou]]",
-        "[[:digit:][:space:]]",
-        "[^\\s]",
-        "[\\w-]",
-        "\\h",
-        "\\p{Lu}",
-        "\\P{L}",
-        "[^\\p{L}\\d_]",
-        "[\\x00-\\x{7f}]",
-        "[\\x{80}-\\x{10ffff}]",
-        "[[^a][^b]&&[a-c]]",
-    ] {
-        let class = class_of(pattern);
-        let tested = (0..128_u8).fold(0_u128, |bits, byte| {
-            bits | u128::from(class.matches(char::from(byte))) << byte
-        });
-        assert_eq!(class.ascii(), tested, "{pattern:?}");
-    }
+#[rstest]
+#[case("[a-z]")]
+#[case("[^a-z]")]
+#[case("[a-z&&[^aeiou]]")]
+#[case("[[:digit:][:space:]]")]
+#[case("[^\\s]")]
+#[case("[\\w-]")]
+#[case("\\h")]
+#[case("\\p{Lu}")]
+#[case("\\P{L}")]
+#[case("[^\\p{L}\\d_]")]
+#[case("[\\x00-\\x{7f}]")]
+#[case("[\\x{80}-\\x{10ffff}]")]
+#[case("[[^a][^b]&&[a-c]]")]
+fn a_class_knows_its_ascii_members_as_it_matches_them(#[case] pattern: &str) {
+    let class = class_of(pattern);
+    let tested = (0..128_u8).fold(0_u128, |bits, byte| {
+        bits | u128::from(class.matches(char::from(byte))) << byte
+    });
+    assert_eq!(class.ascii(), tested, "{pattern:?}");
 }
 
 #[test]
@@ -250,18 +258,15 @@ fn a_long_line_does_not_need_a_deep_stack() {
     assert_eq!(find("(?:ab)*c|(?:ab)+", &text), Some((0, 400_000)));
 }
 
-#[test]
-fn bad_patterns_are_errors() {
-    for pattern in [
-        "(",
-        "a)",
-        "[a",
-        "\\g<missing>",
-        "\\k<missing>",
-        "(?<n>a)\\3",
-    ] {
-        assert!(Regex::new(pattern).is_err(), "{pattern}");
-    }
+#[rstest]
+#[case("(")]
+#[case("a)")]
+#[case("[a")]
+#[case("\\g<missing>")]
+#[case("\\k<missing>")]
+#[case("(?<n>a)\\3")]
+fn bad_patterns_are_errors(#[case] pattern: &str) {
+    assert!(Regex::new(pattern).is_err(), "{pattern}");
 }
 
 #[test]
@@ -424,32 +429,49 @@ fn absent_operator_answers_as_oniguruma() {
 /// Nor does the operator inside a lookbehind or inside another absent
 /// operator's body, where Oniguruma's answers differ from its reading
 /// elsewhere.
-#[test]
-fn absent_operator_refuses_what_it_does_not_read() {
-    for pattern in [
-        "(?~|a)",
-        "(?~|a|b)",
-        "(?<=(?~a))b",
-        "(?<!x(?~a))b",
-        "^(?~a(?~b)c)",
-        "(?~(?=(?~a))b)",
-    ] {
-        assert!(Regex::new(pattern).is_err(), "{pattern} compiled");
-    }
+#[rstest]
+#[case("(?~|a)")]
+#[case("(?~|a|b)")]
+#[case("(?<=(?~a))b")]
+#[case("(?<!x(?~a))b")]
+#[case("^(?~a(?~b)c)")]
+#[case("(?~(?=(?~a))b)")]
+fn absent_operator_refuses_what_it_does_not_read(#[case] pattern: &str) {
+    assert!(Regex::new(pattern).is_err(), "{pattern} compiled");
 }
 
 /// Oniguruma's callouts do not compile, with their own error.
 /// Shiki 4.6.0 runs each of these patterns as a callout.
 /// Read as a group of literals, `(*COUNT)a` would match all of `*COUNTa`.
-#[test]
-fn callouts_are_refused() {
-    for pattern in ["(*COUNT)a", "(*FAIL)|a", "a(*MAX{1})", "(*)"] {
-        assert_eq!(
-            Regex::new(pattern).err(),
-            Some(parse::Error(parse::CALLOUTS.to_owned())),
-            "{pattern}"
-        );
-    }
+#[rstest]
+#[case("(*COUNT)a")]
+#[case("(*FAIL)|a")]
+#[case("a(*MAX{1})")]
+#[case("(*)")]
+fn callouts_are_refused(#[case] pattern: &str) {
+    assert_eq!(
+        Regex::new(pattern).err(),
+        Some(parse::Error(parse::CALLOUTS.to_owned())),
+        "{pattern}"
+    );
+}
+
+/// Asserts that `c` matches its fold string `text` whole under `(?i)`: as a
+/// literal, as a class, and in a class that also contains `\w`.
+#[track_caller]
+fn assert_fold_string_passes_the_guards(c: char, text: &str) {
+    let whole = Some((0, text.len()));
+    assert_eq!(find(&format!("(?i){c}"), text), whole, "{c:?} on {text:?}");
+    assert_eq!(
+        find(&format!("(?i)[{c}]"), text),
+        whole,
+        "[{c:?}] on {text:?}"
+    );
+    assert_eq!(
+        find(&format!("(?i)[\\w{c}]x"), &format!("{text}x")),
+        Some((0, text.len() + 1)),
+        "[\\w{c:?}]x on {text:?}x"
+    );
 }
 
 /// The guards on a fold's branches never turn a fold string away.
@@ -469,20 +491,8 @@ fn every_fold_string_passes_the_guards() {
             .collect();
         let lower: String = canonical.chars().flat_map(char::to_lowercase).collect();
         for c in chars.iter().filter_map(|&code| char::from_u32(code)) {
-            for text in [&canonical, &lower] {
-                let whole = Some((0, text.len()));
-                assert_eq!(find(&format!("(?i){c}"), text), whole, "{c:?} on {text:?}");
-                assert_eq!(
-                    find(&format!("(?i)[{c}]"), text),
-                    whole,
-                    "[{c:?}] on {text:?}"
-                );
-                assert_eq!(
-                    find(&format!("(?i)[\\w{c}]x"), &format!("{text}x")),
-                    Some((0, text.len() + 1)),
-                    "[\\w{c:?}]x on {text:?}x"
-                );
-            }
+            assert_fold_string_passes_the_guards(c, &canonical);
+            assert_fold_string_passes_the_guards(c, &lower);
         }
     }
 }
@@ -708,42 +718,51 @@ fn lean_programs_leave_out_the_wide_alternatives() {
 /// The relaxed form cuts a sequence at its first positive lookahead.
 /// The lookahead's pattern takes the place of the lookahead and the rest.
 /// Cutting follows groups and atomic groups from the root.
-#[test]
-fn the_relaxed_form_ends_with_the_first_positive_lookahead() {
-    let cases = [
-        ("a(?=bc)d", "abc", "abx"),
-        ("(a(?=b))", "ab", "ac"),
-        ("(?>p(?=q))", "pq", "pr"),
-        ("(?=ab)c", "ab", "ac"),
-        ("a(?!b)c", "ac", "ab"),
-    ];
-    for (pattern, matched, missed) in cases {
-        let relaxed =
-            relaxed_of(pattern).unwrap_or_else(|| panic!("{pattern} has no relaxed form"));
-        let automaton = meta::Regex::builder()
-            .build_from_hir(&relaxed)
-            .unwrap_or_else(|e| panic!("{pattern}: {e}"));
-        assert!(automaton.is_match(matched), "{pattern} misses {matched}");
-        assert!(!automaton.is_match(missed), "{pattern} matches {missed}");
-    }
+#[rstest]
+#[case("a(?=bc)d", "abc", "abx")]
+#[case("(a(?=b))", "ab", "ac")]
+#[case("(?>p(?=q))", "pq", "pr")]
+#[case("(?=ab)c", "ab", "ac")]
+#[case("a(?!b)c", "ac", "ab")]
+fn the_relaxed_form_ends_with_the_first_positive_lookahead(
+    #[case] pattern: &str,
+    #[case] matched: &str,
+    #[case] missed: &str,
+) {
+    let relaxed = relaxed_of(pattern).unwrap_or_else(|| panic!("{pattern} has no relaxed form"));
+    let automaton = meta::Regex::builder()
+        .build_from_hir(&relaxed)
+        .unwrap_or_else(|e| panic!("{pattern}: {e}"));
+    assert!(automaton.is_match(matched), "{pattern} misses {matched}");
+    assert!(!automaton.is_match(missed), "{pattern} matches {missed}");
 }
 
 /// A pattern whose relaxed form can match no text has no relaxed form.
-/// A pattern with an empty class keeps one, as a class counts one character.
-#[test]
-fn a_relaxed_form_needs_a_character() {
-    for pattern in ["(?<=a)", "^", "\\b", "(?=)", "a*"] {
-        assert!(
-            relaxed_of(pattern).is_none(),
-            "{pattern} has a relaxed form"
-        );
-    }
-    for pattern in ["a", "(?<=a)b", "[^\\x{0}-\\x{10ffff}]", "a+"] {
-        assert!(
-            relaxed_of(pattern).is_some(),
-            "{pattern} has no relaxed form"
-        );
-    }
+#[rstest]
+#[case("(?<=a)")]
+#[case("^")]
+#[case("\\b")]
+#[case("(?=)")]
+#[case("a*")]
+fn a_relaxed_form_needs_a_character(#[case] pattern: &str) {
+    assert!(
+        relaxed_of(pattern).is_none(),
+        "{pattern} has a relaxed form"
+    );
+}
+
+/// A pattern with an empty class keeps its relaxed form, as a class counts one
+/// character.
+#[rstest]
+#[case("a")]
+#[case("(?<=a)b")]
+#[case("[^\\x{0}-\\x{10ffff}]")]
+#[case("a+")]
+fn a_pattern_with_a_character_has_a_relaxed_form(#[case] pattern: &str) {
+    assert!(
+        relaxed_of(pattern).is_some(),
+        "{pattern} has no relaxed form"
+    );
 }
 
 /// The relaxed form of `pattern` as Oniguruma reads it, from its sketch.

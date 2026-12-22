@@ -1,27 +1,34 @@
 //! The characters the grammar takes for blanks, letters and digits.
 
 use indoc::indoc;
+use rstest::rstest;
 
 use super::{lex, scope_of, stack_of};
 
+/// `\s` reads the Unicode `White_Space` characters, so a keyword followed by
+/// one is still a keyword and a literal after one still starts.
+#[rstest]
+#[case("\u{a0}")]
+#[case("\u{85}")]
+#[case("\u{1680}")]
+#[case("\u{2003}")]
+#[case("\u{202f}")]
+#[case("\u{3000}")]
+fn unicode_spaces_are_blanks_as_in_the_grammars_whitespace_class(#[case] space: &str) {
+    let text = format!("type{space}A = {{a: string}}");
+    assert_eq!(scope_of(&text, "type"), "storage.type.type.ts", "{space:?}");
+    let text = format!("x ={space}[1];");
+    assert!(
+        stack_of(&text, "[")
+            .iter()
+            .any(|s| s == "meta.array.literal.ts"),
+        "{space:?}"
+    );
+}
+
+/// U+FEFF and U+200B are not `White_Space`.
 #[test]
-fn unicode_spaces_are_blanks_as_in_the_grammars_whitespace_class() {
-    // `\s` reads the Unicode White_Space characters, so a keyword followed by
-    // one is still a keyword and a literal after one still starts.
-    for space in [
-        "\u{a0}", "\u{85}", "\u{1680}", "\u{2003}", "\u{202f}", "\u{3000}",
-    ] {
-        let text = format!("type{space}A = {{a: string}}");
-        assert_eq!(scope_of(&text, "type"), "storage.type.type.ts", "{space:?}");
-        let text = format!("x ={space}[1];");
-        assert!(
-            stack_of(&text, "[")
-                .iter()
-                .any(|s| s == "meta.array.literal.ts"),
-            "{space:?}"
-        );
-    }
-    // U+FEFF and U+200B are not White_Space.
+fn a_byte_order_mark_is_no_blank() {
     assert_ne!(
         scope_of("type\u{feff}A = {a: string}", "type"),
         "storage.type.type.ts"

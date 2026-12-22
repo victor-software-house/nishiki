@@ -1,4 +1,5 @@
 use indoc::indoc;
+use rstest::rstest;
 
 use crate::test_support::rows::Row;
 use crate::{Language, test_support};
@@ -49,22 +50,22 @@ fn a_string_continues_across_lines() {
     );
 }
 
-#[test]
-fn the_dialects_spell_their_scopes_alike_but_for_the_suffix() {
-    for (language, suffix) in [
-        (Language::Jsonc, ".json.comments"),
-        (Language::Jsonl, ".json.lines"),
-    ] {
-        let rows = lex_as(language, "[null]");
-        assert_eq!(
-            rows[0][1].1,
-            [
-                format!("source{suffix}"),
-                format!("meta.structure.array{suffix}"),
-                format!("constant.language{suffix}"),
-            ]
-        );
-    }
+#[rstest]
+#[case(Language::Jsonc, ".json.comments")]
+#[case(Language::Jsonl, ".json.lines")]
+fn the_dialects_spell_their_scopes_alike_but_for_the_suffix(
+    #[case] language: Language,
+    #[case] suffix: &str,
+) {
+    let rows = lex_as(language, "[null]");
+    assert_eq!(
+        rows[0][1].1,
+        [
+            format!("source{suffix}"),
+            format!("meta.structure.array{suffix}"),
+            format!("constant.language{suffix}"),
+        ]
+    );
 }
 
 #[test]

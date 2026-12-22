@@ -1,4 +1,5 @@
 use nishiki_core::{Limits, Work};
+use rstest::rstest;
 
 use crate::test_support::leaves::{LeafRow as Row, lex_line as lex_in};
 use crate::{Highlighter, Language, State};
@@ -132,23 +133,35 @@ fn an_interpolation_is_javascript_up_to_its_closing_brace() {
     );
 }
 
-#[test]
-fn an_interpolation_goes_on_across_lines_until_its_closing_brace() {
+/// The second and the last line of an interpolation over three lines.
+fn interpolation_over_three_lines() -> (Row, Row) {
     let mut highlighter = Highlighter::new(Language::GraphQl);
     let mut state = State::default();
     lex_in(&mut highlighter, &mut state, "{ ${ f(");
     let middle = lex_in(&mut highlighter, &mut state, "  1) + {");
+    let last = lex_in(&mut highlighter, &mut state, "  a: 2 }.a } c }");
+    (middle, last)
+}
+
+#[test]
+fn an_interpolation_goes_on_across_lines() {
+    let (middle, _) = interpolation_over_three_lines();
     assert!(
         middle.iter().all(|(_, scope)| scope != SELECTION),
         "{middle:?}"
     );
-    let last = lex_in(&mut highlighter, &mut state, "  a: 2 }.a } c }");
-    for expected in [
-        ("}".to_owned(), "keyword.other.substitution.end".to_owned()),
-        ("c".to_owned(), "variable.graphql".to_owned()),
-    ] {
-        assert!(last.contains(&expected), "missing {expected:?} in {last:?}");
-    }
+}
+
+#[rstest]
+#[case("}", "keyword.other.substitution.end")]
+#[case("c", "variable.graphql")]
+fn an_interpolation_ends_at_its_closing_brace_on_a_later_line(
+    #[case] token: &str,
+    #[case] scope: &str,
+) {
+    let (_, last) = interpolation_over_three_lines();
+    let expected = (token.to_owned(), scope.to_owned());
+    assert!(last.contains(&expected), "missing {expected:?} in {last:?}");
 }
 
 #[test]

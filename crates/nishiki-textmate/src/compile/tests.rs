@@ -3,7 +3,7 @@
 use indoc::indoc;
 
 use super::link::{LinkError, link};
-use super::{UnlinkedGrammar, compile};
+use super::{CompileError, UnlinkedGrammar, compile};
 use crate::table::{Grammar, Matching, NONE};
 
 /// The grammar of `json`, which must compile.
@@ -36,8 +36,17 @@ fn a_repeated_key_keeps_its_first_place_and_its_last_value() {
 
 #[test]
 fn a_grammar_without_a_scope_does_not_compile() {
-    compile(r#"{"patterns": []}"#).unwrap_err();
-    compile("[").unwrap_err();
+    let error = compile(r#"{"patterns": []}"#).unwrap_err();
+    assert!(matches!(error, CompileError::NoScope), "{error:?}");
+}
+
+#[test]
+fn text_that_ends_inside_its_json_does_not_compile() {
+    let error = compile("[").unwrap_err();
+    assert!(
+        matches!(&error, CompileError::Json(source) if source.is_eof()),
+        "{error:?}"
+    );
 }
 
 #[test]
@@ -98,10 +107,10 @@ fn grammars_that_include_each_other_link_in_either_order() {
           "patterns": [{"match": "b"}, {"include": "source.a"}, {"include": "$base"}]
         }
     "#});
-    for set in [[&a, &b], [&b, &a]] {
-        let tables = link(&a, &set, None, &[]).unwrap();
-        assert_eq!(list_patterns(tables, tables.root), ["a", "b"]);
-    }
+    let root_first = link(&a, &[&a, &b], None, &[]).unwrap();
+    assert_eq!(list_patterns(root_first, root_first.root), ["a", "b"]);
+    let root_last = link(&a, &[&b, &a], None, &[]).unwrap();
+    assert_eq!(list_patterns(root_last, root_last.root), ["a", "b"]);
 }
 
 #[test]
@@ -250,6 +259,7 @@ mod hand_offs {
     use nishiki_core::__internal::hand_off::HandOffCall;
     use nishiki_core::__internal::limits::Finished;
     use nishiki_core::{HandOffTarget, SyntaxIdentity};
+    use rstest::rstest;
 
     use super::{LinkError, grammar, list_patterns};
     use crate::compile::link::link;
@@ -291,6 +301,7 @@ mod hand_offs {
     const PHP: HandOffTarget = target("php", "source.php", true, &["text.html.basic"]);
     const RUST: HandOffTarget = target("rust", "source.rust", false, &[]);
     const DEFAULTS: &[HandOffTarget] = &[CSS, HTML, PHP, RUST];
+    const ONLY_CSS: &[HandOffTarget] = &[CSS];
 
     /// A grammar whose `style` region includes CSS whole, and one CSS rule.
     fn styled() -> super::UnlinkedGrammar {
@@ -374,8 +385,10 @@ mod hand_offs {
         assert_eq!(targets, [PHP]);
     }
 
-    #[test]
-    fn a_halt_with_last_match_end_hands_off() {
+    #[rstest]
+    #[case::by_default(None)]
+    #[case::by_name(Some(ONLY_CSS))]
+    fn a_halt_with_last_match_end_hands_off(#[case] handed: Option<&[HandOffTarget]>) {
         let root = grammar(indoc! {r#"
             {
               "scopeName": "source.a",
@@ -384,11 +397,9 @@ mod hand_offs {
               ]
             }
         "#});
-        for handed in [None, Some([CSS].as_slice())] {
-            let tables = link(&root, &[], handed, DEFAULTS).unwrap();
-            let targets: Vec<HandOffTarget> = tables.hand_offs.iter().map(|h| h.target).collect();
-            assert_eq!(targets, [CSS]);
-        }
+        let tables = link(&root, &[], handed, DEFAULTS).unwrap();
+        let targets: Vec<HandOffTarget> = tables.hand_offs.iter().map(|h| h.target).collect();
+        assert_eq!(targets, [CSS]);
     }
 
     fn ended_rust() -> super::UnlinkedGrammar {

@@ -3,6 +3,7 @@
 use indoc::indoc;
 use nishiki::unstable::codegen::GenerateError;
 use nishiki::unstable::codegen::tables::{Act, CaptureNames, RuleTables, Split};
+use rstest::rstest;
 
 use super::{Failure, PLAIN, ids, regexes, tables, tried};
 
@@ -190,25 +191,19 @@ fn a_name_of_a_missing_group_does_not_split() {
 /// A group splits at each `|` at its own level.
 /// A `|` or `)` in an inner group, after a `\`, or in a character class
 /// splits nothing and ends nothing.
-#[test]
-fn a_group_splits_at_its_own_level() {
-    for (regex, split) in [
-        (
-            r"\b(foo(?:bar|qux)?|baz)\b",
-            [r"\b(foo(?:bar|qux)?)\b", r"\b(baz)\b"],
-        ),
-        (r"(a\)|b)c", [r"(a\))c", "(b)c"]),
-        (r"([)|]|b)c", ["([)|])c", "(b)c"]),
-        (r"([_[:alpha:]]|b)c", ["([_[:alpha:]])c", "(b)c"]),
-    ] {
-        let json = serde_json::json!({"scopeName": "source.demo", "patterns": [
-            {"match": regex, "name": "keyword.$1.demo"}]});
-        assert_eq!(
-            regexes(&json.to_string(), &PLAIN),
-            Ok(split.map(str::to_owned).to_vec()),
-            "{regex}"
-        );
-    }
+#[rstest]
+#[case(r"\b(foo(?:bar|qux)?|baz)\b", [r"\b(foo(?:bar|qux)?)\b", r"\b(baz)\b"])]
+#[case(r"(a\)|b)c", [r"(a\))c", "(b)c"])]
+#[case(r"([)|]|b)c", ["([)|])c", "(b)c"])]
+#[case(r"([_[:alpha:]]|b)c", ["([_[:alpha:]])c", "(b)c"])]
+fn a_group_splits_at_its_own_level(#[case] regex: &str, #[case] split: [&str; 2]) {
+    let json = serde_json::json!({"scopeName": "source.demo", "patterns": [
+        {"match": regex, "name": "keyword.$1.demo"}]});
+    assert_eq!(
+        regexes(&json.to_string(), &PLAIN),
+        Ok(split.map(str::to_owned).to_vec()),
+        "{regex}"
+    );
 }
 
 /// `$0` names the whole match.
@@ -336,20 +331,20 @@ fn a_lazy_optional_group_is_an_error() {
 
 /// An inner capture or a bare option alters how a group matches, so the split
 /// refuses both.
-#[test]
-fn inner_captures_and_inline_options_do_not_split() {
-    for regex in [r"(a(b)|c)(d)", r"(a(?i)b|c)"] {
-        let json = serde_json::json!({"scopeName": "source.demo", "patterns": [
-            {"match": regex, "name": "keyword.$1.demo"}]});
-        assert_eq!(
-            regexes(&json.to_string(), &PLAIN),
-            Err(Failure::Generate(GenerateError::Split {
-                id: "RootAt0".to_owned(),
-                regex: regex.to_owned(),
-            })),
-            "{regex}"
-        );
-    }
+#[rstest]
+#[case(r"(a(b)|c)(d)")]
+#[case(r"(a(?i)b|c)")]
+fn inner_captures_and_inline_options_do_not_split(#[case] regex: &str) {
+    let json = serde_json::json!({"scopeName": "source.demo", "patterns": [
+        {"match": regex, "name": "keyword.$1.demo"}]});
+    assert_eq!(
+        regexes(&json.to_string(), &PLAIN),
+        Err(Failure::Generate(GenerateError::Split {
+            id: "RootAt0".to_owned(),
+            regex: regex.to_owned(),
+        })),
+        "{regex}"
+    );
 }
 
 /// Under `CaptureNames::SplitsGroup`, a begin capture's name splits the
@@ -385,29 +380,26 @@ fn a_begin_capture_name_splits_the_group() {
 /// A group between the optional group and the named group could let the
 /// named group match nothing, so the split refuses it.
 /// It has several alternatives, or a quantifier that allows nothing.
-#[test]
-fn a_group_that_can_skip_the_named_group_is_an_error() {
+#[rstest]
+#[case("1(?:x(?:(a)|(b)))?")]
+#[case("1(?:x(?:(a)y)*)?")]
+#[case("1(?:x(a)?)?")]
+#[case("1(?:x(?!(a)))?")]
+fn a_group_that_can_skip_the_named_group_is_an_error(#[case] regex: &str) {
     let splits = RuleTables {
         capture_names: CaptureNames::SplitsOptionalGroup,
         ..PLAIN
     };
-    for regex in [
-        "1(?:x(?:(a)|(b)))?",
-        "1(?:x(?:(a)y)*)?",
-        "1(?:x(a)?)?",
-        "1(?:x(?!(a)))?",
-    ] {
-        let json = serde_json::json!({"scopeName": "source.demo", "patterns": [
-            {"match": regex, "captures": {"1": {"name": "unit.$1.demo"}}}]});
-        assert_eq!(
-            regexes(&json.to_string(), &splits),
-            Err(Failure::Generate(GenerateError::Split {
-                id: "RootAt0".to_owned(),
-                regex: regex.to_owned(),
-            })),
-            "{regex}"
-        );
-    }
+    let json = serde_json::json!({"scopeName": "source.demo", "patterns": [
+        {"match": regex, "captures": {"1": {"name": "unit.$1.demo"}}}]});
+    assert_eq!(
+        regexes(&json.to_string(), &splits),
+        Err(Failure::Generate(GenerateError::Split {
+            id: "RootAt0".to_owned(),
+            regex: regex.to_owned(),
+        })),
+        "{regex}"
+    );
 }
 
 /// Under `Split::DropsGroup`, a begin whose end repeats the group would

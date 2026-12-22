@@ -1,21 +1,24 @@
+use rstest::rstest;
+
 use crate::Language;
 use crate::test_support::scopes::{leaf, scopes_of};
 
 /// A tag that no HTML rule names is html-derivative's own and not an invalid
 /// tag, and its name is a plain tag name.
-#[test]
-fn an_unknown_tag_is_the_grammar_s_own() {
-    for (text, name) in [("<Foo/>", "Foo"), ("<x:y>", "x:y"), ("</Bar >", "Bar")] {
-        assert_eq!(
-            scopes_of(Language::HtmlDerivative, text, name),
-            [
-                "text.html.derivative",
-                "meta.tag.other.unrecognized.html.derivative",
-                "entity.name.tag.html"
-            ],
-            "{text}"
-        );
-    }
+#[rstest]
+#[case("<Foo/>", "Foo")]
+#[case("<x:y>", "x:y")]
+#[case("</Bar >", "Bar")]
+fn an_unknown_tag_is_the_grammar_s_own(#[case] text: &str, #[case] name: &str) {
+    assert_eq!(
+        scopes_of(Language::HtmlDerivative, text, name),
+        [
+            "text.html.derivative",
+            "meta.tag.other.unrecognized.html.derivative",
+            "entity.name.tag.html"
+        ],
+        "{text}"
+    );
 }
 
 /// The tags HTML names keep HTML's rules: a custom element stays one.

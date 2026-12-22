@@ -1,6 +1,7 @@
 //! JavaScript, JSX and TSX, where they differ from TypeScript.
 
 use indoc::indoc;
+use rstest::rstest;
 
 use super::{depth, lex_with};
 use crate::{Highlighter, Language};
@@ -17,36 +18,41 @@ fn stack_in(language: Language, text: &str, token: &str) -> Vec<String> {
         .1
 }
 
-#[test]
-fn the_dialects_differ_in_the_suffix_of_their_names() {
-    for (language, suffix) in [
-        (Language::TypeScript, "ts"),
-        (Language::JavaScript, "js"),
-        (Language::Jsx, "js.jsx"),
-        (Language::Tsx, "tsx"),
-    ] {
-        assert_eq!(
-            stack_in(language, "const x = 1;", "const"),
-            [
-                format!("source.{suffix}"),
-                format!("meta.var.expr.{suffix}"),
-                format!("storage.type.{suffix}"),
-            ],
-            "{language:?}"
-        );
-    }
+#[rstest]
+#[case(Language::TypeScript, "ts")]
+#[case(Language::JavaScript, "js")]
+#[case(Language::Jsx, "js.jsx")]
+#[case(Language::Tsx, "tsx")]
+fn the_dialects_differ_in_the_suffix_of_their_names(
+    #[case] language: Language,
+    #[case] suffix: &str,
+) {
+    assert_eq!(
+        stack_in(language, "const x = 1;", "const"),
+        [
+            format!("source.{suffix}"),
+            format!("meta.var.expr.{suffix}"),
+            format!("storage.type.{suffix}"),
+        ],
+        "{language:?}"
+    );
+}
+
+#[rstest]
+#[case(Language::JavaScript)]
+#[case(Language::Jsx)]
+#[case(Language::Tsx)]
+fn a_tag_is_jsx_after_an_operator_in_the_jsx_dialects(#[case] language: Language) {
+    let text = r#"const a = <div id="x">hi &amp; {y}</div>;"#;
+    let stack = stack_in(language, text, "div");
+    assert!(
+        stack.iter().any(|scope| scope.starts_with("meta.tag")),
+        "{language:?}: {stack:?}"
+    );
 }
 
 #[test]
-fn a_tag_is_jsx_after_an_operator_in_the_jsx_dialects() {
-    let text = r#"const a = <div id="x">hi &amp; {y}</div>;"#;
-    for language in [Language::JavaScript, Language::Jsx, Language::Tsx] {
-        let stack = stack_in(language, text, "div");
-        assert!(
-            stack.iter().any(|scope| scope.starts_with("meta.tag")),
-            "{language:?}: {stack:?}"
-        );
-    }
+fn a_tag_after_an_operator_is_not_jsx_in_typescript() {
     let stack = stack_in(Language::TypeScript, "const a = <div>x;", "div");
     assert!(
         !stack.iter().any(|scope| scope.starts_with("meta.tag")),

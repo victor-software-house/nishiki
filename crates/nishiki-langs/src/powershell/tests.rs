@@ -1,4 +1,5 @@
 use indoc::indoc;
+use rstest::rstest;
 
 use crate::Language;
 use crate::test_support::rows::{self, Row};
@@ -19,11 +20,13 @@ fn leaf(text: &str, token: &str) -> String {
         .unwrap_or_default()
 }
 
-#[test]
-fn the_names_are_known() {
-    for name in ["powershell", "ps", "ps1", "pwsh"] {
-        assert_eq!(Language::from_name(name), Some(Language::PowerShell));
-    }
+#[rstest]
+#[case("powershell")]
+#[case("ps")]
+#[case("ps1")]
+#[case("pwsh")]
+fn the_names_are_known(#[case] name: &str) {
+    assert_eq!(Language::from_name(name), Some(Language::PowerShell));
 }
 
 #[test]

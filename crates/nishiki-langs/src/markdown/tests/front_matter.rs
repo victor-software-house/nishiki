@@ -1,28 +1,30 @@
 //! YAML front matter and YAML fences.
 
 use indoc::{formatdoc, indoc};
+use rstest::rstest;
 
 use super::{lex, scope_of, stack_of};
 use crate::{Highlighter, Language, State};
 
-#[test]
-fn a_yaml_fence_embeds_the_yaml_lexer_without_its_root() {
-    for info in ["yaml", "yml", "YAML"] {
-        let text = formatdoc! {"
-            ```{info}
-            key: value
-            ```"};
-        assert_eq!(
-            stack_of(&text, "key")[1..],
-            [
-                "markup.fenced_code.block.markdown",
-                "meta.embedded.block.yaml",
-                "string.unquoted.plain.out.yaml",
-                "entity.name.tag.yaml"
-            ],
-            "{info}"
-        );
-    }
+#[rstest]
+#[case("yaml")]
+#[case("yml")]
+#[case("YAML")]
+fn a_yaml_fence_embeds_the_yaml_lexer_without_its_root(#[case] info: &str) {
+    let text = formatdoc! {"
+        ```{info}
+        key: value
+        ```"};
+    assert_eq!(
+        stack_of(&text, "key")[1..],
+        [
+            "markup.fenced_code.block.markdown",
+            "meta.embedded.block.yaml",
+            "string.unquoted.plain.out.yaml",
+            "entity.name.tag.yaml"
+        ],
+        "{info}"
+    );
 }
 
 #[test]
@@ -52,25 +54,27 @@ fn front_matter_is_yaml_between_dashes_on_the_first_line() {
     assert_eq!(scope_of(text, "H"), "entity.name.section.markdown");
 }
 
-#[test]
-fn front_matter_ends_at_three_dots_or_more_dashes() {
-    for closer in ["...", "----", "  ---", "--- "] {
-        let lines = lex(&formatdoc! {"
-            ---
-            a: 1
-            {closer}
-            plain"});
-        assert_eq!(
-            lines[2][0].1.last().map(String::as_str),
-            Some("punctuation.definition.end.frontmatter"),
-            "{closer:?}"
-        );
-        assert_eq!(
-            lines[3][0].1.last().map(String::as_str),
-            Some("meta.paragraph.markdown"),
-            "{closer:?}"
-        );
-    }
+#[rstest]
+#[case("...")]
+#[case("----")]
+#[case("  ---")]
+#[case("--- ")]
+fn front_matter_ends_at_three_dots_or_more_dashes(#[case] closer: &str) {
+    let lines = lex(&formatdoc! {"
+        ---
+        a: 1
+        {closer}
+        plain"});
+    assert_eq!(
+        lines[2][0].1.last().map(String::as_str),
+        Some("punctuation.definition.end.frontmatter"),
+        "{closer:?}"
+    );
+    assert_eq!(
+        lines[3][0].1.last().map(String::as_str),
+        Some("meta.paragraph.markdown"),
+        "{closer:?}"
+    );
 }
 
 #[test]

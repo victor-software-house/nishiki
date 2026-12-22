@@ -1,6 +1,5 @@
-use std::ops::Range;
-
 use indoc::indoc;
+use rstest::rstest;
 
 use crate::test_support::leaves::{LeafRow, leaf_in, merge_by_leaf};
 use crate::{Language, test_support};
@@ -48,40 +47,52 @@ fn a_mode_reads_the_whole_line_before_the_tag() {
     assert_eq!(leaf_in(&row, "b"), "variable.other.readwrite.ts");
 }
 
+/// The scopes of an `{#each}` tag's expression.
+const EACH: [&str; 5] = [
+    "source.svelte",
+    "meta.special.each.svelte",
+    "meta.special.start.svelte",
+    "meta.embedded.expression.svelte",
+    "source.ts",
+];
+
+/// The scopes of a brace that opens destructuring in an `{#each}` tag.
+const EACH_BRACE: [&str; 6] = [
+    "source.svelte",
+    "meta.special.each.svelte",
+    "meta.special.start.svelte",
+    "meta.embedded.expression.svelte",
+    "source.ts",
+    "punctuation.definition.binding-pattern.object.ts",
+];
+
 /// An `{#each}` tag left open contains the next line's `{c}` as destructuring.
 /// After its `}`, the destructuring rule opens at `{/each}` and closes there
 /// without advancing, so the rest of the line keeps its scopes, as in Shiki.
 /// The next line goes on inside it.
-#[test]
-fn destructuring_that_closes_without_advancing_stops_the_line() {
+/// Each case is the scopes of the tokens over bytes `from..to` of a line.
+#[rstest]
+#[case(1, 0, 1, &EACH_BRACE)]
+#[case(1, 3, 10, &EACH)]
+#[case(2, 0, 2, &EACH)]
+fn destructuring_that_closes_without_advancing_stops_the_line(
+    #[case] row: usize,
+    #[case] from: usize,
+    #[case] to: usize,
+    #[case] want: &[&str],
+) {
     let text = indoc! {"
         {#each a as b
         {c}{/each}
         d}"};
     let rows = test_support::rows::lex(Language::Svelte, text);
-    let tag = [
-        "source.svelte",
-        "meta.special.each.svelte",
-        "meta.special.start.svelte",
-        "meta.embedded.expression.svelte",
-        "source.ts",
-    ];
-    let brace = [
-        &tag[..],
-        &["punctuation.definition.binding-pattern.object.ts"],
-    ]
-    .concat();
-    let cases: [(usize, Range<usize>, &[&str]); 3] =
-        [(1, 0..1, &brace), (1, 3..10, &tag), (2, 0..2, &tag)];
-    for (row, bytes, want) in cases {
-        let mut start = 0;
-        for (token, scopes) in &rows[row] {
-            let end = start + token.len();
-            if start < bytes.end && bytes.start < end {
-                assert_eq!(scopes, want, "{token:?} on line {row}");
-            }
-            start = end;
+    let mut start = 0;
+    for (token, scopes) in &rows[row] {
+        let end = start + token.len();
+        if start < to && from < end {
+            assert_eq!(scopes, want, "{token:?} on line {row}");
         }
+        start = end;
     }
 }
 
@@ -102,46 +113,74 @@ fn scopes_at(rows: &[test_support::rows::Row], row: usize, at: usize) -> &[Strin
 /// The body's end, `</`, closes it, and the string goes on.
 /// A `>` at the end of that line opens the body again, so the next lines
 /// stay in it, as in Shiki.
-#[test]
-fn a_gt_in_a_language_tags_attribute_opens_its_body() {
-    let text = indoc! {r#"
-        <script lang=">let one: number = 1;</script>
-        <script lang="coffee">
-        x = 1"#};
-    let rows = test_support::rows::lex(Language::Svelte, text);
-    let string = [
+#[rstest]
+#[case(
+    0,
+    15,
+    &[
         "source.svelte",
         "meta.script.svelte",
         "meta.tag.start.svelte",
         "meta.attribute.lang.svelte",
         "string.quoted.svelte",
-    ];
-    let body = [&string[..], &["meta.embedded.block.svelte", "source.js"]].concat();
-    let cases: [(usize, usize, Vec<&str>); 4] = [
-        (
-            0,
-            15,
-            [&body[..], &["meta.var.expr.js", "storage.type.js"]].concat(),
-        ),
-        (0, 36, string.to_vec()),
-        (
-            1,
-            0,
-            [
-                &body[..],
-                &["meta.tag.js", "punctuation.definition.tag.begin.js"],
-            ]
-            .concat(),
-        ),
-        (
-            2,
-            2,
-            [&body[..], &["meta.tag.js", "meta.jsx.children.js"]].concat(),
-        ),
-    ];
-    for (row, at, want) in cases {
-        assert_eq!(scopes_at(&rows, row, at), want, "byte {at} of line {row}");
-    }
+        "meta.embedded.block.svelte",
+        "source.js",
+        "meta.var.expr.js",
+        "storage.type.js",
+    ],
+)]
+#[case(
+    0,
+    36,
+    &[
+        "source.svelte",
+        "meta.script.svelte",
+        "meta.tag.start.svelte",
+        "meta.attribute.lang.svelte",
+        "string.quoted.svelte",
+    ],
+)]
+#[case(
+    1,
+    0,
+    &[
+        "source.svelte",
+        "meta.script.svelte",
+        "meta.tag.start.svelte",
+        "meta.attribute.lang.svelte",
+        "string.quoted.svelte",
+        "meta.embedded.block.svelte",
+        "source.js",
+        "meta.tag.js",
+        "punctuation.definition.tag.begin.js",
+    ],
+)]
+#[case(
+    2,
+    2,
+    &[
+        "source.svelte",
+        "meta.script.svelte",
+        "meta.tag.start.svelte",
+        "meta.attribute.lang.svelte",
+        "string.quoted.svelte",
+        "meta.embedded.block.svelte",
+        "source.js",
+        "meta.tag.js",
+        "meta.jsx.children.js",
+    ],
+)]
+fn a_gt_in_a_language_tags_attribute_opens_its_body(
+    #[case] row: usize,
+    #[case] at: usize,
+    #[case] want: &[&str],
+) {
+    let text = indoc! {r#"
+        <script lang=">let one: number = 1;</script>
+        <script lang="coffee">
+        x = 1"#};
+    let rows = test_support::rows::lex(Language::Svelte, text);
+    assert_eq!(scopes_at(&rows, row, at), want, "byte {at} of line {row}");
 }
 
 /// A style tag's attribute value opens a CSS body the same way.

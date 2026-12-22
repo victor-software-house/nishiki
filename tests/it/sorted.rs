@@ -5,12 +5,12 @@
 
 use std::fmt::Debug;
 use std::fs;
-use std::path::Path;
+
+use crate::common::repository_path;
 
 /// The text of `path`, relative to the repository root.
 fn read(path: &str) -> String {
-    let root = option_env!("NISHIKI_WORKSPACE_ROOT").unwrap_or(env!("CARGO_MANIFEST_DIR"));
-    fs::read_to_string(Path::new(root).join(path)).unwrap_or_else(|error| panic!("{path}: {error}"))
+    fs::read_to_string(repository_path(path)).unwrap_or_else(|error| panic!("{path}: {error}"))
 }
 
 /// The lines of `text` between the line `open` and the next line `close`.

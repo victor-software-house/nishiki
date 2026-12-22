@@ -3,6 +3,8 @@
 use std::collections::BTreeSet;
 
 use nishiki_textmate::__internal::table::{Grammar, NONE};
+#[cfg(feature = "lang-haml")]
+use rstest::rstest;
 
 use super::{SHIPPED, table};
 #[cfg(feature = "lang-haml")]
@@ -132,14 +134,12 @@ fn the_handing_captures_are_the_captures_that_reach_a_hand_off() {
     );
 }
 
-/// HAML's filters hand their whole region to Ruby, JavaScript, CSS and
-/// Markdown. No rule of HAML's stands around their include. A line of Ruby
-/// code, `= expr`, keeps HAML's rules before the include and after it.
+/// Each hand-off of HAML's table: its language, and how many rules stand before
+/// and after the include.
 #[cfg(feature = "lang-haml")]
-#[test]
-fn haml_hands_its_filters_over_whole() {
+fn haml_hand_offs() -> Vec<(Language, usize, usize)> {
     let grammar = table("haml");
-    let hand_offs: Vec<(Language, usize, usize)> = grammar
+    grammar
         .hand_offs
         .iter()
         .map(|hand_off| {
@@ -149,18 +149,31 @@ fn haml_hands_its_filters_over_whole() {
                 grammar.lists[hand_off.after].rules.len(),
             )
         })
-        .collect();
-    for filter in [
-        Language::Ruby,
-        Language::JavaScript,
-        Language::Css,
-        Language::Markdown,
-    ] {
-        assert!(
-            hand_offs.contains(&(filter, 0, 0)),
-            "{filter:?}'s filter: {hand_offs:?}"
-        );
-    }
+        .collect()
+}
+
+/// HAML's filters hand their whole region to Ruby, JavaScript, CSS and
+/// Markdown. No rule of HAML's stands around their include.
+#[cfg(feature = "lang-haml")]
+#[rstest]
+#[case(Language::Ruby)]
+#[case(Language::JavaScript)]
+#[case(Language::Css)]
+#[case(Language::Markdown)]
+fn haml_hands_its_filters_over_whole(#[case] filter: Language) {
+    let hand_offs = haml_hand_offs();
+    assert!(
+        hand_offs.contains(&(filter, 0, 0)),
+        "{filter:?}'s filter: {hand_offs:?}"
+    );
+}
+
+/// A line of Ruby code, `= expr`, keeps HAML's rules before the include and
+/// after it.
+#[cfg(feature = "lang-haml")]
+#[test]
+fn haml_keeps_its_rules_around_a_line_of_ruby_code() {
+    let hand_offs = haml_hand_offs();
     assert!(
         hand_offs
             .iter()

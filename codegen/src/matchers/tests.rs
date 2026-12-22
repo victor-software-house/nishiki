@@ -2,6 +2,7 @@
 
 use nishiki::unstable::regex::{Anchor, Dialect, parse};
 use quote::{format_ident, quote};
+use rstest::rstest;
 
 use super::chars::Chars;
 use super::patterns::BeginBackref;
@@ -90,20 +91,17 @@ fn a_pattern_that_starts_with_an_anchor_is_tested_before_its_call() {
     assert_eq!(leading(r"\bfoo"), None);
 }
 
-#[test]
-fn a_boundary_with_a_settled_side_reads_the_other() {
+#[rstest]
+#[case("iflx.word_before(pos){", true)]
+#[case("lx.word_at(pos).is_some()", true)]
+#[case("lx.boundary(pos)", false)]
+fn a_boundary_with_a_settled_side_reads_the_other(#[case] needle: &str, #[case] expected: bool) {
     let code = written(r"\b([A-Z_a-z][0-9A-Z_a-z]*)\b(?=\s*[({])");
-    for (needle, expected) in [
-        ("iflx.word_before(pos){", true),
-        ("lx.word_at(pos).is_some()", true),
-        ("lx.boundary(pos)", false),
-    ] {
-        assert_eq!(
-            code.contains(needle),
-            expected,
-            "unexpected presence of {needle:?} in {code}"
-        );
-    }
+    assert_eq!(
+        code.contains(needle),
+        expected,
+        "unexpected presence of {needle:?} in {code}"
+    );
 }
 
 #[test]
@@ -134,35 +132,20 @@ fn the_field_pattern_skips_past_its_run() {
     assert_eq!(skip_reach(r".?([.\w]+)x"), Some(4));
 }
 
-#[test]
-fn a_pattern_with_no_exact_skip_has_none() {
-    for (regex, why) in [
-        (r"\G\s*([.\w]+)\s+x", "`\\G` reads where the search began"),
-        (r"(a)?([.\w]+)\1", "a back-reference reads a group"),
-        (
-            r"(?!a)([.\w]+)x",
-            "a lookahead in `P` holds at some starts only",
-        ),
-        (
-            r"\b([.\w]+)x",
-            "an assertion in `P` holds at some starts only",
-        ),
-        (
-            r"(?>\s*)([.\w]+)x",
-            "an atomic group can refuse the empty path",
-        ),
-        (r"([.\w]++)x", "a possessive run gives nothing back"),
-        (r"(?:ab)*([.\w]+)x", "`k` has no bound"),
-        (r"a([.\w]+)x", "`P` does not match empty"),
-        (r"([.\w]{1,9})x", "the run has an upper bound"),
-        (
-            r"\s*(syntax)\s*(=)",
-            "the scan already passes a run of blanks",
-        ),
-    ] {
-        assert_eq!(skip_reach(regex), None, "{regex}: {why}");
-        assert!(!written(regex).contains("Skip::probe"), "{regex}: {why}");
-    }
+#[rstest]
+#[case(r"\G\s*([.\w]+)\s+x", "`\\G` reads where the search began")]
+#[case(r"(a)?([.\w]+)\1", "a back-reference reads a group")]
+#[case(r"(?!a)([.\w]+)x", "a lookahead in `P` holds at some starts only")]
+#[case(r"\b([.\w]+)x", "an assertion in `P` holds at some starts only")]
+#[case(r"(?>\s*)([.\w]+)x", "an atomic group can refuse the empty path")]
+#[case(r"([.\w]++)x", "a possessive run gives nothing back")]
+#[case(r"(?:ab)*([.\w]+)x", "`k` has no bound")]
+#[case(r"a([.\w]+)x", "`P` does not match empty")]
+#[case(r"([.\w]{1,9})x", "the run has an upper bound")]
+#[case(r"\s*(syntax)\s*(=)", "the scan already passes a run of blanks")]
+fn a_pattern_with_no_exact_skip_has_none(#[case] regex: &str, #[case] why: &str) {
+    assert_eq!(skip_reach(regex), None, "{regex}: {why}");
+    assert!(!written(regex).contains("Skip::probe"), "{regex}: {why}");
 }
 
 #[test]
@@ -177,19 +160,16 @@ fn drops_the_dot_arm_of_the_field_pattern() {
     assert_eq!(covered_arms(r"a?[a-z]*"), 1);
 }
 
-#[test]
-fn keeps_an_arm_the_run_does_not_cover() {
-    for (regex, why) in [
-        (r"\.?\w+", "the dot is outside the run's class"),
-        (r"(\.)?[.\w]+", "a group sits around the arm"),
-        (r"\.?([.\w]+)", "a group sits around the run"),
-        (r"\.?[.\w]{1,3}", "the run has an upper bound"),
-        (r"\.?[.\w]+?", "the arm is preferred but the run is lazy"),
-        (r"\.?[.\w]++", "the run is possessive"),
-        (r"(?<=\.?[.\w]+)a", "a lookbehind is left alone"),
-    ] {
-        assert_eq!(covered_arms(regex), 0, "{regex}: {why}");
-    }
+#[rstest]
+#[case(r"\.?\w+", "the dot is outside the run's class")]
+#[case(r"(\.)?[.\w]+", "a group sits around the arm")]
+#[case(r"\.?([.\w]+)", "a group sits around the run")]
+#[case(r"\.?[.\w]{1,3}", "the run has an upper bound")]
+#[case(r"\.?[.\w]+?", "the arm is preferred but the run is lazy")]
+#[case(r"\.?[.\w]++", "the run is possessive")]
+#[case(r"(?<=\.?[.\w]+)a", "a lookbehind is left alone")]
+fn keeps_an_arm_the_run_does_not_cover(#[case] regex: &str, #[case] why: &str) {
+    assert_eq!(covered_arms(regex), 0, "{regex}: {why}");
 }
 
 #[test]
@@ -214,25 +194,19 @@ fn every_written_line_fits_the_width() {
     }
 }
 
-#[test]
-fn a_pattern_the_lexer_cannot_test_has_no_matcher() {
-    for (regex, why) in [
-        (r"\Afoo", "`\\A` holds only at the start of the first line"),
-        (
-            r"(?:a|)+b",
-            "the regex engine counts an empty turn toward the least",
-        ),
-        (r"b(?:c?){2,}d", "the same, for a least of two"),
-        (
-            r"(?:xa*?)*c",
-            "a turn's first match takes no `a`, and only the longest run of `a` can succeed",
-        ),
-    ] {
-        assert!(
-            matcher(regex, &format_ident!("m"), &[], None, Options::default()).is_err(),
-            "{regex}: {why}"
-        );
-    }
+#[rstest]
+#[case(r"\Afoo", "`\\A` holds only at the start of the first line")]
+#[case(r"(?:a|)+b", "the regex engine counts an empty turn toward the least")]
+#[case(r"b(?:c?){2,}d", "the same, for a least of two")]
+#[case(
+    r"(?:xa*?)*c",
+    "a turn's first match takes no `a`, and only the longest run of `a` can succeed"
+)]
+fn a_pattern_the_lexer_cannot_test_has_no_matcher(#[case] regex: &str, #[case] why: &str) {
+    assert!(
+        matcher(regex, &format_ident!("m"), &[], None, Options::default()).is_err(),
+        "{regex}: {why}"
+    );
 }
 
 #[test]

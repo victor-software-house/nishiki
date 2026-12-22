@@ -1,3 +1,5 @@
+use rstest::rstest;
+
 use super::grammar::{LONGEST_UNIT, UNITS};
 use crate::test_support::leaves::{LeafRow, leaf_in, merge_by_leaf};
 use crate::{Language, test_support};
@@ -154,102 +156,97 @@ fn the_long_s_is_an_s_where_the_grammar_ignores_case() {
 /// Under `(?i)`, one character then matches two or three letters of a word of
 /// the grammar's lists.
 /// Each case is Shiki's answer on the line.
-#[test]
-fn a_multi_letter_case_fold_stands_for_its_letters() {
-    for (line, token, scope) in [
-        ("\u{fb01}eldset {}", "\u{fb01}eldset", "entity.name.tag.css"),
-        ("PROGRE\u{1e9e} {}", "PROGRE\u{1e9e}", "entity.name.tag.css"),
-        (
-            "a:ho\u{fb06} {}",
-            "ho\u{fb06}",
-            "entity.other.attribute-name.pseudo-class.css",
-        ),
-        (
-            "a:nth-la\u{fb06}-child(2) {}",
-            "nth-la\u{fb06}-child",
-            "entity.other.attribute-name.pseudo-class.css",
-        ),
-        (
-            "a::\u{fb01}rst-letter {}",
-            "\u{fb01}rst-letter",
-            "entity.other.attribute-name.pseudo-element.css",
-        ),
-        (
-            "a{color:corn\u{fb02}owerblue}",
-            "corn\u{fb02}owerblue",
-            "support.constant.color.w3c-extended-color-name.css",
-        ),
-        (
-            "a{su\u{fb03}x:1}",
-            "su\u{fb03}x",
-            "support.type.property-name.css",
-        ),
-        (
-            "a{b:di\u{fb00}erence}",
-            "di\u{fb00}erence",
-            "support.constant.property-value.css",
-        ),
-        (
-            "a{b:\u{fb05}atic}",
-            "\u{fb05}atic",
-            "support.constant.property-value.css",
-        ),
-        (
-            "a{font-family:sy\u{fb06}em-ui}",
-            "sy\u{fb06}em-ui",
-            "support.constant.font-name.css",
-        ),
-        (
-            "@media embo\u{df}ed {}",
-            "embo\u{df}ed",
-            "invalid.deprecated.constant.media.css",
-        ),
-        (
-            "a{b:\u{fb06}eps(1)}",
-            "\u{fb06}eps",
-            "support.function.timing-function.css",
-        ),
-        (
-            "@counter-\u{fb06}yle x {}",
-            "counter-\u{fb06}yle",
-            "keyword.control.at-rule.counter-style.css",
-        ),
-    ] {
-        assert_eq!(leaf_in(&lex(line), token), scope, "{line:?}");
-    }
-    for (line, token) in [
-        ("a{b:di\u{fb03}erence}", "di\u{fb03}erence"),
-        ("a{b:foo\u{fb01}}", "foo\u{fb01}"),
-    ] {
-        assert_eq!(
-            leaf_in(&lex(line), token),
-            "meta.property-value.css",
-            "{line:?}: the fold's letters must all match"
-        );
-    }
+#[rstest]
+#[case("\u{fb01}eldset {}", "\u{fb01}eldset", "entity.name.tag.css")]
+#[case("PROGRE\u{1e9e} {}", "PROGRE\u{1e9e}", "entity.name.tag.css")]
+#[case(
+    "a:ho\u{fb06} {}",
+    "ho\u{fb06}",
+    "entity.other.attribute-name.pseudo-class.css"
+)]
+#[case(
+    "a:nth-la\u{fb06}-child(2) {}",
+    "nth-la\u{fb06}-child",
+    "entity.other.attribute-name.pseudo-class.css"
+)]
+#[case(
+    "a::\u{fb01}rst-letter {}",
+    "\u{fb01}rst-letter",
+    "entity.other.attribute-name.pseudo-element.css"
+)]
+#[case(
+    "a{color:corn\u{fb02}owerblue}",
+    "corn\u{fb02}owerblue",
+    "support.constant.color.w3c-extended-color-name.css"
+)]
+#[case("a{su\u{fb03}x:1}", "su\u{fb03}x", "support.type.property-name.css")]
+#[case(
+    "a{b:di\u{fb00}erence}",
+    "di\u{fb00}erence",
+    "support.constant.property-value.css"
+)]
+#[case(
+    "a{b:\u{fb05}atic}",
+    "\u{fb05}atic",
+    "support.constant.property-value.css"
+)]
+#[case(
+    "a{font-family:sy\u{fb06}em-ui}",
+    "sy\u{fb06}em-ui",
+    "support.constant.font-name.css"
+)]
+#[case(
+    "@media embo\u{df}ed {}",
+    "embo\u{df}ed",
+    "invalid.deprecated.constant.media.css"
+)]
+#[case(
+    "a{b:\u{fb06}eps(1)}",
+    "\u{fb06}eps",
+    "support.function.timing-function.css"
+)]
+#[case(
+    "@counter-\u{fb06}yle x {}",
+    "counter-\u{fb06}yle",
+    "keyword.control.at-rule.counter-style.css"
+)]
+fn a_multi_letter_case_fold_stands_for_its_letters(
+    #[case] line: &str,
+    #[case] token: &str,
+    #[case] scope: &str,
+) {
+    assert_eq!(leaf_in(&lex(line), token), scope, "{line:?}");
+}
+
+/// A fold matches only where all its letters do.
+#[rstest]
+#[case("a{b:di\u{fb03}erence}", "di\u{fb03}erence")]
+#[case("a{b:foo\u{fb01}}", "foo\u{fb01}")]
+fn a_multi_letter_case_fold_that_spells_other_letters_matches_no_word(
+    #[case] line: &str,
+    #[case] token: &str,
+) {
+    assert_eq!(
+        leaf_in(&lex(line), token),
+        "meta.property-value.css",
+        "{line:?}"
+    );
 }
 
 /// The grammar names a unit `keyword.other.unit.${2:/downcase}.css`, and
 /// JavaScript's `toLowerCase` keeps `ſ` but lowers the Kelvin sign to `k`.
 /// Each case is Shiki's answer on the line.
-#[test]
-fn a_unit_spelled_with_a_fold_is_named_from_its_text_lowered() {
-    for (line, token, scope) in [
-        ("a{b:1\u{17f}}", "\u{17f}", "keyword.other.unit.\u{17f}.css"),
-        (
-            "a{b:500m\u{17f}}",
-            "m\u{17f}",
-            "keyword.other.unit.m\u{17f}.css",
-        ),
-        (
-            "a{b:1\u{212a}HZ}",
-            "\u{212a}HZ",
-            "keyword.other.unit.khz.css",
-        ),
-        ("a{b:1MS}", "MS", "keyword.other.unit.ms.css"),
-    ] {
-        assert_eq!(leaf_in(&lex(line), token), scope, "{line:?}");
-    }
+#[rstest]
+#[case("a{b:1\u{17f}}", "\u{17f}", "keyword.other.unit.\u{17f}.css")]
+#[case("a{b:500m\u{17f}}", "m\u{17f}", "keyword.other.unit.m\u{17f}.css")]
+#[case("a{b:1\u{212a}HZ}", "\u{212a}HZ", "keyword.other.unit.khz.css")]
+#[case("a{b:1MS}", "MS", "keyword.other.unit.ms.css")]
+fn a_unit_spelled_with_a_fold_is_named_from_its_text_lowered(
+    #[case] line: &str,
+    #[case] token: &str,
+    #[case] scope: &str,
+) {
+    assert_eq!(leaf_in(&lex(line), token), scope, "{line:?}");
 }
 
 #[test]
@@ -272,12 +269,15 @@ fn charset_is_the_charset_rule_on_the_first_line_only() {
 /// that could be a property, such as `mark`, `font` or `mask`.
 /// An upper-case `Mark` that nothing on its line ends as a declaration
 /// therefore starts a selector too.
-#[test]
-fn a_shared_name_in_upper_case_starts_a_selector() {
-    for name in ["mark", "Mark", "MARK", "Font", "Mask"] {
-        let rows = lex_lines(&["a {", &format!("  {name} it"), "}"]);
-        assert_eq!(leaf_in(&rows[1], name), "entity.name.tag.css", "{name}");
-    }
+#[rstest]
+#[case("mark")]
+#[case("Mark")]
+#[case("MARK")]
+#[case("Font")]
+#[case("Mask")]
+fn a_shared_name_in_upper_case_starts_a_selector(#[case] name: &str) {
+    let rows = lex_lines(&["a {", &format!("  {name} it"), "}"]);
+    assert_eq!(leaf_in(&rows[1], name), "entity.name.tag.css", "{name}");
 }
 
 /// The unit table is sorted for its binary search.
@@ -322,12 +322,13 @@ fn every_unit_of_the_table_is_named() {
 /// That contains while no unit has letters that a fold of the same length
 /// spells.
 /// Those folds are `ss` for `ß`, `ffi` for `ﬃ` and `ffl` for `ﬄ`.
-#[test]
-fn no_unit_holds_letters_a_fold_of_their_length_spells() {
+#[rstest]
+#[case("ss")]
+#[case("ffi")]
+#[case("ffl")]
+fn no_unit_holds_letters_a_fold_of_their_length_spells(#[case] letters: &str) {
     for unit in UNITS {
-        for letters in ["ss", "ffi", "ffl"] {
-            assert!(!unit.contains(letters), "{unit:?} holds {letters:?}");
-        }
+        assert!(!unit.contains(letters), "{unit:?} holds {letters:?}");
     }
 }
 
@@ -349,15 +350,15 @@ fn neighbouring_escapes_keep_their_own_scopes() {
 /// lookbehind \s and the class [^\x00-\x7F] both hold.
 /// It opens and closes there without advancing, so it keeps the rest of the
 /// line.
-#[test]
-fn a_selector_opens_at_a_wide_space_after_another() {
-    for space in ["\u{a0}", "\u{3000}"] {
-        let row = lex(&format!("CSS{}", space.repeat(3)));
-        let expected = [
-            ("CSS".to_owned(), "meta.selector.css".to_owned()),
-            (space.to_owned(), "source.css".to_owned()),
-            (space.repeat(2), "meta.selector.css".to_owned()),
-        ];
-        assert_eq!(row, expected, "{space:?}");
-    }
+#[rstest]
+#[case("\u{a0}")]
+#[case("\u{3000}")]
+fn a_selector_opens_at_a_wide_space_after_another(#[case] space: &str) {
+    let row = lex(&format!("CSS{}", space.repeat(3)));
+    let expected = [
+        ("CSS".to_owned(), "meta.selector.css".to_owned()),
+        (space.to_owned(), "source.css".to_owned()),
+        (space.repeat(2), "meta.selector.css".to_owned()),
+    ];
+    assert_eq!(row, expected, "{space:?}");
 }

@@ -1,26 +1,30 @@
 //! Hostile lines and fences for the rust lexer, under the default limits.
 
 use nishiki::{Highlighter, Language, Limit, Limits, State, Work};
+use rstest::rstest;
 
-use super::lex;
+use super::{hostile_line, lex};
 
-#[test]
-fn hostile_lines_finish_within_the_default_limits() {
+#[rstest]
+#[case("", "/*", 100_000, "")]
+#[case("", "f(", 100_000, "")]
+#[case("", "a::<", 100_000, "")]
+fn hostile_lines_finish_within_the_default_limits(
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] count: usize,
+    #[case] suffix: &str,
+) {
     let mut highlighter = Highlighter::new(Language::Rust);
-    for line in [
-        "/*".repeat(100_000),
-        "f(".repeat(100_000),
-        "a::<".repeat(100_000),
-    ] {
-        let (rows, _) = lex(&mut highlighter, &[&line]);
-        let report = rows[0].1;
-        assert!(
-            report.limits().all(|limit| limit == Limit::Depth),
-            "{:?} reached {:?}",
-            &line[..8],
-            report.limits().collect::<Vec<_>>()
-        );
-    }
+    let line = hostile_line(prefix, unit, count, suffix);
+    let (rows, _) = lex(&mut highlighter, &[&line]);
+    let report = rows[0].1;
+    assert!(
+        report.limits().all(|limit| limit == Limit::Depth),
+        "{:?} reached {:?}",
+        &line[..8],
+        report.limits().collect::<Vec<_>>()
+    );
 }
 
 #[test]

@@ -4,45 +4,49 @@
 //! with tokens that cover it, rather than running on.
 
 use nishiki::{Highlighter, Language, Limit};
+use rstest::rstest;
 
-use super::lex;
+use super::{hostile_line, lex};
 
-#[test]
-fn hostile_astro_lines_finish_within_the_default_limits() {
+#[rstest]
+#[case("", "{", 12_000, "")]
+#[case("{ ", "{a: ", 3_000, "")]
+#[case("", "<", 12_000, "")]
+#[case("", "<a ", 4_000, "")]
+#[case("", "</", 6_000, "")]
+#[case("", "<!--", 3_000, "")]
+#[case("<div ", r#"a="b" "#, 2_000, ">")]
+#[case("<div ", r#"onclick="x" "#, 1_000, ">")]
+#[case(r#"<div onclick=""#, "a /* b */ ", 1_000, r#"">"#)]
+#[case("<div onclick='", "// ", 4_000, "'>")]
+#[case("<div title=`", "${a} \\n ", 1_000, "`>")]
+#[case("<div title=`", "${", 6_000, "`>")]
+#[case(r#"<script lang="ts" "#, r#"x="a>b" "#, 1_000, ">")]
+#[case("<script ", r#"type="x" "#, 1_000, ">")]
+#[case("<pre ", "a ", 6_000, "is:raw>")]
+#[case("<", "a", 12_000, "is:raw>")]
+#[case("", "&amp;", 2_000, "")]
+#[case("&", "a", 12_000, ";")]
+#[case("", "&#1", 4_000, "")]
+#[case("", "onclick", 2_000, "\u{e9}")]
+#[case("", "\u{a0}", 4_000, "x")]
+#[case("", "x", 12_000, "")]
+fn hostile_astro_lines_finish_within_the_default_limits(
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] count: usize,
+    #[case] suffix: &str,
+) {
     let mut highlighter = Highlighter::new(Language::Astro);
-    for line in [
-        "{".repeat(12_000),
-        format!("{{ {}", "{a: ".repeat(3_000)),
-        "<".repeat(12_000),
-        "<a ".repeat(4_000),
-        "</".repeat(6_000),
-        "<!--".repeat(3_000),
-        format!("<div {}>", r#"a="b" "#.repeat(2_000)),
-        format!("<div {}>", r#"onclick="x" "#.repeat(1_000)),
-        format!(r#"<div onclick="{}">"#, "a /* b */ ".repeat(1_000)),
-        format!("<div onclick='{}'>", "// ".repeat(4_000)),
-        format!("<div title=`{}`>", "${a} \\n ".repeat(1_000)),
-        format!("<div title=`{}`>", "${".repeat(6_000)),
-        format!(r#"<script lang="ts" {}>"#, r#"x="a>b" "#.repeat(1_000)),
-        format!("<script {}>", r#"type="x" "#.repeat(1_000)),
-        format!("<pre {}is:raw>", "a ".repeat(6_000)),
-        format!("<{}is:raw>", "a".repeat(12_000)),
-        "&amp;".repeat(2_000),
-        format!("&{};", "a".repeat(12_000)),
-        "&#1".repeat(4_000),
-        format!("{}\u{e9}", "onclick".repeat(2_000)),
-        format!("{}x", "\u{a0}".repeat(4_000)),
-        "x".repeat(12_000),
-    ] {
-        let (rows, _) = lex(&mut highlighter, &[&line]);
-        let report = rows[0].1;
-        assert!(
-            report
-                .limits()
-                .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
-            "{:?} reached {:?}",
-            line.chars().take(4).collect::<String>(),
-            report.limits().collect::<Vec<_>>()
-        );
-    }
+    let line = hostile_line(prefix, unit, count, suffix);
+    let (rows, _) = lex(&mut highlighter, &[&line]);
+    let report = rows[0].1;
+    assert!(
+        report
+            .limits()
+            .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
+        "{:?} reached {:?}",
+        line.chars().take(4).collect::<String>(),
+        report.limits().collect::<Vec<_>>()
+    );
 }

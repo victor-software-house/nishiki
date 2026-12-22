@@ -6,58 +6,62 @@
 use std::iter;
 
 use nishiki::{Highlighter, Language, Limit};
+use rstest::rstest;
 
-use super::lex;
+use super::{hostile_line, lex};
 
-#[test]
-fn hostile_r_lines_finish_within_the_default_limits() {
+#[rstest]
+#[case("", "(", 12_000, "")]
+#[case("", "{", 12_000, "")]
+#[case("", "[", 12_000, "")]
+#[case("", "f(", 6_000, "")]
+#[case("", r#"""#, 12_000, "")]
+#[case("", "'", 12_000, "")]
+#[case("", "`", 12_000, "")]
+#[case(r#"r""#, "-", 12_000, "(")]
+#[case(r#"r""#, "-", 12_000, r#"(x)-""#)]
+#[case("", r#"r"("#, 4_000, "")]
+#[case("", "%", 12_000, "")]
+#[case("", "%in% ", 2_400, "")]
+#[case("", "\\", 12_000, "")]
+#[case("", "\\\\x", 4_000, "")]
+#[case("#' ", "_a ", 4_000, "")]
+#[case("#' ", "*a ", 4_000, "")]
+#[case("#' ", "__a ", 3_000, "")]
+#[case("#' ", "**a ", 3_000, "")]
+#[case("#' ", "[a::", 3_000, "")]
+#[case("#' ", "`a\\", 3_000, "")]
+#[case("#' ", "<a", 6_000, "")]
+#[case("#' @param ", "a,", 6_000, "")]
+#[case("#' ", "@", 12_000, "")]
+#[case("#' @examplesIf ", "f(", 4_000, "")]
+#[case("", "é", 6_000, "")]
+#[case("", "x\u{301}", 4_000, "")]
+#[case("", "pkg::", 2_400, "")]
+#[case("", "a ", 6_000, "=")]
+#[case("function(", "a,", 6_000, "")]
+#[case("", " ", 12_000, "#")]
+#[case("", "1e", 6_000, "")]
+#[case("", "0x", 6_000, "")]
+#[case("", "x", 12_000, "")]
+fn hostile_r_lines_finish_within_the_default_limits(
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] count: usize,
+    #[case] suffix: &str,
+) {
     let mut highlighter = Highlighter::new(Language::R);
-    for line in [
-        "(".repeat(12_000),
-        "{".repeat(12_000),
-        "[".repeat(12_000),
-        "f(".repeat(6_000),
-        r#"""#.repeat(12_000),
-        "'".repeat(12_000),
-        "`".repeat(12_000),
-        format!(r#"r"{}("#, "-".repeat(12_000)),
-        format!(r#"r"{}(x)-""#, "-".repeat(12_000)),
-        r#"r"("#.repeat(4_000),
-        "%".repeat(12_000),
-        "%in% ".repeat(2_400),
-        "\\".repeat(12_000),
-        "\\\\x".repeat(4_000),
-        format!("#' {}", "_a ".repeat(4_000)),
-        format!("#' {}", "*a ".repeat(4_000)),
-        format!("#' {}", "__a ".repeat(3_000)),
-        format!("#' {}", "**a ".repeat(3_000)),
-        format!("#' {}", "[a::".repeat(3_000)),
-        format!("#' {}", "`a\\".repeat(3_000)),
-        format!("#' {}", "<a".repeat(6_000)),
-        format!("#' @param {}", "a,".repeat(6_000)),
-        format!("#' {}", "@".repeat(12_000)),
-        format!("#' @examplesIf {}", "f(".repeat(4_000)),
-        "é".repeat(6_000),
-        "x\u{301}".repeat(4_000),
-        "pkg::".repeat(2_400),
-        format!("{}=", "a ".repeat(6_000)),
-        format!("function({}", "a,".repeat(6_000)),
-        format!("{}#", " ".repeat(12_000)),
-        "1e".repeat(6_000),
-        "0x".repeat(6_000),
-        "x".repeat(12_000),
-    ] {
-        let (rows, _) = lex(&mut highlighter, &[&line]);
-        let report = rows[0].1;
-        assert!(
-            report
-                .limits()
-                .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
-            "{:?} reached {:?}",
-            line.chars().take(4).collect::<String>(),
-            report.limits().collect::<Vec<_>>()
-        );
-    }
+    let line = hostile_line(prefix, unit, count, suffix);
+    let (rows, _) = lex(&mut highlighter, &[&line]);
+    let report = rows[0].1;
+    assert!(
+        report
+            .limits()
+            .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
+        "{:?} reached {:?}",
+        line.chars().take(4).collect::<String>(),
+        report.limits().collect::<Vec<_>>()
+    );
 }
 
 /// A fence that a roxygen comment never closes contains every line after it.

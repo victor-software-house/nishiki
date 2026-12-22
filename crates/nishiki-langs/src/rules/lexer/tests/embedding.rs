@@ -3,6 +3,9 @@
 
 use std::cell::{Cell, RefCell};
 
+#[cfg(feature = "lang-javascript")]
+use rstest::rstest;
+
 #[cfg(any(feature = "lang-javascript", feature = "lang-rust"))]
 use super::super::Lexer;
 #[cfg(any(
@@ -17,6 +20,8 @@ use super::named::AFTER;
 use super::named::inner_start;
 use super::named::{Named, NamedKept, Rule};
 use crate::Language;
+#[cfg(feature = "lang-javascript")]
+use crate::Token;
 use crate::arena::Arena;
 #[cfg(any(
     feature = "lang-javascript",
@@ -198,14 +203,10 @@ fn named_buffers(scratch: &mut scratch::Scratch) -> &mut Scratch<Named> {
         .expect("the slot holds Named's buffers")
 }
 
-/// `@@1 x @@2` contains two groups that JavaScript lexes again, deferred to
-/// where the line hands control back.
-/// Each group's tokens take its placeholder's place, the second group's
-/// first, so the tokens still end in order and cover the line.
-/// Inside each group the digit is JavaScript's number.
+/// Lexes `@@1 x @@2`, which contains two groups that JavaScript lexes again,
+/// deferred to where the line hands control back.
 #[cfg(feature = "lang-javascript")]
-#[test]
-fn deferred_groups_take_the_tokens_of_their_language() {
+fn lex_deferred_groups() -> (Arena, Vec<Token>, LineReport) {
     let mut arena = Arena::new(None, &TABLES);
     let state = arena
         .push(ROOT, Named::rule_code(Rule::Root), 0, ROOT)
@@ -218,18 +219,34 @@ fn deferred_groups_take_the_tokens_of_their_language() {
     let mut cx = Context::new(&mut scratch, &mut arena, &limits, &mut out, &mut report);
     let line = Line::new("@@1 x @@2", 0);
     let _ = lex_embedding::<Named>(&mut cx, line, state, named_buffers).state();
+    (arena, out, report)
+}
+
+/// Each group's tokens take its placeholder's place, the second group's
+/// first, so the tokens still end in order and cover the line.
+#[cfg(feature = "lang-javascript")]
+#[test]
+fn deferred_groups_take_the_tokens_of_their_language() {
+    let (_, out, report) = lex_deferred_groups();
     let ends: Vec<usize> = out.iter().map(|token| token.end()).collect();
     assert!(ends.windows(2).all(|pair| pair[0] < pair[1]), "{ends:?}");
     assert_eq!(ends.last(), Some(&9), "{ends:?}");
     assert!(report.is_complete());
-    for end in [3, 9] {
-        let digit = out
-            .iter()
-            .find(|token| token.end() == end)
-            .expect("a token ends after each digit");
-        let names: Vec<&str> = arena.scopes(digit.stack().raw()).collect();
-        assert!(names.contains(&"constant.numeric.decimal.js"), "{names:?}");
-    }
+}
+
+/// Inside each deferred group the digit is JavaScript's number.
+#[cfg(feature = "lang-javascript")]
+#[rstest]
+#[case::first_group(3)]
+#[case::second_group(9)]
+fn a_digit_in_a_deferred_group_is_its_languages_number(#[case] end: usize) {
+    let (arena, out, _) = lex_deferred_groups();
+    let digit = out
+        .iter()
+        .find(|token| token.end() == end)
+        .expect("a token ends after each digit");
+    let names: Vec<&str> = arena.scopes(digit.stack().raw()).collect();
+    assert!(names.contains(&"constant.numeric.decimal.js"), "{names:?}");
 }
 
 /// Lexes the line `bytes` of [`Named`] from `state`, which must stop for

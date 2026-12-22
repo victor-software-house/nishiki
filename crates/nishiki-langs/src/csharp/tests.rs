@@ -1,5 +1,7 @@
 //! Tests of the C# lexer.
 
+use rstest::rstest;
+
 use crate::arena::Arena;
 use crate::csharp::engine::CSharp;
 use crate::csharp::grammar::Pattern;
@@ -17,33 +19,33 @@ fn answer(arena: &mut Arena, pattern: Pattern, case: &Case<'_>) -> Option<(usize
 /// Oniguruma does, which `oracle/onig.ts` gave for each case.
 /// The type's last part takes them all and gives back one to `\s+`.
 /// So the type's group keeps all but the last.
-#[test]
-fn a_foreach_type_keeps_all_but_the_last_blank_before_the_name() {
+#[rstest]
+#[case("int x in xs", (0, 3), (4, 5))]
+#[case("int  x in xs", (0, 4), (5, 6))]
+#[case("int\t \tx in xs", (0, 5), (6, 7))]
+#[case("List<int>   x in xs", (0, 11), (12, 13))]
+#[case("int?  x in xs", (0, 5), (6, 7))]
+#[case("int[]  x in xs", (0, 6), (7, 8))]
+#[case("c  ent in source)", (0, 2), (3, 6))]
+fn a_foreach_type_keeps_all_but_the_last_blank_before_the_name(
+    #[case] text: &str,
+    #[case] ty: (usize, usize),
+    #[case] name: (usize, usize),
+) {
     let mut arena = Arena::new(None, &TABLES);
-    let cases = [
-        ("int x in xs", (0, 3), (4, 5)),
-        ("int  x in xs", (0, 4), (5, 6)),
-        ("int\t \tx in xs", (0, 5), (6, 7)),
-        ("List<int>   x in xs", (0, 11), (12, 13)),
-        ("int?  x in xs", (0, 5), (6, 7)),
-        ("int[]  x in xs", (0, 6), (7, 8)),
-        ("c  ent in source)", (0, 2), (3, 6)),
-    ];
-    for (text, ty, name) in cases {
-        let case = Case {
-            text,
-            p: 0,
-            anchor: Anchor::Free,
-            after: After::LineFeed,
-        };
-        let (_, captures) = answer(&mut arena, Pattern::ForeachStatementAt1At1, &case)
-            .unwrap_or_else(|| panic!("no match in {text:?}"));
-        assert_eq!(
-            (captures[3], captures[8]),
-            (Some(ty), Some(name)),
-            "{text:?}"
-        );
-    }
+    let case = Case {
+        text,
+        p: 0,
+        anchor: Anchor::Free,
+        after: After::LineFeed,
+    };
+    let (_, captures) = answer(&mut arena, Pattern::ForeachStatementAt1At1, &case)
+        .unwrap_or_else(|| panic!("no match in {text:?}"));
+    assert_eq!(
+        (captures[3], captures[8]),
+        (Some(ty), Some(name)),
+        "{text:?}"
+    );
 }
 
 #[cfg(feature = "json")]

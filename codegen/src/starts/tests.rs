@@ -1,6 +1,7 @@
 use nishiki::unstable::codegen::starts::{
     BackrefStart, Start, can_match_empty, start, takes_one_blank,
 };
+use rstest::rstest;
 
 /// Where a match of `regex` can start, with back references at a quote.
 fn quoted(regex: &str) -> Start {
@@ -75,55 +76,69 @@ fn a_lookahead_or_an_optional_atom_can_match_the_empty_text() {
 
 /// An anchor, a negative lookahead or an optional atom can match where no
 /// byte follows.
-#[test]
-fn an_anchor_a_negative_lookahead_or_an_optional_atom_can_match_at_the_end() {
-    for regex in [
-        "$",
-        r"\z",
-        "(?=$)",
-        "(?!x)",
-        "a?",
-        r"(;)|(?=[)}]|$)",
-        r"(\w*)\1",
-    ] {
-        assert!(quoted(regex).matches_at_end, "{regex}");
-    }
+#[rstest]
+#[case("$")]
+#[case(r"\z")]
+#[case("(?=$)")]
+#[case("(?!x)")]
+#[case("a?")]
+#[case(r"(;)|(?=[)}]|$)")]
+#[case(r"(\w*)\1")]
+fn an_anchor_a_negative_lookahead_or_an_optional_atom_can_match_at_the_end(#[case] regex: &str) {
+    assert!(quoted(regex).matches_at_end, "{regex}");
 }
 
 /// A lookahead that needs a byte cannot match where no byte follows.
-#[test]
-fn a_lookahead_that_needs_a_byte_cannot_match_at_the_end() {
-    for regex in ["(?=<<)", r"(?=\n)", "(?=[)}])", r"\b\w+", r"(?<=\{)(\s+)"] {
-        assert!(!quoted(regex).matches_at_end, "{regex}");
-    }
+#[rstest]
+#[case("(?=<<)")]
+#[case(r"(?=\n)")]
+#[case("(?=[)}])")]
+#[case(r"\b\w+")]
+#[case(r"(?<=\{)(\s+)")]
+fn a_lookahead_that_needs_a_byte_cannot_match_at_the_end(#[case] regex: &str) {
+    assert!(!quoted(regex).matches_at_end, "{regex}");
 }
 
 /// A lookbehind that needs a byte cannot match at the start of the line.
-#[test]
-fn a_lookbehind_that_needs_a_byte_cannot_match_at_the_line_start() {
-    for regex in [r"(?<=\.)foo", r"(?<=\w)x", "(?<=ab)x", "(?:(?<=,)|(?<=;))x"] {
-        assert!(!quoted(regex).places.line_start, "{regex}");
-    }
-    for regex in [r"(?<=^|\s)x", r"(?<=\.)?x", r"x|(?<=\.)y", r"(?<!\.)x"] {
-        assert!(quoted(regex).places.line_start, "{regex}");
-    }
+#[rstest]
+#[case(r"(?<=\.)foo")]
+#[case(r"(?<=\w)x")]
+#[case("(?<=ab)x")]
+#[case("(?:(?<=,)|(?<=;))x")]
+fn a_lookbehind_that_needs_a_byte_cannot_match_at_the_line_start(#[case] regex: &str) {
+    assert!(!quoted(regex).places.line_start, "{regex}");
+}
+
+/// A lookbehind that can hold with no byte before it, or that a match can skip,
+/// can match at the start of the line.
+#[rstest]
+#[case(r"(?<=^|\s)x")]
+#[case(r"(?<=\.)?x")]
+#[case(r"x|(?<=\.)y")]
+#[case(r"(?<!\.)x")]
+fn a_lookbehind_that_needs_no_byte_can_match_at_the_line_start(#[case] regex: &str) {
+    assert!(quoted(regex).places.line_start, "{regex}");
 }
 
 /// A lookbehind of one character with no word character cannot match inside
 /// a word.
-#[test]
-fn a_lookbehind_of_one_non_word_character_cannot_match_inside_a_word() {
-    for regex in [
-        r"(?<=\.)foo",
-        r"(?<=[,(])\s*x",
-        r"(?<=\{)(\s+)",
-        r"(?<=\W)x",
-    ] {
-        assert!(!quoted(regex).places.in_word, "{regex}");
-    }
-    for regex in [r"(?<=\w)x", "(?<=[a.])x", "(?<=..)x", "(?<=.)x"] {
-        assert!(quoted(regex).places.in_word, "{regex}");
-    }
+#[rstest]
+#[case(r"(?<=\.)foo")]
+#[case(r"(?<=[,(])\s*x")]
+#[case(r"(?<=\{)(\s+)")]
+#[case(r"(?<=\W)x")]
+fn a_lookbehind_of_one_non_word_character_cannot_match_inside_a_word(#[case] regex: &str) {
+    assert!(!quoted(regex).places.in_word, "{regex}");
+}
+
+/// A lookbehind that a word character can satisfy can match inside a word.
+#[rstest]
+#[case(r"(?<=\w)x")]
+#[case("(?<=[a.])x")]
+#[case("(?<=..)x")]
+#[case("(?<=.)x")]
+fn a_lookbehind_that_a_word_character_satisfies_can_match_inside_a_word(#[case] regex: &str) {
+    assert!(quoted(regex).places.in_word, "{regex}");
 }
 
 /// A lookbehind or `\b` after an item that can take the next byte leaves the
@@ -140,16 +155,13 @@ fn a_lookbehind_or_a_boundary_after_an_item_that_can_take_a_byte_leaves_the_star
 
 /// A back reference or a call that can match empty can match where no byte
 /// follows.
-#[test]
-fn a_back_reference_or_a_call_that_can_match_empty_can_match_at_the_end() {
-    for regex in [
-        r"(\w*)\1",
-        r"(?<n>a*)\k<n>",
-        r"(?<n>a*)\g<n>",
-        r"(a*)(?=\1)",
-    ] {
-        assert!(any(regex).matches_at_end, "{regex}");
-    }
+#[rstest]
+#[case(r"(\w*)\1")]
+#[case(r"(?<n>a*)\k<n>")]
+#[case(r"(?<n>a*)\g<n>")]
+#[case(r"(a*)(?=\1)")]
+fn a_back_reference_or_a_call_that_can_match_empty_can_match_at_the_end(#[case] regex: &str) {
+    assert!(any(regex).matches_at_end, "{regex}");
 }
 
 /// A back reference in a lookahead that needs a byte cannot match at the end.
@@ -166,26 +178,24 @@ fn a_back_reference_behind_a_needed_byte_cannot_match_at_the_end() {
 }
 
 /// A back reference that can repeat an empty capture can match at the end.
-#[test]
-fn a_back_reference_that_can_repeat_an_empty_capture_can_match_at_the_end() {
-    for regex in [r"(a?)\1", r"(?:x|())\1", r"(?=(a?))\1"] {
-        assert!(any(regex).matches_at_end, "{regex}");
-    }
+#[rstest]
+#[case(r"(a?)\1")]
+#[case(r"(?:x|())\1")]
+#[case(r"(?=(a?))\1")]
+fn a_back_reference_that_can_repeat_an_empty_capture_can_match_at_the_end(#[case] regex: &str) {
+    assert!(any(regex).matches_at_end, "{regex}");
 }
 
 /// Every form of a call or a back reference keeps a match where no byte
 /// follows.
-#[test]
-fn every_form_of_a_call_or_a_back_reference_keeps_a_match_at_the_end() {
-    for regex in [
-        r"(?<n>a*)\g'n'",
-        r"(?<n>a*)\k'n'",
-        r"(a*)\g<-1>",
-        r"(a*)\g<1>",
-        r"a*\g<0>",
-    ] {
-        assert!(any(regex).matches_at_end, "{regex}");
-    }
+#[rstest]
+#[case(r"(?<n>a*)\g'n'")]
+#[case(r"(?<n>a*)\k'n'")]
+#[case(r"(a*)\g<-1>")]
+#[case(r"(a*)\g<1>")]
+#[case(r"a*\g<0>")]
+fn every_form_of_a_call_or_a_back_reference_keeps_a_match_at_the_end(#[case] regex: &str) {
+    assert!(any(regex).matches_at_end, "{regex}");
 }
 
 /// A call of the group it sits in is not followed.
@@ -257,20 +267,24 @@ fn a_pattern_kept_out_of_words_for_an_earlier_start_is_tried_where_the_scan_star
 
 /// A run after a lookaround cannot move a match inside a word to the word's
 /// start.
-#[test]
-fn a_run_after_a_lookaround_cannot_move_a_match_to_the_words_start() {
-    for regex in [
-        r"(?=b)\w*\b-",
-        r"(?<=a)\w*\b-",
-        r"(?=b)(?:\w*)\b-",
-        r"(?:(?=b)|-)\w*\b-",
-        r"(?:-?(?=b))\w*\b-",
-    ] {
-        assert!(any(regex).places.in_word, "{regex}");
-    }
-    for regex in [r"-?\w*\b-", r"\w*\b-", r"(?:\w*)\b-"] {
-        assert!(!any(regex).places.in_word, "{regex}");
-    }
+#[rstest]
+#[case(r"(?=b)\w*\b-")]
+#[case(r"(?<=a)\w*\b-")]
+#[case(r"(?=b)(?:\w*)\b-")]
+#[case(r"(?:(?=b)|-)\w*\b-")]
+#[case(r"(?:-?(?=b))\w*\b-")]
+fn a_run_after_a_lookaround_cannot_move_a_match_to_the_words_start(#[case] regex: &str) {
+    assert!(any(regex).places.in_word, "{regex}");
+}
+
+/// A run with no lookaround before it moves a match inside a word to the word's
+/// start.
+#[rstest]
+#[case(r"-?\w*\b-")]
+#[case(r"\w*\b-")]
+#[case(r"(?:\w*)\b-")]
+fn a_run_with_no_lookaround_before_it_moves_a_match_to_the_words_start(#[case] regex: &str) {
+    assert!(!any(regex).places.in_word, "{regex}");
 }
 
 /// A reversed interval such as `{1,0}` is an optional repeat, as Oniguruma
@@ -301,13 +315,18 @@ fn an_insensitive_lookbehind_that_holds_a_word_class_keeps_out_of_words() {
 
 /// A lookbehind of `\B` or `\G` can hold inside a word, so a match after it
 /// can start there.
-/// One of `\b` or `^` cannot.
-#[test]
-fn a_lookbehind_of_an_anchor_keeps_out_of_words_only_where_the_anchor_cannot_hold() {
-    for regex in [r"(?<=\B)x", r"(?<=\G)x"] {
-        assert!(quoted(regex).places.in_word, "{regex}");
-    }
-    for regex in [r"(?<=\b)x", r"(?<=^)x"] {
-        assert!(!quoted(regex).places.in_word, "{regex}");
-    }
+#[rstest]
+#[case(r"(?<=\B)x")]
+#[case(r"(?<=\G)x")]
+fn a_lookbehind_of_an_anchor_that_holds_in_a_word_can_match_inside_a_word(#[case] regex: &str) {
+    assert!(quoted(regex).places.in_word, "{regex}");
+}
+
+/// A lookbehind of `\b` or `^` cannot hold inside a word, so no match after it
+/// starts there.
+#[rstest]
+#[case(r"(?<=\b)x")]
+#[case(r"(?<=^)x")]
+fn a_lookbehind_of_an_anchor_that_cannot_hold_in_a_word_keeps_out_of_words(#[case] regex: &str) {
+    assert!(!quoted(regex).places.in_word, "{regex}");
 }

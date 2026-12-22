@@ -320,55 +320,62 @@ fn measure_committed_flickers(language: Language, text: &str, stability: Stabili
     flickers
 }
 
+/// Asserts that streaming `text` under balanced stability never changes a
+/// scope it committed.
+fn assert_no_committed_flicker(language: Language, text: &str) {
+    let flickers = measure_committed_flickers(language, text, Stability::Balanced);
+    assert_eq!(
+        flickers, 0,
+        "{language:?} had {flickers} committed flickers"
+    );
+}
+
 #[test]
-fn balanced_stability_eliminates_lookahead_flicker_in_code_and_fences() {
-    let cases = [
-        (
-            Language::Rust,
-            indoc::indoc! {"
-                use alloc::vec::Vec;
-                fn main() {
-                    let x = a < b;
-                }
-            "},
-        ),
-        (
-            Language::Go,
-            indoc::indoc! {"
-                package main
-                func run(x int) {
-                    fmt.Println(x)
-                }
-            "},
-        ),
-        (
-            Language::Python,
-            indoc::indoc! {"
-                def compute(value):
-                    return value + 1
-            "},
-        ),
-        (
-            Language::Html,
-            "<div><span class=\"hi\">text</span></div>\n",
-        ),
-        (
-            Language::Markdown,
-            indoc::indoc! {"
-                See `code` and [link](https://example.com)
-                ```rust
-                use alloc::vec::Vec;
-                ```
-            "},
-        ),
-    ];
-    for (language, text) in cases {
-        let flickers = measure_committed_flickers(language, text, Stability::Balanced);
-        assert_eq!(
-            flickers, 0,
-            "{language:?} had {flickers} committed flickers"
-        );
-    }
+fn balanced_stability_eliminates_lookahead_flicker_in_rust() {
+    let text = indoc::indoc! {"
+        use alloc::vec::Vec;
+        fn main() {
+            let x = a < b;
+        }
+    "};
+    assert_no_committed_flicker(Language::Rust, text);
+}
+
+#[test]
+fn balanced_stability_eliminates_lookahead_flicker_in_go() {
+    let text = indoc::indoc! {"
+        package main
+        func run(x int) {
+            fmt.Println(x)
+        }
+    "};
+    assert_no_committed_flicker(Language::Go, text);
+}
+
+#[test]
+fn balanced_stability_eliminates_lookahead_flicker_in_python() {
+    let text = indoc::indoc! {"
+        def compute(value):
+            return value + 1
+    "};
+    assert_no_committed_flicker(Language::Python, text);
+}
+
+#[test]
+fn balanced_stability_eliminates_lookahead_flicker_in_html() {
+    let text = "<div><span class=\"hi\">text</span></div>\n";
+    assert_no_committed_flicker(Language::Html, text);
+}
+
+#[test]
+fn balanced_stability_eliminates_lookahead_flicker_in_markdown_fences() {
+    let text = indoc::indoc! {"
+        See `code` and [link](https://example.com)
+        ```rust
+        use alloc::vec::Vec;
+        ```
+    "};
+    assert_no_committed_flicker(Language::Markdown, text);
 }
 
 fn provisional_stable(freshness: Freshness) -> Option<usize> {

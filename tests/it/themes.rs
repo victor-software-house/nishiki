@@ -6,14 +6,15 @@
 use std::collections::BTreeSet;
 #[cfg(feature = "json")]
 use std::fs;
-#[cfg(feature = "json")]
-use std::path::Path;
 
 #[cfg(feature = "json")]
 use nishiki::Theme;
 use nishiki::themes;
 #[cfg(feature = "json")]
 use serde_json::Value;
+
+#[cfg(feature = "json")]
+use crate::common::repository_path;
 
 #[test]
 fn bundled_themes_resolve_through_facade() {
@@ -32,9 +33,7 @@ fn bundled_themes_resolve_through_facade() {
 #[cfg(feature = "json")]
 #[test]
 fn every_bundled_theme_matches_from_json_color_for_color() {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join("oracle/facts/shiki-themes.json");
+    let path = repository_path("oracle/facts/shiki-themes.json");
     let Ok(raw) = fs::read_to_string(&path) else {
         assert!(path.exists(), "missing {}", path.display());
         return;

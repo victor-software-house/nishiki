@@ -4,12 +4,12 @@
 //! has no entry.
 
 use std::fs;
-use std::path::Path;
+
+use crate::common::repository_path;
 
 /// The text of `path`, relative to the repository root.
 fn read(path: &str) -> String {
-    fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(path))
-        .unwrap_or_else(|error| panic!("{path}: {error}"))
+    fs::read_to_string(repository_path(path)).unwrap_or_else(|error| panic!("{path}: {error}"))
 }
 
 /// Where a line of the notices sits.

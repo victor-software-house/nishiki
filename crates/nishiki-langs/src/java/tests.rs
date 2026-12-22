@@ -1,5 +1,6 @@
 use indoc::indoc;
 use nishiki_core::{Limit, Limits};
+use rstest::rstest;
 
 use crate::test_support::rows::Row;
 use crate::{Highlighter, Language, State, test_support};
@@ -231,25 +232,25 @@ fn until(lines: &[&str]) -> Vec<(Option<usize>, usize)> {
     rows
 }
 
-#[test]
-fn embedded_java_halts_at_its_end_only_where_no_rule_is_open() {
-    for (line, halt) in [
-        ("int a = 1; %> b", Some(11)),
-        ("%>", Some(0)),
-        ("a %= 2 %> b", Some(7)),
-        (r#"String s = "%>"; %> b"#, Some(17)),
-        ("/* %> */ %> b", Some(9)),
-        ("// %> b %>", None),
-        ("int a = 1;", None),
-    ] {
-        let rows = until(&[line]);
-        assert_eq!(rows[0].0, halt, "{line:?}");
-        let covered = halt.unwrap_or(line.len());
-        assert_eq!(
-            rows[0].1, covered,
-            "the tokens stop at the halt in {line:?}"
-        );
-    }
+#[rstest]
+#[case("int a = 1; %> b", Some(11))]
+#[case("%>", Some(0))]
+#[case("a %= 2 %> b", Some(7))]
+#[case(r#"String s = "%>"; %> b"#, Some(17))]
+#[case("/* %> */ %> b", Some(9))]
+#[case("// %> b %>", None)]
+#[case("int a = 1;", None)]
+fn embedded_java_halts_at_its_end_only_where_no_rule_is_open(
+    #[case] line: &str,
+    #[case] halt: Option<usize>,
+) {
+    let rows = until(&[line]);
+    assert_eq!(rows[0].0, halt, "{line:?}");
+    let covered = halt.unwrap_or(line.len());
+    assert_eq!(
+        rows[0].1, covered,
+        "the tokens stop at the halt in {line:?}"
+    );
 }
 
 #[test]

@@ -1,50 +1,54 @@
 //! Hostile lines and fences for the make lexer, under the default limits.
 
 use nishiki::{Highlighter, Language, Limit, Limits, Work};
+use rstest::rstest;
 
-use super::lex;
+use super::{hostile_line, lex};
 
-#[test]
-fn hostile_make_lines_finish_within_the_default_limits() {
+#[rstest]
+#[case("", "$(", 100_000, "")]
+#[case("", "${", 100_000, "")]
+#[case("", "$($", 100_000, "")]
+#[case("", "$(a ", 100_000, "")]
+#[case("", "$(shell ", 50_000, "")]
+#[case("", "$(origin ", 50_000, "")]
+#[case("$(origin ", "a", 300_000, "")]
+#[case("$(origin ", " ", 300_000, " ")]
+#[case("$(MAKE", " ", 300_000, "")]
+#[case("", "$(a,(", 50_000, "")]
+#[case("", "$(call (", 50_000, "")]
+#[case("", "$(call {", 50_000, "")]
+#[case("", "\\\\", 100_000, "")]
+#[case("", "#", 300_000, "")]
+#[case("", " #", 100_000, "")]
+#[case("", "a:", 100_000, "")]
+#[case("", "a: ", 100_000, "")]
+#[case("", "a:=", 100_000, "")]
+#[case("", "a ", 100_000, " = x")]
+#[case("", "a+", 100_000, " = x")]
+#[case("\t", "@-+", 100_000, "")]
+#[case("define ", "x ", 100_000, "")]
+#[case("else ", "ifeq", 75_000, "")]
+#[case("else ", " ", 300_000, " x")]
+#[case("", "\u{a0}", 100_000, "")]
+#[case("", "$", 300_000, "")]
+#[case("", "x", 300_000, "")]
+fn hostile_make_lines_finish_within_the_default_limits(
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] count: usize,
+    #[case] suffix: &str,
+) {
     let mut highlighter = Highlighter::new(Language::Make);
-    for line in [
-        "$(".repeat(100_000),
-        "${".repeat(100_000),
-        "$($".repeat(100_000),
-        "$(a ".repeat(100_000),
-        "$(shell ".repeat(50_000),
-        "$(origin ".repeat(50_000),
-        format!("$(origin {}", "a".repeat(300_000)),
-        format!("$(origin {} ", " ".repeat(300_000)),
-        format!("$(MAKE{}", " ".repeat(300_000)),
-        "$(a,(".repeat(50_000),
-        "$(call (".repeat(50_000),
-        "$(call {".repeat(50_000),
-        "\\\\".repeat(100_000),
-        "#".repeat(300_000),
-        " #".repeat(100_000),
-        "a:".repeat(100_000),
-        "a: ".repeat(100_000),
-        "a:=".repeat(100_000),
-        format!("{} = x", "a ".repeat(100_000)),
-        format!("{} = x", "a+".repeat(100_000)),
-        format!("\t{}", "@-+".repeat(100_000)),
-        format!("define {}", "x ".repeat(100_000)),
-        format!("else {}", "ifeq".repeat(75_000)),
-        format!("else {} x", " ".repeat(300_000)),
-        "\u{a0}".repeat(100_000),
-        "$".repeat(300_000),
-        "x".repeat(300_000),
-    ] {
-        let (rows, _) = lex(&mut highlighter, &[&line]);
-        let report = rows[0].1;
-        assert!(
-            report.limits().all(|limit| limit == Limit::Depth),
-            "{:?} reached {:?}",
-            &line[..4],
-            report.limits().collect::<Vec<_>>()
-        );
-    }
+    let line = hostile_line(prefix, unit, count, suffix);
+    let (rows, _) = lex(&mut highlighter, &[&line]);
+    let report = rows[0].1;
+    assert!(
+        report.limits().all(|limit| limit == Limit::Depth),
+        "{:?} reached {:?}",
+        &line[..4],
+        report.limits().collect::<Vec<_>>()
+    );
 }
 
 #[test]

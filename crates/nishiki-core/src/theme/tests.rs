@@ -1,5 +1,7 @@
 use std::iter;
 
+use rstest::rstest;
+
 use super::*;
 
 fn rule(scope: &str, foreground: &str) -> ThemeRule {
@@ -200,67 +202,56 @@ fn css_variable_and_display_p3_colours_are_preserved_and_overridable() {
     assert_eq!(theme.background_css(ghost), Some("transparent"));
 }
 
-#[test]
-fn unsafe_and_named_css_colour_strings_are_rejected() {
-    let rejected = [
-        "red",
-        "rebeccapurple",
-        "a(x);}</style><script>alert(1)</script>()",
-        "x(1);background:url(//attacker)",
-        "url(//attacker/x.png)",
-        "URL(https://attacker.example/x)",
-        "var(--a, url(evil.png))",
-        "expression(alert(1))",
-        "var(--a, expression(1))",
-        "attr(data-color)",
-        "rgb(1 2 3) rgb(4 5 6)",
-        "var(--a))(",
-        "rgb(1 2 3 /* comment */)",
-        "var(--a/*x*/)",
-        r#"var(--a"onload=1)"#,
-    ];
-    let with_newline = indoc::indoc! {"
-        var(--a
-        )"};
-    let oversized = format!("var(--{})", "a".repeat(260));
-    let mut rules: Vec<ThemeRule> = rejected
-        .iter()
-        .enumerate()
-        .map(|(idx, value)| {
-            ThemeRule::new()
-                .with_scope(RuleScope::Selectors(format!("meta.bad{idx}")))
-                .with_foreground(*value)
-        })
-        .collect();
-    rules.push(
-        ThemeRule::new()
-            .with_scope(RuleScope::Selectors("meta.newline".into()))
-            .with_foreground(with_newline),
-    );
-    rules.push(
-        ThemeRule::new()
-            .with_scope(RuleScope::Selectors("meta.oversized".into()))
-            .with_foreground(oversized),
-    );
+/// Asserts that a rule whose colour is `value` leaves the inherited one.
+#[track_caller]
+fn assert_colour_is_rejected(value: &str) {
     let theme = Theme::new(
         ThemeSource::new()
             .with_editor_foreground("var(--shiki-fg)")
-            .with_rules(rules),
+            .with_rules(vec![rule("meta.bad", value)]),
     );
-    for (idx, value) in rejected.iter().enumerate() {
-        let scope = format!("meta.bad{idx}");
-        let style = theme.style([scope.as_str(), "source.rust"]);
-        assert_eq!(
-            theme.foreground_css(style),
-            Some("var(--shiki-fg)"),
-            "expected rejected value {value:?} to fall back to inherited colour"
-        );
-    }
-    for scope in ["meta.newline", "meta.oversized"] {
-        let style = theme.style([scope, "source.rust"]);
-        assert_eq!(theme.foreground_css(style), Some("var(--shiki-fg)"));
-    }
+    let style = theme.style(["meta.bad", "source.rust"]);
+    assert_eq!(
+        theme.foreground_css(style),
+        Some("var(--shiki-fg)"),
+        "expected rejected value {value:?} to fall back to inherited colour"
+    );
+}
 
+#[rstest]
+#[case("red")]
+#[case("rebeccapurple")]
+#[case("a(x);}</style><script>alert(1)</script>()")]
+#[case("x(1);background:url(//attacker)")]
+#[case("url(//attacker/x.png)")]
+#[case("URL(https://attacker.example/x)")]
+#[case("var(--a, url(evil.png))")]
+#[case("expression(alert(1))")]
+#[case("var(--a, expression(1))")]
+#[case("attr(data-color)")]
+#[case("rgb(1 2 3) rgb(4 5 6)")]
+#[case("var(--a))(")]
+#[case("rgb(1 2 3 /* comment */)")]
+#[case("var(--a/*x*/)")]
+#[case(r#"var(--a"onload=1)"#)]
+fn unsafe_and_named_css_colour_strings_are_rejected(#[case] value: &str) {
+    assert_colour_is_rejected(value);
+}
+
+#[test]
+fn a_css_colour_with_a_newline_is_rejected() {
+    assert_colour_is_rejected(indoc::indoc! {"
+        var(--a
+        )"});
+}
+
+#[test]
+fn an_oversized_css_colour_is_rejected() {
+    assert_colour_is_rejected(&format!("var(--{})", "a".repeat(260)));
+}
+
+#[test]
+fn safe_css_colour_functions_are_kept() {
     let nested = Theme::new(ThemeSource::new().with_rules(vec![
         ThemeRule::new()
             .with_scope(RuleScope::Selectors("keyword".into()))
@@ -326,8 +317,28 @@ fn cloning_a_theme_allocates_nothing() {
     );
 }
 
-#[test]
-fn baked_static_theme_matches_owned_theme_with_zero_allocations() {
+/// The static table that `owned` bakes to, with the given id and name.
+fn baked_table(owned: &Theme, id: u64, name: &'static str) -> &'static StaticTheme {
+    let mut pool = StringPool::new();
+    let baked = owned.bake(&mut pool).unwrap();
+    let strings: &'static str = Box::leak(pool.as_str().to_owned().into_boxed_str());
+    let bytes: &'static [u8] = Box::leak(baked.bytes.into_boxed_slice());
+    Box::leak(Box::new(StaticTheme {
+        id,
+        name,
+        color_scheme: owned.color_scheme(),
+        defaults: owned.defaults(),
+        keys: baked.keys,
+        strings,
+        bytes,
+        nodes_end: baked.nodes_end,
+        rules_end: baked.rules_end,
+        parents_end: baked.parents_end,
+    }))
+}
+
+/// A theme with nested, parent and child selectors, and its baked table.
+fn sample_dark() -> (Theme, &'static StaticTheme) {
     let owned = Theme::new(
         ThemeSource::new()
             .with_name("sample-dark")
@@ -343,29 +354,13 @@ fn baked_static_theme_matches_owned_theme_with_zero_allocations() {
                 rule("keyword.control", "#c586c080"),
             ]),
     );
-    let mut pool = StringPool::new();
-    let baked = match owned.bake(&mut pool) {
-        Ok(baked) => baked,
-        Err(err) => {
-            assert_eq!(err.to_string(), "");
-            return;
-        }
-    };
-    let strings: &'static str = Box::leak(pool.as_str().to_owned().into_boxed_str());
-    let bytes: &'static [u8] = Box::leak(baked.bytes.into_boxed_slice());
-    let static_table: &'static StaticTheme = Box::leak(Box::new(StaticTheme {
-        id: 7,
-        name: "sample-dark",
-        color_scheme: owned.color_scheme(),
-        defaults: owned.defaults(),
-        keys: baked.keys,
-        strings,
-        bytes,
-        nodes_end: baked.nodes_end,
-        rules_end: baked.rules_end,
-        parents_end: baked.parents_end,
-    }));
+    let table = baked_table(&owned, 7, "sample-dark");
+    (owned, table)
+}
 
+#[test]
+fn a_baked_static_theme_loads_with_zero_allocations() {
+    let (owned, static_table) = sample_dark();
     assert_eq!(
         nishiki_alloc_count::count(|| Theme::from_static(static_table)),
         0
@@ -376,33 +371,36 @@ fn baked_static_theme_matches_owned_theme_with_zero_allocations() {
     assert_eq!(static_theme.defaults(), owned.defaults());
     assert_ne!(static_theme.id(), owned.id());
     assert_eq!(static_theme.id() & STATIC_THEME_ID_BIT, STATIC_THEME_ID_BIT);
+}
+
+#[test]
+fn baking_a_static_theme_returns_error() {
+    let (_, static_table) = sample_dark();
+    let mut pool = StringPool::new();
     assert_eq!(
-        static_theme.bake(&mut pool).err(),
+        Theme::from_static(static_table).bake(&mut pool).err(),
         Some(BakeError::AlreadyStatic)
     );
+}
 
-    let stacks: &[&[&str]] = &[
-        &["source.rust"],
-        &["comment.line.double-slash", "source.rust"],
-        &["string.quoted.double.rust", "source.rust"],
-        &[
-            "string.quoted.single.rust",
-            "meta.block.rust",
-            "source.rust",
-        ],
-        &["string", "other", "meta.block", "source.rust"],
-        &["keyword.control.flow", "source.rust"],
-        &["strings.unmatched", "source.rust"],
-    ];
-    for &stack in stacks {
-        let want = owned.style(stack.iter().copied());
-        let mut got = owned.defaults();
-        let allocs = nishiki_alloc_count::count(|| {
-            got = static_theme.style(stack.iter().copied());
-        });
-        assert_eq!(allocs, 0);
-        assert_eq!(got, want, "mismatch for {stack:?}");
-    }
+#[rstest]
+#[case(&["source.rust"])]
+#[case(&["comment.line.double-slash", "source.rust"])]
+#[case(&["string.quoted.double.rust", "source.rust"])]
+#[case(&["string.quoted.single.rust", "meta.block.rust", "source.rust"])]
+#[case(&["string", "other", "meta.block", "source.rust"])]
+#[case(&["keyword.control.flow", "source.rust"])]
+#[case(&["strings.unmatched", "source.rust"])]
+fn baked_static_theme_matches_owned_theme_with_zero_allocations(#[case] stack: &[&str]) {
+    let (owned, static_table) = sample_dark();
+    let static_theme = Theme::from_static(static_table);
+    let want = owned.style(stack.iter().copied());
+    let mut got = owned.defaults();
+    let allocs = nishiki_alloc_count::count(|| {
+        got = static_theme.style(stack.iter().copied());
+    });
+    assert_eq!(allocs, 0);
+    assert_eq!(got, want, "mismatch for {stack:?}");
 }
 
 #[test]
@@ -452,65 +450,40 @@ fn malformed_static_theme_never_panics() {
     );
 }
 
-#[test]
-fn explain_reports_winning_selectors_for_owned_and_baked_themes() {
-    let source = ThemeSource::new()
-        .with_editor_foreground("#cccccc")
-        .with_editor_background("#1e1e1e")
-        .with_rules(vec![
-            ThemeRule::new()
-                .with_scope(RuleScope::Selectors("keyword".into()))
-                .with_foreground("#ff0000"),
-            ThemeRule::new()
-                .with_scope(RuleScope::Selectors("keyword.control".into()))
-                .with_foreground("#f97583")
-                .with_font_style("italic"),
-            ThemeRule::new()
-                .with_scope(RuleScope::Selectors("source.rust keyword.control".into()))
-                .with_foreground("#79b8ff"),
-        ]);
-    let owned = Theme::new(source);
-    let mut pool = StringPool::new();
-    let baked_data = match owned.bake(&mut pool) {
-        Ok(baked) => baked,
-        Err(err) => {
-            assert_eq!(err.to_string(), "");
-            return;
-        }
-    };
-    let strings: &'static str = Box::leak(pool.as_str().to_owned().into_boxed_str());
-    let bytes: &'static [u8] = Box::leak(baked_data.bytes.into_boxed_slice());
-    let static_theme = Box::leak(Box::new(StaticTheme {
-        id: 42,
-        name: "explain-test",
-        color_scheme: ColorScheme::Dark,
-        defaults: owned.defaults(),
-        keys: baked_data.keys,
-        strings,
-        bytes,
-        nodes_end: baked_data.nodes_end,
-        rules_end: baked_data.rules_end,
-        parents_end: baked_data.parents_end,
-    }));
-    let baked = Theme::from_static(static_theme);
+/// Asserts that `theme` explains `scopes` with the style it gives them, and
+/// names `selector` for both the colour and the font.
+#[track_caller]
+fn assert_explained(theme: &Theme, scopes: &[&str], selector: &str) {
+    let explained = theme.explain(scopes.iter().copied());
+    assert_eq!(explained.style, theme.style(scopes.iter().copied()));
+    assert_eq!(explained.foreground_selector.as_deref(), Some(selector));
+    assert_eq!(explained.font_selector.as_deref(), Some(selector));
+}
 
-    for theme in [&owned, &baked] {
-        let scopes = ["keyword.control.rust", "source.rust"];
-        let explained = theme.explain(scopes);
-        assert_eq!(explained.style, theme.style(scopes));
-        assert_eq!(
-            explained.foreground_selector.as_deref(),
-            Some("source.rust keyword.control")
-        );
-        assert_eq!(
-            explained.font_selector.as_deref(),
-            Some("source.rust keyword.control")
-        );
-
-        let py_scopes = ["keyword.control.flow.python", "source.python"];
-        let py = theme.explain(py_scopes);
-        assert_eq!(py.style, theme.style(py_scopes));
-        assert_eq!(py.foreground_selector.as_deref(), Some("keyword.control"));
-        assert_eq!(py.font_selector.as_deref(), Some("keyword.control"));
-    }
+#[rstest]
+#[case::with_a_parent(
+    &["keyword.control.rust", "source.rust"],
+    "source.rust keyword.control"
+)]
+#[case::without_a_parent(
+    &["keyword.control.flow.python", "source.python"],
+    "keyword.control"
+)]
+fn explain_reports_winning_selectors_for_owned_and_baked_themes(
+    #[case] scopes: &[&str],
+    #[case] selector: &str,
+) {
+    let owned = Theme::new(
+        ThemeSource::new()
+            .with_editor_foreground("#cccccc")
+            .with_editor_background("#1e1e1e")
+            .with_rules(vec![
+                rule("keyword", "#ff0000"),
+                rule("keyword.control", "#f97583").with_font_style("italic"),
+                rule("source.rust keyword.control", "#79b8ff"),
+            ]),
+    );
+    let baked = Theme::from_static(baked_table(&owned, 42, "explain-test"));
+    assert_explained(&owned, scopes, selector);
+    assert_explained(&baked, scopes, selector);
 }

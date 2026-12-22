@@ -8,12 +8,13 @@ use nishiki_core::__internal::context::Stopped;
 use nishiki_core::__internal::hand_off::HandOffCall;
 use nishiki_core::__internal::limits::Finished;
 use nishiki_core::{HandOffTarget, Highlighter, Stack, State, SyntaxIdentity, Token};
+use rstest::rstest;
 
 use super::{
     Grammar, Grammars, LINKED_TABLES, LinkKey, Reason, bytes, linked_table, static_grammar,
 };
 use crate::compile::link::LinkError;
-use crate::compile::{UnlinkedGrammar, UnlinkedRule, compile};
+use crate::compile::{CompileError, UnlinkedGrammar, UnlinkedRule, compile};
 
 /// A grammar with a keyword from its repository and a string with escapes.
 const DEMO: &str = indoc! {r##"
@@ -205,35 +206,35 @@ const INNER: &str = indoc! {r#"
 /// Each root links twice, once per insertion order, into two tables.
 /// Both tables lex its line the same.
 /// Each keyword gets its own grammar's scope, so each include resolved.
-#[test]
-fn two_grammars_that_include_each_other_link_in_either_order() {
+#[rstest]
+#[case::outer(OUTER, "outer { inner ( outer { inner } ) }")]
+#[case::inner(INNER, "inner ( outer { inner ( outer ) } )")]
+fn two_grammars_that_include_each_other_link_in_either_order(
+    #[case] root: &str,
+    #[case] line: &str,
+    #[values("outer", "inner")] word: &str,
+) {
     let outer = Grammar::from_json(OUTER).unwrap();
     let inner = Grammar::from_json(INNER).unwrap();
     let in_order: Grammars = [outer, inner].into_iter().collect();
     let reversed: Grammars = [inner, outer].into_iter().collect();
-    for (root, line) in [
-        (outer, "outer { inner ( outer { inner } ) }"),
-        (inner, "inner ( outer { inner ( outer ) } )"),
-    ] {
-        let mut first = Highlighter::for_grammar(root, &in_order).unwrap();
-        let mut second = Highlighter::for_grammar(root, &reversed).unwrap();
-        assert!(!ptr::eq(first.lexer().table, second.lexer().table));
-        let lexed = tokens(&mut first, line);
-        assert_eq!(lexed, tokens(&mut second, line), "{line}");
-        for word in ["outer", "inner"] {
-            let keyword = format!("keyword.{word}");
-            let found: Vec<&Vec<String>> = lexed
-                .iter()
-                .filter(|(text, _)| text == word)
-                .map(|(_, scopes)| scopes)
-                .collect();
-            assert_eq!(found.len(), 2, "{line}: {lexed:?}");
-            assert!(
-                found.iter().all(|scopes| scopes[0] == keyword),
-                "{line}: {lexed:?}"
-            );
-        }
-    }
+    let root = Grammar::from_json(root).unwrap();
+    let mut first = Highlighter::for_grammar(root, &in_order).unwrap();
+    let mut second = Highlighter::for_grammar(root, &reversed).unwrap();
+    assert!(!ptr::eq(first.lexer().table, second.lexer().table));
+    let lexed = tokens(&mut first, line);
+    assert_eq!(lexed, tokens(&mut second, line), "{line}");
+    let keyword = format!("keyword.{word}");
+    let found: Vec<&Vec<String>> = lexed
+        .iter()
+        .filter(|(text, _)| text == word)
+        .map(|(_, scopes)| scopes)
+        .collect();
+    assert_eq!(found.len(), 2, "{line}: {lexed:?}");
+    assert!(
+        found.iter().all(|scopes| scopes[0] == keyword),
+        "{line}: {lexed:?}"
+    );
 }
 
 #[test]
@@ -317,7 +318,11 @@ fn a_failed_link_keeps_no_entry() {
             .unwrap();
     let mut set = Grammars::new();
     set.hand_off(NO_HALT_TARGET);
-    linked_table(grammar, &set).unwrap_err();
+    let failed = linked_table(grammar, &set).unwrap_err();
+    assert!(
+        matches!(failed.0, Reason::Link(LinkError::NoHalt("no-halt-demo"))),
+        "{failed:?}"
+    );
     let tables = LINKED_TABLES.lock().unwrap();
     assert!(!tables.contains_key(&LinkKey::new(grammar, &set)));
 }
@@ -361,7 +366,15 @@ fn a_reversed_interval_repeats_at_most_once() {
 fn json_without_a_scope_fails() {
     let failed = Grammar::from_json(r#"{ "patterns": [] }"#).unwrap_err();
     assert!(matches!(failed.0, Reason::Compile(_)));
-    Grammar::from_json("not json").unwrap_err();
+}
+
+#[test]
+fn text_that_is_not_json_fails() {
+    let failed = Grammar::from_json("not json").unwrap_err();
+    assert!(
+        matches!(&failed.0, Reason::Compile(CompileError::Json(source)) if source.is_syntax()),
+        "{failed:?}"
+    );
 }
 
 #[test]
@@ -389,9 +402,16 @@ fn every_truncation_fails() {
     for end in 0..bytes.len() {
         assert!(bytes::read(&bytes[..end]).is_err(), "cut at {end}");
     }
-    let mut longer = bytes;
+}
+
+/// The header's length no longer matches the body, and the body starts at
+/// offset 16.
+#[test]
+fn bytes_past_the_end_fail() {
+    let mut longer = Grammar::from_json(DEMO).unwrap().to_bytes();
     longer.push(0);
-    bytes::read(&longer).unwrap_err();
+    let failed = bytes::read(&longer).unwrap_err();
+    assert!(matches!(failed, Reason::Malformed { at: 16 }), "{failed:?}");
 }
 
 #[test]
@@ -405,12 +425,15 @@ fn a_rule_index_out_of_range_fails() {
     ));
 }
 
+/// The top level names the rule twice, and the body that contains it starts at
+/// offset 16.
 #[test]
 fn a_rule_named_twice_fails() {
     let mut grammar = compile(DEMO).unwrap();
     let first = grammar.patterns[0];
     grammar.patterns.to_mut().push(first);
-    bytes::read(&bytes::write(&grammar)).unwrap_err();
+    let failed = bytes::read(&bytes::write(&grammar)).unwrap_err();
+    assert!(matches!(failed, Reason::Malformed { at: 16 }), "{failed:?}");
 }
 
 #[test]
@@ -430,15 +453,33 @@ fn a_repository_out_of_order_fails() {
     bytes::read(&bytes::write(&grammar)).unwrap();
 }
 
+/// Where the first rule of a grammar from [`grammar_of`] starts: after the
+/// header, the scope with its length, and the count of rules.
+const CRAFTED_RULES_AT: usize = 16 + 4 + "source.crafted".len() + 4;
+
+/// The bytes of a rule with one pattern and nothing else: twelve flags, three
+/// counts and one rule index.
+const ONE_PATTERN_RULE: usize = 12 + 3 * 4 + 4;
+
 #[test]
 fn a_rule_that_names_itself_fails() {
     let grammar = grammar_of(vec![UnlinkedRule {
         patterns: vec![0].into(),
         ..UnlinkedRule::default()
     }]);
-    bytes::read(&bytes::write(&grammar)).unwrap_err();
+    let failed = bytes::read(&bytes::write(&grammar)).unwrap_err();
+    assert!(
+        matches!(
+            failed,
+            Reason::Malformed {
+                at: CRAFTED_RULES_AT
+            }
+        ),
+        "{failed:?}"
+    );
 }
 
+/// The 128th rule sits at the limit, so the error names it for its child.
 #[test]
 fn rules_nested_past_the_depth_limit_fail() {
     let chain = |levels: usize| {
@@ -452,7 +493,11 @@ fn rules_nested_past_the_depth_limit_fail() {
         )
     };
     bytes::read(&bytes::write(&chain(128))).unwrap();
-    bytes::read(&bytes::write(&chain(129))).unwrap_err();
+    let failed = bytes::read(&bytes::write(&chain(129))).unwrap_err();
+    assert!(
+        matches!(failed, Reason::Malformed { at } if at == CRAFTED_RULES_AT + 127 * ONE_PATTERN_RULE),
+        "{failed:?}"
+    );
 }
 
 #[test]

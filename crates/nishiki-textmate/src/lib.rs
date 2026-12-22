@@ -117,8 +117,11 @@ pub mod __internal {
 #[doc = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/README.md"))]
 struct ReadmeDoctests;
 
+/// `relative` under the repository root, which `.cargo/config.toml` sets in
+/// `NISHIKI_WORKSPACE_ROOT`.
+/// Without it, the root is two levels above the package, where Cargo starts
+/// the tests.
 #[cfg(test)]
 pub(crate) fn workspace_path(relative: &str) -> PathBuf {
-    let root = option_env!("NISHIKI_WORKSPACE_ROOT").unwrap_or(env!("CARGO_MANIFEST_DIR"));
-    Path::new(root).join(relative)
+    Path::new(option_env!("NISHIKI_WORKSPACE_ROOT").unwrap_or("../..")).join(relative)
 }

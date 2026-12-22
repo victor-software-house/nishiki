@@ -1,4 +1,5 @@
 use indoc::indoc;
+use rstest::rstest;
 
 use crate::Language;
 use crate::test_support::rows;
@@ -82,208 +83,200 @@ fn a_type_gives_back_its_last_unicode_space_for_the_variable() {
 /// A space past ASCII is both a name character and \s, so a \s* or a \s+
 /// before a name gives its last such space back when no name starts after
 /// it, as Oniguruma backtracks.
-#[test]
-fn white_space_gives_its_last_unicode_space_to_a_name() {
-    let lines = [
-        "x;",
-        "\u{3000}\u{3000}:",
-        "\u{a0}\u{a0}:",
-        "A::\u{a0}();",
-        "$a->\u{3000}();",
-        "class\u{a0}\u{a0}{}",
-        "goto\u{3000}\u{3000};",
-    ];
-    let rows = lex(&lines.join("\n"));
-    let expected: [(usize, &[(&str, &str)]); 6] = [
+#[rstest]
+#[case(
+    1,
+    &[
+        ("\u{3000}", ""),
+        ("\u{3000}", "entity.name.goto-label.php"),
+        (":", ""),
+    ],
+)]
+#[case(
+    2,
+    &[
+        ("\u{a0}", ""),
+        ("\u{a0}", "entity.name.goto-label.php"),
+        (":", ""),
+    ],
+)]
+#[case(
+    3,
+    &[
+        ("A", "support.class.php"),
+        ("::", "keyword.operator.class.php"),
+        ("\u{a0}", "entity.name.function.php"),
         (
-            1,
-            &[
-                ("\u{3000}", ""),
-                ("\u{3000}", "entity.name.goto-label.php"),
-                (":", ""),
-            ],
+            "(",
+            "punctuation.definition.arguments.begin.bracket.round.php",
         ),
         (
-            2,
-            &[
-                ("\u{a0}", ""),
-                ("\u{a0}", "entity.name.goto-label.php"),
-                (":", ""),
-            ],
+            ")",
+            "punctuation.definition.arguments.end.bracket.round.php",
+        ),
+        (";", "punctuation.terminator.expression.php"),
+    ],
+)]
+#[case(
+    4,
+    &[
+        ("$", "punctuation.definition.variable.php"),
+        ("a", "variable.other.php"),
+        ("->", "keyword.operator.class.php"),
+        ("\u{3000}", "entity.name.function.php"),
+        (
+            "(",
+            "punctuation.definition.arguments.begin.bracket.round.php",
         ),
         (
-            3,
-            &[
-                ("A", "support.class.php"),
-                ("::", "keyword.operator.class.php"),
-                ("\u{a0}", "entity.name.function.php"),
-                (
-                    "(",
-                    "punctuation.definition.arguments.begin.bracket.round.php",
-                ),
-                (
-                    ")",
-                    "punctuation.definition.arguments.end.bracket.round.php",
-                ),
-                (";", "punctuation.terminator.expression.php"),
-            ],
+            ")",
+            "punctuation.definition.arguments.end.bracket.round.php",
         ),
-        (
-            4,
-            &[
-                ("$", "punctuation.definition.variable.php"),
-                ("a", "variable.other.php"),
-                ("->", "keyword.operator.class.php"),
-                ("\u{3000}", "entity.name.function.php"),
-                (
-                    "(",
-                    "punctuation.definition.arguments.begin.bracket.round.php",
-                ),
-                (
-                    ")",
-                    "punctuation.definition.arguments.end.bracket.round.php",
-                ),
-                (";", "punctuation.terminator.expression.php"),
-            ],
-        ),
-        (
-            5,
-            &[
-                ("class", "storage.type.class.php"),
-                ("\u{a0}", "meta.class.php"),
-                ("\u{a0}", "entity.name.type.class.php"),
-                ("{", "punctuation.definition.class.begin.bracket.curly.php"),
-                ("}", "punctuation.definition.class.end.bracket.curly.php"),
-            ],
-        ),
-        (
-            6,
-            &[
-                ("goto", "keyword.control.goto.php"),
-                ("\u{3000}", ""),
-                ("\u{3000}", "support.other.php"),
-                (";", "punctuation.terminator.expression.php"),
-            ],
-        ),
-    ];
-    for (row, tokens) in expected {
-        let got: Vec<(&str, &str)> = rows[row]
-            .iter()
-            .map(|(text, leaf)| (text.as_str(), leaf.as_str()))
-            .collect();
-        assert_eq!(got, tokens, "line {row}");
-    }
+        (";", "punctuation.terminator.expression.php"),
+    ],
+)]
+#[case(
+    5,
+    &[
+        ("class", "storage.type.class.php"),
+        ("\u{a0}", "meta.class.php"),
+        ("\u{a0}", "entity.name.type.class.php"),
+        ("{", "punctuation.definition.class.begin.bracket.curly.php"),
+        ("}", "punctuation.definition.class.end.bracket.curly.php"),
+    ],
+)]
+#[case(
+    6,
+    &[
+        ("goto", "keyword.control.goto.php"),
+        ("\u{3000}", ""),
+        ("\u{3000}", "support.other.php"),
+        (";", "punctuation.terminator.expression.php"),
+    ],
+)]
+fn white_space_gives_its_last_unicode_space_to_a_name(
+    #[case] row: usize,
+    #[case] tokens: &[(&str, &str)],
+) {
+    let rows = lex(indoc! {"
+        x;
+        \u{3000}\u{3000}:
+        \u{a0}\u{a0}:
+        A::\u{a0}();
+        $a->\u{3000}();
+        class\u{a0}\u{a0}{}
+        goto\u{3000}\u{3000};"});
+    let got: Vec<(&str, &str)> = rows[row]
+        .iter()
+        .map(|(text, leaf)| (text.as_str(), leaf.as_str()))
+        .collect();
+    assert_eq!(got, tokens, "line {row}");
 }
 
 /// A \s* or a \s+ before a name gives back each space until a name starts,
 /// past an ASCII space at the end of the run.
-#[test]
-fn white_space_gives_back_spaces_until_a_name_starts() {
-    let lines = [
-        "x;",
-        "\u{a0} :",
-        "A::\u{a0} ();",
-        "$a->\u{3000} ();",
-        "goto\u{a0} ;",
-        "class\u{a0} {}",
-    ];
-    let rows = lex(&lines.join("\n"));
-    let expected: [(usize, &[(&str, &str)]); 5] = [
-        (1, &[("\u{a0}", "entity.name.goto-label.php"), (" :", "")]),
+#[rstest]
+#[case(1, &[("\u{a0}", "entity.name.goto-label.php"), (" :", "")])]
+#[case(
+    2,
+    &[
+        ("A", "support.class.php"),
+        ("::", "keyword.operator.class.php"),
+        ("\u{a0}", "entity.name.function.php"),
+        (" ", "meta.method-call.static.php"),
         (
-            2,
-            &[
-                ("A", "support.class.php"),
-                ("::", "keyword.operator.class.php"),
-                ("\u{a0}", "entity.name.function.php"),
-                (" ", "meta.method-call.static.php"),
-                (
-                    "(",
-                    "punctuation.definition.arguments.begin.bracket.round.php",
-                ),
-                (
-                    ")",
-                    "punctuation.definition.arguments.end.bracket.round.php",
-                ),
-                (";", "punctuation.terminator.expression.php"),
-            ],
+            "(",
+            "punctuation.definition.arguments.begin.bracket.round.php",
         ),
         (
-            3,
-            &[
-                ("$", "punctuation.definition.variable.php"),
-                ("a", "variable.other.php"),
-                ("->", "keyword.operator.class.php"),
-                ("\u{3000}", "entity.name.function.php"),
-                (" ", "meta.method-call.php"),
-                (
-                    "(",
-                    "punctuation.definition.arguments.begin.bracket.round.php",
-                ),
-                (
-                    ")",
-                    "punctuation.definition.arguments.end.bracket.round.php",
-                ),
-                (";", "punctuation.terminator.expression.php"),
-            ],
+            ")",
+            "punctuation.definition.arguments.end.bracket.round.php",
+        ),
+        (";", "punctuation.terminator.expression.php"),
+    ],
+)]
+#[case(
+    3,
+    &[
+        ("$", "punctuation.definition.variable.php"),
+        ("a", "variable.other.php"),
+        ("->", "keyword.operator.class.php"),
+        ("\u{3000}", "entity.name.function.php"),
+        (" ", "meta.method-call.php"),
+        (
+            "(",
+            "punctuation.definition.arguments.begin.bracket.round.php",
         ),
         (
-            4,
-            &[
-                ("goto\u{a0}", "constant.other.php"),
-                (" ", ""),
-                (";", "punctuation.terminator.expression.php"),
-            ],
+            ")",
+            "punctuation.definition.arguments.end.bracket.round.php",
         ),
-        (
-            5,
-            &[
-                ("class", "storage.type.php"),
-                ("\u{a0}", "constant.other.php"),
-                (" ", ""),
-                ("{", "punctuation.definition.begin.bracket.curly.php"),
-                ("}", "punctuation.definition.end.bracket.curly.php"),
-            ],
-        ),
-    ];
-    for (row, tokens) in expected {
-        let got: Vec<(&str, &str)> = rows[row]
-            .iter()
-            .map(|(text, leaf)| (text.as_str(), leaf.as_str()))
-            .collect();
-        assert_eq!(got, tokens, "line {row}");
-    }
+        (";", "punctuation.terminator.expression.php"),
+    ],
+)]
+#[case(
+    4,
+    &[
+        ("goto\u{a0}", "constant.other.php"),
+        (" ", ""),
+        (";", "punctuation.terminator.expression.php"),
+    ],
+)]
+#[case(
+    5,
+    &[
+        ("class", "storage.type.php"),
+        ("\u{a0}", "constant.other.php"),
+        (" ", ""),
+        ("{", "punctuation.definition.begin.bracket.curly.php"),
+        ("}", "punctuation.definition.end.bracket.curly.php"),
+    ],
+)]
+fn white_space_gives_back_spaces_until_a_name_starts(
+    #[case] row: usize,
+    #[case] tokens: &[(&str, &str)],
+) {
+    let rows = lex(indoc! {"
+        x;
+        \u{a0} :
+        A::\u{a0} ();
+        $a->\u{3000} ();
+        goto\u{a0} ;
+        class\u{a0} {}"});
+    let got: Vec<(&str, &str)> = rows[row]
+        .iter()
+        .map(|(text, leaf)| (text.as_str(), leaf.as_str()))
+        .collect();
+    assert_eq!(got, tokens, "line {row}");
 }
 
-#[test]
-fn a_heredoc_label_after_unicode_white_space_closes_it() {
-    let lines = [
-        "$x = <<<EOT",
-        "hi",
-        "\u{a0}EOT;",
-        "$y = <<<'N'",
-        "no",
-        "\u{3000}N;",
-        "$q = <<<SQL",
-        "SELECT 1",
-        "\u{a0}SQL;",
+#[rstest]
+#[case(2, "EOT", "heredoc")]
+#[case(5, "N", "nowdoc")]
+#[case(8, "SQL", "heredoc")]
+fn a_heredoc_label_after_unicode_white_space_closes_it(
+    #[case] row: usize,
+    #[case] label: &str,
+    #[case] kind: &str,
+) {
+    let rows = lex(indoc! {"
+        $x = <<<EOT
+        hi
+        \u{a0}EOT;
+        $y = <<<'N'
+        no
+        \u{3000}N;
+        $q = <<<SQL
+        SELECT 1
+        \u{a0}SQL;"});
+    let closer = [
+        (label.to_owned(), format!("keyword.operator.{kind}.php")),
+        (
+            ";".to_owned(),
+            "punctuation.terminator.expression.php".to_owned(),
+        ),
     ];
-    let rows = lex(&lines.join("\n"));
-    let labels = [
-        (2, "EOT", "heredoc"),
-        (5, "N", "nowdoc"),
-        (8, "SQL", "heredoc"),
-    ];
-    for (row, label, kind) in labels {
-        let closer = [
-            (label.to_owned(), format!("keyword.operator.{kind}.php")),
-            (
-                ";".to_owned(),
-                "punctuation.terminator.expression.php".to_owned(),
-            ),
-        ];
-        assert_eq!(rows[row][1..], closer, "row {row}");
-    }
+    assert_eq!(rows[row][1..], closer, "row {row}");
 }
 
 #[cfg(feature = "json")]

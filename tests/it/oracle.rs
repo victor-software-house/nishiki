@@ -14,6 +14,8 @@ use std::{env, fs, thread};
 
 use nishiki::{Highlighter, Language, State};
 
+use crate::common::repository_path;
+
 /// One source line of a fixture and Shiki's scope stack for each of its bytes.
 pub(crate) struct Line {
     pub(crate) text: String,
@@ -33,9 +35,7 @@ pub(crate) struct Miss {
 const SHOWN: usize = 20;
 
 pub(crate) fn fixtures(language: &str) -> Vec<PathBuf> {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("oracle")
-        .join(language);
+    let dir = repository_path("tests/oracle").join(language);
     let mut paths: Vec<PathBuf> = fs::read_dir(&dir)
         .expect("the fixture directory exists")
         .map(|entry| entry.expect("a readable directory entry").path())
@@ -230,7 +230,7 @@ fn parse_colours(colours: &Path, fixture: &Path) -> Vec<Line> {
 /// and the third theme takes the older slot.
 /// Each style it gives must equal [`nishiki::Theme::style`]'s.
 fn colour_failures(language: Language) -> Vec<String> {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("oracle");
+    let root = repository_path("tests/oracle");
     let mut failures = Vec::new();
     for fixture in fixtures(language.id()) {
         let stem = fixture

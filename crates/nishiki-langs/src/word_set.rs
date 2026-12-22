@@ -146,23 +146,25 @@ impl WordSet {
 
 #[cfg(test)]
 mod tests {
+    use rstest::rstest;
+
     use super::{WordSet, byte_table};
 
-    #[test]
-    fn word_set_matches_exact_entries_only() {
+    #[rstest]
+    #[case(b"for", true, "matches short entry")]
+    #[case(b"while", true, "matches middle entry")]
+    #[case(b"const_eval", true, "matches longest entry")]
+    #[case(b"", false, "rejects empty when absent")]
+    #[case(b"wh", false, "rejects prefix")]
+    #[case(b"fora", false, "rejects extension")]
+    #[case(b"far", false, "rejects same first/last/len mismatch")]
+    fn word_set_matches_exact_entries_only(
+        #[case] word: &[u8],
+        #[case] expected: bool,
+        #[case] label: &str,
+    ) {
         const SET: WordSet = WordSet::new(&[b"for", b"while", b"return", b"const_eval"]);
-        let cases: [(&[u8], bool, &str); 7] = [
-            (b"for", true, "matches short entry"),
-            (b"while", true, "matches middle entry"),
-            (b"const_eval", true, "matches longest entry"),
-            (b"", false, "rejects empty when absent"),
-            (b"wh", false, "rejects prefix"),
-            (b"fora", false, "rejects extension"),
-            (b"far", false, "rejects same first/last/len mismatch"),
-        ];
-        for (word, expected, label) in cases {
-            assert_eq!(SET.contains(word), expected, "{label}");
-        }
+        assert_eq!(SET.contains(word), expected, "{label}");
     }
 
     #[test]

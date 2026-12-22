@@ -1,4 +1,5 @@
 use nishiki_core::Limits;
+use rstest::rstest;
 
 use crate::language::Halt;
 use crate::test_support::leaves::{LeafRow, leaf_row, merge_by_leaf};
@@ -289,20 +290,20 @@ fn java_in_a_page_runs_up_to_a_closing_mark_that_java_is_not_inside() {
     );
 }
 
-#[test]
-fn a_closing_mark_inside_a_java_string_or_line_comment_belongs_to_java() {
-    for (lines, want) in [
-        (&[r#"<% String s = "%>"; %> x"#][..], 1),
-        (&["<% // %> x", "y"][..], 0),
-        (&["<% if (a) { %>", "// %> x <% } %> y"][..], 0),
-    ] {
-        let ends: usize = lex_lines(lines)
-            .iter()
-            .flatten()
-            .filter(|(_, scope)| scope == "punctuation.section.embedded.end.xml")
-            .count();
-        assert_eq!(ends, want, "{lines:?}");
-    }
+#[rstest]
+#[case(&[r#"<% String s = "%>"; %> x"#], 1)]
+#[case(&["<% // %> x", "y"], 0)]
+#[case(&["<% if (a) { %>", "// %> x <% } %> y"], 0)]
+fn a_closing_mark_inside_a_java_string_or_line_comment_belongs_to_java(
+    #[case] lines: &[&str],
+    #[case] want: usize,
+) {
+    let ends: usize = lex_lines(lines)
+        .iter()
+        .flatten()
+        .filter(|(_, scope)| scope == "punctuation.section.embedded.end.xml")
+        .count();
+    assert_eq!(ends, want, "{lines:?}");
 }
 
 #[test]

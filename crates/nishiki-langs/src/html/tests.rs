@@ -1,4 +1,5 @@
 use indoc::indoc;
+use rstest::rstest;
 
 #[cfg(feature = "_textmate")]
 use crate::arena::{Arena, ROOT};
@@ -142,15 +143,15 @@ fn a_brace_right_after_a_script_tag_opens_an_object_literal() {
 /// The lexer sees the quote before it, so `<` after the quote and blanks is no
 /// tag.
 /// No line feed follows the group's end.
-#[test]
-fn an_event_handler_reads_a_less_than_after_its_quote_as_an_operator() {
-    for text in [r#"<a onclick="  <b c=d">"#, r#"<a onclick="x <b">"#] {
-        assert_eq!(
-            leaf(Language::Html, text, "b"),
-            "variable.other.readwrite.js",
-            "{text}"
-        );
-    }
+#[rstest]
+#[case(r#"<a onclick="  <b c=d">"#)]
+#[case(r#"<a onclick="x <b">"#)]
+fn an_event_handler_reads_a_less_than_after_its_quote_as_an_operator(#[case] text: &str) {
+    assert_eq!(
+        leaf(Language::Html, text, "b"),
+        "variable.other.readwrite.js",
+        "{text}"
+    );
 }
 
 /// An attribute's `=` in JSX needs a quote, a brace, a comment or a line feed
@@ -252,156 +253,162 @@ fn an_html_after_halt_yields_to_a_root_match_at_its_place() {
     assert_eq!(halts(&["x <b>y</b> < z"], &never, Some(&at_lt)), [Some(11)]);
 }
 
-/// Asserts each case's scopes below the root, Shiki's answer for its token
-/// on its line.
+/// Asserts the scopes of `token` in `text` below the root, Shiki's answer.
 ///
 /// `Onig` folds `ß` to `ss`, each Latin ligature to its letters and `ſ` to
 /// `s` under `(?i)`.
 /// The cases that use it read a character that folds to letters as those
 /// letters.
 /// The `c` of `ſcript` is written `\u{63}`, so the spelling check passes it.
-fn assert_html_scopes(cases: &[(&str, &str, &[&str])]) {
-    for &(text, token, scopes) in cases {
-        assert_eq!(
-            scopes_of(Language::Html, text, token)[1..],
-            scopes[..],
-            "{text:?}"
-        );
-    }
+fn assert_html_scopes(text: &str, token: &str, scopes: &[&str]) {
+    assert_eq!(
+        scopes_of(Language::Html, text, token)[1..],
+        scopes[..],
+        "{text:?}"
+    );
 }
 
 /// A tag name of the grammar's lists, an `svg` root and an element inside
 /// one read a fold as its letters.
-#[test]
-fn a_case_fold_stands_for_its_letters_in_tag_names() {
-    assert_html_scopes(&[
-        (
-            "<\u{fb01}eldset>x</fieldset>",
-            "\u{fb01}eldset",
-            &[
-                "meta.tag.structure.\u{fb01}eldset.start.html",
-                "entity.name.tag.html",
-            ],
-        ),
-        (
-            "<addre\u{df}>",
-            "addre\u{df}",
-            &[
-                "meta.tag.structure.addre\u{df}.start.html",
-                "entity.name.tag.html",
-            ],
-        ),
-        (
-            "<\u{fb06}rong>x</strong>",
-            "\u{fb06}rong",
-            &[
-                "meta.tag.inline.\u{fb06}rong.start.html",
-                "entity.name.tag.html",
-            ],
-        ),
-        (
-            "<\u{17f}vg><g>x</g></\u{17f}vg>",
-            "\u{17f}vg",
-            &[
-                "meta.element.structure.\u{17f}vg.html",
-                "meta.tag.structure.\u{17f}vg.start.html",
-                "entity.name.tag.html",
-            ],
-        ),
-    ]);
+#[rstest]
+#[case(
+    "<\u{fb01}eldset>x</fieldset>",
+    "\u{fb01}eldset",
+    &[
+        "meta.tag.structure.\u{fb01}eldset.start.html",
+        "entity.name.tag.html",
+    ],
+)]
+#[case(
+    "<addre\u{df}>",
+    "addre\u{df}",
+    &[
+        "meta.tag.structure.addre\u{df}.start.html",
+        "entity.name.tag.html",
+    ],
+)]
+#[case(
+    "<\u{fb06}rong>x</strong>",
+    "\u{fb06}rong",
+    &[
+        "meta.tag.inline.\u{fb06}rong.start.html",
+        "entity.name.tag.html",
+    ],
+)]
+#[case(
+    "<\u{17f}vg><g>x</g></\u{17f}vg>",
+    "\u{17f}vg",
+    &[
+        "meta.element.structure.\u{17f}vg.html",
+        "meta.tag.structure.\u{17f}vg.start.html",
+        "entity.name.tag.html",
+    ],
+)]
+fn a_case_fold_stands_for_its_letters_in_tag_names(
+    #[case] text: &str,
+    #[case] token: &str,
+    #[case] scopes: &[&str],
+) {
+    assert_html_scopes(text, token, scopes);
 }
 
 /// An end tag reads a fold as its letters: `</style` and `</script` after
 /// the ASCII `</`, and the back-reference that closes an SVG element.
 /// A character there that folds to no letters, as `ʀ`, closes nothing.
-#[test]
-fn a_case_fold_stands_for_its_letters_in_end_tags() {
-    assert_html_scopes(&[
-        (
-            "<style>a{}</\u{fb06}yle>",
-            "\u{fb06}yle",
-            &[
-                "meta.embedded.block.html",
-                "meta.tag.metadata.style.end.html",
-                "entity.name.tag.html",
-            ],
-        ),
-        (
-            "<script>x</\u{17f}\u{63}ript>",
-            "\u{17f}\u{63}ript",
-            &[
-                "meta.embedded.block.html",
-                "meta.tag.metadata.script.end.html",
-                "entity.name.tag.html",
-            ],
-        ),
-        (
-            "<script>x</sc\u{280}ipt>y",
-            "y",
-            &[
-                "meta.embedded.block.html",
-                "source.js",
-                "variable.other.readwrite.js",
-            ],
-        ),
-        (
-            "<svg><\u{fb01}lter>x</filter></svg>",
-            "filter",
-            &[
-                "meta.element.structure.svg.html",
-                "meta.element.structure.svg.\u{fb01}lter.html",
-                "meta.tag.structure.svg.filter.end.html",
-                "entity.name.tag.html",
-            ],
-        ),
-        (
-            "<svg><\u{fb01}lter>x</FILTER>y</svg>",
-            "y",
-            &["meta.element.structure.svg.html"],
-        ),
-        ("<\u{17f}vg><g>x</g></\u{17f}vg>y", "y", &[]),
-    ]);
+#[rstest]
+#[case(
+    "<style>a{}</\u{fb06}yle>",
+    "\u{fb06}yle",
+    &[
+        "meta.embedded.block.html",
+        "meta.tag.metadata.style.end.html",
+        "entity.name.tag.html",
+    ],
+)]
+#[case(
+    "<script>x</\u{17f}\u{63}ript>",
+    "\u{17f}\u{63}ript",
+    &[
+        "meta.embedded.block.html",
+        "meta.tag.metadata.script.end.html",
+        "entity.name.tag.html",
+    ],
+)]
+#[case(
+    "<script>x</sc\u{280}ipt>y",
+    "y",
+    &[
+        "meta.embedded.block.html",
+        "source.js",
+        "variable.other.readwrite.js",
+    ],
+)]
+#[case(
+    "<svg><\u{fb01}lter>x</filter></svg>",
+    "filter",
+    &[
+        "meta.element.structure.svg.html",
+        "meta.element.structure.svg.\u{fb01}lter.html",
+        "meta.tag.structure.svg.filter.end.html",
+        "entity.name.tag.html",
+    ],
+)]
+#[case(
+    "<svg><\u{fb01}lter>x</FILTER>y</svg>",
+    "y",
+    &["meta.element.structure.svg.html"],
+)]
+#[case("<\u{17f}vg><g>x</g></\u{17f}vg>y", "y", &[])]
+fn a_case_fold_stands_for_its_letters_in_end_tags(
+    #[case] text: &str,
+    #[case] token: &str,
+    #[case] scopes: &[&str],
+) {
+    assert_html_scopes(text, token, scopes);
 }
 
 /// The `style` and `script` wrappers open at each fold that can start
 /// their names: `ſ`, `ﬆ` and `ﬅ`.
 /// The fold stands at the start of the name, where the root looks for a
 /// wrapper.
-#[test]
-fn a_case_fold_stands_for_its_letters_in_wrapper_names() {
-    assert_html_scopes(&[
-        (
-            "<\u{fb06}yle>a{}</style>",
-            "a",
-            &["meta.embedded.block.html", "source.css"],
-        ),
-        (
-            "<\u{fb05}yle>a{}</style>",
-            "a",
-            &["meta.embedded.block.html", "source.css"],
-        ),
-        (
-            "<\u{17f}tyle>a{}</style>",
-            "a",
-            &["meta.embedded.block.html", "source.css"],
-        ),
-        (
-            "<\u{17f}\u{63}ript>x</script>",
-            "x",
-            &[
-                "meta.embedded.block.html",
-                "source.js",
-                "variable.other.readwrite.js",
-            ],
-        ),
-    ]);
+#[rstest]
+#[case(
+    "<\u{fb06}yle>a{}</style>",
+    "a",
+    &["meta.embedded.block.html", "source.css"],
+)]
+#[case(
+    "<\u{fb05}yle>a{}</style>",
+    "a",
+    &["meta.embedded.block.html", "source.css"],
+)]
+#[case(
+    "<\u{17f}tyle>a{}</style>",
+    "a",
+    &["meta.embedded.block.html", "source.css"],
+)]
+#[case(
+    "<\u{17f}\u{63}ript>x</script>",
+    "x",
+    &[
+        "meta.embedded.block.html",
+        "source.js",
+        "variable.other.readwrite.js",
+    ],
+)]
+fn a_case_fold_stands_for_its_letters_in_wrapper_names(
+    #[case] text: &str,
+    #[case] token: &str,
+    #[case] scopes: &[&str],
+) {
+    assert_html_scopes(text, token, scopes);
 }
 
 /// A script's `type` value reads a fold after an ASCII prefix, as the `ſ`
 /// after `text/java`, from the byte where the ASCII comparison stopped.
 #[test]
 fn a_case_fold_stands_for_its_letters_in_attribute_literals() {
-    assert_html_scopes(&[(
+    assert_html_scopes(
         "<script type=\"text/java\u{17f}\u{63}ript\">x</script>",
         "x",
         &[
@@ -409,7 +416,7 @@ fn a_case_fold_stands_for_its_letters_in_attribute_literals() {
             "source.js",
             "variable.other.readwrite.js",
         ],
-    )]);
+    );
 }
 
 #[cfg(feature = "_textmate")]
@@ -509,18 +516,15 @@ fn a_vue_name_that_runs_into_its_slash_closes_the_tag() {
 #[cfg(feature = "lang-vue")]
 type Token<'a> = (&'a str, Vec<&'a str>);
 
-/// Asserts the rows `want` names in the Vue document of `lines`.
-/// Each row lists its tokens.
+/// Asserts that line `row` of the Vue document `text` has `tokens`.
 #[cfg(feature = "lang-vue")]
-fn assert_vue_rows(lines: &[&str], want: &[(usize, Vec<Token<'_>>)]) {
-    let rows = lex(Language::Vue, &lines.join("\n"));
-    for (row, tokens) in want {
-        let got: Vec<Token<'_>> = rows[*row]
-            .iter()
-            .map(|(text, scopes)| (text.as_str(), scopes.iter().map(String::as_str).collect()))
-            .collect();
-        assert_eq!(&got, tokens, "row {row}");
-    }
+fn assert_vue_row(text: &str, row: usize, tokens: &[Token<'_>]) {
+    let rows = lex(Language::Vue, text);
+    let got: Vec<Token<'_>> = rows[row]
+        .iter()
+        .map(|(text, scopes)| (text.as_str(), scopes.iter().map(String::as_str).collect()))
+        .collect();
+    assert_eq!(got, tokens, "row {row}");
 }
 
 /// A Vue block's end tag closes with any white space of Oniguruma's `\s`
@@ -545,28 +549,19 @@ fn a_vue_end_tag_closes_with_unicode_white_space() {
         ("i18n", vec![vue, "entity.name.tag.i18n.html.vue"]),
         (">", vec![vue, "meta.tag-stuff", end]),
     ];
-    assert_vue_rows(
-        &[
-            "<style>",
-            "a { }",
-            "</style\u{a0}>",
-            "<script>",
-            "let a",
-            "</script\u{3000}>",
-            "<i18n>",
-        ],
-        &[
-            (
-                2,
-                closing("style", "entity.name.tag.style.html.vue", "\u{a0}"),
-            ),
-            (
-                5,
-                closing("script", "entity.name.tag.script.html.vue", "\u{3000}"),
-            ),
-            (6, opening),
-        ],
-    );
+    let text = indoc! {"
+        <style>
+        a { }
+        </style\u{a0}>
+        <script>
+        let a
+        </script\u{3000}>
+        <i18n>"};
+    let style = closing("style", "entity.name.tag.style.html.vue", "\u{a0}");
+    assert_vue_row(text, 2, &style);
+    let script = closing("script", "entity.name.tag.script.html.vue", "\u{3000}");
+    assert_vue_row(text, 5, &script);
+    assert_vue_row(text, 6, &opening);
 }
 
 /// A block's `lang` lookahead `\blang\s*=\s*` takes U+00A0 and U+3000 around
@@ -577,24 +572,25 @@ fn a_vue_end_tag_closes_with_unicode_white_space() {
 fn a_vue_lang_attribute_takes_unicode_white_space_around_its_equals() {
     let scss = ["text.html.vue", "source.css.scss"];
     let variable = [&scss[..], &["meta.definition.variable.scss"]].concat();
-    assert_vue_rows(
-        &["<style lang\u{a0}=\u{3000}\"scss\">", "$a: 1;", "</style>"],
-        &[(
-            1,
-            vec![
-                ("$a", [&variable[..], &["variable.scss"]].concat()),
-                (
-                    ":",
-                    [&variable[..], &["punctuation.separator.key-value.scss"]].concat(),
-                ),
-                (" ", variable.clone()),
-                ("1", [&variable[..], &["constant.numeric.css"]].concat()),
-                (
-                    ";",
-                    [&scss[..], &["punctuation.terminator.rule.scss"]].concat(),
-                ),
-            ],
-        )],
+    assert_vue_row(
+        indoc! {"
+            <style lang\u{a0}=\u{3000}\"scss\">
+            $a: 1;
+            </style>"},
+        1,
+        &[
+            ("$a", [&variable[..], &["variable.scss"]].concat()),
+            (
+                ":",
+                [&variable[..], &["punctuation.separator.key-value.scss"]].concat(),
+            ),
+            (" ", variable.clone()),
+            ("1", [&variable[..], &["constant.numeric.css"]].concat()),
+            (
+                ";",
+                [&scss[..], &["punctuation.terminator.rule.scss"]].concat(),
+            ),
+        ],
     );
 }
 
@@ -659,28 +655,19 @@ fn a_bare_vue_directive_value_ends_at_unicode_white_space() {
             ),
         ]
     };
-    assert_vue_rows(
-        &[
-            "<template>",
-            "  <Foo :x=a\u{a0}b />",
-            "  <Foo :x=a\u{3000}b />",
-            "</template>",
-        ],
-        &[
-            (
-                1,
-                row(" ", "\u{a0}b", "meta.attribute.unrecognized.\u{a0}b.html"),
-            ),
-            (
-                2,
-                row(
-                    " ",
-                    "\u{3000}b",
-                    "meta.attribute.unrecognized.\u{3000}b.html",
-                ),
-            ),
-        ],
+    let text = indoc! {"
+        <template>
+          <Foo :x=a\u{a0}b />
+          <Foo :x=a\u{3000}b />
+        </template>"};
+    let no_break = row(" ", "\u{a0}b", "meta.attribute.unrecognized.\u{a0}b.html");
+    assert_vue_row(text, 1, &no_break);
+    let ideographic = row(
+        " ",
+        "\u{3000}b",
+        "meta.attribute.unrecognized.\u{3000}b.html",
     );
+    assert_vue_row(text, 2, &ideographic);
 }
 
 /// A Vue comment's tag `(<!--)\s*(@)` takes U+3000 before its `@`, as in
@@ -691,18 +678,16 @@ fn a_bare_vue_directive_value_ends_at_unicode_white_space() {
 fn a_vue_comment_tag_takes_unicode_white_space_before_its_at() {
     let comment = ["text.html.vue", "comment.block.vue"];
     let with = |scope: &'static str| [&comment[..], &[scope]].concat();
-    assert_vue_rows(
-        &["<!--\u{3000}@x -->"],
-        &[(
-            0,
-            vec![
-                ("<!--", with("punctuation.definition.comment.vue")),
-                ("\u{3000}", comment.to_vec()),
-                ("@", with("punctuation.definition.block.tag.comment.vue")),
-                ("x", with("storage.type.class.comment.vue")),
-                (" ", comment.to_vec()),
-                ("-->", with("punctuation.definition.comment.vue")),
-            ],
-        )],
+    assert_vue_row(
+        "<!--\u{3000}@x -->",
+        0,
+        &[
+            ("<!--", with("punctuation.definition.comment.vue")),
+            ("\u{3000}", comment.to_vec()),
+            ("@", with("punctuation.definition.block.tag.comment.vue")),
+            ("x", with("storage.type.class.comment.vue")),
+            (" ", comment.to_vec()),
+            ("-->", with("punctuation.definition.comment.vue")),
+        ],
     );
 }

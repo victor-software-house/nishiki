@@ -1,68 +1,71 @@
 //! Hostile lines and fences for the python lexer, under the default limits.
 
 use nishiki::{Highlighter, Language, Limit, Limits, Work};
+use rstest::rstest;
 
-use super::lex;
+use super::{hostile_line, lex};
 
-#[test]
-fn hostile_python_lines_finish_within_the_default_limits() {
+#[rstest]
+#[case("", "[", 100_000, "")]
+#[case("", "(", 100_000, "")]
+#[case("", "{", 100_000, "")]
+#[case("", "x[", 50_000, "")]
+#[case("", "f(", 50_000, "")]
+#[case("", "a.", 100_000, "")]
+#[case("", "lambda ", 50_000, "")]
+#[case("", "class ", 50_000, "")]
+#[case("", "def ", 50_000, "")]
+#[case("", "@", 100_000, "")]
+#[case("@d(x)", " ", 100_000, "x")]
+#[case("", " ", 300_000, "")]
+#[case("x", " ", 300_000, "")]
+#[case(r#"""#, "{", 100_000, "")]
+#[case(r#"""#, "{ ", 50_000, "")]
+#[case(r#"""#, "{{}", 50_000, "")]
+#[case(r#"""#, "{%", 50_000, "")]
+#[case(r#"""#, "%(", 50_000, "")]
+#[case(r#"""#, "\\N{{", 50_000, "")]
+#[case(r#"f""#, "{", 100_000, "")]
+#[case(r#"f""#, "{:", 50_000, "")]
+#[case(r#"f""#, "{:{", 50_000, r#"""#)]
+#[case(r#"f""#, "{x!r:>", 20_000, "")]
+#[case(r#"""#, "{:0", 50_000, "")]
+#[case(r#"""#, "\\", 100_000, "")]
+#[case(r#"""""#, "\\\"", 50_000, "")]
+#[case(r#"r""#, "(?", 50_000, "")]
+#[case(r#"r""#, "[", 100_000, "")]
+#[case(r#"r""#, "(?P<a ", 30_000, "")]
+#[case(r#"r""#, "(?(", 30_000, "")]
+#[case(r#"r""#, "{1,", 50_000, "")]
+#[case(r#"r""#, "\\1", 50_000, "")]
+#[case("", "#", 300_000, "")]
+#[case("", "# type: ", 30_000, "")]
+#[case("", "1_", 100_000, "")]
+#[case("", "0x", 100_000, "")]
+#[case("", "1e", 100_000, "")]
+#[case("", "0.", 100_000, "")]
+#[case("", "x", 300_000, "")]
+#[case("", "_A", 100_000, "")]
+#[case("", "\\", 100_000, "")]
+#[case("", "if ", 60_000, "")]
+#[case("", "yield from ", 30_000, "")]
+#[case("", "#!", 100_000, "")]
+fn hostile_python_lines_finish_within_the_default_limits(
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] count: usize,
+    #[case] suffix: &str,
+) {
     let mut highlighter = Highlighter::new(Language::Python);
-    let lines = [
-        "[".repeat(100_000),
-        "(".repeat(100_000),
-        "{".repeat(100_000),
-        "x[".repeat(50_000),
-        "f(".repeat(50_000),
-        "a.".repeat(100_000),
-        "lambda ".repeat(50_000),
-        "class ".repeat(50_000),
-        "def ".repeat(50_000),
-        "@".repeat(100_000),
-        format!("@d(x){}x", " ".repeat(100_000)),
-        " ".repeat(300_000),
-        format!("x{}", " ".repeat(300_000)),
-        format!(r#""{}"#, "{".repeat(100_000)),
-        format!(r#""{}"#, "{ ".repeat(50_000)),
-        format!(r#""{}"#, "{{}".repeat(50_000)),
-        format!(r#""{}"#, "{%".repeat(50_000)),
-        format!(r#""{}"#, "%(".repeat(50_000)),
-        format!(r#""{}"#, "\\N{{".repeat(50_000)),
-        format!(r#"f"{}"#, "{".repeat(100_000)),
-        format!(r#"f"{}"#, "{:".repeat(50_000)),
-        format!(r#"f"{}""#, "{:{".repeat(50_000)),
-        format!(r#"f"{}"#, "{x!r:>".repeat(20_000)),
-        format!(r#""{}"#, "{:0".repeat(50_000)),
-        format!(r#""{}"#, "\\".repeat(100_000)),
-        format!(r#""""{}"#, "\\\"".repeat(50_000)),
-        format!(r#"r"{}"#, "(?".repeat(50_000)),
-        format!(r#"r"{}"#, "[".repeat(100_000)),
-        format!(r#"r"{}"#, "(?P<a ".repeat(30_000)),
-        format!(r#"r"{}"#, "(?(".repeat(30_000)),
-        format!(r#"r"{}"#, "{1,".repeat(50_000)),
-        format!(r#"r"{}"#, "\\1".repeat(50_000)),
-        "#".repeat(300_000),
-        "# type: ".repeat(30_000),
-        "1_".repeat(100_000),
-        "0x".repeat(100_000),
-        "1e".repeat(100_000),
-        "0.".repeat(100_000),
-        "x".repeat(300_000),
-        "_A".repeat(100_000),
-        "\\".repeat(100_000),
-        "if ".repeat(60_000),
-        "yield from ".repeat(30_000),
-        "#!".repeat(100_000),
-    ];
-    for line in lines {
-        let (rows, _) = lex(&mut highlighter, &[&line]);
-        let report = rows[0].1;
-        assert!(
-            report.limits().all(|limit| limit == Limit::Depth),
-            "{:?} reached {:?}",
-            &line[..4],
-            report.limits().collect::<Vec<_>>()
-        );
-    }
+    let line = hostile_line(prefix, unit, count, suffix);
+    let (rows, _) = lex(&mut highlighter, &[&line]);
+    let report = rows[0].1;
+    assert!(
+        report.limits().all(|limit| limit == Limit::Depth),
+        "{:?} reached {:?}",
+        &line[..4],
+        report.limits().collect::<Vec<_>>()
+    );
 }
 
 #[test]

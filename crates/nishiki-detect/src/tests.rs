@@ -1,4 +1,5 @@
 use indoc::indoc;
+use rstest::rstest;
 
 use crate::content::skip_leading_comments;
 use crate::filename::{self, COMPOUND_EXTENSIONS, CURATED_EXTENSIONS, EXACT_FILENAMES};
@@ -8,13 +9,8 @@ use crate::shiki_table::{ALIASES, COMPOUND_FILE_TYPES, FILE_TYPES, LANGUAGES, PA
 use crate::{DetectionSource, Detector};
 
 fn assert_strictly_sorted(name: &str, table: &[(&str, &str)]) {
-    for window in table.windows(2) {
-        let (a, b) = (window[0].0, window[1].0);
-        assert!(
-            a < b,
-            "{name} is not strictly sorted: {a:?} must precede {b:?}"
-        );
-    }
+    let unsorted = table.windows(2).find(|pair| pair[0].0 >= pair[1].0);
+    assert_eq!(unsorted, None, "{name} is not strictly sorted");
 }
 
 #[test]
@@ -90,182 +86,144 @@ fn every_shiki_language_alias_and_file_type_resolves_with_zero_allocations() {
     assert_eq!(allocs.bytes, 0);
 }
 
-#[test]
-fn detects_exact_filenames_compound_extensions_and_paths() {
+#[rstest]
+#[case("Dockerfile", "docker", DetectionSource::Filename)]
+#[case("deploy/Dockerfile.prod", "docker", DetectionSource::Filename)]
+#[case("Makefile", "make", DetectionSource::Filename)]
+#[case("Justfile", "just", DetectionSource::Filename)]
+#[case("~/.ssh/config", "ssh-config", DetectionSource::Filename)]
+#[case("refs.bib", "bibtex", DetectionSource::Extension)]
+#[case("Cargo.lock", "toml", DetectionSource::Filename)]
+#[case("CMakeLists.txt", "cmake", DetectionSource::Filename)]
+#[case("/home/user/.bashrc", "shellscript", DetectionSource::Filename)]
+#[case("types/api.d.ts", "typescript", DetectionSource::CompoundExtension)]
+#[case(
+    "resources/views/home.blade.php",
+    "blade",
+    DetectionSource::CompoundExtension
+)]
+#[case("app/views/index.html.erb", "erb", DetectionSource::CompoundExtension)]
+#[case("src/deploy.py", "python", DetectionSource::Extension)]
+#[case("src\\main.RS", "rust", DetectionSource::Extension)]
+#[case("web/App.tsx", "tsx", DetectionSource::Extension)]
+fn detects_exact_filenames_compound_extensions_and_paths(
+    #[case] path: &str,
+    #[case] expected_lang: &str,
+    #[case] expected_src: DetectionSource,
+) {
     let detector = Detector::new();
-    let cases = [
-        ("Dockerfile", "docker", DetectionSource::Filename),
-        (
-            "deploy/Dockerfile.prod",
-            "docker",
-            DetectionSource::Filename,
-        ),
-        ("Makefile", "make", DetectionSource::Filename),
-        ("Justfile", "just", DetectionSource::Filename),
-        ("~/.ssh/config", "ssh-config", DetectionSource::Filename),
-        ("refs.bib", "bibtex", DetectionSource::Extension),
-        ("Cargo.lock", "toml", DetectionSource::Filename),
-        ("CMakeLists.txt", "cmake", DetectionSource::Filename),
-        (
-            "/home/user/.bashrc",
-            "shellscript",
-            DetectionSource::Filename,
-        ),
-        (
-            "types/api.d.ts",
-            "typescript",
-            DetectionSource::CompoundExtension,
-        ),
-        (
-            "resources/views/home.blade.php",
-            "blade",
-            DetectionSource::CompoundExtension,
-        ),
-        (
-            "app/views/index.html.erb",
-            "erb",
-            DetectionSource::CompoundExtension,
-        ),
-        ("src/deploy.py", "python", DetectionSource::Extension),
-        ("src\\main.RS", "rust", DetectionSource::Extension),
-        ("web/App.tsx", "tsx", DetectionSource::Extension),
-    ];
     let allocs = nishiki_alloc_count::measure(|| {
-        for (path, expected_lang, expected_src) in cases {
-            let hit = detector.detect_filename(path).expect(path);
-            assert_eq!(hit.language(), expected_lang, "path {path}");
-            assert_eq!(hit.source(), expected_src, "path {path}");
-            assert!((hit.confidence() - 1.0).abs() < f32::EPSILON);
-            assert!((hit.margin() - 1.0).abs() < f32::EPSILON);
-        }
+        let hit = detector.detect_filename(path).expect(path);
+        assert_eq!(hit.language(), expected_lang, "path {path}");
+        assert_eq!(hit.source(), expected_src, "path {path}");
+        assert!((hit.confidence() - 1.0).abs() < f32::EPSILON);
+        assert!((hit.margin() - 1.0).abs() < f32::EPSILON);
     });
     assert_eq!(allocs.allocations, 0);
     assert_eq!(allocs.bytes, 0);
 }
 
-#[test]
-fn detects_shebangs_including_env_split_and_versioned_interpreters() {
+const ENV_BASH: &str = indoc! {"
+    #!/usr/bin/env bash
+    echo hi"};
+const ENV_SPLIT_PYTHON: &str = indoc! {"
+    #!/usr/bin/env -S python3.12 -u
+    print(1)"};
+const ENV_PWSH: &str = indoc! {"
+    #!/usr/bin/env pwsh
+    Write-Host hi"};
+const VERSIONED_RUBY: &str = indoc! {"
+    #!/usr/local/bin/ruby3.3
+    puts 1"};
+
+#[rstest]
+#[case(ENV_BASH, "shellscript")]
+#[case(ENV_SPLIT_PYTHON, "python")]
+#[case(
+    "#!/usr/bin/env -S FOO=1 node --experimental-strip-types",
+    "javascript"
+)]
+#[case("#!/usr/bin/env --split-string='bun run'", "typescript")]
+#[case(ENV_PWSH, "powershell")]
+#[case(VERSIONED_RUBY, "ruby")]
+#[case("#!/bin/sh", "shellscript")]
+#[case("#!/usr/bin/env lua5.4", "lua")]
+#[case("#!/usr/bin/env crystal", "crystal")]
+#[case("#!/bin/csh", "shellscript")]
+#[case("#!/usr/bin/env -S uv run --script", "python")]
+fn detects_shebangs_including_env_split_and_versioned_interpreters(
+    #[case] text: &str,
+    #[case] expected: &str,
+) {
     let detector = Detector::new();
-    let cases = [
-        (
-            indoc! {"
-                #!/usr/bin/env bash
-                echo hi"},
-            "shellscript",
-        ),
-        (
-            indoc! {"
-                #!/usr/bin/env -S python3.12 -u
-                print(1)"},
-            "python",
-        ),
-        (
-            "#!/usr/bin/env -S FOO=1 node --experimental-strip-types",
-            "javascript",
-        ),
-        ("#!/usr/bin/env --split-string='bun run'", "typescript"),
-        (
-            indoc! {"
-                #!/usr/bin/env pwsh
-                Write-Host hi"},
-            "powershell",
-        ),
-        (
-            indoc! {"
-                #!/usr/local/bin/ruby3.3
-                puts 1"},
-            "ruby",
-        ),
-        ("#!/bin/sh", "shellscript"),
-        ("#!/usr/bin/env lua5.4", "lua"),
-        ("#!/usr/bin/env crystal", "crystal"),
-        ("#!/bin/csh", "shellscript"),
-        ("#!/usr/bin/env -S uv run --script", "python"),
-    ];
     let allocs = nishiki_alloc_count::measure(|| {
-        for (text, expected) in cases {
-            let hit = detector.detect_shebang(text).expect(text);
-            assert_eq!(hit.language(), expected, "shebang {text:?}");
-            assert_eq!(hit.source(), DetectionSource::Shebang);
-        }
+        let hit = detector.detect_shebang(text).expect(text);
+        assert_eq!(hit.language(), expected, "shebang {text:?}");
+        assert_eq!(hit.source(), DetectionSource::Shebang);
     });
     assert_eq!(allocs.allocations, 0);
     assert_eq!(allocs.bytes, 0);
 }
 
-#[test]
-fn detects_vim_emacs_and_kate_modelines_at_top_and_bottom() {
+const VIM_AT_TOP: &str = indoc! {"
+    # vim: set ft=python ts=4:
+    x = 1"};
+const VI_AT_BOTTOM: &str = indoc! {"
+    a
+    b
+    c
+    d
+    e
+    f
+    // vi: syntax=rust"};
+const EMACS_SHORT: &str = indoc! {"
+    # -*- yaml -*-
+    key: val"};
+const EMACS_MODE: &str = indoc! {"
+    /* -*- mode: c++-mode; tab-width: 2 -*- */
+    int x;"};
+const KATE: &str = indoc! {"
+    // kate: hl Go; indent-width 4;
+    package main"};
+
+#[rstest]
+#[case(VIM_AT_TOP, "python")]
+#[case(VI_AT_BOTTOM, "rust")]
+#[case(EMACS_SHORT, "yaml")]
+#[case(EMACS_MODE, "cpp")]
+#[case(KATE, "go")]
+fn detects_vim_emacs_and_kate_modelines_at_top_and_bottom(
+    #[case] text: &str,
+    #[case] expected: &str,
+) {
     let detector = Detector::new();
-    let cases = [
-        (
-            indoc! {"
-                # vim: set ft=python ts=4:
-                x = 1"},
-            "python",
-        ),
-        (
-            indoc! {"
-                a
-                b
-                c
-                d
-                e
-                f
-                // vi: syntax=rust"},
-            "rust",
-        ),
-        (
-            indoc! {"
-                # -*- yaml -*-
-                key: val"},
-            "yaml",
-        ),
-        (
-            indoc! {"
-                /* -*- mode: c++-mode; tab-width: 2 -*- */
-                int x;"},
-            "cpp",
-        ),
-        (
-            indoc! {"
-                // kate: hl Go; indent-width 4;
-                package main"},
-            "go",
-        ),
-    ];
     let allocs = nishiki_alloc_count::measure(|| {
-        for (text, expected) in cases {
-            let hit = detector.detect_modeline(text).expect(text);
-            assert_eq!(hit.language(), expected, "modeline {text:?}");
-            assert_eq!(hit.source(), DetectionSource::Modeline);
-        }
+        let hit = detector.detect_modeline(text).expect(text);
+        assert_eq!(hit.language(), expected, "modeline {text:?}");
+        assert_eq!(hit.source(), DetectionSource::Modeline);
     });
     assert_eq!(allocs.allocations, 0);
     assert_eq!(allocs.bytes, 0);
 }
 
-#[test]
-fn detects_shell_commands_and_heredoc_targets() {
+#[rstest]
+#[case("cat > deploy.py <<'EOF'", "python")]
+#[case("cat <<'EOF' > src/app.ts", "typescript")]
+#[case("cat >> out.json <<EOF", "json")]
+#[case("tee -a config.toml <<'TOML'", "toml")]
+#[case("sudo tee /etc/nginx/nginx.conf <<'EOF'", "nginx")]
+#[case("$ cat setup.sh", "shellscript")]
+#[case("head -n 20 src/lib.rs", "rust")]
+#[case("tail -f -n 50 schema.sql", "sql")]
+#[case("less Cargo.toml", "toml")]
+#[case("bat -p 'views/home.blade.php'", "blade")]
+#[case("cat <<'EOF' | tee x.ts", "typescript")]
+fn detects_shell_commands_and_heredoc_targets(#[case] cmd: &str, #[case] expected: &str) {
     let detector = Detector::new();
-    let cases = [
-        ("cat > deploy.py <<'EOF'", "python"),
-        ("cat <<'EOF' > src/app.ts", "typescript"),
-        ("cat >> out.json <<EOF", "json"),
-        ("tee -a config.toml <<'TOML'", "toml"),
-        ("sudo tee /etc/nginx/nginx.conf <<'EOF'", "nginx"),
-        ("$ cat setup.sh", "shellscript"),
-        ("head -n 20 src/lib.rs", "rust"),
-        ("tail -f -n 50 schema.sql", "sql"),
-        ("less Cargo.toml", "toml"),
-        ("bat -p 'views/home.blade.php'", "blade"),
-        ("cat <<'EOF' | tee x.ts", "typescript"),
-    ];
     let allocs = nishiki_alloc_count::measure(|| {
-        for (cmd, expected) in cases {
-            let hit = detector.detect_shell_command(cmd).expect(cmd);
-            assert_eq!(hit.language(), expected, "cmd {cmd:?}");
-            assert_eq!(hit.source(), DetectionSource::ShellCommand);
-        }
+        let hit = detector.detect_shell_command(cmd).expect(cmd);
+        assert_eq!(hit.language(), expected, "cmd {cmd:?}");
+        assert_eq!(hit.source(), DetectionSource::ShellCommand);
     });
     assert_eq!(allocs.allocations, 0);
     assert_eq!(allocs.bytes, 0);
@@ -328,80 +286,80 @@ fn content_model_tables_are_sorted_and_well_formed() {
     );
 }
 
-#[test]
-fn content_classifier_disambiguates_siblings_with_zero_allocs() {
+const RUST_FUNCTION: &str = indoc! {"
+    pub fn add(a: usize, b: usize) -> Result<usize, String> {
+        Ok(a + b)
+    }"};
+const TYPESCRIPT_INTERFACE: &str = indoc! {"
+    export interface User {
+      readonly id: string;
+      name: string;
+    }
+    export function greet(user: User): string {
+      return `hi ${user.name}`;
+    }"};
+const JAVASCRIPT_MODULE: &str = indoc! {"
+    const express = require('express');
+    function handle(req, res) {
+      console.log(req.url);
+      res.send('ok');
+    }
+    module.exports = { handle };"};
+const CPP_TEMPLATE: &str = indoc! {"
+    #include <vector>
+    #include <iostream>
+    namespace app {
+    template <typename T>
+    class Box { public: std::vector<T> items; };
+    }"};
+const C_STRUCT: &str = indoc! {r#"
+    #include <stdio.h>
+    #include <stdlib.h>
+    typedef struct Node { int value; struct Node *next; } Node;
+    int main(void) { printf("%zu", sizeof(Node)); return 0; }"#};
+const TOML_MANIFEST: &str = indoc! {r#"
+    [package]
+    name = "demo"
+    version = "0.1.0"
+    edition = "2024"
+    [dependencies]
+    serde = "1.0""#};
+const YAML_WORKFLOW: &str = indoc! {"
+    name: ci
+    on:
+      push:
+        branches:
+          - main
+    jobs:
+      build:
+        runs-on: ubuntu-latest"};
+const JSON_OBJECT: &str = indoc! {r#"
+    {
+      "name": "demo",
+      "version": "1.0.0",
+      "private": true
+    }"#};
+
+#[rstest]
+#[case(RUST_FUNCTION, "rust")]
+#[case(TYPESCRIPT_INTERFACE, "typescript")]
+#[case(JAVASCRIPT_MODULE, "javascript")]
+#[case(CPP_TEMPLATE, "cpp")]
+#[case(C_STRUCT, "c")]
+#[case(TOML_MANIFEST, "toml")]
+#[case(YAML_WORKFLOW, "yaml")]
+#[case(JSON_OBJECT, "json")]
+fn content_classifier_disambiguates_siblings_with_zero_allocs(
+    #[case] text: &str,
+    #[case] expected: &str,
+) {
     let detector = Detector::new();
-    let rust = indoc! {"
-        pub fn add(a: usize, b: usize) -> Result<usize, String> {
-            Ok(a + b)
-        }"};
-    let ts = indoc! {"
-        export interface User {
-          readonly id: string;
-          name: string;
-        }
-        export function greet(user: User): string {
-          return `hi ${user.name}`;
-        }"};
-    let js = indoc! {"
-        const express = require('express');
-        function handle(req, res) {
-          console.log(req.url);
-          res.send('ok');
-        }
-        module.exports = { handle };"};
-    let cpp = indoc! {"
-        #include <vector>
-        #include <iostream>
-        namespace app {
-        template <typename T>
-        class Box { public: std::vector<T> items; };
-        }"};
-    let c_code = indoc! {r#"
-        #include <stdio.h>
-        #include <stdlib.h>
-        typedef struct Node { int value; struct Node *next; } Node;
-        int main(void) { printf("%zu", sizeof(Node)); return 0; }"#};
-    let toml = indoc! {r#"
-        [package]
-        name = "demo"
-        version = "0.1.0"
-        edition = "2024"
-        [dependencies]
-        serde = "1.0""#};
-    let yaml = indoc! {"
-        name: ci
-        on:
-          push:
-            branches:
-              - main
-        jobs:
-          build:
-            runs-on: ubuntu-latest"};
-    let json = indoc! {r#"
-        {
-          "name": "demo",
-          "version": "1.0.0",
-          "private": true
-        }"#};
-    let cases = [
-        (rust, "rust"),
-        (ts, "typescript"),
-        (js, "javascript"),
-        (cpp, "cpp"),
-        (c_code, "c"),
-        (toml, "toml"),
-        (yaml, "yaml"),
-        (json, "json"),
-    ];
     let allocs = nishiki_alloc_count::measure(|| {
-        for (text, expected) in cases {
-            let hit = detector.detect_content(text).expect(expected);
-            assert_eq!(hit.language(), expected);
-            assert_eq!(hit.source(), DetectionSource::Content);
-            assert!(hit.margin() > 0.0);
-            assert!(hit.confidence() > 0.5);
-        }
+        let hit = detector.detect_content(text).expect(expected);
+        assert_eq!(hit.language(), expected);
+        assert_eq!(hit.source(), DetectionSource::Content);
+        assert!(hit.margin() > 0.0);
+        assert!(hit.confidence() > 0.5);
     });
     assert_eq!(allocs.allocations, 0);
     assert_eq!(allocs.bytes, 0);
