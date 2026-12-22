@@ -1,6 +1,5 @@
 import { assert, describe, it } from "@effect/vitest";
 import { Schema } from "effect";
-
 import { clampTps, parseTps, TPS_MAX, TPS_MIN } from "@/lib/tps";
 
 const Playable = Schema.Int.pipe(

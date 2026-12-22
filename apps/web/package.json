@@ -1,15 +1,9 @@
 {
   "name": "nishiki-web",
+  "version": "0.0.0",
   "private": true,
   "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "typecheck": "bun check -b",
-    "lint": "oxlint --type-aware --type-check"
-  },
   "dependencies": {
-    "@effect/platform-browser": "4.2.1",
     "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@9a74c82",
     "@effect/ui-kit": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9a74c82",
     "@victor-software-house/ghostty-wasm": "0.0.3",
@@ -26,11 +20,22 @@
     "@tailwindcss/vite": "4.2.2",
     "@types/node": "26.6.11",
     "happy-dom": "21.0.4",
+    "knip": "6.41.0",
+    "oxfmt": "0.81.0",
     "oxlint": "1.96.0",
     "tailwindcss": "4.2.2",
     "tsrs": "7.1.0-rc.1",
     "typescript": "7.1.1-rc",
     "vite": "8.4.1",
     "vitest": "5.1.2"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "bun",
+      "version": ">=1.4.4 <2.0.0"
+    }
+  },
+  "engines": {
+    "node": ">=26"
   }
 }

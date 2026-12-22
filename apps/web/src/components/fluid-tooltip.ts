@@ -1,6 +1,6 @@
 import type { View } from "@effect/ui";
-import type { Html } from "@effect/ui/html";
 import { Button as KitButton, Tooltip as KitTooltip } from "@effect/ui-kit";
+import type { Html } from "@effect/ui/html";
 
 /** The ARIA state a tooltip's button reports, beside its name. */
 export interface TipButtonState {

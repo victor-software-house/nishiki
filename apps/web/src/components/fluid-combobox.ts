@@ -1,6 +1,6 @@
 import type { View } from "@effect/ui";
-import type { Html } from "@effect/ui/html";
 import { Combobox as KitCombobox } from "@effect/ui-kit";
+import type { Html } from "@effect/ui/html";
 import { FluidHoverMount } from "@/lib/fluid-hover";
 
 /** One option of a `FluidCombobox`. `swatches` draws colour dots before its label. */
