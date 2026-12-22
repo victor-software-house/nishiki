@@ -44,4 +44,4 @@ Run tasks through mise monorepo addressing from the repository root:
 - `mise run //apps/web:test`: run the Vitest tests under `src/`.
 - `mise run //apps/web:e2e`: build `dist/` and run the Playwright tests in `e2e/`.
   `mise run //apps/web:e2e:browsers` installs Chromium first.
-- `mise run //apps/web:verify`: typecheck, lint, the Vitest tests, smoke-test `nishiki_wasm.wasm`, and build `dist/`.
+- `mise run //apps/web:verify`: check formatting (`oxfmt`), lint (`oxlint`), typecheck (`tsrs`), check dependencies (`knip`), run the Vitest tests, smoke-test `nishiki_wasm.wasm`, and build `dist/`.

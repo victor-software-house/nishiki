@@ -20,13 +20,13 @@ import {
   setHoverTokenHighlight,
 } from "@/playground/highlight-api";
 import { findTokenAt, inspectedToken } from "@/playground/inspector";
+import type { RenderMode } from "@/playground/persistence";
 import {
   PlaygroundPanelMessage,
   RenderModeSchema,
   StabilitySchema,
   StreamSpeedSchema,
 } from "@/playground/playground-model";
-import type { RenderMode } from "@/playground/persistence";
 import { startStreamClock } from "@/playground/stream-clock";
 import type { HighlightResponse, NishikiWasm, TokenInfo } from "@/wasm/nishiki-wasm";
 import { loadNishikiWasm } from "@/wasm/nishiki-wasm";

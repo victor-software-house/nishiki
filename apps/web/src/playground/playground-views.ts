@@ -1,5 +1,5 @@
-import type { Html } from "@effect/ui/html";
 import { TooltipProvider } from "@effect/ui-kit";
+import type { Html } from "@effect/ui/html";
 import type { ComboboxOption } from "@/components/fluid-combobox";
 import { FluidCombobox } from "@/components/fluid-combobox";
 import { FluidIconButton, FluidTooltip } from "@/components/fluid-tooltip";

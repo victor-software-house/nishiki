@@ -1,5 +1,4 @@
 import { fileURLToPath } from "node:url";
-
 import tailwindcss from "@tailwindcss/vite";
 import type { Plugin } from "vite";
 import { defineConfig, searchForWorkspaceRoot } from "vite";

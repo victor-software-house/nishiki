@@ -1,5 +1,5 @@
-import type { Html } from "@effect/ui/html";
 import { Dialog as KitDialog } from "@effect/ui-kit";
+import type { Html } from "@effect/ui/html";
 import type { WorkbenchModelType, WorkbenchMsgType } from "@/app/model";
 import { WorkbenchMsg } from "@/app/model";
 import {
