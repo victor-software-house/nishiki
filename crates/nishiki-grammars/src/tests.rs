@@ -7,6 +7,7 @@ use std::{panic, thread};
 
 use nishiki_core::{Highlighter, State, Token};
 use nishiki_textmate::Grammar;
+use rstest::rstest;
 
 use crate::{NAMES, by_scope, grammar, load, lz};
 
@@ -33,20 +34,25 @@ fn lz_rejects_malformed_and_truncated_inputs() {
 }
 
 #[test]
-fn names_are_sorted_and_excluded_grammars_are_absent() {
+fn names_are_sorted() {
     assert!(NAMES.windows(2).all(|pair| pair[0] < pair[1]));
-    for refused in [
-        "ada",
-        "glsl",
-        "groovy",
-        "nginx",
-        "org",
-        "racket",
-        "terraform",
-    ] {
-        assert!(grammar(refused).is_none(), "`{refused}` must stay excluded");
-        assert!(load(refused).is_none(), "`{refused}` must stay excluded");
-    }
+}
+
+#[rstest]
+#[case("ada")]
+#[case("glsl")]
+#[case("groovy")]
+#[case("nginx")]
+#[case("org")]
+#[case("racket")]
+#[case("terraform")]
+fn excluded_grammars_are_absent(#[case] refused: &str) {
+    assert!(grammar(refused).is_none(), "`{refused}` must stay excluded");
+    assert!(load(refused).is_none(), "`{refused}` must stay excluded");
+}
+
+#[test]
+fn a_name_longer_than_every_grammar_is_absent() {
     assert!(grammar(&"x".repeat(64)).is_none());
 }
 

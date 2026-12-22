@@ -8,6 +8,7 @@ use nishiki::{
     Document, EditError, Highlighter, Language, Limit, Limits, ReachedLimits, RuleScope, State,
     StyleDeltas, StyledTokens, Theme, ThemeRule, ThemeSource, Until, Work,
 };
+use rstest::rstest;
 
 /// Deterministic xorshift64 generator for reproducible differential fuzzing.
 struct Rng(u64);
@@ -29,84 +30,6 @@ impl Rng {
         usize::try_from(self.next() % u64::try_from(max).unwrap_or(1)).unwrap_or(0)
     }
 }
-
-/// Fixed-header corpus covering multiline comments, strings, templates, fences,
-/// Unicode characters, and nested types across multiple language families.
-const HEADERS: &[(Language, &str)] = &[
-    (
-        Language::Rust,
-        indoc! {r#"
-            fn main() {
-                let s = "héllo /* still string */";
-                /* block
-                   comment */
-                let x: Vec<Option<i32>> = vec![Some(1)];
-            }"#},
-    ),
-    (
-        Language::Python,
-        indoc! {r#"
-            def fib(n: int) -> int:
-                """doc
-                line"""
-                # comment café
-                return n if n < 2 else fib(n - 1) + fib(n - 2)"#},
-    ),
-    (
-        Language::TypeScript,
-        indoc! {"
-            type Box<T> = { value: T };
-            const msg = `hi ${name}
-            line 2`;
-            /* c */ export function f(x: Box<number>) { return x.value; }"},
-    ),
-    (
-        Language::Markdown,
-        indoc! {"
-            # Title
-
-            > quote with **bold** and [link](https://example.com)
-
-            ```rust
-            let x = 1;
-            ```
-        "},
-    ),
-    (
-        Language::Html,
-        indoc! {r#"
-            <!doctype html>
-            <div class="a" data-v="é">
-              <style>.x { color: #fff; }</style>
-              <script>const k = 1;</script>
-            </div>"#},
-    ),
-    (
-        Language::Json,
-        indoc! {r#"
-            {
-              "name": "nishiki",
-              "items": [1, 2, true, null, "日本語"]
-            }"#},
-    ),
-    (
-        Language::Go,
-        indoc! {"
-            package main
-            type T struct { X int }
-            func f() string {
-            \treturn `raw
-            string`
-            }"},
-    ),
-    (
-        Language::CSharp,
-        indoc! {"
-            namespace App.Core;
-            class C { System.Collections.Generic.List<int> xs = new(); /* c
-            */ }"},
-    ),
-];
 
 /// Small edit snippets injected during incremental edit invariance checks.
 const SNIPPETS: &[&str] = &[
@@ -258,8 +181,86 @@ fn named_iterators_implement_exact_size_double_ended_and_fused() {
     assert_eq!(limits.next(), None);
 }
 
-#[test]
-fn fixed_header_differential_fuzz_verifies_streaming_edits_and_limits_jointly() {
+/// Fixed-header corpus covering multiline comments, strings, templates, fences,
+/// Unicode characters, and nested types across multiple language families.
+#[rstest]
+#[case(
+    Language::Rust,
+    indoc! {r#"
+            fn main() {
+                let s = "héllo /* still string */";
+                /* block
+                   comment */
+                let x: Vec<Option<i32>> = vec![Some(1)];
+            }"#},
+)]
+#[case(
+    Language::Python,
+    indoc! {r#"
+            def fib(n: int) -> int:
+                """doc
+                line"""
+                # comment café
+                return n if n < 2 else fib(n - 1) + fib(n - 2)"#},
+)]
+#[case(
+    Language::TypeScript,
+    indoc! {"
+            type Box<T> = { value: T };
+            const msg = `hi ${name}
+            line 2`;
+            /* c */ export function f(x: Box<number>) { return x.value; }"},
+)]
+#[case(
+    Language::Markdown,
+    indoc! {"
+            # Title
+
+            > quote with **bold** and [link](https://example.com)
+
+            ```rust
+            let x = 1;
+            ```
+        "},
+)]
+#[case(
+    Language::Html,
+    indoc! {r#"
+            <!doctype html>
+            <div class="a" data-v="é">
+              <style>.x { color: #fff; }</style>
+              <script>const k = 1;</script>
+            </div>"#},
+)]
+#[case(
+    Language::Json,
+    indoc! {r#"
+            {
+              "name": "nishiki",
+              "items": [1, 2, true, null, "日本語"]
+            }"#},
+)]
+#[case(
+    Language::Go,
+    indoc! {"
+            package main
+            type T struct { X int }
+            func f() string {
+            \treturn `raw
+            string`
+            }"},
+)]
+#[case(
+    Language::CSharp,
+    indoc! {"
+            namespace App.Core;
+            class C { System.Collections.Generic.List<int> xs = new(); /* c
+            */ }"},
+)]
+fn fixed_header_differential_fuzz_verifies_streaming_edits_and_limits_jointly(
+    #[case] language: Language,
+    #[case] header: &str,
+) {
     let mut rng = Rng(0x5eed_2026_1201_0001);
     let theme = demo_theme();
     let tight_limits = Limits::builder()
@@ -271,74 +272,71 @@ fn fixed_header_differential_fuzz_verifies_streaming_edits_and_limits_jointly() 
         .max_qualified_segments(Some(3))
         .max_loop_iterations(Some(4))
         .build();
+    // 1. Streaming invariance under arbitrary byte splits (including UTF-8
+    //    splits).
+    let mut doc = Document::new(language, theme.clone());
+    let bytes = header.as_bytes();
+    let mut at = 0;
+    while at < bytes.len() {
+        let step = 1 + rng.bound(7);
+        let end = (at + step).min(bytes.len());
+        doc.push(&bytes[at..end]);
+        doc.lex(Until::End);
+        at = end;
+    }
+    doc.finish();
+    doc.lex(Until::End);
+    assert_matches_oneshot(
+        &doc,
+        language,
+        Limits::new(),
+        &format!("{language:?} stream"),
+    );
 
-    for &(language, header) in HEADERS {
-        // 1. Streaming invariance under arbitrary byte splits (including UTF-8
-        //    splits).
-        let mut doc = Document::new(language, theme.clone());
-        let bytes = header.as_bytes();
-        let mut at = 0;
-        while at < bytes.len() {
-            let step = 1 + rng.bound(7);
-            let end = (at + step).min(bytes.len());
-            doc.push(&bytes[at..end]);
-            doc.lex(Until::End);
-            at = end;
+    // 2. Edit invariance across random RangeBounds edits.
+    for round in 0..16 {
+        let text = doc.text().to_owned();
+        let a = random_boundary(&mut rng, &text);
+        let b = random_boundary(&mut rng, &text);
+        let (lo, hi) = if a <= b { (a, b) } else { (b, a) };
+        let snippet = SNIPPETS[rng.bound(SNIPPETS.len())];
+        match round % 4 {
+            0 => doc.replace(lo..hi, snippet).unwrap(),
+            1 if hi < text.len() && text.is_char_boundary(hi + 1) => {
+                doc.replace(lo..=hi, snippet).unwrap();
+            }
+            2 => doc.replace(hi.., snippet).unwrap(),
+            _ => doc.replace(..lo, snippet).unwrap(),
         }
-        doc.finish();
         doc.lex(Until::End);
         assert_matches_oneshot(
             &doc,
             language,
             Limits::new(),
-            &format!("{language:?} stream"),
+            &format!("{language:?} edit {round}"),
         );
+    }
 
-        // 2. Edit invariance across random RangeBounds edits.
-        for round in 0..16 {
-            let text = doc.text().to_owned();
-            let a = random_boundary(&mut rng, &text);
-            let b = random_boundary(&mut rng, &text);
-            let (lo, hi) = if a <= b { (a, b) } else { (b, a) };
-            let snippet = SNIPPETS[rng.bound(SNIPPETS.len())];
-            match round % 4 {
-                0 => doc.replace(lo..hi, snippet).unwrap(),
-                1 if hi < text.len() && text.is_char_boundary(hi + 1) => {
-                    doc.replace(lo..=hi, snippet).unwrap();
-                }
-                2 => doc.replace(hi.., snippet).unwrap(),
-                _ => doc.replace(..lo, snippet).unwrap(),
-            }
-            doc.lex(Until::End);
-            assert_matches_oneshot(
-                &doc,
-                language,
-                Limits::new(),
-                &format!("{language:?} edit {round}"),
-            );
+    // 3. Limit termination: tight limits always finish and cover every byte
+    //    cleanly.
+    let mut limited = Document::new_with_limits(language, theme, tight_limits);
+    limited.push_str(doc.text());
+    limited.finish();
+    limited.lex(Until::End);
+    assert_matches_oneshot(
+        &limited,
+        language,
+        tight_limits,
+        &format!("{language:?} tight limits"),
+    );
+    for idx in 0..limited.line_count() {
+        let line = limited.line(idx).unwrap();
+        let mut prev = 0;
+        for (end, _style) in line.styled() {
+            assert!(end >= prev && end <= line.text().len());
+            assert!(line.text().is_char_boundary(end));
+            prev = end;
         }
-
-        // 3. Limit termination: tight limits always finish and cover every byte
-        //    cleanly.
-        let mut limited = Document::new_with_limits(language, theme.clone(), tight_limits);
-        limited.push_str(doc.text());
-        limited.finish();
-        limited.lex(Until::End);
-        assert_matches_oneshot(
-            &limited,
-            language,
-            tight_limits,
-            &format!("{language:?} tight limits"),
-        );
-        for idx in 0..limited.line_count() {
-            let line = limited.line(idx).unwrap();
-            let mut prev = 0;
-            for (end, _style) in line.styled() {
-                assert!(end >= prev && end <= line.text().len());
-                assert!(line.text().is_char_boundary(end));
-                prev = end;
-            }
-            assert_eq!(prev, line.text().len());
-        }
+        assert_eq!(prev, line.text().len());
     }
 }

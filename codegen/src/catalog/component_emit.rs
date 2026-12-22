@@ -10,7 +10,7 @@ use super::component_patterns::{
     write_comp_scopes, write_patterns_section, write_starts_and_footer,
 };
 use crate::emit::simple::{ScopeRow, ScopeTemplate, render_scope_file};
-use crate::emit::template::{ScImplTemplate, render_template};
+use crate::emit::template::{ScImplTemplate, close_block, push_field, render_template};
 use crate::emit::{build_arms, write_match_method};
 use crate::error::Error;
 use crate::format::pack_variants;
@@ -90,19 +90,22 @@ fn write_header(out: &mut String, opts: &CompEmitOpts<'_>) -> Result<(), Error> 
         "//! The grammar's rules as tables, from the `{}` grammar.",
         opts.grammar
     );
-    out.push_str("//! A rule that includes another grammar embeds that language.\n");
-    out.push('\n');
+    let _ = writeln!(
+        out,
+        "//! A rule that includes another grammar embeds that language.\n"
+    );
     let _ = writeln!(out, "use super::engine::{};", opts.engine);
-    out.push_str("use super::scope::S;\n");
-    out.push_str("use crate::arena::Arena;\n");
-    out.push_str("use crate::rules::{self, embedded};\n");
+    out.push_str(indoc! {"
+        use super::scope::S;
+        use crate::arena::Arena;
+        use crate::rules::{self, embedded};
+    "});
     if opts.dynamic_sc {
         out.push_str("use crate::scope::{Keyed, Scopes, scopes};\n");
     } else {
         out.push_str("use crate::scope::{Scopes, scopes};\n");
     }
-    out.push_str("use crate::typescript;\n");
-    out.push('\n');
+    let _ = writeln!(out, "use crate::typescript;\n");
     let _ = writeln!(out, "pub(crate) type Act = rules::Act<{}>;", opts.engine);
     let _ = writeln!(
         out,
@@ -114,8 +117,7 @@ fn write_header(out: &mut String, opts: &CompEmitOpts<'_>) -> Result<(), Error> 
         "pub(crate) type RuleDefinition = rules::RuleDefinition<{}>;",
         opts.engine
     );
-    out.push_str("pub(crate) use crate::rules::Start;\n");
-    out.push('\n');
+    let _ = writeln!(out, "pub(crate) use crate::rules::Start;\n");
     if opts.dynamic_sc {
         render_template(
             out,
@@ -134,9 +136,11 @@ fn write_header(out: &mut String, opts: &CompEmitOpts<'_>) -> Result<(), Error> 
         )?;
         out.push('\n');
     }
-    out.push_str("/// The start function of a TypeScript/TSX entry, when built.\n");
-    out.push_str("macro_rules! entry {\n");
-    out.push_str("    ($start:ident) => {{\n");
+    out.push_str(indoc! {"
+        /// The start function of a TypeScript/TSX entry, when built.
+        macro_rules! entry {
+            ($start:ident) => {{
+    "});
     let _ = writeln!(out, r#"        #[cfg(feature = "{}")]"#, opts.entry_feature);
     out.push_str(
         "        let start: Option<fn(&mut Arena, u32) -> u32> = Some(typescript::$start);\n",
@@ -146,11 +150,13 @@ fn write_header(out: &mut String, opts: &CompEmitOpts<'_>) -> Result<(), Error> 
         r#"        #[cfg(not(feature = "{}"))]"#,
         opts.entry_feature
     );
-    out.push_str("        let start = None;\n");
-    out.push_str("        start\n");
-    out.push_str("    }};\n");
-    out.push_str("}\n");
-    out.push('\n');
+    out.push_str(indoc! {"
+                let start = None;
+                start
+            }};
+        }
+
+    "});
     Ok(())
 }
 
@@ -166,10 +172,12 @@ fn write_rules_section(out: &mut String, walker: &CompWalker<'_>, opts: &CompEmi
     for r in &walker.rules {
         let _ = writeln!(out, "    {},", r.id);
     }
-    out.push_str("}\n");
-    out.push('\n');
-    out.push_str("impl Rule {\n");
-    out.push_str("    /// Every rule, in code order.\n");
+    out.push_str(indoc! {"
+        }
+
+        impl Rule {
+            /// Every rule, in code order.
+    "});
     let _ = writeln!(
         out,
         "    pub(crate) const ALL: [Self; {}] = [",
@@ -178,8 +186,7 @@ fn write_rules_section(out: &mut String, walker: &CompWalker<'_>, opts: &CompEmi
     for r in &walker.rules {
         let _ = writeln!(out, "        Self::{},", r.id);
     }
-    out.push_str("    ];\n");
-    out.push('\n');
+    let _ = writeln!(out, "    ];\n");
     let def_arms = build_arms(
         "Self",
         &walker.rules,
@@ -218,8 +225,7 @@ fn write_rules_section(out: &mut String, walker: &CompWalker<'_>, opts: &CompEmi
         );
     }
     write_rule_extra_methods(out, walker, opts);
-    out.push_str("}\n");
-    out.push('\n');
+    close_block(out);
 }
 
 fn write_rule_extra_methods(out: &mut String, walker: &CompWalker<'_>, opts: &CompEmitOpts<'_>) {
@@ -379,10 +385,10 @@ fn write_rule_def(buf: &mut String, rule: &CompRule, dynamic_sc: bool) {
         ),
     };
     buf.push_str("RuleDefinition {\n");
-    buf.push_str("                name: ");
+    push_field(buf, "name");
     write_comp_scopes(buf, &rule.name, dynamic_sc);
     buf.push_str(",\n");
-    buf.push_str("                content: ");
+    push_field(buf, "content");
     write_comp_scopes(buf, &rule.content, dynamic_sc);
     buf.push_str(",\n");
     match end_opt {

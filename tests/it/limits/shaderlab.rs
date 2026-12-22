@@ -6,42 +6,56 @@
 use std::iter;
 
 use nishiki::{Highlighter, Language, Limit};
+use rstest::rstest;
 
-use super::lex;
+use super::{hostile_line, lex};
+
+/// Lexes `line` and checks that it reaches no limit but the depth and the work.
+#[track_caller]
+fn assert_finishes_within_the_default_limits(line: &str) {
+    let mut highlighter = Highlighter::new(Language::ShaderLab);
+    let (rows, _) = lex(&mut highlighter, &[line]);
+    let report = rows[0].1;
+    assert!(
+        report
+            .limits()
+            .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
+        "{:?} reached {:?}",
+        line.chars().take(4).collect::<String>(),
+        report.limits().collect::<Vec<_>>()
+    );
+}
+
+#[rstest]
+#[case("", r#"""#, 12_000, "")]
+#[case(r#"""#, "a", 12_000, "")]
+#[case("", "[", 12_000, "")]
+#[case("[", "a", 12_000, "")]
+#[case("[a]", " ", 12_000, r#"b(""#)]
+#[case("", "f", 12_000, "(")]
+#[case("f", " ", 12_000, "(")]
+#[case("", "on off ", 2_000, "")]
+#[case("", "1.", 6_000, "")]
+#[case("", "CGPROGRAM ", 1_500, "")]
+#[case("CGPROGRAM ", "fixed4 ", 2_000, "")]
+#[case("CGPROGRAM ", "/*", 6_000, "")]
+#[case("", "ENDCG ", 2_000, "")]
+#[case("HLSLPROGRAM ", "UNITY_MATRIX_MVP ", 700, "ENDHLSL")]
+#[case("", "\u{a0}", 4_000, "x")]
+#[case("", "x", 12_000, "")]
+fn hostile_shaderlab_lines_finish_within_the_default_limits(
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] count: usize,
+    #[case] suffix: &str,
+) {
+    assert_finishes_within_the_default_limits(&hostile_line(prefix, unit, count, suffix));
+}
 
 #[test]
-fn hostile_shaderlab_lines_finish_within_the_default_limits() {
-    let mut highlighter = Highlighter::new(Language::ShaderLab);
-    for line in [
-        r#"""#.repeat(12_000),
-        format!(r#""{}"#, "a".repeat(12_000)),
-        "[".repeat(12_000),
-        format!("[{}", "a".repeat(12_000)),
-        format!("[{}] {}", "a".repeat(6_000), r#"b (""#.repeat(1_000)),
-        format!(r#"[a]{}b(""#, " ".repeat(12_000)),
-        format!("{}(", "f".repeat(12_000)),
-        format!("f{}(", " ".repeat(12_000)),
-        "on off ".repeat(2_000),
-        "1.".repeat(6_000),
-        "CGPROGRAM ".repeat(1_500),
-        format!("CGPROGRAM {}", "fixed4 ".repeat(2_000)),
-        format!("CGPROGRAM {}", "/*".repeat(6_000)),
-        "ENDCG ".repeat(2_000),
-        format!("HLSLPROGRAM {}ENDHLSL", "UNITY_MATRIX_MVP ".repeat(700)),
-        format!("{}x", "\u{a0}".repeat(4_000)),
-        "x".repeat(12_000),
-    ] {
-        let (rows, _) = lex(&mut highlighter, &[&line]);
-        let report = rows[0].1;
-        assert!(
-            report
-                .limits()
-                .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
-            "{:?} reached {:?}",
-            line.chars().take(4).collect::<String>(),
-            report.limits().collect::<Vec<_>>()
-        );
-    }
+fn a_long_attribute_then_open_calls_finishes_within_the_default_limits() {
+    let line = format!("[{}] {}", "a".repeat(6_000), r#"b (""#.repeat(1_000));
+    assert_finishes_within_the_default_limits(&line);
 }
 
 #[test]

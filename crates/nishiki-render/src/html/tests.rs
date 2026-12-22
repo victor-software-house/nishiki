@@ -1,6 +1,7 @@
 use std::fmt::Write as _;
 
 use nishiki_core::{ColorScheme, RuleScope, State, ThemeRule, ThemeSource, Until};
+use rstest::rstest;
 
 use super::*;
 use crate::test_syntax::{AltSyntax, MiniSyntax};
@@ -89,42 +90,41 @@ fn reused_renderer_invalidates_cache_across_highlighters() {
     // AltSyntax maps `let` to `string.alt` (#00CC88) with the same raw Stack
     // id.
     let second = renderer.highlight("let", AltSyntax, &theme);
-    for (label, text, needle, expected) in [
-        ("first", &first, "#FF00AA", true),
-        ("second", &second, "#00CC88", true),
-        ("second", &second, "#FF00AA", false),
-    ] {
-        assert_eq!(
-            text.contains(needle),
-            expected,
-            "{label}: unexpected presence of {needle:?} in {text}"
-        );
-    }
+    assert_eq!(
+        (
+            first.contains("#FF00AA"),
+            second.contains("#00CC88"),
+            second.contains("#FF00AA"),
+        ),
+        (true, true, false),
+        "first={first} second={second}"
+    );
 }
 
 #[test]
-fn wrappers_code_and_none_omit_pre() {
+fn the_code_wrapper_omits_pre() {
     let theme = dark_theme();
     let mut code_only =
         HtmlRenderer::new(HtmlOptions::builder().wrapper(HtmlWrapper::Code).build());
     let code_out = code_only.highlight("fn a", MiniSyntax, &theme);
     assert!(code_out.starts_with("<code>"));
     assert!(code_out.ends_with("</code>"));
+    assert!(!code_out.contains("<pre"), "unexpected <pre in {code_out}");
+}
 
+#[rstest]
+#[case("<pre", false)]
+#[case("<code", false)]
+#[case("fn</span>", true)]
+fn the_none_wrapper_omits_pre_and_code(#[case] needle: &str, #[case] expected: bool) {
+    let theme = dark_theme();
     let mut bare = HtmlRenderer::new(HtmlOptions::builder().wrapper(HtmlWrapper::None).build());
     let bare_out = bare.highlight("fn a", MiniSyntax, &theme);
-    for (label, text, needle, expected) in [
-        ("code", &code_out, "<pre", false),
-        ("bare", &bare_out, "<pre", false),
-        ("bare", &bare_out, "<code", false),
-        ("bare", &bare_out, "fn</span>", true),
-    ] {
-        assert_eq!(
-            text.contains(needle),
-            expected,
-            "{label}: unexpected presence of {needle:?} in {text}"
-        );
-    }
+    assert_eq!(
+        bare_out.contains(needle),
+        expected,
+        "unexpected presence of {needle:?} in {bare_out}"
+    );
 }
 
 #[test]
@@ -184,92 +184,91 @@ fn classes_and_css_variables_modes_generate_matching_css() {
     assert!(missing.is_empty(), "{missing:?}");
 }
 
-#[test]
-fn dual_themes_support_inline_classes_and_css_vars_without_font_bleed() {
+/// Shared bold stays, and the dark-only italic on string does not bleed.
+#[rstest]
+#[case(
+    r#"style="color-scheme:light dark;background-color:light-dark(#FFFFFF,#1E1E1E)"#,
+    true
+)]
+#[case("color:light-dark(#222222,#D4D4D4)", true)]
+#[case("color:light-dark(#AA0066,#FF00AA);font-weight:bold", true)]
+#[case("font-style:italic", false)]
+fn dual_themes_support_inline_styles_without_font_bleed(
+    #[case] needle: &str,
+    #[case] expected: bool,
+) {
+    let mut inline = HtmlRenderer::new(HtmlOptions::shiki().build());
+    let html = inline.highlight_dual(r#"let x = "ok""#, MiniSyntax, &light_theme(), &dark_theme());
+    assert_eq!(
+        html.contains(needle),
+        expected,
+        "unexpected presence of {needle:?} in {html}"
+    );
+}
+
+/// The HTML and the CSS of a line under two themes, in classes mode.
+fn dual_classes() -> (String, String) {
     let light = light_theme();
     let dark = dark_theme();
-
-    // Inline mode: shared bold stays, dark-only italic on string does not
-    // bleed.
-    let mut inline = HtmlRenderer::new(HtmlOptions::shiki().build());
-    let html = inline.highlight_dual(r#"let x = "ok""#, MiniSyntax, &light, &dark);
-
-    // Classes mode: emits dual classes and @media dark font override for
-    // string.
     let mut classed = HtmlRenderer::new(
         HtmlOptions::shiki()
             .style_mode(HtmlStyleMode::Classes)
             .build(),
     );
-    let classed_html = classed.highlight_dual(r#"let "ok""#, MiniSyntax, &light, &dark);
-    let dual_css = classed.render_dual_css(&light, &dark);
+    let html = classed.highlight_dual(r#"let "ok""#, MiniSyntax, &light, &dark);
+    let css = classed.render_dual_css(&light, &dark);
+    (html, css)
+}
 
-    // CSS variables mode: emits light-dark(var(...),var(...)) and :root vars.
+#[rstest]
+#[case(r#"<pre class="shiki nk-pre"><code>"#)]
+#[case(r#"class="nk-d0""#)]
+fn dual_themes_support_classes(#[case] needle: &str) {
+    let (html, _) = dual_classes();
+    assert!(html.contains(needle), "{needle:?} is missing from {html}");
+}
+
+/// Classes mode writes a dark font override for string inside `@media`.
+#[rstest]
+#[case(".nk-pre{color-scheme:light dark;background-color:light-dark(#FFFFFF,#1E1E1E)")]
+#[case("@media (prefers-color-scheme: dark)")]
+#[case("font-style:italic")]
+#[case("text-decoration:none")]
+fn dual_class_css_overrides_the_dark_font(#[case] needle: &str) {
+    let (_, css) = dual_classes();
+    assert!(css.contains(needle), "{needle:?} is missing from {css}");
+}
+
+/// The HTML and the `:root` variables of a line under two themes, in CSS
+/// variables mode.
+fn dual_css_variables() -> (String, String) {
+    let light = light_theme();
+    let dark = dark_theme();
     let mut vars = HtmlRenderer::new(
         HtmlOptions::builder()
             .style_mode(HtmlStyleMode::CssVariables)
             .build(),
     );
-    let vars_html = vars.highlight_dual("let", MiniSyntax, &light, &dark);
-    let dual_vars = vars.render_dual_css_vars(&light, &dark);
+    let html = vars.highlight_dual("let", MiniSyntax, &light, &dark);
+    let css = vars.render_dual_css_vars(&light, &dark);
+    (html, css)
+}
 
-    for (label, text, needle, expected) in [
-        (
-            "html",
-            &html,
-            r#"style="color-scheme:light dark;background-color:light-dark(#FFFFFF,#1E1E1E)"#,
-            true,
-        ),
-        ("html", &html, "color:light-dark(#222222,#D4D4D4)", true),
-        (
-            "html",
-            &html,
-            "color:light-dark(#AA0066,#FF00AA);font-weight:bold",
-            true,
-        ),
-        ("html", &html, "font-style:italic", false),
-        (
-            "classed_html",
-            &classed_html,
-            r#"<pre class="shiki nk-pre"><code>"#,
-            true,
-        ),
-        ("classed_html", &classed_html, r#"class="nk-d0""#, true),
-        (
-            "dual_css",
-            &dual_css,
-            ".nk-pre{color-scheme:light dark;background-color:light-dark(#FFFFFF,#1E1E1E)",
-            true,
-        ),
-        (
-            "dual_css",
-            &dual_css,
-            "@media (prefers-color-scheme: dark)",
-            true,
-        ),
-        ("dual_css", &dual_css, "font-style:italic", true),
-        ("dual_css", &dual_css, "text-decoration:none", true),
-        (
-            "vars_html",
-            &vars_html,
-            r#"style="color-scheme:light dark;background-color:light-dark("#,
-            true,
-        ),
-        (
-            "vars_html",
-            &vars_html,
-            "light-dark(var(--nk-lc0),var(--nk-dc0))",
-            true,
-        ),
-        ("dual_vars", &dual_vars, "--nk-lc0:#AA0066;", true),
-        ("dual_vars", &dual_vars, "--nk-dc0:#FF00AA;", true),
-    ] {
-        assert_eq!(
-            text.contains(needle),
-            expected,
-            "{label}: unexpected presence of {needle:?} in {text}"
-        );
-    }
+/// CSS variables mode writes `light-dark(var(...),var(...))`.
+#[rstest]
+#[case(r#"style="color-scheme:light dark;background-color:light-dark("#)]
+#[case("light-dark(var(--nk-lc0),var(--nk-dc0))")]
+fn dual_themes_support_css_variables(#[case] needle: &str) {
+    let (html, _) = dual_css_variables();
+    assert!(html.contains(needle), "{needle:?} is missing from {html}");
+}
+
+#[rstest]
+#[case("--nk-lc0:#AA0066;")]
+#[case("--nk-dc0:#FF00AA;")]
+fn dual_css_variables_are_declared_for_both_themes(#[case] needle: &str) {
+    let (_, css) = dual_css_variables();
+    assert!(css.contains(needle), "{needle:?} is missing from {css}");
 }
 
 #[test]
@@ -399,8 +398,9 @@ fn css_variable_theme_values_are_emitted_and_escaped() {
     let _ = (Stack::from_raw(0), Token::from_parts(0, Stack::from_raw(0)));
 }
 
-#[test]
-fn document_finish_promotes_provisional_tail_to_exact() {
+/// A document with an unfinished last line, rendered before and after
+/// `finish`.
+fn rendered_before_and_after_finish() -> (String, String) {
     let theme = dark_theme();
     let mut doc = Document::new(MiniSyntax, theme);
     doc.push_str(r#""ok" tail"#);
@@ -418,21 +418,31 @@ fn document_finish_promotes_provisional_tail_to_exact() {
     doc.lex(Until::End);
     let mut exact = String::new();
     renderer.render_document_into(&doc, &mut exact);
-    for (label, text, needle, expected) in [
-        (
-            "provisional",
-            &provisional,
-            r#"<span class="streaming-tail">"#,
-            true,
-        ),
-        ("provisional", &provisional, "tail</span>", true),
-        ("exact", &exact, "streaming-tail", false),
-        ("exact", &exact, "tail", true),
-    ] {
-        assert_eq!(
-            text.contains(needle),
-            expected,
-            "{label}: unexpected presence of {needle:?} in {text}"
-        );
-    }
+    (provisional, exact)
+}
+
+#[rstest]
+#[case(r#"<span class="streaming-tail">"#)]
+#[case("tail</span>")]
+fn an_unfinished_document_renders_a_provisional_tail(#[case] needle: &str) {
+    let (provisional, _) = rendered_before_and_after_finish();
+    assert!(
+        provisional.contains(needle),
+        "{needle:?} is missing from {provisional}"
+    );
+}
+
+#[rstest]
+#[case("streaming-tail", false)]
+#[case("tail", true)]
+fn document_finish_promotes_provisional_tail_to_exact(
+    #[case] needle: &str,
+    #[case] expected: bool,
+) {
+    let (_, exact) = rendered_before_and_after_finish();
+    assert_eq!(
+        exact.contains(needle),
+        expected,
+        "unexpected presence of {needle:?} in {exact}"
+    );
 }

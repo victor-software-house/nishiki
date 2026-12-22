@@ -208,6 +208,24 @@ fn an_ffi_cdef_body_closes_only_at_its_own_level() {
     assert_eq!(leaf_in(&rows[2], "x"), "variable.other.lua");
 }
 
+/// Lexes `line`, asserts that its tokens cover it, and returns whether it ran
+/// out of work.
+#[cfg(feature = "lang-c")]
+fn covered_line_reaches_work_limit(
+    highlighter: &mut Highlighter<Language>,
+    state: &mut State,
+    line: &str,
+) -> bool {
+    let mut tokens = Vec::new();
+    let report = highlighter.line(line, state, &mut tokens);
+    assert_eq!(
+        tokens.last().map(|token| token.end()),
+        Some(line.len()),
+        "the tokens cover the line"
+    );
+    report.reached(Limit::Work)
+}
+
 /// A line in a cdef body is lexed twice: as Lua, then with C.
 /// Both passes spend the line's one work budget.
 /// Under a tight limit, a long body line runs out of work.
@@ -219,17 +237,13 @@ fn a_long_cdef_body_under_a_tight_work_limit_still_covers_its_lines() {
     let mut highlighter = Highlighter::new_with_limits(Language::Lua, limits);
     let mut state = State::default();
     let body = "int a[b[1]]; ".repeat(200);
-    for (index, line) in ["ffi.cdef[[", body.as_str(), "]] x"]
-        .into_iter()
-        .enumerate()
-    {
-        let mut tokens = Vec::new();
-        let report = highlighter.line(line, &mut state, &mut tokens);
-        assert_eq!(tokens.last().map(|token| token.end()), Some(line.len()));
-        if index == 1 {
-            assert!(report.reached(Limit::Work));
-        }
-    }
+    let _ = covered_line_reaches_work_limit(&mut highlighter, &mut state, "ffi.cdef[[");
+    assert!(covered_line_reaches_work_limit(
+        &mut highlighter,
+        &mut state,
+        &body
+    ));
+    let _ = covered_line_reaches_work_limit(&mut highlighter, &mut state, "]] x");
 }
 
 #[cfg(feature = "json")]

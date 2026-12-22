@@ -8,49 +8,53 @@
 //! each piece.
 
 use nishiki::{Highlighter, Language, Limit};
+use rstest::rstest;
 
-use super::lex;
+use super::{hostile_line, lex};
 
-#[test]
-fn hostile_latex_lines_finish_within_the_default_limits() {
+#[rstest]
+#[case("", "\\", 12_000, "")]
+#[case("", "{", 12_000, "")]
+#[case("", "[", 12_000, "")]
+#[case("", "]", 12_000, "")]
+#[case("", "$", 12_000, "")]
+#[case("", "&", 12_000, "")]
+#[case("\\", "a", 12_000, "")]
+#[case("\\begin{", "a", 12_000, "")]
+#[case("\\section", "[a]", 4_000, "")]
+#[case("\\label", "[a]]", 3_000, "")]
+#[case("\\cite", "{a}", 4_000, "")]
+#[case("\\cite", "(a)[b]{c}", 1_300, "")]
+#[case("\\cite", "[a]", 4_000, "")]
+#[case("\\addplot", "[a]]", 3_000, "")]
+#[case("\\addplot", "[a]", 4_000, "")]
+#[case("\\pyinline", "[a]", 4_000, "")]
+#[case("\\verb|", "a", 12_000, "")]
+#[case("\\l_", "a_", 6_000, "")]
+#[case("\\q_", "_", 12_000, "")]
+#[case("\\begin{CacheMeCode}{", " ", 12_000, "")]
+#[case("\\cacheMeCode[", "a", 12_000, "")]
+#[case("\\crefrange{", "a", 12_000, "")]
+#[case("", "\u{a0}", 4_000, "x")]
+#[case("", " ", 12_000, "")]
+fn hostile_latex_lines_finish_within_the_default_limits(
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] count: usize,
+    #[case] suffix: &str,
+) {
     let mut highlighter = Highlighter::new(Language::Latex);
-    for line in [
-        "\\".repeat(12_000),
-        "{".repeat(12_000),
-        "[".repeat(12_000),
-        "]".repeat(12_000),
-        "$".repeat(12_000),
-        "&".repeat(12_000),
-        format!("\\{}", "a".repeat(12_000)),
-        format!("\\begin{{{}", "a".repeat(12_000)),
-        format!("\\section{}", "[a]".repeat(4_000)),
-        format!("\\label{}", "[a]]".repeat(3_000)),
-        format!("\\cite{}", "{a}".repeat(4_000)),
-        format!("\\cite{}", "(a)[b]{c}".repeat(1_300)),
-        format!("\\cite{}", "[a]".repeat(4_000)),
-        format!("\\addplot{}", "[a]]".repeat(3_000)),
-        format!("\\addplot{}", "[a]".repeat(4_000)),
-        format!("\\pyinline{}", "[a]".repeat(4_000)),
-        format!("\\verb|{}", "a".repeat(12_000)),
-        format!("\\l_{}", "a_".repeat(6_000)),
-        format!("\\q_{}", "_".repeat(12_000)),
-        format!("\\begin{{CacheMeCode}}{{{}", " ".repeat(12_000)),
-        format!("\\cacheMeCode[{}", "a".repeat(12_000)),
-        format!("\\crefrange{{{}", "a".repeat(12_000)),
-        format!("{}x", "\u{a0}".repeat(4_000)),
-        " ".repeat(12_000),
-    ] {
-        let (rows, _) = lex(&mut highlighter, &[&line]);
-        let report = rows[0].1;
-        assert!(
-            report
-                .limits()
-                .all(|limit| matches!(limit, Limit::Depth | Limit::Work | Limit::TypeDepth)),
-            "{:?} reached {:?}",
-            line.chars().take(8).collect::<String>(),
-            report.limits().collect::<Vec<_>>()
-        );
-    }
+    let line = hostile_line(prefix, unit, count, suffix);
+    let (rows, _) = lex(&mut highlighter, &[&line]);
+    let report = rows[0].1;
+    assert!(
+        report
+            .limits()
+            .all(|limit| matches!(limit, Limit::Depth | Limit::Work | Limit::TypeDepth)),
+        "{:?} reached {:?}",
+        line.chars().take(8).collect::<String>(),
+        report.limits().collect::<Vec<_>>()
+    );
 }
 
 /// Each `\begin{x}` opens an environment that its `\end{x}` closes, so a

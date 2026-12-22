@@ -10,6 +10,7 @@ use nishiki::{
     AnsiBackground, AnsiOptions, AnsiRenderer, ColorDepth, Document, Highlighter, Language,
     Stability, Theme, Until, grammars, themes,
 };
+use rstest::rstest;
 
 /// Renders raw ESC bytes as `<ESC>` so ANSI sequences stay legible and diffable
 /// in committed `insta` snapshot files without raw terminal control bytes.
@@ -207,61 +208,94 @@ fn ansi_depths_fill_line_sync_frame_and_control_neutralization() {
     assert_snapshot!("ansi_depths_and_sanitization", out);
 }
 
-#[test]
-fn ansi_streaming_stability_modes_and_final_parity() {
-    let source = indoc! {r"
-        export default async function buildWidget(name: string): Promise<string> {
-          return `widget:${name}`;
-        }
-    "};
-    let opts = AnsiOptions::builder().sync_frame(true).build();
-    let mut full_renderer = AnsiRenderer::new(opts);
-    let expected_full = full_renderer.highlight(source, Language::TypeScript, &themes::GITHUB_DARK);
+/// The declaration that the streaming tests push in pieces.
+const STREAMED: &str = indoc! {r"
+    export default async function buildWidget(name: string): Promise<string> {
+      return `widget:${name}`;
+    }
+"};
 
+/// The renderer options of the streaming tests.
+fn synced_frames() -> AnsiOptions {
+    AnsiOptions::builder().sync_frame(true).build()
+}
+
+/// The two frames that the streaming tests render from one document.
+struct StreamedFrames {
+    /// The frame in the middle of the declaration's first line.
+    mid_declaration: String,
+    /// The frame after the whole source.
+    finished: String,
+}
+
+/// Streams [`STREAMED`] under `stability` and renders both frames with one
+/// renderer.
+fn stream_frames(stability: Stability) -> StreamedFrames {
+    let mut doc = Document::new(Language::TypeScript, themes::GITHUB_DARK.clone());
+    doc.set_stability(stability);
+    let mut renderer = AnsiRenderer::new(synced_frames());
+
+    // Mid-line declaration modifier chain: Fast defers only the trailing
+    // identifier, Balanced defers `function build`, and ZeroFlicker defers
+    // the entire `export default async function build` chain.
+    let prefix = "export default async function build";
+    doc.push_str(prefix);
+    doc.lex(Until::End);
+    let mut mid_declaration = String::new();
+    renderer.render_document_into(&doc, &mut mid_declaration);
+
+    // Push the remainder in small 7-byte chunks (UTF-8 safe boundaries).
+    let rest = &STREAMED[prefix.len()..];
+    let mut at = 0;
+    while at < rest.len() {
+        let mut next = (at + 7).min(rest.len());
+        while !rest.is_char_boundary(next) {
+            next += 1;
+        }
+        doc.push_str(&rest[at..next]);
+        doc.lex(Until::End);
+        let _ = doc.take_changes();
+        at = next;
+    }
+    doc.finish();
+    doc.lex(Until::End);
+
+    let mut finished = String::new();
+    renderer.render_document_into(&doc, &mut finished);
+    StreamedFrames {
+        mid_declaration,
+        finished,
+    }
+}
+
+#[test]
+fn ansi_streaming_stability_modes() {
     let mut report = String::new();
     for (label, stability) in [
         ("fast", Stability::Fast),
         ("balanced", Stability::Balanced),
         ("zero_flicker", Stability::ZeroFlicker),
     ] {
-        let mut doc = Document::new(Language::TypeScript, themes::GITHUB_DARK.clone());
-        doc.set_stability(stability);
-        let mut renderer = AnsiRenderer::new(opts);
-
-        // Mid-line declaration modifier chain: Fast defers only the trailing
-        // identifier, Balanced defers `function build`, and ZeroFlicker defers
-        // the entire `export default async function build` chain.
-        let prefix = "export default async function build";
-        doc.push_str(prefix);
-        doc.lex(Until::End);
-        let mut mid = String::new();
-        renderer.render_document_into(&doc, &mut mid);
         let _ = writeln!(report, "=== {label}: mid_decl ===");
-        report.push_str(&visible_ansi(&mid));
+        report.push_str(&visible_ansi(&stream_frames(stability).mid_declaration));
         report.push('\n');
-
-        // Push the remainder in small 7-byte chunks (UTF-8 safe boundaries).
-        let rest = &source[prefix.len()..];
-        let mut at = 0;
-        while at < rest.len() {
-            let mut next = (at + 7).min(rest.len());
-            while !rest.is_char_boundary(next) {
-                next += 1;
-            }
-            doc.push_str(&rest[at..next]);
-            doc.lex(Until::End);
-            let _ = doc.take_changes();
-            at = next;
-        }
-        doc.finish();
-        doc.lex(Until::End);
-
-        let mut final_ansi = String::new();
-        renderer.render_document_into(&doc, &mut final_ansi);
-        assert_eq!(
-            final_ansi, expected_full,
-            "{label}: final streamed ANSI must equal full highlight byte-for-byte"
-        );
     }
     assert_snapshot!("ansi_streaming_stability_modes", report);
+}
+
+#[rstest]
+#[case::fast(Stability::Fast)]
+#[case::balanced(Stability::Balanced)]
+#[case::zero_flicker(Stability::ZeroFlicker)]
+fn ansi_streaming_ends_with_the_full_highlight(#[case] stability: Stability) {
+    let expected = AnsiRenderer::new(synced_frames()).highlight(
+        STREAMED,
+        Language::TypeScript,
+        &themes::GITHUB_DARK,
+    );
+    assert_eq!(
+        stream_frames(stability).finished,
+        expected,
+        "{stability:?}: final streamed ANSI must equal full highlight byte-for-byte"
+    );
 }

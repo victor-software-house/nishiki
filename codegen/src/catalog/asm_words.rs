@@ -107,22 +107,26 @@ pub(super) fn emit_words_file(
         "/// The {} words of the registers and mnemonics, merged into",
         owners.len()
     );
-    out.push_str(
-        "/// [`super::grammar::Pattern::Word`], one after another. [`ENDS`] holds where\n",
-    );
-    out.push_str("/// each ends.\n");
+    out.push_str(indoc! {"
+        /// [`super::grammar::Pattern::Word`], one after another. [`ENDS`] holds where
+        /// each ends.
+    "});
     let _ = writeln!(
         out,
         r#"pub(super) const WORDS: &[u8; {}] = b"{blob}";"#,
         blob.len()
     );
-    out.push('\n');
-    out.push_str("/// Where each word of [`WORDS`] ends.\n");
+    out.push_str(indoc! {"
+
+        /// Where each word of [`WORDS`] ends.
+    "});
     let _ = writeln!(out, "pub(super) const ENDS: [u16; {}] = [", ends.len());
     pack_tokens(&mut out, "    ", 100, ends.iter().map(|v| format!("{v},")));
-    out.push_str("];\n");
-    out.push('\n');
-    out.push_str("/// Each word's owner: the index of the first merged pattern that lists it.\n");
+    out.push_str(indoc! {"
+        ];
+
+        /// Each word's owner: the index of the first merged pattern that lists it.
+    "});
     let _ = writeln!(
         out,
         "pub(super) const OWNERS: [u8; {}] = [",
@@ -134,9 +138,11 @@ pub(super) fn emit_words_file(
         100,
         owner_list.iter().map(|v| format!("{v},")),
     );
-    out.push_str("];\n");
-    out.push('\n');
-    out.push_str("/// The scopes each merged pattern names, by its index.\n");
+    out.push_str(indoc! {"
+        ];
+
+        /// The scopes each merged pattern names, by its index.
+    "});
     let _ = writeln!(
         out,
         "pub(super) const NAMES: [Scopes<S>; {}] = [",
@@ -151,8 +157,7 @@ pub(super) fn emit_words_file(
         }
         out.push_str(",\n");
     }
-    out.push_str("];\n");
-    out.push('\n');
+    let _ = writeln!(out, "];\n");
     write_also_in(&mut out, &also_in);
     write_spellings_section(&mut out, &merged_spellings);
     write_support_and_directives(&mut out, tables, &support_spellings)?;
@@ -160,20 +165,23 @@ pub(super) fn emit_words_file(
 }
 
 fn write_also_in(out: &mut String, also_in: &[(String, usize)]) {
-    out.push_str("/// The words that a later merged pattern lists too, with its index, for the\n");
-    out.push_str("/// probe that checks each pattern alone.\n");
-    out.push_str("#[cfg(all(test, feature = \"json\"))]\n");
-    out.push_str("pub(super) const ALSO_IN: &[(&[u8], u8)] = &[\n");
+    out.push_str(indoc! {r#"
+        /// The words that a later merged pattern lists too, with its index, for the
+        /// probe that checks each pattern alone.
+        #[cfg(all(test, feature = "json"))]
+        pub(super) const ALSO_IN: &[(&[u8], u8)] = &[
+    "#});
     for (word, idx) in also_in {
         let _ = writeln!(out, r#"    (b"{word}", {idx}),"#);
     }
-    out.push_str("];\n");
-    out.push('\n');
+    let _ = writeln!(out, "];\n");
 }
 
 fn write_spellings_section(out: &mut String, merged: &[(String, Vec<usize>)]) {
-    out.push_str("/// The spellings of the merged words with `ß` or a Latin ligature that\n");
-    out.push_str("/// Oniguruma accepts, sorted by their bytes.\n");
+    out.push_str(indoc! {"
+        /// The spellings of the merged words with `ß` or a Latin ligature that
+        /// Oniguruma accepts, sorted by their bytes.
+    "});
     let _ = writeln!(
         out,
         "pub(super) const SPELLINGS: [&[u8]; {}] = [",
@@ -182,11 +190,11 @@ fn write_spellings_section(out: &mut String, merged: &[(String, Vec<usize>)]) {
     for (spelling, _) in merged {
         let _ = writeln!(out, "    {},", utf8_byte_lit(spelling));
     }
-    out.push_str("];\n");
-    out.push('\n');
-    out.push_str(
-        "/// Each spelling's owner: the index of the first merged pattern that accepts it.\n",
-    );
+    out.push_str(indoc! {"
+        ];
+
+        /// Each spelling's owner: the index of the first merged pattern that accepts it.
+    "});
     let _ = writeln!(
         out,
         "pub(super) const SPELLING_OWNERS: [u8; {}] = [",
@@ -194,10 +202,12 @@ fn write_spellings_section(out: &mut String, merged: &[(String, Vec<usize>)]) {
     );
     let owners: Vec<usize> = merged.iter().map(|(_, list)| list[0]).collect();
     pack_tokens(out, "    ", 100, owners.iter().map(|v| format!("{v},")));
-    out.push_str("];\n");
-    out.push('\n');
-    out.push_str("/// The spellings that a later merged pattern accepts too, for the probe.\n");
-    out.push_str("#[cfg(all(test, feature = \"json\"))]\n");
+    out.push_str(indoc! {r#"
+        ];
+
+        /// The spellings that a later merged pattern accepts too, for the probe.
+        #[cfg(all(test, feature = "json"))]
+    "#});
     let extras: Vec<String> = merged
         .iter()
         .flat_map(|(spelling, list)| {

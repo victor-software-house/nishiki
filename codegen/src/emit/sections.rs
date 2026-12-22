@@ -83,8 +83,7 @@ pub(super) fn write_rules(
         "Self",
         order.iter().map(|&idx| tables.rules[idx].id.as_str()),
     );
-    out.push_str("    ];\n");
-    out.push('\n');
+    let _ = writeln!(out, "    ];\n");
     let shared_patterns = collect_shared_patterns(tables, &order, spec);
     for (i, slice) in shared_patterns.list.iter().enumerate() {
         let _ = writeln!(out, "    const P{i}: &[Pattern] = &[");
@@ -330,8 +329,13 @@ fn write_rule_def(
             "Pattern",
             patterns.iter().map(|&idx| tables.patterns[idx].id.as_str()),
         );
-        buf.push_str("                ],\n");
-        buf.push_str("            }");
+        write_indented(
+            buf,
+            12,
+            indoc! {"
+                    ],
+                }"},
+        );
     }
 }
 
@@ -423,8 +427,7 @@ fn write_pattern_consts(out: &mut String, tables: &Tables, spec: &EmitSpec) {
             }
             let _ = write!(out, "Self::{id}");
         }
-        out.push_str("];\n");
-        out.push('\n');
+        let _ = writeln!(out, "];\n");
     }
     if let Some(cfg_attr) = spec.pattern_all {
         let len = tables.patterns.len();
@@ -441,8 +444,7 @@ fn write_pattern_consts(out: &mut String, tables: &Tables, spec: &EmitSpec) {
             "Self",
             tables.patterns.iter().map(|p| p.id.as_str()),
         );
-        out.push_str("    ];\n");
-        out.push('\n');
+        let _ = writeln!(out, "    ];\n");
     }
 }
 

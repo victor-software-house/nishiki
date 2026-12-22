@@ -6,39 +6,43 @@
 //! lexer lexes.
 
 use nishiki::{Highlighter, Language, Limit};
+use rstest::rstest;
 
-use super::lex;
+use super::{hostile_line, lex};
 
-#[test]
-fn hostile_coffee_lines_finish_within_the_default_limits() {
+#[rstest]
+#[case("", r#"""#, 12_000, "")]
+#[case("", "'", 12_000, "")]
+#[case("", "`", 12_000, "")]
+#[case("", "(", 12_000, "")]
+#[case("", "{", 12_000, "")]
+#[case("", "[", 12_000, "")]
+#[case("", "#{", 6_000, "")]
+#[case("", "/", 12_000, "")]
+#[case("", "->", 6_000, "")]
+#[case("a = ", "(b) -> ", 2_000, "")]
+#[case("`", "f(", 4_000, "`")]
+#[case(r#"""#, "#{a ", 3_000, r#"""#)]
+#[case("class A", " extends B", 1_000, "")]
+#[case("", " ", 12_000, "#")]
+#[case("", "\u{a0}", 4_000, "x")]
+#[case("", "x", 12_000, "")]
+fn hostile_coffee_lines_finish_within_the_default_limits(
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] count: usize,
+    #[case] suffix: &str,
+) {
     let mut highlighter = Highlighter::new(Language::CoffeeScript);
-    for line in [
-        r#"""#.repeat(12_000),
-        "'".repeat(12_000),
-        "`".repeat(12_000),
-        "(".repeat(12_000),
-        "{".repeat(12_000),
-        "[".repeat(12_000),
-        "#{".repeat(6_000),
-        "/".repeat(12_000),
-        "->".repeat(6_000),
-        format!("a = {}", "(b) -> ".repeat(2_000)),
-        format!("`{}`", "f(".repeat(4_000)),
-        format!(r#""{}""#, "#{a ".repeat(3_000)),
-        format!("class A{}", " extends B".repeat(1_000)),
-        format!("{}#", " ".repeat(12_000)),
-        format!("{}x", "\u{a0}".repeat(4_000)),
-        "x".repeat(12_000),
-    ] {
-        let (rows, _) = lex(&mut highlighter, &[&line]);
-        let report = rows[0].1;
-        assert!(
-            report
-                .limits()
-                .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
-            "{:?} reached {:?}",
-            line.chars().take(4).collect::<String>(),
-            report.limits().collect::<Vec<_>>()
-        );
-    }
+    let line = hostile_line(prefix, unit, count, suffix);
+    let (rows, _) = lex(&mut highlighter, &[&line]);
+    let report = rows[0].1;
+    assert!(
+        report
+            .limits()
+            .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
+        "{:?} reached {:?}",
+        line.chars().take(4).collect::<String>(),
+        report.limits().collect::<Vec<_>>()
+    );
 }

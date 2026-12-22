@@ -1,4 +1,5 @@
 use indoc::indoc;
+use rstest::rstest;
 
 use crate::Language;
 use crate::test_support::rows::{self, Row};
@@ -19,11 +20,12 @@ fn leaf(text: &str, token: &str) -> String {
         .unwrap_or_default()
 }
 
-#[test]
-fn the_names_are_known() {
-    for name in ["bat", "batch", "cmd"] {
-        assert_eq!(Language::from_name(name), Some(Language::Bat));
-    }
+#[rstest]
+#[case("bat")]
+#[case("batch")]
+#[case("cmd")]
+fn the_names_are_known(#[case] name: &str) {
+    assert_eq!(Language::from_name(name), Some(Language::Bat));
 }
 
 #[test]

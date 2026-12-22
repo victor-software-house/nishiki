@@ -239,6 +239,5 @@ pub(crate) fn write_const_array(
 ) {
     let _ = writeln!(out, "{decl}");
     pack_tokens(out, "    ", 98, tokens);
-    out.push_str("];\n");
-    out.push('\n');
+    let _ = writeln!(out, "];\n");
 }

@@ -8,64 +8,64 @@
 use std::iter;
 
 use nishiki::{Highlighter, Language, Limit};
+use rstest::rstest;
 
-use super::lex;
+use super::{hostile_line, lex};
 
-#[test]
-fn hostile_haml_lines_finish_within_the_default_limits() {
+#[rstest]
+#[case("", "%", 12_000, "")]
+#[case("", "#{", 6_000, "")]
+#[case("", "{", 12_000, "")]
+#[case("", "(", 12_000, "")]
+#[case("", "[", 12_000, "")]
+#[case("", r#"""#, 12_000, "")]
+#[case("%a", "{:b => ", 1_500, "")]
+#[case("= ", "f(", 4_000, "")]
+#[case("- ", "[", 6_000, "")]
+#[case("%p.", "a.", 6_000, "")]
+#[case(r#"%p= ""#, "#{", 3_000, r#"""#)]
+#[case(r##"%p= "#{"##, "{", 6_000, r#"}""#)]
+#[case("%a{", "b: 1, ", 2_000, "}")]
+#[case("%a[", "b, ", 3_000, "]")]
+#[case("", " ", 12_000, "-#")]
+#[case("", "\u{a0}", 4_000, "x")]
+#[case("", "x", 12_000, "")]
+fn hostile_haml_lines_finish_within_the_default_limits(
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] count: usize,
+    #[case] suffix: &str,
+) {
     let mut highlighter = Highlighter::new(Language::Haml);
-    for line in [
-        "%".repeat(12_000),
-        "#{".repeat(6_000),
-        "{".repeat(12_000),
-        "(".repeat(12_000),
-        "[".repeat(12_000),
-        r#"""#.repeat(12_000),
-        format!("%a{}", "{:b => ".repeat(1_500)),
-        format!("= {}", "f(".repeat(4_000)),
-        format!("- {}", "[".repeat(6_000)),
-        format!("%p.{}", "a.".repeat(6_000)),
-        format!(r#"%p= "{}""#, "#{".repeat(3_000)),
-        format!(r##"%p= "#{{{}}}""##, "{".repeat(6_000)),
-        format!("%a{{{}}}", "b: 1, ".repeat(2_000)),
-        format!("%a[{}]", "b, ".repeat(3_000)),
-        format!("{}-#", " ".repeat(12_000)),
-        format!("{}x", "\u{a0}".repeat(4_000)),
-        "x".repeat(12_000),
-    ] {
-        let (rows, _) = lex(&mut highlighter, &[&line]);
-        let report = rows[0].1;
-        assert!(
-            report
-                .limits()
-                .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
-            "{:?} reached {:?}",
-            line.chars().take(4).collect::<String>(),
-            report.limits().collect::<Vec<_>>()
-        );
-    }
+    let line = hostile_line(prefix, unit, count, suffix);
+    let (rows, _) = lex(&mut highlighter, &[&line]);
+    let report = rows[0].1;
+    assert!(
+        report
+            .limits()
+            .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
+        "{:?} reached {:?}",
+        line.chars().take(4).collect::<String>(),
+        report.limits().collect::<Vec<_>>()
+    );
 }
 
-#[test]
-fn hostile_haml_filters_finish_within_the_default_limits() {
+#[rstest]
+fn hostile_haml_filters_finish_within_the_default_limits(
+    #[values(":javascript", ":css", ":ruby", ":markdown")] filter: &str,
+    #[values("(", "{", r#"""#)] unit: &str,
+) {
     let mut highlighter = Highlighter::new(Language::Haml);
-    for filter in [":javascript", ":css", ":ruby", ":markdown"] {
-        for body in [
-            "(".repeat(12_000),
-            "{".repeat(12_000),
-            r#"""#.repeat(12_000),
-        ] {
-            let (rows, _) = lex(&mut highlighter, &[filter, &format!("  {body}")]);
-            let report = rows[1].1;
-            assert!(
-                report
-                    .limits()
-                    .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
-                "{filter} reached {:?}",
-                report.limits().collect::<Vec<_>>()
-            );
-        }
-    }
+    let body = hostile_line("  ", unit, 12_000, "");
+    let (rows, _) = lex(&mut highlighter, &[filter, &body]);
+    let report = rows[1].1;
+    assert!(
+        report
+            .limits()
+            .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
+        "{filter} {unit:?} reached {:?}",
+        report.limits().collect::<Vec<_>>()
+    );
 }
 
 #[test]

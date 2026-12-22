@@ -4,6 +4,7 @@ use std::collections::HashMap;
 use std::fmt::Write as _;
 
 use askama::Template;
+use indoc::indoc;
 
 use crate::error::Error;
 
@@ -113,17 +114,27 @@ pub(crate) fn write_match_method(
     }
     out.push_str("        match self {\n");
     out.push_str(arms);
-    out.push_str("        }\n");
-    out.push_str("    }\n");
+    write_indented(
+        out,
+        4,
+        indoc! {"
+                }
+            }
+        "},
+    );
 }
 
 const EMBED_MAP_OR: &str =
     "                .map_or(rules::CarriedState::None, rules::CarriedState::Embed)";
 
 /// Closes a top-level item block with `}\n` followed by a blank line.
-pub(super) fn close_block(out: &mut String) {
-    out.push_str("}\n");
-    out.push('\n');
+pub(crate) fn close_block(out: &mut String) {
+    let _ = writeln!(out, "}}\n");
+}
+
+/// Appends the start of the line that sets `field` in a definition literal.
+pub(crate) fn push_field(out: &mut String, field: &str) {
+    let _ = write!(out, "                {field}: ");
 }
 
 /// Appends the `.map_or(...)` continuation line for an embedded `CarriedState`.

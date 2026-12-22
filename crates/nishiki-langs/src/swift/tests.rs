@@ -1,6 +1,7 @@
 //! Tests of the Swift lexer.
 
 use indoc::indoc;
+use rstest::rstest;
 
 use crate::arena::Arena;
 use crate::rules::Grammar;
@@ -144,15 +145,12 @@ fn attributes_and_a_conditional_compilation_block() {
     assert_eq!(leaf(text, "MainActor"), "storage.modifier.attribute.swift");
 }
 
-#[test]
-fn numbers_in_decimal_float_and_hex() {
-    for (number, scope) in [
-        ("1_000", "constant.numeric.integer.decimal.swift"),
-        ("1.0", "constant.numeric.float.decimal.swift"),
-        ("0xdeadbeef", "constant.numeric.integer.hexadecimal.swift"),
-    ] {
-        assert_eq!(leaf(&format!("x = {number}"), number), scope, "{number}");
-    }
+#[rstest]
+#[case("1_000", "constant.numeric.integer.decimal.swift")]
+#[case("1.0", "constant.numeric.float.decimal.swift")]
+#[case("0xdeadbeef", "constant.numeric.integer.hexadecimal.swift")]
+fn numbers_in_decimal_float_and_hex(#[case] number: &str, #[case] scope: &str) {
+    assert_eq!(leaf(&format!("x = {number}"), number), scope, "{number}");
 }
 
 #[test]
@@ -240,50 +238,143 @@ fn answer(arena: &mut Arena, pattern: Pattern, case: &Case<'_>) -> Option<(usize
 /// `oracle/onig.ts` gave for each case.
 /// A capture lexed again has no line feed after it, and a line's scan goes on
 /// past its line feed.
-#[test]
-fn the_matchers_answer_as_oniguruma_where_the_text_ends() {
-    use After::{LineFeed, Nothing};
-    use Anchor::{Free, G};
-    use Pattern::{
-        DeclarationsExtensionExtensionAt0 as Name, DeclarationsExtensionExtensionAt0End as NameEnd,
-        DeclarationsGenericWhereClauseRequirementListAt3End as SameTypeEnd,
-        DeclarationsImportEnd as ImportEnd, LiteralsRegularExpressionLiteralQuoteEnd as QuoteEnd,
-        OperatorsAt1At0 as Prefix, OperatorsAt1At1 as Postfix, OperatorsAt1At4 as DotPostfix,
-    };
+#[rstest]
+#[case(
+    Pattern::DeclarationsImportEnd,
+    "import Foo",
+    10,
+    Anchor::Free,
+    After::Nothing,
+    Some(10)
+)]
+#[case(
+    Pattern::DeclarationsImportEnd,
+    "import Foo",
+    10,
+    Anchor::Free,
+    After::LineFeed,
+    Some(11)
+)]
+#[case(
+    Pattern::LiteralsRegularExpressionLiteralQuoteEnd,
+    r"/\Qab/",
+    6,
+    Anchor::Free,
+    After::Nothing,
+    None
+)]
+#[case(
+    Pattern::LiteralsRegularExpressionLiteralQuoteEnd,
+    r"/\Qab/",
+    6,
+    Anchor::Free,
+    After::LineFeed,
+    Some(7)
+)]
+#[case(Pattern::OperatorsAt1At0, "a, -", 3, Anchor::G, After::Nothing, None)]
+#[case(Pattern::OperatorsAt1At1, "a+", 1, Anchor::G, After::Nothing, Some(2))]
+#[case(Pattern::OperatorsAt1At1, "a+", 1, Anchor::G, After::LineFeed, Some(2))]
+#[case(Pattern::OperatorsAt1At4, "a.+", 1, Anchor::G, After::Nothing, Some(3))]
+#[case(
+    Pattern::DeclarationsExtensionExtensionAt0,
+    "extension ",
+    10,
+    Anchor::G,
+    After::Nothing,
+    Some(10)
+)]
+#[case(
+    Pattern::DeclarationsExtensionExtensionAt0,
+    "extension",
+    10,
+    Anchor::G,
+    After::LineFeed,
+    Some(10)
+)]
+#[case(
+    Pattern::DeclarationsExtensionExtensionAt0,
+    "extension ",
+    10,
+    Anchor::G,
+    After::LineFeed,
+    None
+)]
+#[case(
+    Pattern::DeclarationsExtensionExtensionAt0End,
+    "extension Foo ",
+    13,
+    Anchor::Free,
+    After::Nothing,
+    None
+)]
+#[case(
+    Pattern::DeclarationsExtensionExtensionAt0End,
+    "extension Foo",
+    14,
+    Anchor::Free,
+    After::LineFeed,
+    None
+)]
+#[case(
+    Pattern::DeclarationsExtensionExtensionAt0End,
+    "extension Foo",
+    13,
+    Anchor::Free,
+    After::LineFeed,
+    Some(13)
+)]
+#[case(
+    Pattern::DeclarationsGenericWhereClauseRequirementListAt3End,
+    "T == U",
+    6,
+    Anchor::Free,
+    After::Nothing,
+    None
+)]
+#[case(
+    Pattern::DeclarationsGenericWhereClauseRequirementListAt3End,
+    "T == U",
+    7,
+    Anchor::Free,
+    After::LineFeed,
+    None
+)]
+#[case(
+    Pattern::DeclarationsGenericWhereClauseRequirementListAt3End,
+    "T == U",
+    6,
+    Anchor::Free,
+    After::LineFeed,
+    Some(6)
+)]
+#[case(
+    Pattern::DeclarationsGenericWhereClauseRequirementListAt3End,
+    "T == U {",
+    6,
+    Anchor::Free,
+    After::Nothing,
+    Some(6)
+)]
+fn the_matchers_answer_as_oniguruma_where_the_text_ends(
+    #[case] pattern: Pattern,
+    #[case] text: &str,
+    #[case] p: usize,
+    #[case] anchor: Anchor,
+    #[case] after: After,
+    #[case] want: Option<usize>,
+) {
     let mut arena = Arena::new(None, &TABLES);
-    let cases = [
-        (ImportEnd, "import Foo", 10, Free, Nothing, Some(10)),
-        (ImportEnd, "import Foo", 10, Free, LineFeed, Some(11)),
-        (QuoteEnd, r"/\Qab/", 6, Free, Nothing, None),
-        (QuoteEnd, r"/\Qab/", 6, Free, LineFeed, Some(7)),
-        (Prefix, "a, -", 3, G, Nothing, None),
-        (Postfix, "a+", 1, G, Nothing, Some(2)),
-        (Postfix, "a+", 1, G, LineFeed, Some(2)),
-        (DotPostfix, "a.+", 1, G, Nothing, Some(3)),
-        (Name, "extension ", 10, G, Nothing, Some(10)),
-        (Name, "extension", 10, G, LineFeed, Some(10)),
-        (Name, "extension ", 10, G, LineFeed, None),
-        (NameEnd, "extension Foo ", 13, Free, Nothing, None),
-        (NameEnd, "extension Foo", 14, Free, LineFeed, None),
-        (NameEnd, "extension Foo", 13, Free, LineFeed, Some(13)),
-        (SameTypeEnd, "T == U", 6, Free, Nothing, None),
-        (SameTypeEnd, "T == U", 7, Free, LineFeed, None),
-        (SameTypeEnd, "T == U", 6, Free, LineFeed, Some(6)),
-        (SameTypeEnd, "T == U {", 6, Free, Nothing, Some(6)),
-    ];
-    for (pattern, text, p, anchor, after, want) in cases {
-        let case = Case {
-            text,
-            p,
-            anchor,
-            after,
-        };
-        let got = answer(&mut arena, pattern, &case).map(|(end, _)| end);
-        assert_eq!(
-            got, want,
-            "{pattern:?} on {text:?} at {p}, {anchor:?}, {after:?}"
-        );
-    }
+    let case = Case {
+        text,
+        p,
+        anchor,
+        after,
+    };
+    let got = answer(&mut arena, pattern, &case).map(|(end, _)| end);
+    assert_eq!(
+        got, want,
+        "{pattern:?} on {text:?} at {p}, {anchor:?}, {after:?}"
+    );
 }
 
 #[cfg(feature = "json")]

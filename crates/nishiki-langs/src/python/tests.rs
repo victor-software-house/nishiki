@@ -1,4 +1,5 @@
 use indoc::indoc;
+use rstest::rstest;
 
 use crate::test_support::rows::Row;
 use crate::{Language, test_support};
@@ -61,19 +62,16 @@ fn a_decorator() {
     );
 }
 
-#[test]
-fn numbers_in_every_base() {
-    for (text, token, scope) in [
-        ("x = 0xFF", "FF", "constant.numeric.hex.python"),
-        ("x = 0b101", "101", "constant.numeric.bin.python"),
-        ("x = 0o17", "17", "constant.numeric.oct.python"),
-        ("x = 1_000", "1_000", "constant.numeric.dec.python"),
-        ("x = 1.5e-3j", "1.5e-3", "constant.numeric.float.python"),
-        ("x = 10L", "10", "constant.numeric.bin.python"),
-        ("x = 08", "8", "invalid.illegal.dec.python"),
-    ] {
-        assert_eq!(last(text, token), scope, "{text}");
-    }
+#[rstest]
+#[case("x = 0xFF", "FF", "constant.numeric.hex.python")]
+#[case("x = 0b101", "101", "constant.numeric.bin.python")]
+#[case("x = 0o17", "17", "constant.numeric.oct.python")]
+#[case("x = 1_000", "1_000", "constant.numeric.dec.python")]
+#[case("x = 1.5e-3j", "1.5e-3", "constant.numeric.float.python")]
+#[case("x = 10L", "10", "constant.numeric.bin.python")]
+#[case("x = 08", "8", "invalid.illegal.dec.python")]
+fn numbers_in_every_base(#[case] text: &str, #[case] token: &str, #[case] scope: &str) {
+    assert_eq!(last(text, token), scope, "{text}");
 }
 
 #[test]

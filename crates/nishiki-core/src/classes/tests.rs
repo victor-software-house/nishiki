@@ -1,3 +1,5 @@
+use rstest::rstest;
+
 use super::*;
 
 #[test]
@@ -17,30 +19,31 @@ fn widths_follow_the_classes() {
     assert!(!word_before(s, 0));
 }
 
-#[test]
-fn identifier_classes_follow_oniguruma() {
-    let cases = [
-        ('a', false, false, false),
-        ('_', false, false, true),
-        ('0', false, false, false),
-        ('\u{16ee}', true, false, false),
-        ('\u{2160}', true, false, false),
-        ('\u{3007}', true, false, false),
-        ('\u{10140}', true, false, false),
-        ('\u{300}', false, true, false),
-        ('\u{903}', false, true, false),
-        ('\u{20dd}', false, false, false),
-        ('\u{488}', false, false, false),
-        ('\u{203f}', false, false, true),
-        ('\u{fe33}', false, false, true),
-        ('\u{ff3f}', false, false, true),
-        ('\u{e9}', false, false, false),
-        ('\u{663}', false, false, false),
-        ('\u{1f600}', false, false, false),
-    ];
-    for (c, letter_number, mark, connector) in cases {
-        assert_eq!(is_letter_number(c), letter_number, "{c:?} \\p{{Nl}}");
-        assert_eq!(is_nonenclosing_mark(c), mark, "{c:?} [\\p{{Mn}}\\p{{Mc}}]");
-        assert_eq!(is_connector(c), connector, "{c:?} \\p{{Pc}}");
-    }
+#[rstest]
+#[case('a', false, false, false)]
+#[case('_', false, false, true)]
+#[case('0', false, false, false)]
+#[case('\u{16ee}', true, false, false)]
+#[case('\u{2160}', true, false, false)]
+#[case('\u{3007}', true, false, false)]
+#[case('\u{10140}', true, false, false)]
+#[case('\u{300}', false, true, false)]
+#[case('\u{903}', false, true, false)]
+#[case('\u{20dd}', false, false, false)]
+#[case('\u{488}', false, false, false)]
+#[case('\u{203f}', false, false, true)]
+#[case('\u{fe33}', false, false, true)]
+#[case('\u{ff3f}', false, false, true)]
+#[case('\u{e9}', false, false, false)]
+#[case('\u{663}', false, false, false)]
+#[case('\u{1f600}', false, false, false)]
+fn identifier_classes_follow_oniguruma(
+    #[case] c: char,
+    #[case] letter_number: bool,
+    #[case] mark: bool,
+    #[case] connector: bool,
+) {
+    assert_eq!(is_letter_number(c), letter_number, "{c:?} \\p{{Nl}}");
+    assert_eq!(is_nonenclosing_mark(c), mark, "{c:?} [\\p{{Mn}}\\p{{Mc}}]");
+    assert_eq!(is_connector(c), connector, "{c:?} \\p{{Pc}}");
 }

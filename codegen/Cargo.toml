@@ -48,6 +48,10 @@ askama = { version = "0.16.1", default-features = false, features = [
 # Compile-time dedented multiline literals for inline codegen snippets and tests.
 indoc = "2.0.8"
 
+[dev-dependencies]
+# Parameterized test cases, at the version the root workspace pins.
+rstest = { version = "0.29.1", default-features = false }
+
 [lints.rust]
 unsafe_code = "deny"
 unsafe_op_in_unsafe_fn = "deny"

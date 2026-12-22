@@ -164,26 +164,33 @@ pub(super) const NOT_C3E4_KEYS: Words = Words::new(NOT_C3E4, &keys::<{ NOT_C3E4.
 
 #[cfg(test)]
 mod tests {
+    use rstest::rstest;
+
     use super::*;
 
     #[test]
-    fn keys_find_exactly_the_listed_words() {
+    fn keys_find_every_listed_word() {
         for word in TYPE_WORDS {
             assert!(TYPE_KEYS.contains(word));
         }
-        for word in [
-            &b""[..],
-            b"in",
-            b"intx",
-            b"int8",
-            b"uint_least8_t_",
-            b"\xc3\xa9",
-        ] {
-            assert_eq!(
-                TYPE_KEYS.contains(word),
-                TYPE_WORDS.binary_search(&word).is_ok()
-            );
-        }
+    }
+
+    #[rstest]
+    #[case(b"")]
+    #[case(b"in")]
+    #[case(b"intx")]
+    #[case(b"int8")]
+    #[case(b"uint_least8_t_")]
+    #[case(b"\xc3\xa9")]
+    fn keys_find_a_word_only_where_the_list_has_it(#[case] word: &[u8]) {
+        assert_eq!(
+            TYPE_KEYS.contains(word),
+            TYPE_WORDS.binary_search(&word).is_ok()
+        );
+    }
+
+    #[test]
+    fn keys_find_no_word_longer_than_a_key() {
         assert!(!NOT_0C8F_KEYS.contains(&[b'a'; KEY_BYTES + 1]));
     }
 }

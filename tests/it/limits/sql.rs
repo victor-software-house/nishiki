@@ -1,60 +1,64 @@
 //! Hostile lines and fences for the sql lexer, under the default limits.
 
 use nishiki::{Highlighter, Language, Limit, Limits, Work};
+use rstest::rstest;
 
-use super::lex;
+use super::{hostile_line, lex};
 
-#[test]
-fn hostile_sql_lines_finish_within_the_default_limits() {
+#[rstest]
+#[case("", "'", 100_000, "")]
+#[case("", "''", 100_000, "")]
+#[case("", r#"""#, 100_000, "")]
+#[case("", r##""#{"##, 60_000, "")]
+#[case("", "`", 100_000, "")]
+#[case("", "[", 100_000, "")]
+#[case("", "]]", 100_000, "")]
+#[case("", "/*", 100_000, "")]
+#[case("", "*/", 100_000, "")]
+#[case("", "--", 100_000, "")]
+#[case("", "#", 300_000, "")]
+#[case("", "%{", 100_000, "")]
+#[case("", "%r{#{", 50_000, "")]
+#[case("", "#{", 100_000, "")]
+#[case("", "N'", 100_000, "")]
+#[case("", "'a' ", 75_000, "")]
+#[case("", "@@", 100_000, "")]
+#[case("", "@a ", 100_000, "")]
+#[case("", "a.", 100_000, "")]
+#[case("", "a.b ", 75_000, "")]
+#[case("", "()", 100_000, "")]
+#[case("", "count(", 50_000, "")]
+#[case("", "drop table ", 30_000, "")]
+#[case("", " ", 300_000, "drop table x")]
+#[case("", "\u{a0}", 100_000, "x")]
+#[case("", "create ", 40_000, "")]
+#[case("", "create or replace ", 20_000, "")]
+#[case("create table ", "'", 200_000, "")]
+#[case("", "select all ", 30_000, "")]
+#[case("", "left outer ", 30_000, "")]
+#[case("", "natural left outer ", 20_000, "")]
+#[case("", "timestamp(1) with ", 20_000, "")]
+#[case("", "double ", 40_000, "")]
+#[case("", "primary ", 40_000, "")]
+#[case("", "\\", 150_000, "")]
+#[case("", "1", 300_000, "")]
+#[case("", "x", 300_000, "")]
+fn hostile_sql_lines_finish_within_the_default_limits(
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] count: usize,
+    #[case] suffix: &str,
+) {
     let mut highlighter = Highlighter::new(Language::Sql);
-    for line in [
-        "'".repeat(100_000),
-        "''".repeat(100_000),
-        r#"""#.repeat(100_000),
-        r##""#{"##.repeat(60_000),
-        "`".repeat(100_000),
-        "[".repeat(100_000),
-        "]]".repeat(100_000),
-        "/*".repeat(100_000),
-        "*/".repeat(100_000),
-        "--".repeat(100_000),
-        "#".repeat(300_000),
-        "%{".repeat(100_000),
-        "%r{#{".repeat(50_000),
-        "#{".repeat(100_000),
-        "N'".repeat(100_000),
-        "'a' ".repeat(75_000),
-        "@@".repeat(100_000),
-        "@a ".repeat(100_000),
-        "a.".repeat(100_000),
-        "a.b ".repeat(75_000),
-        "()".repeat(100_000),
-        "count(".repeat(50_000),
-        "drop table ".repeat(30_000),
-        format!("{}drop table x", " ".repeat(300_000)),
-        format!("{}x", "\u{a0}".repeat(100_000)),
-        "create ".repeat(40_000),
-        "create or replace ".repeat(20_000),
-        format!("create table {}", "'".repeat(200_000)),
-        "select all ".repeat(30_000),
-        "left outer ".repeat(30_000),
-        "natural left outer ".repeat(20_000),
-        "timestamp(1) with ".repeat(20_000),
-        "double ".repeat(40_000),
-        "primary ".repeat(40_000),
-        "\\".repeat(150_000),
-        "1".repeat(300_000),
-        "x".repeat(300_000),
-    ] {
-        let (rows, _) = lex(&mut highlighter, &[&line]);
-        let report = rows[0].1;
-        assert!(
-            report.limits().all(|limit| limit == Limit::Depth),
-            "{:?} reached {:?}",
-            &line[..4],
-            report.limits().collect::<Vec<_>>()
-        );
-    }
+    let line = hostile_line(prefix, unit, count, suffix);
+    let (rows, _) = lex(&mut highlighter, &[&line]);
+    let report = rows[0].1;
+    assert!(
+        report.limits().all(|limit| limit == Limit::Depth),
+        "{:?} reached {:?}",
+        &line[..4],
+        report.limits().collect::<Vec<_>>()
+    );
 }
 
 #[test]

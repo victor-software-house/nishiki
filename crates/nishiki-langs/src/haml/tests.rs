@@ -1,4 +1,5 @@
 use indoc::indoc;
+use rstest::rstest;
 
 use crate::Language;
 use crate::test_support::rows::{self, Row};
@@ -186,23 +187,24 @@ fn a_comment_block_lexes_haml_inside_it() {
     );
 }
 
-#[test]
-fn a_scss_php_or_plain_line_opens_no_filter() {
-    for filter in [":scss", ":php", ":plain"] {
-        let rows = lex(&indoc::formatdoc!(
-            "
-            {filter}
-              .e {{ f: g; }}"
-        ));
-        assert!(rows[0].iter().all(|(_, scopes)| scopes == &["text.haml"]));
-        let class = rows[1].iter().find(|(t, _)| t == ".e").expect("the class");
-        assert!(
-            class
-                .1
-                .iter()
-                .any(|s| s == "entity.other.attribute-name.class")
-        );
-    }
+#[rstest]
+#[case(":scss")]
+#[case(":php")]
+#[case(":plain")]
+fn a_scss_php_or_plain_line_opens_no_filter(#[case] filter: &str) {
+    let rows = lex(&indoc::formatdoc!(
+        "
+        {filter}
+          .e {{ f: g; }}"
+    ));
+    assert!(rows[0].iter().all(|(_, scopes)| scopes == &["text.haml"]));
+    let class = rows[1].iter().find(|(t, _)| t == ".e").expect("the class");
+    assert!(
+        class
+            .1
+            .iter()
+            .any(|s| s == "entity.other.attribute-name.class")
+    );
 }
 
 /// Whether the first token whose text is `p` in `row` names a tag.
@@ -216,21 +218,30 @@ fn names_a_tag(row: &Row) -> bool {
 /// rest of the line: a comment, or a block opener (`|`, `do`).
 /// It closes too after Ruby's `.` or `::`, which takes the line feed.
 /// The next line is HAML again.
-#[test]
-fn a_ruby_line_closes_after_a_comment_a_pipe_or_do() {
-    for ending in ["- a # c", "- b, |", "- c do", "- d do # e", "- .", "- a::"] {
-        let rows = lex(&indoc::formatdoc!(
-            "
-            {ending}
-            %p x"
-        ));
-        assert!(names_a_tag(&rows[1]), "{ending:?}: {:?}", rows[1]);
-    }
+#[rstest]
+#[case("- a # c")]
+#[case("- b, |")]
+#[case("- c do")]
+#[case("- d do # e")]
+#[case("- .")]
+#[case("- a::")]
+fn a_ruby_line_closes_after_a_comment_a_pipe_or_do(#[case] ending: &str) {
+    let rows = lex(&indoc::formatdoc!(
+        "
+        {ending}
+        %p x"
+    ));
+    assert!(names_a_tag(&rows[1]), "{ending:?}: {:?}", rows[1]);
 }
 
 /// The same applies in a Ruby here document that embeds HAML.
-#[test]
-fn a_ruby_line_in_a_ruby_here_document_closes_the_same_way() {
+#[rstest]
+#[case(2)]
+#[case(4)]
+#[case(6)]
+#[case(8)]
+#[case(10)]
+fn a_ruby_line_in_a_ruby_here_document_closes_the_same_way(#[case] row: usize) {
     let rows = lex_in(
         Language::Ruby,
         indoc! {"
@@ -248,9 +259,7 @@ fn a_ruby_line_in_a_ruby_here_document_closes_the_same_way() {
             HAML
         "},
     );
-    for row in [2, 4, 6, 8, 10] {
-        assert!(names_a_tag(&rows[row]), "line {row}: {:?}", rows[row]);
-    }
+    assert!(names_a_tag(&rows[row]), "line {row}: {:?}", rows[row]);
 }
 
 #[cfg(feature = "json")]

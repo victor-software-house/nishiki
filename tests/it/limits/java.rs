@@ -1,113 +1,112 @@
 //! Hostile lines and fences for the java lexer, under the default limits.
 
 use nishiki::{Highlighter, Language, Limit, Limits, Work};
+use rstest::rstest;
 
-use super::lex;
+use super::{hostile_line, lex};
 
-#[test]
-fn hostile_java_lines_finish_within_the_default_limits() {
+#[rstest]
+#[case("", "{", 100_000, "")]
+#[case("", "(", 100_000, "")]
+#[case("", "[", 100_000, "")]
+#[case("", "<", 100_000, "")]
+#[case("", "a<", 100_000, "")]
+#[case("", "A<", 100_000, ">")]
+#[case("", "}", 100_000, "")]
+#[case("", ">", 100_000, "")]
+#[case("", "new ", 50_000, "")]
+#[case("", "@", 100_000, "")]
+#[case("", "@A(", 50_000, "")]
+#[case("", "@A ", 50_000, "")]
+#[case("", "class ", 50_000, "")]
+#[case("", "enum ", 50_000, "")]
+#[case("", "record ", 40_000, "")]
+#[case("", "public ", 40_000, "class A")]
+#[case("", "interface ", 30_000, "")]
+#[case("", "import ", 40_000, "")]
+#[case("", "package ", 40_000, "")]
+#[case("", "int ", 50_000, "")]
+#[case("", "int ", 50_000, "x;")]
+#[case("", "A ", 100_000, "x;")]
+#[case("", "A a, ", 50_000, ";")]
+#[case("", "int[] ", 50_000, "x;")]
+#[case("", "int x = 1; ", 20_000, "")]
+#[case("", "A.", 100_000, "x")]
+#[case("", "a.", 100_000, "b y;")]
+#[case("", "a.b ", 50_000, "")]
+#[case("", "A.B<", 50_000, "")]
+#[case("", "x(", 100_000, "")]
+#[case("", "x()", 100_000, "")]
+#[case("", ".x()", 100_000, "")]
+#[case("", "a b ", 50_000, "(")]
+#[case("", "void m(", 50_000, "")]
+#[case("", "int a, ", 50_000, ") {")]
+#[case("", "throws ", 50_000, "")]
+#[case("", "extends ", 50_000, "")]
+#[case("", "implements A, ", 30_000, "")]
+#[case("", r#"""#, 100_000, "")]
+#[case("", "'", 100_000, "")]
+#[case("", r#"""""#, 100_000, "")]
+#[case(r#"""#, "\\", 100_000, "")]
+#[case(r#"""#, "\\\"", 100_000, "")]
+#[case(r#"""""#, "\\\"\"\"", 50_000, "")]
+#[case("", "/*", 100_000, "")]
+#[case("", "/**", 100_000, "")]
+#[case("", "//", 100_000, "")]
+#[case("/** ", "{@link A#b(", 30_000, "")]
+#[case("/** ", "@param ", 40_000, "")]
+#[case("", "0x", 100_000, "")]
+#[case("", "0x1p", 50_000, "")]
+#[case("", "1e", 100_000, "")]
+#[case("", "1_", 100_000, "")]
+#[case("", "1.", 100_000, "")]
+#[case("", ".5", 100_000, "")]
+#[case("", "1f", 100_000, "")]
+#[case("", "x", 300_000, "")]
+#[case("", "$", 300_000, "")]
+#[case("", "_a", 100_000, "")]
+#[case("", "->", 100_000, "")]
+#[case("", "<<", 100_000, "=")]
+#[case("", "?", 300_000, "")]
+#[case("", ":", 300_000, "")]
+#[case("", " ", 300_000, "")]
+#[case("x", " ", 300_000, "y")]
+#[case("", "\t", 300_000, "//")]
+#[case("", "\u{a0}", 100_000, "")]
+#[case("", "日", 100_000, "")]
+#[case("", "try ", 50_000, "")]
+#[case("", "catch (", 50_000, "")]
+#[case("", "for (int i = 0; ", 30_000, "")]
+#[case("", "case ", 50_000, "")]
+#[case("", "assert ", 50_000, "")]
+#[case("", "enum E { A(", 30_000, "")]
+#[case("", "module m { ", 30_000, "")]
+#[case("", "open module ", 30_000, "")]
+#[case("", "static ", 50_000, "")]
+#[case("", "final ", 50_000, "int a;")]
+#[case("", "var ", 50_000, "x = 1;")]
+#[case("", "a=", 100_000, "")]
+#[case("", "(A) ", 50_000, "")]
+#[case("", "A::", 100_000, "")]
+#[case("", "A[]::new ", 30_000, "")]
+#[case("", "? extends ", 30_000, "")]
+#[case("", "& ", 100_000, "")]
+fn hostile_java_lines_finish_within_the_default_limits(
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] count: usize,
+    #[case] suffix: &str,
+) {
     let mut highlighter = Highlighter::new(Language::Java);
-    // `prefix`, then `unit` `count` times, then `suffix`.
-    let line = |prefix: &str, unit: &str, count: usize, suffix: &str| {
-        format!("{prefix}{}{suffix}", unit.repeat(count))
-    };
-    let lines = [
-        line("", "{", 100_000, ""),
-        line("", "(", 100_000, ""),
-        line("", "[", 100_000, ""),
-        line("", "<", 100_000, ""),
-        line("", "a<", 100_000, ""),
-        line("", "A<", 100_000, ">"),
-        line("", "}", 100_000, ""),
-        line("", ">", 100_000, ""),
-        line("", "new ", 50_000, ""),
-        line("", "@", 100_000, ""),
-        line("", "@A(", 50_000, ""),
-        line("", "@A ", 50_000, ""),
-        line("", "class ", 50_000, ""),
-        line("", "enum ", 50_000, ""),
-        line("", "record ", 40_000, ""),
-        line("", "public ", 40_000, "class A"),
-        line("", "interface ", 30_000, ""),
-        line("", "import ", 40_000, ""),
-        line("", "package ", 40_000, ""),
-        line("", "int ", 50_000, ""),
-        line("", "int ", 50_000, "x;"),
-        line("", "A ", 100_000, "x;"),
-        line("", "A a, ", 50_000, ";"),
-        line("", "int[] ", 50_000, "x;"),
-        line("", "int x = 1; ", 20_000, ""),
-        line("", "A.", 100_000, "x"),
-        line("", "a.", 100_000, "b y;"),
-        line("", "a.b ", 50_000, ""),
-        line("", "A.B<", 50_000, ""),
-        line("", "x(", 100_000, ""),
-        line("", "x()", 100_000, ""),
-        line("", ".x()", 100_000, ""),
-        line("", "a b ", 50_000, "("),
-        line("", "void m(", 50_000, ""),
-        line("", "int a, ", 50_000, ") {"),
-        line("", "throws ", 50_000, ""),
-        line("", "extends ", 50_000, ""),
-        line("", "implements A, ", 30_000, ""),
-        line("", r#"""#, 100_000, ""),
-        line("", "'", 100_000, ""),
-        line("", r#"""""#, 100_000, ""),
-        line(r#"""#, "\\", 100_000, ""),
-        line(r#"""#, "\\\"", 100_000, ""),
-        line(r#"""""#, "\\\"\"\"", 50_000, ""),
-        line("", "/*", 100_000, ""),
-        line("", "/**", 100_000, ""),
-        line("", "//", 100_000, ""),
-        line("/** ", "{@link A#b(", 30_000, ""),
-        line("/** ", "@param ", 40_000, ""),
-        line("", "0x", 100_000, ""),
-        line("", "0x1p", 50_000, ""),
-        line("", "1e", 100_000, ""),
-        line("", "1_", 100_000, ""),
-        line("", "1.", 100_000, ""),
-        line("", ".5", 100_000, ""),
-        line("", "1f", 100_000, ""),
-        line("", "x", 300_000, ""),
-        line("", "$", 300_000, ""),
-        line("", "_a", 100_000, ""),
-        line("", "->", 100_000, ""),
-        line("", "<<", 100_000, "="),
-        line("", "?", 300_000, ""),
-        line("", ":", 300_000, ""),
-        line("", " ", 300_000, ""),
-        line("x", " ", 300_000, "y"),
-        line("", "\t", 300_000, "//"),
-        line("", "\u{a0}", 100_000, ""),
-        line("", "日", 100_000, ""),
-        line("", "try ", 50_000, ""),
-        line("", "catch (", 50_000, ""),
-        line("", "for (int i = 0; ", 30_000, ""),
-        line("", "case ", 50_000, ""),
-        line("", "assert ", 50_000, ""),
-        line("", "enum E { A(", 30_000, ""),
-        line("", "module m { ", 30_000, ""),
-        line("", "open module ", 30_000, ""),
-        line("", "static ", 50_000, ""),
-        line("", "final ", 50_000, "int a;"),
-        line("", "var ", 50_000, "x = 1;"),
-        line("", "a=", 100_000, ""),
-        line("", "(A) ", 50_000, ""),
-        line("", "A::", 100_000, ""),
-        line("", "A[]::new ", 30_000, ""),
-        line("", "? extends ", 30_000, ""),
-        line("", "& ", 100_000, ""),
-    ];
-    for line in lines {
-        let (rows, _) = lex(&mut highlighter, &[&line]);
-        let report = rows[0].1;
-        assert!(
-            report.limits().all(|limit| limit == Limit::Depth),
-            "{:?} reached {:?}",
-            &line[..6.min(line.len())],
-            report.limits().collect::<Vec<_>>()
-        );
-    }
+    let line = hostile_line(prefix, unit, count, suffix);
+    let (rows, _) = lex(&mut highlighter, &[&line]);
+    let report = rows[0].1;
+    assert!(
+        report.limits().all(|limit| limit == Limit::Depth),
+        "{:?} reached {:?}",
+        &line[..6.min(line.len())],
+        report.limits().collect::<Vec<_>>()
+    );
 }
 
 #[test]

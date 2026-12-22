@@ -1,75 +1,78 @@
 //! Hostile lines and fences for the c lexer, under the default limits.
 
 use nishiki::{Highlighter, Language, Limit, Limits, Work};
+use rstest::rstest;
 
-use super::lex;
+use super::{hostile_line, lex};
 
-#[test]
-fn hostile_c_lines_finish_within_the_default_limits() {
-    let lines = [
-        "(".repeat(100_000),
-        "[".repeat(100_000),
-        "{".repeat(100_000),
-        "x[".repeat(50_000),
-        "f(".repeat(50_000),
-        "a.".repeat(100_000),
-        "a->".repeat(60_000),
-        "a.b.c(".repeat(40_000),
-        "a .b ".repeat(40_000),
-        "/*".repeat(100_000),
-        "//".repeat(100_000),
-        "/**".repeat(60_000),
-        "/** @a ".repeat(30_000),
-        r#"""#.repeat(100_000),
-        "'".repeat(100_000),
-        "\\".repeat(100_000),
-        format!(r#""{}"#, "\\".repeat(100_000)),
-        format!(r#""{}"#, "%1$".repeat(50_000)),
-        format!(r#""{}"#, "%-5.5ld".repeat(30_000)),
-        format!(r#""{}"#, "%0000000000".repeat(20_000)),
-        "#define ".repeat(50_000),
-        "#define X(a,".repeat(30_000),
-        "#if defined(".repeat(30_000),
-        r#"#error ""#.repeat(30_000),
-        "#include <".repeat(40_000),
-        "0x".repeat(100_000),
-        "1e".repeat(100_000),
-        "1'".repeat(100_000),
-        "0x1.p".repeat(40_000),
-        "...".repeat(60_000),
-        " ".repeat(300_000),
-        format!("x{}", " ".repeat(300_000)),
-        format!("{}x", " ".repeat(300_000)),
-        "x".repeat(300_000),
-        "x or(".repeat(40_000),
-        "switch(".repeat(40_000),
-        "switch ".repeat(40_000),
-        "case ".repeat(60_000),
-        "case 1:".repeat(40_000),
-        "asm(".repeat(50_000),
-        "asm volatile ".repeat(30_000),
-        "?".repeat(100_000),
-        "? : ".repeat(40_000),
-        "int (".repeat(40_000),
-        "foo(bar(".repeat(30_000),
-        format!("{{{}", ":".repeat(100_000)),
-        format!("{{{}", "a:".repeat(50_000)),
-        "a::".repeat(60_000),
-        "a::b(".repeat(40_000),
-        "\u{a0}".repeat(100_000),
-        "/*\u{a0}".repeat(60_000),
-    ];
+#[rstest]
+#[case("", "(", 100_000, "")]
+#[case("", "[", 100_000, "")]
+#[case("", "{", 100_000, "")]
+#[case("", "x[", 50_000, "")]
+#[case("", "f(", 50_000, "")]
+#[case("", "a.", 100_000, "")]
+#[case("", "a->", 60_000, "")]
+#[case("", "a.b.c(", 40_000, "")]
+#[case("", "a .b ", 40_000, "")]
+#[case("", "/*", 100_000, "")]
+#[case("", "//", 100_000, "")]
+#[case("", "/**", 60_000, "")]
+#[case("", "/** @a ", 30_000, "")]
+#[case("", r#"""#, 100_000, "")]
+#[case("", "'", 100_000, "")]
+#[case("", "\\", 100_000, "")]
+#[case(r#"""#, "\\", 100_000, "")]
+#[case(r#"""#, "%1$", 50_000, "")]
+#[case(r#"""#, "%-5.5ld", 30_000, "")]
+#[case(r#"""#, "%0000000000", 20_000, "")]
+#[case("", "#define ", 50_000, "")]
+#[case("", "#define X(a,", 30_000, "")]
+#[case("", "#if defined(", 30_000, "")]
+#[case("", r#"#error ""#, 30_000, "")]
+#[case("", "#include <", 40_000, "")]
+#[case("", "0x", 100_000, "")]
+#[case("", "1e", 100_000, "")]
+#[case("", "1'", 100_000, "")]
+#[case("", "0x1.p", 40_000, "")]
+#[case("", "...", 60_000, "")]
+#[case("", " ", 300_000, "")]
+#[case("x", " ", 300_000, "")]
+#[case("", " ", 300_000, "x")]
+#[case("", "x", 300_000, "")]
+#[case("", "x or(", 40_000, "")]
+#[case("", "switch(", 40_000, "")]
+#[case("", "switch ", 40_000, "")]
+#[case("", "case ", 60_000, "")]
+#[case("", "case 1:", 40_000, "")]
+#[case("", "asm(", 50_000, "")]
+#[case("", "asm volatile ", 30_000, "")]
+#[case("", "?", 100_000, "")]
+#[case("", "? : ", 40_000, "")]
+#[case("", "int (", 40_000, "")]
+#[case("", "foo(bar(", 30_000, "")]
+#[case("{", ":", 100_000, "")]
+#[case("{", "a:", 50_000, "")]
+#[case("", "a::", 60_000, "")]
+#[case("", "a::b(", 40_000, "")]
+#[case("", "\u{a0}", 100_000, "")]
+#[case("", "/*\u{a0}", 60_000, "")]
+fn hostile_c_lines_finish_within_the_default_limits(
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] count: usize,
+    #[case] suffix: &str,
+) {
     let mut highlighter = Highlighter::new(Language::C);
-    for line in lines {
-        let (rows, _) = lex(&mut highlighter, &[&line]);
-        let report = rows[0].1;
-        assert!(
-            report.limits().all(|limit| limit == Limit::Depth),
-            "{:?} reached {:?}",
-            &line[..4],
-            report.limits().collect::<Vec<_>>()
-        );
-    }
+    let line = hostile_line(prefix, unit, count, suffix);
+    let (rows, _) = lex(&mut highlighter, &[&line]);
+    let report = rows[0].1;
+    assert!(
+        report.limits().all(|limit| limit == Limit::Depth),
+        "{:?} reached {:?}",
+        &line[..4],
+        report.limits().collect::<Vec<_>>()
+    );
 }
 
 #[test]

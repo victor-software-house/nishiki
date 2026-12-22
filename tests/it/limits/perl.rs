@@ -6,53 +6,57 @@
 //! lines to.
 
 use nishiki::{Highlighter, Language, Limit};
+use rstest::rstest;
 
-use super::lex;
+use super::{hostile_line, lex};
 
-#[test]
-fn hostile_perl_lines_finish_within_the_default_limits() {
+#[rstest]
+#[case("", r#"""#, 12_000, "")]
+#[case("", "'", 12_000, "")]
+#[case("", "(", 12_000, "")]
+#[case("", "{", 12_000, "")]
+#[case("", "[", 12_000, "")]
+#[case("", "$", 12_000, "")]
+#[case("", "<<HTML ", 2_000, "")]
+#[case("", "qw(", 4_000, "")]
+#[case("", "=pod ", 2_000, "")]
+#[case("$a = ", "f(", 4_000, "")]
+#[case(r#"""#, "@{[ ", 3_000, r#"""#)]
+#[case("s/", "(a)", 4_000, "//")]
+#[case("sub a ", "{ ", 3_000, "")]
+#[case("", " ", 12_000, "#")]
+#[case("", "\u{a0}", 4_000, "x")]
+#[case("", "x", 12_000, "")]
+#[case("q", "{a", 4_000, "")]
+#[case("s", "{a", 4_000, "{b}")]
+#[case(r#"<<""#, "L", 12_000, r#"";"#)]
+#[case("<<~", "L", 12_000, "")]
+#[case("", r#"print <<A, <<B, <<'C', <<"D";"#, 1_000, "")]
+#[case("tr/", "\\/", 4_000, "/b/")]
+#[case("y/", "\\", 12_000, "")]
+#[case("", "s/", 6_000, "")]
+#[case("", "&/(/{/|/~/", 1_200, "")]
+#[case("", "if /unless /x/ ", 800, "")]
+#[case("", "a/b/ ", 2_400, "")]
+#[case("", "m", 12_000, "/")]
+fn hostile_perl_lines_finish_within_the_default_limits(
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] count: usize,
+    #[case] suffix: &str,
+) {
     let mut highlighter = Highlighter::new(Language::Perl);
-    for line in [
-        r#"""#.repeat(12_000),
-        "'".repeat(12_000),
-        "(".repeat(12_000),
-        "{".repeat(12_000),
-        "[".repeat(12_000),
-        "$".repeat(12_000),
-        "<<HTML ".repeat(2_000),
-        "qw(".repeat(4_000),
-        "=pod ".repeat(2_000),
-        format!("$a = {}", "f(".repeat(4_000)),
-        format!(r#""{}""#, "@{[ ".repeat(3_000)),
-        format!("s/{}//", "(a)".repeat(4_000)),
-        format!("sub a {}", "{ ".repeat(3_000)),
-        format!("{}#", " ".repeat(12_000)),
-        format!("{}x", "\u{a0}".repeat(4_000)),
-        "x".repeat(12_000),
-        format!("q{}", "{a".repeat(4_000)),
-        format!("s{}{{b}}", "{a".repeat(4_000)),
-        format!(r#"<<"{}";"#, "L".repeat(12_000)),
-        format!("<<~{}", "L".repeat(12_000)),
-        r#"print <<A, <<B, <<'C', <<"D";"#.repeat(1_000),
-        format!("tr/{}/b/", "\\/".repeat(4_000)),
-        format!("y/{}", "\\".repeat(12_000)),
-        "s/".repeat(6_000),
-        "&/(/{/|/~/".repeat(1_200),
-        "if /unless /x/ ".repeat(800),
-        "a/b/ ".repeat(2_400),
-        format!("{}/", "m".repeat(12_000)),
-    ] {
-        let (rows, _) = lex(&mut highlighter, &[&line]);
-        let report = rows[0].1;
-        assert!(
-            report
-                .limits()
-                .all(|limit| matches!(limit, Limit::Depth | Limit::Work | Limit::TypeDepth)),
-            "{:?} reached {:?}",
-            line.chars().take(4).collect::<String>(),
-            report.limits().collect::<Vec<_>>()
-        );
-    }
+    let line = hostile_line(prefix, unit, count, suffix);
+    let (rows, _) = lex(&mut highlighter, &[&line]);
+    let report = rows[0].1;
+    assert!(
+        report
+            .limits()
+            .all(|limit| matches!(limit, Limit::Depth | Limit::Work | Limit::TypeDepth)),
+        "{:?} reached {:?}",
+        line.chars().take(4).collect::<String>(),
+        report.limits().collect::<Vec<_>>()
+    );
 }
 
 /// Each heredoc opener lexes the rest of its line again, with the next

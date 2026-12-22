@@ -1,6 +1,7 @@
 //! The dialects as another language embeds them, up to where it halts them.
 
 use nishiki_core::{Limits, LineReport};
+use rstest::rstest;
 
 use super::Row;
 use crate::arena::{Arena, ROOT};
@@ -188,18 +189,22 @@ fn script_scopes<'a>(row: &'a Row, token: &str) -> &'a [String] {
     &scopes[3..]
 }
 
+#[rstest]
+#[case("let a = 1; </script>", Some(11))]
+#[case("x</SCRIPT >", Some(1))]
+#[case("</Script", Some(0))]
+#[case(r#"f({a: "</script>"}) </script>"#, Some(20))]
+#[case("if (a) { b(); </script>", None)]
+fn a_script_ends_before_a_close_tag_in_any_case_that_no_context_waits_for(
+    #[case] line: &str,
+    #[case] close: Option<usize>,
+) {
+    let rows = script(&[line]);
+    assert_eq!(rows[0].0, close, "{line:?}");
+}
+
 #[test]
-fn a_script_ends_before_a_close_tag_in_any_case_that_no_context_waits_for() {
-    for (line, close) in [
-        ("let a = 1; </script>", Some(11)),
-        ("x</SCRIPT >", Some(1)),
-        ("</Script", Some(0)),
-        (r#"f({a: "</script>"}) </script>"#, Some(20)),
-        ("if (a) { b(); </script>", None),
-    ] {
-        let rows = script(&[line]);
-        assert_eq!(rows[0].0, close, "{line:?}");
-    }
+fn a_script_before_its_close_tag_is_javascript() {
     let rows = script(&["let a = 1; </script>"]);
     assert_eq!(
         script_scopes(&rows[0].1, "let"),
@@ -258,6 +263,8 @@ fn a_script_carries_its_state_to_the_next_line() {
 /// dialects, or with HTML.
 #[cfg(any(feature = "_start-embedded", feature = "lang-html"))]
 mod embedded {
+    use rstest::rstest;
+
     use super::until;
     use crate::typescript::start_embedded;
 
@@ -274,22 +281,22 @@ mod embedded {
             .collect()
     }
 
-    #[test]
-    fn an_interpolation_ends_at_the_brace_that_no_context_is_waiting_for() {
-        // Braces that code opens close in the code; braces in strings, comments
-        // and nested templates are not told apart by counting.
-        for (line, close) in [
-            ("a.b(1) } c", 7),
-            ("{x: 1}.x } c", 9),
-            ("f(() => { return 1; }) } c", 23),
-            (r#""}" } c"#, 4),
-            ("'}' + `a${b}` } c", 14),
-            ("a /* } */ } c", 10),
-            ("a // } ", usize::MAX),
-        ] {
-            let expected = (close != usize::MAX).then_some(close);
-            assert_eq!(interpolation(&[line])[0], expected, "{line:?}");
-        }
+    /// Braces that code opens close in the code.
+    /// Braces in strings, comments and nested templates are not told apart by
+    /// counting.
+    #[rstest]
+    #[case("a.b(1) } c", Some(7))]
+    #[case("{x: 1}.x } c", Some(9))]
+    #[case("f(() => { return 1; }) } c", Some(23))]
+    #[case(r#""}" } c"#, Some(4))]
+    #[case("'}' + `a${b}` } c", Some(14))]
+    #[case("a /* } */ } c", Some(10))]
+    #[case("a // } ", None)]
+    fn an_interpolation_ends_at_the_brace_that_no_context_is_waiting_for(
+        #[case] line: &str,
+        #[case] close: Option<usize>,
+    ) {
+        assert_eq!(interpolation(&[line])[0], close, "{line:?}");
     }
 
     #[test]

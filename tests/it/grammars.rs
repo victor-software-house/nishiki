@@ -3,10 +3,11 @@
 //! every non-whitespace byte across all nine feature groups.
 
 use std::fs;
-use std::path::Path;
 
 use nishiki::{Highlighter, State, Token, grammars};
 use serde_json::Value;
+
+use crate::common::repository_path;
 
 #[test]
 fn all_153_bundled_long_tail_languages_load_and_link() {
@@ -38,9 +39,7 @@ fn all_153_bundled_long_tail_languages_load_and_link() {
 
 #[test]
 fn bundled_long_tail_grammars_match_shiki_scopes_on_all_nine_groups() {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("oracle")
-        .join("long-tail-samples.json");
+    let path = repository_path("tests/oracle/long-tail-samples.json");
     let Ok(raw) = fs::read_to_string(&path) else {
         assert!(path.exists(), "missing {}", path.display());
         return;

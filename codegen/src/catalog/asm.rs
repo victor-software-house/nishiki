@@ -15,6 +15,7 @@ use crate::emit::simple::{
     root_first_order, write_rule_definition_method, write_simple_pattern_def,
     write_simple_rule_def, write_simple_starts,
 };
+use crate::emit::template::{close_block, write_indented};
 use crate::emit::{build_arms, write_groups_assert_const, write_match_method, write_rule_codes};
 use crate::error::Error;
 use crate::format::{push_scope_segment, short_doc};
@@ -201,21 +202,21 @@ fn write_rules_section(out: &mut String, tables: &Tables, scopes: &HashMap<&str,
     for &idx in &order {
         let _ = writeln!(out, "    {},", tables.rules[idx].id);
     }
-    out.push_str("}\n");
-    out.push('\n');
-    out.push_str("impl Rule {\n");
-    out.push_str("    /// Every rule, in code order.\n");
+    out.push_str(indoc! {"
+        }
+
+        impl Rule {
+            /// Every rule, in code order.
+    "});
     let _ = writeln!(out, "    pub(crate) const ALL: [Self; {}] = [", order.len());
     for &idx in &order {
         let _ = writeln!(out, "        Self::{},", tables.rules[idx].id);
     }
-    out.push_str("    ];\n");
-    out.push('\n');
+    let _ = writeln!(out, "    ];\n");
     write_rule_definition_method(out, &order, tables, |buf, rule| {
         write_simple_rule_def(buf, rule, tables, scopes);
     });
-    out.push_str("}\n");
-    out.push('\n');
+    close_block(out);
 }
 
 fn write_patterns_section(out: &mut String, tables: &Tables, scopes: &HashMap<&str, String>) {
@@ -236,9 +237,11 @@ fn write_patterns_section(out: &mut String, tables: &Tables, scopes: &HashMap<&s
         }
         let _ = writeln!(out, "    {},", pattern.id);
     }
-    out.push_str("}\n");
-    out.push('\n');
-    out.push_str("impl Pattern {\n");
+    out.push_str(indoc! {"
+        }
+
+        impl Pattern {
+    "});
     let def_arms = build_arms(
         "Self",
         &tables.patterns,
@@ -254,8 +257,7 @@ fn write_patterns_section(out: &mut String, tables: &Tables, scopes: &HashMap<&s
         None,
         &def_arms,
     );
-    out.push_str("}\n");
-    out.push('\n');
+    close_block(out);
 }
 
 fn write_rx_probe(out: &mut String, tables: &Tables, merged_pats: &[&Pattern]) {
@@ -308,11 +310,17 @@ fn write_rx_probe(out: &mut String, tables: &Tables, merged_pats: &[&Pattern]) {
     for &id in &rest {
         let _ = writeln!(out, "        Self::{id},");
     }
-    out.push_str("    ];\n");
-    out.push('\n');
-    out.push_str("    #[expect(clippy::too_many_lines, reason = \"a generated table\")]\n");
-    out.push_str("    pub(crate) fn answer(self) -> Answer {\n");
-    out.push_str("        match self {\n");
+    write_indented(
+        out,
+        4,
+        indoc! {r#"
+            ];
+
+            #[expect(clippy::too_many_lines, reason = "a generated table")]
+            pub(crate) fn answer(self) -> Answer {
+                match self {
+        "#},
+    );
     for (idx, p) in merged_pats.iter().enumerate() {
         let _ = writeln!(out, "            Self::{} => Answer::List({idx}),", p.id);
     }
@@ -326,8 +334,10 @@ fn write_rx_probe(out: &mut String, tables: &Tables, merged_pats: &[&Pattern]) {
             let _ = writeln!(out, "                Answer::Pattern(Pattern::{id}),");
         }
     }
-    out.push_str("        }\n");
-    out.push_str("    }\n");
-    out.push_str("}\n");
-    out.push('\n');
+    out.push_str(indoc! {"
+                }
+            }
+        }
+
+    "});
 }

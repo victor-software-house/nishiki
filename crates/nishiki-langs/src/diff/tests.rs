@@ -1,4 +1,5 @@
 use nishiki_core::{Limits, Work};
+use rstest::rstest;
 
 use crate::{Highlighter, Language, State};
 
@@ -84,22 +85,34 @@ fn a_hunk_header_reads_non_ascii_white_space_as_white_space() {
     );
 }
 
+#[rstest]
+#[case("3c3")]
+#[case("1,2d0")]
+#[case("12a13,15")]
+#[case("1,2,3c4")]
+fn a_normal_diff_range_covers_the_line(#[case] line: &str) {
+    assert_eq!(
+        lex(line),
+        row(&[(line, "meta.diff.range.normal")]),
+        "{line}"
+    );
+}
+
+#[rstest]
+#[case("3x3")]
+#[case("3c")]
+#[case("c3")]
+#[case("1,c3")]
+#[case("3c3 ")]
+fn a_line_that_only_resembles_a_normal_diff_range_is_plain(#[case] line: &str) {
+    assert_eq!(lex(line), row(&[(line, "source.diff")]), "{line}");
+}
+
 #[test]
-fn a_normal_diff_range_covers_the_line() {
-    for line in ["3c3", "1,2d0", "12a13,15", "1,2,3c4"] {
-        assert_eq!(
-            lex(line),
-            row(&[(line, "meta.diff.range.normal")]),
-            "{line}"
-        );
-    }
-    for line in ["3x3", "3c", "c3", "1,c3", "3c3 "] {
-        assert_eq!(lex(line), row(&[(line, "source.diff")]), "{line}");
-    }
+fn an_arabic_indic_digit_is_a_digit_in_a_normal_diff_range() {
     assert_eq!(
         lex("\u{663}c\u{663}"),
-        row(&[("\u{663}c\u{663}", "meta.diff.range.normal")]),
-        "an Arabic-Indic digit is a digit"
+        row(&[("\u{663}c\u{663}", "meta.diff.range.normal")])
     );
 }
 
@@ -298,23 +311,25 @@ fn a_markdown_fence_embeds_diff_without_its_source_scope() {
     );
 }
 
-#[test]
+#[rstest]
+#[case("diff")]
+#[case("patch")]
+#[case("rej")]
+#[case("DIFF")]
 #[cfg(feature = "lang-markdown")]
-fn a_fence_by_any_of_the_grammars_names_embeds_diff() {
-    for info in ["diff", "patch", "rej", "DIFF"] {
-        let mut highlighter = Highlighter::new(Language::Markdown);
-        let mut state = State::default();
-        let mut tokens = Vec::new();
-        let _ = highlighter.line(&format!("```{info}"), &mut state, &mut tokens);
-        tokens.clear();
-        let _ = highlighter.line("+ new", &mut state, &mut tokens);
-        let first = tokens[0];
-        assert_eq!(
-            highlighter.scopes(first.stack()).next(),
-            Some("punctuation.definition.inserted.diff"),
-            "{info}"
-        );
-    }
+fn a_fence_by_any_of_the_grammars_names_embeds_diff(#[case] info: &str) {
+    let mut highlighter = Highlighter::new(Language::Markdown);
+    let mut state = State::default();
+    let mut tokens = Vec::new();
+    let _ = highlighter.line(&format!("```{info}"), &mut state, &mut tokens);
+    tokens.clear();
+    let _ = highlighter.line("+ new", &mut state, &mut tokens);
+    let first = tokens[0];
+    assert_eq!(
+        highlighter.scopes(first.stack()).next(),
+        Some("punctuation.definition.inserted.diff"),
+        "{info}"
+    );
 }
 
 #[test]

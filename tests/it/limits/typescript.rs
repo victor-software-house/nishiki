@@ -1,8 +1,9 @@
 //! Hostile lines and fences for the typescript lexer, under the default limits.
 
 use nishiki::{Highlighter, Language, Limit, Limits, Work};
+use rstest::rstest;
 
-use super::lex;
+use super::{hostile_line, lex};
 
 #[test]
 fn a_markdown_fence_runs_its_typescript_lines_under_the_same_limits() {
@@ -14,66 +15,69 @@ fn a_markdown_fence_runs_its_typescript_lines_under_the_same_limits() {
     assert!(rows[2].1.is_complete());
 }
 
-#[test]
-fn hostile_typescript_lines_finish_within_the_default_limits() {
+#[rstest]
+#[case("", "`${", 100_000, "")]
+#[case("", "${", 100_000, "")]
+#[case("", "(", 100_000, "")]
+#[case("", "{[(", 50_000, "")]
+#[case("", ")}]", 50_000, "")]
+#[case("", "a<", 100_000, "")]
+#[case("", "f<(a, ", 50_000, "")]
+#[case("", "x = (a, b: ", 50_000, "")]
+#[case("", "/*", 100_000, "")]
+#[case("", "/**@param{", 50_000, "")]
+#[case("/**", "[", 100_000, "")]
+#[case("/**", "[a", 50_000, "")]
+#[case("/** @param [a=", "[", 100_000, "")]
+#[case("x = <a", "-", 100_000, "")]
+fn hostile_typescript_lines_finish_within_the_default_limits(
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] count: usize,
+    #[case] suffix: &str,
+) {
     let mut highlighter = Highlighter::new(Language::TypeScript);
-    for line in [
-        "`${".repeat(100_000),
-        "${".repeat(100_000),
-        "(".repeat(100_000),
-        "{[(".repeat(50_000),
-        ")}]".repeat(50_000),
-        "a<".repeat(100_000),
-        "f<(a, ".repeat(50_000),
-        "x = (a, b: ".repeat(50_000),
-        "/*".repeat(100_000),
-        "/**@param{".repeat(50_000),
-        format!("/**{}", "[".repeat(100_000)),
-        format!("/**{}", "[a".repeat(50_000)),
-        format!("/** @param [a={}", "[".repeat(100_000)),
-        format!("x = <a{}", "-".repeat(100_000)),
-    ] {
-        let (rows, _) = lex(&mut highlighter, &[&line]);
-        let report = rows[0].1;
-        assert!(
-            report
-                .limits()
-                .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
-            "{:?} reached {:?}",
-            &line[..8],
-            report.limits().collect::<Vec<_>>()
-        );
-    }
+    let line = hostile_line(prefix, unit, count, suffix);
+    let (rows, _) = lex(&mut highlighter, &[&line]);
+    let report = rows[0].1;
+    assert!(
+        report
+            .limits()
+            .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
+        "{:?} reached {:?}",
+        &line[..8],
+        report.limits().collect::<Vec<_>>()
+    );
 }
 
-#[test]
-fn hostile_jsx_lines_finish_within_the_default_limits() {
-    for language in [Language::JavaScript, Language::Jsx, Language::Tsx] {
-        let mut highlighter = Highlighter::new(language);
-        for line in [
-            "x = <a>".repeat(50_000),
-            "<a><b>".repeat(50_000),
-            "x = <a b={".repeat(30_000),
-            r#"x = <a b=""#.repeat(30_000),
-            "x = <a b='".repeat(30_000),
-            "</a>".repeat(100_000),
-            "(<".repeat(100_000),
-            "x = <a:b.c-d ".repeat(30_000),
-            "<>{<>".repeat(50_000),
-            "<a {...b} ".repeat(30_000),
-            "&amp".repeat(100_000),
-            "x = <T extends ".repeat(30_000),
-        ] {
-            let (rows, _) = lex(&mut highlighter, &[&line]);
-            let report = rows[0].1;
-            assert!(
-                report
-                    .limits()
-                    .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
-                "{language:?} {:?} reached {:?}",
-                &line[..8],
-                report.limits().collect::<Vec<_>>()
-            );
-        }
-    }
+#[rstest]
+#[case("x = <a>", 50_000)]
+#[case("<a><b>", 50_000)]
+#[case("x = <a b={", 30_000)]
+#[case(r#"x = <a b=""#, 30_000)]
+#[case("x = <a b='", 30_000)]
+#[case("</a>", 100_000)]
+#[case("(<", 100_000)]
+#[case("x = <a:b.c-d ", 30_000)]
+#[case("<>{<>", 50_000)]
+#[case("<a {...b} ", 30_000)]
+#[case("&amp", 100_000)]
+#[case("x = <T extends ", 30_000)]
+fn hostile_jsx_lines_finish_within_the_default_limits(
+    #[values(Language::JavaScript, Language::Jsx, Language::Tsx)] language: Language,
+    #[case] unit: &str,
+    #[case] count: usize,
+) {
+    let mut highlighter = Highlighter::new(language);
+    let line = unit.repeat(count);
+    let (rows, _) = lex(&mut highlighter, &[&line]);
+    let report = rows[0].1;
+    assert!(
+        report
+            .limits()
+            .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
+        "{language:?} {:?} reached {:?}",
+        &line[..8],
+        report.limits().collect::<Vec<_>>()
+    );
 }

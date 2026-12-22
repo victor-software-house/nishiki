@@ -1,4 +1,5 @@
 use indoc::indoc;
+use rstest::rstest;
 
 use crate::Language;
 use crate::test_support::rows::{self, Row};
@@ -37,12 +38,20 @@ fn the_keyword_list_shadows_the_later_word_patterns() {
     assert_eq!(leaf(text, "string"), "storage.support.type.pascal");
 }
 
-#[test]
-fn words_match_without_regard_to_case_and_lazy_optionals_match_both_forms() {
+#[rstest]
+#[case("AS")]
+#[case("ASC")]
+#[case("EXPORTS")]
+#[case("Requires")]
+#[case("BEGIN")]
+#[case("End")]
+fn words_match_without_regard_to_case_and_lazy_optionals_match_both_forms(#[case] word: &str) {
     let text = "X AS Y; A ASC; EXPORTS e; Requires r; BEGIN End";
-    for word in ["AS", "ASC", "EXPORTS", "Requires", "BEGIN", "End"] {
-        assert_eq!(leaf(text, word), "keyword.pascal", "{word}");
-    }
+    assert_eq!(leaf(text, word), "keyword.pascal", "{word}");
+}
+
+#[test]
+fn the_long_s_is_an_s_where_the_grammar_ignores_case() {
     assert_eq!(leaf("x := ſelf", "ſelf"), "token.variable");
 }
 

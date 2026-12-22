@@ -1,38 +1,42 @@
 //! Hostile lines and fences for the diff lexer, under the default limits.
 
 use nishiki::{Highlighter, Language, Limit, Limits, Work};
+use rstest::rstest;
 
-use super::lex;
+use super::{hostile_line, lex};
 
-#[test]
-fn hostile_diff_lines_finish_within_the_default_limits() {
+#[rstest]
+#[case("", "@@ ", 100_000, "")]
+#[case("@@", " ", 300_000, "")]
+#[case("@@ ", "@ ", 100_000, "")]
+#[case("", "@@\u{a0}", 100_000, "")]
+#[case("==== ", " - ", 100_000, "")]
+#[case("", " - ", 100_000, " ====")]
+#[case("", " ", 300_000, "====")]
+#[case("diff ", "a ", 100_000, "")]
+#[case("diff ", "a", 300_000, "")]
+#[case("index ", "a", 300_000, "")]
+#[case("Only in ", ":", 300_000, "")]
+#[case("", "1,", 100_000, "")]
+#[case("", "\u{663}", 100_000, "")]
+#[case("*** ", "x", 300_000, " ****")]
+#[case("", "-", 300_000, "")]
+fn hostile_diff_lines_finish_within_the_default_limits(
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] count: usize,
+    #[case] suffix: &str,
+) {
     let mut highlighter = Highlighter::new(Language::Diff);
-    for line in [
-        "@@ ".repeat(100_000),
-        format!("@@{}", " ".repeat(300_000)),
-        format!("@@ {}", "@ ".repeat(100_000)),
-        "@@\u{a0}".repeat(100_000),
-        format!("==== {}", " - ".repeat(100_000)),
-        format!("{} ====", " - ".repeat(100_000)),
-        format!("{}====", " ".repeat(300_000)),
-        format!("diff {}", "a ".repeat(100_000)),
-        format!("diff {}", "a".repeat(300_000)),
-        format!("index {}", "a".repeat(300_000)),
-        format!("Only in {}", ":".repeat(300_000)),
-        "1,".repeat(100_000),
-        "\u{663}".repeat(100_000),
-        format!("*** {} ****", "x".repeat(300_000)),
-        "-".repeat(300_000),
-    ] {
-        let (rows, _) = lex(&mut highlighter, &[&line]);
-        let report = rows[0].1;
-        assert!(
-            report.limits().all(|limit| limit == Limit::Depth),
-            "{:?} reached {:?}",
-            &line[..4],
-            report.limits().collect::<Vec<_>>()
-        );
-    }
+    let line = hostile_line(prefix, unit, count, suffix);
+    let (rows, _) = lex(&mut highlighter, &[&line]);
+    let report = rows[0].1;
+    assert!(
+        report.limits().all(|limit| limit == Limit::Depth),
+        "{:?} reached {:?}",
+        &line[..4],
+        report.limits().collect::<Vec<_>>()
+    );
 }
 
 #[test]

@@ -1,45 +1,49 @@
 //! Hostile lines for ERB, under the default limits.
 
 use nishiki::{Highlighter, Language, Limit};
+use rstest::rstest;
 
-use super::lex;
+use super::{hostile_line, lex};
 
-#[test]
-fn hostile_erb_lines_finish_within_the_default_limits() {
-    for line in [
-        "<%".repeat(150_000),
-        "%>".repeat(150_000),
-        "<%%".repeat(100_000),
-        "<%=".repeat(100_000),
-        "<%#".repeat(100_000),
-        "<% %>".repeat(60_000),
-        "<%= x %>".repeat(40_000),
-        "<%# x %>".repeat(40_000),
-        "<% x -%>".repeat(40_000),
-        "<% # %>".repeat(40_000),
-        r#"<% "%>" %>"#.repeat(30_000),
-        format!("<%{}", "%".repeat(300_000)),
-        format!("<%{}>", "%".repeat(300_000)),
-        format!("<% {}", "#".repeat(300_000)),
-        format!("<% #{}", "%".repeat(300_000)),
-        format!("{}<%", " ".repeat(300_000)),
-        format!("{}<%#", " ".repeat(300_000)),
-        r#"<a href="<%= x %>">"#.repeat(15_000),
-        r#"<a href="<%"#.repeat(25_000),
-        "<style><%".repeat(25_000),
-        "<style><% x %>".repeat(20_000),
-        "<script><%= x %>".repeat(15_000),
-        "<!-- <% -->".repeat(25_000),
-        "<".repeat(300_000),
-    ] {
-        let mut highlighter = Highlighter::new(Language::Erb);
-        let (rows, _) = lex(&mut highlighter, &[&line]);
-        let report = rows[0].1;
-        assert!(
-            report.limits().all(|limit| limit == Limit::Depth),
-            "{:?}... reached {:?}",
-            line.chars().take(24).collect::<String>(),
-            report.limits().collect::<Vec<_>>()
-        );
-    }
+#[rstest]
+#[case("", "<%", 150_000, "")]
+#[case("", "%>", 150_000, "")]
+#[case("", "<%%", 100_000, "")]
+#[case("", "<%=", 100_000, "")]
+#[case("", "<%#", 100_000, "")]
+#[case("", "<% %>", 60_000, "")]
+#[case("", "<%= x %>", 40_000, "")]
+#[case("", "<%# x %>", 40_000, "")]
+#[case("", "<% x -%>", 40_000, "")]
+#[case("", "<% # %>", 40_000, "")]
+#[case("", r#"<% "%>" %>"#, 30_000, "")]
+#[case("<%", "%", 300_000, "")]
+#[case("<%", "%", 300_000, ">")]
+#[case("<% ", "#", 300_000, "")]
+#[case("<% #", "%", 300_000, "")]
+#[case("", " ", 300_000, "<%")]
+#[case("", " ", 300_000, "<%#")]
+#[case("", r#"<a href="<%= x %>">"#, 15_000, "")]
+#[case("", r#"<a href="<%"#, 25_000, "")]
+#[case("", "<style><%", 25_000, "")]
+#[case("", "<style><% x %>", 20_000, "")]
+#[case("", "<script><%= x %>", 15_000, "")]
+#[case("", "<!-- <% -->", 25_000, "")]
+#[case("", "<", 300_000, "")]
+fn hostile_erb_lines_finish_within_the_default_limits(
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] count: usize,
+    #[case] suffix: &str,
+) {
+    let line = hostile_line(prefix, unit, count, suffix);
+    let mut highlighter = Highlighter::new(Language::Erb);
+    let (rows, _) = lex(&mut highlighter, &[&line]);
+    let report = rows[0].1;
+    assert!(
+        report.limits().all(|limit| limit == Limit::Depth),
+        "{:?}... reached {:?}",
+        line.chars().take(24).collect::<String>(),
+        report.limits().collect::<Vec<_>>()
+    );
 }

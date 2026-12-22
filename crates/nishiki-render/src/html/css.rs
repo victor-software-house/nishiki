@@ -159,28 +159,30 @@ pub(super) fn build_dual_stylesheet(
     out
 }
 
+/// Starts the declaration of a custom property whose name opens with `prefix`.
+fn open_variable(out: &mut String, prefix: &str) {
+    out.push_str("  --");
+    out.push_str(prefix);
+}
+
 pub(super) fn build_css_vars(theme: &Theme, prefix: &str, styles: &[Style]) -> String {
     let mut out = String::from(":root{\n");
     let defaults = theme.defaults();
-    out.push_str("  --");
-    out.push_str(prefix);
+    open_variable(&mut out, prefix);
     out.push_str("fg:");
     push_fg_color(theme, defaults, &mut out);
     out.push_str(";\n");
-    out.push_str("  --");
-    out.push_str(prefix);
+    open_variable(&mut out, prefix);
     out.push_str("bg:");
     push_bg_color(theme, defaults, &mut out);
     out.push_str(";\n");
     for (id, &style) in styles.iter().enumerate() {
-        out.push_str("  --");
-        out.push_str(prefix);
+        open_variable(&mut out, prefix);
         let _ = write!(out, "c{id}:");
         push_fg_color(theme, style, &mut out);
         out.push_str(";\n");
         if has_distinct_background(theme, style) {
-            out.push_str("  --");
-            out.push_str(prefix);
+            open_variable(&mut out, prefix);
             let _ = write!(out, "bg{id}:");
             push_bg_color(theme, style, &mut out);
             out.push_str(";\n");
@@ -197,45 +199,37 @@ pub(super) fn build_dual_css_vars(
     pairs: &[(Style, Style)],
 ) -> String {
     let mut out = String::from(":root{\n");
-    out.push_str("  --");
-    out.push_str(prefix);
+    open_variable(&mut out, prefix);
     out.push_str("lfg:");
     push_fg_color(light, light.defaults(), &mut out);
     out.push_str(";\n");
-    out.push_str("  --");
-    out.push_str(prefix);
+    open_variable(&mut out, prefix);
     out.push_str("dfg:");
     push_fg_color(dark, dark.defaults(), &mut out);
     out.push_str(";\n");
-    out.push_str("  --");
-    out.push_str(prefix);
+    open_variable(&mut out, prefix);
     out.push_str("lbg:");
     push_bg_color(light, light.defaults(), &mut out);
     out.push_str(";\n");
-    out.push_str("  --");
-    out.push_str(prefix);
+    open_variable(&mut out, prefix);
     out.push_str("dbg:");
     push_bg_color(dark, dark.defaults(), &mut out);
     out.push_str(";\n");
     for (id, &(ls, ds)) in pairs.iter().enumerate() {
-        out.push_str("  --");
-        out.push_str(prefix);
+        open_variable(&mut out, prefix);
         let _ = write!(out, "lc{id}:");
         push_fg_color(light, ls, &mut out);
         out.push_str(";\n");
-        out.push_str("  --");
-        out.push_str(prefix);
+        open_variable(&mut out, prefix);
         let _ = write!(out, "dc{id}:");
         push_fg_color(dark, ds, &mut out);
         out.push_str(";\n");
         if has_distinct_background(light, ls) || has_distinct_background(dark, ds) {
-            out.push_str("  --");
-            out.push_str(prefix);
+            open_variable(&mut out, prefix);
             let _ = write!(out, "lbg{id}:");
             push_bg_color(light, ls, &mut out);
             out.push_str(";\n");
-            out.push_str("  --");
-            out.push_str(prefix);
+            open_variable(&mut out, prefix);
             let _ = write!(out, "dbg{id}:");
             push_bg_color(dark, ds, &mut out);
             out.push_str(";\n");

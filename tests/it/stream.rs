@@ -8,10 +8,12 @@ mod differential;
 
 use std::fs;
 use std::ops::Range;
-use std::path::Path;
 
 use nishiki::{Document, Freshness, Language, Tail, Theme, ThemeSource, Until};
+use rstest::rstest;
 
+#[cfg(feature = "json")]
+use crate::common::repository_path;
 use crate::oracle::{Line, Tokens, compare, every_language, fixtures, parse, report};
 
 /// How a test cuts a fixture's text into deltas.
@@ -241,8 +243,9 @@ fn a_carriage_return_before_a_line_feed_ends_the_line() {
     document.push_str("let a = 1;\r");
     document.lex(Until::End);
     assert_eq!(document.line(0).map(|line| line.text()), Some("let a = 1;"));
-    document.push_str("\n");
-    document.push_str("let b = 2;");
+    for delta in ["\n", "let b = 2;"] {
+        document.push_str(delta);
+    }
     document.lex(Until::End);
     assert_eq!(document.line(0).map(|line| line.text()), Some("let a = 1;"));
     assert_eq!(document.line(1).map(|line| line.text()), Some("let b = 2;"));
@@ -437,85 +440,88 @@ fn a_reset_lexes_again_from_a_fresh_highlighter() {
 
 /// A push after `finish` opens the document again, even when it adds no
 /// text yet: an empty delta, or the first byte of a character.
-#[test]
-fn a_push_after_finish_opens_the_document_again() {
+#[rstest]
+#[case(b"")]
+#[case(b"\xe2")]
+fn a_push_after_finish_opens_the_document_again(#[case] delta: &[u8]) {
     let theme = || Theme::new(ThemeSource::default());
-    let deltas: [&[u8]; 2] = [b"", b"\xe2"];
-    for delta in deltas {
-        let mut document = Document::new(Language::Rust, theme());
-        document.push_str("let a");
-        document.finish();
-        document.lex(Until::End);
-        assert_eq!(
+    let mut document = Document::new(Language::Rust, theme());
+    document.push_str("let a");
+    document.finish();
+    document.lex(Until::End);
+    assert_eq!(
+        document.line(0).map(|line| line.freshness()),
+        Some(Freshness::Exact)
+    );
+    let _ = document.take_changes();
+    document.push(delta);
+    document.lex(Until::End);
+    assert!(
+        matches!(
             document.line(0).map(|line| line.freshness()),
-            Some(Freshness::Exact)
-        );
-        let _ = document.take_changes();
-        document.push(delta);
-        document.lex(Until::End);
-        assert!(
-            matches!(
-                document.line(0).map(|line| line.freshness()),
-                Some(Freshness::Provisional { .. })
-            ),
-            "after {delta:?}"
-        );
-        assert_eq!(
-            document
-                .take_changes()
-                .map(|changes| (changes.start, changes.new_end)),
-            Some((0, 1)),
-            "after {delta:?}"
-        );
-    }
+            Some(Freshness::Provisional { .. })
+        ),
+        "after {delta:?}"
+    );
+    assert_eq!(
+        document
+            .take_changes()
+            .map(|changes| (changes.start, changes.new_end)),
+        Some((0, 1)),
+        "after {delta:?}"
+    );
 }
 
 /// An edit to a line that a delta completed, before any lex, lexes that
 /// line again from its new text.
 /// The last line's tokens from before the delta name that line, and the
 /// edit must not let them stand in for it.
-#[test]
-fn an_edit_to_a_line_just_completed_lexes_it_again() {
-    let cases = [
-        (
-            indoc::indoc! {"
-                x
-                abcdefghij"},
-            3..10,
-            "",
-        ),
-        (
-            indoc::indoc! {"
-                x
-                ab"},
-            2..4,
-            r#""""#,
-        ),
-        (
-            indoc::indoc! {"
-                x
-                ab"},
-            3..3,
-            "cd",
-        ),
-    ];
-    for (text, range, replacement) in cases {
-        let mut document = Document::new(Language::Rust, Theme::new(ThemeSource::default()));
-        document.push_str(text);
-        document.lex(Until::End);
-        document.push_str("\n");
-        assert_eq!(document.replace(range.clone(), replacement), Ok(()));
-        document.finish();
-        document.lex(Until::End);
-        let expected = one_shot(Language::Rust, document.text());
-        for (index, want) in expected.iter().enumerate() {
-            assert_eq!(
-                &tokens_of(&document, document.line(index)),
-                want,
-                "{text:?} with {range:?} replaced by {replacement:?}, line {}",
-                index + 1
-            );
-        }
+#[rstest]
+#[case(
+    indoc::indoc! {"
+        x
+        abcdefghij"},
+    3,
+    10,
+    ""
+)]
+#[case(
+    indoc::indoc! {"
+        x
+        ab"},
+    2,
+    4,
+    r#""""#
+)]
+#[case(
+    indoc::indoc! {"
+        x
+        ab"},
+    3,
+    3,
+    "cd"
+)]
+fn an_edit_to_a_line_just_completed_lexes_it_again(
+    #[case] text: &str,
+    #[case] start: usize,
+    #[case] end: usize,
+    #[case] replacement: &str,
+) {
+    let mut document = Document::new(Language::Rust, Theme::new(ThemeSource::default()));
+    document.push_str(text);
+    document.lex(Until::End);
+    document.push_str("\n");
+    assert_eq!(document.replace(start..end, replacement), Ok(()));
+    document.finish();
+    document.lex(Until::End);
+    let expected = one_shot(Language::Rust, document.text());
+    for (index, want) in expected.iter().enumerate() {
+        assert_eq!(
+            &tokens_of(&document, document.line(index)),
+            want,
+            "{text:?} with {start}..{end} replaced by {replacement:?}, line {}",
+            index + 1
+        );
     }
 }
 
@@ -553,7 +559,7 @@ fn a_deferred_lex_reports_the_last_line_changed() {
 /// Every theme of the oracle, sorted by file name.
 #[cfg(feature = "json")]
 fn oracle_themes() -> Vec<Theme> {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("oracle/themes");
+    let dir = repository_path("tests/oracle/themes");
     let mut paths: Vec<_> = fs::read_dir(dir)
         .expect("the themes directory exists")
         .map(|entry| entry.expect("a readable directory entry").path())

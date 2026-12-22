@@ -62,14 +62,17 @@ mod tests {
 
     #[test]
     fn a_grammar_written_as_rust_keeps_every_field() {
-        for (written, json) in [
-            (demo::GRAMMAR, include_str!("demo.json")),
-            (full::GRAMMAR, include_str!("full.json")),
-        ] {
-            assert_eq!(
-                written.to_bytes(),
-                Grammar::from_json(json).unwrap().to_bytes()
-            );
-        }
+        assert_eq!(
+            demo::GRAMMAR.to_bytes(),
+            Grammar::from_json(include_str!("demo.json"))
+                .unwrap()
+                .to_bytes()
+        );
+        assert_eq!(
+            full::GRAMMAR.to_bytes(),
+            Grammar::from_json(include_str!("full.json"))
+                .unwrap()
+                .to_bytes()
+        );
     }
 }

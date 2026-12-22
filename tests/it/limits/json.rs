@@ -1,43 +1,45 @@
 //! Hostile lines and fences for the json lexer, under the default limits.
 
 use nishiki::{Highlighter, Language, Limit, Limits, Work};
+use rstest::rstest;
 
-use super::lex;
+use super::{hostile_line, lex};
 
-#[test]
-fn hostile_json_lines_finish_within_the_default_limits() {
-    let long_string = format!(r#""{}""#, "x".repeat(300_000));
-    for language in [Language::Json, Language::Jsonc, Language::Jsonl] {
-        let mut highlighter = Highlighter::new(language);
-        for line in [
-            "[".repeat(100_000),
-            r#"{"a":"#.repeat(100_000),
-            "{[".repeat(50_000),
-            "]}".repeat(50_000),
-            format!(r#""{}"#, "\\n".repeat(100_000)),
-            format!(r#""{}"#, "\\u12".repeat(60_000)),
-            format!(r#""{}"#, "\\".repeat(100_000)),
-            long_string.clone(),
-            "/*".repeat(100_000),
-            "/**".repeat(100_000),
-            "//".repeat(100_000),
-            "-".repeat(300_000),
-            "1e".repeat(100_000),
-            "0.".repeat(100_000),
-            "tr".repeat(100_000),
-            "\u{a0}".repeat(100_000),
-            "x".repeat(300_000),
-        ] {
-            let (rows, _) = lex(&mut highlighter, &[&line]);
-            let report = rows[0].1;
-            assert!(
-                report.limits().all(|limit| limit == Limit::Depth),
-                "{:?} reached {:?}",
-                &line[..4],
-                report.limits().collect::<Vec<_>>()
-            );
-        }
-    }
+#[rstest]
+#[case("", "[", 100_000, "")]
+#[case("", r#"{"a":"#, 100_000, "")]
+#[case("", "{[", 50_000, "")]
+#[case("", "]}", 50_000, "")]
+#[case(r#"""#, "\\n", 100_000, "")]
+#[case(r#"""#, "\\u12", 60_000, "")]
+#[case(r#"""#, "\\", 100_000, "")]
+#[case(r#"""#, "x", 300_000, r#"""#)]
+#[case("", "/*", 100_000, "")]
+#[case("", "/**", 100_000, "")]
+#[case("", "//", 100_000, "")]
+#[case("", "-", 300_000, "")]
+#[case("", "1e", 100_000, "")]
+#[case("", "0.", 100_000, "")]
+#[case("", "tr", 100_000, "")]
+#[case("", "\u{a0}", 100_000, "")]
+#[case("", "x", 300_000, "")]
+fn hostile_json_lines_finish_within_the_default_limits(
+    #[values(Language::Json, Language::Jsonc, Language::Jsonl)] language: Language,
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] count: usize,
+    #[case] suffix: &str,
+) {
+    let mut highlighter = Highlighter::new(language);
+    let line = hostile_line(prefix, unit, count, suffix);
+    let (rows, _) = lex(&mut highlighter, &[&line]);
+    let report = rows[0].1;
+    assert!(
+        report.limits().all(|limit| limit == Limit::Depth),
+        "{:?} reached {:?}",
+        &line[..4],
+        report.limits().collect::<Vec<_>>()
+    );
 }
 
 #[test]

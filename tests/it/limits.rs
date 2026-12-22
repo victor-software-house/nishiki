@@ -72,6 +72,11 @@ mod zig;
 
 use nishiki::{Highlighter, Language, Limit, Limits, LineReport, State, Token, Work};
 
+/// The line of `count` units between `prefix` and `suffix`.
+fn hostile_line(prefix: &str, unit: &str, count: usize, suffix: &str) -> String {
+    format!("{prefix}{}{suffix}", unit.repeat(count))
+}
+
 /// Lexes `lines` in order and returns each line's tokens and report, and
 /// the final state.
 fn lex(

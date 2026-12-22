@@ -6,7 +6,7 @@ use askama::Template;
 use nishiki::unstable::codegen::tables::Tables;
 
 use super::php_words::{PhpWordPlan, ResolvedTable};
-use crate::emit::template::{build_arms, render_template, write_match_method};
+use crate::emit::template::{build_arms, close_block, render_template, write_match_method};
 use crate::error::Error;
 
 struct PhpTableMeta<'a> {
@@ -110,8 +110,7 @@ fn write_pattern_words_fn(out: &mut String, tables: &Tables, plan: &PhpWordPlan)
         None,
         &arms,
     );
-    out.push_str("}\n");
-    out.push('\n');
+    close_block(out);
 }
 
 /// Renders `crates/nishiki-langs/src/<language>/words.rs` for a PHP-family

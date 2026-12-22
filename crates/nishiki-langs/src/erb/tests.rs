@@ -1,4 +1,5 @@
 use indoc::{formatdoc, indoc};
+use rstest::rstest;
 
 use crate::Language;
 use crate::test_support::rows::lex;
@@ -31,15 +32,15 @@ fn code_that_its_line_closes_is_a_line_of_ruby() {
 
 /// Where no HTML rule matches, as inside a quoted value, ERB's injection
 /// opens code.
-#[test]
-fn code_opens_inside_a_quoted_value() {
+#[rstest]
+#[case("string.quoted.double.html")]
+#[case("meta.embedded.line.erb")]
+fn code_opens_inside_quotes(#[case] expected: &str) {
     let scopes = scopes_of(Language::Erb, r#"<a href="<%= url %>">"#, "<%=");
-    for expected in ["string.quoted.double.html", "meta.embedded.line.erb"] {
-        assert!(
-            scopes.iter().any(|scope| scope == expected),
-            "missing {expected:?} in {scopes:?}"
-        );
-    }
+    assert!(
+        scopes.iter().any(|scope| scope == expected),
+        "missing {expected:?} in {scopes:?}"
+    );
 }
 
 /// ERB's injection replaces the HTML grammar's, so a bare `<` is text.

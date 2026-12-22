@@ -1,6 +1,7 @@
 //! Fences embed the lexer of the language they name.
 
 use indoc::{formatdoc, indoc};
+use rstest::rstest;
 
 use super::{lex, scope_of, stack_of};
 
@@ -42,49 +43,55 @@ fn rust_state_continues_across_the_lines_of_a_fence() {
     assert_eq!(scope_of(text, "*/"), "comment.block.rust",);
 }
 
-#[test]
-fn typescript_fence_embeds_the_typescript_lexer_without_its_root() {
-    for info in ["ts", "typescript", "TS"] {
-        let text = formatdoc! {"
-            ```{info}
-            const x = 1;
-            ```
-        "};
-        assert_eq!(
-            stack_of(&text, "const"),
-            [
-                "text.html.markdown",
-                "markup.fenced_code.block.markdown",
-                "meta.embedded.block.typescript",
-                "meta.var.expr.ts",
-                "storage.type.ts",
-            ],
-            "{info}"
-        );
-    }
+#[rstest]
+#[case("ts")]
+#[case("typescript")]
+#[case("TS")]
+fn typescript_fence_embeds_the_typescript_lexer_without_its_root(#[case] info: &str) {
+    let text = formatdoc! {"
+        ```{info}
+        const x = 1;
+        ```
+    "};
+    assert_eq!(
+        stack_of(&text, "const"),
+        [
+            "text.html.markdown",
+            "markup.fenced_code.block.markdown",
+            "meta.embedded.block.typescript",
+            "meta.var.expr.ts",
+            "storage.type.ts",
+        ],
+        "{info}"
+    );
 }
 
-#[test]
-fn javascript_fences_embed_the_javascript_grammar() {
+#[rstest]
+#[case("js")]
+#[case("javascript")]
+#[case("jsx")]
+#[case("mjs")]
+#[case("cjs")]
+#[case("es6")]
+#[case("JS")]
+fn javascript_fences_embed_the_javascript_grammar(#[case] info: &str) {
     // The Markdown grammar sends `jsx` to the JavaScript grammar too.
-    for info in ["js", "javascript", "jsx", "mjs", "cjs", "es6", "JS"] {
-        let text = formatdoc! {"
-            ```{info}
-            const x = 1;
-            ```
-        "};
-        assert_eq!(
-            stack_of(&text, "const"),
-            [
-                "text.html.markdown",
-                "markup.fenced_code.block.markdown",
-                "meta.embedded.block.javascript",
-                "meta.var.expr.js",
-                "storage.type.js",
-            ],
-            "{info}"
-        );
-    }
+    let text = formatdoc! {"
+        ```{info}
+        const x = 1;
+        ```
+    "};
+    assert_eq!(
+        stack_of(&text, "const"),
+        [
+            "text.html.markdown",
+            "markup.fenced_code.block.markdown",
+            "meta.embedded.block.javascript",
+            "meta.var.expr.js",
+            "storage.type.js",
+        ],
+        "{info}"
+    );
 }
 
 #[test]
@@ -120,37 +127,34 @@ fn typescript_state_continues_across_the_lines_of_a_fence() {
     assert_eq!(stack_of(text, "b ")[3], "comment.block.ts");
 }
 
-#[test]
-fn a_shell_fence_embeds_the_shell_lexer_without_its_root() {
-    for info in [
-        "sh",
-        "bash",
-        "shell",
-        "zsh",
-        "BASH",
-        "bash_profile",
-        "{.bash .x}",
-    ] {
-        let text = formatdoc! {"
-            ```{info}
-            ls -l
-            ```
-        "};
-        assert_eq!(
-            stack_of(&text, "ls"),
-            [
-                "text.html.markdown",
-                "markup.fenced_code.block.markdown",
-                "meta.embedded.block.shellscript",
-                "meta.statement.shell",
-                "meta.statement.command.shell",
-                "meta.statement.command.name.shell",
-                "entity.name.function.call.shell",
-                "entity.name.command.shell",
-            ],
-            "{info}"
-        );
-    }
+#[rstest]
+#[case("sh")]
+#[case("bash")]
+#[case("shell")]
+#[case("zsh")]
+#[case("BASH")]
+#[case("bash_profile")]
+#[case("{.bash .x}")]
+fn a_shell_fence_embeds_the_shell_lexer_without_its_root(#[case] info: &str) {
+    let text = formatdoc! {"
+        ```{info}
+        ls -l
+        ```
+    "};
+    assert_eq!(
+        stack_of(&text, "ls"),
+        [
+            "text.html.markdown",
+            "markup.fenced_code.block.markdown",
+            "meta.embedded.block.shellscript",
+            "meta.statement.shell",
+            "meta.statement.command.shell",
+            "meta.statement.command.name.shell",
+            "entity.name.function.call.shell",
+            "entity.name.command.shell",
+        ],
+        "{info}"
+    );
 }
 
 #[test]
@@ -228,55 +232,60 @@ fn the_line_after_a_continuation_in_a_fence_is_anchored_at_its_start() {
     );
 }
 
-#[test]
-fn json_fences_embed_the_json_lexer_in_their_own_spelling() {
-    for (info, embedded, suffix) in [
-        ("json", "meta.embedded.block.json", ".json"),
-        ("JSON5", "meta.embedded.block.json", ".json"),
-        ("sublime-settings", "meta.embedded.block.json", ".json"),
-        ("jsonc", "meta.embedded.block.jsonc", ".json.comments"),
-        ("jsonl", "meta.embedded.block.jsonl", ".json.lines"),
-        ("jsonlines", "meta.embedded.block.jsonl", ".json.lines"),
-    ] {
-        let text = formatdoc! {"
-            ```{info}
-            [null]
-            ```
-        "};
-        assert_eq!(
-            stack_of(&text, "null"),
-            [
-                "text.html.markdown".to_owned(),
-                "markup.fenced_code.block.markdown".to_owned(),
-                embedded.to_owned(),
-                format!("meta.structure.array{suffix}"),
-                format!("constant.language{suffix}"),
-            ],
-            "{info}"
-        );
-    }
+#[rstest]
+#[case("json", "meta.embedded.block.json", ".json")]
+#[case("JSON5", "meta.embedded.block.json", ".json")]
+#[case("sublime-settings", "meta.embedded.block.json", ".json")]
+#[case("jsonc", "meta.embedded.block.jsonc", ".json.comments")]
+#[case("jsonl", "meta.embedded.block.jsonl", ".json.lines")]
+#[case("jsonlines", "meta.embedded.block.jsonl", ".json.lines")]
+fn json_fences_embed_the_json_lexer_in_their_own_spelling(
+    #[case] info: &str,
+    #[case] embedded: &str,
+    #[case] suffix: &str,
+) {
+    let text = formatdoc! {"
+        ```{info}
+        [null]
+        ```
+    "};
+    assert_eq!(
+        stack_of(&text, "null"),
+        [
+            "text.html.markdown".to_owned(),
+            "markup.fenced_code.block.markdown".to_owned(),
+            embedded.to_owned(),
+            format!("meta.structure.array{suffix}"),
+            format!("constant.language{suffix}"),
+        ],
+        "{info}"
+    );
 }
 
-#[test]
-fn python_fences_embed_the_python_lexer_without_its_root() {
-    for info in ["python", "py", "PY3", "SConstruct", "gypi", "{.python .x}"] {
-        let text = formatdoc! {"
-            ```{info}
-            def f(): pass
-            ```
-        "};
-        assert_eq!(
-            stack_of(&text, "def"),
-            [
-                "text.html.markdown",
-                "markup.fenced_code.block.markdown",
-                "meta.embedded.block.python",
-                "meta.function.python",
-                "storage.type.function.python",
-            ],
-            "{info}"
-        );
-    }
+#[rstest]
+#[case("python")]
+#[case("py")]
+#[case("PY3")]
+#[case("SConstruct")]
+#[case("gypi")]
+#[case("{.python .x}")]
+fn python_fences_embed_the_python_lexer_without_its_root(#[case] info: &str) {
+    let text = formatdoc! {"
+        ```{info}
+        def f(): pass
+        ```
+    "};
+    assert_eq!(
+        stack_of(&text, "def"),
+        [
+            "text.html.markdown",
+            "markup.fenced_code.block.markdown",
+            "meta.embedded.block.python",
+            "meta.function.python",
+            "storage.type.function.python",
+        ],
+        "{info}"
+    );
 }
 
 #[test]
@@ -320,164 +329,179 @@ fn python_state_continues_across_the_lines_of_a_fence() {
     assert_eq!(stack_of(text, "2")[3], "meta.function-call.python");
 }
 
-#[test]
-fn java_fences_embed_the_java_lexer_without_its_root() {
-    for info in ["java", "JAVA", "java title=x"] {
-        let text = formatdoc! {"
-            ```{info}
-            int x;
-            ```
-        "};
-        assert_eq!(
-            stack_of(&text, "int"),
-            [
-                "text.html.markdown",
-                "markup.fenced_code.block.markdown",
-                "meta.embedded.block.java",
-                "meta.definition.variable.java",
-                "storage.type.primitive.java",
-            ],
-            "{info}"
-        );
-    }
+#[rstest]
+#[case("java")]
+#[case("JAVA")]
+#[case("java title=x")]
+fn java_fences_embed_the_java_lexer_without_its_root(#[case] info: &str) {
+    let text = formatdoc! {"
+        ```{info}
+        int x;
+        ```
+    "};
+    assert_eq!(
+        stack_of(&text, "int"),
+        [
+            "text.html.markdown",
+            "markup.fenced_code.block.markdown",
+            "meta.embedded.block.java",
+            "meta.definition.variable.java",
+            "storage.type.primitive.java",
+        ],
+        "{info}"
+    );
 }
 
-#[test]
-fn csharp_fences_embed_the_csharp_lexer_without_its_root() {
-    for info in ["cs", "csharp", "c#", "C#", "csharp title=x"] {
-        let text = formatdoc! {"
-            ```{info}
-            int x;
-            ```
-        "};
-        assert_eq!(
-            stack_of(&text, "int"),
-            [
-                "text.html.markdown",
-                "markup.fenced_code.block.markdown",
-                "meta.embedded.block.csharp",
-                "keyword.type.int.cs",
-            ],
-            "{info}"
-        );
-    }
-    for info in ["csx", "c-sharp"] {
-        let text = formatdoc! {"
-            ```{info}
-            int x;
-            ```
-        "};
-        assert_eq!(
-            stack_of(&text, "int x;"),
-            ["text.html.markdown", "markup.fenced_code.block.markdown"],
-            "{info}"
-        );
-    }
+#[rstest]
+#[case("cs")]
+#[case("csharp")]
+#[case("c#")]
+#[case("C#")]
+#[case("csharp title=x")]
+fn csharp_fences_embed_the_csharp_lexer_without_its_root(#[case] info: &str) {
+    let text = formatdoc! {"
+        ```{info}
+        int x;
+        ```
+    "};
+    assert_eq!(
+        stack_of(&text, "int"),
+        [
+            "text.html.markdown",
+            "markup.fenced_code.block.markdown",
+            "meta.embedded.block.csharp",
+            "keyword.type.int.cs",
+        ],
+        "{info}"
+    );
 }
 
-#[test]
-fn css_fences_embed_the_css_lexer_without_its_root() {
-    for info in ["css", "CSS", "css.erb", "css title=x"] {
-        let text = formatdoc! {"
-            ```{info}
-            a {{ color: red }}
-            ```
-        "};
-        assert_eq!(
-            stack_of(&text, "color"),
-            [
-                "text.html.markdown",
-                "markup.fenced_code.block.markdown",
-                "meta.embedded.block.css",
-                "meta.property-list.css",
-                "meta.property-name.css",
-                "support.type.property-name.css",
-            ],
-            "{info}"
-        );
-    }
+#[rstest]
+#[case("csx")]
+#[case("c-sharp")]
+fn fences_with_another_name_for_csharp_embed_nothing(#[case] info: &str) {
+    let text = formatdoc! {"
+        ```{info}
+        int x;
+        ```
+    "};
+    assert_eq!(
+        stack_of(&text, "int x;"),
+        ["text.html.markdown", "markup.fenced_code.block.markdown"],
+        "{info}"
+    );
 }
 
-#[test]
-fn xml_fences_embed_the_xml_lexer_without_its_root() {
-    for info in ["xml", "XSD", "jsp", "rss"] {
-        let text = formatdoc! {r#"
-            ```{info}
-            <a b="c"/>
-            ```
-        "#};
-        assert_eq!(
-            stack_of(&text, "a"),
-            [
-                "text.html.markdown",
-                "markup.fenced_code.block.markdown",
-                "meta.embedded.block.xml",
-                "meta.tag.xml",
-                "entity.name.tag.localname.xml",
-            ],
-            "{info}"
-        );
-    }
+#[rstest]
+#[case("css")]
+#[case("CSS")]
+#[case("css.erb")]
+#[case("css title=x")]
+fn css_fences_embed_the_css_lexer_without_its_root(#[case] info: &str) {
+    let text = formatdoc! {"
+        ```{info}
+        a {{ color: red }}
+        ```
+    "};
+    assert_eq!(
+        stack_of(&text, "color"),
+        [
+            "text.html.markdown",
+            "markup.fenced_code.block.markdown",
+            "meta.embedded.block.css",
+            "meta.property-list.css",
+            "meta.property-name.css",
+            "support.type.property-name.css",
+        ],
+        "{info}"
+    );
+}
+
+#[rstest]
+#[case("xml")]
+#[case("XSD")]
+#[case("jsp")]
+#[case("rss")]
+fn xml_fences_embed_the_xml_lexer_without_its_root(#[case] info: &str) {
+    let text = formatdoc! {r#"
+        ```{info}
+        <a b="c"/>
+        ```
+    "#};
+    assert_eq!(
+        stack_of(&text, "a"),
+        [
+            "text.html.markdown",
+            "markup.fenced_code.block.markdown",
+            "meta.embedded.block.xml",
+            "meta.tag.xml",
+            "entity.name.tag.localname.xml",
+        ],
+        "{info}"
+    );
 }
 
 /// The `xsl` rule embeds the XSL grammar, and nishiki does not lex it, so
 /// its fences are plain, as in Shiki without that grammar.
-#[test]
-fn xsl_fences_are_plain() {
-    for info in ["xsl", "XSLT title=x"] {
-        let text = formatdoc! {r#"
-            ```{info}
-            <a b="c"/>
-            ```
-        "#};
-        assert_eq!(
-            stack_of(&text, r#"<a b="c"/>"#),
-            ["text.html.markdown", "markup.fenced_code.block.markdown"],
-            "{info}"
-        );
-    }
+#[rstest]
+#[case("xsl")]
+#[case("XSLT title=x")]
+fn xsl_fences_are_plain(#[case] info: &str) {
+    let text = formatdoc! {r#"
+        ```{info}
+        <a b="c"/>
+        ```
+    "#};
+    assert_eq!(
+        stack_of(&text, r#"<a b="c"/>"#),
+        ["text.html.markdown", "markup.fenced_code.block.markdown"],
+        "{info}"
+    );
 }
 
-#[test]
-fn go_fences_embed_the_go_lexer_without_its_root() {
-    for info in ["go", "golang", "GO", "go title=x"] {
-        let text = formatdoc! {"
-            ```{info}
-            return x
-            ```
-        "};
-        assert_eq!(
-            stack_of(&text, "return"),
-            [
-                "text.html.markdown",
-                "markup.fenced_code.block.markdown",
-                "meta.embedded.block.go",
-                "keyword.control.go",
-            ],
-            "{info}"
-        );
-    }
+#[rstest]
+#[case("go")]
+#[case("golang")]
+#[case("GO")]
+#[case("go title=x")]
+fn go_fences_embed_the_go_lexer_without_its_root(#[case] info: &str) {
+    let text = formatdoc! {"
+        ```{info}
+        return x
+        ```
+    "};
+    assert_eq!(
+        stack_of(&text, "return"),
+        [
+            "text.html.markdown",
+            "markup.fenced_code.block.markdown",
+            "meta.embedded.block.go",
+            "keyword.control.go",
+        ],
+        "{info}"
+    );
 }
 
-#[test]
-fn lua_fences_embed_the_lua_lexer_without_its_root() {
-    for info in ["lua", "LUA", "lua title=x"] {
-        let text = formatdoc! {"
-            ```{info}
-            return x
-            ```
-        "};
-        assert_eq!(
-            stack_of(&text, "return"),
-            [
-                "text.html.markdown",
-                "markup.fenced_code.block.markdown",
-                "meta.embedded.block.lua",
-                "keyword.control.lua",
-            ],
-            "{info}"
-        );
-    }
+#[rstest]
+#[case("lua")]
+#[case("LUA")]
+#[case("lua title=x")]
+fn lua_fences_embed_the_lua_lexer_without_its_root(#[case] info: &str) {
+    let text = formatdoc! {"
+        ```{info}
+        return x
+        ```
+    "};
+    assert_eq!(
+        stack_of(&text, "return"),
+        [
+            "text.html.markdown",
+            "markup.fenced_code.block.markdown",
+            "meta.embedded.block.lua",
+            "keyword.control.lua",
+        ],
+        "{info}"
+    );
 }
 
 #[test]

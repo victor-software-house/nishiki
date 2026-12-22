@@ -1,4 +1,5 @@
 use nishiki_core::{ColorScheme, RuleScope, State, ThemeRule, ThemeSource, Until};
+use rstest::rstest;
 
 use super::*;
 use crate::test_syntax::{AltSyntax, MiniSyntax};
@@ -156,8 +157,14 @@ fn fill_background_and_dec_2026_sync_frame_wrap_output() {
     assert!(missing.is_empty(), "missing {missing:?} in {out:?}");
 }
 
-#[test]
-fn token_background_emits_only_non_default_backgrounds() {
+#[rstest]
+#[case("48;2;34;51;68mlet", true)]
+#[case(";49m", true)]
+#[case("\x1b[K", false)]
+fn token_background_emits_only_non_default_backgrounds(
+    #[case] needle: &str,
+    #[case] expected: bool,
+) {
     let theme = Theme::new(
         ThemeSource::new()
             .with_color_scheme(ColorScheme::Dark)
@@ -176,17 +183,11 @@ fn token_background_emits_only_non_default_backgrounds() {
             .build(),
     );
     let out = renderer.highlight("let x", MiniSyntax, &theme);
-    for (needle, expected) in [
-        ("48;2;34;51;68mlet", true),
-        (";49m", true),
-        ("\x1b[K", false),
-    ] {
-        assert_eq!(
-            out.contains(needle),
-            expected,
-            "unexpected presence of {needle:?} in {out:?}"
-        );
-    }
+    assert_eq!(
+        out.contains(needle),
+        expected,
+        "unexpected presence of {needle:?} in {out:?}"
+    );
 }
 
 #[test]
@@ -269,8 +270,9 @@ fn render_to_writer_matches_render_document_into() {
     assert_eq!(direct, written);
 }
 
-#[test]
-fn document_finish_promotes_provisional_tail_to_exact() {
+/// A document with an unfinished last line, rendered before and after
+/// `finish`.
+fn rendered_before_and_after_finish() -> (String, String) {
     let theme = sample_theme();
     let mut doc = Document::new(MiniSyntax, theme);
     doc.push_str(r#""ok" tail"#);
@@ -283,37 +285,52 @@ fn document_finish_promotes_provisional_tail_to_exact() {
     doc.lex(Until::End);
     let mut exact = String::new();
     renderer.render_document_into(&doc, &mut exact);
-    for (label, text, needle, expected) in [
-        ("provisional", &provisional, "38;2;117;117;117m", true),
-        ("provisional", &provisional, "tail", true),
-        ("exact", &exact, "38;2;117;117;117m", false),
-        ("exact", &exact, "38;2;204;204;204m tail", true),
-    ] {
-        assert_eq!(
-            text.contains(needle),
-            expected,
-            "{label}: unexpected presence of {needle:?} in {text:?}"
-        );
-    }
+    (provisional, exact)
 }
 
-#[test]
-fn neutralizes_terminal_escape_injection_and_preserves_tabs_and_utf8() {
+#[rstest]
+#[case("38;2;117;117;117m")]
+#[case("tail")]
+fn an_unfinished_document_renders_a_provisional_tail(#[case] needle: &str) {
+    let (provisional, _) = rendered_before_and_after_finish();
+    assert!(
+        provisional.contains(needle),
+        "{needle:?} is missing from {provisional:?}"
+    );
+}
+
+#[rstest]
+#[case("38;2;117;117;117m", false)]
+#[case("38;2;204;204;204m tail", true)]
+fn document_finish_promotes_provisional_tail_to_exact(
+    #[case] needle: &str,
+    #[case] expected: bool,
+) {
+    let (_, exact) = rendered_before_and_after_finish();
+    assert_eq!(
+        exact.contains(needle),
+        expected,
+        "unexpected presence of {needle:?} in {exact:?}"
+    );
+}
+
+#[rstest]
+#[case("\x1b]52", false)]
+#[case("\x07", false)]
+#[case("\x7f", false)]
+#[case("\u{009b}", false)]
+#[case("\u{241b}]52;c;abc\u{2407}\u{2421}\u{fffd}31m\t©日", true)]
+fn neutralizes_terminal_escape_injection_and_preserves_tabs_and_utf8(
+    #[case] needle: &str,
+    #[case] expected: bool,
+) {
     let theme = sample_theme();
     let mut renderer = AnsiRenderer::new(AnsiOptions::new());
     let malicious = "\"\x1b]52;c;abc\x07\x7f\u{009b}31m\t©日\"";
     let out = renderer.highlight(malicious, MiniSyntax, &theme);
-    for (needle, expected) in [
-        ("\x1b]52", false),
-        ("\x07", false),
-        ("\x7f", false),
-        ("\u{009b}", false),
-        ("\u{241b}]52;c;abc\u{2407}\u{2421}\u{fffd}31m\t©日", true),
-    ] {
-        assert_eq!(
-            out.contains(needle),
-            expected,
-            "unexpected presence of {needle:?} in {out:?}"
-        );
-    }
+    assert_eq!(
+        out.contains(needle),
+        expected,
+        "unexpected presence of {needle:?} in {out:?}"
+    );
 }

@@ -6,41 +6,45 @@
 //! that PHP.
 
 use nishiki::{Highlighter, Language, Limit};
+use rstest::rstest;
 
-use super::lex;
+use super::{hostile_line, lex};
 
-#[test]
-fn hostile_blade_lines_finish_within_the_default_limits() {
+#[rstest]
+#[case("", "{{", 12_000, "")]
+#[case("", "{!!", 8_000, "")]
+#[case("", "{{--", 6_000, "")]
+#[case("", "@", 12_000, "")]
+#[case("", "@if(", 6_000, "")]
+#[case("", "@x(", 8_000, "")]
+#[case("", "(", 12_000, "")]
+#[case("", "<?php ", 4_000, "")]
+#[case("{{ ", r#""{{ "#, 4_000, "")]
+#[case("{{ ", "f(", 6_000, "")]
+#[case("@if(", "'@if(", 4_000, "")]
+#[case("<div ", r#":a="{{ "#, 3_000, "")]
+#[case("@section(", "(", 8_000, "")]
+#[case("@php function f(array $a = ", "[", 200_000, "")]
+#[case("", "\u{a0}", 4_000, "x")]
+#[case("", "x", 12_000, "")]
+fn hostile_blade_lines_finish_within_the_default_limits(
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] count: usize,
+    #[case] suffix: &str,
+) {
     let mut highlighter = Highlighter::new(Language::Blade);
-    for line in [
-        "{{".repeat(12_000),
-        "{!!".repeat(8_000),
-        "{{--".repeat(6_000),
-        "@".repeat(12_000),
-        "@if(".repeat(6_000),
-        "@x(".repeat(8_000),
-        "(".repeat(12_000),
-        "<?php ".repeat(4_000),
-        format!("{{{{ {}", r#""{{ "#.repeat(4_000)),
-        format!("{{{{ {}", "f(".repeat(6_000)),
-        format!("@if({}", "'@if(".repeat(4_000)),
-        format!("<div {}", r#":a="{{ "#.repeat(3_000)),
-        format!("@section({}", "(".repeat(8_000)),
-        format!("@php function f(array $a = {}", "[".repeat(200_000)),
-        format!("{}x", "\u{a0}".repeat(4_000)),
-        "x".repeat(12_000),
-    ] {
-        let (rows, _) = lex(&mut highlighter, &[&line]);
-        let report = rows[0].1;
-        assert!(
-            report
-                .limits()
-                .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
-            "{:?} reached {:?}",
-            line.chars().take(4).collect::<String>(),
-            report.limits().collect::<Vec<_>>()
-        );
-    }
+    let line = hostile_line(prefix, unit, count, suffix);
+    let (rows, _) = lex(&mut highlighter, &[&line]);
+    let report = rows[0].1;
+    assert!(
+        report
+            .limits()
+            .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
+        "{:?} reached {:?}",
+        line.chars().take(4).collect::<String>(),
+        report.limits().collect::<Vec<_>>()
+    );
 }
 
 /// A heredoc line of tags and no Blade looks for Blade's own rules once, not
@@ -64,23 +68,25 @@ fn a_heredoc_line_of_tags_finishes_within_the_default_work() {
 /// A long run of U+00A0 after a trait's `as` gives its spaces back one at a
 /// time, and each try reads a name to the run's end.
 /// The line's work budget ends the search.
-#[test]
-fn a_long_run_of_wide_spaces_before_a_name_finishes_within_the_default_limits() {
+#[rstest]
+#[case("<?php use A { b as public", "\u{a0}", 100_000, ";")]
+#[case("<?php use A { b as", "\u{a0}", 100_000, ";")]
+fn a_long_run_of_wide_spaces_before_a_name_finishes_within_the_default_limits(
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] count: usize,
+    #[case] suffix: &str,
+) {
     let mut highlighter = Highlighter::new(Language::Blade);
-    let spaces = "\u{a0}".repeat(100_000);
-    for line in [
-        format!("<?php use A {{ b as public{spaces};"),
-        format!("<?php use A {{ b as{spaces};"),
-    ] {
-        let (rows, _) = lex(&mut highlighter, &[&line]);
-        let report = rows[0].1;
-        assert!(
-            report
-                .limits()
-                .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
-            "{:?} reached {:?}",
-            line.chars().take(8).collect::<String>(),
-            report.limits().collect::<Vec<_>>()
-        );
-    }
+    let line = hostile_line(prefix, unit, count, suffix);
+    let (rows, _) = lex(&mut highlighter, &[&line]);
+    let report = rows[0].1;
+    assert!(
+        report
+            .limits()
+            .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
+        "{:?} reached {:?}",
+        line.chars().take(8).collect::<String>(),
+        report.limits().collect::<Vec<_>>()
+    );
 }

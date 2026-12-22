@@ -1,4 +1,5 @@
 use indoc::indoc;
+use rstest::rstest;
 
 use crate::test_support::leaves::{LeafRow, leaf_in, merge_by_leaf};
 use crate::{Language, test_support};
@@ -12,11 +13,11 @@ fn lex(line: &str) -> LeafRow {
     lex_lines(line).remove(0)
 }
 
-#[test]
-fn the_names_are_known() {
-    for name in ["coffee", "coffeescript"] {
-        assert_eq!(Language::from_name(name), Some(Language::CoffeeScript));
-    }
+#[rstest]
+#[case("coffee")]
+#[case("coffeescript")]
+fn the_names_are_known(#[case] name: &str) {
+    assert_eq!(Language::from_name(name), Some(Language::CoffeeScript));
 }
 
 #[test]

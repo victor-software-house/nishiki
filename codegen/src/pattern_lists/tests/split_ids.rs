@@ -3,6 +3,7 @@
 use indoc::indoc;
 use nishiki::unstable::codegen::GenerateError;
 use nishiki::unstable::codegen::tables::{Act, CaptureNames, RuleTables, SplitIds};
+use rstest::rstest;
 
 use super::{Failure, PLAIN, expected, ids};
 
@@ -104,21 +105,21 @@ fn optional_split_under_word_ids_names_each_variant() {
 
 /// Variants whose leading ASCII letters map to the same word id fail with
 /// `IdTaken`.
-#[test]
-fn colliding_split_words_are_an_error() {
+#[rstest]
+#[case(r"\b(foo_bar|foo_baz)\b")]
+#[case(r"\b(class|Class)\b")]
+fn colliding_split_words_are_an_error(#[case] regex: &str) {
     let splits = RuleTables {
         split_ids: SplitIds::Words,
         ..PLAIN
     };
-    for regex in [r"\b(foo_bar|foo_baz)\b", r"\b(class|Class)\b"] {
-        let json = serde_json::json!({"scopeName": "source.demo", "patterns": [
-            {"match": regex, "name": "keyword.$1.demo"}]});
-        assert!(
-            matches!(
-                ids(&json.to_string(), &splits),
-                Err(Failure::Generate(GenerateError::IdTaken { .. }))
-            ),
-            "{regex}"
-        );
-    }
+    let json = serde_json::json!({"scopeName": "source.demo", "patterns": [
+        {"match": regex, "name": "keyword.$1.demo"}]});
+    assert!(
+        matches!(
+            ids(&json.to_string(), &splits),
+            Err(Failure::Generate(GenerateError::IdTaken { .. }))
+        ),
+        "{regex}"
+    );
 }

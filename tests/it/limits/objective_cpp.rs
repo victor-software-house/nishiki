@@ -8,48 +8,52 @@
 //! bytes.
 
 use nishiki::{Highlighter, Language, Limit};
+use rstest::rstest;
 
-use super::lex;
+use super::{hostile_line, lex};
 
-#[test]
-fn hostile_objective_cpp_lines_finish_within_the_default_limits() {
+#[rstest]
+#[case("", r#"""#, 12_000, "")]
+#[case("", "'", 12_000, "")]
+#[case("", "(", 12_000, "")]
+#[case("", "{", 12_000, "")]
+#[case("", "[", 12_000, "")]
+#[case("", "<", 12_000, "")]
+#[case("", "@", 12_000, "")]
+#[case("", "/*", 6_000, "")]
+#[case("", "#", 12_000, "")]
+#[case("", "::", 6_000, "")]
+#[case("x = ", "[a b:", 3_000, "")]
+#[case("template <", "typename T, ", 1_000, "")]
+#[case(r#"R"x("#, "a", 12_000, "")]
+#[case("@interface A", " : B", 2_000, "")]
+#[case("#define A", "(B)", 3_000, "")]
+#[case("", " ", 12_000, "x")]
+#[case("", "\u{a0}", 4_000, "x")]
+#[case("", "x", 12_000, "")]
+#[case("", "a::", 4_000, "x")]
+#[case("", "a::", 4_000, "~b(")]
+#[case("", "a", 12_000, "::")]
+#[case("template <", "a ", 6_000, ">")]
+#[case("class A : public B", ", private C", 1_000, "")]
+#[case("using namespace ", "a::", 4_000, "")]
+#[case(r#"R""#, "a", 12_000, "(")]
+fn hostile_objective_cpp_lines_finish_within_the_default_limits(
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] count: usize,
+    #[case] suffix: &str,
+) {
     let mut highlighter = Highlighter::new(Language::ObjectiveCpp);
-    for line in [
-        r#"""#.repeat(12_000),
-        "'".repeat(12_000),
-        "(".repeat(12_000),
-        "{".repeat(12_000),
-        "[".repeat(12_000),
-        "<".repeat(12_000),
-        "@".repeat(12_000),
-        "/*".repeat(6_000),
-        "#".repeat(12_000),
-        "::".repeat(6_000),
-        format!("x = {}", "[a b:".repeat(3_000)),
-        format!("template <{}", "typename T, ".repeat(1_000)),
-        format!(r#"R"x({}"#, "a".repeat(12_000)),
-        format!("@interface A{}", " : B".repeat(2_000)),
-        format!("#define A{}", "(B)".repeat(3_000)),
-        format!("{}x", " ".repeat(12_000)),
-        format!("{}x", "\u{a0}".repeat(4_000)),
-        "x".repeat(12_000),
-        format!("{}x", "a::".repeat(4_000)),
-        format!("{}~b(", "a::".repeat(4_000)),
-        format!("{}::", "a".repeat(12_000)),
-        format!("template <{}>", "a ".repeat(6_000)),
-        format!("class A : public B{}", ", private C".repeat(1_000)),
-        format!("using namespace {}", "a::".repeat(4_000)),
-        format!(r#"R"{}("#, "a".repeat(12_000)),
-    ] {
-        let (rows, _) = lex(&mut highlighter, &[&line]);
-        let report = rows[0].1;
-        assert!(
-            report
-                .limits()
-                .all(|limit| matches!(limit, Limit::Depth | Limit::Work | Limit::TypeDepth)),
-            "{:?} reached {:?}",
-            line.chars().take(4).collect::<String>(),
-            report.limits().collect::<Vec<_>>()
-        );
-    }
+    let line = hostile_line(prefix, unit, count, suffix);
+    let (rows, _) = lex(&mut highlighter, &[&line]);
+    let report = rows[0].1;
+    assert!(
+        report
+            .limits()
+            .all(|limit| matches!(limit, Limit::Depth | Limit::Work | Limit::TypeDepth)),
+        "{:?} reached {:?}",
+        line.chars().take(4).collect::<String>(),
+        report.limits().collect::<Vec<_>>()
+    );
 }

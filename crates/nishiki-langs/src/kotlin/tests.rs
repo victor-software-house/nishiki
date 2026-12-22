@@ -1,4 +1,5 @@
 use indoc::indoc;
+use rstest::rstest;
 
 use crate::Language;
 use crate::test_support::rows::{self, Row};
@@ -24,11 +25,12 @@ fn first_leaf(rows: &[Row], line: usize) -> &str {
     rows[line][0].1.last().map_or("", String::as_str)
 }
 
-#[test]
-fn names_are_known_under_their_aliases() {
-    for name in ["kotlin", "kt", "KTS"] {
-        assert_eq!(Language::from_name(name), Some(Language::Kotlin));
-    }
+#[rstest]
+#[case("kotlin")]
+#[case("kt")]
+#[case("KTS")]
+fn names_are_known_under_their_aliases(#[case] name: &str) {
+    assert_eq!(Language::from_name(name), Some(Language::Kotlin));
 }
 
 #[test]
@@ -181,17 +183,14 @@ fn a_use_site_target_and_an_annotation() {
     );
 }
 
-#[test]
-fn numbers_in_every_base() {
-    for (number, scope) in [
-        ("1_000L", "constant.numeric.decimal.kotlin"),
-        ("1.5f", "constant.numeric.decimal.kotlin"),
-        ("2e10", "constant.numeric.decimal.kotlin"),
-        ("0xFFu", "constant.numeric.hex.kotlin"),
-        ("0b1010", "constant.numeric.binary.kotlin"),
-    ] {
-        assert_eq!(leaf(&format!("x = {number}"), number), scope, "{number}");
-    }
+#[rstest]
+#[case("1_000L", "constant.numeric.decimal.kotlin")]
+#[case("1.5f", "constant.numeric.decimal.kotlin")]
+#[case("2e10", "constant.numeric.decimal.kotlin")]
+#[case("0xFFu", "constant.numeric.hex.kotlin")]
+#[case("0b1010", "constant.numeric.binary.kotlin")]
+fn numbers_in_every_base(#[case] number: &str, #[case] scope: &str) {
+    assert_eq!(leaf(&format!("x = {number}"), number), scope, "{number}");
 }
 
 #[test]

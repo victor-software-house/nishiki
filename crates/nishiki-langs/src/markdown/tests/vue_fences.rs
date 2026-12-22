@@ -1,6 +1,7 @@
 //! Fences named `vue`, which open wherever `\G` holds.
 
 use indoc::{formatdoc, indoc};
+use rstest::rstest;
 
 use super::{lex, scope_of, stack_of};
 
@@ -174,96 +175,94 @@ fn a_vue_fence_opens_in_an_html_block_and_in_front_matter() {
     );
 }
 
+/// A raw HTML block of `tag` with `code` and a `vue` fence.
+#[cfg(all(
+    feature = "lang-vue",
+    feature = "lang-html-derivative",
+    feature = "lang-css"
+))]
+fn raw_block_with_vue_fence(tag: &str, code: &str) -> String {
+    formatdoc! {"
+        <{tag}>
+        {code}
+        ```vue
+        <p>a</p>
+        ```
+        </{tag}>"}
+}
+
+/// Asserts that the `vue` fence in `text` sits on the scopes `inner` of the
+/// HTML block's embedded code.
+#[cfg(all(
+    feature = "lang-vue",
+    feature = "lang-html-derivative",
+    feature = "lang-css"
+))]
+fn assert_vue_fence_sits_on(text: &str, inner: &[&str]) {
+    let mut body = vec![
+        "text.html.markdown".to_owned(),
+        "meta.embedded.block.html".to_owned(),
+    ];
+    body.extend(inner.iter().map(|scope| (*scope).to_owned()));
+    body.push("markup.fenced_code.block.markdown".to_owned());
+    let mut language = body.clone();
+    language.push("fenced_code.block.language.markdown".to_owned());
+    assert_eq!(stack_of(text, "vue"), language, "{text:?}");
+    let mut name = body;
+    name.push("entity.name.tag.p.html.vue".to_owned());
+    assert_eq!(stack_of(text, "p"), name, "{text:?}");
+}
+
 /// In an HTML block's `<script>` or `<style>`, a `vue` fence opens on the
 /// scopes of the innermost text, the script's or the style's.
-/// That contains where the tag starts the block, a raw block, and where it sits
-/// in a `<div>` block.
+/// That contains where the tag starts the block, a raw block.
 /// The cases come from Shiki's dumps.
 #[cfg(all(
     feature = "lang-vue",
     feature = "lang-html-derivative",
     feature = "lang-css"
 ))]
-#[test]
-fn a_vue_fence_in_an_html_blocks_script_sits_on_its_scopes() {
-    struct Case {
-        div: bool,
-        tag: &'static str,
-        code: &'static str,
-        inner: &'static [&'static str],
-        after: &'static [&'static str],
-    }
-    let cases = [
-        Case {
-            div: false,
-            tag: "script",
-            code: "let x = 1",
-            inner: &["source.js"],
-            after: &["text.html.markdown", "meta.paragraph.markdown"],
-        },
-        Case {
-            div: false,
-            tag: "script",
-            code: "let x = `",
-            inner: &["source.js", "meta.var.expr.js", "string.template.js"],
-            after: &["text.html.markdown", "meta.paragraph.markdown"],
-        },
-        Case {
-            div: false,
-            tag: "style",
-            code: "a { color: red }",
-            inner: &["source.css"],
-            after: &["text.html.markdown", "meta.paragraph.markdown"],
-        },
-        Case {
-            div: true,
-            tag: "script",
-            code: "let x = 1",
-            inner: &["source.js"],
-            after: &["text.html.markdown"],
-        },
-    ];
-    for Case {
-        div,
-        tag,
-        code,
-        inner,
-        after,
-    } in cases
-    {
-        let block = formatdoc! {"
-            <{tag}>
-            {code}
-            ```vue
-            <p>a</p>
-            ```
-            </{tag}>"};
-        let block = if div {
-            formatdoc! {"
-                <div>
-                {block}
-                </div>"}
-        } else {
-            block
-        };
-        let text = formatdoc! {"
-            {block}
+#[rstest]
+#[case("script", "let x = 1", &["source.js"])]
+#[case("script", "let x = `", &["source.js", "meta.var.expr.js", "string.template.js"])]
+#[case("style", "a { color: red }", &["source.css"])]
+fn a_vue_fence_in_an_html_blocks_script_sits_on_its_scopes(
+    #[case] tag: &str,
+    #[case] code: &str,
+    #[case] inner: &[&str],
+) {
+    let block = raw_block_with_vue_fence(tag, code);
+    let text = formatdoc! {"
+        {block}
 
-            after"};
-        let mut body = vec![
-            "text.html.markdown".to_owned(),
-            "meta.embedded.block.html".to_owned(),
-        ];
-        body.extend(inner.iter().map(|scope| (*scope).to_owned()));
-        body.push("markup.fenced_code.block.markdown".to_owned());
-        let mut language = body.clone();
-        language.push("fenced_code.block.language.markdown".to_owned());
-        assert_eq!(stack_of(&text, "vue"), language, "{text:?}");
-        let mut name = body;
-        name.push("entity.name.tag.p.html.vue".to_owned());
-        assert_eq!(stack_of(&text, "p"), name, "{text:?}");
-        assert_eq!(stack_of(&text, "after"), after, "{text:?}");
-    }
+        after"};
+    assert_vue_fence_sits_on(&text, inner);
+    assert_eq!(
+        stack_of(&text, "after"),
+        ["text.html.markdown", "meta.paragraph.markdown"],
+        "{text:?}"
+    );
+}
+
+/// The fence opens on the script's scopes too where the script sits in a
+/// `<div>` block.
+/// The scopes come from Shiki's dumps.
+#[cfg(all(
+    feature = "lang-vue",
+    feature = "lang-html-derivative",
+    feature = "lang-css"
+))]
+#[test]
+fn a_vue_fence_in_a_script_inside_a_div_block_sits_on_its_scopes() {
+    let block = raw_block_with_vue_fence("script", "let x = 1");
+    let text = formatdoc! {"
+        <div>
+        {block}
+        </div>
+
+        after"};
+    assert_vue_fence_sits_on(&text, &["source.js"]);
+    assert_eq!(stack_of(&text, "after"), ["text.html.markdown"], "{text:?}");
 }
 
 /// In a quote, `\G` sits right after the quote's `> `.
@@ -483,57 +482,43 @@ fn a_vue_fence_anchors_the_lines_its_own_rule_starts() {
 /// match ends, since `\G` contains there.
 /// It sits on the scopes of that rule, and Vue lexes its body.
 /// The outer fence's `while` rule closes both at the next fence line.
-#[test]
-fn a_vue_fence_opens_where_a_typescript_rule_begins() {
-    let cases: [(&str, &str, &str, &[&str]); 6] = [
-        (
-            "typescript",
-            r#"""#,
-            "typescript",
-            &["string.quoted.double.ts"],
-        ),
-        ("typescript", "(", "typescript", &[]),
-        ("typescript", "{", "typescript", &["meta.block.ts"]),
-        (
-            "typescript",
-            "//",
-            "typescript",
-            &["comment.line.double-slash.ts"],
-        ),
-        ("typescript", ";", "typescript", &["string.template.ts"]),
-        (
-            "jsx",
-            "x = <a>",
-            "javascript",
-            &["meta.tag.without-attributes.js", "meta.jsx.children.js"],
-        ),
+#[rstest]
+#[case("typescript", r#"""#, "typescript", &["string.quoted.double.ts"])]
+#[case("typescript", "(", "typescript", &[])]
+#[case("typescript", "{", "typescript", &["meta.block.ts"])]
+#[case("typescript", "//", "typescript", &["comment.line.double-slash.ts"])]
+#[case("typescript", ";", "typescript", &["string.template.ts"])]
+#[case("jsx", "x = <a>", "javascript", &["meta.tag.without-attributes.js", "meta.jsx.children.js"])]
+fn a_vue_fence_opens_where_a_typescript_rule_begins(
+    #[case] fence: &str,
+    #[case] opener: &str,
+    #[case] embedded: &str,
+    #[case] rules: &[&str],
+) {
+    let text = formatdoc! {"
+        ```{fence}
+        x
+        {opener}````vue
+        <p>a</p>
+        ````
+        ```
+        after"};
+    let mut body = vec![
+        "text.html.markdown".to_owned(),
+        "markup.fenced_code.block.markdown".to_owned(),
+        format!("meta.embedded.block.{embedded}"),
     ];
-    for (fence, opener, embedded, rules) in cases {
-        let text = formatdoc! {"
-            ```{fence}
-            x
-            {opener}````vue
-            <p>a</p>
-            ````
-            ```
-            after"};
-        let mut body = vec![
-            "text.html.markdown".to_owned(),
-            "markup.fenced_code.block.markdown".to_owned(),
-            format!("meta.embedded.block.{embedded}"),
-        ];
-        body.extend(rules.iter().map(|rule| (*rule).to_owned()));
-        body.push("markup.fenced_code.block.markdown".to_owned());
-        let mut language = body.clone();
-        language.push("fenced_code.block.language.markdown".to_owned());
-        assert_eq!(stack_of(&text, "vue"), language, "{opener:?}");
-        let mut tag = body;
-        tag.push("entity.name.tag.p.html.vue".to_owned());
-        assert_eq!(stack_of(&text, "p"), tag, "{opener:?}");
-        assert_eq!(
-            stack_of(&text, "after"),
-            ["text.html.markdown", "meta.paragraph.markdown"],
-            "{opener:?}"
-        );
-    }
+    body.extend(rules.iter().map(|rule| (*rule).to_owned()));
+    body.push("markup.fenced_code.block.markdown".to_owned());
+    let mut language = body.clone();
+    language.push("fenced_code.block.language.markdown".to_owned());
+    assert_eq!(stack_of(&text, "vue"), language, "{opener:?}");
+    let mut tag = body;
+    tag.push("entity.name.tag.p.html.vue".to_owned());
+    assert_eq!(stack_of(&text, "p"), tag, "{opener:?}");
+    assert_eq!(
+        stack_of(&text, "after"),
+        ["text.html.markdown", "meta.paragraph.markdown"],
+        "{opener:?}"
+    );
 }

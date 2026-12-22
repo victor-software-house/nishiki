@@ -1,47 +1,51 @@
 //! Hostile lines for Vue, under the default limits.
 
 use nishiki::{Highlighter, Language, Limit, Limits, State, Token};
+use rstest::rstest;
 
-use super::lex;
+use super::{hostile_line, lex};
 
-#[test]
-fn hostile_vue_lines_finish_within_the_default_limits() {
-    for line in [
-        "<".repeat(300_000),
-        "<a".repeat(150_000),
-        "<a lang=ts ".repeat(30_000),
-        r#"<a lang="md""#.repeat(25_000),
-        "<a/".repeat(100_000),
-        "<a />".repeat(60_000),
-        "<!--".repeat(75_000),
-        "<!-- @a ".repeat(40_000),
-        "<template>".repeat(30_000),
-        "<template><Comp".repeat(20_000),
-        r#"<template><Comp v-if=""#.repeat(15_000),
-        "<template><template v-for=a>".repeat(10_000),
-        r#"<template><A :b="c" @d.e.f='g' #h=`i`>"#.repeat(8_000),
-        "<template><A :[b]=c v-x:y.z=w>".repeat(10_000),
-        r#"<script lang="ts">"#.repeat(20_000),
-        "<script>".repeat(30_000),
-        "<style>".repeat(40_000),
-        r#"<style lang="scss">"#.repeat(15_000),
-        r#"<i18n lang="yaml">"#.repeat(15_000),
-        r#"<x lang="pug">"#.repeat(20_000),
-        format!("<a{}", r#" lang="js""#.repeat(30_000)),
-        format!("<template><A{}", r#" v-if="x""#.repeat(30_000)),
-        format!("<template><A v-x{}", ".m".repeat(100_000)),
-        format!("<a{}", "-".repeat(300_000)),
-    ] {
-        let mut highlighter = Highlighter::new(Language::Vue);
-        let (rows, _) = lex(&mut highlighter, &[&line]);
-        let report = rows[0].1;
-        assert!(
-            report.limits().all(|limit| limit == Limit::Depth),
-            "{:?}... reached {:?}",
-            line.chars().take(24).collect::<String>(),
-            report.limits().collect::<Vec<_>>()
-        );
-    }
+#[rstest]
+#[case("", "<", 300_000, "")]
+#[case("", "<a", 150_000, "")]
+#[case("", "<a lang=ts ", 30_000, "")]
+#[case("", r#"<a lang="md""#, 25_000, "")]
+#[case("", "<a/", 100_000, "")]
+#[case("", "<a />", 60_000, "")]
+#[case("", "<!--", 75_000, "")]
+#[case("", "<!-- @a ", 40_000, "")]
+#[case("", "<template>", 30_000, "")]
+#[case("", "<template><Comp", 20_000, "")]
+#[case("", r#"<template><Comp v-if=""#, 15_000, "")]
+#[case("", "<template><template v-for=a>", 10_000, "")]
+#[case("", r#"<template><A :b="c" @d.e.f='g' #h=`i`>"#, 8_000, "")]
+#[case("", "<template><A :[b]=c v-x:y.z=w>", 10_000, "")]
+#[case("", r#"<script lang="ts">"#, 20_000, "")]
+#[case("", "<script>", 30_000, "")]
+#[case("", "<style>", 40_000, "")]
+#[case("", r#"<style lang="scss">"#, 15_000, "")]
+#[case("", r#"<i18n lang="yaml">"#, 15_000, "")]
+#[case("", r#"<x lang="pug">"#, 20_000, "")]
+#[case("<a", r#" lang="js""#, 30_000, "")]
+#[case("<template><A", r#" v-if="x""#, 30_000, "")]
+#[case("<template><A v-x", ".m", 100_000, "")]
+#[case("<a", "-", 300_000, "")]
+fn hostile_vue_lines_finish_within_the_default_limits(
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] count: usize,
+    #[case] suffix: &str,
+) {
+    let line = hostile_line(prefix, unit, count, suffix);
+    let mut highlighter = Highlighter::new(Language::Vue);
+    let (rows, _) = lex(&mut highlighter, &[&line]);
+    let report = rows[0].1;
+    assert!(
+        report.limits().all(|limit| limit == Limit::Depth),
+        "{:?}... reached {:?}",
+        line.chars().take(24).collect::<String>(),
+        report.limits().collect::<Vec<_>>()
+    );
 }
 
 /// Each block in `lang="vue"` opens its component on the outer stack.

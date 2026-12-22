@@ -151,8 +151,7 @@ fn write_const_list(out: &mut String, vis: &str, name: &str, doc: &str, words: &
     let head = format!("{vis} const {name}: &[&[u8]] = ");
     out.push_str(&head);
     write_byte_slice(out, words, head.len(), "");
-    out.push_str(";\n");
-    out.push('\n');
+    let _ = writeln!(out, ";\n");
 }
 
 /// Batchfile's `COMMANDS`, `COMMAND_PAIRS`, and `LONGEST_COMMAND`.
@@ -390,8 +389,7 @@ fn vb_words(tables: &Tables) -> Result<String, Error> {
             write_byte_slice(&mut out, bucket, 5, "    ");
             out.push_str(",\n");
         }
-        out.push_str("];\n");
-        out.push('\n');
+        let _ = writeln!(out, "];\n");
     }
     Ok(out)
 }

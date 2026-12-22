@@ -1,4 +1,5 @@
 use indoc::indoc;
+use rstest::rstest;
 
 use crate::Language;
 use crate::test_support::rows::{self, Row};
@@ -25,11 +26,11 @@ fn leaf(text: &str, token: &str) -> String {
     scopes(text, token).pop().unwrap_or_default()
 }
 
-#[test]
-fn the_names_are_known() {
-    for name in ["julia", "jl"] {
-        assert_eq!(Language::from_name(name), Some(Language::Julia));
-    }
+#[rstest]
+#[case("julia")]
+#[case("jl")]
+fn the_names_are_known(#[case] name: &str) {
+    assert_eq!(Language::from_name(name), Some(Language::Julia));
 }
 
 #[test]
@@ -144,12 +145,14 @@ fn a_cxx_macro_stays_plain_and_an_r_macro_holds_r() {
     );
 }
 
-#[test]
-fn numbers_take_their_suffixes() {
+#[rstest]
+#[case("0x1F")]
+#[case("1_000.5e-3im")]
+#[case("Inf32")]
+#[case("2π")]
+fn numbers_take_their_suffixes(#[case] number: &str) {
     let text = "n = 0x1F + 1_000.5e-3im + Inf32 + 2π";
-    for number in ["0x1F", "1_000.5e-3im", "Inf32", "2π"] {
-        assert_eq!(leaf(text, number), "constant.numeric.julia", "{number}");
-    }
+    assert_eq!(leaf(text, number), "constant.numeric.julia", "{number}");
 }
 
 #[test]

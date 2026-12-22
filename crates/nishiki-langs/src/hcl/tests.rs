@@ -1,6 +1,7 @@
 //! Each expected scope is Shiki 4.6.0's on the same text.
 
 use indoc::indoc;
+use rstest::rstest;
 
 use crate::Language;
 use crate::test_support::rows::{self, Row};
@@ -89,21 +90,18 @@ fn a_type_keyword_in_a_block_is_not_a_nested_block() {
     );
 }
 
-#[test]
-fn a_member_that_starts_with_a_constant_loses_one_character() {
+#[rstest]
+#[case(("n", ""))]
+#[case(("ullable", "variable.other.member.hcl"))]
+#[case(("0", "constant.numeric.integer.hcl"))]
+#[case(("*", "keyword.operator.splat.hcl"))]
+fn a_member_that_starts_with_a_constant_loses_one_character(#[case] expected: (&str, &str)) {
     let rows = lex("x = a.nullable.0.b[*].c.*.d");
     let row: Vec<(&str, &str)> = rows[0]
         .iter()
         .map(|(t, s)| (t.as_str(), s.last().map_or("", String::as_str)))
         .collect();
-    for expected in [
-        ("n", ""),
-        ("ullable", "variable.other.member.hcl"),
-        ("0", "constant.numeric.integer.hcl"),
-        ("*", "keyword.operator.splat.hcl"),
-    ] {
-        assert!(row.contains(&expected), "missing {expected:?} in {row:?}");
-    }
+    assert!(row.contains(&expected), "missing {expected:?} in {row:?}");
 }
 
 #[test]

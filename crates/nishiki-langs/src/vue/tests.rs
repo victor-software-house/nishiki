@@ -1,4 +1,5 @@
 use indoc::{formatdoc, indoc};
+use rstest::rstest;
 
 use crate::{Language, test_support};
 
@@ -147,39 +148,40 @@ fn an_empty_remainder_at_root_leaves_embedded_markdown_state_unchanged() {
 /// A `vue` fence opens mid-line where a rule-engine language's begin match
 /// ends, since `\G` matches there.
 /// Less pops the host at root, and CSS and SCSS run on the rule engine.
-#[test]
-fn a_vue_fence_opens_where_a_rule_engine_rule_begins() {
-    let cases: [(&str, &str, &str, &[&str]); 3] = [
-        ("css", "/*", "css", &["comment.block.css"]),
-        ("scss", "/*", "scss", &["comment.block.scss"]),
-        ("less", "{", "less", &["meta.property-list.less"]),
+#[rstest]
+#[case("css", "/*", "css", &["comment.block.css"])]
+#[case("scss", "/*", "scss", &["comment.block.scss"])]
+#[case("less", "{", "less", &["meta.property-list.less"])]
+fn a_vue_fence_opens_where_a_rule_engine_rule_begins(
+    #[case] fence: &str,
+    #[case] opener: &str,
+    #[case] embedded: &str,
+    #[case] rules: &[&str],
+) {
+    let text = formatdoc! {"
+        ```{fence}
+        x
+        {opener}````vue
+        <p>a</p>
+        ````
+        ```
+        after"};
+    let mut body = vec![
+        "text.html.markdown".to_owned(),
+        "markup.fenced_code.block.markdown".to_owned(),
+        format!("meta.embedded.block.{embedded}"),
     ];
-    for (fence, opener, embedded, rules) in cases {
-        let text = formatdoc! {"
-            ```{fence}
-            x
-            {opener}````vue
-            <p>a</p>
-            ````
-            ```
-            after"};
-        let mut body = vec![
-            "text.html.markdown".to_owned(),
-            "markup.fenced_code.block.markdown".to_owned(),
-            format!("meta.embedded.block.{embedded}"),
-        ];
-        body.extend(rules.iter().map(|rule| (*rule).to_owned()));
-        body.push("markup.fenced_code.block.markdown".to_owned());
-        let mut language = body.clone();
-        language.push("fenced_code.block.language.markdown".to_owned());
-        assert_eq!(stack_of(&text, "vue"), language, "{fence} {opener:?}");
-        let mut tag = body;
-        tag.push("entity.name.tag.p.html.vue".to_owned());
-        assert_eq!(stack_of(&text, "p"), tag, "{fence} {opener:?}");
-        assert_eq!(
-            stack_of(&text, "after"),
-            ["text.html.markdown", "meta.paragraph.markdown"],
-            "{fence} {opener:?}"
-        );
-    }
+    body.extend(rules.iter().map(|rule| (*rule).to_owned()));
+    body.push("markup.fenced_code.block.markdown".to_owned());
+    let mut language = body.clone();
+    language.push("fenced_code.block.language.markdown".to_owned());
+    assert_eq!(stack_of(&text, "vue"), language, "{fence} {opener:?}");
+    let mut tag = body;
+    tag.push("entity.name.tag.p.html.vue".to_owned());
+    assert_eq!(stack_of(&text, "p"), tag, "{fence} {opener:?}");
+    assert_eq!(
+        stack_of(&text, "after"),
+        ["text.html.markdown", "meta.paragraph.markdown"],
+        "{fence} {opener:?}"
+    );
 }

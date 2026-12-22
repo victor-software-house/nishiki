@@ -1,6 +1,7 @@
 use std::iter;
 
-use indoc::indoc;
+use indoc::{formatdoc, indoc};
+use rstest::rstest;
 
 use crate::Language;
 use crate::test_support::rows;
@@ -26,11 +27,11 @@ fn leaf(text: &str, token: &str) -> String {
         .1
 }
 
-#[test]
-fn the_names_are_known() {
-    for name in ["mermaid", "mmd"] {
-        assert_eq!(Language::from_name(name), Some(Language::Mermaid));
-    }
+#[rstest]
+#[case("mermaid")]
+#[case("mmd")]
+fn the_names_are_known(#[case] name: &str) {
+    assert_eq!(Language::from_name(name), Some(Language::Mermaid));
 }
 
 #[test]
@@ -137,14 +138,14 @@ fn byte_leaves(row: &[(String, String)]) -> Vec<&str> {
 /// Each row is the text and scope of Shiki 4.6.0's tokens.
 #[test]
 fn a_clicks_tooltip_ends_at_its_last_quote() {
-    let lines = [
-        "graph TD",
-        r#"  click B "https://example.com"\"#,
-        r#"  click B "a" x\"#,
-        "  click B x",
-        r#"  click B "a b"#,
-    ];
-    let rows = lex(&lines.join("\n"));
+    let rows = lex(&formatdoc! {r#"
+        graph TD
+          click B "https://example.com"{backslash}
+          click B "a" x{backslash}
+          click B x
+          click B "a b"#,
+        backslash = '\\',
+    });
     let key = "keyword.control.mermaid";
     let lead = [
         ("  ", ""),

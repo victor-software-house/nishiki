@@ -5,43 +5,47 @@
 //! HTML and SQL that Hack hands its document and strings to.
 
 use nishiki::{Highlighter, Language, Limit};
+use rstest::rstest;
 
-use super::lex;
+use super::{hostile_line, lex};
 
-#[test]
-fn hostile_hack_lines_finish_within_the_default_limits() {
+#[rstest]
+#[case("", r#"""#, 12_000, "")]
+#[case("", "'", 12_000, "")]
+#[case("", "(", 12_000, "")]
+#[case("", "{", 12_000, "")]
+#[case("", "[", 12_000, "")]
+#[case("", "$", 12_000, "")]
+#[case("", "<?hh ", 2_000, "")]
+#[case("", "/*", 6_000, "")]
+#[case("", "<<<", 4_000, "")]
+#[case("", "<<", 6_000, "")]
+#[case("<?hh $a = ", "f(", 4_000, "")]
+#[case("<?hh $a = ", "<a>", 4_000, "")]
+#[case("<?hh $a = <a ", r#"b="c" "#, 2_000, "")]
+#[case(r#"<?hh ""#, "{$a ", 3_000, r#"""#)]
+#[case(r#"<?hh "SELECT "#, "a, ", 4_000, r#"""#)]
+#[case("<?hh class A", " extends B", 1_000, "")]
+#[case("<?hh ", "A\\", 6_000, "")]
+#[case("", " ", 12_000, "#")]
+#[case("", "\u{a0}", 4_000, "x")]
+#[case("", "x", 12_000, "")]
+fn hostile_hack_lines_finish_within_the_default_limits(
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] count: usize,
+    #[case] suffix: &str,
+) {
     let mut highlighter = Highlighter::new(Language::Hack);
-    for line in [
-        r#"""#.repeat(12_000),
-        "'".repeat(12_000),
-        "(".repeat(12_000),
-        "{".repeat(12_000),
-        "[".repeat(12_000),
-        "$".repeat(12_000),
-        "<?hh ".repeat(2_000),
-        "/*".repeat(6_000),
-        "<<<".repeat(4_000),
-        "<<".repeat(6_000),
-        format!("<?hh $a = {}", "f(".repeat(4_000)),
-        format!("<?hh $a = {}", "<a>".repeat(4_000)),
-        format!("<?hh $a = <a {}", r#"b="c" "#.repeat(2_000)),
-        format!(r#"<?hh "{}""#, "{$a ".repeat(3_000)),
-        format!(r#"<?hh "SELECT {}""#, "a, ".repeat(4_000)),
-        format!("<?hh class A{}", " extends B".repeat(1_000)),
-        format!("<?hh {}", "A\\".repeat(6_000)),
-        format!("{}#", " ".repeat(12_000)),
-        format!("{}x", "\u{a0}".repeat(4_000)),
-        "x".repeat(12_000),
-    ] {
-        let (rows, _) = lex(&mut highlighter, &[&line]);
-        let report = rows[0].1;
-        assert!(
-            report
-                .limits()
-                .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
-            "{:?} reached {:?}",
-            line.chars().take(4).collect::<String>(),
-            report.limits().collect::<Vec<_>>()
-        );
-    }
+    let line = hostile_line(prefix, unit, count, suffix);
+    let (rows, _) = lex(&mut highlighter, &[&line]);
+    let report = rows[0].1;
+    assert!(
+        report
+            .limits()
+            .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
+        "{:?} reached {:?}",
+        line.chars().take(4).collect::<String>(),
+        report.limits().collect::<Vec<_>>()
+    );
 }

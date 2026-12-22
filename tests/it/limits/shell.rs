@@ -1,31 +1,35 @@
 //! Hostile lines and fences for the shell lexer, under the default limits.
 
 use nishiki::{Highlighter, Language, Limit, Limits, Work};
+use rstest::rstest;
 
-use super::lex;
+use super::{hostile_line, lex};
 
-#[test]
-fn hostile_shell_lines_finish_within_the_default_limits() {
+#[rstest]
+#[case("", "$(", 100_000, "")]
+#[case("", "{ ", 100_000, "")]
+#[case("", "x=1 ", 100_000, "")]
+#[case("", "case ", 100_000, "")]
+#[case("", "alias -a ", 50_000, "")]
+#[case("", "alias -a ", 50_000, "x=1")]
+#[case("select ", "x", 100_000, "\\")]
+#[case("", " ", 300_000, "")]
+fn hostile_shell_lines_finish_within_the_default_limits(
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] count: usize,
+    #[case] suffix: &str,
+) {
     let mut highlighter = Highlighter::new(Language::Shell);
-    for line in [
-        "$(".repeat(100_000),
-        "{ ".repeat(100_000),
-        "x=1 ".repeat(100_000),
-        "case ".repeat(100_000),
-        "alias -a ".repeat(50_000),
-        format!("{}x=1", "alias -a ".repeat(50_000)),
-        format!("select {}\\", "x".repeat(100_000)),
-        " ".repeat(300_000),
-    ] {
-        let (rows, _) = lex(&mut highlighter, &[&line]);
-        let report = rows[0].1;
-        assert!(
-            report.limits().all(|limit| limit == Limit::Depth),
-            "{:?} reached {:?}",
-            &line[..4],
-            report.limits().collect::<Vec<_>>()
-        );
-    }
+    let line = hostile_line(prefix, unit, count, suffix);
+    let (rows, _) = lex(&mut highlighter, &[&line]);
+    let report = rows[0].1;
+    assert!(
+        report.limits().all(|limit| limit == Limit::Depth),
+        "{:?} reached {:?}",
+        &line[..4],
+        report.limits().collect::<Vec<_>>()
+    );
 }
 
 #[test]

@@ -7,40 +7,44 @@
 //! from each of its bytes.
 
 use nishiki::{Highlighter, Language, Limit};
+use rstest::rstest;
 
-use super::lex;
+use super::{hostile_line, lex};
 
-#[test]
-fn hostile_tex_lines_finish_within_the_default_limits() {
+#[rstest]
+#[case("", "\\", 12_000, "")]
+#[case("", "$", 12_000, "")]
+#[case("", "{", 12_000, "")]
+#[case("", "}", 12_000, "")]
+#[case("", "%", 12_000, "")]
+#[case("\\", "a", 12_000, "")]
+#[case("\\", "a_", 6_000, ":n")]
+#[case("$", "\\alpha", 2_000, "$")]
+#[case("$", "\\left(", 2_000, "")]
+#[case("$", "1.", 6_000, "")]
+#[case("", " ", 12_000, "\\iffalse")]
+#[case("\\iffalse", " ", 12_000, "")]
+#[case("\\catcode`", "\\", 12_000, "")]
+#[case("", "\u{a0}", 4_000, "x")]
+#[case("", " ", 12_000, "")]
+fn hostile_tex_lines_finish_within_the_default_limits(
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] count: usize,
+    #[case] suffix: &str,
+) {
     let mut highlighter = Highlighter::new(Language::Tex);
-    for line in [
-        "\\".repeat(12_000),
-        "$".repeat(12_000),
-        "{".repeat(12_000),
-        "}".repeat(12_000),
-        "%".repeat(12_000),
-        format!("\\{}", "a".repeat(12_000)),
-        format!("\\{}:n", "a_".repeat(6_000)),
-        format!("${}$", "\\alpha".repeat(2_000)),
-        format!("${}", "\\left(".repeat(2_000)),
-        format!("${}", "1.".repeat(6_000)),
-        format!("{}\\iffalse", " ".repeat(12_000)),
-        format!("\\iffalse{}", " ".repeat(12_000)),
-        format!("\\catcode`{}", "\\".repeat(12_000)),
-        format!("{}x", "\u{a0}".repeat(4_000)),
-        " ".repeat(12_000),
-    ] {
-        let (rows, _) = lex(&mut highlighter, &[&line]);
-        let report = rows[0].1;
-        assert!(
-            report
-                .limits()
-                .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
-            "{:?} reached {:?}",
-            line.chars().take(4).collect::<String>(),
-            report.limits().collect::<Vec<_>>()
-        );
-    }
+    let line = hostile_line(prefix, unit, count, suffix);
+    let (rows, _) = lex(&mut highlighter, &[&line]);
+    let report = rows[0].1;
+    assert!(
+        report
+            .limits()
+            .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
+        "{:?} reached {:?}",
+        line.chars().take(4).collect::<String>(),
+        report.limits().collect::<Vec<_>>()
+    );
 }
 
 /// Each `{` opens a rule that a `}` closes, so a long run of open braces

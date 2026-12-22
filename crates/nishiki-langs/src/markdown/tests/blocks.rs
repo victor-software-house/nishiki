@@ -2,6 +2,7 @@
 
 use indoc::indoc;
 use nishiki_core::{Limit, Limits};
+use rstest::rstest;
 
 use super::{lex, scope_of, stack_of};
 use crate::{Highlighter, Language, State};
@@ -169,25 +170,31 @@ fn nesting_stops_at_the_depth_limit() {
     assert_eq!(quotes, 8, "the document's own context is not counted");
 }
 
-#[test]
-fn hostile_lines_are_covered() {
-    for unit in [
-        "**", "[", "[](", "`", "``` a ` ", "~~ a ", "<a ", "_ a ", "![a](", "*a ",
-    ] {
-        let line = unit.repeat(20_000);
-        let mut highlighter = Highlighter::new(Language::Markdown);
-        let mut state = State::default();
-        let mut tokens = Vec::new();
-        let report = highlighter.line(&line, &mut state, &mut tokens);
-        assert!(
-            report
-                .limits()
-                .all(|limit| matches!(limit, Limit::Work | Limit::TypeDepth)),
-            "{unit:?} reached {:?}",
-            report.limits().collect::<Vec<_>>()
-        );
-        assert_eq!(tokens.last().map(|t| t.end()), Some(line.len()), "{unit:?}");
-    }
+#[rstest]
+#[case("**")]
+#[case("[")]
+#[case("[](")]
+#[case("`")]
+#[case("``` a ` ")]
+#[case("~~ a ")]
+#[case("<a ")]
+#[case("_ a ")]
+#[case("![a](")]
+#[case("*a ")]
+fn hostile_lines_are_covered(#[case] unit: &str) {
+    let line = unit.repeat(20_000);
+    let mut highlighter = Highlighter::new(Language::Markdown);
+    let mut state = State::default();
+    let mut tokens = Vec::new();
+    let report = highlighter.line(&line, &mut state, &mut tokens);
+    assert!(
+        report
+            .limits()
+            .all(|limit| matches!(limit, Limit::Work | Limit::TypeDepth)),
+        "{unit:?} reached {:?}",
+        report.limits().collect::<Vec<_>>()
+    );
+    assert_eq!(tokens.last().map(|t| t.end()), Some(line.len()), "{unit:?}");
 }
 
 #[test]

@@ -11,6 +11,17 @@ const DEMO_SCOPES: &[&str] = &[
 ];
 const DEMO_TABLES: &[&[&str]] = &[&[], DEMO_SCOPES];
 
+/// Styles the stack `id`, which must equal the theme's own answer and stay
+/// cached.
+#[track_caller]
+fn assert_styled_and_cached(store: &mut Store, theme: &Theme, id: u32) {
+    let stack = Stack(id);
+    let got = store.style(theme, stack);
+    let want = theme.style(store.scopes(stack));
+    assert_eq!(got, want, "mismatch on stack {id}");
+    assert_eq!(store.cached_style(theme, stack), Some(want));
+}
+
 #[test]
 fn incremental_parent_style_cache_matches_full_theme_style() {
     let mut arena = Arena::new(None, DEMO_TABLES);
@@ -58,13 +69,11 @@ fn incremental_parent_style_cache_matches_full_theme_style() {
         ..ThemeSource::default()
     });
 
-    for id in [string, keyword, block, root_scope, ROOT] {
-        let stack = Stack(id);
-        let got = store.style(&theme, stack);
-        let want = theme.style(store.scopes(stack));
-        assert_eq!(got, want, "mismatch on stack {id}");
-        assert_eq!(store.cached_style(&theme, stack), Some(want));
-    }
+    assert_styled_and_cached(&mut store, &theme, string);
+    assert_styled_and_cached(&mut store, &theme, keyword);
+    assert_styled_and_cached(&mut store, &theme, block);
+    assert_styled_and_cached(&mut store, &theme, root_scope);
+    assert_styled_and_cached(&mut store, &theme, ROOT);
 }
 
 #[test]

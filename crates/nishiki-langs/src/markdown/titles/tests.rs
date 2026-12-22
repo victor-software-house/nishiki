@@ -7,29 +7,45 @@ fn plain(line: &[u8], from: usize) -> usize {
         .unwrap_or(line.len())
 }
 
-/// The memo gives the stop the plain scan gives.
-/// It does so for starts taken in rising, falling and mixed order.
-#[test]
-fn the_memo_stops_where_the_plain_scan_does() {
-    let line = indoc::indoc! {"
+/// A line whose stops are its `)`s and a line feed.
+fn line_with_stops() -> &'static [u8] {
+    indoc::indoc! {"
         ab)cd  ef)g
         hi)jk
     "}
     .trim_end()
-    .as_bytes();
+    .as_bytes()
+}
+
+/// Asserts that one memo, asked from each start of `order` in turn, gives the
+/// stop the plain scan gives.
+fn assert_stops_as_the_plain_scan(order: &[usize]) {
+    let line = line_with_stops();
     let text = (line.as_ptr().addr(), line.len(), line.len());
-    let rising: Vec<usize> = (0..=line.len()).collect();
-    let falling: Vec<usize> = rising.iter().rev().copied().collect();
-    let mixed = [5, 1, 9, 0, 14, 3, 12, 7, 17, 2];
-    for order in [&rising[..], &falling[..], &mixed[..]] {
-        let mut titles = Titles::default();
-        for &from in order {
-            let (stop, _) = titles.stop(text, Shut::Paren, from, |i| {
-                line.get(i).is_none_or(|&b| matches!(b, b')' | b'\n'))
-            });
-            assert_eq!(stop, plain(line, from), "from {from} in {order:?}");
-        }
+    let mut titles = Titles::default();
+    for &from in order {
+        let (stop, _) = titles.stop(text, Shut::Paren, from, |i| {
+            line.get(i).is_none_or(|&b| matches!(b, b')' | b'\n'))
+        });
+        assert_eq!(stop, plain(line, from), "from {from} in {order:?}");
     }
+}
+
+#[test]
+fn the_memo_stops_where_the_plain_scan_does_for_rising_starts() {
+    let rising: Vec<usize> = (0..=line_with_stops().len()).collect();
+    assert_stops_as_the_plain_scan(&rising);
+}
+
+#[test]
+fn the_memo_stops_where_the_plain_scan_does_for_falling_starts() {
+    let falling: Vec<usize> = (0..=line_with_stops().len()).rev().collect();
+    assert_stops_as_the_plain_scan(&falling);
+}
+
+#[test]
+fn the_memo_stops_where_the_plain_scan_does_for_starts_in_mixed_order() {
+    assert_stops_as_the_plain_scan(&[5, 1, 9, 0, 14, 3, 12, 7, 17, 2]);
 }
 
 /// Rising starts on a line, with no stop before its end, and steps past

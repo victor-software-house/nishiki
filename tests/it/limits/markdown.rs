@@ -1,73 +1,87 @@
 //! Hostile lines and fences for the markdown lexer, under the default limits.
 
 use nishiki::{Highlighter, Language, Limit, Limits, State};
+use rstest::rstest;
 
-use super::{lex, steps_spent};
+use super::{hostile_line, lex, steps_spent};
 
-/// Each hostile line: a prefix, a unit repeated, and a suffix.
-const HOSTILE: [(&str, &str, &str); 15] = [
-    ("", "**", ""),
-    ("", "[", ""),
-    ("", "[](", ""),
-    ("", "`", ""),
-    ("", "``` a ` ", ""),
-    ("", "~~ a ", ""),
-    ("", "<a ", ""),
-    ("", "_ a ", ""),
-    ("", "![a](", ""),
-    ("", "*a ", ""),
-    ("", "> ", ""),
-    ("", "- ", ""),
-    ("", "|a ", ""),
-    // A title opener at every byte of a definition's destination.
-    ("[a]: ", r#"x""#, "x"),
-    // A `}` that attributes could follow at every byte of a fence's info.
-    ("```{.rustx", "} ", "`"),
-];
-
-/// Units whose emphasis look-aheads pass the plain steps.
-/// The line's last look-aheads fall short of them, by a fixed term per line.
-const LONG_LOOK_AHEADS: [&str; 1] = ["*a "];
-
-fn hostile(head: &str, unit: &str, tail: &str, count: usize) -> String {
-    format!("{head}{}{tail}", unit.repeat(count))
-}
-
-#[test]
-fn hostile_markdown_lines_finish_within_the_default_limits() {
+#[rstest]
+#[case("", "**", "")]
+#[case("", "[", "")]
+#[case("", "[](", "")]
+#[case("", "`", "")]
+#[case("", "``` a ` ", "")]
+#[case("", "~~ a ", "")]
+#[case("", "<a ", "")]
+#[case("", "_ a ", "")]
+#[case("", "![a](", "")]
+#[case("", "*a ", "")]
+#[case("", "> ", "")]
+#[case("", "- ", "")]
+#[case("", "|a ", "")]
+// A title opener at every byte of a definition's destination.
+#[case("[a]: ", r#"x""#, "x")]
+// A `}` that attributes could follow at every byte of a fence's info.
+#[case("```{.rustx", "} ", "`")]
+fn hostile_markdown_lines_finish_within_the_default_limits(
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] suffix: &str,
+) {
     let mut highlighter = Highlighter::new(Language::Markdown);
-    for (head, unit, tail) in HOSTILE {
-        let line = hostile(head, unit, tail, 20_000);
-        let (rows, _) = lex(&mut highlighter, &[&line]);
-        let report = rows[0].1;
-        assert!(
-            report
-                .limits()
-                .all(|limit| matches!(limit, Limit::Depth | Limit::TypeDepth)),
-            "{unit:?} reached {:?}",
-            report.limits().collect::<Vec<_>>()
-        );
-    }
+    let line = hostile_line(prefix, unit, 20_000, suffix);
+    let (rows, _) = lex(&mut highlighter, &[&line]);
+    let report = rows[0].1;
+    assert!(
+        report
+            .limits()
+            .all(|limit| matches!(limit, Limit::Depth | Limit::TypeDepth)),
+        "{unit:?} reached {:?}",
+        report.limits().collect::<Vec<_>>()
+    );
 }
 
 /// The steps a hostile line spends grow with its length and no faster. A
 /// look-ahead that rescans the rest of the line from each position, and
 /// spends what it reads as it must, fails here.
-#[test]
-fn hostile_markdown_lines_spend_work_linear_in_their_length() {
-    for (head, unit, tail) in HOSTILE {
-        let slack = if LONG_LOOK_AHEADS.contains(&unit) {
-            NEAR_END_SHORTFALL
-        } else {
-            LINE_END_SLACK
-        };
-        let short = steps_spent(Language::Markdown, &hostile(head, unit, tail, 1_000));
-        let long = steps_spent(Language::Markdown, &hostile(head, unit, tail, 2_000));
-        assert!(
-            long <= 2 * short + slack,
-            "{unit:?} spent {short} steps at 1,000 and {long} at 2,000"
-        );
-    }
+#[rstest]
+#[case("", "**", "", LINE_END_SLACK)]
+#[case("", "[", "", LINE_END_SLACK)]
+#[case("", "[](", "", LINE_END_SLACK)]
+#[case("", "`", "", LINE_END_SLACK)]
+#[case("", "``` a ` ", "", LINE_END_SLACK)]
+#[case("", "~~ a ", "", LINE_END_SLACK)]
+#[case("", "<a ", "", LINE_END_SLACK)]
+#[case("", "_ a ", "", LINE_END_SLACK)]
+#[case("", "![a](", "", LINE_END_SLACK)]
+// The emphasis look-aheads of this unit pass the plain steps.
+// The line's last look-aheads fall short of them, by a fixed term per line.
+#[case("", "*a ", "", NEAR_END_SHORTFALL)]
+#[case("", "> ", "", LINE_END_SLACK)]
+#[case("", "- ", "", LINE_END_SLACK)]
+#[case("", "|a ", "", LINE_END_SLACK)]
+// A title opener at every byte of a definition's destination.
+#[case("[a]: ", r#"x""#, "x", LINE_END_SLACK)]
+// A `}` that attributes could follow at every byte of a fence's info.
+#[case("```{.rustx", "} ", "`", LINE_END_SLACK)]
+fn hostile_markdown_lines_spend_work_linear_in_their_length(
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] suffix: &str,
+    #[case] slack: u32,
+) {
+    let short = steps_spent(
+        Language::Markdown,
+        &hostile_line(prefix, unit, 1_000, suffix),
+    );
+    let long = steps_spent(
+        Language::Markdown,
+        &hostile_line(prefix, unit, 2_000, suffix),
+    );
+    assert!(
+        long <= 2 * short + slack,
+        "{unit:?} spent {short} steps at 1,000 and {long} at 2,000"
+    );
 }
 
 #[test]

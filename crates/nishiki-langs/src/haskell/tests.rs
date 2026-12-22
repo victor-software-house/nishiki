@@ -1,4 +1,5 @@
 use indoc::indoc;
+use rstest::rstest;
 
 use crate::Language;
 use crate::test_support::rows::{self, Row};
@@ -35,11 +36,11 @@ fn within(text: &str, needle: &str, scope: &str) -> bool {
     scopes(text, needle).iter().any(|s| s == scope)
 }
 
-#[test]
-fn the_names_are_known() {
-    for name in ["haskell", "hs"] {
-        assert_eq!(Language::from_name(name), Some(Language::Haskell));
-    }
+#[rstest]
+#[case("haskell")]
+#[case("hs")]
+fn the_names_are_known(#[case] name: &str) {
+    assert_eq!(Language::from_name(name), Some(Language::Haskell));
 }
 
 #[test]

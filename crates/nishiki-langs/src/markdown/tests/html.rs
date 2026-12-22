@@ -1,6 +1,7 @@
 //! HTML blocks and inline tags.
 
 use indoc::{formatdoc, indoc};
+use rstest::rstest;
 
 use super::{lex, scope_of, stack_of};
 
@@ -66,124 +67,53 @@ fn a_raw_html_block_names_its_closing_tag_as_spelled() {
 
 /// A raw block's tag names read a character that folds to letters as those
 /// letters, as `ﬆ` for `st`, at its start and at its end. Shiki's answers.
+#[rstest]
+#[case("\u{fb06}yle", "style")]
+#[case("style", "\u{fb06}yle")]
+fn a_raw_html_block_reads_case_folds_in_its_tag_names(#[case] start: &str, #[case] end: &str) {
+    let text = formatdoc! {"
+        <{start}>
+        a{{}}
+        </{end}>
+        x"};
+    assert_eq!(
+        stack_of(&text, "a"),
+        [
+            "text.html.markdown",
+            "meta.embedded.block.html",
+            "source.css",
+            "meta.selector.css",
+            "entity.name.tag.css"
+        ],
+        "{text:?}"
+    );
+    assert_eq!(
+        row(&text, 3),
+        [(
+            "x".to_owned(),
+            vec![
+                "text.html.markdown".to_owned(),
+                "meta.paragraph.markdown".to_owned()
+            ]
+        )],
+        "{text:?}"
+    );
+}
+
+/// The closing tag's scope has the name as the text spells it, with its fold.
 #[test]
-fn a_raw_html_block_reads_case_folds_in_its_tag_names() {
-    let close_folded = indoc! {"
+fn a_raw_html_block_names_a_folded_closing_tag_as_spelled() {
+    let text = indoc! {"
         <style>
         a{}
         </\u{fb06}yle>
         x"};
-    for text in [
-        indoc! {"
-            <\u{fb06}yle>
-            a{}
-            </style>
-            x"},
-        close_folded,
-    ] {
-        assert_eq!(
-            stack_of(text, "a"),
-            [
-                "text.html.markdown",
-                "meta.embedded.block.html",
-                "source.css",
-                "meta.selector.css",
-                "entity.name.tag.css"
-            ],
-            "{text:?}"
-        );
-        assert_eq!(
-            row(text, 3),
-            [(
-                "x".to_owned(),
-                vec![
-                    "text.html.markdown".to_owned(),
-                    "meta.paragraph.markdown".to_owned()
-                ]
-            )],
-            "{text:?}"
-        );
-    }
     assert_eq!(
-        row(close_folded, 2)[1].1,
+        row(text, 2)[1].1,
         [
             "text.html.markdown",
             "meta.tag.structure.\u{fb06}yle.end.html",
             "entity.name.tag.html"
-        ]
-    );
-}
-
-#[test]
-fn a_raw_html_block_in_a_quote_starts_again_on_each_line() {
-    let text = indoc! {"
-        > <script>
-        > <b>x</b>
-        > </script>"};
-    assert_eq!(
-        stack_of(text, "b"),
-        [
-            "text.html.markdown",
-            "markup.quote.markdown",
-            "meta.tag.inline.b.start.html",
-            "entity.name.tag.html"
-        ]
-    );
-}
-
-#[test]
-fn a_paragraph_reads_tags_and_entities() {
-    assert_eq!(
-        stack_of("See <kbd>Ctrl</kbd> now", "kbd"),
-        [
-            "text.html.markdown",
-            "meta.paragraph.markdown",
-            "meta.tag.inline.kbd.start.html",
-            "entity.name.tag.html"
-        ]
-    );
-    assert_eq!(
-        stack_of("See <kbd>Ctrl</kbd> now", " now"),
-        ["text.html.markdown", "meta.paragraph.markdown"]
-    );
-    assert_eq!(
-        scope_of("x &amp; y", "amp"),
-        "constant.character.entity.named.amp.html"
-    );
-}
-
-#[test]
-fn a_heading_reads_an_html_comment() {
-    assert_eq!(
-        stack_of("# Title <!-- note -->", " note "),
-        [
-            "text.html.markdown",
-            "markup.heading.markdown",
-            "heading.1.markdown",
-            "entity.name.section.markdown",
-            "comment.block.html"
-        ]
-    );
-}
-
-#[test]
-fn emphasis_hands_a_tag_to_html() {
-    assert_eq!(
-        stack_of("**a <b>x</b> c**", "b"),
-        [
-            "text.html.markdown",
-            "meta.paragraph.markdown",
-            "markup.bold.markdown",
-            "meta.tag.inline.b.start.html",
-            "entity.name.tag.html"
-        ]
-    );
-    assert_eq!(
-        stack_of("**a> <b** z", "a> <b"),
-        [
-            "text.html.markdown",
-            "meta.paragraph.markdown",
-            "markup.bold.markdown"
         ]
     );
 }

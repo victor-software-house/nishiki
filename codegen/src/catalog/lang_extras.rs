@@ -188,8 +188,7 @@ fn css_units_section(
         })
         .collect();
     crate::format::pack_tokens(&mut out, "    ", 100, scope_entries);
-    out.push_str("];\n");
-    out.push('\n');
+    let _ = writeln!(out, "];\n");
     Ok(out)
 }
 

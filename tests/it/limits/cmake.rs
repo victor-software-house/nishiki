@@ -4,37 +4,41 @@
 //! with tokens that cover it, rather than running on.
 
 use nishiki::{Highlighter, Language, Limit};
+use rstest::rstest;
 
-use super::lex;
+use super::{hostile_line, lex};
 
-#[test]
-fn hostile_cmake_lines_finish_within_the_default_limits() {
+#[rstest]
+#[case("", r#"""#, 12_000, "")]
+#[case("", "${", 6_000, "")]
+#[case("", "$<", 6_000, "")]
+#[case("", "[[", 6_000, "")]
+#[case("", "#[[", 4_000, "")]
+#[case("", "(", 12_000, "")]
+#[case("", "\\", 6_000, "")]
+#[case("", "a(", 6_000, "")]
+#[case("", "${a}", 3_000, "")]
+#[case("if(", "NOT ", 3_000, "")]
+#[case("set(a ", r#""b" "#, 3_000, "")]
+#[case("", " ", 12_000, "#")]
+#[case("", "\u{a0}", 4_000, "x")]
+#[case("", "x", 12_000, "")]
+fn hostile_cmake_lines_finish_within_the_default_limits(
+    #[case] prefix: &str,
+    #[case] unit: &str,
+    #[case] count: usize,
+    #[case] suffix: &str,
+) {
     let mut highlighter = Highlighter::new(Language::CMake);
-    for line in [
-        r#"""#.repeat(12_000),
-        "${".repeat(6_000),
-        "$<".repeat(6_000),
-        "[[".repeat(6_000),
-        "#[[".repeat(4_000),
-        "(".repeat(12_000),
-        "\\".repeat(6_000),
-        "a(".repeat(6_000),
-        "${a}".repeat(3_000),
-        format!("if({}", "NOT ".repeat(3_000)),
-        format!("set(a {}", r#""b" "#.repeat(3_000)),
-        format!("{}#", " ".repeat(12_000)),
-        format!("{}x", "\u{a0}".repeat(4_000)),
-        "x".repeat(12_000),
-    ] {
-        let (rows, _) = lex(&mut highlighter, &[&line]);
-        let report = rows[0].1;
-        assert!(
-            report
-                .limits()
-                .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
-            "{:?} reached {:?}",
-            line.chars().take(4).collect::<String>(),
-            report.limits().collect::<Vec<_>>()
-        );
-    }
+    let line = hostile_line(prefix, unit, count, suffix);
+    let (rows, _) = lex(&mut highlighter, &[&line]);
+    let report = rows[0].1;
+    assert!(
+        report
+            .limits()
+            .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
+        "{:?} reached {:?}",
+        line.chars().take(4).collect::<String>(),
+        report.limits().collect::<Vec<_>>()
+    );
 }

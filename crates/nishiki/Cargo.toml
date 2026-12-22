@@ -327,6 +327,7 @@ nishiki-themes = { workspace = true, optional = true }
 [dev-dependencies]
 indoc = { workspace = true }
 nishiki-alloc-count = { workspace = true }
+rstest = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 
