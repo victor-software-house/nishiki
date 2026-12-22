@@ -9,7 +9,7 @@
 
 /** A grammar whose licence was read at its source. */
 type Allowed = {
-  /** Where Shiki 4.6.0 takes the grammar from, as `owner/repo@commit`. */
+  /** Where Shiki 4.6.1 takes the grammar from, as `owner/repo@commit`. */
   bundled: string;
   /** The repository the grammar comes from, whose licence covers it. */
   origin: string;

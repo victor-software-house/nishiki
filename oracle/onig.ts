@@ -30,7 +30,7 @@ import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createOnigurumaEngine } from "@shikijs/engine-oniguruma@4.6.0";
+import { createOnigurumaEngine } from "@shikijs/engine-oniguruma@4.6.1";
 
 type Expression = { id: string; regex: string; groups: number[] };
 type Case = { rx: string; text: string; p: number; g: boolean; nl: boolean };
@@ -52,7 +52,7 @@ if (!lang || !file || !perArg) {
 }
 const root = new URL("..", import.meta.url).pathname;
 const probe: Probe = (await import(`./fuzz/${lang}.ts`).catch(() => ({}))).probe ?? {};
-const engine = await createOnigurumaEngine(import("@shikijs/engine-oniguruma@4.6.0/wasm-inlined"));
+const engine = await createOnigurumaEngine(import("@shikijs/engine-oniguruma@4.6.1/wasm-inlined"));
 const expressions: Expression[] = readFileSync(file, "utf8")
   .trim()
   .split("\n")

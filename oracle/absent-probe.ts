@@ -8,8 +8,8 @@
 // ambiguous, as `oniguruma-answer.ts` shows, is left out.
 //
 // Usage: bun oracle/absent-probe.ts
-import { createOnigurumaEngine } from "shiki@4.6.0/engine/oniguruma";
-import wasm from "shiki@4.6.0/wasm";
+import { createOnigurumaEngine } from "shiki@4.6.1/engine/oniguruma";
+import wasm from "shiki@4.6.1/wasm";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { answer, utf8 } from "./oniguruma-answer.ts";
 

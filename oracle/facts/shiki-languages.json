@@ -1,5 +1,5 @@
 {
-  "measured": "shiki 4.6.0 bundledLanguagesInfo and primary TextMate grammars",
+  "measured": "shiki 4.6.1 bundledLanguagesInfo and primary TextMate grammars",
   "script": "oracle/shiki-languages.ts",
   "languages": [
     {

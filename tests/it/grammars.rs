@@ -1,5 +1,5 @@
 //! Integration tests for `nishiki::grammars`: verifies every bundled long-tail
-//! language loads and links cleanly and matches Shiki 4.6.0 token scopes on
+//! language loads and links cleanly and matches Shiki 4.6.1 token scopes on
 //! every non-whitespace byte across all nine feature groups.
 
 use std::fs;

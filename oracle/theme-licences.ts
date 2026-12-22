@@ -9,7 +9,7 @@
 export type AllowedTheme = {
   /** The GitHub `owner/repo` that owns the theme. */
   origin: string;
-  /** The commit Shiki 4.6.0 pins for this theme. */
+  /** The commit Shiki 4.6.1 pins for this theme. */
   commit: string;
   /** The SPDX licence id. */
   licence: string;

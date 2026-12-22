@@ -12,7 +12,7 @@
 //
 // Each source text comes from `NISHIKI_SOURCES` through `sources.ts`, matching
 // `oracle/fidelity.ts`.
-import { bundledLanguages, bundledLanguagesInfo, createHighlighter } from "shiki@4.6.0";
+import { bundledLanguages, bundledLanguagesInfo, createHighlighter } from "shiki@4.6.1";
 import { mkdirSync } from "node:fs";
 import { fixture } from "./fixture.ts";
 import { extrasOf, fuzzTexts } from "./fuzz-texts.ts";

@@ -1,7 +1,7 @@
 # Engine test grammars
 
 `oracle/engine-grammars.ts` writes this directory; nobody edits it by hand.
-Each grammar is the file Shiki 4.6.0 ships, taken from the repository and commit below.
+Each grammar is the file Shiki 4.6.1 ships, taken from the repository and commit below.
 The grammars are test data: `Cargo.toml` leaves `tests/` out of the published crate.
 
 | Grammar | Source | Licence |

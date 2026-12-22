@@ -1,5 +1,5 @@
 {
-  "measured": "Oniguruma, as shiki 4.6.0 bundles it",
+  "measured": "Oniguruma, as shiki 4.6.1 bundles it",
   "script": "oracle/unicode-tables.ts",
   "sets": [
     {

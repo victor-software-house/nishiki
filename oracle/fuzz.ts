@@ -15,7 +15,7 @@
 // The same arguments write the same corpus.
 // oracle/fuzz-texts.ts draws the documents.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { createHighlighter } from "shiki@4.6.0";
+import { createHighlighter } from "shiki@4.6.1";
 import { fixture } from "./fixture.ts";
 import { extrasOf, fixtureTexts, fuzzTexts, type Mode } from "./fuzz-texts.ts";
 import { grammars } from "./grammars.ts";

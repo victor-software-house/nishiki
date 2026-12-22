@@ -9,7 +9,7 @@
 export type AllowedLongTail = {
   /** The GitHub `owner/repo` that owns the grammar. */
   origin: string;
-  /** The commit Shiki 4.6.0 pins for this grammar, or `HEAD` when inherited. */
+  /** The commit Shiki 4.6.1 pins for this grammar, or `HEAD` when inherited. */
   commit: string;
   /** The SPDX licence id, or TextMate bundle licence. */
   licence: string;

@@ -36,7 +36,7 @@ const DOCS: &[&str] = &[
     "The characters Oniguruma's `\\d`, `\\w`, `\\s`, `[[:alpha:]]`, `\\p{upper}`,",
     "`\\p{L}`, `\\p{N}`, `\\p{M}`, `[\\p{Lt}\\p{Lu}]`, `[\\p{Lo}\\p{Nl}\\p{Ll}]`,",
     "`[\\p{Sm}\\p{So}]`, `\\p{Ll}`, `[\\p{S}\\p{P}]`, `\\p{Nl}`, `[\\p{Mn}\\p{Mc}]` and",
-    "`\\p{Pc}` match beyond ASCII, as Shiki 4.6.0 reads them.",
+    "`\\p{Pc}` match beyond ASCII, as Shiki 4.6.1 reads them.",
 ];
 
 /// Where a table's characters come from.

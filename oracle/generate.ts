@@ -7,7 +7,7 @@
 // tests/oracle/themes/<theme>.json and, per input, Shiki's colours to
 // `<name>.<theme>.colors`: one line per source line, each token as
 // `<byte end>:<colour>:<font style bits>`.
-import { bundledThemes, createHighlighter } from "shiki@4.6.0";
+import { bundledThemes, createHighlighter } from "shiki@4.6.1";
 import { fixture } from "./fixture.ts";
 import { grammars } from "./grammars.ts";
 import { inputs, type Input } from "./inputs.ts";

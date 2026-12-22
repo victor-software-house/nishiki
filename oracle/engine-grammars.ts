@@ -4,7 +4,7 @@
 // Usage: bun oracle/engine-grammars.ts
 //
 // It writes:
-// - `<name>.json`: each grammar, as Shiki 4.6.0 ships it, indented two spaces;
+// - `<name>.json`: each grammar, as Shiki 4.6.1 ships it, indented two spaces;
 // - `tables.json`: per table, its root scope, the grammars it links and the
 //   languages it hands regions to;
 // - `SOURCES.md`: each grammar's source, commit and licence.
@@ -29,7 +29,7 @@
 // Tables and word lists read only `allowed` grammars.
 // Grammars in `testData` may be committed for checks, never compiled into
 // shipped crate tables.
-import { bundledLanguages } from "shiki@4.6.0";
+import { bundledLanguages } from "shiki@4.6.1";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { allowed, refused, testData } from "./licences.ts";
@@ -263,7 +263,7 @@ writeFileSync(
     "# Engine test grammars",
     "",
     "`oracle/engine-grammars.ts` writes this directory; nobody edits it by hand.",
-    "Each grammar is the file Shiki 4.6.0 ships, taken from the repository and commit below.",
+    "Each grammar is the file Shiki 4.6.1 ships, taken from the repository and commit below.",
     "The grammars are test data: `Cargo.toml` leaves `tests/` out of the published crate.",
     "",
     "| Grammar | Source | Licence |",

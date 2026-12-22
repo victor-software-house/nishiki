@@ -1,4 +1,4 @@
-FROM alpine:3.20 AS base
+FROM alpine:3.25 AS base
 ONBUILD RUN apk add --no-cache git
 onbuild COPY . /src
 ONBUILD ENTRYPOINT ["/src/run"]

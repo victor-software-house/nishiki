@@ -9,8 +9,8 @@
 // chosen case is lost.
 //
 // Usage: bun oracle/case-fold-probe.ts
-import { createOnigurumaEngine } from "shiki@4.6.0/engine/oniguruma";
-import wasm from "shiki@4.6.0/wasm";
+import { createOnigurumaEngine } from "shiki@4.6.1/engine/oniguruma";
+import wasm from "shiki@4.6.1/wasm";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { answer } from "./oniguruma-answer.ts";
 
