@@ -115,8 +115,9 @@ missing_docs = "deny"
 missing_debug_implementations = "deny"
 unreachable_pub = "deny"
 rust_2018_idioms = { level = "deny", priority = -1 }
-# `nishiki_unstable` turns on `nishiki::unstable`; any other cfg is a typo.
-unexpected_cfgs = { level = "deny", check-cfg = ["cfg(nishiki_unstable)"] }
+# `nishiki_unstable` turns on `nishiki::unstable`, and cargo-llvm-cov sets
+# `coverage`; any other cfg is a typo.
+unexpected_cfgs = { level = "deny", check-cfg = ["cfg(coverage)", "cfg(nishiki_unstable)"] }
 ambiguous_negative_literals = "deny"
 redundant_imports = "deny"
 redundant_lifetimes = "deny"
