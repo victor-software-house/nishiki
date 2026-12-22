@@ -1,5 +1,14 @@
 # Changelog
 
+## nishiki [0.2.0-rc.5](https://github.com/victor-software-house/nishiki/compare/v0.2.0-rc.4...v0.2.0-rc.5) - 2026-12-22
+
+- Preserve chromatic hues under `ColorDepth::Ansi16` so pastel themes render in distinct 16-colour ANSI codes instead of collapsing into grey ([`057a828`](https://github.com/victor-software-house/nishiki/commit/057a8282869920a66b25651a924e892764cb1328)).
+- Fix 32-bit theme trie slot hashing (`home(hash, mask)`) so `wasm32-unknown-unknown` and other 32-bit targets resolve VS Code and bundled themes identically to 64-bit targets ([`56967e6`](https://github.com/victor-software-house/nishiki/commit/56967e6a86748724ca876b3849dc2cd6a5a9d9c1)).
+- `HtmlRenderer` paints no token background by default, as Shiki does.
+  `HtmlOptions::token_backgrounds` turns them on.
+  `Style::with_background_of` copies one style's background onto another ([`a87a7f5`](https://github.com/victor-software-house/nishiki/commit/a87a7f5129987c2b03b0357d95e712db6bfb0884)).
+- Add `Theme::explain` (`StyleMatch`) for winning TextMate selector attribution, make `Stack::as_u32` and `Language::names` public, and add `StylePalette`, `Utf16Run`, and `coalesce_utf16_runs` in `nishiki-render` for browser CSS Custom Highlight API and editor integrations ([`2319274`](https://github.com/victor-software-house/nishiki/commit/23192741b24a582a819b9fae2e801442752f2806)).
+
 ## nishiki 0.2.0-rc.4
 
 - Speed up deep scope styling by resolving cached-parent theme misses in one step without heap allocation.
