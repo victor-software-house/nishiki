@@ -47,7 +47,7 @@ jobs:
           fetch-depth: 0
       - name: Classify changed scope
         id: scope
-        uses: victor-software-house/actions/build-scope@25b3b3835d5dd29be9c32049ffac77fc6b9d4949 # main, 2026-12-03
+        uses: victor-software-house/actions/build-scope@d28604022bd5671838ffd0357064e195b5d8b658 # main, 2026-12-21
         with:
           rust: true
           published: true
@@ -72,13 +72,13 @@ jobs:
       - name: Install locked toolchain
         if: steps.scope.outputs.build != 'false'
         timeout-minutes: 5
-        uses: victor-software-house/actions/mise@25b3b3835d5dd29be9c32049ffac77fc6b9d4949 # main, 2026-12-03
+        uses: victor-software-house/actions/mise@d28604022bd5671838ffd0357064e195b5d8b658 # main, 2026-12-21
         env:
           RUSTUP_DOWNLOAD_TIMEOUT: "30"
         with:
           mirror-url: ${{ secrets.RELEASE_MIRROR_URL }}
           mirror-key: ${{ secrets.RELEASE_MIRROR_CI_KEY }}
-          version: 2026.12.2
+          version: 2026.12.11
           cache_save_post: "false"
           cache_key: >-
             {{cache_key_prefix}}-{{platform}}-{{version}}-{{mise_env}}-lock-${{
@@ -87,7 +87,7 @@ jobs:
         if: steps.scope.outputs.build != 'false'
         continue-on-error: true
         timeout-minutes: 3
-        uses: victor-software-house/actions/mbx-cache@25b3b3835d5dd29be9c32049ffac77fc6b9d4949 # main, 2026-12-03
+        uses: victor-software-house/actions/mbx-cache@d28604022bd5671838ffd0357064e195b5d8b658 # main, 2026-12-21
         with:
           endpoint: ${{ secrets.RELEASE_MIRROR_URL }}
           key: ${{ secrets.RELEASE_MIRROR_CI_KEY }}
