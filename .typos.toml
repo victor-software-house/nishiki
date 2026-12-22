@@ -6,6 +6,8 @@ extend-ignore-re = ["\\[`[0-9a-f]{7,40}`\\]"]
 
 # Unicode general-category codes, such as Nd, which are not words.
 [default.extend-words]
+# arbitre lints the workflows, and .github/arbitre.yaml configures it.
+arbitre = "arbitre"
 # File extensions for Make, Stylus, and GLSL tessellation shaders.
 mak = "mak"
 styl = "styl"
