@@ -331,9 +331,9 @@ checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
 
 [[package]]
 name = "lumis"
-version = "0.19.7"
+version = "0.19.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "15c0cbe91fc917672253dc525163010fbf4681daedba7ad5f4f731d965110154"
+checksum = "163b71a88394194e0c91222286081e7e8335e468160adf921f03f640ea685fc5"
 dependencies = [
  "cc",
  "codebook-tree-sitter-latex",
@@ -395,9 +395,9 @@ dependencies = [
 
 [[package]]
 name = "lumis-core"
-version = "6.4.0"
+version = "6.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "83224081f049c184483ecd7cc0cadca6f4085fe0d8a9c61851c3b6785db850c6"
+checksum = "0a36656b3077959e90e850d0a10264786044f59ed02f890963a5165b54bee27c"
 dependencies = [
  "derive_builder",
  "glob",
@@ -412,9 +412,9 @@ dependencies = [
 
 [[package]]
 name = "lumis-wasm-runtime"
-version = "0.6.6"
+version = "0.6.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4182da110a459454836d30594a8a112b4db4250ce3a8ae247678148648ad84db"
+checksum = "4e9cb57ae4df5f06a5f9026091fb85cd4ae6cef3185ed2fecc7a41e0aefe4ea4"
 dependencies = [
  "etcetera",
  "lumis-core",
@@ -443,9 +443,9 @@ dependencies = [
 
 [[package]]
 name = "memchr"
-version = "2.8.3"
+version = "2.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
+checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 
 [[package]]
 name = "nishiki"
@@ -1249,9 +1249,9 @@ checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
 
 [[package]]
 name = "wasmparser"
-version = "0.263.0"
+version = "0.264.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4f5fa0a054ae153606df820eb0a84213e28cda41bbe04ba2628e71b6ba100fcb"
+checksum = "fef67d509e777f18cd3854c71b8ed194dec928860e306f620077d9b7c9b32224"
 dependencies = [
  "bitflags",
  "hashbrown",

@@ -9,11 +9,11 @@ The reasons for each rule are in the [`bench-methodology` design](../../openspec
 |:--|:--|:--|
 | nishiki | this tree | each line lexed, each token styled with pre-baked `github-dark` |
 | syntect, with two-face's syntaxes | 5.3.0, 0.5.3 | Oniguruma, the backend bat uses; lines with their endings |
-| tree-sitter-highlight | 0.27.2 | whole documents, each grammar crate's highlight query |
-| lumis | 0.19.7 | Tree-sitter highlight iterator with Neovim `github_dark` (`lumis/`) |
+| tree-sitter-highlight | 0.27.3 | whole documents, each grammar crate's highlight query |
+| lumis | 0.19.9 | Tree-sitter highlight iterator with Neovim `github_dark` (`lumis/`) |
 | arborium | 2.18.2 | Tree-sitter span highlighter with `github_dark` (`arborium/`) |
-| ferriki | 1.4.1 | synchronous Rust TextMate engine with Shiki JSON grammars and `github-dark` |
-| irosashi | 0.3.2 | Rust TextMate engine with embedded VS Code grammars and `github-dark` |
+| ferriki | 1.4.2 | synchronous Rust TextMate engine with Shiki JSON grammars and `github-dark` |
+| irosashi | 0.4.0 | Rust TextMate engine with embedded VS Code grammars and `github-dark` |
 | giallo | 0.6.0 | on the bench box only, with the `giallo` feature |
 | Shiki | 4.6.0 | in Bun, Oniguruma and JavaScript engines (`shiki.ts`) |
 | @pierre/highlights | 0.6.0 | in Bun, its WebAssembly lexers (`shiki.ts`) |
@@ -58,14 +58,14 @@ None ships: `publish = false` and the crate's `include` both leave `bench/` out.
 | syntect | 5.3.0 | MIT | crates.io manifest |
 | two-face | 0.5.3 | MIT OR Apache-2.0 | crates.io manifest |
 | two-face's bundled syntaxes, as a group | bat 0.27.0 | 50 MIT, 13 Apache-2.0, 3 BSD, 2 Unlicense, Sublime's Packages licence, WTFPL (GraphQL): all permissive | [acknowledgements][two-face-ack] |
-| tree-sitter, tree-sitter-highlight | 0.27.2 | MIT | crates.io manifest |
-| lumis | 0.19.7 | MIT | crates.io manifest |
+| tree-sitter, tree-sitter-highlight | 0.27.3 | MIT | crates.io manifest |
+| lumis | 0.19.9 | MIT | crates.io manifest |
 | arborium | 2.18.2 | MIT OR Apache-2.0 | crates.io manifest |
-| ferriki | 1.4.1 | MIT OR Apache-2.0 | crates.io manifest |
-| irosashi | 0.3.2 | MIT | crates.io manifest |
+| ferriki | 1.4.2 | MIT OR Apache-2.0 | crates.io manifest |
+| irosashi | 0.4.0 | MIT | crates.io manifest |
 | tree-sitter-bash | 0.25.1 | MIT | [LICENSE][ts-bash] |
 | tree-sitter-c | 0.24.2 | MIT | [LICENSE][ts-c] |
-| `tree-sitter-c-sharp` | 0.23.5 | MIT | [LICENSE][ts-c-sharp] |
+| `tree-sitter-c-sharp` | 0.25.0 | MIT | [LICENSE][ts-c-sharp] |
 | tree-sitter-cpp | 0.23.4 | MIT | [LICENSE][ts-cpp] |
 | tree-sitter-css | 0.25.0 | MIT | [LICENSE][ts-css] |
 | tree-sitter-go | 0.25.0 | MIT | [LICENSE][ts-go] |
@@ -149,7 +149,7 @@ A recorded comparison runs on the reference host, under the rules in [`../AGENTS
 [giallo-cargo]: https://github.com/getzola/giallo/blob/9136c2d78cd43321d2fbd845942ed07ff2e3f435/Cargo.toml
 [ts-bash]: https://github.com/tree-sitter/tree-sitter-bash/blob/a06c2e4415e9bc0346c6b86d401879ffb44058f7/LICENSE
 [ts-c]: https://github.com/tree-sitter/tree-sitter-c/blob/b780e47fc780ddc8da13afa35a3f4ed5c157823d/LICENSE
-[ts-c-sharp]: https://github.com/tree-sitter/tree-sitter-c-sharp/blob/cac6d5fb595f5811a076336682d5d595ac1c9e85/LICENSE
+[ts-c-sharp]: https://github.com/tree-sitter/tree-sitter-c-sharp/blob/3db5b2b504ca9d7d2122d7b6867427960285e30b/LICENSE
 [ts-cpp]: https://github.com/tree-sitter/tree-sitter-cpp/blob/f41e1a044c8a84ea9fa8577fdd2eab92ec96de02/LICENSE
 [ts-css]: https://github.com/tree-sitter/tree-sitter-css/blob/dda5cfc5722c429eaba1c910ca32c2c0c5bb1a3f/LICENSE
 [ts-go]: https://github.com/tree-sitter/tree-sitter-go/blob/1547678a9da59885853f5f5cc8a99cc203fa2e2c/LICENSE
