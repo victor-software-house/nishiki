@@ -4,10 +4,11 @@
 use std::collections::HashMap;
 use std::fmt::Write as _;
 
+use indoc::indoc;
 use nishiki::unstable::codegen::GenerateError;
 use nishiki::unstable::codegen::tables::{Pattern, Tables};
 
-use super::template::write_match_method;
+use super::template::{write_indented, write_match_method};
 use super::{
     EmitEndHalt, EmitSpec, NestedCaptures, build_arms, resolve_hand_nested, resolve_spec_embed,
 };
@@ -159,13 +160,25 @@ pub(super) fn write_embeds_after_own(
                 .then_some(rule.id.as_str())
         })
         .collect();
-    out.push('\n');
-    out.push_str("    /// Whether the rule lists its own patterns after the grammar it embeds.\n");
-    out.push_str("    pub(crate) fn embeds_after_own(self) -> bool {\n");
+    write_indented(
+        out,
+        4,
+        indoc! {"
+
+            /// Whether the rule lists its own patterns after the grammar it embeds.
+            pub(crate) fn embeds_after_own(self) -> bool {
+        "},
+    );
     if after.is_empty() {
-        out.push_str("        let _ = self;\n");
-        out.push_str("        false\n");
-        out.push_str("    }\n");
+        write_indented(
+            out,
+            4,
+            indoc! {"
+                    let _ = self;
+                    false
+                }
+            "},
+        );
         return;
     }
     write_inline_rule_matches(out, &after);

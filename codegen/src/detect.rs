@@ -138,9 +138,7 @@ fn write_pair_table(out: &mut String, doc: &str, name: &str, map: &BTreeMap<Stri
         let v_lit = format_string_lit(v);
         let _ = writeln!(out, "    ({k_lit}, {v_lit}),");
     }
-    out.push_str("];");
-    out.push('\n');
-    out.push('\n');
+    let _ = writeln!(out, "];\n");
 }
 
 /// Formats `value` as a Rust string literal, escaping the leading byte of an

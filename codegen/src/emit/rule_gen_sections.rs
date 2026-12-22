@@ -12,7 +12,9 @@ use super::extras::write_inline_rule_matches;
 use super::rule_gen::{format_doc_shown, resolve_rule_gen_embed, write_sc_list};
 use super::rule_gen_spec::RuleGenSpec;
 use super::simple::{plain_captures, write_end_and_backref, write_pattern_slice_field};
-use super::template::{close_block, push_embed_map_or, write_indented, write_match_method};
+use super::template::{
+    close_block, push_embed_map_or, push_field, write_indented, write_match_method,
+};
 
 const RG_RULE_ENUM_HEADER: &str = indoc!(
     r"
@@ -54,14 +56,15 @@ pub(super) fn write_rg_rules(
     }
     let len = order.len();
     close_block(out);
-    out.push_str("impl Rule {\n");
-    out.push_str("    /// Every rule, in code order.\n");
+    out.push_str(indoc! {"
+        impl Rule {
+            /// Every rule, in code order.
+    "});
     let _ = writeln!(out, "    pub(crate) const ALL: [Self; {len}] = [");
     for &idx in order {
         let _ = writeln!(out, "        Self::{},", tables.rules[idx].id);
     }
-    out.push_str("    ];\n");
-    out.push('\n');
+    let _ = writeln!(out, "    ];\n");
     let def_arms = build_arms(
         "Self",
         order,
@@ -102,10 +105,10 @@ fn write_rg_rule_def(
     spec: &RuleGenSpec,
 ) {
     buf.push_str("RuleDefinition {\n");
-    buf.push_str("                name: ");
+    push_field(buf, "name");
     write_sc_list(buf, &rule.name, scopes, spec, 23, "                ");
     buf.push_str(",\n");
-    buf.push_str("                content: ");
+    push_field(buf, "content");
     write_sc_list(buf, &rule.content, scopes, spec, 26, "                ");
     buf.push_str(",\n");
     let end_in_patterns = rule.end.filter(|_| rule.apply_end_last);
@@ -296,18 +299,28 @@ fn write_rg_after_own(
     if after_own.is_empty() {
         return;
     }
-    out.push('\n');
-    out.push_str(
-        "    /// Whether the rule lists patterns of its own after the language it embeds.\n",
+    write_indented(
+        out,
+        4,
+        indoc! {"
+
+            /// Whether the rule lists patterns of its own after the language it embeds.
+            pub(crate) fn embeds_after_own(self) -> bool {
+        "},
     );
-    out.push_str("    pub(crate) fn embeds_after_own(self) -> bool {\n");
     let inline: usize = after_own.iter().map(|id| 6 + id.len()).sum::<usize>()
         + after_own.len().saturating_sub(1) * 3;
     if 8 + "matches!(self, ".len() + inline < 100 {
         write_inline_rule_matches(out, &after_own);
     } else {
-        out.push_str("        matches!(\n");
-        out.push_str("            self,\n");
+        write_indented(
+            out,
+            8,
+            indoc! {"
+                matches!(
+                    self,
+            "},
+        );
         for (i, id) in after_own.iter().enumerate() {
             if i == 0 {
                 let _ = writeln!(out, "            Self::{id}");
@@ -367,7 +380,7 @@ fn write_rg_pattern_def(
     spec: &RuleGenSpec,
 ) {
     buf.push_str("PatternDefinition {\n");
-    buf.push_str("                act: ");
+    push_field(buf, "act");
     match pattern.act {
         Act::Match => {
             buf.push_str("Act::Match(");
@@ -403,7 +416,7 @@ fn write_rg_pattern_def(
             let _ = write!(buf, "                    ({group}, ");
             write_sc_list(buf, names, scopes, spec, 26, "                    ");
             buf.push_str("),\n");
-            buf.push_str("                ],\n");
+            let _ = writeln!(buf, "                ],");
         }
     } else {
         buf.push_str("                captures: &[\n");
@@ -427,8 +440,14 @@ fn write_rg_pattern_def(
         buf.push_str("                        scopes: ");
         write_sc_list(buf, names, scopes, spec, 33, "                        ");
         buf.push_str(",\n");
-        buf.push_str("                    },\n");
-        buf.push_str("                )],\n");
+        write_indented(
+            buf,
+            16,
+            indoc! {"
+                    },
+                )],
+            "},
+        );
     } else {
         buf.push_str("                nested: &[\n");
         for &(group, rule_idx) in &pattern.nested {
@@ -441,8 +460,14 @@ fn write_rg_pattern_def(
             buf.push_str("                            scopes: ");
             write_sc_list(buf, names, scopes, spec, 37, "                            ");
             buf.push_str(",\n");
-            buf.push_str("                        },\n");
-            buf.push_str("                    ),\n");
+            write_indented(
+                buf,
+                20,
+                indoc! {"
+                        },
+                    ),
+                "},
+            );
         }
         buf.push_str("                ],\n");
     }

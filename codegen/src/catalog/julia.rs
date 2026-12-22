@@ -17,6 +17,7 @@ use crate::emit::simple::{
     write_rule_definition_method, write_simple_pattern_def, write_simple_rule_def,
     write_simple_starts,
 };
+use crate::emit::template::close_block;
 use crate::emit::{build_arms, write_groups_assert_const, write_match_method, write_rule_codes};
 use crate::error::Error;
 use crate::facts::read as read_facts;
@@ -140,16 +141,17 @@ fn write_rules_section(
     for &idx in &order {
         let _ = writeln!(out, "    {},", tables.rules[idx].id);
     }
-    out.push_str("}\n");
-    out.push('\n');
-    out.push_str("impl Rule {\n");
-    out.push_str("    /// Every rule, in code order.\n");
+    out.push_str(indoc! {"
+        }
+
+        impl Rule {
+            /// Every rule, in code order.
+    "});
     let _ = writeln!(out, "    pub(crate) const ALL: [Self; {}] = [", order.len());
     for &idx in &order {
         let _ = writeln!(out, "        Self::{},", tables.rules[idx].id);
     }
-    out.push_str("    ];\n");
-    out.push('\n');
+    let _ = writeln!(out, "    ];\n");
     write_rule_definition_method(out, &order, tables, |buf, rule| {
         write_simple_rule_def(buf, rule, tables, scopes);
     });
@@ -189,8 +191,7 @@ fn write_rules_section(
         None,
         &carried_arms,
     );
-    out.push_str("}\n");
-    out.push('\n');
+    close_block(out);
     Ok(())
 }
 
@@ -208,13 +209,13 @@ fn write_patterns_section(out: &mut String, tables: &Tables, scopes: &HashMap<&s
         let _ = writeln!(out, "    /// The {} `{doc}`.", pattern.act.role());
         let _ = writeln!(out, "    {},", pattern.id);
     }
-    out.push_str("}\n");
-    out.push('\n');
-    out.push_str("impl Pattern {\n");
-    out.push_str(
-        "    /// Every pattern, for the tool that compares the matchers with Oniguruma.\n",
-    );
-    out.push_str("    #[cfg(all(test, feature = \"json\"))]\n");
+    out.push_str(indoc! {r#"
+        }
+
+        impl Pattern {
+            /// Every pattern, for the tool that compares the matchers with Oniguruma.
+            #[cfg(all(test, feature = "json"))]
+    "#});
     let _ = writeln!(
         out,
         "    pub(crate) const ALL: [Self; {}] = [",
@@ -223,8 +224,7 @@ fn write_patterns_section(out: &mut String, tables: &Tables, scopes: &HashMap<&s
     for pattern in &tables.patterns {
         let _ = writeln!(out, "        Self::{},", pattern.id);
     }
-    out.push_str("    ];\n");
-    out.push('\n');
+    let _ = writeln!(out, "    ];\n");
     let def_arms = build_arms(
         "Self",
         &tables.patterns,
@@ -240,8 +240,7 @@ fn write_patterns_section(out: &mut String, tables: &Tables, scopes: &HashMap<&s
         None,
         &def_arms,
     );
-    out.push_str("}\n");
-    out.push('\n');
+    close_block(out);
 }
 
 fn emit_classes_file(root: &Path) -> Result<String, Error> {

@@ -150,8 +150,14 @@ pub(super) fn write_one_blank(out: &mut String, tables: &Tables, backref: Backre
             }
             out.push_str(")\n");
         } else {
-            out.push_str("        matches!(\n");
-            out.push_str("            self,\n");
+            write_indented(
+                out,
+                8,
+                indoc! {"
+                    matches!(
+                        self,
+                "},
+            );
             let mut line = String::from("            ");
             for (i, id) in ids.iter().enumerate() {
                 let sep = if i == 0 { "" } else { " | " };
@@ -169,8 +175,14 @@ pub(super) fn write_one_blank(out: &mut String, tables: &Tables, backref: Backre
                 }
             }
             out.push_str(&line);
-            out.push('\n');
-            out.push_str("        )\n");
+            write_indented(
+                out,
+                8,
+                indoc! {"
+
+                    )
+                "},
+            );
         }
     }
     out.push_str("    }\n");

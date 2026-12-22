@@ -6,11 +6,12 @@ use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
 
 use askama::Template;
+use indoc::indoc;
 use nishiki::unstable::codegen::starts::{BackrefStart, start};
 use nishiki::unstable::codegen::tables::{Act, Pattern, Rule, Tables};
 
 use super::footer::{write_start, write_start_impl};
-use super::template::build_arms;
+use super::template::{build_arms, push_field, write_indented};
 use crate::error::Error;
 use crate::format::pack_variants;
 
@@ -321,10 +322,10 @@ pub(crate) fn write_simple_rule_def(
     scopes: &HashMap<&str, String>,
 ) {
     buf.push_str("RuleDefinition {\n");
-    buf.push_str("                name: ");
+    push_field(buf, "name");
     write_simple_scopes(buf, &rule.name, scopes);
     buf.push_str(",\n");
-    buf.push_str("                content: ");
+    push_field(buf, "content");
     write_simple_scopes(buf, &rule.content, scopes);
     buf.push_str(",\n");
     write_end_and_backref(buf, rule.end, None, tables);
@@ -340,7 +341,7 @@ pub(crate) fn write_simple_pattern_def(
     scopes: &HashMap<&str, String>,
 ) {
     buf.push_str("PatternDefinition {\n");
-    buf.push_str("                act: ");
+    push_field(buf, "act");
     match pattern.act {
         Act::Match => {
             buf.push_str("Act::Match(");
@@ -354,8 +355,13 @@ pub(crate) fn write_simple_pattern_def(
     }
     buf.push_str(",\n");
     write_simple_captures_field(buf, &pattern.captures, scopes);
-    buf.push_str("                nested: &[],\n");
-    buf.push_str("            }");
+    write_indented(
+        buf,
+        12,
+        indoc! {"
+                nested: &[],
+            }"},
+    );
 }
 
 /// Writes `impl Pattern { fn start; const WORDS_AT_START; }` using `backref`.

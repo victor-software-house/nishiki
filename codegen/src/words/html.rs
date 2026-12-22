@@ -10,6 +10,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
+use indoc::indoc;
 use nishiki::unstable::grammar::UnlinkedRule;
 
 use super::{Cut, Source, quoted, sorted, table};
@@ -205,13 +206,17 @@ pub(super) fn files(root: &Path) -> Result<[File; 2], Error> {
     ));
     let input = source.path();
     let mut own = header("codegen/src/words/html.rs", &input);
-    own.push_str("//! The tag and attribute names that the big alternations of the `html`\n");
-    own.push_str("//! grammar spell out, sorted. Tag names are lower case.\n");
+    own.push_str(indoc! {"
+        //! The tag and attribute names that the big alternations of the `html`
+        //! grammar spell out, sorted. Tag names are lower case.
+    "});
     tables(&mut own, "pub(super)", &lists);
     let mut common = header("codegen/src/words/html.rs", &input);
-    common.push_str("//! The event handler and character entity names that the big alternations\n");
-    common.push_str("//! of the `html` grammar spell out, sorted.\n");
-    common.push_str("//! Every grammar that spells them the same way shares them.\n");
+    common.push_str(indoc! {"
+        //! The event handler and character entity names that the big alternations
+        //! of the `html` grammar spell out, sorted.
+        //! Every grammar that spells them the same way shares them.
+    "});
     tables(&mut common, "pub(crate)", &shared);
     Ok([
         File {

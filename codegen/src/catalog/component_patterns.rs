@@ -11,6 +11,7 @@ use serde_json::Value;
 
 use super::component_emit::CompEmitOpts;
 use super::component_ir::{CompAct, CompPattern, CompScope, CompWalker};
+use crate::emit::template::{close_block, push_field};
 use crate::emit::{
     build_arms, end_backref, write_groups_assert_const, write_match_method, write_rule_codes,
     write_start, write_start_impl,
@@ -48,13 +49,13 @@ pub(super) fn write_patterns_section(
         }
         let _ = writeln!(out, "    {},", pattern.id);
     }
-    out.push_str("}\n");
-    out.push('\n');
-    out.push_str("impl Pattern {\n");
-    out.push_str(
-        "    /// Every pattern, for the tool that compares the matchers with Oniguruma.\n",
-    );
-    out.push_str("    #[cfg(all(test, feature = \"json\"))]\n");
+    out.push_str(indoc! {r#"
+        }
+
+        impl Pattern {
+            /// Every pattern, for the tool that compares the matchers with Oniguruma.
+            #[cfg(all(test, feature = "json"))]
+    "#});
     let _ = writeln!(
         out,
         "    pub(crate) const ALL: [Self; {}] = [",
@@ -63,8 +64,7 @@ pub(super) fn write_patterns_section(
     for pattern in &walker.patterns {
         let _ = writeln!(out, "        Self::{},", pattern.id);
     }
-    out.push_str("    ];\n");
-    out.push('\n');
+    let _ = writeln!(out, "    ];\n");
     let def_arms = build_arms(
         "Self",
         &walker.patterns,
@@ -103,13 +103,12 @@ pub(super) fn write_patterns_section(
             &yield_arms,
         );
     }
-    out.push_str("}\n");
-    out.push('\n');
+    close_block(out);
 }
 
 fn write_pattern_def(buf: &mut String, pattern: &CompPattern, dynamic_sc: bool) {
     buf.push_str("PatternDefinition {\n");
-    buf.push_str("                act: ");
+    push_field(buf, "act");
     match &pattern.act {
         CompAct::Match(names) => {
             buf.push_str("Act::Match(");

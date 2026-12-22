@@ -16,6 +16,7 @@ use crate::emit::simple::{
     write_rule_definition_method, write_simple_captures_field, write_simple_scopes,
     write_simple_starts,
 };
+use crate::emit::template::{close_block, push_field, write_indented};
 use crate::emit::{
     build_arms, write_groups_assert_const, write_match_method, write_rule_codes,
     write_while_pattern,
@@ -152,12 +153,14 @@ fn write_nested_enum(out: &mut String, nested: &[(&str, &str)]) {
     for &(variant, _) in nested {
         let _ = writeln!(out, "    {variant},");
     }
-    out.push_str("}\n");
-    out.push('\n');
-    out.push_str("impl Nested {\n");
-    out.push_str("    /// The rule whose patterns tokenize the group.\n");
-    out.push_str("    pub(crate) const fn rule(self) -> Rule {\n");
-    out.push_str("        match self {\n");
+    out.push_str(indoc! {"
+        }
+
+        impl Nested {
+            /// The rule whose patterns tokenize the group.
+            pub(crate) const fn rule(self) -> Rule {
+                match self {
+    "});
     for &(variant, rule_id) in nested {
         let line = format!("            Self::{variant} => Rule::{rule_id},");
         if line.len() <= 100 {
@@ -169,10 +172,12 @@ fn write_nested_enum(out: &mut String, nested: &[(&str, &str)]) {
             out.push_str("            }\n");
         }
     }
-    out.push_str("        }\n");
-    out.push_str("    }\n");
-    out.push_str("}\n");
-    out.push('\n');
+    out.push_str(indoc! {"
+                }
+            }
+        }
+
+    "});
 }
 
 fn write_rules_section(out: &mut String, tables: &Tables, scopes: &HashMap<&str, String>) {
@@ -192,33 +197,39 @@ fn write_rules_section(out: &mut String, tables: &Tables, scopes: &HashMap<&str,
     for &idx in &order {
         let _ = writeln!(out, "    {},", tables.rules[idx].id);
     }
-    out.push_str("}\n");
-    out.push('\n');
-    out.push_str("impl Rule {\n");
-    out.push_str("    /// Whether a rule has a `while` pattern ([`Rule::while_pattern`]).\n");
+    out.push_str(indoc! {"
+        }
+
+        impl Rule {
+            /// Whether a rule has a `while` pattern ([`Rule::while_pattern`]).
+    "});
     let _ = writeln!(out, "    pub(crate) const HAS_WHILE: bool = {has_while};");
-    out.push('\n');
-    out.push_str("    /// Every rule, in code order.\n");
+    write_indented(
+        out,
+        4,
+        indoc! {"
+
+            /// Every rule, in code order.
+        "},
+    );
     let _ = writeln!(out, "    pub(crate) const ALL: [Self; {}] = [", order.len());
     for &idx in &order {
         let _ = writeln!(out, "        Self::{},", tables.rules[idx].id);
     }
-    out.push_str("    ];\n");
-    out.push('\n');
+    let _ = writeln!(out, "    ];\n");
     write_rule_definition_method(out, &order, tables, |buf, rule| {
         write_rule_def(buf, rule, tables, scopes);
     });
     write_while_pattern(out, tables, &order);
-    out.push_str("}\n");
-    out.push('\n');
+    close_block(out);
 }
 
 fn write_rule_def(buf: &mut String, rule: &Rule, tables: &Tables, scopes: &HashMap<&str, String>) {
     buf.push_str("RuleDefinition {\n");
-    buf.push_str("                name: ");
+    push_field(buf, "name");
     write_simple_scopes(buf, &rule.name, scopes);
     buf.push_str(",\n");
-    buf.push_str("                content: ");
+    push_field(buf, "content");
     write_simple_scopes(buf, &rule.content, scopes);
     buf.push_str(",\n");
     let end = rule.end.filter(|&idx| tables.patterns[idx].act == Act::End);
@@ -251,11 +262,13 @@ fn write_patterns_section(
         let _ = writeln!(out, "    /// The {} `{doc}`.", pattern.act.role());
         let _ = writeln!(out, "    {},", pattern.id);
     }
-    out.push_str("}\n");
-    out.push('\n');
-    out.push_str("impl Pattern {\n");
-    out.push_str("    /// Every pattern, for the probe test.\n");
-    out.push_str("    #[cfg(all(test, feature = \"json\"))]\n");
+    out.push_str(indoc! {r#"
+        }
+
+        impl Pattern {
+            /// Every pattern, for the probe test.
+            #[cfg(all(test, feature = "json"))]
+    "#});
     let _ = writeln!(
         out,
         "    pub(crate) const ALL: [Self; {}] = [",
@@ -264,8 +277,7 @@ fn write_patterns_section(
     for pattern in &tables.patterns {
         let _ = writeln!(out, "        Self::{},", pattern.id);
     }
-    out.push_str("    ];\n");
-    out.push('\n');
+    let _ = writeln!(out, "    ];\n");
     let def_arms = build_arms(
         "Self",
         &tables.patterns,
@@ -319,8 +331,7 @@ fn write_patterns_section(
         None,
         &how_arms,
     );
-    out.push_str("}\n");
-    out.push('\n');
+    close_block(out);
 }
 
 fn write_pattern_def(
@@ -330,7 +341,7 @@ fn write_pattern_def(
     scopes: &HashMap<&str, String>,
 ) {
     buf.push_str("PatternDefinition {\n");
-    buf.push_str("                act: ");
+    push_field(buf, "act");
     match pattern.act {
         Act::Match => {
             buf.push_str("Act::Match(");
@@ -401,8 +412,7 @@ fn write_how_and_fn(out: &mut String, hand_sources: &[(&str, &str)]) {
         let _ = writeln!(out, "    /// `{doc}`.");
         let _ = writeln!(out, "    {id},");
     }
-    out.push_str("}\n");
-    out.push('\n');
+    close_block(out);
 }
 
 fn write_starts_and_footer(out: &mut String, tables: &Tables) -> Result<(), Error> {

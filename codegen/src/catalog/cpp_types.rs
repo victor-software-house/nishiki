@@ -8,6 +8,7 @@ use indoc::indoc;
 use nishiki::unstable::codegen::tables::Tables;
 
 use super::cpp::cpp_doc;
+use crate::emit::template::close_block;
 use crate::emit::{build_arms, write_match_method};
 use crate::error::Error;
 
@@ -32,11 +33,13 @@ pub(super) fn write_rx_section(
         let _ = writeln!(out, "    /// `{doc}`.");
         let _ = writeln!(out, "    {id},");
     }
-    out.push_str("}\n");
-    out.push('\n');
-    out.push_str("impl Rx {\n");
-    out.push_str("    /// Every expression, in code order.\n");
-    out.push_str("    #[cfg(all(test, feature = \"json\"))]\n");
+    out.push_str(indoc! {r#"
+        }
+
+        impl Rx {
+            /// Every expression, in code order.
+            #[cfg(all(test, feature = "json"))]
+    "#});
     let _ = writeln!(
         out,
         "    pub(crate) const ALL: [Self; {}] = [",
@@ -45,8 +48,7 @@ pub(super) fn write_rx_section(
     for &(_, id) in rx_list {
         let _ = writeln!(out, "        Self::{id},");
     }
-    out.push_str("    ];\n");
-    out.push('\n');
+    let _ = writeln!(out, "    ];\n");
     let macro_tail = r"|(?=(?<!\\)\n)";
     let mut macro_entries: Vec<(&str, &str)> = Vec::new();
     for &(regex, id) in rx_list {
@@ -84,11 +86,13 @@ pub(super) fn write_rx_section(
         "#
     ));
     out.push_str(&macro_arms);
-    out.push_str("            _ => None,\n");
-    out.push_str("        }\n");
-    out.push_str("    }\n");
-    out.push_str("}\n");
-    out.push('\n');
+    out.push_str(indoc! {"
+                    _ => None,
+                }
+            }
+        }
+
+    "});
 
     out.push_str("impl Pattern {\n");
     let rx_arms = build_arms(
@@ -101,8 +105,7 @@ pub(super) fn write_rx_section(
         },
     );
     write_match_method(out, &[], &[], "rx(self) -> Rx", None, &rx_arms);
-    out.push_str("}\n");
-    out.push('\n');
+    close_block(out);
     Ok(())
 }
 
@@ -213,8 +216,10 @@ fn write_exclusion_tables(out: &mut String, rx_list: &[(&str, &str)]) {
         }
     }
 
-    out.push('\n');
-    out.push_str("// The lists below are named by a hash of the alternation they come from.\n");
+    out.push_str(indoc! {"
+
+        // The lists below are named by a hash of the alternation they come from.
+    "});
     for (hash, words) in &behind {
         out.push('\n');
         let doc = format!("A list of {} words that a call may not end.", words.len());
