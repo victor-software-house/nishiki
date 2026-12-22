@@ -1,5 +1,6 @@
 use indoc::indoc;
 use nishiki_core::{Limit, Limits, Work};
+#[cfg(feature = "lang-markdown")]
 use rstest::rstest;
 
 use crate::test_support::rows::Row;

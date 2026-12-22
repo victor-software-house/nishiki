@@ -39,13 +39,18 @@ reason = "TLS is rustls"
 
 [[bans.deny]]
 crate = "regex-automata"
-wrappers = ["nishiki-textmate"]
+wrappers = ["nishiki-textmate", "regex"]
 reason = "only nishiki-textmate runs TextMate regex engines"
 
 [[bans.deny]]
 crate = "regex-syntax"
-wrappers = ["nishiki-textmate", "regex-automata"]
+wrappers = ["nishiki-textmate", "regex-automata", "regex"]
 reason = "only nishiki-textmate parses TextMate regex patterns"
+
+[[bans.deny]]
+crate = "regex"
+wrappers = ["rstest_macros"]
+reason = "only the macros of the tests use regex; the engines are nishiki-textmate's"
 
 [[bans.deny]]
 crate = "nishiki-alloc-count"

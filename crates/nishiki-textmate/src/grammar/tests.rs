@@ -404,7 +404,7 @@ fn every_truncation_fails() {
     }
 }
 
-/// The header's length no longer matches the body, and the body starts at
+/// The header's length differs from the body's, and the body starts at
 /// offset 16.
 #[test]
 fn bytes_past_the_end_fail() {

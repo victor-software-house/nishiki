@@ -1,6 +1,7 @@
 //! Objective-C fences, whose `$base` slots try Markdown's root patterns.
 
 use indoc::{formatdoc, indoc};
+#[cfg(feature = "lang-c")]
 use rstest::rstest;
 
 use super::{lex, stack_of};
