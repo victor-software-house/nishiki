@@ -56,3 +56,14 @@ checksum = "sha256:4acaa0b2ff3fc4ea30270d10f48c5db940986f13677d769efed40da9f0823
 checksum_source = "mise-versions"
 url = "https://github.com/gungraun/gungraun/releases/download/v0.20.1/gungraun-runner-v0.20.1-x86_64-unknown-linux-gnu.tar.gz"
 url_api = "https://api.github.com/repos/gungraun/gungraun/releases/assets/804183827"
+
+[[tools.nushell]]
+version = "0.117.0"
+backend = "aqua:nushell/nushell"
+specifiers = ["0.117.0"]
+
+[tools.nushell."platforms.linux-x64"]
+checksum = "sha256:33b907da92b0e80bd10fea9fa0e8a1624cabfebd89ee2568e365da3c492ffc68"
+checksum_source = "mise-versions"
+url = "https://github.com/nushell/nushell/releases/download/0.117.0/nu-0.117.0-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/nushell/nushell/releases/assets/729055920"

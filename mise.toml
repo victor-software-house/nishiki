@@ -1,5 +1,5 @@
 # The latest stable mise is the floor; CI pins the same version.
-min_version = "2026.12.2"
+min_version = "2026.12.11"
 monorepo_root = true
 
 [settings]
@@ -32,6 +32,12 @@ monorepo_root = "{{ config_root }}"
 [tool_config]
 locked = true
 
+# mise's mr_boxington option wraps cargo with the tool named mr-boxington.
+# The alias points that name at the downstream mbx release.
+# Only that release reads the compressed objects in the shared R2 cache.
+[tool_alias]
+mr-boxington = "packslip:victor-software-house/mr-boxington"
+
 # The toolchain lives here instead of in mise.dev.toml, because CI loads only
 # MISE_ENV=ci. The stable pin equals rust-toolchain.toml and rust-version.
 [tools]
@@ -43,12 +49,8 @@ rust = [
   # rustfmt's unstable options, rustdoc as docs.rs builds it, and Miri.
   { version = "nightly-2026-11-01", profile = "minimal", components = "rustfmt,miri,rust-src" },
 ]
-mr-boxington = "1.31.0"
+mr-boxington = "2.2.1-vsh.1"
 "aqua:nextest-rs/nextest/cargo-nextest" = "0.9.152"
-"github:EmbarkStudios/cargo-deny" = "0.21.0"
-"github:bnjbvr/cargo-machete" = "0.10.1"
-"github:obi1kenobi/cargo-semver-checks" = "0.51.0"
-jq = "1.8.2"
 bun = "1.4.4"
 # Vitest, Playwright and oxlint in apps/web run on Node.
 node = "26.14.0"
@@ -80,6 +82,8 @@ MBX_REMOTE_URL = """\
   {% elif bucket %}{{ bucket }}/1454048638\
   {% endif %}"""
 MBX_REMOTE_NAMESPACE = "{{ env.MBX_REMOTE_NAMESPACE | default(value='v1') }}"
+MBX_SUMMARY = "off"
+MBX_SAVINGS = "off"
 # specs:budget reads the word budget of each file kind from here.
 OPENSPEC_BUDGETS = "proposal=600 design=2500 tasks=1500 note=60 spec=1200 research=2500"
 

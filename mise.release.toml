@@ -1,5 +1,6 @@
 # Loaded when MISE_ENV contains `release`: the release workflow.
-# Published verctl tarball only. No rust.
+# The published verctl tarball, and jq, which `release:locks` runs. No rust.
 
 [tools]
+jq = "1.8.2"
 "packslip:victor-software-house/verctl" = "0.10.0-rc.14"

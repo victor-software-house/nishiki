@@ -2,7 +2,7 @@
 #MISE description="Every Cargo.lock records nishiki's current version"
 # A version bump leaves every Cargo.lock that records workspace crates stale.
 # codegen/, bench/, and bench/compare/ are separate workspaces whose tasks pass
-# --locked. The Version PR runs this task after each bump (.ctl/ver.yaml).
+# --locked. The Version PR runs this task after each bump (.config/ver.yaml).
 set -euo pipefail
 
 cargo update --workspace
