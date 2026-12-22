@@ -15,5 +15,4 @@ Short tasks, and `verify`, which runs the checks CI runs, are in [`mise.toml`](.
 mise tasks              # every task, with its description
 mise run verify         # what the pull request's CI runs
 mise run oracle         # regenerate the Shiki fixtures
-mise run perf:run       # Gungraun Callgrind + DHAT checks against base
 ```

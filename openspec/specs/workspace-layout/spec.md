@@ -31,7 +31,7 @@ Rustdoc SHALL pass with default features, all features, and no default features.
 ### Requirement: Workspace crates release at one shared version
 
 Every published crate in the workspace SHALL inherit `version.workspace = true` and require sibling crates at exact version `={version}`.
-`.ctl/ver.yaml` SHALL update all internal version pins together on each release candidate.
+`.config/ver.yaml` SHALL update all internal version pins together on each release candidate.
 
 #### Scenario: Version check validates internal pins
 
