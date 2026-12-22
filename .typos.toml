@@ -4,14 +4,14 @@
 # A hash is not a word, yet a short one can spell a typo, such as 71c9abd.
 extend-ignore-re = ["\\[`[0-9a-f]{7,40}`\\]"]
 
-# Unicode general-category codes, such as Nd, which are not words.
 [default.extend-words]
-# arbitre lints the workflows, and .github/arbitre.yaml configures it.
+# arbitre lints the workflows.
 arbitre = "arbitre"
 # File extensions for Make, Stylus, and GLSL tessellation shaders.
 mak = "mak"
 styl = "styl"
 tese = "tese"
+# Unicode general-category codes, such as Nd, which are not words.
 nd = "nd"
 # amsmath's `multline` environment, which the latex grammar names.
 multline = "multline"

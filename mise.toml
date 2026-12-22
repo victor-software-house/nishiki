@@ -1,5 +1,5 @@
 # The latest stable mise is the floor; CI pins the same version.
-min_version = "2026.12.11"
+min_version = "2026.12.15"
 monorepo_root = true
 
 [settings]
@@ -14,6 +14,9 @@ lockfile = true
 # it, mise install fills every tool up to the platforms any tool already
 # records, and rewrites the locks.
 lockfile_platforms = ["linux-x64", "macos-arm64"]
+# mise looks up our own releases on GitHub. Its versions host can repeat a "not
+# found" from before a release long after the release is out.
+versions_host_exclude = ["victor-software-house/*"]
 
 [settings.task]
 # Keep user-global tasks out of repository task listings.
@@ -51,7 +54,7 @@ rust = [
 ]
 mr-boxington = "2.2.1-vsh.1"
 "aqua:nextest-rs/nextest/cargo-nextest" = "0.9.152"
-bun = "1.4.5"
+bun = "1.5.0"
 # Vitest, Playwright and oxlint in apps/web run on Node.
 node = "26.15.1"
 taplo = "0.10.0"

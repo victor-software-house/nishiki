@@ -10,7 +10,6 @@ note: >-
   rstest #[files(...)]. Only OUT_DIR codegen and ReadmeDoctests README.md may
   use concat!(env!(...), ...).
 ignores:
-  - "tests/engine/*.rs"
   - "bench/corpus/**"
   - "tests/fixtures/**"
   - "crates/*/tests/fixtures/**"

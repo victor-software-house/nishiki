@@ -3,4 +3,4 @@
 
 [tools]
 jq = "1.8.2"
-"packslip:victor-software-house/verctl" = "0.10.0-rc.14"
+"packslip:victor-software-house/verctl" = "0.10.0-rc.15"
