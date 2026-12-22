@@ -17,7 +17,8 @@ use std::{env, fs, panic, thread};
 use indoc::formatdoc;
 use serde_json::Value;
 
-use super::{Comparison, compare, parse};
+use super::comparison::{Comparison, compare};
+use super::parse;
 use crate::{Grammar, GrammarError, Highlighter, Limits};
 
 /// How long one language's corpus may take before it counts as stalled.

@@ -4,10 +4,11 @@
 //! `oracle/generate.ts` wrote. It must give every non-whitespace byte the
 //! scope stack Shiki gives it.
 
+mod comparison;
 mod compile;
+mod fences;
 #[cfg(feature = "json")]
 mod fidelity;
-mod folds;
 #[cfg(feature = "json")]
 mod fuzz;
 mod halts;
@@ -19,14 +20,12 @@ mod inline_grammars;
 mod loaded;
 mod parallel;
 mod shiki;
-mod speed;
 mod table;
 
-use std::collections::{BTreeSet, HashMap};
-use std::fmt::Write as _;
+use std::collections::BTreeSet;
+use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock, PoisonError};
-use std::{fs, mem};
 
 use nishiki_core::__internal::arena::{Arena, ROOT};
 use nishiki_langs::__internal::{HAND_OFF_TARGETS, TABLES};
@@ -34,12 +33,14 @@ use nishiki_textmate::__internal::compile::link::link;
 use nishiki_textmate::__internal::compile::{UnlinkedGrammar, compile};
 use nishiki_textmate::__internal::regex;
 use nishiki_textmate::__internal::regex::{Context, Programs, Regex, Sketch};
-use nishiki_textmate::__internal::table::{Grammar, NONE};
+use nishiki_textmate::__internal::table::Grammar;
 use nishiki_textmate::__internal::tokenizer::{self, Scratch, Text};
 use serde_json::Value;
-use table::Table;
 
-use crate::{HandOff, Highlighter, Language, Limit, Limits, LineReport, Stack, State, Syntax};
+use self::comparison::compare;
+use self::fences::{Embedding, unknown_fences};
+use self::table::Table;
+use crate::{HandOff, Highlighter, Language, Limits, LineReport};
 
 /// The tables the engine's tests run, one cell per table name.
 ///
@@ -161,181 +162,6 @@ fn parse_text(content: &str, source: &str) -> Vec<Line> {
     lines
 }
 
-/// What gives an embedded block of a fixture its scopes.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Embedding {
-    /// The tables' own rules, linked from the language's grammar.
-    Tables,
-    /// The language's hand lexer, which the tables hand the block to.
-    #[cfg(all(feature = "json", feature = "lang-javascript", feature = "lang-css"))]
-    Lexers,
-}
-
-/// Which rules the grammar's root reaches, through lists and captures.
-fn reachable_rules(grammar: &Grammar) -> Vec<bool> {
-    let mut reachable = vec![false; grammar.rules.len()];
-    let mut todo = vec![grammar.root];
-    while let Some(id) = todo.pop() {
-        if mem::replace(&mut reachable[id], true) {
-            continue;
-        }
-        let rule = &grammar.rules[id];
-        if let Some(list) = grammar.lists.get(rule.list) {
-            todo.extend(list.rules);
-        }
-        todo.extend(
-            rule.captures
-                .iter()
-                .chain(rule.end_captures)
-                .map(|cap| cap.retokenize)
-                .filter(|&retokenize| retokenize != NONE),
-        );
-    }
-    reachable
-}
-
-/// Where the block of `lines` that starts at line `at` ends: the first line
-/// past it.
-/// `inside` shows whether a line sits in a fence or front matter.
-///
-/// A block runs over blank lines, which Shiki gives no scopes.
-/// It ends after the line that closes its fence, so the next fence starts a
-/// block of its own.
-fn block_end(lines: &[Line], at: usize, inside: impl Fn(&Line) -> bool) -> usize {
-    let blank = |line: &Line| line.text.trim().is_empty();
-    let closes_fence = |line: &Line| {
-        let marks = line.text.trim();
-        marks.len() >= 3 && (marks.bytes().all(|b| b == b'`') || marks.bytes().all(|b| b == b'~'))
-    };
-    let mut end = at + 1;
-    while end < lines.len()
-        && (inside(&lines[end]) || blank(&lines[end]))
-        && (end - 1 == at || !closes_fence(&lines[end - 1]))
-    {
-        end += 1;
-    }
-    end
-}
-
-/// Which lines sit in an embedded block, a fence or front matter, of a
-/// language the grammar's tables do not hold.
-/// The tables hold the languages the oracle had when they were written.
-/// A block of a language added since cannot match.
-/// It is left out rather than failing every new language's pull request.
-///
-/// A block is of such a language in either of two cases:
-/// - Shiki gives it a scope the tables never name;
-/// - no list contains the rule that embeds the language, because the tables
-///   left the rule out with the language.
-///
-/// Either of two signs shows the missing rule:
-/// - a `meta.embedded.block.*` scope in the block that no rule reachable from
-///   the root gives its contents;
-/// - a fence line that Shiki names `fenced_code.block.language.markdown`, a
-///   language's own fence rule. No reachable rule that names its language so
-///   has a begin that matches the line. A body that ends at once contains no
-///   embedded scope, as a Less body popped by its first character does. Only
-///   this sign shows it.
-///
-/// With [`Embedding::Lexers`], the first case does not apply.
-/// Hand lexers give the blocks their scopes, which the tables never name.
-/// Then the rule that gives a block its `meta.embedded.block.*` scope must
-/// also hand the block off or hold rules.
-/// An include of a language that neither the set nor a lexer serves leaves it
-/// with neither.
-fn unknown_fences(grammar: &Grammar, lines: &[Line], embedding: Embedding) -> Vec<bool> {
-    let inside = |line: &Line| {
-        line.stacks.iter().any(|stack| {
-            stack.contains("markup.fenced_code.block.markdown") || stack.contains(".frontmatter")
-        })
-    };
-    let reachable = reachable_rules(grammar);
-    let fills = |list: usize| {
-        embedding == Embedding::Tables
-            || grammar.hand_off(list).is_some()
-            || grammar
-                .lists
-                .get(list)
-                .is_some_and(|list| !list.rules.is_empty())
-    };
-    let embeds = |scope: &str| {
-        grammar
-            .rules
-            .iter()
-            .zip(&reachable)
-            .any(|(rule, &reached)| {
-                reached
-                    && fills(rule.list)
-                    && rule
-                        .content_name
-                        .iter()
-                        .any(|&name| grammar.names.get(usize::from(name)) == Some(&scope))
-            })
-    };
-    let fence_language = grammar
-        .names
-        .iter()
-        .position(|&name| name == "fenced_code.block.language.markdown")
-        .and_then(|index| u16::try_from(index).ok());
-    let fence_rules: Vec<Regex> = grammar
-        .rules
-        .iter()
-        .zip(&reachable)
-        .filter(|&(rule, &reached)| {
-            reached
-                && rule
-                    .captures
-                    .iter()
-                    .any(|cap| fence_language.is_some_and(|name| cap.name.contains(&name)))
-        })
-        .filter_map(|(rule, _)| {
-            Regex::for_grammar(grammar.patterns[rule.begin].source, Programs::Full).ok()
-        })
-        .collect();
-    let opens_known_fence = |line: &Line| {
-        let text = format!("{}\n", line.text);
-        let mut scratch = regex::Scratch::default();
-        fence_rules.iter().any(|regex| {
-            let mut steps = 10_000_000;
-            let context = Context {
-                search: Some(0),
-                text_start: false,
-            };
-            regex.find(&mut scratch, text.as_bytes(), 0, context, &mut steps)
-        })
-    };
-    let dropped_fence = |line: &Line| {
-        line.stacks
-            .iter()
-            .any(|stack| stack.ends_with("fenced_code.block.language.markdown"))
-            && !opens_known_fence(line)
-    };
-    let mut skip = vec![false; lines.len()];
-    let mut at = 0;
-    while at < lines.len() {
-        if !inside(&lines[at]) {
-            at += 1;
-            continue;
-        }
-        let end = block_end(lines, at, inside);
-        let unknown = dropped_fence(&lines[at])
-            || lines[at..end]
-                .iter()
-                .flat_map(|line| &line.stacks)
-                .flat_map(|stack| stack.split(' '))
-                .any(|scope| {
-                    scope != grammar.scope
-                        && ((embedding == Embedding::Tables && !grammar.names.contains(&scope))
-                            || (scope.starts_with("meta.embedded.block.") && !embeds(scope)))
-                });
-        if unknown {
-            skip[at..end].fill(true);
-        }
-        at = end;
-    }
-    skip
-}
-
 /// The bytes of `lines` whose stack differs from Shiki's, and a message for
 /// each of the first few.
 /// Blocks of languages the tables do not hold are left out, as
@@ -349,115 +175,6 @@ fn run(grammar: &'static Grammar, lines: &[Line], scanners: Scanners) -> (usize,
         &unknown_fences(grammar, lines, Embedding::Tables),
     );
     (found.checked, found.missed, found.message)
-}
-
-/// The first byte whose scope stack differs from Shiki's.
-struct Difference {
-    /// The line, from 1.
-    line: usize,
-    /// The byte in the line, from 1.
-    column: usize,
-    expected: String,
-    actual: String,
-}
-
-/// What lexing a fixture's lines found against Shiki's stacks.
-struct Comparison {
-    /// The non-whitespace bytes compared.
-    checked: usize,
-    /// How many of them differ.
-    missed: usize,
-    /// A message for each of the first few lines that differ.
-    message: String,
-    first: Option<Difference>,
-    /// Every limit a line reached.
-    reached: Vec<Limit>,
-}
-
-/// Lexes `lines` with `highlighter` and compares each non-whitespace byte
-/// with Shiki's stack.
-/// A line that `skip` marks is lexed but not compared.
-fn compare<S: Syntax>(
-    highlighter: &mut Highlighter<S>,
-    lines: &[Line],
-    skip: &[bool],
-) -> Comparison {
-    let mut state = State::default();
-    let mut names: HashMap<u32, String> = HashMap::new();
-    let (mut checked, mut missed) = (0, 0);
-    let mut message = String::new();
-    let mut shown = 0;
-    let mut first = None;
-    let mut reached: Vec<Limit> = Vec::new();
-    for (number, line) in lines.iter().enumerate() {
-        let mut out = Vec::new();
-        let report = highlighter.line(&line.text, &mut state, &mut out);
-        for limit in report.limits() {
-            if !reached.contains(&limit) {
-                reached.push(limit);
-            }
-        }
-        let mut actual: Vec<u32> = Vec::new();
-        let mut start = 0;
-        for token in &out {
-            actual.extend((start..token.end()).map(|_| token.stack().raw()));
-            start = token.end();
-        }
-        if skip.get(number).copied().unwrap_or(false) {
-            continue;
-        }
-        let mut line_missed = 0;
-        for (column, byte) in line.text.bytes().enumerate() {
-            if byte.is_ascii_whitespace() {
-                continue;
-            }
-            checked += 1;
-            let expected = line.stacks.get(column).map_or("", String::as_str);
-            let got = match actual.get(column) {
-                Some(&stack) => names.entry(stack).or_insert_with(|| {
-                    let mut scopes: Vec<&str> =
-                        highlighter.scopes(Stack::from_raw(stack)).collect();
-                    scopes.reverse();
-                    scopes.join(" ")
-                }),
-                None => "",
-            };
-            if expected != got {
-                missed += 1;
-                line_missed += 1;
-                if first.is_none() {
-                    first = Some(Difference {
-                        line: number + 1,
-                        column: column + 1,
-                        expected: expected.to_owned(),
-                        actual: String::from(got),
-                    });
-                }
-                if line_missed == 1 && shown < 8 {
-                    shown += 1;
-                    message.push('\n');
-                    let _ = write!(
-                        message,
-                        "  line {} col {}: {:?}",
-                        number + 1,
-                        column + 1,
-                        line.text
-                    );
-                    message.push('\n');
-                    let _ = write!(message, "    expected {expected}");
-                    message.push('\n');
-                    let _ = write!(message, "    actual   {got}");
-                }
-            }
-        }
-    }
-    Comparison {
-        checked,
-        missed,
-        message,
-        first,
-        reached,
-    }
 }
 
 fn check(grammar: &'static Grammar, language: &str, scanners: Scanners) {
@@ -694,4 +411,370 @@ fn every_listed_pattern_that_parses_compiles() {
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// Lines with text beyond ASCII:
+///
+/// - text that starts with every UTF-8 lead byte from `0xC2` to `0xF4`, alone,
+///   between ASCII and all together;
+/// - such text across and after the 64-byte blocks of the ASCII check;
+/// - samples of CJK, Cyrillic, Greek, Arabic, emoji and a combining mark alone.
+fn lines_beyond_ascii() -> Vec<String> {
+    let mut buffer = [0; 4];
+    let firsts: Vec<char> = (0xc2..=0xf4_u8)
+        .filter_map(|lead| {
+            (0x80..=0x10_ffff)
+                .filter_map(char::from_u32)
+                .find(|c| c.encode_utf8(&mut buffer).as_bytes().first() == Some(&lead))
+        })
+        .collect();
+    let mut lines: Vec<String> = firsts
+        .iter()
+        .flat_map(|c| [c.to_string(), format!("a{c}b ss {c}")])
+        .collect();
+    lines.push(firsts.iter().collect());
+    let ascii = "x".repeat(63);
+    lines.extend([
+        format!("{ascii}ß"),
+        format!("{ascii}xß{ascii}"),
+        format!("{ascii}{ascii}xx漢字 ﬁ"),
+        format!("{ascii}{ascii}xx漢字"),
+    ]);
+    lines.extend(
+        [
+            r#"let 漢字 = "中文字符""#,
+            "Привет, мир",
+            "λόγος και ἀρχή",
+            "مرحبا بالعالم",
+            "party 🎉🎉 time",
+            "\u{301}",
+            "straße ﬁle",
+            "x ∈ A → y ≤ z",
+            "R = 5 Ω",
+        ]
+        .map(String::from),
+    );
+    lines
+}
+
+/// Every shipped engine grammar lexes the lines of [`lines_beyond_ascii`]
+/// within the default work limit.
+/// The line kind's check, and each step after it, makes progress on any text.
+#[test]
+fn lines_beyond_ascii_lex_within_the_work_limit() {
+    let limits = Limits::default();
+    let lines = lines_beyond_ascii();
+    for &(grammar, language) in SHIPPED {
+        let mut arena = Arena::new(None, &TABLES);
+        let mut scratch = Scratch::default();
+        let mut state = tokenizer::start(&mut arena, grammar, ROOT);
+        for line in &lines {
+            let mut out = Vec::new();
+            let mut report = LineReport::default();
+            state = tokenizer::line(
+                &mut scratch,
+                &mut arena,
+                &limits,
+                Text {
+                    grammar,
+                    bytes: line.as_bytes(),
+                    start: 0,
+                    anchored: false,
+                    anchored_at_root: false,
+                },
+                state,
+                &mut out,
+                &mut report,
+            );
+            assert!(report.is_complete(), "{language} on {line:?}: {report:?}");
+        }
+    }
+}
+
+/// The most fixture lines of one grammar the lean check reads.
+const LEAN_LINES: usize = 3_000;
+
+/// The letters the folds of more than one character are made of in ASCII, in
+/// both cases, and the pairs they form.
+const FOLD_LETTERS: &[u8] = b"sSfFtTiIlL";
+const FOLD_PAIRS: &[&str] = &["ss", "SS", "st", "ST", "ff", "fi", "FI", "fl", "ffi", "ffl"];
+
+/// A step of a xorshift generator, so the mutations are the same on every
+/// run.
+fn next(seed: &mut u64) -> u64 {
+    *seed ^= *seed << 13;
+    *seed ^= *seed >> 7;
+    *seed ^= *seed << 17;
+    *seed
+}
+
+/// Two copies of `line` mutated in ASCII, as `oracle/fuzz.ts` mutates a
+/// corpus.
+///
+/// - One has a third of its letters turned into the letters of the folds.
+/// - One has a pair of them inserted at a random place.
+fn fold_mutations(line: &str, seed: &mut u64) -> [String; 2] {
+    let letters: String = line
+        .chars()
+        .map(|c| {
+            let roll = next(seed);
+            if c.is_ascii_alphabetic() && roll.is_multiple_of(3) {
+                let pick = usize::try_from(roll / 3).unwrap_or(0) % FOLD_LETTERS.len();
+                char::from(FOLD_LETTERS[pick])
+            } else {
+                c
+            }
+        })
+        .collect();
+    let boundaries: Vec<usize> = (0..=line.len())
+        .filter(|&at| line.is_char_boundary(at))
+        .collect();
+    let roll = usize::try_from(next(seed)).unwrap_or(0);
+    let at = boundaries[roll % boundaries.len()];
+    let pair = FOLD_PAIRS[(roll / boundaries.len()) % FOLD_PAIRS.len()];
+    [letters, format!("{}{pair}{}", &line[..at], &line[at..])]
+}
+
+/// Every match of `regex` in `text`, each with its groups, searching again
+/// from the end of the last as the tokenizer does, with `\G` where each
+/// search starts.
+fn every_match(regex: &Regex, text: &[u8]) -> Vec<Vec<Option<(usize, usize)>>> {
+    let mut scratch = regex::Scratch::default();
+    let mut found = Vec::new();
+    let mut from = 0;
+    while from <= text.len() {
+        let mut steps = 10_000_000;
+        let context = Context {
+            search: Some(from),
+            text_start: true,
+        };
+        if !regex.find(&mut scratch, text, from, context, &mut steps) {
+            break;
+        }
+        let groups: Vec<Option<(usize, usize)>> =
+            (0..=regex.groups()).map(|g| scratch.group(g)).collect();
+        let Some(Some((start, end))) = groups.first().copied() else {
+            break;
+        };
+        found.push(groups);
+        from = if end > start { end } else { start + 1 };
+        while text.get(from).is_some_and(|&b| b & 0xc0 == 0x80) {
+            from += 1;
+        }
+    }
+    found
+}
+
+/// Lean and full programs find the same matches and groups on a line that
+/// contains no wide fold character.
+///
+/// The test covers every pattern of every shipped engine grammar whose lean
+/// program differs.
+///
+/// The lines are the grammar's fixtures that are lean, up to [`LEAN_LINES`].
+/// Two copies of each are mutated in ASCII toward the folds' letters and
+/// pairs. The lean program must still match them as the full one does.
+#[test]
+fn lean_programs_match_as_full_ones_on_lean_lines() {
+    let mut failures = Vec::new();
+    let mut seed = 0x9e37_79b9_7f4a_7c15;
+    for &(grammar, language) in SHIPPED {
+        let patterns: Vec<&str> = grammar
+            .patterns
+            .iter()
+            .map(|pattern| pattern.source)
+            .filter(|source| Regex::lean_differs(source))
+            .collect();
+        if patterns.is_empty() {
+            continue;
+        }
+        let read: Vec<String> = fixtures(language)
+            .iter()
+            .flat_map(|path| {
+                parse(path)
+                    .into_iter()
+                    .map(|line| line.text)
+                    .collect::<Vec<_>>()
+            })
+            .filter(|text| Programs::of(text.as_bytes()) == Programs::Lean)
+            .collect();
+        let stride = read.len().div_ceil(LEAN_LINES).max(1);
+        let mut lines = Vec::new();
+        for text in read.iter().step_by(stride) {
+            lines.extend(fold_mutations(text, &mut seed));
+            lines.push(text.clone());
+        }
+        for source in patterns {
+            let lean = Regex::for_grammar(source, Programs::Lean);
+            let full = Regex::for_grammar(source, Programs::Full);
+            let (Ok(lean), Ok(full)) = (lean, full) else {
+                failures.push(format!("{language}: {source:?} compiles for one kind only"));
+                continue;
+            };
+            for line in &lines {
+                let text = format!("{line}\n");
+                if every_match(&lean, text.as_bytes()) != every_match(&full, text.as_bytes()) {
+                    failures.push(format!("{language}: {source:?} on {line:?}"));
+                }
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// Times the engine on the fixtures of one language, in MiB/s.
+/// It reports three figures:
+///
+/// - the best of five passes, each with a fresh scratch: a document of its own,
+///   whose lazy automata start empty;
+/// - the best of five passes that reuse one scratch;
+/// - the slowest line's best time in the fresh passes.
+///
+/// The first pass is not timed.
+/// It builds the scanners, which a program builds once.
+/// Run with `cargo test --release --lib engine_speed -- --ignored --nocapture`.
+#[expect(
+    clippy::cast_precision_loss,
+    clippy::as_conversions,
+    reason = "a measurement that prints its table"
+)]
+fn speed(grammar: &'static Grammar, language: &str, limits: &Limits, scanners: Scanners) {
+    use std::time::Instant;
+    for path in fixtures(language) {
+        let lines = parse(&path);
+        let bytes: usize = lines.iter().map(|l| l.text.len() + 1).sum();
+        let mut worst = vec![f64::MAX; lines.len()];
+        let pass = |scratch: &mut Scratch, worst: Option<&mut Vec<f64>>| {
+            let mut arena = Arena::new(limits.nodes, &TABLES);
+            scratch.no_scanner = scanners == Scanners::Off;
+            let mut state = tokenizer::start(&mut arena, grammar, ROOT);
+            let mut out = Vec::new();
+            let mut worst = worst;
+            let begin = Instant::now();
+            for (number, line) in lines.iter().enumerate() {
+                out.clear();
+                let mut report = LineReport::default();
+                let t = Instant::now();
+                state = tokenizer::line(
+                    scratch,
+                    &mut arena,
+                    limits,
+                    Text {
+                        grammar,
+                        bytes: line.text.as_bytes(),
+                        start: 0,
+                        anchored: false,
+                        anchored_at_root: false,
+                    },
+                    state,
+                    &mut out,
+                    &mut report,
+                );
+                if let Some(worst) = worst.as_deref_mut() {
+                    worst[number] = worst[number].min(t.elapsed().as_secs_f64());
+                }
+            }
+            begin.elapsed().as_secs_f64()
+        };
+        let first = pass(&mut Scratch::default(), None);
+        eprintln!("  first pass (builds the scanners) {:.1} ms", first * 1e3);
+        let cold = (0..5)
+            .map(|_| pass(&mut Scratch::default(), Some(&mut worst)))
+            .fold(f64::MAX, f64::min);
+        let mut scratch = Scratch::default();
+        let warm = (0..5)
+            .map(|_| pass(&mut scratch, None))
+            .fold(f64::MAX, f64::min);
+        let mut sorted = worst;
+        sorted.sort_by(f64::total_cmp);
+        let p99 = sorted[sorted.len() * 99 / 100];
+        let max = sorted[sorted.len() - 1];
+        let mib = |seconds: f64| bytes as f64 / seconds / 1_048_576.0;
+        eprintln!(
+            "{language:12} {:32} cold {:7.2}  warm {:7.2} MiB/s  p99 {:7.1} us  max {:7.1} us",
+            path.file_stem().and_then(|s| s.to_str()).unwrap_or(""),
+            mib(cold),
+            mib(warm),
+            p99 * 1e6,
+            max * 1e6,
+        );
+    }
+}
+
+#[test]
+#[ignore = "a measurement, run in release mode"]
+fn engine_speed() {
+    let limits = Limits::default();
+    for scanners in [Scanners::Off, Scanners::On] {
+        eprintln!(
+            "scanners {}",
+            if scanners == Scanners::Off { "off" } else { "on" }
+        );
+        speed(table("rust"), "rust", &limits, scanners);
+        speed(table("shellscript"), "shellscript", &limits, scanners);
+        speed(table("typescript"), "typescript", &limits, scanners);
+        speed(table("markdown"), "markdown", &limits, scanners);
+        speed(table("python"), "python", &limits, scanners);
+        speed(table("yaml"), "yaml", &limits, scanners);
+    }
+}
+
+/// The most work any oracle line costs the machine, as a share of the
+/// default budget.
+/// That budget is 64 steps a byte plus 4,096, at 32 machine steps each.
+#[test]
+#[ignore = "a measurement"]
+#[expect(
+    clippy::cast_precision_loss,
+    clippy::as_conversions,
+    reason = "a measurement that prints its table"
+)]
+fn work_per_line() {
+    let grammars: [(&str, &'static Grammar); 6] = [
+        ("rust", table("rust")),
+        ("shellscript", table("shellscript")),
+        ("typescript", table("typescript")),
+        ("markdown", table("markdown")),
+        ("python", table("python")),
+        ("yaml", table("yaml")),
+    ];
+    for (language, grammar) in grammars {
+        let mut worst = 0.0_f64;
+        let mut worst_line = String::new();
+        for path in fixtures(language) {
+            let lines = parse(&path);
+            let mut arena = Arena::new(None, &TABLES);
+            let mut scratch = Scratch::default();
+            let mut state = tokenizer::start(&mut arena, grammar, ROOT);
+            for line in &lines {
+                let mut out = Vec::new();
+                let mut report = LineReport::default();
+                state = tokenizer::line(
+                    &mut scratch,
+                    &mut arena,
+                    &Limits::unlimited(),
+                    Text {
+                        grammar,
+                        bytes: line.text.as_bytes(),
+                        start: 0,
+                        anchored: false,
+                        anchored_at_root: false,
+                    },
+                    state,
+                    &mut out,
+                    &mut report,
+                );
+                let budget = (64 * line.text.len() + 4096) * 32;
+                let ratio = scratch.spent as f64 / budget as f64;
+                if ratio > worst {
+                    worst = ratio;
+                    worst_line = format!("{} steps: {:?}", scratch.spent, line.text);
+                }
+            }
+        }
+        eprintln!(
+            "{language:12} worst line {worst:5.2} of the default budget  {}",
+            worst_line.chars().take(90).collect::<String>()
+        );
+    }
 }

@@ -24,7 +24,8 @@ use std::{env, fs, panic, thread};
 use indoc::formatdoc;
 use serde_json::Value;
 
-use super::{Comparison, Sketch, compare, parse};
+use super::comparison::{Comparison, compare};
+use super::{Sketch, parse};
 #[cfg(any(feature = "lang-css", feature = "lang-objective-c"))]
 use crate::Language;
 use crate::{Grammar, GrammarError, Grammars, Highlighter, Limits};
