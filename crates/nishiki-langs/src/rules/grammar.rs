@@ -233,8 +233,8 @@ pub trait Grammar: Sized + Copy + Debug + 'static {
 
     /// Whether the halts of the language that embeds the grammar can hold
     /// below its root, through `Halt::deep`.
-    /// Blade's injection contains inside the PHP of an echo at every depth,
-    /// even inside a string.
+    /// Blade's injection applies inside the PHP (Hypertext Preprocessor) code
+    /// of an echo at every depth, even inside a string.
     ///
     /// A grammar that sets it keeps in its [`Grammar::Extra`] whether an open
     /// rule shuts the deep halt out.
