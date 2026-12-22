@@ -10,7 +10,6 @@ note: >-
 ignores:
   - "**/benches/**"
   - "**/examples/**"
-  - "tests/engine/*.rs"
   - "bench/corpus/**"
   - "tests/fixtures/**"
   - "crates/*/tests/fixtures/**"

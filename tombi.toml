@@ -6,7 +6,6 @@ exclude = [
   "target/**",
   # Oracle inputs are test data, some of them invalid on purpose.
   "oracle/inputs/*.toml",
-  "tests/engine/*.rs",
   "bench/corpus/**",
   "tests/fixtures/**",
   "crates/*/tests/fixtures/**",

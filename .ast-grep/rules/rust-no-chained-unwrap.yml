@@ -8,7 +8,6 @@ note: >-
   background task in a test handle with an async stop method, or name both
   failure layers with `.expect("outer").expect("inner")`.
 ignores:
-  - "tests/engine/*.rs"
   - "bench/corpus/**"
   - "tests/fixtures/**"
   - "crates/*/tests/fixtures/**"

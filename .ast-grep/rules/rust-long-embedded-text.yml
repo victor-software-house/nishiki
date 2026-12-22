@@ -7,7 +7,6 @@ note: >-
   Move embedded scripts, templates, and documents into files under src/assets/
   included from an asset module, or into fixture files under tests/fixtures/.
 ignores:
-  - "tests/engine/*.rs"
   - "bench/corpus/**"
   - "tests/fixtures/**"
   - "crates/*/tests/fixtures/**"

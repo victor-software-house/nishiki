@@ -55,12 +55,12 @@ jobs:
         timeout-minutes: 3
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.11
+          version: 2026.12.15
           install: false
           cache: false
       - name: Install bun
         timeout-minutes: 3
-        run: mise install --locked bun@1.4.5
+        run: mise install --locked bun@1.5.0
       - name: Compare the coverage report with what its script measures
         timeout-minutes: 6
         run: mise run check:oracle-coverage

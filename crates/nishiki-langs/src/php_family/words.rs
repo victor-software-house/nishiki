@@ -1,5 +1,5 @@
-//! The long word lists of PHP's and Hack's grammars, looked up in the tables
-//! each grammar's `words.rs` holds.
+//! The long word lists of the PHP (Hypertext Preprocessor) and Hack grammars,
+//! looked up in the tables of each grammar's `words.rs`.
 //!
 //! A list is `\b(…)\b`, `(?i)\b(…)\b` or `(\\)?\b(…)\b`.
 //! Its words are runs of `\w`, so a match is the whole run of `\w` at its

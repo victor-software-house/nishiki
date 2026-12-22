@@ -17,7 +17,6 @@ ignores:
   - "**/tests/it/common/**"
   - "**/fixture.rs"
   - "**/ctl-fixture/**"
-  - "tests/engine/*.rs"
   - "bench/corpus/**"
   - "tests/fixtures/**"
   - "crates/*/tests/fixtures/**"

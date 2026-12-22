@@ -42,14 +42,14 @@ jobs:
       pull-requests: read
     uses: victor-software-house/actions/.github/workflows/rust-ci.yml@d28604022bd5671838ffd0357064e195b5d8b658 # main, 2026-12-21
     with:
-      mise-version: 2026.12.11
+      mise-version: 2026.12.15
       advisories: true
       semver: true
       coverage: true
       coverage-min-lines: "80"
       coverage-min-regions: "75"
       coverage-min-diff: "85"
-      coverage-generated-paths: '["tests/engine/*.rs", "bench/corpus/**"]'
+      coverage-generated-paths: '["bench/corpus/**"]'
       timeout-minutes: 30
       verify-tasks: >-
         [{"name": "Lint", "task": "verify:lint"}, {"name": "Unit tests 1/2", "task":
