@@ -64,6 +64,7 @@ lod = "lod"
 # language's grammar and keeps the grammar's own words.
 # tests/engine/grammars/ contains Shiki's grammars as Shiki ships them.
 # oracle/facts/ contains code points in hex, such as `AADB..AADD`.
+# tests/oracle/COVERAGE.md is generated and cuts long regexes mid-word.
 extend-exclude = [
   "*.lock",
   "crates/nishiki-detect/src/shiki_table.rs",
@@ -97,6 +98,7 @@ extend-exclude = [
   "crates/nishiki-langs/src/swift/grammar.rs",
   "tests/engine/grammars/*.json",
   "tests/oracle/*.json",
+  "tests/oracle/COVERAGE.md",
   "oracle/facts/*.json",
   "tests/fixtures/**",
   "crates/*/tests/fixtures/**",
