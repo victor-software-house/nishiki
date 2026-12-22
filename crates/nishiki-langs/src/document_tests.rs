@@ -87,6 +87,10 @@ fn a_delta_inside_a_line_lexes_only_the_last_line() {
 /// The highlighter already met its states and styled its stacks under the
 /// same theme, and the buffers have room.
 #[test]
+#[cfg_attr(
+    coverage,
+    ignore = "instrumentation slows this corpus sweep to its time limit, and the unit test job runs it"
+)]
 fn streaming_allocates_nothing_per_line() {
     let documents = oracle_documents();
     for_each_parallel(
