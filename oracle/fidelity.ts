@@ -23,7 +23,7 @@
 //
 // Nothing it writes is committed. Grammars whose licence is unknown are read
 // here for testing only, as invariant 2 allows.
-import { bundledLanguages, bundledLanguagesInfo, createHighlighter } from "shiki@4.6.0";
+import { bundledLanguages, bundledLanguagesInfo, createHighlighter } from "shiki@4.6.1";
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { fixture } from "./fixture.ts";

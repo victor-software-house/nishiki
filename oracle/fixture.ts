@@ -3,7 +3,7 @@
 // A fixture contains, per source line, `L <text>` and then one
 // `T <byte end> <scope> <scope> ...` per TextMate token, outermost scope first.
 // Byte ends are UTF-8 offsets into the line, as nishiki's tokens report them.
-import type { createHighlighter, GrammarState } from "shiki@4.6.0";
+import type { createHighlighter, GrammarState } from "shiki@4.6.1";
 
 /** A highlighter that Shiki makes. */
 export type Highlighter = Awaited<ReturnType<typeof createHighlighter>>;

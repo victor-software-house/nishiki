@@ -41,7 +41,7 @@
 // - the scope names, interned.
 // A rule whose patterns all include a grammar that is not loaded is dropped,
 // as vscode-textmate drops it.
-import { bundledLanguages, bundledLanguagesInfo } from "shiki@4.6.0";
+import { bundledLanguages, bundledLanguagesInfo } from "shiki@4.6.1";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { inputs } from "./inputs.ts";
 import { handLexed } from "./hand-lexed.ts";

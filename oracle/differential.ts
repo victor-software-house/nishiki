@@ -11,7 +11,7 @@
 //
 // Shiki loads every input grammar, as generate.ts does.
 // An injection such as Svelte's SCSS body then applies as in the fixtures.
-import { createHighlighter } from "shiki@4.6.0";
+import { createHighlighter } from "shiki@4.6.1";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { grammars } from "./grammars.ts";
 

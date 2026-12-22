@@ -1377,7 +1377,7 @@ const probeSamples: [string, string][] = [
       '  "name": "demo",',
       '  "version": "1.0.0",',
       '  "private": true,',
-      '  "dependencies": { "shiki": "4.6.0" }',
+      '  "dependencies": { "shiki": "4.6.1" }',
       "}",
     ),
   ],

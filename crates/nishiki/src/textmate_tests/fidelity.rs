@@ -1,7 +1,7 @@
 //! The Shiki fidelity check, task 3.1 of
 //! `openspec/changes/archive/2026-11-10-grammar-api`.
 //!
-//! Every language Shiki 4.6.0 bundles runs on its input: Shiki's sample for
+//! Every language Shiki 4.6.1 bundles runs on its input: Shiki's sample for
 //! it, or a stand-in where Shiki has none.
 //! A few languages run on extra inputs too, which reach rules their samples
 //! miss.

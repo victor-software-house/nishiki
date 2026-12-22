@@ -39,8 +39,8 @@
 // oracle/coverage-waivers.ts or any uncovered unit in a complete grammar.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { createHighlighter, type RegexEngine } from "shiki@4.6.0";
-import { createOnigurumaEngine } from "shiki@4.6.0/engine/oniguruma";
+import { createHighlighter, type RegexEngine } from "shiki@4.6.1";
+import { createOnigurumaEngine } from "shiki@4.6.1/engine/oniguruma";
 import { handLexed as handOffs } from "./hand-lexed.ts";
 import { fixtureParts, type Highlighter } from "./fixture.ts";
 import { extrasOf, fixtureTexts, fuzzTexts, type Mode } from "./fuzz-texts.ts";
@@ -365,7 +365,7 @@ const tagged = (source: string | RegExp, letter: "u" | "i") =>
   typeof source === "string"
     ? new RegExp(`^\\(\\?#${letter}(\\d+)\\)`).exec(source)?.[1]
     : undefined;
-const base = await createOnigurumaEngine(import("shiki@4.6.0/wasm"));
+const base = await createOnigurumaEngine(import("shiki@4.6.1/wasm"));
 const engine: RegexEngine = {
   createString: (text) => base.createString(text),
   createScanner(sources) {

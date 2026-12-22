@@ -3,7 +3,7 @@
 //MISE tags=["check"]
 
 // Bun's auto-install reads a package version from its import specifier, such
-// as `shiki@4.6.0`, and resolves transitive dependencies from `bun.lock`.
+// as `shiki@4.6.1`, and resolves transitive dependencies from `bun.lock`.
 // Because `bun.lock` covers only the packages in `package.json`, any other
 // import resolves outside the lockfile.
 // `bench/corpus` and `oracle/inputs` contain source fixtures and are skipped.

@@ -1,5 +1,5 @@
 // Measures the characters that Oniguruma's `\d`, `\w`, `\s`, `[[:alpha:]]` and `\p{upper}`
-// match beyond ASCII, as Shiki 4.6.0 uses them in the `json`, `typescript` and `python`
+// match beyond ASCII, as Shiki 4.6.1 uses them in the `json`, `typescript` and `python`
 // grammars.
 //
 // Rust's `char` methods differ from Oniguruma's classes: `\d` covers only
@@ -20,7 +20,7 @@
 // It records those five sets and the points it probed in oracle/facts/classes.json.
 // codegen/src/classes.rs writes src/classes/table.rs from them, and from the
 // Unicode categories that oracle/unicode-tables.ts records, limited to the same points.
-import { createHighlighter } from "shiki@4.6.0";
+import { createHighlighter } from "shiki@4.6.1";
 import { type ClassesFacts, rangeNotation, shikiGrammars, writeFacts } from "./facts.ts";
 
 const highlighter = await createHighlighter({
