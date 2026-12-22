@@ -344,6 +344,28 @@ queue:
       - Split the four test files over 800 lines (pattern_lists/tests.rs, markdown/tests.rs, typescript/tests.rs, textmate_tests.rs).
       - Resolve standalone workspace path dependencies in bench/, bench/compare/, and codegen/ against check-structure.py.
       - Clear findings from the new v0.0.222 ast-grep rules and pass copier update + Template CI check.
+
+  - id: NSK-064
+    title: Describe the perf workflow and the repository checks as they run
+    scope: docs, bench
+    outcome: >-
+      AGENTS.md, bench/AGENTS.md and bench/README.md name perf.yml and the tasks that
+      exist, and no document names mise run callgrind, callgrind.sh or check:local.
+    blocked_by: []
+    acceptance:
+      - No current guide names callgrind.yml, mise run callgrind, callgrind.sh, check:local or mise-tasks/check/local.sh.
+    notes:
+      - The Callgrind task and workflow were replaced by bench/perf and perf.yml, and check:local by check:repo with tagged checks; the guides still describe the old ones.
+
+  - id: NSK-065
+    title: Remove or refill the engine tests that loop over no grammar
+    scope: crates/nishiki textmate tests
+    outcome: Every engine test in textmate_tests runs over at least one grammar.
+    blocked_by: []
+    acceptance:
+      - textmate_tests no longer declares an empty SHIPPED table, or a test fails when it is empty.
+    notes:
+      - SHIPPED has been empty since the engine stopped shipping generated tables, so lean_programs_match_as_full_ones_on_lean_lines, lines_beyond_ascii_lex_within_the_work_limit and every_listed_pattern_that_parses_compiles check nothing.
 archive:
   - id: NSK-055
     title: Restructure the web workbench the Effect UI way
