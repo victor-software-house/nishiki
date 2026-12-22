@@ -14,17 +14,25 @@ deny_bans:
     reason: only nishiki-textmate runs TextMate regex engines
     wrappers:
     - nishiki-textmate
+    - regex
 -   crate: regex-syntax
     reason: only nishiki-textmate parses TextMate regex patterns
     wrappers:
     - nishiki-textmate
     - regex-automata
+    - regex
+-   crate: regex
+    reason: only the macros of the tests use regex; the engines are nishiki-textmate's
+    wrappers:
+    - rstest_macros
 -   crate: nishiki-alloc-count
-    reason: nishiki-alloc-count holds the single unsafe allocator wrapper for tests
-        and benchmarks
+    reason: nishiki-alloc-count holds the single unsafe allocator wrapper
     wrappers:
     - nishiki-core
+    - nishiki-detect
     - nishiki-langs
+    - nishiki-render
+    - nishiki-themes
     - nishiki
     - nishiki-tests
 deny_ignore: []
