@@ -333,18 +333,6 @@ queue:
       - copier update applies templates v0.0.222 cleanly with apps/web declared in components[].
       - Template check, bun CI, and Playwright E2E pass on the adoption PR.
 
-  - id: NSK-063
-    title: Upgrade root Copier template from v0.0.201 to v0.0.222+
-    scope: template, crates, codegen, bench
-    outcome: >-
-      Root nishiki updates cleanly to templates v0.0.222+ with check:structure and
-      all new ast-grep rules passing.
-    blocked_by: []
-    acceptance:
-      - Split the four test files over 800 lines (pattern_lists/tests.rs, markdown/tests.rs, typescript/tests.rs, textmate_tests.rs).
-      - Resolve standalone workspace path dependencies in bench/, bench/compare/, and codegen/ against check-structure.py.
-      - Clear findings from the new v0.0.222 ast-grep rules and pass copier update + Template CI check.
-
   - id: NSK-064
     title: Describe the perf workflow and the repository checks as they run
     scope: docs, bench
@@ -368,7 +356,33 @@ queue:
       - SHIPPED is empty since the engine stopped shipping generated tables.
       - lean_programs_match_as_full_ones_on_lean_lines and lines_beyond_ascii_lex_within_the_work_limit check nothing.
       - every_listed_pattern_that_parses_compiles checks nothing either.
+
+  - id: NSK-066
+    title: Keep two corpus tests clear of their limit under coverage
+    scope: tests, nextest
+    outcome: No test in the coverage job runs past two thirds of its time limit.
+    blocked_by: []
+    acceptance:
+      - oracle::every_language_colours_match_shiki stays under 120 s in ten coverage jobs in a row.
+      - limits::hack::hostile_hack_lines_finish_within_the_default_limits does too.
+      - No time limit rises, and a job without instrumentation still runs both tests in full.
+    notes:
+      - In 25 coverage jobs in December 2026 they reached 139 s and 138 s, against a limit of 180 s.
+      - streaming_allocates_nothing_per_line ignores itself under coverage for the same reason.
 archive:
+  - id: NSK-063
+    title: Upgrade root Copier template from v0.0.201 to v0.0.222+
+    scope: template, crates, codegen, bench
+    outcome: >-
+      Root nishiki updates cleanly to templates v0.0.222+ with check:structure and
+      all new ast-grep rules passing.
+    completed: 2026-12-22T00:55:58
+    evidence:
+      - '#292 splits the four test files, and #295 clears the findings of the new source rules.'
+      - The root and apps/web record template v0.0.243.
+      - 'check:structure passes: its parent-path check skips a standalone workspace that the root excludes.'
+    disposition: completed
+
   - id: NSK-055
     title: Restructure the web workbench the Effect UI way
     scope: web
