@@ -355,7 +355,7 @@ queue:
     acceptance:
       - No current guide names callgrind.yml, mise run callgrind, callgrind.sh, check:local or mise-tasks/check/local.sh.
     notes:
-      - The Callgrind task and workflow were replaced by bench/perf and perf.yml, and check:local by check:repo with tagged checks; the guides still describe the old ones.
+      - bench/perf and perf.yml replaced the Callgrind task and workflow; check:repo with tagged checks replaced check:local.
 
   - id: NSK-065
     title: Remove or refill the engine tests that loop over no grammar
@@ -365,7 +365,9 @@ queue:
     acceptance:
       - textmate_tests no longer declares an empty SHIPPED table, or a test fails when it is empty.
     notes:
-      - SHIPPED has been empty since the engine stopped shipping generated tables, so lean_programs_match_as_full_ones_on_lean_lines, lines_beyond_ascii_lex_within_the_work_limit and every_listed_pattern_that_parses_compiles check nothing.
+      - SHIPPED is empty since the engine stopped shipping generated tables.
+      - lean_programs_match_as_full_ones_on_lean_lines and lines_beyond_ascii_lex_within_the_work_limit check nothing.
+      - every_listed_pattern_that_parses_compiles checks nothing either.
 archive:
   - id: NSK-055
     title: Restructure the web workbench the Effect UI way
