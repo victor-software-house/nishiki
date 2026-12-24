@@ -95,13 +95,13 @@ pub(crate) struct TagClass {
 
 impl TagClass {
     pub(crate) const fn bits(self) -> u32 {
-        self.category.bits() | self.rule.bits() << 3
+        self.category.bits() | (self.rule.bits() << 3)
     }
 
     pub(crate) const fn from_bits(bits: u32) -> Self {
         Self {
             category: Category::from_bits(bits & 7),
-            rule: TagRule::from_bits(bits >> 3 & 7),
+            rule: TagRule::from_bits((bits >> 3) & 7),
         }
     }
 }
@@ -162,19 +162,19 @@ impl ElementClass {
             Flavor::Deprecated => 1,
             Flavor::Invalid => 2,
         };
-        namespace | self.category.bits() << 1 | flavor << 4 | (self.root as u32) << 6
+        namespace | (self.category.bits() << 1) | (flavor << 4) | ((self.root as u32) << 6)
     }
 
     pub(crate) const fn from_bits(bits: u32) -> Self {
         Self {
             namespace: if bits & 1 == 0 { Namespace::Svg } else { Namespace::Math },
-            category: Category::from_bits(bits >> 1 & 7),
-            flavor: match bits >> 4 & 3 {
+            category: Category::from_bits((bits >> 1) & 7),
+            flavor: match (bits >> 4) & 3 {
                 0 => Flavor::Known,
                 1 => Flavor::Deprecated,
                 _ => Flavor::Invalid,
             },
-            root: bits >> 6 & 1 == 1,
+            root: (bits >> 6) & 1 == 1,
         }
     }
 }
@@ -221,7 +221,7 @@ impl AttributeRule {
 /// Packs the bits a rule carries with the interned id of the name the
 /// rule's scope is built from.
 pub(crate) const fn pack(bits: u32, name: u32) -> u32 {
-    bits | name << 8
+    bits | (name << 8)
 }
 
 /// The bits of a carried value made by [`pack`].

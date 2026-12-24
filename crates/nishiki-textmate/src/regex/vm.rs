@@ -78,7 +78,7 @@ fn decode(text: &[u8], pos: usize) -> Option<(u32, usize)> {
         if byte & 0xc0 != 0x80 {
             return Some((u32::from(lead), 1));
         }
-        code = code << 6 | u32::from(byte & 0x3f);
+        code = (code << 6) | u32::from(byte & 0x3f);
     }
     Some((code, width))
 }
@@ -127,7 +127,7 @@ impl ClassTable {
     /// An `#[inline]` mark instead changed how `run` compiled at one unit.
     fn matches(&self, c: u32) -> bool {
         if c < 128 {
-            self.ascii >> c & 1 == 1
+            (self.ascii >> c) & 1 == 1
         } else {
             char::from_u32(c).is_some_and(|c| self.class.matches(c))
         }

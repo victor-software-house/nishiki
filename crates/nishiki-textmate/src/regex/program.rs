@@ -226,7 +226,7 @@ fn bits(set: &[bool; 256]) -> [u64; 4] {
 fn holds(words: &[u64; 4], byte: u8) -> bool {
     words
         .get(usize::from(byte >> 6))
-        .is_some_and(|word| word >> (byte & 63) & 1 == 1)
+        .is_some_and(|word| (word >> (byte & 63)) & 1 == 1)
 }
 
 /// A compiled pattern.

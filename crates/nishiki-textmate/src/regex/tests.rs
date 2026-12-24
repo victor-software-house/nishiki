@@ -227,7 +227,7 @@ fn class_of(pattern: &str) -> ast::Class {
 fn a_class_knows_its_ascii_members_as_it_matches_them(#[case] pattern: &str) {
     let class = class_of(pattern);
     let tested = (0..128_u8).fold(0_u128, |bits, byte| {
-        bits | u128::from(class.matches(char::from(byte))) << byte
+        bits | (u128::from(class.matches(char::from(byte))) << byte)
     });
     assert_eq!(class.ascii(), tested, "{pattern:?}");
 }

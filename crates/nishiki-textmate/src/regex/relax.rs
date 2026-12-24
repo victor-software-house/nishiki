@@ -135,7 +135,7 @@ fn reaches_beyond_ascii(class: &Class) -> bool {
 /// A class with no member matches nothing.
 fn class_hir(class: &Class) -> Hir {
     let members = class.ascii();
-    let member = |byte: u8| members >> byte & 1 == 1;
+    let member = |byte: u8| (members >> byte) & 1 == 1;
     let mut ranges = Vec::new();
     let mut byte = 0;
     while byte < 128 {

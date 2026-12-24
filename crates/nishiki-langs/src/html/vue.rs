@@ -271,7 +271,7 @@ impl StringOf {
             Self::Generic => 1,
             Self::Style => 2,
         };
-        u32::from(quote) | owner << 8
+        u32::from(quote) | (owner << 8)
     }
 }
 

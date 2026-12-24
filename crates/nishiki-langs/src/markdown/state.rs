@@ -211,12 +211,12 @@ impl Fence {
 
     /// The fence as a frame's carried value.
     pub(crate) fn carried(self) -> u32 {
-        u32::from(self.delim) << 16 | u32::from(self.len) << 8 | u32::from(self.indent)
+        (u32::from(self.delim) << 16) | (u32::from(self.len) << 8) | u32::from(self.indent)
     }
 
     /// The fence a frame's carried value holds.
     pub(crate) fn from_carried(carried: u32) -> Self {
-        let byte = |shift: u32| u8::try_from(carried >> shift & 0xff).unwrap_or(0);
+        let byte = |shift: u32| u8::try_from((carried >> shift) & 0xff).unwrap_or(0);
         Self {
             delim: byte(16),
             len: byte(8),
