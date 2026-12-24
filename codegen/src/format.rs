@@ -174,24 +174,35 @@ pub(crate) fn abbreviate(first: &str) -> Option<&'static str> {
 
 /// Turns a dot-separated scope name (after any language suffix has been
 /// stripped) into a `PascalCase` enum identifier, splitting each segment on
-/// `seps` and optionally abbreviating its leading `TextMate` category.
-pub(crate) fn scope_ident_split(stripped: &str, seps: &[char], abbreviate_first: bool) -> String {
+/// `seps` and abbreviating its leading `TextMate` category.
+pub(crate) fn scope_ident_split(stripped: &str, seps: &[char]) -> String {
     let mut out = String::with_capacity(stripped.len() + 4);
     for (index, part) in stripped.split('.').enumerate() {
-        push_scope_segment(&mut out, part, seps, abbreviate_first && index == 0);
+        push_scope_segment(
+            &mut out,
+            part,
+            seps,
+            if index == 0 { Segment::First } else { Segment::Later },
+        );
     }
     out
 }
 
+/// Which segment of a scope name is appended.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Segment {
+    /// The `TextMate` category, which is abbreviated.
+    First,
+    /// Any other segment.
+    Later,
+}
+
 /// Appends one dot-delimited scope segment to `out`.
-pub(crate) fn push_scope_segment(
-    out: &mut String,
-    part: &str,
-    seps: &[char],
-    abbreviate_first: bool,
-) {
+pub(crate) fn push_scope_segment(out: &mut String, part: &str, seps: &[char], segment: Segment) {
     for piece in part.split(seps) {
-        if abbreviate_first && let Some(short) = abbreviate(piece) {
+        if segment == Segment::First
+            && let Some(short) = abbreviate(piece)
+        {
             out.push_str(short);
         } else {
             push_capitalized(out, piece);
@@ -201,8 +212,8 @@ pub(crate) fn push_scope_segment(
 
 /// Turns a dot-separated scope name into a `PascalCase` enum identifier,
 /// splitting on `-` and `_` and abbreviating its leading `TextMate` category.
-pub(crate) fn scope_ident_parts(stripped: &str, abbreviate_first: bool) -> String {
-    scope_ident_split(stripped, &['-', '_'], abbreviate_first)
+pub(crate) fn scope_ident_parts(stripped: &str) -> String {
+    scope_ident_split(stripped, &['-', '_'])
 }
 
 /// Appends `piece` with its first Unicode scalar uppercased.
@@ -214,11 +225,20 @@ pub(crate) fn push_capitalized(out: &mut String, piece: &str) {
     }
 }
 
+/// The characters a doc comment may show.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum DocCharset {
+    /// Printable ASCII; any other expression is elided.
+    Ascii,
+    /// Every character.
+    Any,
+}
+
 /// Summarises `regex` for a doc comment line, collapsing newlines, escaping
 /// backticks, and eliding long expressions.
-pub(crate) fn short_doc(regex: &str, ascii_only: bool) -> String {
+pub(crate) fn short_doc(regex: &str, charset: DocCharset) -> String {
     let one = regex.replace('\n', "\\n");
-    let non_printable = if ascii_only {
+    let non_printable = if charset == DocCharset::Ascii {
         !one.bytes().all(|b| (0x20..=0x7e).contains(&b))
     } else {
         false

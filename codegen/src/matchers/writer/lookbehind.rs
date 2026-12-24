@@ -11,12 +11,21 @@ use super::{Next, Predicate, Refusal, Writer, number};
 /// The most runs a lookbehind may spell out.
 const LOOKBEHIND_RUNS: usize = 64;
 
+/// What a lookbehind asserts.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Polarity {
+    /// `(?<!…)`.
+    Negative,
+    /// `(?<=…)`.
+    Positive,
+}
+
 impl Writer {
     /// A lookbehind of fixed runs, each read backwards from the position.
     pub(super) fn lookbehind(
         &mut self,
         node: &Node,
-        negative: bool,
+        polarity: Polarity,
         next: &Next,
     ) -> Result<TokenStream, Refusal> {
         self.lookbehind = true;
@@ -48,7 +57,7 @@ impl Writer {
             tests.push(quote!(#label: { #init #(#steps)* true }));
         }
         let (code, fail) = (next.code(), fail());
-        let fails = if negative { quote!(behind) } else { quote!(!behind) };
+        let fails = if polarity == Polarity::Negative { quote!(behind) } else { quote!(!behind) };
         Ok(quote! {
             let behind = #(#tests)||*;
             if #fails {

@@ -83,7 +83,11 @@ pub(super) fn plan_word_tables(
         let mut bodies = Vec::new();
         let mut words = Vec::new();
         for (pat_idx, pattern) in tables.patterns.iter().enumerate() {
-            if !matches_key_id(&pattern.id, &prefix, spec.deep) {
+            if !matches_key_id(
+                &pattern.id,
+                &prefix,
+                if spec.deep { KeyDepth::Any } else { KeyDepth::One },
+            ) {
                 continue;
             }
             if let Some(list) = &parsed[pat_idx]
@@ -191,9 +195,18 @@ fn collapse_and_validate(
     Ok(())
 }
 
-/// Matches `^<prefix>(At\d+)?$` (when `!deep`) or `^<prefix>(At\d+)*$` (when
-/// `deep`).
-fn matches_key_id(id: &str, prefix: &str, deep: bool) -> bool {
+/// How deep under its key a pattern may be.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum KeyDepth {
+    /// Any number of `At` suffixes.
+    Any,
+    /// At most one.
+    One,
+}
+
+/// Matches `^<prefix>(At\d+)?$`, or `^<prefix>(At\d+)*$` at
+/// [`KeyDepth::Any`].
+fn matches_key_id(id: &str, prefix: &str, depth: KeyDepth) -> bool {
     let Some(mut rest) = id.strip_prefix(prefix) else {
         return false;
     };
@@ -205,7 +218,7 @@ fn matches_key_id(id: &str, prefix: &str, deep: bool) -> bool {
         }
         rest = &after_at[digits..];
         segments += 1;
-        if !deep && segments > 1 {
+        if depth == KeyDepth::One && segments > 1 {
             return false;
         }
     }

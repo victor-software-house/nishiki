@@ -29,6 +29,7 @@ use writer::{ClassFunction, Matcher, Options, Refusal, anchor_test, hex, matcher
 use crate::File;
 use crate::error::Error;
 use crate::header::header;
+use crate::matchers::writer::TextStart;
 use crate::source::Source;
 
 /// A language whose matchers `codegen/` writes.
@@ -135,7 +136,7 @@ fn language(root: &Path, spec: Spec) -> Result<File, Error> {
                     anchor,
                     &format_ident!("self"),
                     &format_ident!("p"),
-                    first_line,
+                    if first_line { TextStart::Tested } else { TextStart::Refused },
                 )
                 .map_err(|Refusal(why)| {
                     Error::Shape(format!(
@@ -185,7 +186,22 @@ fn language(root: &Path, spec: Spec) -> Result<File, Error> {
 
         #tables
     };
-    render_file(source, path, &body, &expressions, has_backrefs)
+    render_file(
+        source,
+        path,
+        &body,
+        &expressions,
+        if has_backrefs { Backreferences::Used } else { Backreferences::Unused },
+    )
+}
+
+/// Whether the tests need back-references.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Backreferences {
+    /// A pattern's end reads its begin's groups.
+    Used,
+    /// None does.
+    Unused,
 }
 
 /// Formats a generated matcher module into a [`File`] with `too_many_lines`
@@ -195,11 +211,11 @@ fn render_file(
     path: &'static str,
     body: &TokenStream,
     expressions: &[TokenStream],
-    has_backrefs: bool,
+    backrefs: Backreferences,
 ) -> Result<File, Error> {
     let expressions = expressions_table(expressions);
     let imports = imports(body);
-    let test_imports = if has_backrefs {
+    let test_imports = if backrefs == Backreferences::Used {
         quote! {
             #[cfg(test)]
             use crate::test_support::differential::{BeginBackref, Expression};

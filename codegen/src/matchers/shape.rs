@@ -7,18 +7,26 @@ use nishiki::unstable::regex::{Anchor, Greediness, Node};
 
 use super::chars::Chars;
 
-/// Adds the boundary characters a match of `node` starts with (`forward =
-/// true`) or ends with (`forward = false`) to `set`, returning true when the
-/// node can match without reading.
-fn edge_chars(node: &Node, set: &mut Chars, forward: bool) -> bool {
+/// The edge of a match whose characters are read.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Edge {
+    /// Where it starts.
+    Start,
+    /// Where it ends.
+    End,
+}
+
+/// Adds the characters at `edge` of a match of `node` to `set`.
+/// Returns true when the node can match without reading.
+fn edge_chars(node: &Node, set: &mut Chars, edge: Edge) -> bool {
     match node {
         Node::Lookaround {
             ahead: true,
             negative: false,
             node,
-        } if forward => {
+        } if edge == Edge::Start => {
             let mut inner = Chars::default();
-            if edge_chars(node, &mut inner, true) {
+            if edge_chars(node, &mut inner, Edge::Start) {
                 return true;
             }
             set.add(&inner);
@@ -44,13 +52,18 @@ fn edge_chars(node: &Node, set: &mut Chars, forward: bool) -> bool {
             set.add(&Chars::all());
             true
         }
-        Node::Sequence(items) if forward => items.iter().all(|item| edge_chars(item, set, true)),
-        Node::Sequence(items) => items.iter().rev().all(|item| edge_chars(item, set, false)),
+        Node::Sequence(items) if edge == Edge::Start => {
+            items.iter().all(|item| edge_chars(item, set, Edge::Start))
+        }
+        Node::Sequence(items) => items
+            .iter()
+            .rev()
+            .all(|item| edge_chars(item, set, Edge::End)),
         Node::Alternation(alts) | Node::Folds(alts) => alts
             .iter()
-            .fold(false, |empty, alt| edge_chars(alt, set, forward) | empty),
-        Node::Repeat { node, min, .. } => edge_chars(node, set, forward) || *min == 0,
-        Node::Group { node, .. } | Node::Atomic(node) => edge_chars(node, set, forward),
+            .fold(false, |empty, alt| edge_chars(alt, set, edge) | empty),
+        Node::Repeat { node, min, .. } => edge_chars(node, set, edge) || *min == 0,
+        Node::Group { node, .. } | Node::Atomic(node) => edge_chars(node, set, edge),
     }
 }
 
@@ -59,7 +72,7 @@ fn edge_chars(node: &Node, set: &mut Chars, forward: bool) -> bool {
 /// It works on characters, not lead bytes: `\w` and `\s` share every
 /// non-ASCII lead byte, but no character.
 pub(super) fn first_chars(node: &Node, set: &mut Chars) -> bool {
-    edge_chars(node, set, true)
+    edge_chars(node, set, Edge::Start)
 }
 
 /// Adds the characters a match of `node` can end with to `set`.
@@ -67,7 +80,7 @@ pub(super) fn first_chars(node: &Node, set: &mut Chars) -> bool {
 /// A lookaround and an anchor read nothing, so the character before them is
 /// the one before the node.
 fn last_chars(node: &Node, set: &mut Chars) -> bool {
-    edge_chars(node, set, false)
+    edge_chars(node, set, Edge::End)
 }
 
 /// The one-sided test that replaces a `\b` or `\B` when one side is settled.
@@ -83,6 +96,15 @@ pub(super) enum WordTest {
     WordBefore,
 }
 
+/// A word anchor.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum WordAnchor {
+    /// `\b`.
+    Boundary,
+    /// `\B`.
+    Inside,
+}
+
 /// A one-sided test for `\b` or `\B`, when one side of it is settled.
 ///
 /// - `before` are the nodes before the anchor in its sequence. When they must
@@ -92,7 +114,7 @@ pub(super) enum WordTest {
 ///
 /// When every such character is a `\w`, or none is, that side is known.
 /// The test then reads only the other side.
-pub(super) fn word_test(boundary: bool, before: &[Node], after: &Follow) -> Option<WordTest> {
+pub(super) fn word_test(anchor: WordAnchor, before: &[Node], after: &Follow) -> Option<WordTest> {
     let mut last = Chars::default();
     let reads_before = !before.iter().rev().all(|node| last_chars(node, &mut last));
     let reads_after = !after.always && !after.empty;
@@ -109,10 +131,12 @@ pub(super) fn word_test(boundary: bool, before: &[Node], after: &Follow) -> Opti
         (None, None)
     };
     match (at_word, before_word) {
-        (Some(word_wanted), _) => {
-            Some(if word_wanted == boundary { WordTest::WordAt } else { WordTest::NoWordAt })
-        }
-        (None, Some(word_wanted)) => Some(if word_wanted == boundary {
+        (Some(word_wanted), _) => Some(if word_wanted == (anchor == WordAnchor::Boundary) {
+            WordTest::WordAt
+        } else {
+            WordTest::NoWordAt
+        }),
+        (None, Some(word_wanted)) => Some(if word_wanted == (anchor == WordAnchor::Boundary) {
             WordTest::WordBefore
         } else {
             WordTest::NoWordBefore
@@ -130,6 +154,15 @@ pub(super) struct Follow {
     pub(super) first: Chars,
     /// What follows can succeed without reading, under some condition.
     pub(super) empty: bool,
+}
+
+/// What a turn of a repeat reads.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Turn {
+    /// It can match without reading.
+    MayBeEmpty,
+    /// It reads a character.
+    Reads,
 }
 
 impl Follow {
@@ -173,13 +206,13 @@ impl Follow {
     }
 
     /// What follows a turn of a repeat whose body starts with `set`.
-    pub(super) fn after_turn(&self, set: &Chars, empty: bool) -> Follow {
+    pub(super) fn after_turn(&self, set: &Chars, turn: Turn) -> Follow {
         let mut first = set.clone();
         first.add(&self.first);
         Follow {
             always: false,
             first,
-            empty: self.empty || self.always || empty,
+            empty: self.empty || self.always || turn == Turn::MayBeEmpty,
         }
     }
 }
@@ -278,7 +311,11 @@ pub(super) fn unique(node: &Node, follow: &Follow) -> bool {
             let (set, empty) = first_of(node);
             let fixed = *max == Some(*min);
             let longest = *greediness == Greediness::Greedy && !empty && follow.shuns(&set);
-            (fixed || longest) && unique(node, &follow.after_turn(&set, empty))
+            (fixed || longest)
+                && unique(
+                    node,
+                    &follow.after_turn(&set, if empty { Turn::MayBeEmpty } else { Turn::Reads }),
+                )
         }
     }
 }

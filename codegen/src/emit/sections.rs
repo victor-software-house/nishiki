@@ -16,7 +16,7 @@ use super::{
     EmitSpec, EnumLint, RuleOrder, ScopeFormat, build_arms, is_gated_pattern, resolve_spec_embed,
     scope_list_len, simple, write_scope_list, write_scope_list_at,
 };
-use crate::format::{pack_variants, short_doc};
+use crate::format::{DocCharset, pack_variants, short_doc};
 
 const RULE_ENUM_HEADER: &str = indoc!(
     r"
@@ -349,7 +349,7 @@ pub(super) fn write_patterns(
 ) {
     out.push_str(PATTERN_ENUM_HEADER);
     for pattern in &tables.patterns {
-        let summary = short_doc(&pattern.regex, true);
+        let summary = short_doc(&pattern.regex, DocCharset::Ascii);
         let _ = writeln!(out, "    /// The {} `{summary}`.", pattern.act.role());
         if let Some(gated) = spec.gated_patterns
             && gated.ids.contains(&pattern.id.as_str())

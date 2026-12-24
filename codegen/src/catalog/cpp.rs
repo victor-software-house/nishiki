@@ -12,15 +12,16 @@ use nishiki::unstable::codegen::tables::{Act, Pattern, Rule, Tables};
 use super::{cpp_types, flatten_shipped};
 use crate::File;
 use crate::emit::simple::{
-    ScopeRow, ScopeTemplate, max_capture_group, plain_captures, render_scope_file,
-    write_end_and_backref, write_pattern_slice_field, write_rule_definition_method,
-    write_simple_starts,
+    CaptureScan, ListLayout, ScopeRow, ScopeTemplate, max_capture_group, plain_captures,
+    render_scope_file, write_end_and_backref, write_pattern_slice_field,
+    write_rule_definition_method, write_simple_starts,
 };
 use crate::emit::template::{
     ScImplTemplate, close_block, push_field, render_template, write_indented,
 };
 use crate::emit::{
-    build_arms, write_groups_assert_const, write_match_method, write_rule_codes_bits,
+    After, OneBlank, build_arms, write_groups_assert_const, write_match_method,
+    write_rule_codes_bits,
 };
 use crate::error::Error;
 use crate::format::scope_ident_split;
@@ -77,7 +78,7 @@ fn parse_cpp_scope(part: &str) -> CppScope<'_> {
 
 /// Derives a C++ scope identifier (keeps `.cpp` and splits on `[-_()$]`).
 fn cpp_scope_ident(name: &str) -> String {
-    scope_ident_split(name, &['-', '_', '(', ')', '$'], true)
+    scope_ident_split(name, &['-', '_', '(', ')', '$'])
 }
 
 /// Collects every fixed scope referenced by `tables`, numbering
@@ -152,7 +153,7 @@ fn emit_scope_file(scopes: &HashMap<&str, String>) -> Result<String, Error> {
         .collect();
     let entries = sorted
         .into_iter()
-        .map(|(ident, name)| ScopeRow::new(None, ident.to_owned(), format!("{name:?}"), true))
+        .map(|(ident, name)| ScopeRow::new(None, ident.to_owned(), format!("{name:?}")))
         .collect();
     render_scope_file(&ScopeTemplate {
         header_lines: &[
@@ -288,9 +289,9 @@ fn write_rule_def(buf: &mut String, rule: &Rule, tables: &Tables, scopes: &HashM
         let mut combined = Vec::with_capacity(rule.patterns.len() + 1);
         combined.extend_from_slice(&rule.patterns);
         combined.push(end_idx);
-        write_pattern_slice_field(buf, &combined, tables, true);
+        write_pattern_slice_field(buf, &combined, tables, ListLayout::Packed);
     } else {
-        write_pattern_slice_field(buf, &rule.patterns, tables, true);
+        write_pattern_slice_field(buf, &rule.patterns, tables, ListLayout::Packed);
     }
     buf.push_str("            }");
 }
@@ -414,11 +415,11 @@ fn write_pattern_def(
 }
 
 fn write_starts_and_footer(out: &mut String, tables: &Tables) -> Result<(), Error> {
-    write_simple_starts(out, tables, BackrefStart::Quote, false)?;
+    write_simple_starts(out, tables, BackrefStart::Quote, OneBlank::Omitted)?;
     write_rule_codes_bits(out, "Cpp", "CPP", 9)?;
     out.push('\n');
-    let max_group = max_capture_group(tables, true);
-    write_groups_assert_const(out, max_group + 1, "Cpp", false)
+    let max_group = max_capture_group(tables, CaptureScan::WithNested);
+    write_groups_assert_const(out, max_group + 1, "Cpp", After::Nothing)
 }
 
 fn write_sc_list(buf: &mut String, names: &[String], scopes: &HashMap<&str, String>) {

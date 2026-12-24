@@ -8,6 +8,7 @@ use super::super::chars::Chars;
 use super::super::exit::{fail, resolve};
 use super::super::shape::{Follow, first_of, one_character_set, unique};
 use super::{Next, OneCharacter, Path, Refusal, Writer};
+use crate::matchers::shape::Turn;
 
 /// The turn counter of a lazy repeat, and the statement that counts a turn.
 /// A repeat with no least and no most turns reads no count, so it has none.
@@ -287,7 +288,12 @@ impl Writer {
                 #code
             });
         }
-        if !follow.always && !unique(node, &follow.after_turn(&set, empty)) {
+        if !follow.always
+            && !unique(
+                node,
+                &follow.after_turn(&set, if empty { Turn::MayBeEmpty } else { Turn::Reads }),
+            )
+        {
             return Err(Refusal(
                 "a repeated group whose turn can match more than one way".to_owned(),
             ));

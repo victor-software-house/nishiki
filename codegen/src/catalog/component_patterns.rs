@@ -13,11 +13,11 @@ use super::component_emit::CompEmitOpts;
 use super::component_ir::{CompAct, CompPattern, CompScope, CompWalker};
 use crate::emit::template::{close_block, push_field};
 use crate::emit::{
-    build_arms, end_backref, write_groups_assert_const, write_match_method, write_rule_codes,
-    write_start, write_start_impl,
+    After, OneBlank, build_arms, end_backref, write_groups_assert_const, write_match_method,
+    write_rule_codes, write_start, write_start_impl,
 };
 use crate::error::Error;
-use crate::format::{scope_ident_parts, short_doc};
+use crate::format::{DocCharset, scope_ident_parts, short_doc};
 
 pub(super) fn write_patterns_section(
     out: &mut String,
@@ -44,7 +44,7 @@ pub(super) fn write_patterns_section(
                 CompAct::End => "end",
                 CompAct::While => "while",
             };
-            let doc = short_doc(&pattern.regex, false);
+            let doc = short_doc(&pattern.regex, DocCharset::Any);
             let _ = writeln!(out, "    /// The {role} `{doc}`.");
         }
         let _ = writeln!(out, "    {},", pattern.id);
@@ -70,7 +70,7 @@ pub(super) fn write_patterns_section(
         &walker.patterns,
         |p| p.id.as_str(),
         |_| None,
-        |_, pattern, buf| write_pattern_def(buf, pattern, opts.dynamic_sc),
+        |_, pattern, buf| write_pattern_def(buf, pattern, opts.scope_source),
     );
     write_match_method(
         out,
@@ -106,13 +106,13 @@ pub(super) fn write_patterns_section(
     close_block(out);
 }
 
-fn write_pattern_def(buf: &mut String, pattern: &CompPattern, dynamic_sc: bool) {
+fn write_pattern_def(buf: &mut String, pattern: &CompPattern, scope_source: ScopeSource) {
     buf.push_str("PatternDefinition {\n");
     push_field(buf, "act");
     match &pattern.act {
         CompAct::Match(names) => {
             buf.push_str("Act::Match(");
-            write_comp_scopes(buf, names, dynamic_sc);
+            write_comp_scopes(buf, names, scope_source);
             buf.push(')');
         }
         CompAct::Begin(rule) => {
@@ -120,7 +120,7 @@ fn write_pattern_def(buf: &mut String, pattern: &CompPattern, dynamic_sc: bool) 
         }
         CompAct::End => buf.push_str("Act::End"),
         CompAct::While => {
-            buf.push_str(if dynamic_sc {
+            buf.push_str(if scope_source == ScopeSource::Dynamic {
                 "Act::Match(Sc::NO_SCOPES)"
             } else {
                 "Act::Match(S::NO_SCOPES)"
@@ -134,7 +134,7 @@ fn write_pattern_def(buf: &mut String, pattern: &CompPattern, dynamic_sc: bool) 
         buf.push_str("                captures: &[\n");
         for (group, names) in &pattern.captures {
             let _ = write!(buf, "                    ({group}, ");
-            write_comp_scopes(buf, names, dynamic_sc);
+            write_comp_scopes(buf, names, scope_source);
             buf.push_str("),\n");
         }
         buf.push_str("                ],\n");
@@ -172,8 +172,8 @@ pub(super) fn write_starts_and_footer(
     write_start_impl(
         out,
         &start_arms,
-        words_at_start,
-        false,
+        words_at_start.into(),
+        OneBlank::Omitted,
         &tables,
         BackrefStart::Quote,
     )?;
@@ -208,18 +208,31 @@ pub(super) fn write_starts_and_footer(
         })
         .max()
         .unwrap_or(0);
-    write_groups_assert_const(out, max_group + 1, opts.engine, true)?;
+    write_groups_assert_const(out, max_group + 1, opts.engine, After::BlankLine)?;
     write_rule_codes(out, opts.engine, opts.table)
 }
 
-pub(super) fn write_comp_scopes(buf: &mut String, names: &[CompScope], dynamic_sc: bool) {
+/// The type of a generated scope list.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum ScopeSource {
+    /// `Sc`, which can also be built from a capture.
+    Dynamic,
+    /// `S` alone.
+    Fixed,
+}
+
+pub(super) fn write_comp_scopes(buf: &mut String, names: &[CompScope], scope_source: ScopeSource) {
     if names.is_empty() {
-        buf.push_str(if dynamic_sc { "Sc::NO_SCOPES" } else { "S::NO_SCOPES" });
+        buf.push_str(if scope_source == ScopeSource::Dynamic {
+            "Sc::NO_SCOPES"
+        } else {
+            "S::NO_SCOPES"
+        });
         return;
     }
     let formatted: Vec<String> = names
         .iter()
-        .map(|s| match (dynamic_sc, s) {
+        .map(|s| match (scope_source == ScopeSource::Dynamic, s) {
             (false, CompScope::Fixed(ident)) => format!("S::{ident}"),
             (true, CompScope::Fixed(ident)) => format!("Sc::S(S::{ident})"),
             (_, CompScope::Group(prefix, group, suffix)) => {
@@ -255,7 +268,7 @@ pub(super) fn scope_ident(name: &str, suffix: &str) -> String {
         .strip_suffix(suffix)
         .and_then(|head| head.strip_suffix('.'))
         .unwrap_or(name);
-    scope_ident_parts(stripped, true)
+    scope_ident_parts(stripped)
 }
 
 pub(super) fn has_dollar_digit(text: &str) -> bool {

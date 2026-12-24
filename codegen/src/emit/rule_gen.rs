@@ -18,8 +18,9 @@ use super::scopes::write_formatted_scopes;
 use super::simple::{ScopeRow, ScopeTemplate, render_scope_file};
 use super::template::{GrammarHeaderTemplate, ScImplTemplate, render_template};
 use super::{EmbedSpec, ScopeRef, end_backref, match_embed_scope, parse_scope_ref, resolve_embed};
+use crate::emit::{BaseSlots, GroupScope};
 use crate::error::Error;
-use crate::format::{scope_ident_split, short_doc};
+use crate::format::{DocCharset, scope_ident_split, short_doc};
 
 const RG_NESTED_STRUCT: &str = indoc!(
     r"
@@ -42,7 +43,7 @@ fn rg_scope_ident(name: &str, suffix: &str) -> String {
         .strip_suffix(suffix)
         .and_then(|head| head.strip_suffix('.'))
         .unwrap_or(name);
-    scope_ident_split(stripped, &['-', '_', '(', ')', '$'], true)
+    scope_ident_split(stripped, &['-', '_', '(', ')', '$'])
 }
 
 /// Collects every fixed scope referenced by `tables`, numbering collisions as
@@ -123,7 +124,7 @@ pub(crate) fn rule_gen_scope_file(
     ];
     let entries = pairs
         .into_iter()
-        .map(|(ident, name)| ScopeRow::new(None, ident.to_owned(), format!(r#""{name}""#), true))
+        .map(|(ident, name)| ScopeRow::new(None, ident.to_owned(), format!(r#""{name}""#)))
         .collect();
     render_scope_file(&ScopeTemplate {
         header_lines: &header_lines,
@@ -162,7 +163,11 @@ pub(crate) fn rule_gen_grammar_file(
     let has_base_slots = tables.rules.iter().any(|rule| rule.base_patterns.is_some());
     let mut out =
         String::with_capacity(tables.patterns.len() * 380 + tables.rules.len() * 192 + 4096);
-    write_rg_header(&mut out, spec, has_group)?;
+    write_rg_header(
+        &mut out,
+        spec,
+        if has_group { GroupScope::Present } else { GroupScope::Absent },
+    )?;
     write_rg_rules(&mut out, tables, &order, &scopes, &backrefs, spec);
     if has_base_slots {
         write_base_definitions(&mut out, tables, &order, &scopes, &backrefs, spec);
@@ -173,7 +178,12 @@ pub(crate) fn rule_gen_grammar_file(
     write_rx_section(&mut out, tables, spec, shared_tables)?;
     write_rg_starts(&mut out, tables, spec)?;
     let max_group = max_rg_group(tables, &backrefs, spec);
-    write_rg_codes_and_groups(&mut out, spec, has_base_slots, max_group)?;
+    write_rg_codes_and_groups(
+        &mut out,
+        spec,
+        if has_base_slots { BaseSlots::Used } else { BaseSlots::Unused },
+        max_group,
+    )?;
     Ok(out)
 }
 
@@ -199,18 +209,37 @@ fn stateful_first_order(tables: &Tables) -> Vec<usize> {
     order
 }
 
+/// The includes that can name an embedded grammar.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Includes {
+    /// Only the rule's own.
+    Direct,
+    /// Those its includes lead to as well.
+    Transitive,
+}
+
+impl Includes {
+    /// The includes of a rule whose end repeats the group `backref`.
+    pub(super) const fn after(backref: Option<u8>) -> Self {
+        match backref {
+            Some(_) => Self::Direct,
+            None => Self::Transitive,
+        }
+    }
+}
+
 /// Resolves the matching [`EmbedSpec`] for a `rule_gen` rule, checking direct
 /// embeds first and falling back to transitive includes only when the rule has
 /// no end backreference.
 pub(super) fn resolve_rule_gen_embed<'a>(
     rule: &Rule,
     embeds: &'a [EmbedSpec],
-    has_backref: bool,
+    includes: Includes,
 ) -> Option<&'a EmbedSpec> {
     if let Some(direct) = resolve_embed(rule, embeds) {
         return Some(direct);
     }
-    if has_backref {
+    if includes == Includes::Direct {
         return None;
     }
     match_embed_scope(rule, rule.transitive_embed.as_deref()?, embeds)
@@ -243,20 +272,29 @@ fn collect_rg_backrefs(
         .collect()
 }
 
+/// Where in its sentence a regex is shown.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum DocPosition {
+    /// It starts the sentence.
+    Start,
+    /// Words are before it.
+    Middle,
+}
+
 /// Formats a regex for a doc comment, eliding long or non-ASCII expressions.
-pub(super) fn format_doc_shown(regex: &str, capitalize: bool) -> String {
+pub(super) fn format_doc_shown(regex: &str, position: DocPosition) -> String {
     if regex.is_empty() {
-        return if capitalize {
+        return if position == DocPosition::Start {
             "The empty expression".to_owned()
         } else {
             "the empty expression".to_owned()
         };
     }
-    format!("`{}`", short_doc(regex, true))
+    format!("`{}`", short_doc(regex, DocCharset::Ascii))
 }
 
 /// Writes the header, `Sc` enum, and `Nested` struct of a `rule_gen` grammar.
-fn write_rg_header(out: &mut String, spec: &RuleGenSpec, has_group: bool) -> Result<(), Error> {
+fn write_rg_header(out: &mut String, spec: &RuleGenSpec, group: GroupScope) -> Result<(), Error> {
     render_template(
         out,
         &GrammarHeaderTemplate {
@@ -275,7 +313,7 @@ fn write_rg_header(out: &mut String, spec: &RuleGenSpec, has_group: bool) -> Res
         &ScImplTemplate {
             enum_doc: "A scope of a rule or a capture group.",
             fixed_doc: "A fixed scope.",
-            has_group,
+            has_group: group == GroupScope::Present,
             group_doc: &["A scope built from a prefix, capture group text, and suffix."],
             code_doc: &["The code that keys a list of scopes made with `scopes!`."],
             as_reason: "a fieldless `repr(u16)` enum has no `From` impl for its discriminant",

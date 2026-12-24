@@ -180,23 +180,32 @@ fn text_anchor() -> Refusal {
     Refusal("a text anchor, such as `\\A`, which the line's lexer cannot test".to_owned())
 }
 
+/// How `\A` is written.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum TextStart {
+    /// `\A` reads the lexer's `first_line`.
+    Tested,
+    /// The grammar does not mark its first line, so `\A` is an error.
+    Refused,
+}
+
 /// The test of `anchor` at `pos`, on the lexer `lx`.
 ///
 /// # Errors
 ///
-/// [`text_anchor`] for `\z`, and for `\A` when `first_line` is false.
+/// [`text_anchor`] for `\z`, and for `\A` with [`TextStart::Refused`].
 pub(super) fn anchor_test(
     anchor: Anchor,
     lx: &Ident,
     pos: &Ident,
-    first_line: bool,
+    text_start: TextStart,
 ) -> Result<TokenStream, Refusal> {
     Ok(match anchor {
         Anchor::LineStart => quote!(#pos == 0),
         Anchor::LineEnd | Anchor::TextEndOrFinalNewline => {
             quote!(#pos == #lx.s.len() || (#lx.nl && #pos == #lx.s.len() + 1))
         }
-        Anchor::TextStart if first_line => quote!(#pos == 0 && #lx.first_line),
+        Anchor::TextStart if text_start == TextStart::Tested => quote!(#pos == 0 && #lx.first_line),
         Anchor::TextStart | Anchor::TextEnd => return Err(text_anchor()),
         Anchor::LastMatchEnd => quote!(#lx.g && #pos == #lx.pos),
         Anchor::WordBoundary => quote!(#lx.boundary(#pos)),
@@ -208,14 +217,14 @@ pub(super) fn anchor_test(
 ///
 /// # Errors
 ///
-/// [`text_anchor`] for `\z`, and for `\A` when `first_line` is false.
-fn anchor_fails(anchor: Anchor, first_line: bool) -> Result<TokenStream, Refusal> {
+/// [`text_anchor`] for `\z`, and for `\A` with [`TextStart::Refused`].
+fn anchor_fails(anchor: Anchor, text_start: TextStart) -> Result<TokenStream, Refusal> {
     Ok(match anchor {
         Anchor::LineStart => quote!(pos != 0),
         Anchor::LineEnd | Anchor::TextEndOrFinalNewline => {
             quote!(pos != lx.s.len() && (!lx.nl || pos != lx.s.len() + 1))
         }
-        Anchor::TextStart if first_line => quote!(pos != 0 || !lx.first_line),
+        Anchor::TextStart if text_start == TextStart::Tested => quote!(pos != 0 || !lx.first_line),
         Anchor::TextStart | Anchor::TextEnd => return Err(text_anchor()),
         Anchor::LastMatchEnd => quote!(!lx.g || pos != lx.pos),
         Anchor::WordBoundary => quote!(!lx.boundary(pos)),

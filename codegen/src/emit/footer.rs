@@ -85,11 +85,35 @@ pub(super) fn write_starts(
     write_start_impl(
         out,
         &start_arms,
-        words_at_start,
-        spec.one_blank,
+        words_at_start.into(),
+        if spec.one_blank { OneBlank::Written } else { OneBlank::Omitted },
         tables,
         spec.backref_start,
     )
+}
+
+/// Whether the scan looks for the starts of words.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum WordStarts {
+    /// A pattern starts only where a word does.
+    Used,
+    /// None does.
+    Unused,
+}
+
+impl From<bool> for WordStarts {
+    fn from(used: bool) -> Self {
+        if used { Self::Used } else { Self::Unused }
+    }
+}
+
+/// Whether `takes_one_blank` is written.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum OneBlank {
+    /// For a grammar that skips to the last blank of a run.
+    Written,
+    /// For every other one.
+    Omitted,
 }
 
 /// Shared body for `impl Pattern { fn start; const WORDS_AT_START; }` and
@@ -97,8 +121,8 @@ pub(super) fn write_starts(
 pub(crate) fn write_start_impl(
     out: &mut String,
     start_arms: &str,
-    words_at_start: bool,
-    one_blank: bool,
+    word_starts: WordStarts,
+    one_blank: OneBlank,
     tables: &Tables,
     backref: BackrefStart,
 ) -> Result<(), Error> {
@@ -115,12 +139,14 @@ pub(crate) fn write_start_impl(
     let mut block = String::new();
     render_template(
         &mut block,
-        &WordsAtStartTemplate { words_at_start },
+        &WordsAtStartTemplate {
+            words_at_start: word_starts == WordStarts::Used,
+        },
         "words_at_start",
     )?;
     write_indented(out, 4, &block);
     close_block(out);
-    if one_blank {
+    if one_blank == OneBlank::Written {
         write_one_blank(out, tables, backref);
     }
     Ok(())
@@ -299,7 +325,16 @@ pub(super) fn write_groups_assert(
         .max()
         .unwrap_or(0);
     let needed = pattern_max.max(backref_max).max(rule_dyn_max) + 1;
-    write_groups_assert_const(out, needed, spec.engine, true)
+    write_groups_assert_const(out, needed, spec.engine, After::BlankLine)
+}
+
+/// What follows a generated item.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum After {
+    /// A blank line, as more items follow.
+    BlankLine,
+    /// The file ends.
+    Nothing,
 }
 
 /// Writes `const _: () = assert!(needed <= <Engine as rules::Grammar>::GROUPS,
@@ -308,14 +343,14 @@ pub(crate) fn write_groups_assert_const(
     out: &mut String,
     needed: usize,
     engine: &str,
-    trailing_blank: bool,
+    after: After,
 ) -> Result<(), Error> {
     let rendered = GroupsAssertTemplate { needed, engine }
         .render()
         .map_err(|err| Error::Shape(format!("groups_assert ({engine}): {err}")))?;
     out.push_str(&rendered);
     out.push('\n');
-    if trailing_blank {
+    if after == After::BlankLine {
         out.push('\n');
     }
     Ok(())
@@ -324,7 +359,16 @@ pub(crate) fn write_groups_assert_const(
 /// Writes `impl Rule { code; from_code }` and `impl rules::Tabled for
 /// <Engine>`.
 pub(crate) fn write_rule_codes(out: &mut String, engine: &str, table: &str) -> Result<(), Error> {
-    write_rule_codes_impl(out, engine, table, false)
+    write_rule_codes_impl(out, engine, table, BaseSlots::Unused)
+}
+
+/// Whether the grammar has `$base` slots.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum BaseSlots {
+    /// A rule has a `$base` include.
+    Used,
+    /// None has.
+    Unused,
 }
 
 /// Writes `impl Rule { code; from_code }` and `impl rules::Tabled for <Engine>`
@@ -333,7 +377,7 @@ pub(super) fn write_rule_codes_impl(
     out: &mut String,
     engine: &str,
     table: &str,
-    has_base_slots: bool,
+    base_slots: BaseSlots,
 ) -> Result<(), Error> {
     let rendered = RuleCodesTemplate {
         high_desc: "byte",
@@ -344,7 +388,7 @@ pub(super) fn write_rule_codes_impl(
         high_hex: "0xff00".to_owned(),
         low_hex: "0xff".to_owned(),
         engine,
-        has_base_slots,
+        has_base_slots: base_slots == BaseSlots::Used,
     }
     .render()
     .map_err(|err| Error::Shape(format!("rule_codes ({engine}): {err}")))?;

@@ -8,7 +8,7 @@ use nishiki::unstable::codegen::GenerateError;
 use nishiki::unstable::codegen::tables::Tables;
 
 use super::{EmitSpec, NestedCaptures, ScopeFormat, ScopeNaming, is_gated_pattern};
-use crate::format::{push_scope_segment, scope_ident_parts};
+use crate::format::{Segment, push_scope_segment, scope_ident_parts};
 
 /// A scope reference: either a fixed `S` variant or a dynamic `Sc::Group`.
 pub(super) enum ScopeRef<'a> {
@@ -68,7 +68,12 @@ fn scope_ident(name: &str, suffix: &str, naming: ScopeNaming) -> String {
                 saw_suffix = true;
                 continue;
             }
-            push_scope_segment(&mut out, part, &['-', '_'], emitted == 0);
+            push_scope_segment(
+                &mut out,
+                part,
+                &['-', '_'],
+                if emitted == 0 { Segment::First } else { Segment::Later },
+            );
             emitted += 1;
         }
         if !saw_suffix {
@@ -99,7 +104,7 @@ fn scope_ident(name: &str, suffix: &str, naming: ScopeNaming) -> String {
             },
         },
     };
-    let mut out = scope_ident_parts(stripped, true);
+    let mut out = scope_ident_parts(stripped);
     out.push_str(appended);
     if out.is_empty() {
         out.push_str("Plain");
@@ -107,11 +112,20 @@ fn scope_ident(name: &str, suffix: &str, naming: ScopeNaming) -> String {
     out
 }
 
+/// When a scope name is in use.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Gate {
+    /// Only with a feature.
+    Feature,
+    /// In every build.
+    Always,
+}
+
 /// Records one scope name into the `(by_name, by_ident, ungated)` maps,
 /// resolving suffix collisions according to `spec.scope_naming`.
 fn register_scope<'a>(
     name: &'a str,
-    gated: bool,
+    gate: Gate,
     spec: &EmitSpec,
     by_name: &mut HashMap<&'a str, String>,
     by_ident: &mut HashMap<String, &'a str>,
@@ -122,7 +136,7 @@ fn register_scope<'a>(
     {
         return Ok(());
     }
-    if !gated {
+    if gate == Gate::Always {
         ungated.insert(name);
     }
     if by_name.contains_key(name) {
@@ -188,10 +202,24 @@ pub(super) fn collect_scopes<'a>(
     ungated.insert(grammar_scope);
     for rule in &tables.rules {
         for name in &rule.name {
-            register_scope(name, false, spec, &mut by_name, &mut by_ident, &mut ungated)?;
+            register_scope(
+                name,
+                Gate::Always,
+                spec,
+                &mut by_name,
+                &mut by_ident,
+                &mut ungated,
+            )?;
         }
         for name in &rule.content {
-            register_scope(name, false, spec, &mut by_name, &mut by_ident, &mut ungated)?;
+            register_scope(
+                name,
+                Gate::Always,
+                spec,
+                &mut by_name,
+                &mut by_ident,
+                &mut ungated,
+            )?;
         }
     }
     let collect_children = matches!(
@@ -204,17 +232,38 @@ pub(super) fn collect_scopes<'a>(
     for pattern in &tables.patterns {
         let gated = is_gated_pattern(&pattern.id, spec);
         for name in &pattern.name {
-            register_scope(name, gated, spec, &mut by_name, &mut by_ident, &mut ungated)?;
+            register_scope(
+                name,
+                if gated { Gate::Feature } else { Gate::Always },
+                spec,
+                &mut by_name,
+                &mut by_ident,
+                &mut ungated,
+            )?;
         }
         for (_, names) in &pattern.captures {
             for name in names {
-                register_scope(name, gated, spec, &mut by_name, &mut by_ident, &mut ungated)?;
+                register_scope(
+                    name,
+                    if gated { Gate::Feature } else { Gate::Always },
+                    spec,
+                    &mut by_name,
+                    &mut by_ident,
+                    &mut ungated,
+                )?;
             }
         }
         if collect_children {
             for hand in &pattern.hand_nested {
                 for name in &hand.child_scopes {
-                    register_scope(name, gated, spec, &mut by_name, &mut by_ident, &mut ungated)?;
+                    register_scope(
+                        name,
+                        if gated { Gate::Feature } else { Gate::Always },
+                        spec,
+                        &mut by_name,
+                        &mut by_ident,
+                        &mut ungated,
+                    )?;
                 }
             }
         }
@@ -222,7 +271,7 @@ pub(super) fn collect_scopes<'a>(
     for name in extra_scopes {
         register_scope(
             name.as_str(),
-            false,
+            Gate::Always,
             spec,
             &mut by_name,
             &mut by_ident,
