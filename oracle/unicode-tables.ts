@@ -5,9 +5,9 @@
 //
 // Usage: bun oracle/unicode-tables.ts
 // `mise run check:unicode-tables` runs it and fails when a file it writes changes.
-import { type RegexEngine } from "shiki@4.6.1";
-import { createOnigurumaEngine } from "shiki@4.6.1/engine/oniguruma";
-import wasm from "shiki@4.6.1/wasm";
+import { type RegexEngine } from "shiki@4.6.2";
+import { createOnigurumaEngine } from "shiki@4.6.2/engine/oniguruma";
+import wasm from "shiki@4.6.2/wasm";
 import { bundledOniguruma, rangeNotation, type UnicodeSetsFacts, writeFacts } from "./facts.ts";
 import { type PointText, pointText, scalarValues } from "./scalars.ts";
 

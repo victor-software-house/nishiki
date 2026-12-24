@@ -2,7 +2,7 @@
 name = "nishiki-compare-lumis"
 version = "0.0.0"
 edition = "2024"
-rust-version = "1.100.0"
+rust-version = "1.100.1"
 description = "Isolated lumis comparator harness (lumis vendors C tree-sitter symbols)"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/victor-software-house/nishiki"
@@ -16,7 +16,7 @@ publish = false
 nishiki = { path = "../../../crates/nishiki", features = ["textmate", "json"] }
 nishiki-themes = { path = "../../../crates/nishiki-themes" }
 nishiki-bench = { path = "../.." }
-lumis = { version = "0.19.7", default-features = false, features = [
+lumis = { version = "0.19.9", default-features = false, features = [
   "lang-asm",
   "lang-astro",
   "lang-bash",

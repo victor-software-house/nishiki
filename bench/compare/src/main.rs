@@ -299,7 +299,7 @@ fn print_head(options: &Options) {
                 "{} fresh processes for setup and first document; ",
                 options.cold
             );
-            println!("colours against Shiki 4.6.1, github-dark");
+            println!("colours against Shiki 4.6.2, github-dark");
             println!();
             println!(
                 "{}",

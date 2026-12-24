@@ -3331,7 +3331,7 @@ export const inputs: Input[] = [
   { lang: "zig", name: "zls-offsets", url: `${zls}/src/offsets.zig` },
 ];
 
-/** The fidelity input of each language Shiki 4.6.1 has no sample for.
+/** The fidelity input of each language Shiki 4.6.2 has no sample for.
  * `tests/oracle/SOURCES.md` records their licences. */
 export const standIns: Record<string, string> = {
   "git-commit": `${vscodeColorizeFixtures}/COMMIT_EDITMSG`,

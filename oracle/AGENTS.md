@@ -42,7 +42,7 @@ Rules for the Shiki oracle, beside the root guide's invariants.
      Fidelity covers text being edited.
      A waiver is only for a unit no document can reach.
 
-7. Scripts are TypeScript run by Bun, with each import pinned to an exact version, such as `shiki@4.6.1`.
+7. Scripts are TypeScript run by Bun, with each import pinned to an exact version, such as `shiki@4.6.2`.
    - The repository's [`package.json`](../package.json) names each package any script imports, at that version.
    - [`bun.lock`](../bun.lock) pins every package below them, such as Shiki's `@shikijs/vscode-textmate ^10.1.0`.
      Bun's auto-install reads it for every script in the repository, with no `node_modules`.

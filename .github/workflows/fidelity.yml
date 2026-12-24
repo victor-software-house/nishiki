@@ -1,6 +1,6 @@
 name: Shiki fidelity
 
-# Runs every grammar Shiki 4.6.1 bundles on its input (mise run
+# Runs every grammar Shiki 4.6.2 bundles on its input (mise run
 # check:fidelity): Shiki's sample, or a stand-in for the four languages Shiki
 # has no sample for.
 # It fails when any non-whitespace byte gets other scopes than Shiki gives it.

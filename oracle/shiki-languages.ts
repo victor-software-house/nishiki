@@ -5,7 +5,7 @@
 //
 // Usage: bun oracle/shiki-languages.ts
 import { mkdirSync, writeFileSync } from "node:fs";
-import { bundledLanguagesInfo } from "shiki@4.6.1";
+import { bundledLanguagesInfo } from "shiki@4.6.2";
 
 interface GrammarLike {
   name?: string;
@@ -60,7 +60,7 @@ writeFileSync(
   `${outDir}shiki-languages.json`,
   `${JSON.stringify(
     {
-      measured: "shiki 4.6.1 bundledLanguagesInfo and primary TextMate grammars",
+      measured: "shiki 4.6.2 bundledLanguagesInfo and primary TextMate grammars",
       script: "oracle/shiki-languages.ts",
       languages: entries.map((e) => e.row),
     },

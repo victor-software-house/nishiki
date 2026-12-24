@@ -1,5 +1,5 @@
 {
-  "measured": "shiki 4.6.1, bundled permissive themes audited in oracle/theme-licences.ts",
+  "measured": "shiki 4.6.2, bundled permissive themes audited in oracle/theme-licences.ts",
   "script": "oracle/themes.ts",
   "themes": [
     {

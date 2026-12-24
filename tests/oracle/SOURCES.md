@@ -940,9 +940,9 @@ Each fixture also has one `.colors` file per theme below: Shiki's colour and fon
 
 | Theme | Source | Licence |
 |:--|:--|:--|
-| `themes/github-dark` | [primer/github-vscode-theme][github-theme], through `@shikijs/themes` 4.6.1 | [MIT][github-theme-licence] |
-| `themes/one-light` | [akamud/vscode-theme-onelight][one-light], through `@shikijs/themes` 4.6.1 | [MIT][one-light-licence] |
-| `themes/catppuccin-mocha` | [catppuccin/vscode][catppuccin], through `@shikijs/themes` 4.6.1 | [MIT][catppuccin-licence] |
+| `themes/github-dark` | [primer/github-vscode-theme][github-theme], through `@shikijs/themes` 4.6.2 | [MIT][github-theme-licence] |
+| `themes/one-light` | [akamud/vscode-theme-onelight][one-light], through `@shikijs/themes` 4.6.2 | [MIT][one-light-licence] |
+| `themes/catppuccin-mocha` | [catppuccin/vscode][catppuccin], through `@shikijs/themes` 4.6.2 | [MIT][catppuccin-licence] |
 
 `ripgrep-searcher` and `serde-de` are held out: they were not among the inputs the Rust lexer was written against.
 
@@ -1234,7 +1234,7 @@ The hand lexer was written against all seven.
 ## Fidelity stand-ins
 
 `mise run check:fidelity` runs every grammar Shiki bundles on Shiki's sample for it.
-Shiki 4.6.1 has no sample for four languages, so [`oracle/fidelity.ts`](../../oracle/fidelity.ts) gives each one a stand-in.
+Shiki 4.6.2 has no sample for four languages, so [`oracle/fidelity.ts`](../../oracle/fidelity.ts) gives each one a stand-in.
 Its scopes are written to `target/fidelity/` on each run and never committed.
 
 | Language | Source | Licence |

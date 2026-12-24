@@ -17,7 +17,7 @@
 //
 // Scripts read through `sourceText`, from the directory in `NISHIKI_SOURCES`.
 // Nothing falls back to the upstream URL, so a missing file fails the run.
-import { bundledLanguagesInfo } from "shiki@4.6.1";
+import { bundledLanguagesInfo } from "shiki@4.6.2";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { inputs, samples, standIns } from "./inputs.ts";

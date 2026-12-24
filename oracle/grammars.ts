@@ -1,6 +1,6 @@
 // The grammars the oracle loads into Shiki, shared by the scripts that
 // tokenize its inputs, so every script sees the same embeddings.
-import { bundledLanguages } from "shiki@4.6.1";
+import { bundledLanguages } from "shiki@4.6.2";
 import { inputs } from "./inputs.ts";
 
 /** Each input language's grammar, and the grammars it embeds that are input
