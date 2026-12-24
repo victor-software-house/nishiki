@@ -13,7 +13,8 @@
 use std::cmp::Ordering;
 use std::collections::HashMap;
 
-use super::{Color, FontStyle, RuleScope, Style, ThemeRule};
+use super::explain::explain_scope_step;
+use super::{Color, FontStyle, RuleScope, Style, ThemeRule, explain};
 use crate::bytes;
 
 pub(super) mod children;
@@ -449,12 +450,12 @@ impl Trie {
             return;
         };
         let outer = outer.iter().rev().copied();
-        super::explain::explain_scope_step(
+        explain_scope_step(
             scope,
             |node, part| self.find(node, part),
             |node| {
                 let matched = self.matching_rule(node, &outer)?;
-                Some(super::explain::RuleView {
+                Some(explain::RuleView {
                     parents: matched.parents.iter().map(String::as_str).collect(),
                     foreground: matched.colors.foreground,
                     background: matched.colors.background,

@@ -1,5 +1,6 @@
 use std::iter;
 
+use indoc::indoc;
 use rstest::rstest;
 
 use super::*;
@@ -240,7 +241,7 @@ fn unsafe_and_named_css_colour_strings_are_rejected(#[case] value: &str) {
 
 #[test]
 fn a_css_colour_with_a_newline_is_rejected() {
-    assert_colour_is_rejected(indoc::indoc! {"
+    assert_colour_is_rejected(indoc! {"
         var(--a
         )"});
 }

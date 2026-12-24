@@ -9,6 +9,7 @@
 //! Callers can commit earlier bytes without flicker while final tokens stay
 //! exact.
 
+use memchr::memchr;
 #[cfg(feature = "serde")]
 use serde::{Deserialize, Serialize};
 
@@ -306,7 +307,7 @@ fn is_markdown_fence_header(text: &str) -> bool {
 fn unclosed_tag_open(text: &str, lang: ActiveLang) -> Option<usize> {
     let bytes = text.as_bytes();
     let lt = memchr::memrchr(b'<', bytes)?;
-    if memchr::memchr(b'>', bytes.get(lt + 1..).unwrap_or_default()).is_some() {
+    if memchr(b'>', bytes.get(lt + 1..).unwrap_or_default()).is_some() {
         return None;
     }
     let after = bytes.get(lt + 1).copied();
@@ -362,9 +363,7 @@ fn unclosed_markdown_inline(text: &str) -> Option<usize> {
             b']' if link_open.is_some() => match bytes.get(i + 1) {
                 None => {}
                 Some(&b'(') => {
-                    if let Some(close) =
-                        memchr::memchr(b')', bytes.get(i + 2..).unwrap_or_default())
-                    {
+                    if let Some(close) = memchr(b')', bytes.get(i + 2..).unwrap_or_default()) {
                         link_open = None;
                         i += 2 + close + 1;
                         continue;
