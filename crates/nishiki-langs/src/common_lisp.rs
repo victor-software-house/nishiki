@@ -26,11 +26,11 @@ use crate::arena::Arena;
 use crate::language::{Context, Line};
 use crate::limits::Finished;
 use crate::rules;
-use crate::scratch::Scratch as CrateScratch;
+use crate::scratch::Scratches;
 
 /// Common Lisp's buffers in the highlighter's scratch.
 /// The first Common Lisp line allocates them.
-fn buffers(scratch: &mut CrateScratch) -> &mut Scratch {
+fn buffers(scratch: &mut Scratches) -> &mut Scratch {
     scratch.common_lisp.get_or_insert_with(Box::default)
 }
 

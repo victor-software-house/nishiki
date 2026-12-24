@@ -24,11 +24,11 @@ use crate::arena::Arena;
 use crate::language::{Context, Halt, Line, Stopped};
 use crate::limits::Finished;
 use crate::rules;
-use crate::scratch::Scratch as CrateScratch;
+use crate::scratch::Scratches;
 
 /// Visual Basic's buffers in the highlighter's scratch.
 /// The first Visual Basic line allocates them.
-fn buffers(scratch: &mut CrateScratch) -> &mut Scratch {
+fn buffers(scratch: &mut Scratches) -> &mut Scratch {
     scratch.vb.get_or_insert_with(Box::default)
 }
 

@@ -34,11 +34,11 @@ use crate::arena::Arena;
 use crate::language::{Context, Halt, Line, Stopped};
 use crate::limits::Finished;
 use crate::rules as rule_engine;
-use crate::scratch::Scratch as CrateScratch;
+use crate::scratch::Scratches;
 
 /// GraphQL's buffers in the highlighter's scratch, allocated by the first
 /// GraphQL line.
-fn buffers(scratch: &mut CrateScratch) -> &mut Scratch {
+fn buffers(scratch: &mut Scratches) -> &mut Scratch {
     scratch.graphql.get_or_insert_with(Box::default)
 }
 

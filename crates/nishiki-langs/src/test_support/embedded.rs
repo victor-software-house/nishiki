@@ -9,7 +9,7 @@ use crate::arena::{Arena, ROOT};
 use crate::language::{Context, Halt, Line, StopReason, Stopped};
 use crate::limits::Finished;
 use crate::scope::TABLES;
-use crate::scratch::Scratch;
+use crate::scratch::Scratches;
 
 /// A language's lexer for lines another language embeds.
 /// It lexes a line from a state up to where `end` or `after` halts it.
@@ -90,7 +90,7 @@ pub(crate) fn lex_embedded_stops(
         let scope = arena.named_scope(name).expect("room for the base");
         stack = arena.child(stack, scope).expect("room for the base");
     }
-    let mut scratch = Scratch::default();
+    let mut scratch = Scratches::default();
     let mut state = (language.start)(&mut arena, stack);
     let limits = Limits::default();
     let mut rows = Vec::new();

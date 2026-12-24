@@ -21,7 +21,7 @@ use super::state::Rule;
 use crate::arena::{self, Arena, ROOT};
 use crate::language::{self, Context, Halts, Line, StopReason, Stopped};
 use crate::limits::{Finished, Limit, Limits, LineReport, Steps};
-use crate::scratch::Scratch;
+use crate::scratch::Scratches;
 use crate::{Token, java};
 
 /// The most capture groups a match carries.
@@ -121,7 +121,7 @@ pub(super) struct Lexer<'a> {
     pub(super) s: &'a [u8],
     /// The same text, for the Java lexer.
     text: &'a str,
-    scratch: &'a mut Scratch,
+    scratch: &'a mut Scratches,
     /// The text ends here.
     /// The line feed after it is one more character.
     pub(super) lim: usize,

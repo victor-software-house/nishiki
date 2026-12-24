@@ -154,7 +154,7 @@ pub(crate) use tables::{Place, PlaceSet, Tables, table_scan};
 use crate::arena::{Arena, ROOT};
 use crate::language::{Context, Halt, Line, Stopped};
 use crate::limits::Finished;
-use crate::scratch::Scratch as CrateScratch;
+use crate::scratch::Scratches;
 
 /// The state at the start of a `G` document whose scopes sit on
 /// the stack `base`: the root rule with [`Grammar::SOURCE`] on top of it.
@@ -194,7 +194,7 @@ pub(crate) fn lex<G: Grammar>(
     cx: &mut Context<'_>,
     line: Line<'_>,
     state: u32,
-    scratch: fn(&mut CrateScratch) -> &mut Scratch<G>,
+    scratch: fn(&mut Scratches) -> &mut Scratch<G>,
 ) -> Finished {
     if line.text.is_empty() {
         return Finished::unspent(state);
@@ -226,7 +226,7 @@ pub(crate) fn lex_until<G: Grammar>(
     cx: &mut Context<'_>,
     line: Line<'_>,
     state: u32,
-    scratch: fn(&mut CrateScratch) -> &mut Scratch<G>,
+    scratch: fn(&mut Scratches) -> &mut Scratch<G>,
     end: &dyn Halt,
     after: Option<&dyn Halt>,
 ) -> (Finished, Option<Stopped>) {
@@ -255,7 +255,7 @@ pub(crate) fn lex_until_base<G: Grammar>(
     cx: &mut Context<'_>,
     line: Line<'_>,
     state: u32,
-    scratch: fn(&mut CrateScratch) -> &mut Scratch<G>,
+    scratch: fn(&mut Scratches) -> &mut Scratch<G>,
     end: &dyn Halt,
     after: Option<&dyn Halt>,
 ) -> (Finished, Option<Stopped>) {

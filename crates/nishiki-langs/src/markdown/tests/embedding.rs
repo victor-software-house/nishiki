@@ -87,10 +87,10 @@ fn a_lookbehind_at_an_embedded_start_reads_the_line_before_it() {
     use crate::arena::{Arena, ROOT};
     use crate::language::{Context, Line};
     use crate::scope::TABLES;
-    use crate::scratch::Scratch;
+    use crate::scratch::Scratches;
     let mut arena = Arena::new(None, &TABLES);
     let state = markdown::start_embedded(&mut arena, ROOT);
-    let mut scratch = Scratch::default();
+    let mut scratch = Scratches::default();
     scratch.core.start_line();
     let limits = Limits::default();
     let mut out = Vec::new();

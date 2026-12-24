@@ -36,11 +36,11 @@ use crate::arena::Arena;
 use crate::language::{Context, Halt, Line, Stopped};
 use crate::limits::Finished;
 use crate::rules;
-use crate::scratch::Scratch as CrateScratch;
+use crate::scratch::Scratches;
 
 /// CoffeeScript's buffers in the highlighter's scratch.
 /// The first CoffeeScript line allocates them.
-fn buffers(scratch: &mut CrateScratch) -> &mut Scratch {
+fn buffers(scratch: &mut Scratches) -> &mut Scratch {
     scratch.coffee.get_or_insert_with(Box::default)
 }
 
@@ -93,7 +93,7 @@ pub(crate) fn lex_until_svelte(
 
 /// The buffers of the CoffeeScript that Svelte embeds.
 #[cfg(any(feature = "lang-svelte", feature = "_textmate"))]
-fn svelte_buffers(scratch: &mut CrateScratch) -> &mut Scratch<SVELTE> {
+fn svelte_buffers(scratch: &mut Scratches) -> &mut Scratch<SVELTE> {
     scratch.coffee_svelte.get_or_insert_with(Box::default)
 }
 

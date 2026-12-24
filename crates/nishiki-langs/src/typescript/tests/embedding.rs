@@ -40,7 +40,7 @@ fn until_in(
 ) -> Vec<(Option<usize>, Row)> {
     use crate::Token;
     use crate::language::{Context, Line};
-    use crate::scratch::Scratch;
+    use crate::scratch::Scratches;
     let (mut arena, mut stack) = (Arena::new(None, &TABLES), ROOT);
     for name in base {
         let Some(next) = arena.named_scope(name).and_then(|s| arena.child(stack, s)) else {
@@ -48,7 +48,7 @@ fn until_in(
         };
         stack = next;
     }
-    let mut scratch = Scratch::default();
+    let mut scratch = Scratches::default();
     let mut state = start(&mut arena, stack);
     let limits = Limits::default();
     let mut rows = Vec::new();

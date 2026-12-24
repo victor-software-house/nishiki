@@ -141,7 +141,7 @@ use crate::zig;
 
 /// Buffers and caches of every lexer that keeps any.
 #[derive(Debug, Default)]
-pub struct Scratch {
+pub struct Scratches {
     /// The Assembly lexer's, for Assembly documents.
     /// It is boxed and allocated by the first Assembly line.
     #[cfg(feature = "lang-asm")]
@@ -409,7 +409,7 @@ pub struct Scratch {
     pub(crate) zig: Option<Box<zig::Scratch>>,
 }
 
-impl HasCoreScratch for Scratch {
+impl HasCoreScratch for Scratches {
     #[inline]
     fn core(&self) -> &CoreScratch {
         &self.core
@@ -421,7 +421,7 @@ impl HasCoreScratch for Scratch {
     }
 }
 
-impl Scratch {
+impl Scratches {
     /// The number of the current line.
     #[cfg(any(
         feature = "lang-javascript",

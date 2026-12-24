@@ -44,14 +44,14 @@ use crate::Token;
 use crate::arena::{Arena, ROOT};
 use crate::language::{Context, Line};
 use crate::limits::{Finished, Limit, Limits, LineReport, Steps};
-use crate::scratch::Scratch as AllScratch;
+use crate::scratch::Scratches;
 
 /// Lexes one line.
 pub(super) struct Lexer<'a> {
     pub(super) s: &'a [u8],
     /// The same text, for the CSS and JavaScript lexers.
     pub(super) text: &'a str,
-    scratch: &'a mut AllScratch,
+    scratch: &'a mut Scratches,
     pub(super) arena: &'a mut Arena,
     limits: &'a Limits,
     out: &'a mut Vec<Token>,

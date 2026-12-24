@@ -15,7 +15,7 @@ use crate::arena::Arena;
 use crate::highlighter::{DirectSyntax, LanguageSyntax, SealedSyntax, lex_line};
 use crate::limits::LineReport;
 use crate::scope::TABLES;
-use crate::scratch::Scratch;
+use crate::scratch::Scratches;
 use crate::{Highlighter, State, Syntax, Token};
 
 /// Error returned when [`Language::from_str`] does not recognize a language
@@ -89,7 +89,7 @@ impl Syntax for Language {}
 
 impl SealedSyntax for Language {
     type Lexer = Self;
-    type Scratch = Scratch;
+    type Scratch = Scratches;
 
     #[inline]
     fn scope_tables(_: Self) -> &'static [&'static [&'static str]] {

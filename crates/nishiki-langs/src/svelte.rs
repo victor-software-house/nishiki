@@ -34,11 +34,11 @@ use crate::limits::Finished;
 use crate::rules;
 #[cfg(all(test, feature = "lang-html", feature = "lang-markdown"))]
 use crate::scope::Scope;
-use crate::scratch::Scratch as CrateScratch;
+use crate::scratch::Scratches;
 
 /// Svelte's buffers in the highlighter's scratch.
 /// The first Svelte line allocates them.
-fn buffers(scratch: &mut CrateScratch) -> &mut Scratch {
+fn buffers(scratch: &mut Scratches) -> &mut Scratch {
     scratch.svelte.get_or_insert_with(Box::default)
 }
 

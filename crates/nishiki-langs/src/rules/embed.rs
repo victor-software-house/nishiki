@@ -13,7 +13,7 @@ use crate::language::{Context, Halt, Line, Stopped};
 use crate::limits::Finished;
 #[cfg(any(feature = "lang-elixir", feature = "lang-lua"))]
 use crate::limits::Steps;
-use crate::scratch::Scratch as CrateScratch;
+use crate::scratch::Scratches;
 
 /// A halt without context.
 /// The patterns an embedding rule lists after the embedded grammar are one.
@@ -203,7 +203,7 @@ pub(crate) fn lex_embedding<G: Embeds>(
     cx: &mut Context<'_>,
     line: Line<'_>,
     state: u32,
-    scratch: fn(&mut CrateScratch) -> &mut Scratch<G>,
+    scratch: fn(&mut Scratches) -> &mut Scratch<G>,
 ) -> Finished {
     if line.text.is_empty() {
         return Finished::unspent(state);
@@ -232,7 +232,7 @@ pub(crate) fn lex_embedding_until<G: Embeds>(
     cx: &mut Context<'_>,
     line: Line<'_>,
     state: u32,
-    scratch: fn(&mut CrateScratch) -> &mut Scratch<G>,
+    scratch: fn(&mut Scratches) -> &mut Scratch<G>,
     outer: Halts<'_>,
 ) -> (Finished, Option<Stopped>) {
     if line.text.len() <= line.start {
@@ -251,7 +251,7 @@ pub(crate) fn lex_embedding_until_resuming<G: Embeds>(
     cx: &mut Context<'_>,
     line: Line<'_>,
     state: u32,
-    scratch: fn(&mut CrateScratch) -> &mut Scratch<G>,
+    scratch: fn(&mut Scratches) -> &mut Scratch<G>,
     outer: Halts<'_>,
 ) -> (Finished, Option<Stopped>) {
     if line.text.is_empty() || line.text.len() < line.start {
@@ -274,7 +274,7 @@ fn lex_embedding_through<G: Embeds>(
     cx: &mut Context<'_>,
     line: Line<'_>,
     state: u32,
-    scratch: fn(&mut CrateScratch) -> &mut Scratch<G>,
+    scratch: fn(&mut Scratches) -> &mut Scratch<G>,
     outer: Halts<'_>,
 ) -> (Finished, Option<Stopped>) {
     let text = Text {
@@ -308,7 +308,7 @@ pub(crate) fn lex_on_demand<G: Embeds>(
     cx: &mut Context<'_>,
     line: Line<'_>,
     state: u32,
-    scratch: fn(&mut CrateScratch) -> &mut Scratch<G>,
+    scratch: fn(&mut Scratches) -> &mut Scratch<G>,
 ) -> Finished {
     if line.text.is_empty() {
         return Finished::unspent(state);
@@ -352,7 +352,7 @@ fn lex_again<G: Embeds>(
     cx: &mut Context<'_>,
     line: Line<'_>,
     state: u32,
-    scratch: fn(&mut CrateScratch) -> &mut Scratch<G>,
+    scratch: fn(&mut Scratches) -> &mut Scratch<G>,
     first: usize,
     finished: Finished,
 ) -> Finished {

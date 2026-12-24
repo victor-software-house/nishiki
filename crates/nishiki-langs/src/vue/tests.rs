@@ -130,11 +130,11 @@ fn an_empty_remainder_at_root_leaves_embedded_markdown_state_unchanged() {
     use crate::limits::{Limits, LineReport};
     use crate::markdown;
     use crate::scope::TABLES;
-    use crate::scratch::Scratch;
+    use crate::scratch::Scratches;
 
     let mut arena = Arena::new(None, &TABLES);
     let state = markdown::start_embedded(&mut arena, ROOT);
-    let mut scratch = Scratch::default();
+    let mut scratch = Scratches::default();
     scratch.core.start_line();
     let limits = Limits::default();
     let mut out = Vec::new();

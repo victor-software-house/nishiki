@@ -31,7 +31,7 @@ pub(crate) struct Scratch {
 #[derive(Debug, Default)]
 pub(crate) struct Searches {
     /// The number of the line the last lexer started on, as
-    /// [`crate::scratch::Scratch::line`] numbers it.
+    /// [`crate::scratch::Scratches::line`] numbers it.
     started: u64,
     /// The number of the line the lists hold.
     listed: u64,

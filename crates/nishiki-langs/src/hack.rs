@@ -35,11 +35,11 @@ use crate::arena::{Arena, ROOT};
 use crate::language::{Context, Line};
 use crate::limits::Finished;
 use crate::rules;
-use crate::scratch::Scratch as CrateScratch;
+use crate::scratch::Scratches;
 
 /// Hack's buffers in the highlighter's scratch.
 /// The first Hack line allocates them.
-fn buffers(scratch: &mut CrateScratch) -> &mut Scratch {
+fn buffers(scratch: &mut Scratches) -> &mut Scratch {
     scratch.hack.get_or_insert_with(Box::default)
 }
 

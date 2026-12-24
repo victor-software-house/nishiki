@@ -25,11 +25,11 @@ use crate::arena::Arena;
 use crate::language::{Context, Line};
 use crate::limits::Finished;
 use crate::rules;
-use crate::scratch::Scratch as CrateScratch;
+use crate::scratch::Scratches;
 
 /// Nix's buffers in the highlighter's scratch.
 /// The first Nix line allocates them.
-fn buffers(scratch: &mut CrateScratch) -> &mut Scratch {
+fn buffers(scratch: &mut Scratches) -> &mut Scratch {
     scratch.nix.get_or_insert_with(Box::default)
 }
 
