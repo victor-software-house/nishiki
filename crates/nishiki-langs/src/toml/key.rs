@@ -257,9 +257,11 @@ impl<H: Mode> Lexer<'_, H> {
                 quote @ (b'"' | b'\'') => i = self.quoted_name(i, quote),
                 _ => {
                     let from = i;
-                    while i < end && !matches!(self.at(i), b'.' | b'"' | b'\'') {
-                        i += self.width_at(i);
-                    }
+                    i = self
+                        .s
+                        .get(from..end)
+                        .and_then(|name| name.iter().position(|b| matches!(b, b'.' | b'"' | b'\'')))
+                        .map_or(end, |len| from + len);
                     self.tok_at(from, i, &[S::Key]);
                 }
             }
