@@ -11,7 +11,7 @@ use std::fmt::Write as _;
 use clap::error::ErrorKind;
 use clap::{CommandFactory, FromArgMatches, Parser, ValueEnum};
 use ctl_core::color::ColorMode;
-use ctl_core::document::{Document, Notice, NoticeLevel, Table};
+use ctl_core::document::{Column, Document, Notice, NoticeLevel, Table};
 use ctl_core::render::RenderOptions;
 use ctl_core::{help, indoc, parser};
 use nishiki::{Grammar, Theme};
@@ -245,7 +245,12 @@ fn colorize_hex_cells(rendered: &str) -> String {
 
 fn render_themes(custom_themes: &HashMap<String, Theme>, color: ColorMode, cols: u16) -> String {
     let meta = build_meta(custom_themes, &[]);
-    let mut table = Table::new(["theme", "scheme", "bg", "fg"]).id_column(0);
+    let mut table = Table::new([
+        Column::id("theme"),
+        Column::text("scheme"),
+        Column::text("bg"),
+        Column::text("fg"),
+    ]);
     for entry in meta.themes {
         table = table.row([entry.name, entry.scheme.to_owned(), entry.bg, entry.fg]);
     }
@@ -266,7 +271,11 @@ fn render_langs(
 ) -> String {
     let grammar_names: Vec<String> = custom_grammars.keys().cloned().collect();
     let meta = build_meta(custom_themes, &grammar_names);
-    let mut table = Table::new(["language", "tier", "aliases"]).id_column(0);
+    let mut table = Table::new([
+        Column::id("language"),
+        Column::text("tier"),
+        Column::text("aliases"),
+    ]);
     for entry in meta.languages {
         let aliases = entry
             .aliases

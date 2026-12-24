@@ -2,7 +2,7 @@
 name = "nishiki-codegen"
 version = "0.0.0"
 edition = "2024"
-rust-version = "1.100.0"
+rust-version = "1.100.1"
 description = "Writes nishiki's generated Rust files from its grammars"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/victor-software-house/nishiki"
@@ -38,7 +38,7 @@ syn = { version = "3.0.10", default-features = false, features = [
 # The facts files of oracle/facts/ read as `serde_json::Value`, with no derive
 # (operator, 2026-11-11). nishiki's `textmate` already builds serde_json, so
 # the lock gains no crate.
-serde_json = "1.0.154"
+serde_json = "1.0.157"
 # Declarative compile-time Rust code templates under `codegen/templates/*.rs.j2`.
 askama = { version = "0.16.1", default-features = false, features = [
   "alloc",
@@ -46,7 +46,7 @@ askama = { version = "0.16.1", default-features = false, features = [
   "derive",
 ] }
 # Compile-time dedented multiline literals for inline codegen snippets and tests.
-indoc = "2.0.8"
+indoc = "2.0.9"
 
 [dev-dependencies]
 # Parameterized test cases, at the version the root workspace pins.
