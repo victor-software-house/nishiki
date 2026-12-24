@@ -2,7 +2,7 @@
 
 use std::mem;
 
-use super::super::ast::{Case, Greediness, Node};
+use super::super::ast::{Case, Folds, Greediness, Node};
 use super::{Parser, Result, err};
 
 impl Parser {
@@ -18,7 +18,7 @@ impl Parser {
         if self.chars.get(self.at + 1) == Some(&'|') {
             return err("unsupported absent expression");
         }
-        if self.lookbehind {
+        if self.folds == Folds::Simple {
             return err("absent operator in a lookbehind");
         }
         if self.absent {
@@ -71,9 +71,9 @@ impl Parser {
                 Some('<') if matches!(self.chars.get(self.at + 1), Some('=' | '!')) => {
                     let negative = self.chars[self.at + 1] == '!';
                     self.at += 2;
-                    let outer_lookbehind = mem::replace(&mut self.lookbehind, true);
+                    let outer_folds = mem::replace(&mut self.folds, Folds::Simple);
                     let inner = self.alternation();
-                    self.lookbehind = outer_lookbehind;
+                    self.folds = outer_folds;
                     let inner = inner?;
                     self.expect_close()?;
                     Node::Lookaround {

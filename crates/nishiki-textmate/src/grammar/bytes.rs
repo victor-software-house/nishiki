@@ -152,9 +152,9 @@ impl Writer {
         for list in [captures, begin_captures, end_captures, while_captures] {
             self.option(list.as_deref(), Self::captures);
         }
-        self.flag(*apply_end_last);
+        self.byte(u8::from(*apply_end_last));
         self.ids(patterns);
-        self.flag(*has_patterns);
+        self.byte(u8::from(*has_patterns));
         self.option(repository.as_ref(), Self::repository);
     }
 
@@ -194,14 +194,14 @@ impl Writer {
     }
 
     fn option<T>(&mut self, value: Option<T>, write: impl FnOnce(&mut Self, T)) {
-        self.flag(value.is_some());
+        self.byte(u8::from(value.is_some()));
         if let Some(value) = value {
             write(self, value);
         }
     }
 
-    fn flag(&mut self, flag: bool) {
-        self.0.push(u8::from(flag));
+    fn byte(&mut self, byte: u8) {
+        self.0.push(byte);
     }
 
     fn count(&mut self, n: usize) {

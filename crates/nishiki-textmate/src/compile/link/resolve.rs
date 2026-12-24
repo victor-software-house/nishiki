@@ -9,6 +9,15 @@ use crate::table::{Matching, NONE};
 /// The repositories an include can name, innermost last.
 type Repositories<'a> = [&'a Repository];
 
+/// What a rule object is compiled for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum RulePurpose {
+    /// The patterns of a capture, whatever the rule matches.
+    Capture,
+    /// A rule of its own.
+    Pattern,
+}
+
 impl<'a> Builder<'a> {
     /// The grammar of `source`.
     pub(super) fn grammar(&self, source: Source) -> &'a UnlinkedGrammar {
@@ -86,7 +95,7 @@ impl<'a> Builder<'a> {
         }
         let id = self.reserve(Matching::Container);
         self.compiled.insert((source, rule), id);
-        self.rule(source, rule, Some(id), env, false);
+        self.rule(source, rule, Some(id), env, RulePurpose::Pattern);
         id
     }
 
@@ -156,7 +165,7 @@ impl<'a> Builder<'a> {
                     }
                     Some(Entry::Rule(id)) => id,
                 },
-                None => self.rule(source, rule, None, env, false),
+                None => self.rule(source, rule, None, env, RulePurpose::Pattern),
             };
             if self.rules.get(id).is_some_and(|r| {
                 r.matching != Matching::Match && r.missing && r.patterns.is_empty()
@@ -184,7 +193,7 @@ impl<'a> Builder<'a> {
                 continue;
             };
             let retokenize = if raw.has_patterns {
-                self.rule(source, capture.rule, None, env, true)
+                self.rule(source, capture.rule, None, env, RulePurpose::Capture)
             } else {
                 NONE
             };
@@ -221,12 +230,12 @@ impl<'a> Builder<'a> {
         rule: RuleId,
         into: Option<usize>,
         outer: &Repositories<'a>,
-        container: bool,
+        purpose: RulePurpose,
     ) -> usize {
         if !self.descend() {
             return into.unwrap_or_else(|| self.reserve(Matching::Container));
         }
-        let id = self.rule_inside(source, rule, into, outer, container);
+        let id = self.rule_inside(source, rule, into, outer, purpose);
         self.depth -= 1;
         id
     }
@@ -238,13 +247,13 @@ impl<'a> Builder<'a> {
         rule: RuleId,
         into: Option<usize>,
         outer: &Repositories<'a>,
-        container: bool,
+        purpose: RulePurpose,
     ) -> usize {
         let grammar = self.grammar(source);
         let Some(raw) = grammar.rules.get(rule) else {
             return into.unwrap_or_else(|| self.reserve(Matching::Container));
         };
-        let matching = if container {
+        let matching = if purpose == RulePurpose::Capture {
             Matching::Container
         } else if raw.matched.is_some() {
             Matching::Match
