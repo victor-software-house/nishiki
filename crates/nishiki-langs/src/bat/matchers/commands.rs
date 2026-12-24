@@ -10,6 +10,17 @@ fn is_comment_mark(byte: u8) -> bool {
     matches!(byte, b' ' | b'+' | b',' | b':' | b';' | b'=')
 }
 
+/// Whether `word`, in lowercase, is one of [`COMMANDS`].
+///
+/// Two names mostly differ within their first bytes, so they are compared byte
+/// by byte. The slices' own order calls the C library for each name, at a cost
+/// that depends on where `word` is in memory.
+fn is_command(word: &[u8]) -> bool {
+    COMMANDS
+        .binary_search_by(|name| name.iter().cmp(word))
+        .is_ok()
+}
+
 impl Lexer<'_> {
     /// `(?<=^|[@\s])(?i:adprep|…|xcopy)(?=$|\s)`: a command's name.
     ///
@@ -34,8 +45,7 @@ impl Lexer<'_> {
                 return Some(second);
             }
         }
-        self.lowered_is(p, first, |word| COMMANDS.binary_search(&word).is_ok())
-            .then_some(first)
+        self.lowered_is(p, first, is_command).then_some(first)
     }
 
     /// Whether the text `from..to`, lowered as `(?i)` reads it, passes
