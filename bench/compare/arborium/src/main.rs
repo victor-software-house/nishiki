@@ -8,6 +8,7 @@ use std::hint::black_box;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 use std::time::{Duration, Instant};
+use std::{env, fs};
 
 use arborium::Highlighter;
 use nishiki::Language;
@@ -22,7 +23,7 @@ fn corpus_root() -> PathBuf {
 }
 
 fn peak_rss_mib() -> f64 {
-    let Ok(status) = std::fs::read_to_string("/proc/self/status") else {
+    let Ok(status) = fs::read_to_string("/proc/self/status") else {
         return 0.0;
     };
     for line in status.lines() {
@@ -219,7 +220,7 @@ impl Ready {
 fn reference(name: &str) -> Option<Colours> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join(format!("../../../target/compare/shiki/{name}.colors"));
-    let text = std::fs::read_to_string(path).ok()?;
+    let text = fs::read_to_string(path).ok()?;
     let colours = text
         .lines()
         .map(|row| {
@@ -279,8 +280,8 @@ fn sample(name: &str) -> Result<(), String> {
         .next()
         .and_then(Language::from_name)
         .ok_or_else(|| format!("{name} is not a corpus path"))?;
-    let text = std::fs::read_to_string(corpus_root().join(name))
-        .map_err(|error| format!("{name}: {error}"))?;
+    let text =
+        fs::read_to_string(corpus_root().join(name)).map_err(|error| format!("{name}: {error}"))?;
     let start = Instant::now();
     let mut ready = Ready::new(language).ok_or_else(|| format!("arborium has no {name}"))?;
     let set_up = start.elapsed();
@@ -296,7 +297,7 @@ fn sample(name: &str) -> Result<(), String> {
 }
 
 fn cold_sample(name: &str) -> Result<(f64, f64, f64), String> {
-    let exe = std::env::current_exe().map_err(|error| error.to_string())?;
+    let exe = env::current_exe().map_err(|error| error.to_string())?;
     let output = Command::new(exe)
         .args(["--sample", name])
         .output()
@@ -366,7 +367,7 @@ fn runner(args: &[String]) -> Result<(), String> {
         let Some(mut ready) = Ready::new(document.language) else {
             continue;
         };
-        let text = std::fs::read_to_string(corpus_root().join(&document.name))
+        let text = fs::read_to_string(corpus_root().join(&document.name))
             .map_err(|error| error.to_string())?;
         let bytes = f64::from(u32::try_from(text.len()).unwrap_or(u32::MAX));
         ready.run(&text);
@@ -405,7 +406,7 @@ fn runner(args: &[String]) -> Result<(), String> {
 }
 
 fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    let args: Vec<String> = env::args().skip(1).collect();
     let result = match args.as_slice() {
         [flag, name] if flag == "--sample" => sample(name),
         _ => runner(&args),

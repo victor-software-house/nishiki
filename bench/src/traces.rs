@@ -1,10 +1,11 @@
 //! The delta traces of `bench/traces/`, as the stream program replays them.
 //! `bench/traces/README.md` has the format.
 
-use std::fs;
 use std::io::{Error, ErrorKind, Result};
 use std::ops::Range;
 use std::path::Path;
+use std::result::Result as StdResult;
+use std::{fs, str};
 
 use nishiki::Language;
 
@@ -97,7 +98,7 @@ fn read(root: &Path, path: &Path, origin: Origin) -> Result<Trace> {
                 .iter()
                 .position(|&byte| byte == b'\n')
                 .ok_or_else(|| invalid(path, "a header line has no line feed"))?;
-        let row = std::str::from_utf8(&bytes[at..end])
+        let row = str::from_utf8(&bytes[at..end])
             .map_err(|error| Error::new(ErrorKind::InvalidData, error))?;
         at = end + 1;
         let (key, value) = row.split_once(' ').unwrap_or((row, ""));
@@ -145,14 +146,14 @@ fn read(root: &Path, path: &Path, origin: Origin) -> Result<Trace> {
                 .iter()
                 .position(|&byte| byte == b'\n')
                 .ok_or_else(|| invalid(path, "a replace line has no line feed"))?;
-        let row = std::str::from_utf8(&rest[at..end])
+        let row = str::from_utf8(&rest[at..end])
             .map_err(|error| Error::new(ErrorKind::InvalidData, error))?;
         at = end + 1;
         let fields: Vec<usize> = row
             .split(' ')
             .skip(1)
             .map(str::parse)
-            .collect::<std::result::Result<_, _>>()
+            .collect::<StdResult<_, _>>()
             .map_err(|_| invalid(path, "a replace line is not numbers"))?;
         let [start, end, length] = fields[..] else {
             return Err(invalid(path, "a replace line needs three numbers"));
@@ -174,7 +175,7 @@ fn read(root: &Path, path: &Path, origin: Origin) -> Result<Trace> {
 fn pushes(path: &Path, rest: &[u8], text: &str) -> Result<Vec<Step>> {
     let mut steps = Vec::new();
     let mut from: usize = 0;
-    for length in std::str::from_utf8(rest)
+    for length in str::from_utf8(rest)
         .map_err(|error| Error::new(ErrorKind::InvalidData, error))?
         .split_ascii_whitespace()
     {

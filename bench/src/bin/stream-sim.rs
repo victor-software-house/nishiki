@@ -15,8 +15,9 @@ use std::fmt::Write as _;
 use std::io::{self, BufRead as _, BufWriter, Write as _};
 use std::process::ExitCode;
 use std::sync::{Arc, Condvar, Mutex};
-use std::thread;
+use std::thread::Builder;
 use std::time::{Duration, Instant};
+use std::{env, thread};
 
 use nishiki::{AnsiOptions, AnsiRenderer, ColorDepth, Document, Stability, Theme, Until, themes};
 use nishiki_bench::report::{Align, table_head};
@@ -28,6 +29,7 @@ use nishiki_bench::sim_lane::{
     stability_name,
 };
 use nishiki_bench::sim_scenarios::{Scenario, load_scenarios};
+use nishiki_bench::sim_schedule;
 use nishiki_bench::sim_schedule::{Cadence, build_schedule, chunk_ranges};
 use nishiki_bench::timing::{micros, rank, timer_overhead};
 
@@ -80,7 +82,7 @@ impl Default for Options {
 
 fn parse_options() -> Result<Options, String> {
     let mut opts = Options::default();
-    let mut args = std::env::args().skip(1);
+    let mut args = env::args().skip(1);
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--mode" => {
@@ -450,7 +452,7 @@ impl PauseGate {
     fn spawn_stdin_reader() -> Self {
         let gate = Self::default();
         let bg = gate.clone();
-        let _ = thread::Builder::new()
+        let _ = Builder::new()
             .name("stream-sim-ctl".to_owned())
             .spawn(move || {
                 let stdin = io::stdin();
@@ -508,7 +510,7 @@ struct CompareCtx<'a> {
     opts: &'a Options,
     scenario: &'a Scenario,
     theme: &'a Theme,
-    schedule: &'a [nishiki_bench::sim_schedule::ScheduledChunk],
+    schedule: &'a [sim_schedule::ScheduledChunk],
     gate: &'a PauseGate,
 }
 

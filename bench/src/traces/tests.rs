@@ -1,6 +1,6 @@
-use std::fs;
 use std::io::Result;
 use std::path::PathBuf;
+use std::{env, fs};
 
 use super::{Origin, Step, read};
 
@@ -8,7 +8,7 @@ use super::{Origin, Step, read};
 /// whose `é` takes bytes 1 and 2, and a trace `trace.deltas` with `deltas`.
 /// Returns the root `read` resolves the source from, and the trace.
 fn setup(name: &str, deltas: &str) -> Result<(PathBuf, PathBuf)> {
-    let dir = std::env::temp_dir().join(format!("nishiki-bench-{name}-{}", std::process::id()));
+    let dir = env::temp_dir().join(format!("nishiki-bench-{name}-{}", std::process::id()));
     let root = dir.join("bench");
     fs::create_dir_all(&root)?;
     fs::write(dir.join("src.md"), "aé")?;
