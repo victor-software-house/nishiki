@@ -12,7 +12,7 @@ mod lane;
 mod session;
 
 use std::collections::HashMap;
-use std::{hint, mem};
+use std::{hint, iter, mem};
 
 use nishiki::{AnsiBackground, AnsiOptions, ColorDepth, Language, Stability, Theme};
 use serde::{Deserialize, Serialize};
@@ -66,9 +66,9 @@ pub(crate) fn busy_wait_us(wait_us: f64) {
         return;
     }
     let deadline = start + wait_us;
-    while now_us() < deadline {
-        hint::spin_loop();
-    }
+    iter::repeat_with(now_us)
+        .take_while(|&now| now < deadline)
+        .for_each(|_| hint::spin_loop());
 }
 
 pub(crate) fn parse_depth(depth: &str) -> ColorDepth {
