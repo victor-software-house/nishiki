@@ -34,13 +34,25 @@ fn has_wide_folds(node: &Node) -> bool {
             (ascii != 0 && ascii != alts.len()) || alts.iter().any(has_wide_folds)
         }
         Node::Sequence(nodes) | Node::Alternation(nodes) => nodes.iter().any(has_wide_folds),
-        Node::Repeat { node: inner, .. }
-        | Node::Group { node: inner, .. }
-        | Node::Lookaround { node: inner, .. }
+        Node::Repeat {
+            node: inner,
+            min: _,
+            max: _,
+            greediness: _,
+        }
+        | Node::Group {
+            node: inner,
+            index: _,
+        }
+        | Node::Lookaround {
+            node: inner,
+            ahead: _,
+            negative: _,
+        }
         | Node::Atomic(inner) => has_wide_folds(inner),
         Node::Empty
         | Node::Char(..)
-        | Node::Any { .. }
+        | Node::Any { newline: _ }
         | Node::Class(..)
         | Node::BackReference(..)
         | Node::NamedBackReference(..)
@@ -104,7 +116,7 @@ fn strip_wide_folds(node: &Node, changed: &mut bool) -> Node {
         Node::Atomic(inner) => Node::Atomic(Box::new(strip_wide_folds(inner, changed))),
         Node::Empty
         | Node::Char(..)
-        | Node::Any { .. }
+        | Node::Any { newline: _ }
         | Node::Class(..)
         | Node::BackReference(..)
         | Node::NamedBackReference(..)
@@ -122,11 +134,20 @@ fn reaches_ascii(node: &Node) -> bool {
         Node::Class(class) => (0..128_u8).any(|b| class.matches(char::from(b))),
         Node::Sequence(items) => items.iter().all(reaches_ascii),
         Node::Alternation(alts) | Node::Folds(alts) => alts.iter().any(reaches_ascii),
-        Node::Repeat { node, min, .. } => *min == 0 || reaches_ascii(node),
-        Node::Group { node, .. } | Node::Atomic(node) => reaches_ascii(node),
+        Node::Repeat {
+            node,
+            min,
+            max: _,
+            greediness: _,
+        } => *min == 0 || reaches_ascii(node),
+        Node::Group { node, index: _ } | Node::Atomic(node) => reaches_ascii(node),
         Node::Empty
-        | Node::Any { .. }
-        | Node::Lookaround { .. }
+        | Node::Any { newline: _ }
+        | Node::Lookaround {
+            ahead: _,
+            negative: _,
+            node: _,
+        }
         | Node::BackReference(..)
         | Node::NamedBackReference(..)
         | Node::Subroutine(_)

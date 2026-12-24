@@ -46,7 +46,11 @@ pub(super) fn relaxed(node: &Node) -> Hir {
             }
             Hir::concat(parts)
         }
-        Node::Group { node: inner, .. } | Node::Atomic(inner) => relaxed(inner),
+        Node::Group {
+            node: inner,
+            index: _,
+        }
+        | Node::Atomic(inner) => relaxed(inner),
         Node::Lookaround {
             ahead: true,
             negative: false,
@@ -54,12 +58,21 @@ pub(super) fn relaxed(node: &Node) -> Hir {
         } => relaxed(body),
         Node::Empty
         | Node::Char(..)
-        | Node::Any { .. }
+        | Node::Any { newline: _ }
         | Node::Class(..)
         | Node::Alternation(_)
         | Node::Folds(_)
-        | Node::Repeat { .. }
-        | Node::Lookaround { .. }
+        | Node::Repeat {
+            node: _,
+            min: _,
+            max: _,
+            greediness: _,
+        }
+        | Node::Lookaround {
+            ahead: _,
+            negative: _,
+            node: _,
+        }
         | Node::BackReference(..)
         | Node::NamedBackReference(..)
         | Node::Subroutine(_)
@@ -72,7 +85,11 @@ pub(super) fn relaxed(node: &Node) -> Hir {
 fn hir(node: &Node) -> Hir {
     match node {
         Node::Empty
-        | Node::Lookaround { .. }
+        | Node::Lookaround {
+            ahead: _,
+            negative: _,
+            node: _,
+        }
         | Node::Anchor(
             Anchor::TextStart
             | Anchor::LastMatchEnd
@@ -101,7 +118,7 @@ fn hir(node: &Node) -> Hir {
             },
             sub: Box::new(hir(node)),
         }),
-        Node::Group { node, .. } | Node::Atomic(node) => hir(node),
+        Node::Group { node, index: _ } | Node::Atomic(node) => hir(node),
         Node::BackReference(..)
         | Node::NamedBackReference(..)
         | Node::Subroutine(_)

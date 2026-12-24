@@ -426,7 +426,7 @@ fn a_rule_index_out_of_range_fails() {
     grammar.patterns.to_mut().push(count);
     assert!(matches!(
         bytes::read(&bytes::write(&grammar)),
-        Err(Reason::Malformed { .. })
+        Err(Reason::Malformed { at: _ })
     ));
 }
 
@@ -449,7 +449,7 @@ fn a_repository_out_of_order_fails() {
     grammar.rules.to_mut().push(UnlinkedRule::default());
     assert!(matches!(
         bytes::read(&bytes::write(&grammar)),
-        Err(Reason::Malformed { .. })
+        Err(Reason::Malformed { at: _ })
     ));
     grammar
         .repository
@@ -576,7 +576,15 @@ fn distinct_hand_off_callbacks_with_same_identity_do_not_collide() {
             state,
             arena,
             out,
-            ..
+            scratch: _,
+            core: _,
+            limits: _,
+            report: _,
+            first_token: _,
+            host_scope: _,
+            before: _,
+            after: _,
+            no_halts: _,
         } = call;
         let stack = arena
             .named_scope(name)

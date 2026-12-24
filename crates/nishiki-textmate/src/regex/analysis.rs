@@ -42,7 +42,13 @@ pub(super) fn first_bytes(node: &Node, set: &mut [bool; 256]) -> bool {
             }
             false
         }
-        Node::Empty | Node::Anchor(_) | Node::Lookaround { .. } => true,
+        Node::Empty
+        | Node::Anchor(_)
+        | Node::Lookaround {
+            ahead: _,
+            negative: _,
+            node: _,
+        } => true,
         Node::Char(c) => {
             set[usize::from(lead_byte(*c))] = true;
             false
@@ -60,7 +66,7 @@ pub(super) fn first_bytes(node: &Node, set: &mut [bool; 256]) -> bool {
             }
             false
         }
-        Node::Any { .. } => {
+        Node::Any { newline: _ } => {
             all(set);
             false
         }
@@ -86,8 +92,13 @@ pub(super) fn first_bytes(node: &Node, set: &mut [bool; 256]) -> bool {
             }
             nullable
         }
-        Node::Repeat { node, min, .. } => first_bytes(node, set) || *min == 0,
-        Node::Group { node, .. } | Node::Atomic(node) => first_bytes(node, set),
+        Node::Repeat {
+            node,
+            min,
+            max: _,
+            greediness: _,
+        } => first_bytes(node, set) || *min == 0,
+        Node::Group { node, index: _ } | Node::Atomic(node) => first_bytes(node, set),
     }
 }
 
@@ -112,11 +123,20 @@ pub(super) fn second_bytes(node: &Node, set: &mut [bool; 256]) -> bool {
         }
         Node::Empty
         | Node::Char(..)
-        | Node::Any { .. }
+        | Node::Any { newline: _ }
         | Node::Class(..)
-        | Node::Repeat { .. }
-        | Node::Group { .. }
-        | Node::Lookaround { .. }
+        | Node::Repeat {
+            node: _,
+            min: _,
+            max: _,
+            greediness: _,
+        }
+        | Node::Group { index: _, node: _ }
+        | Node::Lookaround {
+            ahead: _,
+            negative: _,
+            node: _,
+        }
         | Node::Atomic(_)
         | Node::BackReference(..)
         | Node::NamedBackReference(..)
@@ -142,7 +162,7 @@ pub(super) fn anchors(node: &Node) -> Option<Starts> {
             ..Starts::default()
         }),
         Node::Sequence(items) => items.first().and_then(anchors),
-        Node::Group { node, .. } | Node::Atomic(node) => anchors(node),
+        Node::Group { node, index: _ } | Node::Atomic(node) => anchors(node),
         Node::Alternation(alts) | Node::Folds(alts) => {
             let mut all = Starts::default();
             for alt in alts {
@@ -155,10 +175,19 @@ pub(super) fn anchors(node: &Node) -> Option<Starts> {
         }
         Node::Empty
         | Node::Char(..)
-        | Node::Any { .. }
+        | Node::Any { newline: _ }
         | Node::Class(..)
-        | Node::Repeat { .. }
-        | Node::Lookaround { .. }
+        | Node::Repeat {
+            node: _,
+            min: _,
+            max: _,
+            greediness: _,
+        }
+        | Node::Lookaround {
+            ahead: _,
+            negative: _,
+            node: _,
+        }
         | Node::BackReference(..)
         | Node::NamedBackReference(..)
         | Node::Subroutine(_)
@@ -185,14 +214,23 @@ fn collect_prefix(node: &Node, out: &mut Vec<u8>) -> bool {
             true
         }
         Node::Sequence(items) => items.iter().all(|item| collect_prefix(item, out)),
-        Node::Group { node, .. } => collect_prefix(node, out),
+        Node::Group { node, index: _ } => collect_prefix(node, out),
         Node::Empty => true,
-        Node::Any { .. }
+        Node::Any { newline: _ }
         | Node::Class(..)
         | Node::Alternation(_)
         | Node::Folds(_)
-        | Node::Repeat { .. }
-        | Node::Lookaround { .. }
+        | Node::Repeat {
+            node: _,
+            min: _,
+            max: _,
+            greediness: _,
+        }
+        | Node::Lookaround {
+            ahead: _,
+            negative: _,
+            node: _,
+        }
         | Node::Atomic(_)
         | Node::BackReference(..)
         | Node::NamedBackReference(..)
@@ -217,7 +255,7 @@ pub(super) fn uses_context(node: &Node) -> bool {
         )
         | Node::Empty
         | Node::Char(..)
-        | Node::Any { .. }
+        | Node::Any { newline: _ }
         | Node::Class(..)
         | Node::BackReference(..)
         | Node::NamedBackReference(..)
@@ -226,9 +264,18 @@ pub(super) fn uses_context(node: &Node) -> bool {
         Node::Sequence(items) | Node::Alternation(items) | Node::Folds(items) => {
             items.iter().any(uses_context)
         }
-        Node::Repeat { node, .. }
-        | Node::Group { node, .. }
-        | Node::Lookaround { node, .. }
+        Node::Repeat {
+            node,
+            min: _,
+            max: _,
+            greediness: _,
+        }
+        | Node::Group { node, index: _ }
+        | Node::Lookaround {
+            node,
+            ahead: _,
+            negative: _,
+        }
         | Node::Atomic(node) => uses_context(node),
     }
 }
@@ -259,22 +306,36 @@ fn collect_required(node: &Node, out: &mut Vec<u8>) {
             out.extend(c.encode_utf8(&mut buffer).bytes());
         }
         Node::Sequence(items) => items.iter().for_each(|item| collect_required(item, out)),
-        Node::Group { node, .. }
+        Node::Group { node, index: _ }
         | Node::Atomic(node)
         | Node::Lookaround {
             ahead: true,
             negative: false,
             node,
         } => collect_required(node, out),
-        Node::Repeat { node, min, .. } if *min > 0 => collect_required(node, out),
-        Node::Repeat { .. }
+        Node::Repeat {
+            node,
+            min,
+            max: _,
+            greediness: _,
+        } if *min > 0 => collect_required(node, out),
+        Node::Repeat {
+            node: _,
+            min: _,
+            max: _,
+            greediness: _,
+        }
         | Node::Empty
         | Node::Char(..)
-        | Node::Any { .. }
+        | Node::Any { newline: _ }
         | Node::Class(..)
         | Node::Alternation(_)
         | Node::Folds(_)
-        | Node::Lookaround { .. }
+        | Node::Lookaround {
+            ahead: _,
+            negative: _,
+            node: _,
+        }
         | Node::BackReference(..)
         | Node::NamedBackReference(..)
         | Node::Subroutine(_)

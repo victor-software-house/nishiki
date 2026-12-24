@@ -282,8 +282,11 @@ impl GrammarError {
         match &self.0 {
             Reason::Compile(_) => GrammarErrorReason::Compile,
             Reason::NotGrammarBytes => GrammarErrorReason::InvalidFormat,
-            Reason::Version { .. } => GrammarErrorReason::UnsupportedVersion,
-            Reason::Malformed { .. } => GrammarErrorReason::Malformed,
+            Reason::Version {
+                found: _,
+                expected: _,
+            } => GrammarErrorReason::UnsupportedVersion,
+            Reason::Malformed { at: _ } => GrammarErrorReason::Malformed,
             Reason::Link(_) => GrammarErrorReason::Link,
         }
     }
@@ -332,7 +335,12 @@ impl StdError for GrammarError {
         match &self.0 {
             Reason::Compile(error) => Some(error),
             Reason::Link(error) => Some(error),
-            Reason::NotGrammarBytes | Reason::Version { .. } | Reason::Malformed { .. } => None,
+            Reason::NotGrammarBytes
+            | Reason::Version {
+                found: _,
+                expected: _,
+            }
+            | Reason::Malformed { at: _ } => None,
         }
     }
 }

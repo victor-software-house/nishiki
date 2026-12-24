@@ -162,13 +162,22 @@ fn leading_class(node: &Node) -> Option<(Class, &[Node])> {
             unions: vec![vec![Member::Range(*c, *c)]],
         }),
         Node::Empty
-        | Node::Any { .. }
+        | Node::Any { newline: _ }
         | Node::Sequence(_)
         | Node::Alternation(_)
         | Node::Folds(_)
-        | Node::Repeat { .. }
-        | Node::Group { .. }
-        | Node::Lookaround { .. }
+        | Node::Repeat {
+            node: _,
+            min: _,
+            max: _,
+            greediness: _,
+        }
+        | Node::Group { index: _, node: _ }
+        | Node::Lookaround {
+            ahead: _,
+            negative: _,
+            node: _,
+        }
         | Node::Atomic(_)
         | Node::BackReference(..)
         | Node::NamedBackReference(..)
@@ -183,13 +192,22 @@ fn leading_class(node: &Node) -> Option<(Class, &[Node])> {
         }
         Node::Empty
         | Node::Char(_)
-        | Node::Any { .. }
+        | Node::Any { newline: _ }
         | Node::Class(_)
         | Node::Alternation(_)
         | Node::Folds(_)
-        | Node::Repeat { .. }
-        | Node::Group { .. }
-        | Node::Lookaround { .. }
+        | Node::Repeat {
+            node: _,
+            min: _,
+            max: _,
+            greediness: _,
+        }
+        | Node::Group { index: _, node: _ }
+        | Node::Lookaround {
+            ahead: _,
+            negative: _,
+            node: _,
+        }
         | Node::Atomic(_)
         | Node::BackReference(..)
         | Node::NamedBackReference(..)
@@ -284,13 +302,22 @@ fn has_calls(node: &Node) -> bool {
         Node::Sequence(items) | Node::Alternation(items) | Node::Folds(items) => {
             items.iter().any(has_calls)
         }
-        Node::Repeat { node, .. }
-        | Node::Lookaround { node, .. }
-        | Node::Group { node, .. }
+        Node::Repeat {
+            node,
+            min: _,
+            max: _,
+            greediness: _,
+        }
+        | Node::Lookaround {
+            node,
+            ahead: _,
+            negative: _,
+        }
+        | Node::Group { node, index: _ }
         | Node::Atomic(node) => has_calls(node),
         Node::Empty
         | Node::Char(..)
-        | Node::Any { .. }
+        | Node::Any { newline: _ }
         | Node::Class(..)
         | Node::BackReference(..)
         | Node::NamedBackReference(..)
@@ -345,12 +372,27 @@ impl Compiler<'_> {
             return;
         };
         match inst {
-            Instruction::Split { secondary, .. } | Instruction::ClassOr { secondary, .. } => {
+            Instruction::Split {
+                secondary,
+                primary: _,
+            }
+            | Instruction::ClassOr {
+                secondary,
+                class: _,
+                lead: _,
+            } => {
                 *secondary = target;
             }
             Instruction::Jump(to) => *to = target,
-            Instruction::Progress { exit, .. } => *exit = target,
-            Instruction::Look { end, .. } | Instruction::Atomic { end } => *end = target,
+            Instruction::Progress { exit, reg: _ } => *exit = target,
+            Instruction::Look {
+                end,
+                ahead: _,
+                negative: _,
+                min: _,
+                max: _,
+            }
+            | Instruction::Atomic { end } => *end = target,
             Instruction::Lit(_)
             | Instruction::Any(_)
             | Instruction::Class(_)
@@ -358,16 +400,19 @@ impl Compiler<'_> {
             | Instruction::Assert(_)
             | Instruction::Mark(_)
             | Instruction::BodyEnd
-            | Instruction::Backref { .. }
-            | Instruction::Call { .. }
-            | Instruction::GroupEnd { .. }
+            | Instruction::Backref { group: _, case: _ }
+            | Instruction::Call { group: _ }
+            | Instruction::GroupEnd { group: _ }
             | Instruction::Match => {}
         }
     }
 
     /// Makes the `primary` of the split at `at` the next instruction.
     fn patch_primary(&mut self, at: u32, target: u32) {
-        if let Some(Instruction::Split { primary, .. }) = self
+        if let Some(Instruction::Split {
+            primary,
+            secondary: _,
+        }) = self
             .insts
             .get_mut(usize::try_from(at).unwrap_or(usize::MAX))
         {
