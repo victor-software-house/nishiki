@@ -39,7 +39,11 @@ pub(crate) fn highlight(
         let mut start = 0;
         for token in &tokens {
             let scope = highlighter.scopes(token.stack()).next().unwrap_or_default();
-            writeln!(out, "{:?} {scope}", &line[start..token.end()])?;
+            writeln!(
+                out,
+                "{:?} {scope}",
+                line.get(start..token.end()).unwrap_or_default()
+            )?;
             start = token.end();
         }
     }

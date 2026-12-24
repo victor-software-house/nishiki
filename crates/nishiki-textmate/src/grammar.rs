@@ -56,8 +56,7 @@ impl Grammar {
             return Ok(Self(compiled));
         }
         let compiled = compile(json).map_err(|error| GrammarError(Reason::Compile(error)))?;
-        let mut grammars = loaded_grammars();
-        let interned = grammars
+        let interned = *loaded_grammars()
             .json
             .entry(json.into())
             .or_insert_with(|| Box::leak(Box::new(compiled)));
@@ -78,8 +77,7 @@ impl Grammar {
             return Ok(Self(compiled));
         }
         let compiled = bytes::read(bytes).map_err(GrammarError)?;
-        let mut grammars = loaded_grammars();
-        let interned = grammars
+        let interned = *loaded_grammars()
             .bytes
             .entry(bytes.into())
             .or_insert_with(|| Box::leak(Box::new(compiled)));
@@ -490,6 +488,7 @@ fn linked_table(
     ) {
         Ok(linked) => {
             *table = Some(linked);
+            drop(table);
             Ok(linked)
         }
         Err(error) => {
@@ -501,6 +500,8 @@ fn linked_table(
             {
                 tables.remove(&key);
             }
+            drop(tables);
+            drop(table);
             Err(GrammarError(Reason::Link(error)))
         }
     }

@@ -1,6 +1,6 @@
 use std::sync::{Arc, PoisonError, mpsc};
 use std::time::Duration;
-use std::{ptr, thread};
+use std::{iter, ptr, thread};
 
 use indoc::indoc;
 use nishiki_core::__internal::arena::Arena;
@@ -164,7 +164,7 @@ fn a_grammar_from_bytes_equals_the_grammar_from_json() {
 #[test]
 fn one_set_links_once() {
     let grammar = Grammar::from_json(DEMO).unwrap();
-    let set: Grammars = [grammar].into_iter().collect();
+    let set: Grammars = iter::once(grammar).collect();
     let first = Highlighter::for_grammar(grammar, &set).unwrap();
     let second = Highlighter::for_grammar(grammar, &set).unwrap();
     assert!(ptr::eq(first.lexer().table, second.lexer().table));
@@ -325,8 +325,11 @@ fn a_failed_link_keeps_no_entry() {
         matches!(failed.0, Reason::Link(LinkError::NoHalt("no-halt-demo"))),
         "{failed:?}"
     );
-    let tables = LINKED_TABLES.lock().unwrap();
-    assert!(!tables.contains_key(&LinkKey::new(grammar, &set)));
+    let kept = LINKED_TABLES
+        .lock()
+        .unwrap()
+        .contains_key(&LinkKey::new(grammar, &set));
+    assert!(!kept);
 }
 
 /// A reversed interval such as `{1,0}` repeats at most once, possessively.

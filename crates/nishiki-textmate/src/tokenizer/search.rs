@@ -149,17 +149,16 @@ impl Tokenizer<'_> {
                 0
             }
             Some(id) => {
-                if !self.s.end_pattern_ids.contains(&id) {
-                    if self
-                        .limits
-                        .max_end_patterns
-                        .is_some_and(|max| self.s.end_pattern_ids.len() >= max)
-                    {
-                        self.report.record(Limit::EndPatterns);
-                        return 0;
-                    }
-                    self.s.end_pattern_ids.insert(id);
+                let ids = &mut self.s.end_pattern_ids;
+                let full = self
+                    .limits
+                    .max_end_patterns
+                    .is_some_and(|max| ids.len() >= max);
+                if full && !ids.contains(&id) {
+                    self.report.record(Limit::EndPatterns);
+                    return 0;
                 }
+                ids.insert(id);
                 id
             }
         }
