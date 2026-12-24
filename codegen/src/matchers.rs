@@ -13,6 +13,7 @@ mod patterns;
 mod shape;
 #[cfg(test)]
 mod tests;
+mod word_anchor;
 mod writer;
 
 use std::collections::BTreeSet;

@@ -10,12 +10,12 @@ use quote::{format_ident, quote};
 use super::super::chars::Chars;
 use super::super::exit::{bind_or_fail, exit, fail, has_exit, has_statements, label, resolve};
 use super::super::patterns::BeginBackref;
-use super::super::shape::{Follow, WordTest, first_byte, word_test};
+use super::super::shape::{Follow, first_byte};
+use super::super::word_anchor::{WordAnchor, WordTest, word_test};
 use super::{
     ClassFunction, Next, OneCharacter, Predicate, Refusal, Writer, anchor_fails, byte_pattern,
     number,
 };
-use crate::matchers::shape::WordAnchor;
 use crate::matchers::writer::TextStart;
 use crate::matchers::writer::lookbehind::Polarity;
 
