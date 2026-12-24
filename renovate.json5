@@ -1,0 +1,10 @@
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  packageRules: [
+    {
+      description: 'Highlighted samples, not dependencies. An update would change what the oracle and the benchmarks measure.',
+      matchFileNames: ['bench/corpus/**', 'oracle/inputs/**'],
+      enabled: false,
+    },
+  ],
+}
