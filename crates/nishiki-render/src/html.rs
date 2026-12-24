@@ -356,7 +356,7 @@ impl HtmlRenderer {
             None
         };
         let mut provisional_open = false;
-        let omit_default = self.options.wrapper == HtmlWrapper::Pre;
+        let wrapper = self.options.wrapper;
         let style_mode = self.options.style_mode;
 
         for_each_run_with_payload(
@@ -369,7 +369,7 @@ impl HtmlRenderer {
                     let key = StyleKey::from_style(style);
                     match style_mode {
                         HtmlStyleMode::Inline => {
-                            format::push_inline_open_tag(theme, style, omit_default, buf);
+                            format::push_inline_open_tag(theme, style, wrapper, buf);
                         }
                         HtmlStyleMode::Classes => {
                             let id = css::intern_palette_parts(

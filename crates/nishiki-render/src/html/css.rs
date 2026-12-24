@@ -137,7 +137,7 @@ pub(super) fn build_dual_stylesheet(
             push_bg_color(dark, ds, &mut out);
             out.push(')');
         }
-        push_font_decls(ls.font, true, &mut out);
+        push_font_decls(ls.font, &mut out);
         out.push_str("}\n");
         if ls.font != ds.font {
             has_dark_font_diff = true;

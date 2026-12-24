@@ -130,6 +130,15 @@ impl Default for AnsiRenderer {
     }
 }
 
+/// Whether later input can still change a text.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum TextState {
+    /// It cannot.
+    Stable,
+    /// It can.
+    Provisional,
+}
+
 impl AnsiRenderer {
     /// Creates a new ANSI renderer configured with `options`.
     #[inline]
@@ -368,7 +377,7 @@ impl AnsiRenderer {
             .map_or_else(|| theme.defaults(), |slot| slot.style)
     }
 
-    fn target_sgr(&self, style: Style, theme: &Theme, provisional: bool) -> ActiveSgr {
+    fn target_sgr(&self, style: Style, theme: &Theme, state: TextState) -> ActiveSgr {
         let defaults = theme.defaults();
         let depth = self.options.color_depth;
         let bg = match self.options.background {
@@ -377,7 +386,7 @@ impl AnsiRenderer {
                 .then(|| TermColor::from_srgb(style.background, depth)),
             AnsiBackground::FillLine => Some(TermColor::from_srgb(style.background, depth)),
         };
-        let (fg_color, faint) = if provisional && self.options.dim_provisional {
+        let (fg_color, faint) = if state == TextState::Provisional && self.options.dim_provisional {
             match depth {
                 ColorDepth::TrueColor => {
                     (blend_toward_bg(style.foreground, style.background), false)
@@ -428,17 +437,17 @@ impl AnsiRenderer {
             |renderer, stack| renderer.resolve_cached(stack, highlighter, theme),
             |renderer, run| {
                 let style = renderer.cached_style(run.first_stack, theme);
-                let mut emit = |text: &str, provisional: bool| {
-                    let target = renderer.target_sgr(style, theme, provisional);
+                let mut emit = |text: &str, state: TextState| {
+                    let target = renderer.target_sgr(style, theme, state);
                     push_sgr_transition(&mut active, target, out);
                     push_terminal_safe(text, out);
                 };
                 let Some(stable) = stable_limit else {
-                    emit(run.text, false);
+                    emit(run.text, TextState::Stable);
                     return;
                 };
                 if run.end <= stable {
-                    emit(run.text, false);
+                    emit(run.text, TextState::Stable);
                     return;
                 }
                 if run.start < stable
@@ -447,14 +456,14 @@ impl AnsiRenderer {
                         (run.text.get(..split_at), run.text.get(split_at..))
                 {
                     if !stable_part.is_empty() {
-                        emit(stable_part, false);
+                        emit(stable_part, TextState::Stable);
                     }
                     if !tail_part.is_empty() {
-                        emit(tail_part, true);
+                        emit(tail_part, TextState::Provisional);
                     }
                     return;
                 }
-                emit(run.text, true);
+                emit(run.text, TextState::Provisional);
             },
         );
 

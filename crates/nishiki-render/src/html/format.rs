@@ -67,36 +67,26 @@ pub(super) fn has_distinct_background(theme: &Theme, style: Style) -> bool {
         || theme.background_css(style) != theme.background_css(defaults)
 }
 
-pub(super) fn push_font_decls(font: FontStyle, mut needs_sep: bool, out: &mut String) {
-    let sep = |need: &mut bool, dst: &mut String| {
-        if *need {
-            dst.push(';');
-        }
-        *need = true;
-    };
+/// Appends the font's declarations after another one, each with its `;`.
+pub(super) fn push_font_decls(font: FontStyle, out: &mut String) {
     if font.contains(FontStyle::ITALIC) {
-        sep(&mut needs_sep, out);
-        out.push_str("font-style:italic");
+        out.push_str(";font-style:italic");
     }
     if font.contains(FontStyle::BOLD) {
-        sep(&mut needs_sep, out);
-        out.push_str("font-weight:bold");
+        out.push_str(";font-weight:bold");
     }
     match (
         font.contains(FontStyle::UNDERLINE),
         font.contains(FontStyle::STRIKETHROUGH),
     ) {
         (true, true) => {
-            sep(&mut needs_sep, out);
-            out.push_str("text-decoration:underline line-through");
+            out.push_str(";text-decoration:underline line-through");
         }
         (true, false) => {
-            sep(&mut needs_sep, out);
-            out.push_str("text-decoration:underline");
+            out.push_str(";text-decoration:underline");
         }
         (false, true) => {
-            sep(&mut needs_sep, out);
-            out.push_str("text-decoration:line-through");
+            out.push_str(";text-decoration:line-through");
         }
         (false, false) => {}
     }
@@ -109,7 +99,7 @@ pub(super) fn push_inline_decls(theme: &Theme, style: Style, out: &mut String) {
         out.push_str(";background-color:");
         push_bg_color(theme, style, out);
     }
-    push_font_decls(style.font, true, out);
+    push_font_decls(style.font, out);
 }
 
 pub(super) fn push_dual_inline_decls(
@@ -131,16 +121,16 @@ pub(super) fn push_dual_inline_decls(
         push_bg_color(dark_theme, dark, out);
         out.push(')');
     }
-    push_font_decls(light.font & dark.font, true, out);
+    push_font_decls(light.font & dark.font, out);
 }
 
 pub(super) fn push_inline_open_tag(
     theme: &Theme,
     style: Style,
-    omit_default: bool,
+    wrapper: HtmlWrapper,
     out: &mut String,
 ) {
-    if omit_default && is_plain_default(theme, style) {
+    if wrapper == HtmlWrapper::Pre && is_plain_default(theme, style) {
         return;
     }
     out.push_str(r#"<span style=""#);
@@ -153,10 +143,13 @@ pub(super) fn push_dual_open_tag(
     dark_theme: &Theme,
     light: Style,
     dark: Style,
-    omit_default: bool,
+    wrapper: HtmlWrapper,
     out: &mut String,
 ) {
-    if omit_default && is_plain_default(light_theme, light) && is_plain_default(dark_theme, dark) {
+    if wrapper == HtmlWrapper::Pre
+        && is_plain_default(light_theme, light)
+        && is_plain_default(dark_theme, dark)
+    {
         return;
     }
     out.push_str(r#"<span style=""#);
@@ -191,7 +184,7 @@ pub(super) fn push_css_var_open_tag(
         escape_html_attr_into(prefix, out);
         let _ = write!(out, "bg{class_id})");
     }
-    push_font_decls(style.font, true, out);
+    push_font_decls(style.font, out);
     out.push_str(r#"">"#);
 }
 
@@ -216,7 +209,7 @@ pub(super) fn push_dual_css_var_open_tag(
         escape_html_attr_into(prefix, out);
         let _ = write!(out, "dbg{class_id}))");
     }
-    push_font_decls(light.font & dark.font, true, out);
+    push_font_decls(light.font & dark.font, out);
     out.push_str(r#"">"#);
 }
 
