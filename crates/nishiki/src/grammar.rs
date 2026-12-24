@@ -11,6 +11,7 @@ use std::borrow::Borrow;
 
 use nishiki_core::HandOff;
 use nishiki_langs::__internal::HAND_OFF_TARGETS;
+use nishiki_textmate::Grammars as TextmateGrammars;
 pub use nishiki_textmate::{Grammar, GrammarError, GrammarErrorReason};
 
 #[cfg(doc)]
@@ -40,9 +41,7 @@ impl Grammars {
     /// compiled [`Language`] lexers until [`Grammars::hand_off`] is called.
     #[must_use]
     pub fn new() -> Self {
-        Self(nishiki_textmate::Grammars::with_default_hand_offs(
-            HAND_OFF_TARGETS,
-        ))
+        Self(TextmateGrammars::with_default_hand_offs(HAND_OFF_TARGETS))
     }
 
     /// Adds `grammar` to the set.

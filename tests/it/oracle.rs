@@ -12,6 +12,10 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::{env, fs, thread};
 
+#[cfg(feature = "json")]
+use nishiki::Color;
+#[cfg(feature = "json")]
+use nishiki::Theme;
 use nishiki::{Highlighter, Language, State};
 
 use crate::common::repository_path;
@@ -204,7 +208,7 @@ fn parse_colours(colours: &Path, fixture: &Path) -> Vec<Line> {
                     .next()
                     .and_then(|font| font.parse().ok())
                     .expect("font bits");
-                let style = nishiki::Color::from_hex(colour)
+                let style = Color::from_hex(colour)
                     .map_or_else(|| UNCHECKED.to_owned(), |colour| format!("{colour}:{font}"));
                 stacks.extend((start..end).map(|_| style.clone()));
                 start = end;
@@ -238,7 +242,7 @@ fn colour_failures(language: Language) -> Vec<String> {
             .and_then(|stem| stem.to_str())
             .expect("a UTF-8 name");
         let mut highlighter = Highlighter::new(language);
-        let mut previous: Option<nishiki::Theme> = None;
+        let mut previous: Option<Theme> = None;
         for theme_path in fs::read_dir(root.join("themes")).expect("the themes directory exists") {
             let theme_path = theme_path.expect("a readable directory entry").path();
             let name = theme_path
@@ -247,7 +251,7 @@ fn colour_failures(language: Language) -> Vec<String> {
                 .expect("a UTF-8 name");
             let colours = fixture.with_file_name(format!("{stem}.{name}.colors"));
             let json = fs::read_to_string(&theme_path).expect("a readable theme");
-            let theme = nishiki::Theme::from_json(&json).expect("a theme Shiki loads");
+            let theme = Theme::from_json(&json).expect("a theme Shiki loads");
             let lines = parse_colours(&colours, &fixture);
             let mut state = State::default();
             let mut tokens = Vec::new();

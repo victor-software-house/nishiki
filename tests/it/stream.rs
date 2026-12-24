@@ -9,7 +9,10 @@ mod differential;
 use std::fs;
 use std::ops::Range;
 
-use nishiki::{Document, Freshness, Language, Tail, Theme, ThemeSource, Until};
+use indoc::indoc;
+use nishiki::{
+    Document, Freshness, Highlighter, Language, Limits, State, Tail, Theme, ThemeSource, Until,
+};
 use rstest::rstest;
 
 #[cfg(feature = "json")]
@@ -213,7 +216,7 @@ fn bytes_that_are_not_utf8_become_replacement_characters() {
 #[test]
 fn changes_hold_every_line_a_delta_touched() {
     let mut document = Document::new(Language::Rust, Theme::new(ThemeSource::default()));
-    document.push_str(indoc::indoc! {"
+    document.push_str(indoc! {"
         let a = 1;
         let b"});
     document.lex(Until::End);
@@ -223,7 +226,7 @@ fn changes_hold_every_line_a_delta_touched() {
         Some((0, 1, 2))
     );
     assert_eq!(document.take_changes(), None);
-    document.push_str(indoc::indoc! {"
+    document.push_str(indoc! {"
          = 2;
         let c = 3;
     "});
@@ -291,8 +294,8 @@ fn random_edit(text: &str, source: &str, rng: &mut Rng) -> (Range<usize>, String
 /// Each line of `text` lexed from the start by a fresh highlighter, as the
 /// oracle comparison reads tokens.
 fn one_shot(language: Language, text: &str) -> Vec<Tokens> {
-    let mut highlighter = nishiki::Highlighter::new(language);
-    let mut state = nishiki::State::default();
+    let mut highlighter = Highlighter::new(language);
+    let mut state = State::default();
     let mut tokens = Vec::new();
     text.split('\n')
         .map(|line| {
@@ -411,7 +414,7 @@ fn a_bad_range_leaves_the_document_unchanged() {
 /// highlighter, and gives the tokens a fresh highlighter gives.
 #[test]
 fn a_reset_lexes_again_from_a_fresh_highlighter() {
-    let limits = nishiki::Limits::builder().nodes(Some(64)).build();
+    let limits = Limits::builder().nodes(Some(64)).build();
     let text = (0..40)
         .map(|n| format!(r#"let v{n} = "{n}";"#))
         .collect::<Vec<_>>()
@@ -427,8 +430,8 @@ fn a_reset_lexes_again_from_a_fresh_highlighter() {
         Some(Freshness::Stale)
     );
     document.lex(Until::End);
-    let mut fresh = nishiki::Highlighter::new_with_limits(Language::Rust, limits);
-    let mut state = nishiki::State::default();
+    let mut fresh = Highlighter::new_with_limits(Language::Rust, limits);
+    let mut state = State::default();
     let mut tokens = Vec::new();
     for (index, line) in text.split('\n').enumerate() {
         tokens.clear();

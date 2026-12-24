@@ -2,8 +2,7 @@
 
 use std::mem;
 
-use nishiki_textmate::__internal::regex;
-use nishiki_textmate::__internal::regex::{Context, Programs, Regex};
+use nishiki_textmate::__internal::regex::{Context, Programs, Regex, Scratch};
 use nishiki_textmate::__internal::table::{Grammar, NONE};
 
 use super::Line;
@@ -141,7 +140,7 @@ pub(super) fn unknown_fences(grammar: &Grammar, lines: &[Line], embedding: Embed
         .collect();
     let opens_known_fence = |line: &Line| {
         let text = format!("{}\n", line.text);
-        let mut scratch = regex::Scratch::default();
+        let mut scratch = Scratch::default();
         fence_rules.iter().any(|regex| {
             let mut steps = 10_000_000;
             let context = Context {

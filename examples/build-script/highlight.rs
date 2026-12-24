@@ -4,6 +4,8 @@
 use std::error::Error;
 use std::io::Write;
 
+#[cfg(test)]
+use indoc::indoc;
 use nishiki::{Grammar, Grammars, Highlighter, State};
 
 /// A line of the demo language with every scope `demo.json` names.
@@ -12,7 +14,7 @@ pub(crate) const DEMO_LINE: &str = r#"let s = "a\n" # 1"#;
 
 /// What [`highlight`] writes for [`DEMO_LINE`] with the demo grammar.
 #[cfg(test)]
-pub(crate) const DEMO_TOKENS: &str = indoc::indoc! {r##"
+pub(crate) const DEMO_TOKENS: &str = indoc! {r##"
     "let" keyword.control.demo
     " s = " source.demo
     "\"a" string.quoted.double.demo

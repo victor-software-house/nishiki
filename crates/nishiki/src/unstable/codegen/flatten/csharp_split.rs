@@ -8,6 +8,7 @@
 use std::collections::HashSet;
 
 use super::super::error::GenerateError;
+use super::super::tables;
 
 /// One variant produced by [`split_words`].
 pub(super) struct WordVariant {
@@ -28,7 +29,7 @@ pub(super) struct WordSplit {
 
 /// Drops any scope containing `$` from `pattern` (used for C#'s optional `(?!)`
 /// fallback where the referenced capture group never matches).
-pub(super) fn drop_unexpanded_dollar_scopes(pattern: &mut super::super::tables::Pattern) {
+pub(super) fn drop_unexpanded_dollar_scopes(pattern: &mut tables::Pattern) {
     pattern.name.retain(|s| !s.contains('$'));
     for (_, scopes) in &mut pattern.captures {
         scopes.retain(|s| !s.contains('$'));

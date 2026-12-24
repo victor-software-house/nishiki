@@ -11,10 +11,12 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc;
+use std::thread::Builder;
 use std::time::Duration;
-use std::{env, fs, panic, thread};
+use std::{env, fs, panic};
 
 use indoc::formatdoc;
+use nishiki_textmate::Grammars;
 use serde_json::Value;
 
 use super::comparison::{Comparison, compare};
@@ -35,7 +37,7 @@ fn build_highlighter(
     names: &[String],
     scope: &str,
 ) -> Result<Highlighter<Grammar>, GrammarError> {
-    let mut grammars = nishiki_textmate::Grammars::new();
+    let mut grammars = Grammars::new();
     for name in names {
         let path = dir.join("grammars").join(format!("{name}.json"));
         grammars.insert(Grammar::from_json(&fs::read_to_string(path).unwrap())?);
@@ -190,7 +192,7 @@ fn run_entry(dir: &Path, entry: &Value) -> LangResult {
     let id_clone = id.clone();
     let mode_clone = mode.clone();
     let (tx, rx) = mpsc::channel();
-    thread::Builder::new()
+    Builder::new()
         .stack_size(STACK)
         .spawn(move || {
             let found = panic::catch_unwind(|| {

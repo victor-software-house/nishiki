@@ -1,14 +1,6 @@
 //! Hand-off integration tests between `nishiki_textmate::Grammar` and compiled
 //! [`Language`](crate::Language) lexers.
 
-#[cfg(any(
-    feature = "lang-diff",
-    feature = "lang-css",
-    feature = "lang-javascript",
-    feature = "lang-coffee",
-    feature = "lang-make",
-    feature = "lang-less"
-))]
 use indoc::indoc;
 #[cfg(feature = "lang-diff")]
 use nishiki_textmate::__internal::Reason;
@@ -31,6 +23,16 @@ use super::{Grammar, Grammars};
     feature = "lang-less"
 ))]
 use crate::Highlighter;
+#[cfg(any(
+    feature = "lang-diff",
+    feature = "lang-css",
+    feature = "lang-javascript",
+    feature = "lang-coffee",
+    feature = "lang-make",
+    feature = "lang-less"
+))]
+#[cfg(feature = "lang-diff")]
+use crate::Language;
 #[cfg(any(
     feature = "lang-css",
     feature = "lang-javascript",
@@ -112,7 +114,7 @@ const FAILING: &str = indoc! {r#"
 #[test]
 fn a_link_the_engine_refuses_fails() {
     let mut set = Grammars::new();
-    set.hand_off(crate::Language::Diff);
+    set.hand_off(Language::Diff);
     let failed = Highlighter::for_grammar(Grammar::from_json(FAILING).unwrap(), &set);
     assert!(matches!(failed.unwrap_err().detail(), Reason::Link(_)));
 }

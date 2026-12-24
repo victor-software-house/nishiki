@@ -7,6 +7,7 @@ use nishiki_textmate::__internal::compile::{RuleId, UnlinkedRule};
 use super::super::error::GenerateError;
 use super::super::split::{self, Variant};
 use super::super::tables::{Act, CaptureLists, CaptureNames, External, Identity, Split};
+use super::modes::OpenBegin;
 use super::text::{capture_scopes, close_spec, one_backref, scope_parts, shape};
 use super::{ContentSlot, Opened, RegisterOpts, Walk, modes};
 
@@ -227,8 +228,8 @@ impl<'a> Walk<'a> {
             content,
             sentinel,
         })? {
-            modes::OpenBegin::Reused(known) => return Ok(Some(known)),
-            modes::OpenBegin::Opened {
+            OpenBegin::Reused(known) => return Ok(Some(known)),
+            OpenBegin::Opened {
                 rules_before,
                 opened,
                 index,

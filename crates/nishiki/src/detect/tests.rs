@@ -1,3 +1,5 @@
+use indoc::indoc;
+
 use super::*;
 use crate::{Theme, ThemeSource};
 
@@ -94,7 +96,7 @@ fn comment_header_css_sql_and_go_fences_never_flash_wrong_language() {
 fn tagged_fence_closer_does_not_corrupt_following_untagged_fence() {
     let mut doc = Document::new(Language::Markdown, Theme::new(ThemeSource::new()));
     let mut auto = FenceAutoDetector::default();
-    let text = indoc::indoc! {r#"
+    let text = indoc! {r#"
         ```sql
         SELECT 1;
         ```
@@ -119,12 +121,12 @@ fn tagged_fence_closer_does_not_corrupt_following_untagged_fence() {
         }
     }
     assert_eq!(locked, Some((4, Language::Go)));
-    let expected_sql = indoc::indoc! {"
+    let expected_sql = indoc! {"
         ```sql
         SELECT 1;
         ```
     "};
-    let expected_go = indoc::indoc! {"
+    let expected_go = indoc! {"
         ```go
         // Copyright 2026"};
     assert_eq!(

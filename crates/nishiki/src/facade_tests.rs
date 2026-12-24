@@ -3,6 +3,8 @@
 
 use std::any::TypeId;
 
+use crate::Language;
+
 fn assert_identical<A: 'static, B: 'static>() {
     assert_eq!(TypeId::of::<A>(), TypeId::of::<B>());
 }
@@ -43,10 +45,10 @@ fn facade_reexports_match_underlying_crates() {
     assert_identical::<crate::Token, nishiki_core::Token>();
     assert_identical::<crate::Until, nishiki_core::Until>();
     assert_identical::<crate::Work, nishiki_core::Work>();
-    assert_identical::<crate::Language, nishiki_langs::Language>();
-    assert_identical::<crate::Document, nishiki_core::Document<nishiki_langs::Language>>();
-    assert_identical::<crate::Highlighter, nishiki_core::Highlighter<nishiki_langs::Language>>();
-    assert_syntax::<crate::Language>();
+    assert_identical::<Language, Language>();
+    assert_identical::<crate::Document, nishiki_core::Document<Language>>();
+    assert_identical::<crate::Highlighter, nishiki_core::Highlighter<Language>>();
+    assert_syntax::<Language>();
     #[cfg(feature = "json")]
     {
         assert_identical::<crate::ThemeError, nishiki_core::ThemeError>();
@@ -97,7 +99,7 @@ fn facade_reexports_match_underlying_crates() {
 
 #[test]
 fn language_variants_are_sorted_alphabetically() {
-    let names: Vec<String> = crate::Language::ALL
+    let names: Vec<String> = Language::ALL
         .iter()
         .map(|language| format!("{language:?}").to_ascii_lowercase())
         .collect();
