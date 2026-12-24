@@ -22,6 +22,7 @@ use tree_sitter_highlight::{HighlightConfiguration, HighlightEvent, Highlighter 
 use two_face::syntax;
 
 use crate::ferriki::Ferriki;
+#[cfg(feature = "giallo")]
 use crate::giallo::Giallo;
 use crate::irosashi::Irosashi;
 
