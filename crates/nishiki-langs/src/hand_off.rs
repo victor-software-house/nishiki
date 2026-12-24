@@ -50,10 +50,26 @@ pub(crate) fn lex_handed(language: Language, call: HandOffCall<'_>) -> (Finished
         first_token,
     };
     let result = lex_handed_in(
-        language, &mut cx, host_scope, line, state, before, after, no_halts,
+        language,
+        &mut cx,
+        host_scope,
+        line,
+        state,
+        before,
+        after,
+        if no_halts { HostHalts::Empty } else { HostHalts::Present },
     );
     mem::swap(&mut cx.scratch.core, core);
     result
+}
+
+/// What the host's halts do on a line.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum HostHalts {
+    /// It has none on this line.
+    Empty,
+    /// It may stop the lexer.
+    Present,
 }
 
 #[cfg_attr(
@@ -75,7 +91,7 @@ fn lex_handed_in(
     state: u32,
     before: &dyn Halt,
     after: &dyn Halt,
-    no_halts: bool,
+    halts: HostHalts,
 ) -> (Finished, Option<Stopped>) {
     #[cfg(any(feature = "lang-typescript", feature = "lang-javascript"))]
     match svelte_script(host_scope, language) {
@@ -88,7 +104,7 @@ fn lex_handed_in(
         }
         None => {}
     }
-    let halting = if no_halts && !language.pops_host() && before.root().is_none() {
+    let halting = if halts == HostHalts::Empty && !language.pops_host() && before.root().is_none() {
         None
     } else {
         language.lex_until(cx, line, state, before, Some(after))

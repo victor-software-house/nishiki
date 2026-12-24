@@ -8,6 +8,15 @@ use super::super::state::Rule;
 use super::{Ahead, Lexer, TextStart, is_flow_indicator};
 use crate::utf8::char_len;
 
+/// How the collection around a scalar is written.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum CollectionStyle {
+    /// In brackets or braces.
+    Flow,
+    /// By indentation.
+    Block,
+}
+
 impl Lexer<'_> {
     // Block scalars.
 
@@ -188,7 +197,7 @@ impl Lexer<'_> {
     /// It returns where its text ends, before the blanks that trail it.
     /// It also returns whether a `:` that makes it a key follows.
     /// A lone `-` or `:` cannot be a key, so the scalar goes on past it.
-    fn scan_plain(&self, p: usize, flow: bool) -> (usize, bool) {
+    fn scan_plain(&self, p: usize, style: CollectionStyle) -> (usize, bool) {
         let len = self.s.len();
         let mut i = p;
         let mut end = p;
@@ -203,14 +212,17 @@ impl Lexer<'_> {
                 continue;
             }
             if i > p {
-                if flow && is_flow_indicator(b) {
+                if style == CollectionStyle::Flow && is_flow_indicator(b) {
                     break;
                 }
                 if b == b':' {
                     let next = self.s.get(i + 1).copied();
                     let blank = self.blank_or_end(i + 1);
                     let lone = end == p + 1 && matches!(self.s[p], b'-' | b':');
-                    if (blank || (flow && next.is_some_and(is_flow_indicator))) && !lone {
+                    if (blank
+                        || (style == CollectionStyle::Flow && next.is_some_and(is_flow_indicator)))
+                        && !lone
+                    {
                         break;
                     }
                 }
@@ -235,11 +247,12 @@ impl Lexer<'_> {
     /// A pair's value contains no key of its own.
     pub(super) fn plain(&mut self, p: usize) -> usize {
         let flow = self.in_flow();
-        let (end, key) = self.scan_plain(p, flow);
+        let style = if flow { CollectionStyle::Flow } else { CollectionStyle::Block };
+        let (end, key) = self.scan_plain(p, style);
         let key = key
             && (self.at(end) != b':'
                 || !(end > p && self.s[end - 1] == b':')
-                || self.colons_key(p, end, flow));
+                || self.colons_key(p, end, style));
         let key = key && self.top() != Rule::Pair;
         let body = if flow { S::PlainIn } else { S::PlainOut };
         let end = end.max(p + char_len(self.s[p]).min(self.s.len() - p));
@@ -261,13 +274,13 @@ impl Lexer<'_> {
     /// Cold and out of line: a scalar that ends in a `:` is rare.
     #[cold]
     #[inline(never)]
-    fn colons_key(&self, p: usize, end: usize, flow: bool) -> bool {
+    fn colons_key(&self, p: usize, end: usize, style: CollectionStyle) -> bool {
         let trailing = self.s[p..end]
             .iter()
             .rev()
             .take_while(|&&b| b == b':')
             .count();
-        trailing % 2 == 0 || self.key_ahead(end + 1, flow)
+        trailing % 2 == 0 || self.key_ahead(end + 1, style)
     }
 
     /// Whether a `:` before a blank or the line end ends a key from `i` on.
@@ -295,9 +308,9 @@ impl Lexer<'_> {
     /// kind of collection.
     /// Without it, a line such as `a:: a:: a::` read the rest of the line from
     /// every scalar.
-    fn key_ahead(&self, mut i: usize, flow: bool) -> bool {
+    fn key_ahead(&self, mut i: usize, style: CollectionStyle) -> bool {
         if let Some(last) = self.last_ahead.get()
-            && last.flow == flow
+            && last.style == style
             && (last.from..=last.to).contains(&i)
         {
             return last.found;
@@ -323,11 +336,13 @@ impl Lexer<'_> {
                 i = colon;
             } else if b == b':' {
                 let next = i + 1;
-                if next >= len || (flow && is_flow_indicator(self.s[next])) {
+                if next >= len
+                    || (style == CollectionStyle::Flow && is_flow_indicator(self.s[next]))
+                {
                     break false;
                 }
                 i = next + char_len(self.s[next]).min(len - next);
-            } else if flow && is_flow_indicator(b) {
+            } else if style == CollectionStyle::Flow && is_flow_indicator(b) {
                 break false;
             } else {
                 i += char_len(b).min(len - i);
@@ -337,7 +352,7 @@ impl Lexer<'_> {
         self.last_ahead.set(Some(Ahead {
             from: start,
             to: i,
-            flow,
+            style,
             found,
         }));
         found

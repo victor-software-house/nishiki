@@ -14,6 +14,8 @@
 //! the line feed too.
 //! `\w`, `\s` and `\d` read Unicode, through [`crate::classes`].
 
+use crate::elixir::matchers::heads::{Arrow, Visibility};
+use crate::elixir::matchers::literals::LetterCase;
 use crate::word_set::WordSet;
 mod heads;
 mod literals;
@@ -37,8 +39,8 @@ impl Lexer<'_> {
     )]
     pub(super) fn matcher(&mut self, pattern: Pattern, p: usize) -> Option<usize> {
         match pattern {
-            Pattern::RootAt0 => self.fn_keyword(p, false),
-            Pattern::RootAt5 => self.fn_keyword(p, true),
+            Pattern::RootAt0 => self.fn_keyword(p, Arrow::Absent),
+            Pattern::RootAt5 => self.fn_keyword(p, Arrow::Ahead),
             Pattern::RootAt0End => self.at_eol(p).then_some(p),
             Pattern::RootAt5End | Pattern::RootAt7End => self.clause_end(p),
             Pattern::RootAt7 => (p == 0 && self.clause_head()).then_some(p),
@@ -60,10 +62,14 @@ impl Lexer<'_> {
             | Pattern::CoreSyntaxAt1At0
             | Pattern::CoreSyntaxAt2At0
             | Pattern::CoreSyntaxAt15 => self.module_name(p),
-            Pattern::CoreSyntaxAt3 => {
-                self.def_head(p, &[b"", b"macro", b"delegate", b"guard"], false)
+            Pattern::CoreSyntaxAt3 => self.def_head(
+                p,
+                &[b"", b"macro", b"delegate", b"guard"],
+                Visibility::Public,
+            ),
+            Pattern::CoreSyntaxAt4 => {
+                self.def_head(p, &[b"", b"n", b"macro", b"guard"], Visibility::Private)
             }
-            Pattern::CoreSyntaxAt4 => self.def_head(p, &[b"", b"n", b"macro", b"guard"], true),
             Pattern::CoreSyntaxAt3End => {
                 self.def_end(p, &[b"", b"n", b"macro", b"delegate", b"guard"])
             }
@@ -87,10 +93,10 @@ impl Lexer<'_> {
             | Pattern::CoreSyntaxAt7End
             | Pattern::CoreSyntaxAt8End => self.spaced_close(p, br#"""""#),
             Pattern::CoreSyntaxAt9End | Pattern::CoreSyntaxAt10End => self.spaced_close(p, b"'''"),
-            Pattern::CoreSyntaxAt7 => self.doc_heredoc(p, br#"""""#, false),
-            Pattern::CoreSyntaxAt8 => self.doc_heredoc(p, br#"""""#, true),
-            Pattern::CoreSyntaxAt9 => self.doc_heredoc(p, b"'''", false),
-            Pattern::CoreSyntaxAt10 => self.doc_heredoc(p, b"'''", true),
+            Pattern::CoreSyntaxAt7 => self.doc_heredoc(p, br#"""""#, LetterCase::Lower),
+            Pattern::CoreSyntaxAt8 => self.doc_heredoc(p, br#"""""#, LetterCase::Upper),
+            Pattern::CoreSyntaxAt9 => self.doc_heredoc(p, b"'''", LetterCase::Lower),
+            Pattern::CoreSyntaxAt10 => self.doc_heredoc(p, b"'''", LetterCase::Upper),
             Pattern::CoreSyntaxAt11 => {
                 let end = self.doc_attribute(p)?;
                 self.lit(end, b" false")
@@ -118,18 +124,18 @@ impl Lexer<'_> {
             Pattern::CoreSyntaxAt31End
             | Pattern::CoreSyntaxAt33End
             | Pattern::CoreSyntaxAt39End => self.line_close(p, br#"""""#),
-            Pattern::CoreSyntaxAt33 => self.sigil_open(p, false, br#"""""#),
-            Pattern::CoreSyntaxAt34 => self.sigil_open(p, false, b"{"),
-            Pattern::CoreSyntaxAt35 => self.sigil_open(p, false, b"["),
-            Pattern::CoreSyntaxAt36 => self.sigil_open(p, false, b"<"),
-            Pattern::CoreSyntaxAt37 => self.sigil_open(p, false, b"("),
-            Pattern::CoreSyntaxAt38 => self.sigil_any(p, false),
-            Pattern::CoreSyntaxAt39 => self.sigil_open(p, true, br#"""""#),
-            Pattern::CoreSyntaxAt40 => self.sigil_open(p, true, b"{"),
-            Pattern::CoreSyntaxAt41 => self.sigil_open(p, true, b"["),
-            Pattern::CoreSyntaxAt42 => self.sigil_open(p, true, b"<"),
-            Pattern::CoreSyntaxAt43 => self.sigil_open(p, true, b"("),
-            Pattern::CoreSyntaxAt44 => self.sigil_any(p, true),
+            Pattern::CoreSyntaxAt33 => self.sigil_open(p, LetterCase::Lower, br#"""""#),
+            Pattern::CoreSyntaxAt34 => self.sigil_open(p, LetterCase::Lower, b"{"),
+            Pattern::CoreSyntaxAt35 => self.sigil_open(p, LetterCase::Lower, b"["),
+            Pattern::CoreSyntaxAt36 => self.sigil_open(p, LetterCase::Lower, b"<"),
+            Pattern::CoreSyntaxAt37 => self.sigil_open(p, LetterCase::Lower, b"("),
+            Pattern::CoreSyntaxAt38 => self.sigil_any(p, LetterCase::Lower),
+            Pattern::CoreSyntaxAt39 => self.sigil_open(p, LetterCase::Upper, br#"""""#),
+            Pattern::CoreSyntaxAt40 => self.sigil_open(p, LetterCase::Upper, b"{"),
+            Pattern::CoreSyntaxAt41 => self.sigil_open(p, LetterCase::Upper, b"["),
+            Pattern::CoreSyntaxAt42 => self.sigil_open(p, LetterCase::Upper, b"<"),
+            Pattern::CoreSyntaxAt43 => self.sigil_open(p, LetterCase::Upper, b"("),
+            Pattern::CoreSyntaxAt44 => self.sigil_any(p, LetterCase::Upper),
             Pattern::CoreSyntaxAt34End | Pattern::CoreSyntaxAt40End => self.sigil_close(p, b'}'),
             Pattern::CoreSyntaxAt35End | Pattern::CoreSyntaxAt41End => self.sigil_close(p, b']'),
             Pattern::CoreSyntaxAt36End | Pattern::CoreSyntaxAt42End => self.sigil_close(p, b'>'),

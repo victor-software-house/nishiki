@@ -4,6 +4,15 @@ use super::super::engine::Lexer;
 use crate::classes::{is_digit, is_space, is_word};
 use crate::rules::Chars;
 
+/// The case of a sigil's letter.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum LetterCase {
+    /// `[A-Z]`, a sigil that interpolates nothing.
+    Upper,
+    /// `[a-z]`, a sigil that interpolates.
+    Lower,
+}
+
 impl Lexer<'_> {
     /// `\s*~L"""` or `\s*~H"""`, `opening` after the spaces: a sigil that
     /// contains HTML.
@@ -35,20 +44,31 @@ impl Lexer<'_> {
             .or_else(|| self.lit(at, b"doc"))
     }
 
-    /// `@(module|type)?doc (~[a-z])?quotes` or, when `upper`,
+    /// `@(module|type)?doc (~[a-z])?quotes` or, for [`LetterCase::Upper`],
     /// `@(module|type)?doc ~[A-Z]quotes`: a documentation heredoc.
     /// Without the quotes after it, the optional sigil gives way, and the
     /// quotes must then start at the `~`.
-    pub(super) fn doc_heredoc(&self, p: usize, quotes: &[u8], upper: bool) -> Option<usize> {
+    pub(super) fn doc_heredoc(
+        &self,
+        p: usize,
+        quotes: &[u8],
+        letter_case: LetterCase,
+    ) -> Option<usize> {
         let at = self.lit(self.doc_attribute(p)?, b" ")?;
         let letter = self.at(at + 1);
         let sigil = self.starts(at, b"~")
             && at + 1 < self.lim()
-            && if upper { letter.is_ascii_uppercase() } else { letter.is_ascii_lowercase() };
-        match (sigil, upper) {
-            (true, _) => self
-                .lit(at + 2, quotes)
-                .or_else(|| (!upper).then(|| self.lit(at, quotes)).flatten()),
+            && if letter_case == LetterCase::Upper {
+                letter.is_ascii_uppercase()
+            } else {
+                letter.is_ascii_lowercase()
+            };
+        match (sigil, letter_case == LetterCase::Upper) {
+            (true, _) => self.lit(at + 2, quotes).or_else(|| {
+                (letter_case == LetterCase::Lower)
+                    .then(|| self.lit(at, quotes))
+                    .flatten()
+            }),
             (false, true) => None,
             (false, false) => self.lit(at, quotes),
         }
@@ -77,27 +97,37 @@ impl Lexer<'_> {
         Some(end)
     }
 
-    /// `~[a-z]opening` or, when `upper`, `~[A-Z]opening`: a sigil with a
+    /// `~[a-z]opening` or, in upper case, `~[A-Z]opening`: a sigil with a
     /// fixed delimiter.
-    pub(super) fn sigil_open(&self, p: usize, upper: bool, opening: &[u8]) -> Option<usize> {
+    pub(super) fn sigil_open(
+        &self,
+        p: usize,
+        letter_case: LetterCase,
+        opening: &[u8],
+    ) -> Option<usize> {
         let letter = self.lit(p, b"~")?;
-        self.sigil_letter(letter, upper)
+        self.sigil_letter(letter, letter_case)
             .then(|| self.lit(letter + 1, opening))
             .flatten()
     }
 
-    /// `[a-z]` at `p`, or `[A-Z]` when `upper`.
-    fn sigil_letter(&self, p: usize, upper: bool) -> bool {
+    /// `[a-z]` at `p`, or `[A-Z]` for [`LetterCase::Upper`].
+    fn sigil_letter(&self, p: usize, letter_case: LetterCase) -> bool {
         let b = self.at(p);
-        p < self.lim() && if upper { b.is_ascii_uppercase() } else { b.is_ascii_lowercase() }
+        p < self.lim()
+            && if letter_case == LetterCase::Upper {
+                b.is_ascii_uppercase()
+            } else {
+                b.is_ascii_lowercase()
+            }
     }
 
-    /// `~[a-z](\W)` or, when `upper`, `~[A-Z](\W)`: a sigil whose delimiter
+    /// `~[a-z](\W)` or, in upper case, `~[A-Z](\W)`: a sigil whose delimiter
     /// is any character that is not a `\w`.
     /// The line feed is one, so a sigil can open at the end of a line.
-    pub(super) fn sigil_any(&mut self, p: usize, upper: bool) -> Option<usize> {
+    pub(super) fn sigil_any(&mut self, p: usize, letter_case: LetterCase) -> Option<usize> {
         let letter = self.lit(p, b"~")?;
-        if !self.sigil_letter(letter, upper) {
+        if !self.sigil_letter(letter, letter_case) {
             return None;
         }
         let delimiter = letter + 1;

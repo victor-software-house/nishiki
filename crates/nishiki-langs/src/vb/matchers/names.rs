@@ -18,10 +18,19 @@ enum Class {
     Folded,
 }
 
+/// Where in a name a character stands.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum NamePart {
+    /// `[7A-Z_a-z]`.
+    First,
+    /// `[0-9A-Z_a-z]`.
+    Later,
+}
+
 impl Lexer<'_> {
     /// The width of the character at `p` when the name class takes it.
-    /// `start` gives `[7A-Z_a-z]`, else `[0-9A-Z_a-z]`.
-    fn name_char(&self, p: usize, class: Class, start: bool) -> Option<usize> {
+    /// [`NamePart::First`] takes `[7A-Z_a-z]`, else `[0-9A-Z_a-z]`.
+    fn name_char(&self, p: usize, class: Class, part: NamePart) -> Option<usize> {
         if p >= self.lim() {
             return None;
         }
@@ -29,7 +38,7 @@ impl Lexer<'_> {
         if b.is_ascii() {
             let takes = b == b'_'
                 || b.is_ascii_alphabetic()
-                || if start { b == b'7' } else { b.is_ascii_digit() };
+                || if part == NamePart::First { b == b'7' } else { b.is_ascii_digit() };
             return takes.then_some(1);
         }
         match class {
@@ -49,8 +58,8 @@ impl Lexer<'_> {
     /// A `\w` that the class does not take, such as `é`, ends the run where
     /// `\b` fails, and nothing matches at `p`.
     fn lazy_name(&self, p: usize, class: Class) -> Option<usize> {
-        let mut end = p + self.name_char(p, class, true)?;
-        while let Some(width) = self.name_char(end, class, false) {
+        let mut end = p + self.name_char(p, class, NamePart::First)?;
+        while let Some(width) = self.name_char(end, class, NamePart::Later) {
             end += width;
         }
         self.spend(end - p);

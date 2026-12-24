@@ -2,8 +2,17 @@
 
 use super::super::engine::Lexer;
 use super::is_qualified;
-use crate::php_family::matchers::{is_name, is_name_start};
+use crate::php_family::matchers::{Spaces, is_name, is_name_start};
 use crate::rules::Chars;
+
+/// Whether `new` has a list of arguments.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Arguments {
+    /// A `(` follows the class name.
+    Present,
+    /// None follows.
+    Absent,
+}
 
 impl Lexer<'_> {
     /// A variable in a string, with a property or an index:
@@ -25,7 +34,7 @@ impl Lexer<'_> {
         let at = self.space_end(name);
         let arrow = at + usize::from(self.at(at) == b'?');
         if let Some(arrow_end) = self.lit(arrow, b"->") {
-            let member = self.after_spaces(arrow_end, false, Self::name);
+            let member = self.after_spaces(arrow_end, Spaces::Any, Self::name);
             if let Some((member, end)) = member {
                 self.capture(4, at, arrow_end);
                 self.capture(5, member, end);
@@ -104,7 +113,7 @@ impl Lexer<'_> {
     /// `(?i)(::)\s*(NAME)\s*(\()`.
     pub(super) fn static_call(&mut self, p: usize) -> Option<usize> {
         let colons = self.lit(p, b"::")?;
-        let (at, name) = self.after_spaces(colons, false, Self::name)?;
+        let (at, name) = self.after_spaces(colons, Spaces::Any, Self::name)?;
         let open = self.space_end(name);
         if self.at(open) != b'(' {
             return None;
@@ -214,7 +223,7 @@ impl Lexer<'_> {
     /// `(?i)(\??->)\s*(NAME)\s*(\()`.
     pub(super) fn method_call(&mut self, p: usize) -> Option<usize> {
         let arrow = self.arrow(p)?;
-        let (at, name) = self.after_spaces(arrow, false, Self::name)?;
+        let (at, name) = self.after_spaces(arrow, Spaces::Any, Self::name)?;
         let open = self.space_end(name);
         if self.at(open) != b'(' {
             return None;
@@ -329,11 +338,11 @@ impl Lexer<'_> {
     }
 
     /// `(?i)(new)\s+(?!class\b)([$0-9\\_a-z\x7F-\x{10FFFF}]+)` followed by
-    /// `(?![(0-9\\_a-z\x7F-\x{10FFFF}])` without `call`, else by `\s*(\()`.
-    /// Without `call` the class name gives back to its last `$` when a name
-    /// character or `(` follows it: `$` is in the name and not in the
-    /// lookahead.
-    pub(super) fn instantiation(&mut self, p: usize, call: bool) -> Option<usize> {
+    /// `(?![(0-9\\_a-z\x7F-\x{10FFFF}])` for [`Arguments::Absent`], else by
+    /// `\s*(\()`. Without arguments the class name gives back to its last `$`
+    /// when a name character or `(` follows it: `$` is in the name and not in
+    /// the lookahead.
+    pub(super) fn instantiation(&mut self, p: usize, arguments: Arguments) -> Option<usize> {
         let new_end = self.ilit(p, b"new")?;
         let at = self.space_end(new_end);
         if at == new_end {
@@ -349,7 +358,7 @@ impl Lexer<'_> {
         if end == at {
             return None;
         }
-        if call {
+        if arguments == Arguments::Present {
             let open = self.space_end(end);
             if self.at(open) != b'(' {
                 return None;
@@ -375,7 +384,7 @@ impl Lexer<'_> {
         if p != 0 {
             return None;
         }
-        let (at, end) = self.after_spaces(0, false, Self::name)?;
+        let (at, end) = self.after_spaces(0, Spaces::Any, Self::name)?;
         let ends_with = |word: &[u8]| {
             end >= word.len() && self.text(end - word.len(), end).eq_ignore_ascii_case(word)
         };
@@ -395,7 +404,7 @@ impl Lexer<'_> {
         if p != 0 {
             return None;
         }
-        let (at, end) = self.after_spaces(0, false, Self::name)?;
+        let (at, end) = self.after_spaces(0, Spaces::Any, Self::name)?;
         let colon = self.space_end(end);
         if self.at(colon) != b':' || self.at(colon + 1) == b':' {
             return None;

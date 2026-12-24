@@ -8,6 +8,12 @@
 //! `\w`, `\s` and `\d` take non-ASCII characters, as in Oniguruma, through
 //! [`Chars`] and [`crate::classes`].
 
+use crate::objective_c::matchers::declarations::CloseParen;
+use crate::objective_c::matchers::directives::Header;
+use crate::objective_c::matchers::keywords::Dash;
+use crate::objective_c::matchers::operators::LineEnd;
+use crate::objective_c::matchers::strings::Literal;
+use crate::objective_c::preproc::MarkGroups;
 use crate::word_set::WordSet;
 mod declarations;
 mod directives;
@@ -55,7 +61,7 @@ where
             }
             Rx::Disabled => self.directive(p, IF_WORDS).map(|_| self.lim()),
             Rx::DisabledEnd => self.directive_one(p, b"endif").map(|_| self.lim()),
-            Rx::PragmaMark => self.pragma_mark(p, false),
+            Rx::PragmaMark => self.pragma_mark(p, MarkGroups::Flat),
             Rx::PreprocessorRuleEnabledInterfaceAt1 => Some(p),
             Rx::PreprocessorRuleEnabledInterfaceAt1End => self.directive(p, ELSE_ENDIF).map(|_| p),
             Rx::PreprocessorRuleDisabledInterface => self.interface_if_directive(p, Truth::Zero),
@@ -66,9 +72,10 @@ where
                 Some(self.to_comment(end))
             }
             Rx::PropertiesAt0 => self.property_open(p),
-            Rx::PropertiesAt0End | Rx::MethodAt0End => {
-                self.close_paren_word(p, rx == Rx::MethodAt0End)
-            }
+            Rx::PropertiesAt0End | Rx::MethodAt0End => self.close_paren_word(
+                p,
+                if rx == Rx::MethodAt0End { CloseParen::BeforeWord } else { CloseParen::Alone },
+            ),
             Rx::PropertiesAt0At0 => {
                 self.word_in_set(p, const { &WordSet::new(PROPERTY_ATTRIBUTES) })
             }
@@ -95,7 +102,7 @@ where
             }
             Rx::AnonymousPattern3 => self.lit(p, br#"@""#),
             Rx::AnonymousPattern3End => self.lit(p, br#"""#),
-            Rx::StringEscapedCharAt0 => self.escape(p, true),
+            Rx::StringEscapedCharAt0 => self.escape(p, Literal::String),
             Rx::StringEscapedCharAt1 => {
                 (self.at(p) == b'\\' && p + 1 < self.lim()).then(|| self.char_end(p + 1))
             }
@@ -181,7 +188,7 @@ where
                 self.directive_one(p, b"endif").map(|_| p)
             }
             Rx::CDisabledEnd => self.directive_one(p, b"endif").map(|(_, _, end)| end),
-            Rx::CPragmaMark => self.pragma_mark(p, true),
+            Rx::CPragmaMark => self.pragma_mark(p, MarkGroups::Nested),
             Rx::CPreprocessorRuleEnabledBlockAt0At3 => {
                 self.hash_word(p, &[b"elif"]).map(|(_, end)| end)
             }
@@ -194,9 +201,14 @@ where
             Rx::CPreprocessorRuleDisabledBlockAt0 => self.hash_word_if(p, b"if", Truth::Zero),
             Rx::CPreprocessorRuleEnabledElifBlock => self.hash_word_if(p, b"elif", Truth::One),
             Rx::CPreprocessorRuleEnabledElifBlockAt0End
-            | Rx::CPreprocessorRuleConditionalLineAt10End => {
-                self.elif_or_cond_end(p, rx == Rx::CPreprocessorRuleConditionalLineAt10End)
-            }
+            | Rx::CPreprocessorRuleConditionalLineAt10End => self.elif_or_cond_end(
+                p,
+                if rx == Rx::CPreprocessorRuleConditionalLineAt10End {
+                    Header::Parenthesized
+                } else {
+                    Header::Line
+                },
+            ),
             Rx::CPreprocessorRuleEnabledElifBlockAt2At0 => self.elif_branch(p, b"else"),
             Rx::CPreprocessorRuleEnabledElifBlockAt2At1 => self.elif_branch(p, b"elif"),
             Rx::CPreprocessorRuleDisabledElif => self.hash_word_if(p, b"elif", Truth::Zero),
@@ -210,9 +222,15 @@ where
             }
             Rx::CBlockInnardsAt6 => self.operator_word_call(p),
             Rx::CBlockInnardsAt7 => self.lit(p, b"{"),
-            Rx::CBlockInnardsAt7End | Rx::CPreprocessorRuleDefineLineContentsAt1End => {
-                self.block_close(p, rx == Rx::CPreprocessorRuleDefineLineContentsAt1End)
-            }
+            Rx::CBlockInnardsAt7End | Rx::CPreprocessorRuleDefineLineContentsAt1End => self
+                .block_close(
+                    p,
+                    if rx == Rx::CPreprocessorRuleDefineLineContentsAt1End {
+                        LineEnd::Closes
+                    } else {
+                        LineEnd::Ignored
+                    },
+                ),
             Rx::CParensBlockAt1 => (!self.prev_is(p, b':')
                 && self.at(p) == b':'
                 && p < self.lim()
@@ -221,7 +239,7 @@ where
             Rx::CPreprocessorRuleConditionalLineAt7 => {
                 self.word_in(p, &[b"NULL", b"true", b"false", b"TRUE", b"FALSE"])
             }
-            Rx::CPreprocessorRuleConditionalLineAt8 => self.dollar_name(p, false),
+            Rx::CPreprocessorRuleConditionalLineAt8 => self.dollar_name(p, Dash::Refused),
             Rx::CSwitchStatement => self.switch_begin(p),
             Rx::CSwitchStatementEnd => (self.prev_is(p, b'}')
                 || (matches!(self.at(p), b']' | b';' | b'=' | b'>' | b'[') && p < self.lim()))
@@ -277,7 +295,7 @@ where
             Rx::CLangAt22 => self.hash_word(p, &[b"line"]).map(|(_, end)| end),
             Rx::CLangAt23 => self.hash_word(p, &[b"undef"]).map(|(_, end)| end),
             Rx::CLangAt24 => self.hash_word(p, &[b"pragma"]).map(|(_, end)| end),
-            Rx::CLangAt24At1 => self.dollar_name(p, true),
+            Rx::CLangAt24At1 => self.dollar_name(p, Dash::Allowed),
             Rx::CLangAt25 => self.word_in_set(p, const { &WordSet::new(SYSTEM_TYPES) }),
             Rx::CLangAt26 => self.word_in_set(p, const { &WordSet::new(PTHREAD_TYPES) }),
             Rx::CLangAt27 => self.stdint_word(p),
@@ -371,7 +389,7 @@ where
                     b"FALSEPREDICATE",
                 ],
             ),
-            Rx::BracketedContentAt0At2At6 => self.escape(p, false),
+            Rx::BracketedContentAt0At2At6 => self.escape(p, Literal::Predicate),
             Rx::CFunctionsAt0 => self.spaced_word(p, words::C99_FUNCTION),
             Rx::CFunctionsAt1 => self.objc_call(p),
             Rx::BracketedContentAt1 => self.message_selector(p),

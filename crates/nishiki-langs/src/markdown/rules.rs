@@ -93,19 +93,28 @@ pub(crate) enum Pattern {
     HtmlWrap,
 }
 
+/// Where in its line a block rule is tried.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum BlockPlace {
+    /// `^` or `\G` matches there.
+    Start,
+    /// Neither matches.
+    Later,
+}
+
 impl Pattern {
     /// Whether a block rule can match at a position.
     ///
     /// It takes the byte there (`at`) and the first byte after the blanks that
     /// follow (`first`). It also takes whether `^` or `\G` matches there
-    /// (`anchored`).
+    /// (`place`).
     ///
     /// Every block rule but the definition starts at such a position, and each
     /// begins by testing one of the two bytes.
     /// The lexer asserts in debug builds that a rule this skips would have
     /// failed.
-    pub(crate) fn opens_block(self, anchored: bool, at: u8, first: u8) -> bool {
-        if !anchored {
+    pub(crate) fn opens_block(self, place: BlockPlace, at: u8, first: u8) -> bool {
+        if place == BlockPlace::Later {
             return self == Self::LinkDefinition;
         }
         match self {

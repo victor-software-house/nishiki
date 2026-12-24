@@ -10,6 +10,15 @@ const VOID_TAGS: &[&[u8]] = &[
     b"source", b"track", b"wbr",
 ];
 
+/// Whether `/` may stand before a tag's `>`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Slash {
+    /// One may stand there.
+    Optional,
+    /// The `>` stands alone.
+    Refused,
+}
+
 impl Lexer<'_> {
     /// The end of the run from `i` whose characters `class` accepts.
     pub(super) fn skip_chars(&self, mut i: usize, class: impl Fn(char) -> bool) -> usize {
@@ -235,9 +244,9 @@ impl Lexer<'_> {
         self.lit(start, b">")
     }
 
-    /// `(>)`, or `(/?\>)` when `self_closing` is true, recording group 1.
-    pub(super) fn tag_general_end(&mut self, p: usize, self_closing: bool) -> Option<usize> {
-        let start = if self_closing && self.at(p) == b'/' { p + 1 } else { p };
+    /// `(>)`, or `(/?\>)` for [`Slash::Optional`], recording group 1.
+    pub(super) fn tag_general_end(&mut self, p: usize, slash: Slash) -> Option<usize> {
+        let start = if slash == Slash::Optional && self.at(p) == b'/' { p + 1 } else { p };
         let end = self.lit(start, b">")?;
         self.capture(1, p, end);
         Some(end)

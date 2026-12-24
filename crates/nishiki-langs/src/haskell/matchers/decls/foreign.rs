@@ -3,6 +3,7 @@
 
 use super::super::super::engine::Lexer;
 use super::super::{is_name, is_var_start};
+use crate::haskell::matchers::Least;
 use crate::rules::Chars;
 
 impl Lexer<'_> {
@@ -89,12 +90,9 @@ impl Lexer<'_> {
         if let Some(end) = self.variable_word(i, b"''") {
             return Some(ForeignName::Name(end));
         }
-        let found = self.paren_op(
-            i,
-            |l, at| {
-                if l.dashes_close(at) { None } else { l.ops(at, false) }
-            },
-        )?;
+        let found = self.paren_op(i, |l, at| {
+            if l.dashes_close(at) { None } else { l.ops(at, Least::One) }
+        })?;
         Some(ForeignName::Operator(found))
     }
 

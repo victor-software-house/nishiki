@@ -30,8 +30,16 @@ mod tests;
 use std::cell::Cell;
 use std::{fmt, mem};
 
+#[cfg(feature = "_rule-tables")]
+pub(crate) use cursor::WideSpaces;
 #[cfg(feature = "_embedding")]
 pub(crate) use embed::with_carried;
+#[cfg(all(
+    test,
+    feature = "_textmate",
+    any(feature = "lang-proto", feature = "lang-lua")
+))]
+pub(crate) use frames::TextFrame;
 #[cfg(feature = "_embedding")]
 #[cfg_attr(
     not(nishiki_unstable),

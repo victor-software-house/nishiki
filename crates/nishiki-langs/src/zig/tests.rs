@@ -81,7 +81,7 @@ mod probe {
         answer_cases(&Pattern::ALL, |arena, pattern, case| {
             lexer::<Zig, _>(arena, case, |lexer| {
                 lexer.first_line = true;
-                lexer.probe_matcher(case.p, lexer.g, |lexer, p| lexer.matcher(pattern, p))
+                lexer.probe_matcher(case.p, |lexer, p| lexer.matcher(pattern, p))
             })
         });
     }

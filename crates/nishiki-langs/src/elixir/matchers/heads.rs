@@ -5,15 +5,33 @@ use memchr::{memchr, memmem};
 use super::super::engine::Lexer;
 use crate::rules::Chars;
 
+/// Whether an anonymous function's `->` is on its line.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Arrow {
+    /// A `->` follows on the line.
+    Ahead,
+    /// None follows.
+    Absent,
+}
+
+/// Whether a definition is private to its module.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Visibility {
+    /// `defp` and its kin.
+    Private,
+    /// `def` and its kin.
+    Public,
+}
+
 impl Lexer<'_> {
-    /// `\b(fn)\b(?!.*->)` when `arrow` is false, and `\b(fn)\b(?=.*->)` when
-    /// it is true.
+    /// `\b(fn)\b(?!.*->)` for [`Arrow::Absent`], and
+    /// `\b(fn)\b(?=.*->)` for [`Arrow::Ahead`].
     /// `.` stops at the line feed, so the `->` lies in the line's text.
-    pub(super) fn fn_keyword(&mut self, p: usize, arrow: bool) -> Option<usize> {
+    pub(super) fn fn_keyword(&mut self, p: usize, arrow: Arrow) -> Option<usize> {
         if !(self.starts(p, b"fn") && self.boundary(p) && self.boundary(p + 2)) {
             return None;
         }
-        if self.arrow_from(p + 2) != arrow {
+        if self.arrow_from(p + 2) != (arrow == Arrow::Ahead) {
             return None;
         }
         self.capture(1, p, p + 2);
@@ -195,7 +213,7 @@ impl Lexer<'_> {
     }
 
     /// `^\s*(def(?:suffixes)p?)\s+(name)((\()|\s*)`: the head of a function,
-    /// macro, delegate or guard, private when `private`.
+    /// macro, delegate or guard.
     ///
     /// The `suffixes` come in the grammar's order, the empty one first.
     /// A word of `suffixes` whose `\s+` or name fails gives way to the next.
@@ -205,7 +223,7 @@ impl Lexer<'_> {
         &mut self,
         p: usize,
         suffixes: &[&[u8]],
-        private: bool,
+        visibility: Visibility,
     ) -> Option<usize> {
         if p != 0 {
             return None;
@@ -222,7 +240,7 @@ impl Lexer<'_> {
                 }
                 keyword += suffix.len();
             }
-            if private {
+            if visibility == Visibility::Private {
                 if !self.starts(keyword, b"p") {
                     continue;
                 }

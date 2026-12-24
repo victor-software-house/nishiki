@@ -88,7 +88,7 @@ mod probe {
         answer_cases(&Pattern::ALL, |arena, pattern, case| {
             lexer::<Proto, _>(arena, case, |lexer| {
                 lexer.first_line = true;
-                lexer.probe_matcher(case.p, lexer.g, |lexer, p| lexer.matcher(pattern, p))
+                lexer.probe_matcher(case.p, |lexer, p| lexer.matcher(pattern, p))
             })
         });
     }
@@ -154,7 +154,7 @@ mod generated {
         let (at_zero, at_one) = lexer::<Proto, _>(&mut arena, &case, |lexer| {
             let mut field_end = |p| {
                 lexer
-                    .probe_matcher(p, false, |lexer, p| lexer.matcher(Pattern::Field, p))
+                    .probe_matcher(p, |lexer, p| lexer.matcher(Pattern::Field, p))
                     .map(|(end, _)| end)
             };
             (field_end(0), field_end(1))

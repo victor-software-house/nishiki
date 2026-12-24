@@ -26,8 +26,18 @@ pub fn rebuilds() -> bool {
     }
 }
 
-/// Sets whether lexers rebuild frames from the arena on this thread.
+/// Where a lexer takes the open rules of the last line from.
 #[cfg(feature = "_resume-check")]
-pub fn set_rebuilds(value: bool) {
-    REBUILDS.set(value);
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Frames {
+    /// The arena, on every line.
+    Rebuilt,
+    /// The frames it kept.
+    Kept,
+}
+
+/// Sets where lexers take their frames from on this thread.
+#[cfg(feature = "_resume-check")]
+pub fn set_frames(frames: Frames) {
+    REBUILDS.set(frames == Frames::Rebuilt);
 }

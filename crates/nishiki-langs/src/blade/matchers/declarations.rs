@@ -4,6 +4,7 @@
 //! `php`, most anchored at the line's start.
 
 use super::super::engine::Lexer;
+use crate::php_family::matchers::Spaces;
 use crate::rules::Chars;
 
 /// The modifiers that may stand before `function`, and after `as` in a `use`
@@ -30,6 +31,24 @@ struct Variable {
     name: usize,
     /// Where the name ends.
     end: usize,
+}
+
+/// The pairs that may stand inside brackets.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum InnerPairs {
+    /// Pairs nest to any depth.
+    Any,
+    /// Only `[[]`, a pair of one `[`.
+    OpenOnly,
+}
+
+/// Whether a parameter may be variadic.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Dots {
+    /// `...` may stand before the name.
+    Optional,
+    /// The name follows directly.
+    Refused,
 }
 
 impl Lexer<'_> {
@@ -200,7 +219,7 @@ impl Lexer<'_> {
             let Some(word) = self.ilit(at, b"class") else {
                 continue;
             };
-            let Some((name_at, name)) = self.after_spaces(word, true, Self::bname) else {
+            let Some((name_at, name)) = self.after_spaces(word, Spaces::Some, Self::bname) else {
                 continue;
             };
             if let Some(end) = modifier {
@@ -267,7 +286,7 @@ impl Lexer<'_> {
             if self.at(bar) != b'|' || bar >= self.lim() {
                 break;
             }
-            let Some((_, next)) = self.after_spaces(bar + 1, false, Self::bname) else {
+            let Some((_, next)) = self.after_spaces(bar + 1, Spaces::Any, Self::bname) else {
                 break;
             };
             types = next;
@@ -307,7 +326,7 @@ impl Lexer<'_> {
         if at == word {
             return None;
         }
-        let variable = self.parameter_variable(at, false)?;
+        let variable = self.parameter_variable(at, Dots::Refused)?;
         let equals = self.space_end(variable.end);
         if self.at(equals) != b'=' {
             return None;
@@ -342,7 +361,7 @@ impl Lexer<'_> {
         if at == word {
             return None;
         }
-        let variable = self.parameter_variable(at, false)?;
+        let variable = self.parameter_variable(at, Dots::Refused)?;
         let default = self.array_parameter_default(variable.end);
         let end = match default {
             Some((_, end)) => end,
@@ -384,7 +403,7 @@ impl Lexer<'_> {
             return Some((default(DefaultValue::Null(to)), end));
         }
         if self.at(from) == b'['
-            && let Some(close) = self.balanced(from + 1, true)
+            && let Some(close) = self.balanced(from + 1, InnerPairs::Any)
             && let Some(end) = self.parameter_tail(close + 1)
         {
             return Some((default(DefaultValue::Brackets(close)), end));
@@ -411,15 +430,15 @@ impl Lexer<'_> {
     }
 
     /// `(?>[^]\[]+|\[\g<N>])*` from `p` up to its `]`: the inside of brackets.
-    /// When `nests`, an inner pair nests, as `\g<N>` calls the inside again.
-    /// Otherwise an inner pair is `[[]` only, as `\g<N>` calls the `(\[)`
-    /// group.
+    /// For [`InnerPairs::Any`], an inner pair nests, as `\g<N>` calls the
+    /// inside again. Otherwise an inner pair is `[[]` only, as `\g<N>` calls
+    /// the `(\[)` group.
     ///
     /// - It counts the open pairs instead of recursing, so a long run of `[`
     ///   cannot overflow the stack. Only brackets are special inside, so a
     ///   count is the whole state.
     /// - It spends a step for each byte it reads, as [`Lexer::run_end`] does.
-    fn balanced(&self, mut p: usize, nests: bool) -> Option<usize> {
+    fn balanced(&self, mut p: usize, pairs: InnerPairs) -> Option<usize> {
         let lim = self.lim();
         let from = p;
         let mut open = 0_usize;
@@ -431,7 +450,7 @@ impl Lexer<'_> {
                     open -= 1;
                     p += 1;
                 }
-                b'[' if nests => {
+                b'[' if pairs == InnerPairs::Any => {
                     open += 1;
                     p += 1;
                 }
@@ -462,13 +481,13 @@ impl Lexer<'_> {
         follows.then_some(p)
     }
 
-    /// `(&)?\s*(\.\.\.)?(\$+)NAME` at `p`, or without the dots when not
-    /// `dots`.
-    fn parameter_variable(&self, p: usize, dots: bool) -> Option<Variable> {
+    /// `(&)?\s*(\.\.\.)?(\$+)NAME` at `p`, or without the dots for
+    /// [`Dots::Refused`].
+    fn parameter_variable(&self, p: usize, dots: Dots) -> Option<Variable> {
         let amp = (self.at(p) == b'&').then_some(p);
         let at = self.space_end(p + usize::from(amp.is_some()));
-        let dots = (dots && self.starts(at, b"...")).then_some(at);
-        let dollars = at + dots.map_or(0, |_| 3);
+        let ellipsis = (dots == Dots::Optional && self.starts(at, b"...")).then_some(at);
+        let dollars = at + ellipsis.map_or(0, |_| 3);
         let name = self.skip(dollars, |b| b == b'$');
         if name == dollars {
             return None;
@@ -476,7 +495,7 @@ impl Lexer<'_> {
         let end = self.bname(name)?;
         Some(Variable {
             amp,
-            dots,
+            dots: ellipsis,
             dollars,
             name,
             end,
@@ -515,7 +534,7 @@ impl Lexer<'_> {
             ty = last;
         }
         let from = self.space_end(ty);
-        let variable = self.parameter_variable(from, true)?;
+        let variable = self.parameter_variable(from, Dots::Optional)?;
         self.capture(1, p, at);
         self.capture(2, at, ty);
         self.record_dotted(variable, from, 3);
@@ -524,7 +543,7 @@ impl Lexer<'_> {
 
     /// `(?i)((&)?\s*(\.\.\.)?(\$+)NAME)\s*(?=[),]|/[*/]|#|$)`.
     pub(super) fn untyped_parameter(&mut self, p: usize) -> Option<usize> {
-        let variable = self.parameter_variable(p, true)?;
+        let variable = self.parameter_variable(p, Dots::Optional)?;
         let end = self.parameter_tail(variable.end)?;
         self.record_dotted(variable, p, 1);
         Some(end)
@@ -533,7 +552,7 @@ impl Lexer<'_> {
     /// `(?i)((&)?\s*(\.\.\.)?(\$+)NAME)\s*(=)\s*(?:(\[)((?>[^]\[]+|\[\g<6>])*
     /// )(]))?`. `\g<6>` calls the `(\[)` group, so an inner pair is `[[]` only.
     pub(super) fn defaulted_parameter(&mut self, p: usize) -> Option<usize> {
-        let variable = self.parameter_variable(p, true)?;
+        let variable = self.parameter_variable(p, Dots::Optional)?;
         let equals = self.space_end(variable.end);
         if self.at(equals) != b'=' || equals >= self.lim() {
             return None;
@@ -543,7 +562,7 @@ impl Lexer<'_> {
         self.capture(5, equals, equals + 1);
         if self.at(after) == b'['
             && after < self.lim()
-            && let Some(close) = self.balanced(after + 1, false)
+            && let Some(close) = self.balanced(after + 1, InnerPairs::OpenOnly)
         {
             self.capture(6, after, after + 1);
             self.capture(7, after + 1, close);
@@ -555,7 +574,7 @@ impl Lexer<'_> {
 
     /// `(?i)((&)?\s*(\$+)NAME)\s*(?=[),])`.
     pub(super) fn closure_parameter(&mut self, p: usize) -> Option<usize> {
-        let variable = self.parameter_variable(p, false)?;
+        let variable = self.parameter_variable(p, Dots::Refused)?;
         let end = self.space_end(variable.end);
         if !(matches!(self.at(end), b')' | b',') && end < self.lim()) {
             return None;
@@ -645,7 +664,7 @@ impl Lexer<'_> {
         self.capture(1, p, p + 1);
         let colon = self.space_end(p + 1);
         if self.at(colon) == b':' && colon < self.lim() {
-            let ty = self.after_spaces(colon + 1, false, Self::bname_exact);
+            let ty = self.after_spaces(colon + 1, Spaces::Any, Self::bname_exact);
             if let Some((ty, end)) = ty {
                 self.capture(2, colon, colon + 1);
                 self.capture(3, ty, end);
@@ -660,7 +679,7 @@ impl Lexer<'_> {
         let (word, (at, modifier)) = self.as_word(p, b"as", |lexer, at| {
             MODIFIERS.iter().find_map(|word| lexer.ilit(at, word))
         })?;
-        let (name_at, end) = self.after_spaces(modifier, true, Self::bname_bounded)?;
+        let (name_at, end) = self.after_spaces(modifier, Spaces::Some, Self::bname_bounded)?;
         self.capture(1, p, word);
         self.capture(2, at, modifier);
         self.capture(3, name_at, end);
@@ -695,7 +714,7 @@ impl Lexer<'_> {
             return None;
         }
         let end = self.ilit(p, word)?;
-        let found = self.after_spaces(end, true, then)?;
+        let found = self.after_spaces(end, Spaces::Some, then)?;
         Some((end, found))
     }
 
@@ -718,7 +737,7 @@ impl Lexer<'_> {
         }
         let start = self.space_end(0);
         let end = self.ilit(start, word)?;
-        let (at, name) = self.after_spaces(end, true, Self::bname)?;
+        let (at, name) = self.after_spaces(end, Spaces::Some, Self::bname)?;
         Some(((start, end), at, name))
     }
 }

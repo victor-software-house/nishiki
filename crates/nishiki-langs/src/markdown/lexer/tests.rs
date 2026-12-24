@@ -31,6 +31,8 @@ fn embeds_agrees_with_embedded_language() {
 /// the same place where Markdown's root patterns first match.
 #[cfg(feature = "lang-objective-c")]
 mod root_slot {
+    use nishiki_core::__internal::context::LineFeed;
+
     use super::super::Lexer;
     use crate::arena::{Arena, ROOT};
     use crate::language::{Parts, RootStart};
@@ -79,7 +81,7 @@ mod root_slot {
         places
             .iter()
             .map(|&(from, anchor)| {
-                let at = RootStart::first(&root, line.as_bytes(), true, from, anchor)?;
+                let at = RootStart::first(&root, line.as_bytes(), LineFeed::Present, from, anchor)?;
                 Some((at, root.slot()?.pattern))
             })
             .collect()

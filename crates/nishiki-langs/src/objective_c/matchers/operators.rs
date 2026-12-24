@@ -3,6 +3,15 @@
 use crate::objective_c::engine::ObjcMemory;
 use crate::rules::{Chars, Grammar, Lexer};
 
+/// What the end of a line does to a block.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum LineEnd {
+    /// It closes the block unless it is escaped.
+    Closes,
+    /// The block goes on.
+    Ignored,
+}
+
 #[cfg_attr(
     nishiki_unstable,
     expect(private_bounds, reason = "the bound and the methods are crate-private")
@@ -61,15 +70,15 @@ where
     }
 
     /// Closing `}`, an `#else`/`#elif`/`#endif` lookahead, or an unescaped end
-    /// of line when `stop_at_eol` holds.
-    pub(super) fn block_close(&self, p: usize, stop_at_eol: bool) -> Option<usize> {
+    /// of line for [`LineEnd::Closes`].
+    pub(super) fn block_close(&self, p: usize, line_end: LineEnd) -> Option<usize> {
         if let Some(end) = self.lit(p, b"}") {
             return Some(end);
         }
         if self.else_ahead(p) {
             return Some(p);
         }
-        (stop_at_eol && self.blank_to_line_feed(p)).then_some(p)
+        (line_end == LineEnd::Closes && self.blank_to_line_feed(p)).then_some(p)
     }
 
     /// `(?<!\w)((switch))(?!\w)`, recording groups 1 and 2.

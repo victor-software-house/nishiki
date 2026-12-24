@@ -12,6 +12,8 @@ use super::{Lexer, Scratch};
 use crate::arena::{Arena, ROOT};
 use crate::language::Parts;
 use crate::limits::{Limits, LineReport};
+#[cfg(feature = "_rule-tables")]
+use crate::rules::WideSpaces;
 use crate::rules::{Act, Captures, Grammar, ScopeName, Text};
 use crate::scope::{Scope, Scopes, TABLES, scopes};
 
@@ -265,10 +267,13 @@ fn a_mixed_pass_goes_over_every_blank_but_a_plain_one_over_one_character() {
     };
     let lexer = Lexer::new(parts, text, ROOT, &mut scratch);
     let vertical_tab = line.find('\u{b}');
-    assert_eq!(Some(lexer.pass_char(0, true, false)), vertical_tab);
-    assert_eq!(lexer.pass_char(0, false, false), 4);
-    assert_eq!(lexer.pass_char(0, false, true), 2);
-    assert_eq!(lexer.pass_char(line.len() - 1, true, false), line.len());
+    assert_eq!(Some(lexer.pass_char(0, WideSpaces::MixedRun)), vertical_tab);
+    assert_eq!(lexer.pass_char(0, WideSpaces::Run), 4);
+    assert_eq!(lexer.pass_char(0, WideSpaces::Each), 2);
+    assert_eq!(
+        lexer.pass_char(line.len() - 1, WideSpaces::MixedRun),
+        line.len()
+    );
 }
 
 #[cfg(feature = "_rule-tables")]

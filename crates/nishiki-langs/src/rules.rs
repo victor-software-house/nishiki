@@ -136,6 +136,14 @@ use lexer::FIRST_LINE;
 )]
 pub use lexer::Lexer;
 pub(crate) use lexer::Scratch;
+#[cfg(all(
+    test,
+    feature = "_textmate",
+    any(feature = "lang-proto", feature = "lang-lua")
+))]
+pub(crate) use lexer::TextFrame;
+#[cfg(feature = "_rule-tables")]
+pub(crate) use lexer::WideSpaces;
 #[cfg(any(feature = "lang-go", feature = "lang-ruby"))]
 pub(crate) use runs::{CachedRuns, HasRuns, Runs};
 #[cfg(nishiki_unstable)]

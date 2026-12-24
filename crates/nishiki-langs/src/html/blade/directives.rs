@@ -189,10 +189,10 @@ pub(super) fn directive(s: &[u8], p: usize) -> Option<(Blade, usize)> {
     let word = &s[name..letters];
     let paren = blanks_end(s, letters);
     let opens = s.get(paren) == Some(&b'(');
-    if opens && listed(&ARGS_PHP, word, true) {
+    if opens && listed(&ARGS_PHP, word, LetterCase::Folded) {
         return Some((Blade::Directive(paren), paren + 1));
     }
-    if opens && listed(&ARGS_COMMENT, word, true) {
+    if opens && listed(&ARGS_COMMENT, word, LetterCase::Folded) {
         return Some((
             Blade::ArgumentsComment {
                 paren,
@@ -202,14 +202,14 @@ pub(super) fn directive(s: &[u8], p: usize) -> Option<(Blade, usize)> {
         ));
     }
     let bounded = !word_at(s, letters);
-    if bounded && listed(&KEYWORDS, word, false) {
+    if bounded && listed(&KEYWORDS, word, LetterCase::Exact) {
         return Some((Blade::Keyword, letters));
     }
     if bounded
-        && (listed(&BLOCKS, word, true)
+        && (listed(&BLOCKS, word, LetterCase::Folded)
             || word
                 .strip_prefix(b"end")
-                .is_some_and(|rest| listed(&BLOCKS, rest, true)))
+                .is_some_and(|rest| listed(&BLOCKS, rest, LetterCase::Folded)))
     {
         return Some((Blade::Keyword, letters));
     }
@@ -270,14 +270,25 @@ fn is_directive_word(b: u8) -> bool {
     b.is_ascii_digit() || matches!(b, b'@'..=b'Z' | b'_' | b'a'..=b'z')
 }
 
-/// Whether `word` is in `list`, with or without regard to ASCII case.
-fn listed(list: &[&[u8]], word: &[u8], fold: bool) -> bool {
+/// How a word is compared with a list.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum LetterCase {
+    /// ASCII case is ignored.
+    Folded,
+    /// The case must match.
+    Exact,
+}
+
+/// Whether `word` is in `list`, compared by the rule of `letter_case`.
+fn listed(list: &[&[u8]], word: &[u8], letter_case: LetterCase) -> bool {
     !word.is_empty()
-        && list.iter().any(
-            |entry| {
-                if fold { entry.eq_ignore_ascii_case(word) } else { *entry == word }
-            },
-        )
+        && list.iter().any(|entry| {
+            if letter_case == LetterCase::Folded {
+                entry.eq_ignore_ascii_case(word)
+            } else {
+                *entry == word
+            }
+        })
 }
 
 /// The end of the run of spaces and tabs from `p`.

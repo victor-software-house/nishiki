@@ -6,6 +6,24 @@ use super::super::grammar::{ANNOTATIONS, BUILTIN_CLASSES};
 use crate::rules::Chars;
 use crate::word_set::WordSet;
 
+/// What must follow a `case` or `match`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Subject {
+    /// The start of an expression must follow.
+    Required,
+    /// Anything may follow.
+    Ignored,
+}
+
+/// The exponent of a decimal number.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Exponent {
+    /// It must be there, and the integer part may be missing.
+    Required,
+    /// It may be missing, and the integer part must be there.
+    Optional,
+}
+
 impl Lexer<'_> {
     /// `(extends)\s+([A-Z_a-z]\w*\.[A-Z_a-z]\w*)?`.
     /// Without the dotted name, `\s+` keeps every blank it took.
@@ -416,7 +434,7 @@ impl Lexer<'_> {
         self.word_group(p, words)
     }
 
-    /// `(?:^|:)\s*(words)\b`, and when `ahead`, the lookahead
+    /// `(?:^|:)\s*(words)\b`, and for [`Subject::Required`], the lookahead
     /// `(?=\s*([-"#'(+:\[{\w\d]|$))` before the `\b`.
     /// The `^` comes first: at a `:` that starts the line, the keyword must
     /// then follow the `:`.
@@ -424,7 +442,7 @@ impl Lexer<'_> {
         &mut self,
         p: usize,
         words: &[&[u8]],
-        ahead: bool,
+        subject: Subject,
     ) -> Option<usize> {
         let starts = [(p == 0).then_some(p), self.lit(p, b":")];
         for start in starts.into_iter().flatten() {
@@ -432,7 +450,9 @@ impl Lexer<'_> {
             let Some(end) = words.iter().find_map(|&word| self.lit(keyword, word)) else {
                 continue;
             };
-            if self.word_at(end).is_some() || (ahead && !self.case_ahead(end)) {
+            if self.word_at(end).is_some()
+                || (subject == Subject::Required && !self.case_ahead(end))
+            {
                 continue;
             }
             self.capture(1, keyword, end);
@@ -520,11 +540,12 @@ impl Lexer<'_> {
         })
     }
 
-    /// `([0-9][0-9_]*)\.[0-9_]*([Ee][-+]?[0-9_]+)?` or, when `exponent`,
+    /// `([0-9][0-9_]*)\.[0-9_]*([Ee][-+]?[0-9_]+)?` or, for
+    /// [`Exponent::Required`],
     /// `([0-9][0-9_]*)?\.[0-9_]*([Ee][-+]?[0-9_]+)`.
-    pub(super) fn decimal(&mut self, p: usize, exponent: bool) -> Option<usize> {
+    pub(super) fn decimal(&mut self, p: usize, exponent: Exponent) -> Option<usize> {
         let int = self.digits(p);
-        if int.is_none() && !exponent {
+        if int.is_none() && exponent == Exponent::Optional {
             return None;
         }
         let point = int.unwrap_or(p);
@@ -533,7 +554,7 @@ impl Lexer<'_> {
             self.capture(1, p, int);
         }
         self.exponent(fraction).map_or_else(
-            || (!exponent).then_some(fraction),
+            || (exponent == Exponent::Optional).then_some(fraction),
             |end| {
                 self.capture(2, fraction, end);
                 Some(end)

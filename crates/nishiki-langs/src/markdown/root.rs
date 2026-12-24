@@ -10,6 +10,7 @@
 use std::cell::Cell;
 
 use memchr::memchr;
+use nishiki_core::__internal::context::LineFeed;
 
 use super::block;
 use super::captures::Captures;
@@ -24,6 +25,7 @@ use crate::Token;
 #[cfg(feature = "lang-vue")]
 use crate::arena::Arena;
 use crate::language::{Halt, RootStart};
+use crate::markdown::rules::BlockPlace;
 
 /// A root pattern's test of a place: the end of its match there.
 type Test = fn(&Cx<'_>, usize, &mut Captures) -> Option<usize>;
@@ -240,12 +242,18 @@ impl RootStart for RootPatterns<'_> {
     /// Every root pattern but a link definition starts with `^` or `\G`.
     /// They can hold only at `from`.
     /// A link definition can start anywhere.
-    fn first(&self, s: &[u8], nl: bool, from: usize, anchor: Option<usize>) -> Option<usize> {
+    fn first(
+        &self,
+        s: &[u8],
+        line_feed: LineFeed,
+        from: usize,
+        anchor: Option<usize>,
+    ) -> Option<usize> {
         #[cfg(feature = "lang-vue")]
         self.vue_fence.set(false);
         let cx = Cx {
             line: s,
-            end: s.len() + usize::from(nl),
+            end: s.len() + usize::from(line_feed == LineFeed::Present),
             anchor,
             facts: self.facts,
         };
@@ -274,7 +282,7 @@ fn opening_at(cx: &Cx<'_>, p: usize) -> Option<Opening> {
     let mut captures = Captures::new();
     TESTS.iter().find_map(|&(pattern, test)| {
         captures.clear();
-        if !pattern.opens_block(true, at, first) {
+        if !pattern.opens_block(BlockPlace::Start, at, first) {
             return None;
         }
         let end = test(cx, p, &mut captures)?;

@@ -14,7 +14,7 @@ use crate::rules::Chars;
 impl Lexer<'_> {
     /// The defining word of `words` at `p` and where the blanks after it end.
     fn head(&self, p: usize, words: &[&[u8]]) -> Option<(usize, usize)> {
-        let word = self.listed(p, self.after_open(p), words)?;
+        let word = self.listed(self.at_open(p)?, words)?;
         (self.space_at(word) > 0).then(|| (word, self.space_end(word)))
     }
 

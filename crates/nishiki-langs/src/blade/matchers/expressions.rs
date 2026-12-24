@@ -4,6 +4,7 @@
 //! older form of the expression.
 
 use super::super::engine::Lexer;
+use crate::php_family::matchers::Spaces;
 use crate::rules::Chars;
 
 impl Lexer<'_> {
@@ -113,7 +114,7 @@ impl Lexer<'_> {
     /// `(?i)(::)\s*(NAME)\s*(\()`.
     pub(super) fn static_call(&mut self, p: usize) -> Option<usize> {
         let colons = self.lit(p, b"::")?;
-        let (at, name) = self.after_spaces(colons, false, Self::bname)?;
+        let (at, name) = self.after_spaces(colons, Spaces::Any, Self::bname)?;
         let open = self.space_end(name);
         if self.at(open) != b'(' {
             return None;
@@ -391,7 +392,7 @@ impl Lexer<'_> {
     /// `(?i)(goto)\s+(NAME)`.
     pub(super) fn goto(&mut self, p: usize) -> Option<usize> {
         let word = self.ilit(p, b"goto")?;
-        let (at, end) = self.after_spaces(word, true, Self::bname)?;
+        let (at, end) = self.after_spaces(word, Spaces::Some, Self::bname)?;
         self.capture(1, p, word);
         self.capture(2, at, end);
         Some(end)
@@ -402,7 +403,7 @@ impl Lexer<'_> {
         if p != 0 {
             return None;
         }
-        let (at, end) = self.after_spaces(0, false, Self::bname)?;
+        let (at, end) = self.after_spaces(0, Spaces::Any, Self::bname)?;
         let colon = self.space_end(end);
         if self.at(colon) != b':' || colon >= self.lim() || self.at(colon + 1) == b':' {
             return None;

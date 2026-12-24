@@ -6,7 +6,7 @@
 //! The text ends with a line feed that is not in the line.
 //! `\s` matches that line feed, and `.` does not.
 
-use super::engine::{Hit, Lexer};
+use super::engine::{EndOrder, Hit, Lexer};
 use super::rules::Pattern;
 use super::scope::S;
 use super::state::Rule;
@@ -16,6 +16,15 @@ use crate::classes::is_ascii_space;
 /// A byte of `[0-9A-Z_a-z]`.
 fn is_name_byte(b: u8) -> bool {
     b.is_ascii_alphanumeric() || b == b'_'
+}
+
+/// Whether a field's name may start with `$`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Dollar {
+    /// One may stand before the name.
+    Optional,
+    /// The name starts directly.
+    Refused,
 }
 
 #[expect(
@@ -598,9 +607,9 @@ impl Lexer<'_> {
 
     // End patterns.
 
-    /// Whether the rule's end pattern is tried after its patterns.
-    pub(super) fn end_last(rule: Rule) -> bool {
-        matches!(
+    /// When the rule's end pattern is tried.
+    pub(super) fn end_order(rule: Rule) -> EndOrder {
+        let last = matches!(
             rule,
             Rule::DirectiveDefinition
                 | Rule::DirectiveLocations
@@ -611,7 +620,8 @@ impl Lexer<'_> {
                 | Rule::Default
                 | Rule::Spread
                 | Rule::InlineFragment
-        )
+        );
+        if last { EndOrder::Last } else { EndOrder::First }
     }
 
     /// The end pattern of `rule` at `p`.
@@ -645,9 +655,11 @@ impl Lexer<'_> {
             Rule::List => self.single(p, b']', S::BraceSquare),
             Rule::Variables => self.single(p, b')', S::BraceRound),
             Rule::SchemaField | Rule::TypeField => {
-                self.separator_end(p, |i| self.at(i) == b'}', false)
+                self.separator_end(p, |i| self.at(i) == b'}', Dollar::Refused)
             }
-            Rule::Variable => self.separator_end(p, |i| matches!(self.at(i), b')' | b'}'), true),
+            Rule::Variable => {
+                self.separator_end(p, |i| matches!(self.at(i), b')' | b'}'), Dollar::Optional)
+            }
             Rule::Argument => self.argument_end(p),
             Rule::String => {
                 let i = self.ws(p);
@@ -677,9 +689,9 @@ impl Lexer<'_> {
     /// start with `$`.
     /// It is a lookahead at a field or the closing token, or a comma that ends
     /// the rule.
-    fn separator_end(&self, p: usize, stop: impl Fn(usize) -> bool, dollar: bool) -> Option<Hit> {
+    fn separator_end(&self, p: usize, stop: impl Fn(usize) -> bool, dollar: Dollar) -> Option<Hit> {
         let i = self.ws(p);
-        let from = i + usize::from(dollar && self.at(i) == b'$');
+        let from = i + usize::from(dollar == Dollar::Optional && self.at(i) == b'$');
         let field = self
             .name_end(from)
             .is_some_and(|e| matches!(self.at(self.ws(e)), b'(' | b':'));

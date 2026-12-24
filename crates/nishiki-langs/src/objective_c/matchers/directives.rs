@@ -2,8 +2,18 @@
 
 use crate::bytes;
 use crate::objective_c::engine::ObjcMemory;
+use crate::objective_c::matchers::keywords::Dash;
 use crate::objective_c::preproc::{ELSE_ELIF_ENDIF, IF_WORDS, Truth};
 use crate::rules::{Chars, Grammar, Lexer};
+
+/// The text that a conditional directive tests.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Header {
+    /// A condition in parentheses, which `)` ends.
+    Parenthesized,
+    /// The rest of an `#elif` line.
+    Line,
+}
 
 #[cfg_attr(
     nishiki_unstable,
@@ -82,8 +92,8 @@ where
     }
 
     /// The end of an `#elif` header or conditional parenthesized expression.
-    pub(super) fn elif_or_cond_end(&self, p: usize, close_paren: bool) -> Option<usize> {
-        if close_paren && self.at(p) == b')' && p < self.lim() {
+    pub(super) fn elif_or_cond_end(&self, p: usize, header: Header) -> Option<usize> {
+        if header == Header::Parenthesized && self.at(p) == b')' && p < self.lim() {
             return Some(p + 1);
         }
         (self.starts(p, b"//") || self.block_comment_ahead(p) || self.line_feed_here(p))
@@ -160,7 +170,7 @@ where
         if name == end {
             return None;
         }
-        let name_end = self.dollar_name(name, false)?;
+        let name_end = self.dollar_name(name, Dash::Refused)?;
         self.capture(3, name, name_end);
         self.capture(4, name, name_end);
         if self.at(name_end) != b'(' || name_end >= self.lim() {
@@ -168,7 +178,7 @@ where
         }
         let open = name_end;
         let mut i = self.space_end(open + 1);
-        let Some(first) = self.dollar_name(i, false) else {
+        let Some(first) = self.dollar_name(i, Dash::Refused) else {
             return Some(name_end);
         };
         let mut last_id = (i, first);
@@ -176,7 +186,7 @@ where
         let mut comma = None;
         while self.at(i) == b',' && i < self.lim() {
             let next = self.space_end(i + 1);
-            let Some(next_end) = self.dollar_name(next, false) else {
+            let Some(next_end) = self.dollar_name(next, Dash::Refused) else {
                 break;
             };
             let after = self.space_end(next_end);

@@ -4,6 +4,7 @@ use memchr::memrchr;
 
 use super::super::engine::{self, Lexer};
 use crate::case_fold;
+use crate::latex::engine::Star;
 use crate::rules::Chars;
 
 /// The languages a `minted` or `lstlisting` argument names, in the
@@ -46,7 +47,7 @@ impl Lexer<'_> {
     /// `\s*\\begin\{NAME\*?}(?:\[[-0-9A-Z_a-z]*])?(?=[\[{]|\s*$)` at `p`.
     pub(super) fn code_env_begin(&self, p: usize, names: &[&[u8]]) -> Option<usize> {
         let (_, close) = self.env_name(self.space_end(p), b"\\begin{", |name| {
-            engine::is_named(name, names, true)
+            engine::is_named(name, names, Star::Optional)
         })?;
         let after = close + 1;
         if self.at(after) == b'[' && after < self.lim() {
@@ -63,7 +64,7 @@ impl Lexer<'_> {
     /// `\s*\\end\{NAME\*?}` at `p`.
     pub(super) fn code_env_end(&self, p: usize, names: &[&[u8]]) -> Option<usize> {
         let (_, close) = self.env_name(self.space_end(p), b"\\end{", |name| {
-            engine::is_named(name, names, true)
+            engine::is_named(name, names, Star::Optional)
         })?;
         Some(close + 1)
     }

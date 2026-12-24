@@ -5,6 +5,7 @@
 use super::super::engine::Lexer;
 use super::{is_name, is_op, is_var_start};
 use crate::classes::{is_symbol_or_punctuation, is_title_or_upper};
+use crate::haskell::matchers::Least;
 use crate::rules::Chars;
 
 /// The arrows that end a signature or a function's declaration, in the
@@ -31,53 +32,90 @@ fn is_op_not_colon(c: char) -> bool {
     c != ':' && is_op(c)
 }
 
+/// Whether a `'` may stand before a type.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Tick {
+    /// One may stand there, for a promoted type.
+    Optional,
+    /// None is read.
+    Refused,
+}
+
+/// What stands between two brackets.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Content {
+    /// `,[,\s]*`.
+    Commas,
+    /// Nothing but blanks.
+    Blank,
+}
+
+/// The boundary before a qualifier.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Boundary {
+    /// `\b` stands before each name.
+    Required,
+    /// A name may follow a word character.
+    Ignored,
+}
+
+/// Where a type signature stands.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Signature {
+    /// It has lines of its own, and indentation ends it.
+    OwnLine,
+    /// It ends with the line.
+    Inline,
+}
+
 impl Lexer<'_> {
-    /// `(')?` at `p` when `promoted`: where what follows the quote starts.
-    fn after_quote(&self, p: usize, promoted: bool) -> (Option<usize>, usize) {
-        if promoted && p < self.lim() && self.at(p) == b'\'' {
+    /// `(')?` at `p`, unless [`Tick::Refused`]: where what follows the quote
+    /// starts.
+    fn after_quote(&self, p: usize, tick: Tick) -> (Option<usize>, usize) {
+        if tick == Tick::Optional && p < self.lim() && self.at(p) == b'\'' {
             (Some(p), p + 1)
         } else {
             (None, p)
         }
     }
 
-    /// `(')?(\()\s*(\))`, or `(\()\s*(\))` when not `promoted`: the unit,
+    /// `(')?(\()\s*(\))`, or `(\()\s*(\))` for [`Tick::Refused`]: the unit,
     /// with groups around the quote and each parenthesis.
     ///
     /// A quote that leads to no unit leaves `(` at a quote, where it fails.
-    pub(super) fn unit(&mut self, p: usize, promoted: bool) -> Option<usize> {
-        self.bracketed(p, promoted, b'(', b')', false)
+    pub(super) fn unit(&mut self, p: usize, tick: Tick) -> Option<usize> {
+        self.bracketed(p, tick, b'(', b')', Content::Blank)
     }
 
-    /// `(')?(\()\s*,[,\s]*(\))`, or without the quote when not `promoted`:
+    /// `(')?(\()\s*,[,\s]*(\))`, or without the quote for [`Tick::Refused`]:
     /// a tuple constructor, with groups around the quote and each
     /// parenthesis.
-    pub(super) fn tuple(&mut self, p: usize, promoted: bool) -> Option<usize> {
-        self.bracketed(p, promoted, b'(', b')', true)
+    pub(super) fn tuple(&mut self, p: usize, tick: Tick) -> Option<usize> {
+        self.bracketed(p, tick, b'(', b')', Content::Commas)
     }
 
-    /// `(')?(\[)\s*(])`, or without the quote when not `promoted`: the empty
+    /// `(')?(\[)\s*(])`, or without the quote for [`Tick::Refused`]: the empty
     /// list, with groups around the quote and each bracket.
-    pub(super) fn empty_list(&mut self, p: usize, promoted: bool) -> Option<usize> {
-        self.bracketed(p, promoted, b'[', b']', false)
+    pub(super) fn empty_list(&mut self, p: usize, tick: Tick) -> Option<usize> {
+        self.bracketed(p, tick, b'[', b']', Content::Blank)
     }
 
-    /// `(')?(x)\s*(y)`, with `,[,\s]*` before `y` for `commas`: the groups of
-    /// [`Lexer::unit`], [`Lexer::tuple`] and [`Lexer::empty_list`].
+    /// `(')?(x)\s*(y)`, with `,[,\s]*` before `y` for [`Content::Commas`]: the
+    /// groups of [`Lexer::unit`], [`Lexer::tuple`] and [`Lexer::empty_list`].
     fn bracketed(
         &mut self,
         p: usize,
-        promoted: bool,
+        tick: Tick,
         open: u8,
         close: u8,
-        commas: bool,
+        content: Content,
     ) -> Option<usize> {
-        let (quote, at) = self.after_quote(p, promoted);
+        let (quote, at) = self.after_quote(p, tick);
         if !(at < self.lim() && self.at(at) == open) {
             return None;
         }
         let mut end = self.space_end(at + 1);
-        if commas {
+        if content == Content::Commas {
             if self.at(end) != b',' {
                 return None;
             }
@@ -87,7 +125,7 @@ impl Lexer<'_> {
         if !(end < self.lim() && self.at(end) == close) {
             return None;
         }
-        let first = usize::from(promoted);
+        let first = usize::from(tick == Tick::Optional);
         if let Some(quote) = quote {
             self.capture(1, quote, quote + 1);
         }
@@ -216,7 +254,7 @@ impl Lexer<'_> {
             return None;
         }
         let at = self.lit(p, b"@")?;
-        let (quote, bracket) = self.after_quote(at, true);
+        let (quote, bracket) = self.after_quote(at, Tick::Optional);
         if !(bracket < self.lim() && self.at(bracket) == open) {
             return None;
         }
@@ -248,15 +286,15 @@ impl Lexer<'_> {
     }
 
     /// The end of `(?:\b?[\p{Lu}\p{Lt}]['_\p{Ll}\p{Lu}\p{Lt}\d]*\.)*` from
-    /// `i`, with `\b` before each name when `bounded`, and where its last
-    /// name starts.
+    /// `i`, with `\b` before each name for [`Boundary::Required`], and where
+    /// its last name starts.
     ///
     /// A name that no dot follows is not part of it.
-    fn qualifiers(&self, i: usize, bounded: bool) -> (usize, Option<usize>) {
+    fn qualifiers(&self, i: usize, boundary: Boundary) -> (usize, Option<usize>) {
         let mut end = i;
         let mut last = None;
         loop {
-            if bounded && self.word_before(end) {
+            if boundary == Boundary::Required && self.word_before(end) {
                 return (end, last);
             }
             match self.name_from(end, is_title_or_upper) {
@@ -291,7 +329,7 @@ impl Lexer<'_> {
     pub(super) fn type_operator(&mut self, p: usize) -> Option<usize> {
         let quoted = !self.prev_is(p, b'\'') && self.at(p) == b'\'' && p < self.lim();
         let start = p + usize::from(quoted);
-        let (op, _) = self.qualifiers(start, true);
+        let (op, _) = self.qualifiers(start, Boundary::Required);
         if self.starts(op, b"-}") || self.starts(op, b"#-}") || self.starts(op, b"@-}") {
             return None;
         }
@@ -309,9 +347,9 @@ impl Lexer<'_> {
     ///
     /// Giving back a qualifier leaves its dot where the backtick must stand.
     pub(super) fn type_operator_backticks(&mut self, p: usize) -> Option<usize> {
-        let (quote, tick) = self.after_quote(p, true);
+        let (quote, tick) = self.after_quote(p, Tick::Optional);
         let qualifiers = self.lit(tick, b"`")?;
-        let (name, _) = self.qualifiers(qualifiers, false);
+        let (name, _) = self.qualifiers(qualifiers, Boundary::Ignored);
         let close = self.name_from(name, is_title_or_upper)?;
         let end = self.lit(close, b"`")?;
         if let Some(quote) = quote {
@@ -331,8 +369,8 @@ impl Lexer<'_> {
     /// When no name follows the last dot, the last qualifier is given back to
     /// be the name.
     pub(super) fn type_constructor(&mut self, p: usize) -> Option<usize> {
-        let (quote, start) = self.after_quote(p, true);
-        let (after, last) = self.qualifiers(start, true);
+        let (quote, start) = self.after_quote(p, Tick::Optional);
+        let (after, last) = self.qualifiers(start, Boundary::Required);
         let next = (!self.word_before(after))
             .then(|| self.name_from(after, is_title_or_upper))
             .flatten();
@@ -355,14 +393,14 @@ impl Lexer<'_> {
     ///
     /// Giving back a qualifier leaves the operator at a letter.
     pub(super) fn type_constructor_operator(&mut self, p: usize) -> Option<usize> {
-        let (quote, open) = self.after_quote(p, true);
+        let (quote, open) = self.after_quote(p, Tick::Optional);
         let mut qualifiers = 0;
         let found = self.paren_op(open, |l, at| {
-            let (op, _) = l.qualifiers(at, false);
-            l.ops(op, false)
+            let (op, _) = l.qualifiers(at, Boundary::Ignored);
+            l.ops(op, Least::One)
         })?;
         let (start, end, close) = found;
-        let (op, _) = self.qualifiers(start, false);
+        let (op, _) = self.qualifiers(start, Boundary::Ignored);
         qualifiers += op - start;
         if let Some(quote) = quote {
             self.capture(1, quote, open);
@@ -393,7 +431,7 @@ impl Lexer<'_> {
     /// `(')?(x)` for the bracket `x`, `open`, with groups around the quote and
     /// the bracket.
     pub(super) fn promoted_open(&mut self, p: usize, open: u8) -> Option<usize> {
-        let (quote, at) = self.after_quote(p, true);
+        let (quote, at) = self.after_quote(p, Tick::Optional);
         if !(at < self.lim() && self.at(at) == open) {
             return None;
         }
@@ -423,7 +461,7 @@ impl Lexer<'_> {
             if l.dashes_close(at) || !l.here_is(at, is_op_not_colon) {
                 return None;
             }
-            l.ops(at, false)
+            l.ops(at, Least::One)
         })?;
         Some(close + 1)
     }
@@ -512,14 +550,14 @@ impl Lexer<'_> {
         Some(self.space_end(end))
     }
 
-    /// The end of a type signature, on a line of its own when `line`:
+    /// The end of a type signature of the form `signature`:
     /// `(?=#?\)|[],]|\b(?<!')(in|then|else|of)\b(?!')|([#@])-}|ARROW|[;
     /// }]|END)`. `ARROW` is `(?<![OP])([\\λ]|<-|←|=|-<|↢|-<<|⤛)` before a
     /// character that is no operator.
     /// `END` is `$` inline, and on a line of its own
     /// `^(?!\1\s*\S|\s*(?:$|\{-[^@]|--+(?![OP]).*$))`: a line not indented as
     /// far as the colons, and neither blank nor only a comment.
-    pub(super) fn signature_end(&self, p: usize, line: bool) -> Option<usize> {
+    pub(super) fn signature_end(&self, p: usize, signature: Signature) -> Option<usize> {
         let ends = self.starts(p, b")")
             || self.starts(p, b"#)")
             || self.starts(p, b"]")
@@ -536,7 +574,7 @@ impl Lexer<'_> {
         if ends {
             return Some(p);
         }
-        if !line {
+        if signature == Signature::Inline {
             return self.at_eol(p).then_some(p);
         }
         (p == 0 && !self.continues_signature()).then_some(p)

@@ -14,6 +14,7 @@
 //! the line feed too.
 //! `\w`, `\s` and `\d` read Unicode, through [`crate::classes`].
 
+use crate::gdscript::matchers::declarations::{Exponent, Subject};
 use crate::word_set::WordSet;
 mod declarations;
 mod nodes;
@@ -114,8 +115,10 @@ impl Lexer<'_> {
             Pattern::Letter => self.word_in(p, &[b"true", b"false", b"null"]),
             Pattern::StatementKeywordAt0 => self.statement_keyword(p, STATEMENT_KEYWORDS),
             Pattern::StatementKeywordAt1 => self.statement_keyword(p, &[b"class"]),
-            Pattern::StatementKeywordAt2 => self.case_or_match(p, &[b"case", b"match"], true),
-            Pattern::MatchKeyword => self.case_or_match(p, &[b"match"], false),
+            Pattern::StatementKeywordAt2 => {
+                self.case_or_match(p, &[b"case", b"match"], Subject::Required)
+            }
+            Pattern::MatchKeyword => self.case_or_match(p, &[b"match"], Subject::Ignored),
             Pattern::InKeywordAt0 => self.word_group(p, &[b"for"]),
             Pattern::InKeywordAt0End => self.lit(p, b":"),
             Pattern::InKeywordAt0At0 | Pattern::InKeywordAt1 => self.word_in(p, &[b"in"]),
@@ -125,8 +128,8 @@ impl Lexer<'_> {
             Pattern::NumbersAt0 => self.radix(p, b"0b", |b| matches!(b, b'0' | b'1' | b'_')),
             Pattern::NumbersAt1 => self.radix(p, b"0x", |b| b == b'_' || b.is_ascii_hexdigit()),
             Pattern::NumbersAt2 => self.point_number(p),
-            Pattern::NumbersAt3 => self.decimal(p, false),
-            Pattern::NumbersAt4 => self.decimal(p, true),
+            Pattern::NumbersAt3 => self.decimal(p, Exponent::Optional),
+            Pattern::NumbersAt4 => self.decimal(p, Exponent::Required),
             Pattern::NumbersAt5 => self.exponent_integer(p),
             Pattern::NumbersAt6 => self.integer(p),
 

@@ -7,7 +7,7 @@ use std::ops::ControlFlow;
 use super::CompiledTables;
 use super::{Place, Tables, WORD_BYTE, is_word_byte};
 use crate::language::{Halt, NO_HALTS};
-use crate::rules::{Act, BlankRuns, Lexer, Tabled, WideSpaceLookbehind};
+use crate::rules::{Act, BlankRuns, Lexer, Tabled, WideSpaceLookbehind, WideSpaces};
 
 /// The first pattern of the innermost rule that matches at or after the
 /// cursor.
@@ -97,7 +97,10 @@ fn scan_tables<G: Tabled, const HALTING: bool>(
         && let Some(tables) = G::base_tables(rule)
     {
         let anchor = lexer.g.then_some(lexer.pos);
-        return (tables, root.first(lexer.s, lexer.nl, lexer.pos, anchor));
+        return (
+            tables,
+            root.first(lexer.s, lexer.nl.into(), lexer.pos, anchor),
+        );
     }
     (G::tables(rule), None)
 }
@@ -139,7 +142,7 @@ fn scan<G: Tabled + WideSpaceLookbehind, const HALTING: bool>(
 ) -> Option<(usize, G::Pattern, usize)> {
     let (tables, base_at) = scan_tables::<G, HALTING>(lexer);
     let tables = tables.compiled();
-    let full = lexer.at_depth_limit();
+    let depth = if lexer.at_depth_limit() { Depth::Full } else { Depth::Open };
     let s = lexer.s;
     let lim = s.len();
     let nl = usize::from(lexer.nl);
@@ -203,7 +206,7 @@ fn scan<G: Tabled + WideSpaceLookbehind, const HALTING: bool>(
                         }
                         continue;
                     }
-                    if full && matches!(G::pattern_act(pattern), Act::Begin(_)) {
+                    if depth == Depth::Full && matches!(G::pattern_act(pattern), Act::Begin(_)) {
                         if lexer.try_pattern(pattern, p).is_some() {
                             lexer.record_depth();
                         }
@@ -253,7 +256,7 @@ fn scan<G: Tabled + WideSpaceLookbehind, const HALTING: bool>(
                                     tables,
                                     end,
                                     run_end - 1,
-                                    full,
+                                    depth,
                                 )
                             {
                                 break $scan found;
@@ -276,8 +279,13 @@ fn scan<G: Tabled + WideSpaceLookbehind, const HALTING: bool>(
                 Some(_) if G::SKIPS_PLACES => G::next_place(lexer, p),
                 Some(_) if matches!(G::BLANK_RUNS, BlankRuns::Skip) => lexer.pass_char(
                     p,
-                    G::MIXED_BLANK_RUNS && !HALTING,
-                    G::LOOKS_BEHIND_AT_A_WIDE_SPACE,
+                    if G::LOOKS_BEHIND_AT_A_WIDE_SPACE {
+                        WideSpaces::Each
+                    } else if G::MIXED_BLANK_RUNS && !HALTING {
+                        WideSpaces::MixedRun
+                    } else {
+                        WideSpaces::Run
+                    },
                 ),
                 Some(_) => lexer.char_end(p),
                 None => p + 1,
@@ -294,6 +302,15 @@ fn scan<G: Tabled + WideSpaceLookbehind, const HALTING: bool>(
     };
     lexer.spend(visited);
     found
+}
+
+/// Whether the depth limit is reached.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Depth {
+    /// No rule may open.
+    Full,
+    /// Rules may open.
+    Open,
 }
 
 /// The scan's step at `p`, the last blank of a run, for a
@@ -315,14 +332,14 @@ fn at_final_blank<G: Tabled, const HALTING: bool>(
     tables: &CompiledTables<G>,
     end: &dyn Halt,
     p: usize,
-    full: bool,
+    depth: Depth,
 ) -> ControlFlow<Option<(usize, G::Pattern, usize)>> {
     if HALTING && end.holds(lexer.s, p) {
         lexer.halt_here(p);
         return ControlFlow::Break(None);
     }
     for &pattern in tables.one_blank() {
-        if full && matches!(G::pattern_act(pattern), Act::Begin(_)) {
+        if depth == Depth::Full && matches!(G::pattern_act(pattern), Act::Begin(_)) {
             if lexer.try_pattern(pattern, p).is_some() {
                 lexer.record_depth();
             }

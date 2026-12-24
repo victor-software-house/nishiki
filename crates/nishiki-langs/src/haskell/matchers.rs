@@ -23,6 +23,9 @@ use super::engine::Lexer;
 use super::grammar::Pattern;
 use crate::case_fold;
 use crate::classes::{is_digit, is_lower, is_symbol_or_punctuation, is_title_or_upper};
+use crate::haskell::matchers::decls::{DataForm, Operator};
+use crate::haskell::matchers::symbols::QuoteLetter;
+use crate::haskell::matchers::types::{Signature, Tick};
 use crate::rules::Chars;
 
 /// `['_\p{Ll}\p{Lu}\p{Lt}\d]`: a character of a name after its first.
@@ -42,6 +45,15 @@ fn is_op(c: char) -> bool {
             c,
             ']' | '"' | '\'' | '(' | ')' | ',' | ';' | '[' | '_' | '`' | '{' | '}'
         )
+}
+
+/// How many operator characters a run needs.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Least {
+    /// None or more, `*`.
+    Zero,
+    /// One or more, `+`.
+    One,
 }
 
 impl Lexer<'_> {
@@ -116,9 +128,11 @@ impl Lexer<'_> {
             | Pattern::TypeApplicationAt0End => self.lit(p, b")"),
             Pattern::ModuleExportsAt1 => self.keyword_group(p, b"module"),
             Pattern::ExportConstructsAt1 => self.keyword_group(p, b"pattern"),
-            Pattern::ExportConstructsAt1End => self.constructor_or_operator(p, true),
+            Pattern::ExportConstructsAt1End => {
+                self.constructor_or_operator(p, Operator::Constructor)
+            }
             Pattern::ExportConstructsAt2 => self.keyword_group(p, b"type"),
-            Pattern::ExportConstructsAt2End => self.constructor_or_operator(p, false),
+            Pattern::ExportConstructsAt2End => self.constructor_or_operator(p, Operator::Any),
             Pattern::ExportConstructsAt3 => self.variable(p),
             Pattern::ExportConstructsAt4 => self.constructor(p),
             Pattern::RootAt13 => self.declaration_head(p, b"class"),
@@ -128,11 +142,11 @@ impl Lexer<'_> {
             }
             Pattern::RootAt22 => self.declaration_head(p, b"import"),
             Pattern::RootAt22At2 => self.import_word(p),
-            Pattern::RootAt14Data => self.data_head(p, b"data", true),
-            Pattern::RootAt14Newtype => self.data_head(p, b"newtype", true),
+            Pattern::RootAt14Data => self.data_head(p, b"data", DataForm::Gadt),
+            Pattern::RootAt14Newtype => self.data_head(p, b"newtype", DataForm::Gadt),
             Pattern::RootAt14End => self.declaration_end(p, Some(b"deriving"), b"'"),
-            Pattern::RootAt18Data => self.data_head(p, b"data", false),
-            Pattern::RootAt18Newtype => self.data_head(p, b"newtype", false),
+            Pattern::RootAt18Data => self.data_head(p, b"data", DataForm::Plain),
+            Pattern::RootAt18Newtype => self.data_head(p, b"newtype", DataForm::Plain),
             Pattern::RootAt19 => self.type_family_head(p),
             Pattern::RootAt20 => self.type_head(p),
             Pattern::FfiEnd
@@ -192,13 +206,13 @@ impl Lexer<'_> {
             Pattern::Keyword => self.keyword(p),
             Pattern::RootAt26 => self.fixity(p),
 
-            Pattern::TypeSignatureAt1 => self.unit(p, true),
+            Pattern::TypeSignatureAt1 => self.unit(p, Tick::Optional),
             Pattern::TypeSignatureAt2 | Pattern::TypeSignatureAt4 | Pattern::RootAt7 => {
                 self.unboxed_unit(p)
             }
-            Pattern::TypeSignatureAt3 => self.tuple(p, true),
+            Pattern::TypeSignatureAt3 => self.tuple(p, Tick::Optional),
             Pattern::TypeSignatureAt5 | Pattern::RootAt9 => self.unboxed_tuple(p),
-            Pattern::TypeSignatureAt6 => self.empty_list(p, true),
+            Pattern::TypeSignatureAt6 => self.empty_list(p, Tick::Optional),
             Pattern::TypeSignatureAt8 => self.double_colon(p),
             Pattern::Forall => self.forall(p),
             Pattern::ForallEnd => self.forall_end(p),
@@ -228,15 +242,15 @@ impl Lexer<'_> {
             Pattern::FunDecl => self.fun_decl(p),
             Pattern::FunDeclEnd => self.fun_decl_end(p),
             Pattern::StartTypeSignatureAt0 => self.signature_line(p),
-            Pattern::StartTypeSignatureAt0End => self.signature_end(p, true),
+            Pattern::StartTypeSignatureAt0End => self.signature_end(p, Signature::OwnLine),
             Pattern::StartTypeSignatureAt1 => self.inline_signature(p),
-            Pattern::StartTypeSignatureAt1End => self.signature_end(p, false),
+            Pattern::StartTypeSignatureAt1End => self.signature_end(p, Signature::Inline),
 
             Pattern::Comma => self.lit(p, b","),
             Pattern::RootAt5 => self.stray_close(p),
-            Pattern::RootAt6 => self.unit(p, false),
-            Pattern::RootAt8 => self.tuple(p, false),
-            Pattern::RootAt10 => self.empty_list(p, false),
+            Pattern::RootAt6 => self.unit(p, Tick::Refused),
+            Pattern::RootAt8 => self.tuple(p, Tick::Refused),
+            Pattern::RootAt10 => self.empty_list(p, Tick::Refused),
             Pattern::RecordWildcard => self.record_wildcard(p),
             Pattern::PrefixOpAt0 => self.prefix_op(p),
             Pattern::ReservedSymbolAt0 => self.reserved_symbol(p),
@@ -251,8 +265,8 @@ impl Lexer<'_> {
             Pattern::RootAt36 => self.unboxed_open(p),
             Pattern::RootAt37 => self.group_byte(p, b'('),
             Pattern::RootAt39 => self.group_byte(p, b'['),
-            Pattern::QuasiQuoteAt0 => self.quasi_quote(p, b"dep", true),
-            Pattern::QuasiQuoteAt1 => self.quasi_quote(p, b"t", false),
+            Pattern::QuasiQuoteAt0 => self.quasi_quote(p, b"dep", QuoteLetter::Optional),
+            Pattern::QuasiQuoteAt1 => self.quasi_quote(p, b"t", QuoteLetter::Required),
             Pattern::QuasiQuoteAt2 => self.quasi_quoter(p),
             Pattern::QuasiQuoteAt0End | Pattern::QuasiQuoteAt1End | Pattern::QuasiQuoteAt2End => {
                 self.quasi_quote_end(p)
@@ -443,16 +457,16 @@ impl Lexer<'_> {
         close + 1
     }
 
-    /// The end of `[OP]+` at `i`, or of `[OP]*` when `empty`.
-    fn ops(&self, i: usize, empty: bool) -> Option<usize> {
+    /// The end of `[OP]+` at `i`, or of `[OP]*` for [`Least::Zero`].
+    fn ops(&self, i: usize, least: Least) -> Option<usize> {
         let end = self.class_end(i, is_op);
-        (empty || end > i).then_some(end)
+        (least == Least::Zero || end > i).then_some(end)
     }
 
-    /// The end of `:[OP]+` at `i`, or of `:[OP]*` when `empty`.
-    fn colon_ops(&self, i: usize, empty: bool) -> Option<usize> {
+    /// The end of `:[OP]+` at `i`, or of `:[OP]*` for [`Least::Zero`].
+    fn colon_ops(&self, i: usize, least: Least) -> Option<usize> {
         let colon = self.lit(i, b":")?;
-        self.ops(colon, empty)
+        self.ops(colon, least)
     }
 
     /// Whether `--+\)` matches at `i`.

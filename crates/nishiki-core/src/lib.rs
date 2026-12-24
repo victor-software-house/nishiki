@@ -81,8 +81,8 @@ pub mod __internal {
     }
     pub mod context {
         pub use crate::context::{
-            Context, CoreScratch, Halt, Halts, HasCoreScratch, Line, NO_HALTS, Parts, Places,
-            RootStart, StopReason, Stopped, cut_tokens, halt_before,
+            Context, CoreScratch, Halt, Halts, HasCoreScratch, Line, LineFeed, NO_HALTS, Parts,
+            Places, RootStart, StopReason, Stopped, cut_tokens, halt_before,
         };
     }
     #[cfg(feature = "_test-counts")]
@@ -118,7 +118,7 @@ pub mod __internal {
     pub mod resume_check {
         pub use crate::resume_check::rebuilds;
         #[cfg(feature = "_resume-check")]
-        pub use crate::resume_check::set_rebuilds;
+        pub use crate::resume_check::{Frames, set_frames};
     }
     pub mod scope {
         pub use crate::scope::{

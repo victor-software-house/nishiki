@@ -7,6 +7,9 @@
 //! The submodules hold PHP's matchers for the expressions that Blade's copy
 //! of PHP spells the same way.
 
+#[cfg(any(feature = "lang-php", feature = "lang-blade"))]
+pub(crate) use declarations::NamespaceName;
+
 use super::PhpFamily;
 use crate::rules::{Chars, Lexer};
 use crate::{bytes, case_fold};
@@ -46,6 +49,16 @@ pub(crate) fn is_qualified(b: u8) -> bool {
     is_name(b) || b == b'\\'
 }
 
+/// How much white space a match needs.
+#[cfg(any(feature = "lang-php", feature = "lang-blade"))]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Spaces {
+    /// `\s+`.
+    Some,
+    /// `\s*`.
+    Any,
+}
+
 /// The shared matchers, on the rule engine's lexer of either grammar.
 #[cfg_attr(
     nishiki_unstable,
@@ -63,8 +76,8 @@ impl<G: PhpFamily> Lexer<'_, G> {
         case_fold::literal_end(self.text(0, self.lim()), p, word)
     }
 
-    /// `then` at the end of the `\s*` from `from`, or of the `\s+` when
-    /// `one_or_more`, for a part that a name can start: where `then` starts
+    /// `then` at the end of the `\s*` from `from`, or of the `\s+` for
+    /// [`Spaces::Some`], for a part that a name can start: where `then` starts
     /// and what it gives.
     ///
     /// A space past ASCII, such as U+00A0, is both `\s` and a name character.
@@ -80,11 +93,11 @@ impl<G: PhpFamily> Lexer<'_, G> {
     pub(crate) fn after_spaces<R>(
         &self,
         from: usize,
-        one_or_more: bool,
+        spaces: Spaces,
         mut then: impl FnMut(&Self, usize) -> Option<R>,
     ) -> Option<(usize, R)> {
         let mut at = self.space_end(from);
-        if one_or_more && at == from {
+        if spaces == Spaces::Some && at == from {
             return None;
         }
         if let Some(found) = then(self, at) {
@@ -96,7 +109,7 @@ impl<G: PhpFamily> Lexer<'_, G> {
                 return None;
             }
             at = self.char_start_before(from + last + 1);
-            if one_or_more && at == from {
+            if spaces == Spaces::Some && at == from {
                 return None;
             }
             if let Some(found) = then(self, at) {

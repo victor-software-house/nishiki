@@ -347,13 +347,28 @@ pub(crate) struct RuleDefinition {
     pub(crate) skip_blanks: bool,
 }
 
+/// Where in the line a search tries its patterns.
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum SearchPlace {
+    /// The start of the line, which is also the first position of its search.
+    LineStart,
+    /// The first position of the search.
+    First,
+    /// A later position.
+    Later,
+}
+
 impl RuleDefinition {
     /// The patterns that can match at a position with `byte` and `prev` at and
     /// before it, in order.
-    /// `first` is whether it is the first position of a search, and `bol`
-    /// whether it starts the line.
-    pub(crate) fn candidates(&self, first: bool, bol: bool, prev: u8, byte: u8) -> &[Pattern] {
-        let variant = usize::from(first) | (usize::from(bol) << 1);
+    pub(crate) fn candidates(&self, place: SearchPlace, prev: u8, byte: u8) -> &[Pattern] {
+        // Bit 0 is the first position of a search, and bit 1 the start of the
+        // line.
+        let variant = match place {
+            SearchPlace::Later => 0,
+            SearchPlace::First => 1,
+            SearchPlace::LineStart => 3,
+        };
         let slot = usize::from(self.after[usize::from(prev)]);
         let (start, len) = self.index[(variant * self.slots() + slot) * 256 + usize::from(byte)];
         &self.arena[start..start + len]

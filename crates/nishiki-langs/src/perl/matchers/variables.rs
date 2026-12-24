@@ -3,6 +3,7 @@
 
 use super::super::engine::{Lexer, is_special};
 use crate::classes::is_ascii_word;
+use crate::perl::engine::NamePart;
 use crate::rules::Chars;
 
 impl Lexer<'_> {
@@ -58,14 +59,14 @@ impl Lexer<'_> {
         Some((p + 1, hash))
     }
 
-    /// One unit of `([$0-9A-Z_a-z]|::)` at `p`, or of `([$7A-Za-z]|::)` when
-    /// `first`.
-    fn name_unit(&self, p: usize, first: bool) -> Option<usize> {
+    /// One unit of `([$0-9A-Z_a-z]|::)` at `p`, or of `([$7A-Za-z]|::)` for
+    /// [`NamePart::First`].
+    fn name_unit(&self, p: usize, part: NamePart) -> Option<usize> {
         if p >= self.lim() {
             return None;
         }
         let b = self.at(p);
-        let one = if first {
+        let one = if part == NamePart::First {
             b == b'$' || b == b'7' || b.is_ascii_alphabetic()
         } else {
             b == b'$' || is_ascii_word(b)
@@ -78,9 +79,9 @@ impl Lexer<'_> {
     /// Units go back one at a time from the longest name, so the last end
     /// with a boundary wins.
     fn name_to_boundary(&self, p: usize) -> Option<usize> {
-        let mut at = self.name_unit(p, true)?;
+        let mut at = self.name_unit(p, NamePart::First)?;
         let mut found = self.boundary(at).then_some(at);
-        while let Some(next) = self.name_unit(at, false) {
+        while let Some(next) = self.name_unit(at, NamePart::Later) {
             at = next;
             if self.boundary(at) {
                 found = Some(at);
@@ -106,8 +107,8 @@ impl Lexer<'_> {
         if !self.starts(p, b"${") {
             return None;
         }
-        let mut at = self.name_unit(p + 2, true)?;
-        while let Some(next) = self.name_unit(at, false) {
+        let mut at = self.name_unit(p + 2, NamePart::First)?;
+        while let Some(next) = self.name_unit(at, NamePart::Later) {
             at = next;
         }
         self.spend(at - p);

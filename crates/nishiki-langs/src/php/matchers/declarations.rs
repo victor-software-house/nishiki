@@ -6,10 +6,21 @@ mod classes;
 mod functions;
 mod parameters;
 
+pub(super) use classes::Static;
+
 use super::super::engine::Lexer;
 use super::is_qualified;
-use crate::php_family::matchers::is_name;
+use crate::php_family::matchers::{Spaces, is_name};
 use crate::rules::Chars;
+
+/// How `$` counts after a name.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Dollar {
+    /// A `$` belongs to the name.
+    InName,
+    /// A `$` ends the name.
+    EndsName,
+}
 
 impl Lexer<'_> {
     /// `(?i)(?=\\?NAME\\)`: a name with a namespace after it.
@@ -122,7 +133,7 @@ impl Lexer<'_> {
         if p != 0 && !matches!(self.prev(p), Some(b'(' | b',')) {
             return None;
         }
-        let (at, end) = self.after_spaces(p, false, Self::name)?;
+        let (at, end) = self.after_spaces(p, Spaces::Any, Self::name)?;
         let colon = self.space_end(end);
         if self.at(colon) != b':' || self.at(colon + 1) == b':' {
             return None;
@@ -132,11 +143,12 @@ impl Lexer<'_> {
         Some(colon + 1)
     }
 
-    /// `(?i)(?=[^0-9A-Z\\_a-z\x7F-\x{10FFFF}])`, and with `dollar` also not
-    /// `$`.
-    pub(super) fn ahead_other(&self, p: usize, dollar: bool) -> Option<usize> {
+    /// `(?i)(?=[^0-9A-Z\\_a-z\x7F-\x{10FFFF}])`, and for
+    /// [`Dollar::InName`] also not `$`.
+    pub(super) fn ahead_other(&self, p: usize, dollar: Dollar) -> Option<usize> {
         let b = self.at(p);
-        let other = p == self.lim() || !(is_qualified(b) || (dollar && b == b'$'));
+        let other =
+            p == self.lim() || !(is_qualified(b) || (dollar == Dollar::InName && b == b'$'));
         (self.avail(p) && other).then_some(p)
     }
 }

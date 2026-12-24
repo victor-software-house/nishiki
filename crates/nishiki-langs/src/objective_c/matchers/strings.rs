@@ -4,6 +4,24 @@ use crate::classes;
 use crate::objective_c::engine::ObjcMemory;
 use crate::rules::{Chars, Grammar, Lexer};
 
+/// The literal whose escapes are read.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Literal {
+    /// A string.
+    String,
+    /// A predicate's format.
+    Predicate,
+}
+
+/// Whether a format takes a separator for vectors.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Separator {
+    /// `[,:;_]?` is read.
+    Optional,
+    /// It is not.
+    Refused,
+}
+
 #[cfg_attr(
     nishiki_unstable,
     expect(private_bounds, reason = "the bound and the methods are crate-private")
@@ -13,24 +31,25 @@ where
     G::Extra: ObjcMemory,
 {
     /// `\\(["'?\\abefnprtv]|[0-3]\d{0,2}|[4-7]\d?|x\h{0,2}|u\h{0,4}|U\h{0,8})`,
-    /// or with `string` off the predicate's
+    /// or for [`Literal::Predicate`]
     /// `\\(["'?\\abefnrtv]|[0-3]\d{0,2}|[4-7]\d?|x[0-9A-Za-z]+)`.
-    pub(super) fn escape(&self, p: usize, string: bool) -> Option<usize> {
+    pub(super) fn escape(&self, p: usize, literal: Literal) -> Option<usize> {
         let i = self.lit(p, b"\\")?;
         let c = self.at(i);
         if i >= self.lim() {
             return None;
         }
-        let simple: &[u8] = if string { b"\"'?\\abefnprtv" } else { b"\"'?\\abefnrtv" };
+        let simple: &[u8] =
+            if literal == Literal::String { b"\"'?\\abefnprtv" } else { b"\"'?\\abefnrtv" };
         if simple.contains(&c) {
             return Some(i + 1);
         }
         match c {
             b'0'..=b'3' => Some(self.digits_up_to(i + 1, 2)),
             b'4'..=b'7' => Some(self.digits_up_to(i + 1, 1)),
-            b'x' if string => Some(self.hex_up_to(i + 1, 2)),
-            b'u' if string => Some(self.hex_up_to(i + 1, 4)),
-            b'U' if string => Some(self.hex_up_to(i + 1, 8)),
+            b'x' if literal == Literal::String => Some(self.hex_up_to(i + 1, 2)),
+            b'u' if literal == Literal::String => Some(self.hex_up_to(i + 1, 4)),
+            b'U' if literal == Literal::String => Some(self.hex_up_to(i + 1, 8)),
             b'x' => {
                 let end = self.skip(i + 1, |b| b.is_ascii_alphanumeric());
                 (end > i + 1).then_some(end)
@@ -86,15 +105,18 @@ where
     }
 
     /// What follows `%` up to the length modifier: `(\d+\$)?[- #'+0]*`, then
-    /// `[,:;_]?` when `separator` contains, then a width and a precision.
-    fn format_spec(&self, p: usize, separator: bool) -> usize {
+    /// `[,:;_]?` for [`Separator::Optional`], then a width and a precision.
+    fn format_spec(&self, p: usize, separator: Separator) -> usize {
         let mut i = p;
         let digits = self.digit_end(i);
         if digits > i && self.at(digits) == b'$' {
             i = digits + 1;
         }
         i = self.skip(i, |b| matches!(b, b'-' | b' ' | b'#' | b'\'' | b'+' | b'0'));
-        if separator && matches!(self.at(i), b',' | b':' | b';' | b'_') && i < self.lim() {
+        if separator == Separator::Optional
+            && matches!(self.at(i), b',' | b':' | b';' | b'_')
+            && i < self.lim()
+        {
             i += 1;
         }
         i = self.width(i);
@@ -106,13 +128,13 @@ where
 
     /// `AnonymousPattern3At1`, a `%@` format.
     pub(super) fn format_at(&self, p: usize) -> Option<usize> {
-        let i = self.format_spec(self.lit(p, b"%")?, false);
+        let i = self.format_spec(self.lit(p, b"%")?, Separator::Refused);
         self.lit(i, b"@")
     }
 
     /// `StringPlaceholderAt0`, a `printf` placeholder.
     pub(super) fn placeholder(&self, p: usize) -> Option<usize> {
-        let i = self.format_spec(self.lit(p, b"%")?, true);
+        let i = self.format_spec(self.lit(p, b"%")?, Separator::Optional);
         let conversion = |j: usize| {
             let c = self.at(j);
             j < self.lim()

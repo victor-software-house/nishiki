@@ -170,7 +170,7 @@ mod probe {
     fn matchers_answer_the_probe_cases() {
         answer_cases(&Pattern::ALL, |arena, pattern, case| {
             lexer::<Pascal, _>(arena, case, |lexer| {
-                lexer.probe_matcher(case.p, lexer.g, |lexer, p| lexer.matcher(pattern, p))
+                lexer.probe_matcher(case.p, |lexer, p| lexer.matcher(pattern, p))
             })
         });
     }

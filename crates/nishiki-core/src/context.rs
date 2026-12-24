@@ -282,11 +282,33 @@ pub trait Halt {
     }
 }
 
+/// Whether a line feed ends a line's text.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LineFeed {
+    /// It is there, and a pattern can match it.
+    Present,
+    /// The text ends the document.
+    Absent,
+}
+
+impl From<bool> for LineFeed {
+    #[inline]
+    fn from(present: bool) -> Self {
+        if present { Self::Present } else { Self::Absent }
+    }
+}
+
 /// The root patterns of a document that embeds a language with `$base` slots
 /// ([`Halt::root`]).
 pub trait RootStart {
     /// The first place in `from..` where one of the root patterns matches.
-    fn first(&self, s: &[u8], nl: bool, from: usize, anchor: Option<usize>) -> Option<usize>;
+    fn first(
+        &self,
+        s: &[u8],
+        line_feed: LineFeed,
+        from: usize,
+        anchor: Option<usize>,
+    ) -> Option<usize>;
 }
 
 /// Places in sorted order as a [`Halt`] active at each listed byte offset.
@@ -394,14 +416,6 @@ impl<'a> Line<'a> {
             embedded: false,
             anchored_at_root: false,
         }
-    }
-
-    /// Sets whether `\G` sits at `start` regardless of open contexts.
-    #[inline]
-    #[must_use]
-    pub const fn with_anchor(mut self, anchored: bool) -> Self {
-        self.embedded = anchored;
-        self
     }
 }
 

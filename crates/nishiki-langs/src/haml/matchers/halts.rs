@@ -7,6 +7,8 @@
 //! The matchers use the same tests, so a pattern and its halt give the same
 //! answer.
 
+use nishiki_core::__internal::context::LineFeed;
+
 use crate::classes::space_width;
 
 /// The end of the run of `\s` characters from `i`, within the line.
@@ -169,14 +171,15 @@ pub(in crate::haml) fn comment(s: &[u8], p: usize) -> Option<usize> {
 /// starts anywhere after the `{`.
 /// `\R` takes the line feed, so the lookahead applies on every line that has
 /// one.
-pub(in crate::haml) fn attributes_begin(s: &[u8], p: usize, nl: bool) -> bool {
+pub(in crate::haml) fn attributes_begin(s: &[u8], p: usize, line_feed: LineFeed) -> bool {
     if s.get(p) != Some(&b'{') || (p > 0 && s[p - 1] == b'#') {
         return false;
     }
     let rest = &s[p + 1..];
-    nl || rest
-        .iter()
-        .any(|&b| matches!(b, b',' | b'{' | b'|' | b'}' | b'#' | b'\r' | 0x0b | 0x0c))
+    line_feed == LineFeed::Present
+        || rest
+            .iter()
+            .any(|&b| matches!(b, b',' | b'{' | b'|' | b'}' | b'#' | b'\r' | 0x0b | 0x0c))
         || rest.windows(2).any(|pair| pair == b"do")
         || rest.windows(2).any(|pair| pair == [0xc2, 0x85])
         || rest

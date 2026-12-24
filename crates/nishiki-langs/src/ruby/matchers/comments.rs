@@ -52,6 +52,15 @@ enum Mark {
     Directive,
 }
 
+/// Which part of a YARD parameter is tried first.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum YardOrder {
+    /// The types in brackets.
+    TypesFirst,
+    /// The name.
+    NameFirst,
+}
+
 impl Lexer<'_> {
     /// `^=begin` or `^=end`: `word` at the start of a line.
     pub(in crate::ruby) fn line_start_word(&self, p: usize, word: &[u8]) -> Option<usize> {
@@ -173,14 +182,14 @@ impl Lexer<'_> {
         close_at + 1
     }
 
-    /// `(?>\s+(?>([_a-z]\w*:?)|(…)))?` at `p` and its mirror, with the types
-    /// first when `types_first`.
+    /// `(?>\s+(?>([_a-z]\w*:?)|(…)))?` at `p` and its mirror, in the order
+    /// `order`.
     /// It returns the end of the group.
     /// It records the name as `name` and the types from `types`.
     fn yard_name_or_types(
         &mut self,
         p: usize,
-        types_first: bool,
+        order: YardOrder,
         name: usize,
         types: usize,
     ) -> usize {
@@ -197,7 +206,7 @@ impl Lexer<'_> {
             let close = lx.last_bracketed(start, b'[', b']')?;
             Some(lx.record_bracketed(types, start, close))
         };
-        let found = if types_first {
+        let found = if order == YardOrder::TypesFirst {
             bracketed(self).or_else(|| param(self))
         } else {
             param(self).or_else(|| bracketed(self))
@@ -227,8 +236,8 @@ impl Lexer<'_> {
         if !self.blank_follows(end) {
             return None;
         }
-        let first = self.yard_name_or_types(end, false, 6, 7);
-        Some(self.yard_name_or_types(first, true, 13, 10))
+        let first = self.yard_name_or_types(end, YardOrder::NameFirst, 6, 7);
+        Some(self.yard_name_or_types(first, YardOrder::TypesFirst, 13, 10))
     }
 
     /// `^(\s*)(#)(\s*)(@)(option)(?=\s)(?>\s+([_a-z]\w*:?))?(?>\s+((\[).+(])))?

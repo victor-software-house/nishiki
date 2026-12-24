@@ -2,7 +2,17 @@
 //! members.
 
 use crate::php::engine::Lexer;
+use crate::php_family::matchers::Spaces;
 use crate::rules::Chars;
+
+/// Whether `static` may stand among the modifiers.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(in super::super) enum Static {
+    /// It is a modifier here.
+    Allowed,
+    /// It is not.
+    Refused,
+}
 
 impl Lexer<'_> {
     /// `(?i)\b(as)\s+((final|abstract)|(p(?:ublic|rivate|rotected))|(static))\
@@ -27,7 +37,7 @@ impl Lexer<'_> {
         let (end, group) = words
             .iter()
             .find_map(|&(word, group)| self.ilit(at, word).map(|end| (end, group)))?;
-        let (name_at, name) = self.after_spaces(end, true, Self::name)?;
+        let (name_at, name) = self.after_spaces(end, Spaces::Some, Self::name)?;
         self.capture(1, p, as_end);
         self.capture(2, at, end);
         self.capture(group, at, end);
@@ -41,15 +51,16 @@ impl Lexer<'_> {
             return None;
         }
         let word_end = self.ilit(p, b"const")?;
-        let (at, (ty_end, (name_at, name))) = self.after_spaces(word_end, true, |lexer, at| {
-            lexer
-                .each_type(at, &mut |lexer, end| {
-                    lexer
-                        .after_spaces(end, true, Self::name)
-                        .map(|named| (Some(end), named))
-                })
-                .or_else(|| lexer.name(at).map(|name| (None, (at, name))))
-        })?;
+        let (at, (ty_end, (name_at, name))) =
+            self.after_spaces(word_end, Spaces::Some, |lexer, at| {
+                lexer
+                    .each_type(at, &mut |lexer, end| {
+                        lexer
+                            .after_spaces(end, Spaces::Some, Self::name)
+                            .map(|named| (Some(end), named))
+                    })
+                    .or_else(|| lexer.name(at).map(|name| (None, (at, name))))
+            })?;
         self.capture(1, p, word_end);
         if let Some(end) = ty_end {
             self.capture(2, at, end);
@@ -83,7 +94,7 @@ impl Lexer<'_> {
             return None;
         }
         let word_end = self.ilit(p, b"case")?;
-        let (at, name) = self.after_spaces(word_end, false, Self::name)?;
+        let (at, name) = self.after_spaces(word_end, Spaces::Any, Self::name)?;
         self.capture(1, p, word_end);
         self.capture(2, p, word_end);
         self.capture(3, at, name);
@@ -104,9 +115,9 @@ impl Lexer<'_> {
     }
 
     /// `(?i)\b((p(?:ublic|rivate|rotected))\(set\))|\b(p(?:
-    /// ublic|rivate|rotected))\b|\b(readonly)\b`, and with `statics` the last
-    /// also takes `static`.
-    pub(in super::super) fn visibility(&mut self, p: usize, statics: bool) -> Option<usize> {
+    /// ublic|rivate|rotected))\b|\b(readonly)\b`, and for
+    /// [`Static::Allowed`] the last also takes `static`.
+    pub(in super::super) fn visibility(&mut self, p: usize, statics: Static) -> Option<usize> {
         if !self.boundary(p) {
             return None;
         }
@@ -124,7 +135,11 @@ impl Lexer<'_> {
                 return Some(end);
             }
         }
-        let others: &[&[u8]] = if statics { &[b"readonly", b"static"] } else { &[b"readonly"] };
+        let others: &[&[u8]] = if statics == Static::Allowed {
+            &[b"readonly", b"static"]
+        } else {
+            &[b"readonly"]
+        };
         let end = self.iword_in(p, others)?;
         self.capture(4, p, end);
         Some(end)
@@ -152,7 +167,7 @@ impl Lexer<'_> {
             at = next;
         }
         if let Some(class_end) = self.ilit(at, b"class") {
-            let named = self.after_spaces(class_end, true, Self::name);
+            let named = self.after_spaces(class_end, Spaces::Some, Self::name);
             if let Some((name_at, name)) = named {
                 self.capture(1, p, at);
                 self.capture(2, at, class_end);
@@ -230,7 +245,7 @@ impl Lexer<'_> {
 
     /// `(?:(?:a|b|…)(?:\(set\))?|…)(?:\s+|(?=\?)))++`: possessive property
     /// modifiers, case-insensitive, and where they end, or `None` without one.
-    pub(super) fn property_modifiers(&self, p: usize, statics: bool) -> Option<usize> {
+    pub(super) fn property_modifiers(&self, p: usize, statics: Static) -> Option<usize> {
         let separated = |lexer: &Self, at: usize| {
             let next = lexer.space_end(at);
             if next > at { Some(next) } else { (lexer.at(at) == b'?').then_some(at) }
@@ -242,8 +257,11 @@ impl Lexer<'_> {
                 .find_map(|word| self.ilit(at, word));
             let next = visibility.map_or_else(
                 || {
-                    let others: &[&[u8]] =
-                        if statics { &[b"static", b"readonly"] } else { &[b"readonly"] };
+                    let others: &[&[u8]] = if statics == Static::Allowed {
+                        &[b"static", b"readonly"]
+                    } else {
+                        &[b"readonly"]
+                    };
                     others
                         .iter()
                         .find_map(|word| self.ilit(at, word))
@@ -269,7 +287,7 @@ impl Lexer<'_> {
     /// (?i)((?:(?:p(?:ublic|rivate|rotected)(?:\(set\))?|static|readonly)(?:\s+|(?=\?)))++)(T)?\s+((\$)NAME)
     /// ```
     pub(in super::super) fn property(&mut self, p: usize) -> Option<usize> {
-        let at = self.property_modifiers(p, true)?;
+        let at = self.property_modifiers(p, Static::Allowed)?;
         let variable = |lexer: &Self, from: usize| {
             let spaced = lexer.space_end(from);
             if spaced == from || lexer.at(spaced) != b'$' {

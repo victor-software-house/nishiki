@@ -107,6 +107,15 @@ impl Hit {
     }
 }
 
+/// When a rule's end pattern is tried.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum EndOrder {
+    /// After the patterns.
+    Last,
+    /// Before the patterns.
+    First,
+}
+
 impl Lexer<'_> {
     /// Records the capture groups of `hit` as spans.
     /// `hit` is the match the search takes.
@@ -128,16 +137,18 @@ impl Lexer<'_> {
     /// The first pattern of `rule` that matches at `p`, with where its match
     /// starts and ends.
     /// The end pattern comes before the patterns `patterns`.
-    /// With `end_last`, it comes after them.
+    /// With [`EndOrder::Last`], it comes after them.
     #[inline]
     fn first_at(
         &mut self,
         rule: Rule,
-        end_last: bool,
+        order: EndOrder,
         patterns: &'static [Pattern],
         p: usize,
     ) -> Option<(Pattern, usize, usize)> {
-        if !end_last && let Some(hit) = &self.end_at(rule, p) {
+        if order == EndOrder::First
+            && let Some(hit) = &self.end_at(rule, p)
+        {
             let (start, end) = self.record(hit);
             return Some((Pattern::End, start, end));
         }
@@ -147,7 +158,9 @@ impl Lexer<'_> {
                 return Some((pattern, start, end));
             }
         }
-        if end_last && let Some(hit) = &self.end_at(rule, p) {
+        if order == EndOrder::Last
+            && let Some(hit) = &self.end_at(rule, p)
+        {
             let (start, end) = self.record(hit);
             return Some((Pattern::End, start, end));
         }
@@ -171,7 +184,7 @@ impl Lexer<'_> {
         halts: &Halts<'_>,
     ) -> Option<(usize, Pattern, usize)> {
         let rule = self.top_rule();
-        let end_last = Lexer::end_last(rule);
+        let order = Lexer::end_order(rule);
         let patterns = patterns(rule);
         let end = self.lim() + usize::from(self.nl);
         let mut p = self.pos;
@@ -186,7 +199,7 @@ impl Lexer<'_> {
                 return None;
             }
             if boundary
-                && let Some((pattern, start, hit_end)) = self.first_at(rule, end_last, patterns, p)
+                && let Some((pattern, start, hit_end)) = self.first_at(rule, order, patterns, p)
             {
                 if pattern.opens().is_some() && self.at_depth_limit() {
                     self.record_depth();

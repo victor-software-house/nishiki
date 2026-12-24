@@ -19,6 +19,7 @@ use special_tags::PLAIN_MODES;
 use super::engine::Lexer;
 use super::grammar::Pattern;
 use crate::rules::Chars;
+use crate::svelte::matchers::tags::Slash;
 
 impl Lexer<'_> {
     /// Whether `pattern` matches at `p`, and where its match ends.
@@ -214,9 +215,14 @@ impl Lexer<'_> {
             Pattern::AttributesInterpolated => self.attribute_interpolated(p),
             Pattern::TagsVoid => self.void_tag_open(p),
             Pattern::TagsVoidEnd => self.void_tag_end(p),
-            Pattern::TagsGeneralEndEnd | Pattern::TagsGeneralStartEnd => {
-                self.tag_general_end(p, pattern == Pattern::TagsGeneralStartEnd)
-            }
+            Pattern::TagsGeneralEndEnd | Pattern::TagsGeneralStartEnd => self.tag_general_end(
+                p,
+                if pattern == Pattern::TagsGeneralStartEnd {
+                    Slash::Optional
+                } else {
+                    Slash::Refused
+                },
+            ),
             Pattern::TagsStartAttributesEnd => {
                 (self.at(p) == b'>' || self.starts(p, b"/>")).then_some(p)
             }

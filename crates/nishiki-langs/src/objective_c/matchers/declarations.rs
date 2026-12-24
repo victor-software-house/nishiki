@@ -5,6 +5,15 @@ use memchr::memchr;
 use crate::objective_c::engine::ObjcMemory;
 use crate::rules::{Chars, Grammar, Lexer};
 
+/// What a closing parenthesis takes with it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum CloseParen {
+    /// A word must follow, and is taken too.
+    BeforeWord,
+    /// Only the parenthesis.
+    Alone,
+}
+
 #[cfg_attr(
     nishiki_unstable,
     expect(private_bounds, reason = "the bound and the methods are crate-private")
@@ -107,10 +116,10 @@ where
         Some(end)
     }
 
-    /// `(\))`, and with `word`, `(\))\s*(\w+)\b`.
-    pub(super) fn close_paren_word(&mut self, p: usize, word: bool) -> Option<usize> {
+    /// `(\))`, and for [`CloseParen::BeforeWord`], `(\))\s*(\w+)\b`.
+    pub(super) fn close_paren_word(&mut self, p: usize, close: CloseParen) -> Option<usize> {
         let end = self.lit(p, b")")?;
-        if !word {
+        if close == CloseParen::Alone {
             self.capture(1, p, end);
             return Some(end);
         }

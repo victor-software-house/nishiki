@@ -97,17 +97,17 @@ impl Lexer<'_> {
             Pattern::StringAt3 => self.directive(p, Directive::Call),
             Pattern::StringAt4 => self.tilde_line_feed(p),
             Pattern::Escape => self.character(p),
-            Pattern::ConstantAt0 => self.listed(p, self.after_form(p), words::CONSTANTS),
+            Pattern::ConstantAt0 => self.listed(self.at_form(p)?, words::CONSTANTS),
             Pattern::ConstantAt1 => self.number(p, Number::Rational),
             Pattern::ConstantAt2 => self.dot(p),
             Pattern::ConstantAt3 => self.number(p, Number::Float),
-            Pattern::LambdaList => self.marked_symbol(p, b'&', self.after_open(p)),
-            Pattern::FunctionAt0 => self.listed(p, self.after_function(p), words::ACCESSORS),
-            Pattern::FunctionAt1 => self.listed(p, self.after_function(p), words::SIDE_EFFECTS),
-            Pattern::FunctionAt2 => self.listed(p, self.after_function(p), words::FUNCTIONS),
-            Pattern::FunctionAt3 => self.listed(p, self.after_function(p), words::GENERICS),
-            Pattern::FunctionAt4 => self.listed(p, self.after_function(p), words::REINITIALIZE),
-            Pattern::FunctionAt5 => self.listed(p, self.after_function(p), words::TYPE_SPECIFIERS),
+            Pattern::LambdaList => self.marked_symbol(self.at_open(p)?, b'&'),
+            Pattern::FunctionAt0 => self.listed(self.at_function(p)?, words::ACCESSORS),
+            Pattern::FunctionAt1 => self.listed(self.at_function(p)?, words::SIDE_EFFECTS),
+            Pattern::FunctionAt2 => self.listed(self.at_function(p)?, words::FUNCTIONS),
+            Pattern::FunctionAt3 => self.listed(self.at_function(p)?, words::GENERICS),
+            Pattern::FunctionAt4 => self.listed(self.at_function(p)?, words::REINITIALIZE),
+            Pattern::FunctionAt5 => self.listed(self.at_function(p)?, words::TYPE_SPECIFIERS),
             Pattern::StyleGuideAt0 => self.quoted_earmuffs(p),
             Pattern::StyleGuideAt1 => self.earmuffs_after(p, b'+'),
             Pattern::StyleGuideAt2 => self.earmuffs_after(p, b'*'),
@@ -121,19 +121,19 @@ impl Lexer<'_> {
             Pattern::DefNameAt3 => self.def_variable(p),
             Pattern::DefNameAt4 => self.def_struct(p),
             Pattern::DefNameAt5 => self.local_function(p),
-            Pattern::MacroAt0 => self.listed(p, self.after_open(p), words::PURE_MACROS),
-            Pattern::MacroAt1 => self.listed(p, self.after_open(p), words::MACROS),
-            Pattern::MacroAt2 => self.listed(p, self.after_open(p), words::SPECIAL_FORMS),
-            Pattern::Symbol => self.listed(p, self.after_open(p), words::SYMBOLS),
+            Pattern::MacroAt0 => self.listed(self.at_open(p)?, words::PURE_MACROS),
+            Pattern::MacroAt1 => self.listed(self.at_open(p)?, words::MACROS),
+            Pattern::MacroAt2 => self.listed(self.at_open(p)?, words::SPECIAL_FORMS),
+            Pattern::Symbol => self.listed(self.at_open(p)?, words::SYMBOLS),
             Pattern::SpecialOperator => self.special_operator(p),
-            Pattern::Declaration => self.listed(p, self.after_open(p), words::DECLARATIONS),
-            Pattern::Type => self.listed(p, self.after_open(p), words::TYPES),
-            Pattern::Class => self.listed(p, self.after_open(p), words::CLASSES),
-            Pattern::ConditionType => self.listed(p, self.after_open(p), words::CONDITIONS),
-            Pattern::VariableAt0 => self.listed(p, self.after_form(p), words::GLOBALS),
-            Pattern::VariableAt1 => self.listed(p, self.after_form(p), words::REPL),
+            Pattern::Declaration => self.listed(self.at_open(p)?, words::DECLARATIONS),
+            Pattern::Type => self.listed(self.at_open(p)?, words::TYPES),
+            Pattern::Class => self.listed(self.at_open(p)?, words::CLASSES),
+            Pattern::ConditionType => self.listed(self.at_open(p)?, words::CONDITIONS),
+            Pattern::VariableAt0 => self.listed(self.at_form(p)?, words::GLOBALS),
+            Pattern::VariableAt1 => self.listed(self.at_form(p)?, words::REPL),
             Pattern::PunctuationAt0 => self.quote(p),
-            Pattern::PunctuationAt1 => self.marked_symbol(p, b':', self.after_form(p)),
+            Pattern::PunctuationAt1 => self.marked_symbol(self.at_form(p)?, b':'),
             Pattern::PunctuationAt2 => self.sharp_digits(p, Sharp::Paren),
             Pattern::PunctuationAt3 => self.sharp_digits(p, Sharp::Bits),
             Pattern::PunctuationAt4 => self.sharp_star(p),
@@ -176,6 +176,21 @@ impl Lexer<'_> {
     /// `(?<=^|[(\s]|#')` at `p`: after a form opens, or after `#'`.
     fn after_function(&self, p: usize) -> bool {
         (p >= 2 && self.at(p - 1) == b'\'' && self.at(p - 2) == b'#') || self.after_open(p)
+    }
+
+    /// `p`, when [`Lexer::after_open`] matches there.
+    pub(super) fn at_open(&self, p: usize) -> Option<usize> {
+        self.after_open(p).then_some(p)
+    }
+
+    /// `p`, when [`Lexer::after_form`] matches there.
+    fn at_form(&self, p: usize) -> Option<usize> {
+        self.after_form(p).then_some(p)
+    }
+
+    /// `p`, when [`Lexer::after_function`] matches there.
+    fn at_function(&self, p: usize) -> Option<usize> {
+        self.after_function(p).then_some(p)
     }
 
     // Runs and words.
@@ -230,19 +245,15 @@ impl Lexer<'_> {
     }
 
     /// The end of the run at `p` when a delimiter ends it and `words` contains
-    /// it: `(?i)(?:…)(?=([()\s]))` for the alternation `words`, after a
-    /// lookbehind that `behind` shows holds.
+    /// it: `(?i)(?:…)(?=([()\s]))` for the alternation `words`.
     ///
     /// No word contains a delimiter, so an alternative can only match the whole
     /// run.
-    pub(super) fn listed(&self, p: usize, behind: bool, words: &[&[u8]]) -> Option<usize> {
+    pub(super) fn listed(&self, p: usize, words: &[&[u8]]) -> Option<usize> {
         debug_assert!(
             words.is_sorted(),
             "a word list is sorted for its binary search"
         );
-        if !behind {
-            return None;
-        }
         let end = self.run_end(p);
         if end == p || !self.delimiter(end) {
             return None;
@@ -297,13 +308,13 @@ impl Lexer<'_> {
         (end > i && self.delimiter(end)).then_some(end)
     }
 
-    /// `&` or `:` as `mark`, then a delimited symbol, after the lookbehind
-    /// that `behind` shows contains: `LambdaList` and `PunctuationAt1`.
+    /// `&` or `:` as `mark`, then a delimited symbol: `LambdaList` and
+    /// `PunctuationAt1`.
     ///
     /// The lambda list's words after its `[…]+?` branch are symbols too, so
     /// that branch decides.
-    fn marked_symbol(&self, p: usize, mark: u8, behind: bool) -> Option<usize> {
-        if !behind || self.at(p) != mark {
+    fn marked_symbol(&self, p: usize, mark: u8) -> Option<usize> {
+        if self.at(p) != mark {
             return None;
         }
         self.delimited_symbol(p + 1)
@@ -336,7 +347,7 @@ impl Lexer<'_> {
     fn special_operator(&mut self, p: usize) -> Option<usize> {
         let open = self.lit(p, b"(")?;
         let word = self.space_end(open);
-        let end = self.listed(word, true, words::SPECIAL_OPERATORS)?;
+        let end = self.listed(word, words::SPECIAL_OPERATORS)?;
         self.capture(2, word, end);
         Some(end)
     }

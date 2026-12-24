@@ -30,88 +30,95 @@ fn is_specifier(word: &[u8]) -> bool {
     )
 }
 
+/// Where in a word a byte stands.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum WordPlace {
+    /// No word character is before it.
+    Start,
+    /// A word character is before it.
+    Inside,
+}
+
 impl Lexer<'_> {
     /// Dispatches an ASCII word byte `b` at `p` in `rule`'s grammar priority
     /// order, reusing [`Lexer::scan_word`]'s single pass.
     #[inline]
     pub(crate) fn dispatch_word(&mut self, rule: Rule, p: usize, b: u8) -> Option<usize> {
-        let word_start = self.word_start(p);
+        let place = if self.word_start(p) { WordPlace::Start } else { WordPlace::Inside };
         let next = self.at(self.ident_end);
         match rule {
-            Rule::Top => self.dispatch_top_word(p, b, word_start, next),
-            Rule::FunctionDefinition | Rule::Call => {
-                self.dispatch_call_word(p, b, word_start, next)
-            }
+            Rule::Top => self.dispatch_top_word(p, b, place, next),
+            Rule::FunctionDefinition | Rule::Call => self.dispatch_call_word(p, b, place, next),
             Rule::Generic => self
-                .word_keyword(p, b, word_start)
-                .or_else(|| self.language_variable(p, b, word_start))
-                .or_else(|| self.types_word(p, b, word_start))
-                .or_else(|| self.variable_word(p, b, word_start)),
+                .word_keyword(p, b, place)
+                .or_else(|| self.language_variable(p, b, place))
+                .or_else(|| self.types_word(p, b, place))
+                .or_else(|| self.variable_word(p, b, place)),
             Rule::AngleSquare => self
-                .gtypes(p, b, word_start)
-                .or_else(|| self.language_variable(p, b, word_start))
-                .or_else(|| self.types_word(p, b, word_start)),
+                .gtypes(p, b, place)
+                .or_else(|| self.language_variable(p, b, place))
+                .or_else(|| self.types_word(p, b, place)),
             Rule::Attribute => self
-                .word_keyword(p, b, word_start)
+                .word_keyword(p, b, place)
                 .or_else(|| self.word_string(p, b))
-                .or_else(|| self.gtypes(p, b, word_start))
-                .or_else(|| self.types_word(p, b, word_start)),
+                .or_else(|| self.gtypes(p, b, place))
+                .or_else(|| self.types_word(p, b, place)),
             Rule::Use => self
-                .word_keyword(p, b, word_start)
+                .word_keyword(p, b, place)
                 .or_else(|| self.namespace(p, next))
-                .or_else(|| self.types_word(p, b, word_start))
-                .or_else(|| self.language_variable(p, b, word_start)),
-            Rule::Import => self.word_keyword(p, b, word_start),
+                .or_else(|| self.types_word(p, b, place))
+                .or_else(|| self.language_variable(p, b, place)),
+            Rule::Import => self.word_keyword(p, b, place),
             Rule::String | Rule::Raw | Rule::Char | Rule::Block | Rule::Doc => None,
         }
     }
 
     #[inline]
-    fn dispatch_top_word(&mut self, p: usize, b: u8, word_start: bool, next: u8) -> Option<usize> {
+    fn dispatch_top_word(&mut self, p: usize, b: u8, place: WordPlace, next: u8) -> Option<usize> {
         if matches!(b, b'm' | b'e' | b'u')
             && let Some(end) = self.top_rules(p, b)
         {
             return Some(end);
         }
-        if word_start
+        if place == WordPlace::Start
             && let Some(end) = self
-                .language_variable(p, b, true)
+                .language_variable(p, b, WordPlace::Start)
                 .or_else(|| self.constants_word(p, b))
-                .or_else(|| self.gtypes(p, b, true))
+                .or_else(|| self.gtypes(p, b, WordPlace::Start))
         {
             return Some(end);
         }
-        self.functions_word(p, b, word_start, next)
-            .or_else(|| self.types_word(p, b, word_start))
-            .or_else(|| self.word_keyword(p, b, word_start))
+        self.functions_word(p, b, place, next)
+            .or_else(|| self.types_word(p, b, place))
+            .or_else(|| self.word_keyword(p, b, place))
             .or_else(|| self.macro_call(p, b, next))
             .or_else(|| self.namespace(p, next))
             .or_else(|| self.word_string(p, b))
-            .or_else(|| self.variable_word(p, b, word_start))
+            .or_else(|| self.variable_word(p, b, place))
     }
 
     #[inline]
-    fn dispatch_call_word(&mut self, p: usize, b: u8, word_start: bool, next: u8) -> Option<usize> {
-        if word_start
+    fn dispatch_call_word(&mut self, p: usize, b: u8, place: WordPlace, next: u8) -> Option<usize> {
+        if place == WordPlace::Start
             && let Some(end) = self
-                .word_keyword(p, b, true)
-                .or_else(|| self.language_variable(p, b, true))
+                .word_keyword(p, b, WordPlace::Start)
+                .or_else(|| self.language_variable(p, b, WordPlace::Start))
                 .or_else(|| self.constants_word(p, b))
-                .or_else(|| self.gtypes(p, b, true))
+                .or_else(|| self.gtypes(p, b, WordPlace::Start))
         {
             return Some(end);
         }
-        self.functions_word(p, b, word_start, next)
+        self.functions_word(p, b, place, next)
             .or_else(|| self.macro_call(p, b, next))
             .or_else(|| self.namespace(p, next))
             .or_else(|| self.word_string(p, b))
-            .or_else(|| self.types_word(p, b, word_start))
-            .or_else(|| self.variable_word(p, b, word_start))
+            .or_else(|| self.types_word(p, b, place))
+            .or_else(|| self.variable_word(p, b, place))
     }
 
     #[inline]
-    fn word_keyword(&mut self, p: usize, b: u8, word_start: bool) -> Option<usize> {
-        if !word_start || !b.is_ascii_lowercase() {
+    fn word_keyword(&mut self, p: usize, b: u8, place: WordPlace) -> Option<usize> {
+        if place == WordPlace::Inside || !b.is_ascii_lowercase() {
             return None;
         }
         let leaf = operators::keyword(&self.s[p..self.word_end])?;
@@ -288,8 +295,11 @@ impl Lexer<'_> {
     }
 
     #[inline]
-    fn language_variable(&mut self, p: usize, b: u8, word_start: bool) -> Option<usize> {
-        if !word_start || !matches!(b, b's' | b'S') || !matches!(self.word_end - p, 4 | 5) {
+    fn language_variable(&mut self, p: usize, b: u8, place: WordPlace) -> Option<usize> {
+        if place == WordPlace::Inside
+            || !matches!(b, b's' | b'S')
+            || !matches!(self.word_end - p, 4 | 5)
+        {
             return None;
         }
         let scope = match &self.s[p..self.word_end] {
@@ -303,8 +313,11 @@ impl Lexer<'_> {
     }
 
     #[inline]
-    fn gtypes(&mut self, p: usize, b: u8, word_start: bool) -> Option<usize> {
-        if !word_start || !matches!(b, b'S' | b'N' | b'O' | b'E') || self.word_end - p > 4 {
+    fn gtypes(&mut self, p: usize, b: u8, place: WordPlace) -> Option<usize> {
+        if place == WordPlace::Inside
+            || !matches!(b, b'S' | b'N' | b'O' | b'E')
+            || self.word_end - p > 4
+        {
             return None;
         }
         let scope = match &self.s[p..self.word_end] {
@@ -318,8 +331,8 @@ impl Lexer<'_> {
     }
 
     #[inline]
-    fn variable_word(&mut self, p: usize, b: u8, word_start: bool) -> Option<usize> {
-        if !word_start {
+    fn variable_word(&mut self, p: usize, b: u8, place: WordPlace) -> Option<usize> {
+        if place == WordPlace::Inside {
             return None;
         }
         if p > 0 && self.s[p - 1] == b'.' && !(p > 1 && self.s[p - 2] == b'.') {
@@ -476,8 +489,8 @@ impl Lexer<'_> {
     // Functions.
 
     #[inline]
-    fn functions_word(&mut self, p: usize, b: u8, word_start: bool, next: u8) -> Option<usize> {
-        if word_start {
+    fn functions_word(&mut self, p: usize, b: u8, place: WordPlace, next: u8) -> Option<usize> {
+        if place == WordPlace::Start {
             if b == b'p' && self.word_is(p, b"pub") {
                 self.gap(p);
                 self.tok(p + 3, &[S::StorageVis]);
@@ -529,7 +542,7 @@ impl Lexer<'_> {
     // Types.
 
     #[inline]
-    fn types_word(&mut self, p: usize, b: u8, word_start: bool) -> Option<usize> {
+    fn types_word(&mut self, p: usize, b: u8, place: WordPlace) -> Option<usize> {
         if matches!(b, b'f' | b'i' | b'u')
             && (p == 0 || !self.s[p - 1].is_ascii_alphabetic())
             && is_numeric(&self.s[p..self.word_end])
@@ -538,7 +551,7 @@ impl Lexer<'_> {
             self.tok(self.word_end, &[S::TypeNumeric]);
             return Some(self.word_end);
         }
-        if !word_start {
+        if place == WordPlace::Inside {
             return None;
         }
         if b.is_ascii_uppercase() || (b == b'_' && self.at(p + 1).is_ascii_uppercase()) {
