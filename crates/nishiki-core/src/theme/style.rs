@@ -1,12 +1,16 @@
 //! Resolved colours and font styles for [`Theme`](super::Theme).
 
+use std::error::Error as StdError;
+use std::fmt;
+use std::fmt::{Binary, LowerHex, Octal, UpperHex};
 use std::num::NonZeroU16;
 use std::ops::{BitAnd, BitAndAssign, BitOr, BitOrAssign};
 use std::str::FromStr;
-use std::{error, fmt};
 
 #[cfg(feature = "serde")]
-use serde::{Deserialize, Deserializer, Serialize, Serializer, de};
+use serde::de::Error;
+#[cfg(feature = "serde")]
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 /// Error returned when [`Color::from_str`] cannot parse a hex colour string.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -18,7 +22,7 @@ impl fmt::Display for ParseColorError {
     }
 }
 
-impl error::Error for ParseColorError {}
+impl StdError for ParseColorError {}
 
 /// An sRGB colour with alpha.
 ///
@@ -121,7 +125,7 @@ impl<'de> Deserialize<'de> for FontStyle {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let bits = u8::deserialize(deserializer)?;
         if bits & !0x0f != 0 {
-            return Err(de::Error::custom("unknown font style bits"));
+            return Err(Error::custom("unknown font style bits"));
         }
         Ok(Self(bits))
     }
@@ -221,27 +225,27 @@ impl BitAndAssign for FontStyle {
     }
 }
 
-impl fmt::LowerHex for FontStyle {
+impl LowerHex for FontStyle {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        fmt::LowerHex::fmt(&self.0, f)
+        LowerHex::fmt(&self.0, f)
     }
 }
 
-impl fmt::UpperHex for FontStyle {
+impl UpperHex for FontStyle {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        fmt::UpperHex::fmt(&self.0, f)
+        UpperHex::fmt(&self.0, f)
     }
 }
 
-impl fmt::Octal for FontStyle {
+impl Octal for FontStyle {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        fmt::Octal::fmt(&self.0, f)
+        Octal::fmt(&self.0, f)
     }
 }
 
-impl fmt::Binary for FontStyle {
+impl Binary for FontStyle {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        fmt::Binary::fmt(&self.0, f)
+        Binary::fmt(&self.0, f)
     }
 }
 

@@ -14,6 +14,7 @@ mod references;
 mod tests;
 
 pub(crate) use links::{image_inline, link_inline};
+use memchr::memchr;
 pub(crate) use references::{
     image_reference, link_email, link_internet, link_reference, link_reference_literal,
     link_reference_shortcut,
@@ -225,7 +226,7 @@ fn emphasis_atom(
     match b {
         b'<' => {
             let rest = cx.line.get(q + 1..cx.end.min(cx.line.len()))?;
-            if let Some(gt) = memchr::memchr(b'>', rest) {
+            if let Some(gt) = memchr(b'>', rest) {
                 return Some(q + 1 + gt + 1);
             }
         }

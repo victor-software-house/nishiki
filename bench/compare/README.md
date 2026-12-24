@@ -78,7 +78,7 @@ None ships: `publish = false` and the crate's `include` both leave `bench/` out.
 | tree-sitter-rust | 0.24.2 | MIT | [LICENSE][ts-rust] |
 | tree-sitter-typescript | 0.23.2 | MIT | [LICENSE][ts-typescript] |
 | tree-sitter-yaml | 0.7.2 | MIT | [LICENSE][ts-yaml] |
-| serde_json | 1.0.154 | MIT OR Apache-2.0 | crates.io manifest |
+| serde_json | 1.0.157 | MIT OR Apache-2.0 | crates.io manifest |
 | giallo, behind the `giallo` feature | 0.6.0 | EUPL-1.2, copyleft | [Cargo.toml][giallo-cargo] |
 | shiki, in Bun | 4.6.2 | MIT | already pinned by `oracle/generate.ts` |
 | @shikijs/stream, in Bun, for the stream comparison only | 4.6.2 | MIT | [LICENSE][shiki-stream-licence] |

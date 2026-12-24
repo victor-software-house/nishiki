@@ -24,11 +24,12 @@ pub(crate) use scope::NAMES;
 use crate::arena::Arena;
 use crate::language::{Context, Halt, Line, Stopped};
 use crate::limits::Finished;
-use crate::{rules, scratch};
+use crate::rules;
+use crate::scratch::Scratches;
 
 /// PostCSS's buffers in the highlighter's scratch.
 /// The first PostCSS line allocates them.
-fn buffers(scratch: &mut scratch::Scratch) -> &mut Scratch {
+fn buffers(scratch: &mut Scratches) -> &mut Scratch {
     scratch.postcss.get_or_insert_with(Box::default)
 }
 

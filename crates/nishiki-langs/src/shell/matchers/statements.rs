@@ -144,7 +144,7 @@ pub(in crate::shell) enum Operator {
 
 impl Lexer<'_> {
     /// `normal_statement`'s begin: an empty match where a statement may start.
-    pub(in crate::shell) fn match_normal_statement(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::shell) fn match_normal_statement(&self, p: usize) -> Option<usize> {
         if p == 0 && self.at_eol(self.blanks(0)) {
             return None;
         }
@@ -171,7 +171,7 @@ impl Lexer<'_> {
     }
 
     /// `command_statement`'s begin.
-    pub(in crate::shell) fn match_command_statement(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::shell) fn match_command_statement(&self, p: usize) -> Option<usize> {
         let j = self.blanks(p);
         if !self.avail(j) {
             return None;
@@ -208,7 +208,7 @@ impl Lexer<'_> {
     }
 
     /// `[\t ]++(?![\n#\&(\[|]|$|;)`
-    pub(in crate::shell) fn match_argument_begin(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::shell) fn match_argument_begin(&self, p: usize) -> Option<usize> {
         let j = self.blanks(p);
         if j == p || !self.avail(j) {
             return None;
@@ -435,7 +435,7 @@ impl Lexer<'_> {
     // Ends.
 
     /// `` (?=[\n\&);`{|}]|[\t ]*#|])(?<!\\) ``
-    pub(in crate::shell) fn match_end_statement(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::shell) fn match_end_statement(&self, p: usize) -> Option<usize> {
         let ahead = (self.avail(p)
             && matches!(
                 self.at(p),
@@ -449,7 +449,7 @@ impl Lexer<'_> {
     }
 
     /// `(?=[\t ])|` the statement end.
-    pub(in crate::shell) fn match_end_option(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::shell) fn match_end_option(&self, p: usize) -> Option<usize> {
         if self.avail(p) && is_blank(self.at(p)) {
             return Some(p);
         }
@@ -457,7 +457,7 @@ impl Lexer<'_> {
     }
 
     /// `` (?=[\t \&;|]|$|[\n)`]) ``
-    pub(in crate::shell) fn match_end_argument(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::shell) fn match_end_argument(&self, p: usize) -> Option<usize> {
         let ahead = self.at_eol(p)
             || (self.avail(p)
                 && matches!(
@@ -468,7 +468,7 @@ impl Lexer<'_> {
     }
 
     /// `` (?=[\t \&;|]|$|[\n)`])|(?=<) ``
-    pub(in crate::shell) fn match_end_command_name(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::shell) fn match_end_command_name(&self, p: usize) -> Option<usize> {
         if self.avail(p) && self.at(p) == b'<' {
             return Some(p);
         }
@@ -484,11 +484,7 @@ impl Lexer<'_> {
     }
 
     /// `(?<!\G)(?<=")` and its single-quote twin.
-    pub(in crate::shell) fn match_end_command_quoted(
-        &mut self,
-        p: usize,
-        quote: u8,
-    ) -> Option<usize> {
+    pub(in crate::shell) fn match_end_command_quoted(&self, p: usize, quote: u8) -> Option<usize> {
         (!self.at_g(p) && self.prev(p) == Some(quote)).then_some(p)
     }
 
@@ -642,7 +638,7 @@ impl Lexer<'_> {
     }
 
     /// `(?<=[\t ])(?![\t ]|\w+=)`: where a command follows an assignment.
-    pub(in crate::shell) fn match_env_command(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::shell) fn match_env_command(&self, p: usize) -> Option<usize> {
         if !self.prev(p).is_some_and(is_blank) {
             return None;
         }

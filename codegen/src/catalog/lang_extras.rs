@@ -11,7 +11,7 @@ use super::{bit_words, python_split, word_extras, word_files};
 use crate::emit::template::render_template;
 use crate::emit::{EmitSpec, scope_ident_for};
 use crate::error::Error;
-use crate::{File, words};
+use crate::{File, format, words};
 
 /// Header import lines injected into `haml/grammar.rs`.
 const HAML_HEADER: &str = indoc!(
@@ -163,7 +163,7 @@ fn css_units_section(
         );
         let _ = writeln!(out, "pub(crate) const UNITS: [&str; {count}] = [");
         let entries: Vec<String> = units.iter().map(|u| format!(r#""{u}","#)).collect();
-        crate::format::pack_tokens(&mut out, "    ", 100, entries);
+        format::pack_tokens(&mut out, "    ", 100, entries);
         out.push_str(indoc!(
             r"
                 ];
@@ -187,7 +187,7 @@ fn css_units_section(
             format!("S::{},", scope_ident_for(&scope, spec))
         })
         .collect();
-    crate::format::pack_tokens(&mut out, "    ", 100, scope_entries);
+    format::pack_tokens(&mut out, "    ", 100, scope_entries);
     let _ = writeln!(out, "];\n");
     Ok(out)
 }
@@ -295,9 +295,9 @@ fn perl_words_file(tables: &Tables) -> Result<File, Error> {
         .map(|b| format!("b'{}',", char::from(b)))
         .collect();
     let mut bytes_body = String::new();
-    crate::format::pack_tokens(&mut bytes_body, "    ", 100, byte_entries);
+    format::pack_tokens(&mut bytes_body, "    ", 100, byte_entries);
     let mut ends_body = String::new();
-    crate::format::pack_tokens(&mut ends_body, "    ", 100, ends);
+    format::pack_tokens(&mut ends_body, "    ", 100, ends);
     let mut out = String::with_capacity(bytes_body.len() + ends_body.len() + 512);
     render_template(
         &mut out,

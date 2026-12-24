@@ -1,4 +1,5 @@
 use indoc::indoc;
+use nishiki_core::Limits;
 use rstest::rstest;
 
 use super::state::Rule;
@@ -37,7 +38,7 @@ fn lex_with(h: &mut Highlighter<Language>, text: &str) -> (Vec<Vec<(String, Stri
         for t in &toks {
             let end = t.end();
             let innermost = h.scopes(t.stack()).next().unwrap();
-            row.push((line[start..end].to_string(), innermost.to_string()));
+            row.push((line[start..end].to_string(), innermost.to_owned()));
             start = end;
         }
         assert_eq!(start, line.len(), "tokens must cover the line: {line:?}");
@@ -69,7 +70,7 @@ fn stack_of(text: &str, token: &str) -> Vec<String> {
         for t in &toks {
             let end = t.end();
             if &line[start..end] == token {
-                let mut stack: Vec<String> = h.scopes(t.stack()).map(ToString::to_string).collect();
+                let mut stack: Vec<String> = h.scopes(t.stack()).map(str::to_owned).collect();
                 stack.reverse();
                 return stack;
             }
@@ -319,7 +320,7 @@ fn a_saved_state_resumes_identically() {
         tokens
             .iter()
             .map(|token| {
-                let scopes = h.scopes(token.stack()).map(ToString::to_string).collect();
+                let scopes = h.scopes(token.stack()).map(str::to_owned).collect();
                 (token.end(), scopes)
             })
             .collect()
@@ -333,7 +334,7 @@ fn a_saved_state_resumes_identically() {
 
 #[test]
 fn comments_past_the_depth_limit_close_back_to_the_start_state() {
-    let limits = nishiki_core::Limits::builder().depth(Some(4)).build();
+    let limits = Limits::builder().depth(Some(4)).build();
     let mut h = Highlighter::new_with_limits(Language::Rust, limits);
     let mut state = State::default();
     let report = h.line(&"/*".repeat(10), &mut state, &mut Vec::new());

@@ -3,15 +3,16 @@ use nishiki_core::{Limit, Limits};
 use rstest::rstest;
 
 use crate::test_support::rows::Row;
-use crate::{Highlighter, Language, State, test_support};
+use crate::test_support::{rows, scopes};
+use crate::{Highlighter, Language, State};
 
 fn lex(text: &str) -> Vec<Row> {
-    test_support::rows::lex(Language::Java, text)
+    rows::lex(Language::Java, text)
 }
 
 /// The innermost scope of the first token whose text is `token`.
 fn leaf(text: &str, token: &str) -> String {
-    test_support::scopes::leaf(Language::Java, text, token)
+    scopes::leaf(Language::Java, text, token)
 }
 
 #[test]
@@ -204,10 +205,10 @@ fn until(lines: &[&str]) -> Vec<(Option<usize>, usize)> {
     use crate::arena::{Arena, ROOT};
     use crate::language::{Context, Line};
     use crate::scope::TABLES;
-    use crate::scratch::Scratch;
+    use crate::scratch::Scratches;
 
     let mut arena = Arena::new(None, &TABLES);
-    let mut scratch = Scratch::default();
+    let mut scratch = Scratches::default();
     let mut state = super::start_embedded(&mut arena, ROOT);
     let limits = Limits::default();
     let mut rows = Vec::new();

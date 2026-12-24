@@ -3,6 +3,7 @@
 use memchr::memmem;
 
 use super::super::engine::Lexer;
+use super::chars;
 use super::chars::is_name_char;
 use crate::rules::Chars;
 
@@ -158,7 +159,7 @@ impl Lexer<'_> {
         {
             let mut at = first;
             while let Some((c, next)) = self.cp(at) {
-                if c == '-' || c == '.' || c == ':' || super::chars::is_alnum(c) {
+                if c == '-' || c == '.' || c == ':' || chars::is_alnum(c) {
                     at = next;
                 } else {
                     break;

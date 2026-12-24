@@ -3,13 +3,14 @@
 use std::cell::Cell;
 use std::cmp::Ordering;
 
+use memchr::memchr;
 use nishiki_core::Stack;
 
-use super::Dialect;
 use super::bytes::Bytes;
 use super::chars::is_alpha_char;
 use super::scope::S;
 use super::state::Rule;
+use super::{Dialect, chars};
 use crate::arena::{Arena, Frame};
 use crate::classes::is_ascii_space;
 use crate::language::{Context, Halt};
@@ -166,7 +167,7 @@ impl<'a, const D: u8> Lexer<'a, D> {
             last_tick,
             last_open,
             next_bracket: Cell::new((usize::MAX, None)),
-            last_char_start: super::chars::last_char_start(src),
+            last_char_start: chars::last_char_start(src),
             arrow_at_end: {
                 let text = src.trim_end_matches(classes::is_space);
                 text.ends_with("=>").then(|| text.len() - 2)
@@ -212,7 +213,7 @@ impl<'a, const D: u8> Lexer<'a, D> {
             return found;
         }
         let rest = self.bytes.get(i..).unwrap_or_default();
-        let found = memchr::memchr(b']', rest).map(|at| i + at);
+        let found = memchr(b']', rest).map(|at| i + at);
         self.spend(found.map_or(rest.len(), |at| at - i + 1));
         self.next_bracket.set((i, found));
         found
@@ -396,12 +397,12 @@ impl<'a, const D: u8> Lexer<'a, D> {
         )]
         let found = match rule {
             Rule::CommentLine | Rule::CommentLineNewline => end,
-            Rule::CommentBlock => memchr::memchr(b'*', rest).unwrap_or(end),
-            Rule::ScriptLineComment => memchr::memchr(b'<', rest).unwrap_or(end),
+            Rule::CommentBlock => memchr(b'*', rest).unwrap_or(end),
+            Rule::ScriptLineComment => memchr(b'<', rest).unwrap_or(end),
             Rule::ScriptBlockComment => memchr::memchr2(b'*', b'<', rest).unwrap_or(end),
             Rule::CommentDoc => {
                 let first = memchr::memchr3(b'*', b'@', b'[', rest).unwrap_or(end);
-                memchr::memchr(b'{', &rest[..first]).unwrap_or(first)
+                memchr(b'{', &rest[..first]).unwrap_or(first)
             }
             Rule::StringSingle => memchr::memchr2(b'\'', b'\\', rest).unwrap_or(end),
             Rule::StringDouble => memchr::memchr2(b'"', b'\\', rest).unwrap_or(end),
@@ -422,8 +423,9 @@ impl<'a, const D: u8> Lexer<'a, D> {
     fn check_skipped(&mut self, from: usize, to: usize) {
         let mut q = from;
         while q < to {
+            let matched = self.step(q);
             debug_assert!(
-                self.step(q).is_none(),
+                matched.is_none(),
                 "a rule matched at byte {q}, which the skip passed over"
             );
             q += self.char_len(q);

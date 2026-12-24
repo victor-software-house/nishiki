@@ -25,7 +25,7 @@ fn lex(text: &str) -> Vec<Row> {
         for token in &tokens {
             let mut scopes = highlighter
                 .scopes(token.stack())
-                .map(ToString::to_string)
+                .map(str::to_owned)
                 .filter(|scope| scope != SOURCE)
                 .collect::<Vec<_>>();
             scopes.reverse();

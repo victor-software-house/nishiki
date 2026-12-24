@@ -1,5 +1,7 @@
 //! Functions, calls, numbers, objects, properties and operators.
 
+use memchr::memchr;
+
 use super::{ARGUMENT_STOPS, Coffee, Dialect, Lexer, is_ident_start};
 use crate::bytes;
 use crate::rules::Chars;
@@ -86,7 +88,7 @@ where
             b'"' => 5,
             _ => return None,
         };
-        let close = p + 1 + memchr::memchr(quote, self.text(p + 1, self.lim()))?;
+        let close = p + 1 + memchr(quote, self.text(p + 1, self.lim()))?;
         let (sign, end) = self.assigned_function(close + 1)?;
         self.capture(first, p, close + 1);
         self.capture(first + 1, p, p + 1);

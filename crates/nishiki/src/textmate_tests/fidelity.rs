@@ -18,16 +18,21 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc;
+use std::thread::Builder;
 use std::time::Duration;
-use std::{env, fs, panic, thread};
+use std::{env, fs, panic};
 
 use indoc::formatdoc;
+#[cfg(feature = "lang-objective-c")]
+use indoc::indoc;
 use serde_json::Value;
 
 use super::comparison::{Comparison, compare};
 use super::{Sketch, parse};
 #[cfg(any(feature = "lang-css", feature = "lang-objective-c"))]
 use crate::Language;
+#[cfg(feature = "lang-objective-c")]
+use crate::State;
 use crate::{Grammar, GrammarError, Grammars, Highlighter, Limits};
 
 /// How long one input may take before it counts as stalled.
@@ -79,6 +84,15 @@ enum Outcome {
 /// refuses any more.
 const KNOWN_REFUSALS: &[(&str, &str)] = &[];
 
+/// The entries of [`KNOWN_REFUSALS`] that no grammar in `seen` refuses.
+fn stale_refusals(seen: &[(&str, &str)]) -> Vec<String> {
+    KNOWN_REFUSALS
+        .iter()
+        .filter(|&&known| !seen.contains(&known))
+        .map(|(id, pattern)| format!("{id}: {pattern}"))
+        .collect()
+}
+
 /// Each pattern of the linked `table` the regex compiler refuses, with its
 /// reason.
 /// [`Grammar::from_json`] does not fail on such a pattern: it never matches.
@@ -109,7 +123,7 @@ fn outcome(dir: &Path, entry: &Value) -> (Outcome, Vec<(&'static str, String)>) 
         .collect();
     let scope = entry["scope"].as_str().unwrap().to_owned();
     let sample = entry["sample"].as_str().unwrap().to_owned();
-    thread::Builder::new()
+    Builder::new()
         .stack_size(STACK)
         .spawn(move || {
             let found = panic::catch_unwind(|| {
@@ -233,7 +247,16 @@ fn every_shiki_grammar_matches_shiki() {
         let (found, refusals) = outcome(&dir, language);
         measured += 1;
         let row = result(sample, &found, &mut details);
-        if matches!(found, Outcome::Compared(Comparison { first: None, .. })) {
+        if matches!(
+            found,
+            Outcome::Compared(Comparison {
+                first: None,
+                checked: _,
+                missed: _,
+                message: _,
+                reached: _
+            })
+        ) {
             equal += 1;
         }
         for &(pattern, ref reason) in &refusals {
@@ -270,11 +293,7 @@ fn every_shiki_grammar_matches_shiki() {
             panic!("{summary} See report.md.");
         }
     }
-    let stale: Vec<String> = KNOWN_REFUSALS
-        .iter()
-        .filter(|&&known| !seen.contains(&known))
-        .map(|(id, pattern)| format!("{id}: {pattern}"))
-        .collect();
+    let stale = stale_refusals(&seen);
     let summary = formatdoc!(
         "
         {equal} of {measured} inputs match Shiki on every non-whitespace byte.
@@ -337,7 +356,7 @@ fn html_from_json_hands_its_style_to_the_css_lexer() {
 #[cfg(feature = "lang-objective-c")]
 #[test]
 fn a_textmate_grammar_answers_objective_c_base_slots() {
-    let host_json = indoc::indoc! {r##"
+    let host_json = indoc! {r##"
         {
             "scopeName": "text.host",
             "patterns": [
@@ -368,7 +387,7 @@ fn a_textmate_grammar_answers_objective_c_base_slots() {
         "#define CHR 'c'",
         "```",
     ];
-    let mut state = crate::State::default();
+    let mut state = State::default();
     let mut tokens = Vec::new();
     let mut rows: Vec<Vec<(String, Vec<String>)>> = Vec::new();
     for line in lines {

@@ -2,7 +2,8 @@
 //! what the matchers remember about a line.
 
 use super::grammar::{Nested, Pattern, Rule};
-use super::matchers;
+use super::matchers::regex_literals::Memo;
+use super::matchers::{declarations, expressions, literals, names, types};
 use super::scope::S;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
 use crate::scope::{Scope, Scopes};
@@ -21,12 +22,12 @@ pub(crate) struct Swift;
 /// A lookahead that scans the rest of the line is then asked once.
 #[derive(Debug, Default)]
 pub(crate) struct Extra {
-    pub(super) declarations: matchers::declarations::Memo,
-    pub(super) expressions: matchers::expressions::Memo,
-    pub(super) literals: matchers::literals::Memo,
-    pub(super) names: matchers::names::Memo,
-    pub(super) regex_literals: matchers::regex_literals::Memo,
-    pub(super) types: matchers::types::Memo,
+    pub(super) declarations: declarations::Memo,
+    pub(super) expressions: expressions::Memo,
+    pub(super) literals: literals::Memo,
+    pub(super) names: names::Memo,
+    pub(super) regex_literals: Memo,
+    pub(super) types: types::Memo,
 }
 
 impl Grammar for Swift {
@@ -62,7 +63,7 @@ impl Grammar for Swift {
 
     fn extra(kept: Vec<(usize, usize)>) -> Extra {
         Extra {
-            regex_literals: matchers::regex_literals::Memo::with_path(kept),
+            regex_literals: Memo::with_path(kept),
             ..Extra::default()
         }
     }

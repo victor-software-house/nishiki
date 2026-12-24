@@ -210,17 +210,14 @@ const BUILTIN_TYPES_BUILTIN_STRUCT_TYPE_AT1: &[&[u8]] = &[
 impl Lexer<'_> {
     /// `\b(Managed((?:|Proto)Buffer)|NonObjectiveCBase|AnyGenerator)\b`, for
     /// `BuiltinTypesBuiltinClassType`.
-    pub(in crate::swift) fn rx_builtin_types_builtin_class_type(
-        &mut self,
-        p: usize,
-    ) -> Option<usize> {
+    pub(in crate::swift) fn rx_builtin_types_builtin_class_type(&self, p: usize) -> Option<usize> {
         self.listed(p, BUILTIN_TYPES_BUILTIN_CLASS_TYPE)
     }
 
     /// `\b(?:CommandLine|Process(?=\.))\b`, for
     /// `BuiltinTypesBuiltinEnumTypeAt0`.
     pub(in crate::swift) fn rx_builtin_types_builtin_enum_type_at_0(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         if !self.boundary(p) {
@@ -233,7 +230,7 @@ impl Lexer<'_> {
 
     /// `\bNever\b`, for `BuiltinTypesBuiltinEnumTypeAt1`.
     pub(in crate::swift) fn rx_builtin_types_builtin_enum_type_at_1(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.keyword(p, b"Never")
@@ -242,7 +239,7 @@ impl Lexer<'_> {
     /// `\b(?:ImplicitlyUnwrappedOptional|Representation|MemoryLayout|FloatingPointClassification|SetIndexRepresentation|SetIteratorRepresentation|FloatingPointRoundingRule|UnicodeDecodingResult|Optional|DictionaryIndexRepresentation|AncestorRepresentation|DisplayStyle|PlaygroundQuickLook|Never|FloatingPointSign|Bit|DictionaryIteratorRepresentation)\b`,
     /// for `BuiltinTypesBuiltinEnumTypeAt2`.
     pub(in crate::swift) fn rx_builtin_types_builtin_enum_type_at_2(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.listed(p, BUILTIN_TYPES_BUILTIN_ENUM_TYPE_AT2)
@@ -251,7 +248,7 @@ impl Lexer<'_> {
     /// `\b(?:MirrorDisposition|QuickLookObject)\b`, for
     /// `BuiltinTypesBuiltinEnumTypeAt3`.
     pub(in crate::swift) fn rx_builtin_types_builtin_enum_type_at_3(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.listed(p, BUILTIN_TYPES_BUILTIN_ENUM_TYPE_AT3)
@@ -260,7 +257,7 @@ impl Lexer<'_> {
     /// `\b(?:…)\b`, a long alternation that the word list of this
     /// matcher spells out, for `BuiltinTypesBuiltinStructTypeAt0`.
     pub(in crate::swift) fn rx_builtin_types_builtin_struct_type_at_0(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.listed(p, BUILTIN_TYPES_BUILTIN_STRUCT_TYPE_AT0)
@@ -269,7 +266,7 @@ impl Lexer<'_> {
     /// `\b(?:…)\b`, a long alternation that the word list of this
     /// matcher spells out, for `BuiltinTypesBuiltinStructTypeAt1`.
     pub(in crate::swift) fn rx_builtin_types_builtin_struct_type_at_1(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.listed(p, BUILTIN_TYPES_BUILTIN_STRUCT_TYPE_AT1)

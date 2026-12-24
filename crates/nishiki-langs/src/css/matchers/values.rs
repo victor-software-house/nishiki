@@ -42,17 +42,17 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `{`
-    pub(in crate::css) fn property_values_at0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn property_values_at0(&self, p: usize) -> Option<usize> {
         self.lit(p, b"{")
     }
 
     /// `}`
-    pub(in crate::css) fn property_values_at0_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn property_values_at0_end(&self, p: usize) -> Option<usize> {
         self.lit(p, b"}")
     }
 
     /// `\(`
-    pub(in crate::css) fn function_nesting(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn function_nesting(&self, p: usize) -> Option<usize> {
         self.lit(p, b"(")
     }
 
@@ -62,7 +62,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `[*/]|(?<=\s|^)[-+](?=\s|$)`
-    pub(in crate::css) fn arithmetic_operators(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn arithmetic_operators(&self, p: usize) -> Option<usize> {
         match self.s.get(p)? {
             b'*' | b'/' => Some(p + 1),
             b'-' | b'+' => {
@@ -107,7 +107,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `(?i)(?<=[",\s]|\*/|^)\d+x(?=["'),\s]|/\*|$)`
-    pub(in crate::css) fn functions_at4_at0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn functions_at4_at0(&self, p: usize) -> Option<usize> {
         let behind = p == 0
             || matches!(self.s.get(p - 1), Some(b'"' | b','))
             || self.space_before(p)
@@ -128,7 +128,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `[^"'),\s]+`
-    pub(in crate::css) fn functions_at4_at3(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn functions_at4_at3(&self, p: usize) -> Option<usize> {
         let end = self.skip_chars(p, |b| !matches!(b, b'"' | b'\'' | b')' | b','));
         (end > p).then_some(end)
     }
@@ -201,7 +201,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `[^"')\s]+`
-    pub(in crate::css) fn url_at0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn url_at0(&self, p: usize) -> Option<usize> {
         let end = self.skip_chars(p, |b| !matches!(b, b'"' | b'\'' | b')'));
         (end > p).then_some(end)
     }
@@ -232,12 +232,12 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `--[-A-Z_a-z[^\x00-\x7F]](?:...)*`
-    pub(in crate::css) fn functions_at10_at0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn functions_at10_at0(&self, p: usize) -> Option<usize> {
         self.custom_property(p)
     }
 
     /// `(?<![-\w])--...` as a property name inside a rule list.
-    pub(in crate::css) fn rule_list_innards_at3(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn rule_list_innards_at3(&self, p: usize) -> Option<usize> {
         if self.wordish_before(p) {
             return None;
         }
@@ -259,7 +259,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `(?<![-\w])(?i:-(?:ah|apple|...)|(?:mso|prince))-[-A-Za-z]+`
-    pub(in crate::css) fn property_keywords_at2(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn property_keywords_at2(&self, p: usize) -> Option<usize> {
         if self.wordish_before(p) {
             return None;
         }
@@ -267,12 +267,12 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// The font families.
-    pub(in crate::css) fn property_keywords_at3(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn property_keywords_at3(&self, p: usize) -> Option<usize> {
         self.standalone_word(p, Words::Table(List::FontFamilies))
     }
 
     /// `(?i)(?<![-\w])(?:accent-color|...)(?![-\w])`
-    pub(in crate::css) fn property_names_at0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn property_names_at0(&self, p: usize) -> Option<usize> {
         self.standalone_word(p, Words::Table(List::PropertyNames))
     }
 
@@ -291,7 +291,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `(?i)(?<![-\w])currentColor(?![-\w])`
-    pub(in crate::css) fn color_keywords_at2(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn color_keywords_at2(&self, p: usize) -> Option<usize> {
         self.standalone_word(p, Words::Spelled(&["currentcolor"]))
     }
 
@@ -303,7 +303,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `!\s*important(?![-\w])`
-    pub(in crate::css) fn property_values_at10(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn property_values_at10(&self, p: usize) -> Option<usize> {
         self.lit(p, b"!")?;
         let word = self.spaces(p + 1);
         let end = self.lit(word, b"important")?;
@@ -479,24 +479,24 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// The number alone.
-    pub(in crate::css) fn numeric_bare(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn numeric_bare(&self, p: usize) -> Option<usize> {
         self.number_end(p)
     }
 
     /// `;`
-    pub(in crate::css) fn rule_list_innards_at9(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn rule_list_innards_at9(&self, p: usize) -> Option<usize> {
         self.lit(p, b";")
     }
 
     /// `(?<![-A-Za-z])(?=[-A-Za-z])`
-    pub(in crate::css) fn rule_list_innards_at7(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn rule_list_innards_at7(&self, p: usize) -> Option<usize> {
         let letter = |b: u8| b.is_ascii_alphabetic() || b == b'-';
         let behind = p > 0 && self.s.get(p - 1).is_some_and(|&b| letter(b));
         (!behind && self.s.get(p).is_some_and(|&b| letter(b))).then_some(p)
     }
 
     /// `$|(?![-A-Za-z])`
-    pub(in crate::css) fn rule_list_innards_at7_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn rule_list_innards_at7_end(&self, p: usize) -> Option<usize> {
         let letter = self
             .s
             .get(p)
@@ -564,7 +564,7 @@ impl<G: CssLike> Lexer<'_, G> {
     /// The selector rule begins when `words` has one at `p` that is not
     /// followed by what a property would be.
     /// `list` shows which lookahead follows a `:`.
-    fn shared_name(&mut self, p: usize, words: &[&str], list: SharedList) -> Option<usize> {
+    fn shared_name(&self, p: usize, words: &[&str], list: SharedList) -> Option<usize> {
         if !self.shared_behind(p) {
             return None;
         }
@@ -585,7 +585,7 @@ impl<G: CssLike> Lexer<'_, G> {
         if self.find(Find::Semicolon, end).is_some() {
             return true;
         }
-        let brace = self.find(Find::Open, end).unwrap_or(self.lim());
+        let brace = self.find(Find::Open, end).unwrap_or_else(|| self.lim());
         if self
             .find(Find::Close, end)
             .is_some_and(|close| close < brace)
@@ -627,7 +627,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// The first list of names that begin a selector.
-    pub(in crate::css) fn shared_names_at0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn shared_names_at0(&self, p: usize) -> Option<usize> {
         self.shared_name(
             p,
             &[
@@ -650,7 +650,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// The second list of names that begin a selector.
-    pub(in crate::css) fn shared_names_at1(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn shared_names_at1(&self, p: usize) -> Option<usize> {
         self.shared_name(
             p,
             &["content", "font", "mark", "cursor", "filter"],
@@ -659,7 +659,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `(?i)(?=\s|/\*|[,{]|$)`
-    pub(in crate::css) fn shared_names_at0_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn shared_names_at0_end(&self, p: usize) -> Option<usize> {
         let ahead = self.space_at(p) > 0
             || self.starts(p, b"/*")
             || matches!(self.s.get(p), Some(b',' | b'{'))

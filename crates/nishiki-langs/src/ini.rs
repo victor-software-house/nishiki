@@ -25,7 +25,7 @@ mod scope;
 
 use memchr::{memchr, memchr2};
 use nishiki_core::Stack;
-use rules::{CommentMark, Hit, Quote};
+use rules::{CommentMark, Hit, Line as RulesLine, Quote};
 pub(crate) use scope::NAMES;
 use scope::S;
 
@@ -154,7 +154,7 @@ struct Lexer<'a> {
 impl Lexer<'_> {
     fn run(&mut self, start: usize, steps: Steps) -> Finished {
         let len = self.bytes.len();
-        let mut text = rules::Line::new(self.bytes, &steps);
+        let text = RulesLine::new(self.bytes, &steps);
         let mut slots = Slots::UNKNOWN;
         let mut pos = start;
         while pos < len {
@@ -165,7 +165,7 @@ impl Lexer<'_> {
             }
             let from = pos;
             pos = match Rule::from_code(self.frame.rule) {
-                Rule::Top => self.top(&mut text, &mut slots, pos),
+                Rule::Top => self.top(&text, &mut slots, pos),
                 Rule::Single => self.string(pos, Quote::Single),
                 Rule::Double => self.string(pos, Quote::Double),
             };
@@ -182,7 +182,7 @@ impl Lexer<'_> {
     /// Of matches that start at one byte, the rule the grammar lists first
     /// wins, and it is the first in `found`.
     /// `min_by_key` keeps the first of equal keys.
-    fn top(&mut self, text: &mut rules::Line<'_>, slots: &mut Slots, pos: usize) -> usize {
+    fn top(&mut self, text: &rules::Line<'_>, slots: &mut Slots, pos: usize) -> usize {
         let found = [
             slots.hash.at(pos, || text.comment(pos, CommentMark::Hash)),
             slots

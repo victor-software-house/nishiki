@@ -71,7 +71,7 @@ impl PlaceSet {
 
     /// Whether the set contains `place`.
     fn contains(self, place: Place) -> bool {
-        self.0 >> place.index() & 1 == 1
+        (self.0 >> place.index()) & 1 == 1
     }
 }
 

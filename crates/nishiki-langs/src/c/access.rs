@@ -68,7 +68,7 @@ impl Lexer<'_> {
     /// The match therefore ends at the last repetition, in order, that the
     /// name follows.
     /// One walk forward finds it.
-    fn access_chain(&mut self, p: usize, last: Last) -> Option<Chain> {
+    fn access_chain(&self, p: usize, last: Last) -> Option<Chain> {
         let object_end = self.access_object(p)?;
         let (op_end, _) = self.access_operator(object_end)?;
         let arrow = self.b(object_end) == b'-';

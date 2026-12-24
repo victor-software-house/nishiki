@@ -1,7 +1,7 @@
 //! Names that open a line's structure: attribute definitions, block headers
 //! and object keys.
 
-use memchr::{memchr2, memrchr};
+use memchr::{memchr, memchr2, memrchr};
 
 use super::lexer::Lexer;
 use super::scope::S;
@@ -113,7 +113,7 @@ impl Lexer<'_> {
         let mut q = p;
         while q < end {
             let label_end = if self.s[q] == b'"' {
-                memchr::memchr(b'"', &self.s[q + 1..end]).map(|k| q + k + 2)
+                memchr(b'"', &self.s[q + 1..end]).map(|k| q + k + 2)
             } else if self.alpha_width(q) > 0 {
                 Some(self.name_end(q))
             } else {

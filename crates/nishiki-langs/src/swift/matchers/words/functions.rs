@@ -321,7 +321,7 @@ const BUILTIN_GLOBAL_FUNCTIONS_AT3: &[&[u8]] = &[
 impl Lexer<'_> {
     /// `(?<=\.)(?:…)`, a long alternation that the word list of this
     /// matcher spells out, for `BuiltinFunctionsAt0`.
-    pub(in crate::swift) fn rx_builtin_functions_at_0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_builtin_functions_at_0(&self, p: usize) -> Option<usize> {
         if !self.prev_is(p, b'.') {
             return None;
         }
@@ -331,7 +331,7 @@ impl Lexer<'_> {
 
     /// `(?<=\.)(?:…)`, a long alternation that the word list of this
     /// matcher spells out, for `BuiltinFunctionsAt1`.
-    pub(in crate::swift) fn rx_builtin_functions_at_1(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_builtin_functions_at_1(&self, p: usize) -> Option<usize> {
         if !self.prev_is(p, b'.') {
             return None;
         }
@@ -341,7 +341,7 @@ impl Lexer<'_> {
 
     /// `(?<=\.)(?:…)(?=\s*\()`, a long alternation that the word list of this
     /// matcher spells out, for `BuiltinFunctionsAt2`.
-    pub(in crate::swift) fn rx_builtin_functions_at_2(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_builtin_functions_at_2(&self, p: usize) -> Option<usize> {
         if !self.prev_is(p, b'.') {
             return None;
         }
@@ -368,21 +368,21 @@ impl Lexer<'_> {
 
     /// `\ba(?:nyGenerator|utoreleasepool)(?=\s*[({])\b`, for
     /// `BuiltinGlobalFunctionsAt1`.
-    pub(in crate::swift) fn rx_builtin_global_functions_at_1(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_builtin_global_functions_at_1(&self, p: usize) -> Option<usize> {
         let end = self.listed(p, BUILTIN_GLOBAL_FUNCTIONS_AT1)?;
         self.ahead_open(end, b"({").then_some(end)
     }
 
     /// `\b(?:…)`, a long alternation that the word list of this
     /// matcher spells out, for `BuiltinGlobalFunctionsAt2`.
-    pub(in crate::swift) fn rx_builtin_global_functions_at_2(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_builtin_global_functions_at_2(&self, p: usize) -> Option<usize> {
         let end = self.listed(p, BUILTIN_GLOBAL_FUNCTIONS_AT2)?;
         self.ahead_open(end, b"(").then_some(end)
     }
 
     /// `\b(?:…)(?=\s*\()`, a long alternation that the word list of this
     /// matcher spells out, for `BuiltinGlobalFunctionsAt3`.
-    pub(in crate::swift) fn rx_builtin_global_functions_at_3(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_builtin_global_functions_at_3(&self, p: usize) -> Option<usize> {
         let end = self.listed(p, BUILTIN_GLOBAL_FUNCTIONS_AT3)?;
         self.ahead_open(end, b"(").then_some(end)
     }

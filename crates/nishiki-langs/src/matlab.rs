@@ -21,11 +21,12 @@ pub(crate) use scope::NAMES;
 use crate::arena::Arena;
 use crate::language::{Context, Halt, Line, Stopped};
 use crate::limits::Finished;
-use crate::{rules, scratch};
+use crate::rules;
+use crate::scratch::Scratches;
 
 /// MATLAB's buffers in the highlighter's scratch.
 /// The first MATLAB line allocates them.
-fn buffers(scratch: &mut scratch::Scratch) -> &mut Scratch {
+fn buffers(scratch: &mut Scratches) -> &mut Scratch {
     scratch.matlab.get_or_insert_with(Box::default)
 }
 

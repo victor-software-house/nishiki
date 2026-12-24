@@ -10,6 +10,7 @@ use std::sync::OnceLock;
 use entries::Entry;
 use nishiki_core::__internal::arena::IdMap;
 use starts::place::COUNT as PLACES;
+use starts::starts;
 pub(super) use starts::{EOT, blank_run_live, place};
 
 use super::state::Rule;
@@ -249,7 +250,7 @@ impl Table {
                 *slot |= bit;
             }
             for b in 0..=u8::MAX {
-                if starts::starts(p, b)
+                if starts(p, b)
                     && let Some(slot) = byte_sigs[usize::from(b)].get_mut(word)
                 {
                     *slot |= bit;

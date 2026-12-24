@@ -1,5 +1,7 @@
 //! Classes, functions, lambdas, parameters and decorators.
 
+use memchr::memchr;
+
 use super::Equals;
 use crate::classes::{self, is_alpha};
 use crate::python::engine::Lexer;
@@ -300,7 +302,7 @@ impl Lexer<'_> {
             };
             self.spend(self.lim() - from.min(self.lim()));
             let trailing = back(self, self.lim());
-            let k = memchr::memchr(b'#', self.text(from, self.lim()))
+            let k = memchr(b'#', self.text(from, self.lim()))
                 .map_or(trailing, |hash| back(self, from + hash).min(trailing));
             self.capture(1, p, p + 1);
             self.capture(2, p + 1, k);
@@ -332,7 +334,7 @@ impl Lexer<'_> {
             return None;
         }
         let lim = self.lim();
-        let k = memchr::memchr(b'#', self.text(next, lim)).map_or(lim, |hash| next + hash);
+        let k = memchr(b'#', self.text(next, lim)).map_or(lim, |hash| next + hash);
         self.spend(k - next);
         self.capture(1, q, k);
         Some(k)

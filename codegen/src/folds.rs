@@ -8,12 +8,13 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
+use std::{iter, slice};
 
-use crate::File;
 use crate::error::Error;
 use crate::facts::{array, points, read};
 use crate::header::header;
 use crate::numbers::{INDENT, WIDTH, fill, fill_at};
+use crate::{File, format};
 
 /// The file this module writes, from the repository root.
 const PATH: &str = "crates/nishiki-textmate/src/regex/folds.rs";
@@ -179,7 +180,7 @@ impl Folds {
                 let char = fold
                     .get("char")
                     .ok_or_else(|| Error::Shape(format!("{FACTS}: a fold has no char")))?;
-                let [c] = points(FACTS, std::slice::from_ref(char))?[..] else {
+                let [c] = points(FACTS, slice::from_ref(char))?[..] else {
                     return Err(Error::Shape(format!("{FACTS}: a fold's char is one point")));
                 };
                 Ok((c, points(FACTS, array(FACTS, fold, "fold")?)?))
@@ -240,11 +241,8 @@ fn tables(folds: &Folds) -> Result<Tables, Error> {
         .collect();
     let mut wide = BTreeSet::new();
     for (c, fold) in &multi {
-        for each in std::iter::once(c).chain(fold) {
-            let members = orbit_of
-                .get(each)
-                .copied()
-                .unwrap_or(std::slice::from_ref(each));
+        for each in iter::once(c).chain(fold) {
+            let members = orbit_of.get(each).copied().unwrap_or(slice::from_ref(each));
             wide.extend(members.iter().copied().filter(|&member| member > 0x7f));
         }
     }
@@ -349,7 +347,7 @@ fn slice_literal<T: Into<u32> + Copy>(values: &[T]) -> String {
 /// `mask` in hex, as `0x8000_0000`.
 /// Underscores split its digits into fours, counted from the right.
 fn hex_grouped(mask: u64) -> String {
-    crate::format::fmt_hex_grouped(u128::from(mask), 1)
+    format::fmt_hex_grouped(u128::from(mask), 1)
 }
 
 #[cfg(test)]

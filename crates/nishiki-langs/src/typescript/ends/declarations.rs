@@ -169,10 +169,10 @@ impl<const D: u8> Lexer<'_, D> {
     }
 
     fn text_before_ends_await(&self, p: usize) -> bool {
-        let head = self.text(0, p.saturating_sub(5)).trim_end();
-        head.ends_with("await")
-            && (head.len() == 5
-                || !head[..head.len() - 5].ends_with(|c: char| c == '.' || is_alnum_char(c)))
+        self.text(0, p.saturating_sub(5))
+            .trim_end()
+            .strip_suffix("await")
+            .is_some_and(|before| !before.ends_with(|c: char| c == '.' || is_alnum_char(c)))
     }
 
     /// `(?<!,)(((?=[;=}]|(B(of|in)\s+)|^\s*$))|((?<=\S)(?=\s*$)))`.

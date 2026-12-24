@@ -2,6 +2,8 @@
 //! its lookaheads and lookbehinds look at, on the shared character classes of
 //! [`Chars`].
 
+use memchr::memchr;
+
 use super::super::engine::Lexer;
 use crate::classes;
 use crate::rules::Chars;
@@ -141,9 +143,9 @@ impl Lexer<'_> {
         let found = self
             .s
             .get(p..self.lim())
-            .and_then(|rest| memchr::memchr(close, rest))
+            .and_then(|rest| memchr(close, rest))
             .map(|at| p + at);
-        self.spend(found.map_or(self.lim().saturating_sub(p), |at| at - p) + 1);
+        self.spend(found.map_or_else(|| self.lim().saturating_sub(p), |at| at - p) + 1);
         found
     }
 }

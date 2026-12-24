@@ -17,6 +17,7 @@
 use super::engine::{Lexer, Word};
 use super::grammar::Pattern;
 use super::words;
+use super::words::WORDS;
 use crate::rules::Chars;
 use crate::{bytes, case_fold};
 
@@ -43,7 +44,7 @@ fn holds(words: &[&[u8]], word: &[u8]) -> bool {
 
 impl Lexer<'_> {
     /// Whether `pattern` matches at `p`, and where its match ends.
-    pub(super) fn matcher(&mut self, pattern: Pattern, p: usize) -> Option<usize> {
+    pub(super) fn matcher(&self, pattern: Pattern, p: usize) -> Option<usize> {
         match pattern {
             Pattern::BlockComment => self.lit(p, b"/*"),
             Pattern::BlockCommentEnd => self.lit(p, b"*/"),
@@ -139,7 +140,7 @@ impl Lexer<'_> {
                 .and_then(|len| letters.get(..len))
                 .map_or(0, |lower| bits_of(words::FOLDED, lower));
             word.end = Some(end);
-            word.bits = bits_of(words::WORDS, text) | folded;
+            word.bits = bits_of(WORDS, text) | folded;
         }
         self.x.word.set(word);
         word

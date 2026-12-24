@@ -33,6 +33,7 @@ mod rules;
 mod scope;
 mod state;
 
+use engine::Lexer;
 pub(crate) use engine::Scratch;
 pub(crate) use scope::NAMES;
 use scope::S;
@@ -93,7 +94,7 @@ pub(crate) fn line(cx: &mut Context<'_>, line: Text<'_>, state: u32) -> Finished
     }
     let (parts, scratch) = cx.parts();
     let scratch = scratch.shell.get_or_insert_with(Box::default);
-    engine::Lexer::new(parts, line, state, scratch).run(scratch)
+    Lexer::new(parts, line, state, scratch).run(scratch)
 }
 
 #[cfg(test)]
@@ -121,7 +122,7 @@ pub(crate) fn lex_until(
     let halts = (end, after);
     let (parts, scratch) = cx.parts();
     let scratch = scratch.shell.get_or_insert_with(Box::default);
-    let (finished, halt) = engine::Lexer::new(parts, text, state, scratch)
+    let (finished, halt) = Lexer::new(parts, text, state, scratch)
         .halting(&halts)
         .run_halting(scratch);
     (finished, halt.map(Stopped::halt))

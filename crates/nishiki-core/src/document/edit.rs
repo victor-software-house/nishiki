@@ -4,8 +4,11 @@
 //! Unfinished bytes wait in `Carry` until more bytes arrive.
 //! In-place edits update line offsets and mark affected lines stale.
 
+use std::error::Error;
 use std::ops::{Bound, Range, RangeBounds};
-use std::{error, fmt, str};
+use std::{fmt, str};
+
+use memchr::memchr_iter;
 
 use super::{Carry, Document, DocumentBody, Entry, Lexed, Stream, UNLEXED};
 use crate::{LineReport, State, Syntax};
@@ -29,7 +32,7 @@ impl fmt::Display for EditError {
     }
 }
 
-impl error::Error for EditError {}
+impl Error for EditError {}
 
 impl<S: Syntax> Document<S> {
     /// Appends bytes that may end inside a UTF-8 character.
@@ -195,7 +198,7 @@ impl DocumentBody {
         let bytes = self.text.as_bytes();
         let region = bytes.get(start..end).unwrap_or_default();
         let mut line_start = start;
-        let entries = memchr::memchr_iter(b'\n', region).map(|at| {
+        let entries = memchr_iter(b'\n', region).map(|at| {
             let feed = start + at;
             let (end, eol_len) = if feed > line_start && bytes.get(feed - 1) == Some(&b'\r') {
                 (feed - 1, 2_u8)
@@ -235,7 +238,7 @@ impl DocumentBody {
         let first = self.lines.len();
         let from = self.text.len();
         self.text.push_str(delta);
-        for at in memchr::memchr_iter(b'\n', delta.as_bytes()) {
+        for at in memchr_iter(b'\n', delta.as_bytes()) {
             let feed = from + at;
             let start = self.lines.last().map_or(0, |line| line.next());
             let (end, eol_len) =

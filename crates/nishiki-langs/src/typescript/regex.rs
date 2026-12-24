@@ -1,6 +1,7 @@
 //! Regular expression literals: where one may start, and its body.
 
 use super::bytes::Bytes;
+use super::chars;
 use super::chars::Before;
 use super::lexer::Lexer;
 use super::scope::S;
@@ -100,7 +101,7 @@ impl<const D: u8> Lexer<'_, D> {
         }
         !self
             .prev_char(p)
-            .is_some_and(|c| c == ']' || c == ')' || super::chars::is_alnum_char(c))
+            .is_some_and(|c| c == ']' || c == ')' || chars::is_alnum_char(c))
     }
 
     /// The lookahead of a regular expression that starts at the `/` at `q`:

@@ -1,12 +1,13 @@
 use rstest::rstest;
 
 use super::grammar::{LONGEST_UNIT, UNITS};
+use crate::Language;
 use crate::test_support::leaves::{LeafRow, leaf_in, merge_by_leaf};
-use crate::{Language, test_support};
+use crate::test_support::rows;
 
 /// Lexes `lines` in order from one start state.
 fn lex_lines(lines: &[&str]) -> Vec<LeafRow> {
-    merge_by_leaf(test_support::rows::lex(Language::Css, &lines.join("\n")))
+    merge_by_leaf(rows::lex(Language::Css, &lines.join("\n")))
 }
 
 fn lex(line: &str) -> LeafRow {
@@ -179,7 +180,7 @@ fn the_long_s_is_an_s_where_the_grammar_ignores_case() {
     "corn\u{fb02}owerblue",
     "support.constant.color.w3c-extended-color-name.css"
 )]
-#[case("a{su\u{fb03}x:1}", "su\u{fb03}x", "support.type.property-name.css")]
+#[case("a{ su\u{fb03}x:1}", "su\u{fb03}x", "support.type.property-name.css")]
 #[case(
     "a{b:di\u{fb00}erence}",
     "di\u{fb00}erence",

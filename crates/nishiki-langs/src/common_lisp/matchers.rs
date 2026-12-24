@@ -21,6 +21,9 @@ mod defs;
 mod marks;
 mod strings;
 
+use marks::{Number, Sharp};
+use strings::Directive;
+
 use super::engine::{Lexer, Lowered, Run};
 use super::grammar::{Pattern, Rule};
 use super::words;
@@ -89,15 +92,15 @@ impl Lexer<'_> {
                 Some(end)
             }
             Pattern::StringAt0 => self.escaped(p),
-            Pattern::StringAt1 => self.directive(p, strings::Directive::Bracket),
-            Pattern::StringAt2 => self.directive(p, strings::Directive::Letter),
-            Pattern::StringAt3 => self.directive(p, strings::Directive::Call),
+            Pattern::StringAt1 => self.directive(p, Directive::Bracket),
+            Pattern::StringAt2 => self.directive(p, Directive::Letter),
+            Pattern::StringAt3 => self.directive(p, Directive::Call),
             Pattern::StringAt4 => self.tilde_line_feed(p),
             Pattern::Escape => self.character(p),
             Pattern::ConstantAt0 => self.listed(p, self.after_form(p), words::CONSTANTS),
-            Pattern::ConstantAt1 => self.number(p, marks::Number::Rational),
+            Pattern::ConstantAt1 => self.number(p, Number::Rational),
             Pattern::ConstantAt2 => self.dot(p),
-            Pattern::ConstantAt3 => self.number(p, marks::Number::Float),
+            Pattern::ConstantAt3 => self.number(p, Number::Float),
             Pattern::LambdaList => self.marked_symbol(p, b'&', self.after_open(p)),
             Pattern::FunctionAt0 => self.listed(p, self.after_function(p), words::ACCESSORS),
             Pattern::FunctionAt1 => self.listed(p, self.after_function(p), words::SIDE_EFFECTS),
@@ -131,12 +134,12 @@ impl Lexer<'_> {
             Pattern::VariableAt1 => self.listed(p, self.after_form(p), words::REPL),
             Pattern::PunctuationAt0 => self.quote(p),
             Pattern::PunctuationAt1 => self.marked_symbol(p, b':', self.after_form(p)),
-            Pattern::PunctuationAt2 => self.sharp_digits(p, marks::Sharp::Paren),
-            Pattern::PunctuationAt3 => self.sharp_digits(p, marks::Sharp::Bits),
+            Pattern::PunctuationAt2 => self.sharp_digits(p, Sharp::Paren),
+            Pattern::PunctuationAt3 => self.sharp_digits(p, Sharp::Bits),
             Pattern::PunctuationAt4 => self.sharp_star(p),
-            Pattern::PunctuationAt5 => self.sharp_digits(p, marks::Sharp::Array),
-            Pattern::PunctuationAt6 => self.sharp_digits(p, marks::Sharp::Label),
-            Pattern::PunctuationAt7 => self.sharp_digits(p, marks::Sharp::Reference),
+            Pattern::PunctuationAt5 => self.sharp_digits(p, Sharp::Array),
+            Pattern::PunctuationAt6 => self.sharp_digits(p, Sharp::Label),
+            Pattern::PunctuationAt7 => self.sharp_digits(p, Sharp::Reference),
             Pattern::PunctuationAt8 => self.sharp_sign(p),
             Pattern::PunctuationAt9 => self.sharp_reader(p),
             Pattern::PunctuationAt10 => self.sharp_keyword(p),

@@ -28,8 +28,10 @@
 //! name contains it. `mise run bench:stream` runs it in release mode.
 
 use std::hint::black_box;
+use std::path::Path;
 use std::process::ExitCode;
 use std::time::{Duration, Instant};
+use std::{env, fs};
 
 use nishiki::{Document, Highlighter, State, Theme, Until};
 use nishiki_bench::github_dark_json;
@@ -51,7 +53,7 @@ fn options() -> Result<Options, String> {
         passes: PASSES,
         filters: Vec::new(),
     };
-    let mut args = std::env::args().skip(1);
+    let mut args = env::args().skip(1);
     while let Some(arg) = args.next() {
         if arg == "--passes" {
             let value = args.next().ok_or("--passes needs a number")?;
@@ -84,10 +86,10 @@ type Colours = Vec<Vec<(usize, String)>>;
 
 /// The references `shiki.ts stream-reference` wrote for `name`, if any.
 fn reference(name: &str) -> Option<Colours> {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../target/compare/shiki/traces")
         .join(format!("{name}.colors"));
-    let text = std::fs::read_to_string(path).ok()?;
+    let text = fs::read_to_string(path).ok()?;
     Some(
         text.lines()
             .map(|row| {

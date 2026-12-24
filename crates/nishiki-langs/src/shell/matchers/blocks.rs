@@ -219,7 +219,7 @@ impl Lexer<'_> {
     }
 
     /// `(?<!\))(?![\t ]*+(?:esac\b|$))`
-    pub(in crate::shell) fn match_case_pattern_begin(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::shell) fn match_case_pattern_begin(&self, p: usize) -> Option<usize> {
         if self.prev(p) == Some(b')') {
             return None;
         }
@@ -373,7 +373,7 @@ impl Lexer<'_> {
     }
 
     /// `\G[\t\n ]`
-    pub(in crate::shell) fn match_function_blank(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::shell) fn match_function_blank(&self, p: usize) -> Option<usize> {
         (self.at_g(p) && self.avail(p) && matches!(self.at(p), b'\t' | b'\n' | b' '))
             .then_some(p + 1)
     }
@@ -564,7 +564,7 @@ impl Lexer<'_> {
     // Other ends.
 
     /// `(?<=\W)(?=#)(?!#\{)`
-    pub(in crate::shell) fn match_backtick_comment(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::shell) fn match_backtick_comment(&self, p: usize) -> Option<usize> {
         let after_nonword = p > 0 && !self.word_before(p);
         let hash = self.at(p) == b'#' && self.avail(p);
         let brace = self.at(p + 1) == b'{' && self.avail(p + 1);

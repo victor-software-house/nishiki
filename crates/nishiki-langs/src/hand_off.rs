@@ -11,7 +11,7 @@ use nishiki_core::__internal::hand_off::HandOffCall;
 use crate::coffee;
 use crate::language::{Context, Halt, Language, Line, Stopped};
 use crate::limits::Finished;
-use crate::scratch::Scratch;
+use crate::scratch::Scratches;
 #[cfg(any(feature = "lang-typescript", feature = "lang-javascript"))]
 use crate::typescript::{self, Dialect};
 
@@ -39,7 +39,7 @@ pub(crate) fn lex_handed(language: Language, call: HandOffCall<'_>) -> (Finished
         first_token,
         scratch,
     } = call;
-    let scratch = scratch.get_or_insert_with(Scratch::default);
+    let scratch = scratch.get_or_insert_with(Scratches::default);
     mem::swap(&mut scratch.core, core);
     let mut cx = Context {
         scratch,

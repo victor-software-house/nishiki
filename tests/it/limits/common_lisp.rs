@@ -115,7 +115,7 @@ fn deeply_nested_block_comments_close_within_the_depth_limit() {
     let code = &rows[2].0;
     let scopes: Vec<String> = highlighter
         .scopes(code[1].stack())
-        .map(ToString::to_string)
+        .map(str::to_owned)
         .collect();
     assert_eq!(
         scopes,

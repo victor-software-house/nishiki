@@ -5,7 +5,8 @@
 //! type is ignored rather than rejected.
 //! Any theme VS Code or Shiki loads therefore loads here.
 
-use std::{error, fmt};
+use std::error::Error;
+use std::fmt;
 
 use serde_json::{Map, Value};
 
@@ -51,8 +52,8 @@ impl fmt::Display for ThemeError {
     }
 }
 
-impl error::Error for ThemeError {
-    fn source(&self) -> Option<&(dyn error::Error + 'static)> {
+impl Error for ThemeError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
         match &self.0 {
             Reason::Json(cause) => Some(cause),
             Reason::NotAnObject => None,

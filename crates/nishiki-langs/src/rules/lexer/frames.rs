@@ -206,7 +206,11 @@ impl<G: Grammar> Lexer<'_, G> {
             let fixed_scope = match G::scope(scope) {
                 ScopeName::Fixed(fixed_scope) => fixed_scope,
                 #[cfg(any(test, nishiki_unstable, feature = "_capture-names"))]
-                ScopeName::Capture { .. } => {
+                ScopeName::Capture {
+                    prefix: _,
+                    group: _,
+                    suffix: _,
+                } => {
                     fixed = false;
                     stack = self.path_one(stack, scope);
                     continue;
@@ -339,7 +343,7 @@ impl<G: Grammar> Lexer<'_, G> {
         self.low = self.low.min(self.frames.len());
         let parent_state = self.top().state;
         let parent_scopes = if G::BEGIN_STACKS {
-            G::begin_stack(self, rule).unwrap_or(self.top().content)
+            G::begin_stack(self, rule).unwrap_or_else(|| self.top().content)
         } else {
             self.top().content
         };

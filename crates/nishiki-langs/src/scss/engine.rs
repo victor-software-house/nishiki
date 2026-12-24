@@ -5,9 +5,10 @@
 
 use std::cell::Cell;
 
+use super::grammar;
 use super::grammar::{Nested, Pattern, Rule};
 use super::scope::S;
-use crate::css::{self, CssLike};
+use crate::css::{self, CssLike, Extra as CssExtra};
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, NameCase, ScopeName, table_scan};
 use crate::scope::{Scope, Scopes};
 
@@ -39,7 +40,7 @@ pub(crate) struct Extra {
 impl Default for Extra {
     fn default() -> Self {
         Self {
-            css: css::Extra::default(),
+            css: CssExtra::default(),
             custom: Cell::new((usize::MAX, 0, None)),
             name: Cell::new((0, usize::MAX, 0, None)),
             variable: Cell::new((usize::MAX, 0, None)),
@@ -156,5 +157,5 @@ impl CssLike for Scss {
             .fold(base, |stack, scope| lexer.path_fixed(stack, scope.scope()))
     }
 
-    const UNIT_SCOPES: &'static [S] = &super::grammar::UNIT_SCOPES;
+    const UNIT_SCOPES: &'static [S] = &grammar::UNIT_SCOPES;
 }

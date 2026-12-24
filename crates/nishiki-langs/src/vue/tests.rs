@@ -1,10 +1,11 @@
 use indoc::{formatdoc, indoc};
 use rstest::rstest;
 
-use crate::{Language, test_support};
+use crate::Language;
+use crate::test_support::rows;
 
 fn stack_of(text: &str, needle: &str) -> Vec<String> {
-    test_support::rows::lex(Language::Markdown, text)
+    rows::lex(Language::Markdown, text)
         .into_iter()
         .flatten()
         .find(|(part, _)| part == needle)
@@ -13,7 +14,7 @@ fn stack_of(text: &str, needle: &str) -> Vec<String> {
 
 #[test]
 fn a_bare_quote_line_closes_a_list_in_a_vue_markdown_template() {
-    let rows = test_support::rows::lex(
+    let rows = rows::lex(
         Language::Markdown,
         indoc! {r#"
             > ```vue
@@ -64,7 +65,7 @@ fn a_whitespace_line_closes_a_vue_fence_inside_an_html_block_of_a_lang_md_body()
         ```"#,
         ws = "   ",
     };
-    let rows = test_support::rows::lex(Language::Markdown, &doc);
+    let rows = rows::lex(Language::Markdown, &doc);
     let const_y = rows[10]
         .iter()
         .find(|(text, _)| text.contains("const y"))
@@ -86,7 +87,7 @@ fn a_whitespace_line_closes_a_vue_fence_inside_an_html_block_of_a_lang_md_body()
 
 #[test]
 fn a_less_pop_in_a_vue_fence_inside_a_ts_script_reopens_tag_stuff_at_g() {
-    let rows = test_support::rows::lex(
+    let rows = rows::lex(
         Language::Markdown,
         indoc! {r#"
             ```vue
@@ -129,11 +130,11 @@ fn an_empty_remainder_at_root_leaves_embedded_markdown_state_unchanged() {
     use crate::limits::{Limits, LineReport};
     use crate::markdown;
     use crate::scope::TABLES;
-    use crate::scratch::Scratch;
+    use crate::scratch::Scratches;
 
     let mut arena = Arena::new(None, &TABLES);
     let state = markdown::start_embedded(&mut arena, ROOT);
-    let mut scratch = Scratch::default();
+    let mut scratch = Scratches::default();
     scratch.core.start_line();
     let limits = Limits::default();
     let mut out = Vec::new();

@@ -17,6 +17,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 #[cfg(feature = "serde")]
 use serde::{Deserialize, Serialize};
+use trie::Trie;
 
 use crate::arena::{Arena, Scopes};
 
@@ -179,7 +180,7 @@ struct OwnedTheme {
     name: Option<String>,
     color_scheme: ColorScheme,
     defaults: Style,
-    rules: trie::Trie,
+    rules: Trie,
     /// Interned non-hex CSS colour strings (`var(--...)`, `color(display-p3
     /// ...)`) referenced by [`Style`]'s compact 1-based handles. Empty for
     /// hex-only themes.
@@ -342,7 +343,7 @@ impl Theme {
             );
         }
         let (defaults, rules, css_colors) =
-            trie::Trie::build(&rules, fallback_colors.0, fallback_colors.1);
+            Trie::build(&rules, fallback_colors.0, fallback_colors.1);
         let id = NEXT_THEME.fetch_add(1, Ordering::Relaxed) & !STATIC_THEME_ID_BIT;
         Self {
             id,

@@ -31,8 +31,9 @@ use nishiki_core::__internal::arena::{Arena, ROOT};
 use nishiki_langs::__internal::{HAND_OFF_TARGETS, TABLES};
 use nishiki_textmate::__internal::compile::link::link;
 use nishiki_textmate::__internal::compile::{UnlinkedGrammar, compile};
-use nishiki_textmate::__internal::regex;
-use nishiki_textmate::__internal::regex::{Context, Programs, Regex, Sketch};
+use nishiki_textmate::__internal::regex::{
+    Context, Programs, Regex, Scratch as RegexScratch, Sketch,
+};
 use nishiki_textmate::__internal::table::Grammar;
 use nishiki_textmate::__internal::tokenizer::{self, Scratch, Text};
 use serde_json::Value;
@@ -143,7 +144,10 @@ fn parse_text(content: &str, source: &str) -> Vec<Line> {
     let mut lines: Vec<Line> = Vec::new();
     let mut start = 0;
     for record in content.lines() {
-        if let Some(text) = record.strip_prefix("L ").or((record == "L").then_some("")) {
+        if let Some(text) = record
+            .strip_prefix("L ")
+            .or_else(|| (record == "L").then_some(""))
+        {
             lines.push(Line {
                 text: text.to_owned(),
                 stacks: Vec::new(),
@@ -539,7 +543,7 @@ fn fold_mutations(line: &str, seed: &mut u64) -> [String; 2] {
 /// from the end of the last as the tokenizer does, with `\G` where each
 /// search starts.
 fn every_match(regex: &Regex, text: &[u8]) -> Vec<Vec<Option<(usize, usize)>>> {
-    let mut scratch = regex::Scratch::default();
+    let mut scratch = RegexScratch::default();
     let mut found = Vec::new();
     let mut from = 0;
     while from <= text.len() {

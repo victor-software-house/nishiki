@@ -1,11 +1,13 @@
 use indoc::{formatdoc, indoc};
 use nishiki_core::{Limit, Limits};
 
+use crate::test_support::rows;
 use crate::test_support::rows::Row;
-use crate::{Highlighter, Language, State, test_support};
+use crate::test_support::scopes::scopes_of as shared_scopes_of;
+use crate::{Highlighter, Language, State};
 
 fn lex_as(language: Language, text: &str) -> Vec<Row> {
-    test_support::rows::lex(language, text)
+    rows::lex(language, text)
 }
 
 fn lex(text: &str) -> Vec<Row> {
@@ -15,7 +17,7 @@ fn lex(text: &str) -> Vec<Row> {
 /// The scopes of the first token whose text is `token`, outermost first,
 /// without the document's `source.c`.
 fn scopes_of(text: &str, token: &str) -> Vec<String> {
-    test_support::scopes::scopes_of(Language::C, text, token).split_off(1)
+    shared_scopes_of(Language::C, text, token).split_off(1)
 }
 
 #[test]

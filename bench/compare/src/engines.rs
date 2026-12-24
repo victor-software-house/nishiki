@@ -11,6 +11,7 @@ use std::hint::black_box;
 
 use nishiki::{Highlighter, Language, State, Theme};
 use nishiki_bench::github_dark_json;
+use serde_json::Value;
 use syntect::easy::HighlightLines;
 use syntect::highlighting::{
     Color as SynColor, ScopeSelectors, StyleModifier, Theme as SynTheme, ThemeItem, ThemeSettings,
@@ -18,6 +19,12 @@ use syntect::highlighting::{
 use syntect::parsing::SyntaxSet;
 use syntect::util::LinesWithEndings;
 use tree_sitter_highlight::{HighlightConfiguration, HighlightEvent, Highlighter as TsHighlighter};
+use two_face::syntax;
+
+use crate::ferriki::Ferriki;
+#[cfg(feature = "giallo")]
+use crate::giallo::Giallo;
+use crate::irosashi::Irosashi;
 
 /// A document's colours: for each line, each span's byte end within the
 /// line and its foreground, as lowercase `#rrggbb`.
@@ -51,10 +58,10 @@ pub fn setup(name: &str, language: Language, extension: &str) -> Option<Box<dyn 
         "nishiki" => Some(Box::new(Nishiki::new(language))),
         "syntect" => Some(Box::new(Syntect::new(extension)?)),
         "tree-sitter" => Some(Box::new(TreeSitter::new(language)?)),
-        "ferriki" => Some(Box::new(crate::ferriki::Ferriki::new(language)?)),
-        "irosashi" => Some(Box::new(crate::irosashi::Irosashi::new(language)?)),
+        "ferriki" => Some(Box::new(Ferriki::new(language)?)),
+        "irosashi" => Some(Box::new(Irosashi::new(language)?)),
         #[cfg(feature = "giallo")]
-        "giallo" => Some(Box::new(crate::giallo::Giallo::new(language)?)),
+        "giallo" => Some(Box::new(Giallo::new(language)?)),
         _ => None,
     }
 }
@@ -162,7 +169,7 @@ struct Syntect {
 
 impl Syntect {
     fn new(extension: &str) -> Option<Syntect> {
-        let syntaxes = two_face::syntax::extra_newlines();
+        let syntaxes = syntax::extra_newlines();
         let syntax = syntaxes.syntaxes().iter().position(|syntax| {
             syntax
                 .file_extensions
@@ -198,10 +205,10 @@ fn syntect_theme() -> Option<SynTheme> {
     let mut scopes = Vec::new();
     for rule in json["tokenColors"].as_array()? {
         let names = match &rule["scope"] {
-            serde_json::Value::String(scope) => scope.clone(),
-            serde_json::Value::Array(list) => list
+            Value::String(scope) => scope.clone(),
+            Value::Array(list) => list
                 .iter()
-                .filter_map(serde_json::Value::as_str)
+                .filter_map(Value::as_str)
                 .collect::<Vec<_>>()
                 .join(", "),
             _ => continue,

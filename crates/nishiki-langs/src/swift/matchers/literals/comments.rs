@@ -66,7 +66,7 @@ impl Lexer<'_> {
     }
 
     /// `$`, for `CommentsAt5At0End`, `CommentsAt5At1End`, `CommentsAt5At2End`.
-    pub(in crate::swift) fn rx_comments_at_5_at_0_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_comments_at_5_at_0_end(&self, p: usize) -> Option<usize> {
         self.at_eol(p).then_some(p)
     }
 

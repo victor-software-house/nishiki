@@ -5,7 +5,8 @@
 //! language and the tier then come from the path. A document's lines are
 //! split once, before any timing, as an editor contains them.
 
-use std::path::Path;
+use std::io::{Error, ErrorKind};
+use std::path::{Path, PathBuf};
 use std::{fmt, fs, io};
 
 use nishiki::Language;
@@ -26,7 +27,7 @@ pub mod traces;
 pub fn github_dark_json() -> io::Result<String> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
-        .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "missing workspace root"))?;
+        .ok_or_else(|| Error::new(ErrorKind::NotFound, "missing workspace root"))?;
     fs::read_to_string(
         root.join("tests")
             .join("oracle")
@@ -117,7 +118,7 @@ impl Document {
 /// # Errors
 ///
 /// When a folder of the corpus cannot be read, or a file is not UTF-8.
-pub fn corpus() -> std::io::Result<Vec<Document>> {
+pub fn corpus() -> io::Result<Vec<Document>> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("corpus");
     let mut documents = Vec::new();
     for language_dir in sorted_dirs(&root)? {
@@ -159,7 +160,7 @@ pub fn corpus() -> std::io::Result<Vec<Document>> {
 /// # Errors
 ///
 /// When the file cannot be read, or is not UTF-8.
-pub fn grammar(language: Language) -> std::io::Result<String> {
+pub fn grammar(language: Language) -> io::Result<String> {
     let id = language.id();
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("corpus")
@@ -169,7 +170,7 @@ pub fn grammar(language: Language) -> std::io::Result<String> {
     fs::read_to_string(path)
 }
 
-fn sorted_dirs(dir: &Path) -> std::io::Result<Vec<std::path::PathBuf>> {
+fn sorted_dirs(dir: &Path) -> io::Result<Vec<PathBuf>> {
     let mut dirs: Vec<_> = fs::read_dir(dir)?
         .map(|entry| entry.map(|entry| entry.path()))
         .collect::<Result<_, _>>()?;

@@ -4,7 +4,7 @@ use super::super::engine::{Document, Hit, Lexer, Pattern};
 use super::super::erb::{self, Erb};
 use super::super::state::{self, ElementClass, Namespace, Rule, TagClass, TagRule};
 #[cfg(feature = "lang-vue")]
-use super::super::vue;
+use super::super::vue::Template;
 use super::attributes::Attributes;
 use super::contains;
 use crate::classes::is_ascii_space;
@@ -44,7 +44,7 @@ impl Lexer<'_> {
             | Rule::VueComponent => {
                 #[cfg(feature = "lang-vue")]
                 if self.document == Document::Vue
-                    && let vue::Template::Done(found) = self.vue_template_patterns(rule, p)
+                    && let Template::Done(found) = self.vue_template_patterns(rule, p)
                 {
                     return found;
                 }

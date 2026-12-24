@@ -10,6 +10,7 @@ use nishiki::unstable::codegen::starts::BackrefStart;
 use nishiki::unstable::codegen::tables::{Act, Pattern, Rule, Tables};
 
 use super::{cpp_types, flatten_shipped};
+use crate::File;
 use crate::emit::simple::{
     ScopeRow, ScopeTemplate, max_capture_group, plain_captures, render_scope_file,
     write_end_and_backref, write_pattern_slice_field, write_rule_definition_method,
@@ -23,7 +24,7 @@ use crate::emit::{
 };
 use crate::error::Error;
 use crate::format::scope_ident_split;
-use crate::{File, languages};
+use crate::languages::cpp::CPP;
 
 /// A C++ scope reference: either a fixed `S` variant or a dynamic `Sc::Group`.
 enum CppScope<'a> {
@@ -33,7 +34,7 @@ enum CppScope<'a> {
 
 /// Generates `cpp/scope.rs`, `cpp/grammar.rs`, and `cpp/types.rs`.
 pub(super) fn files(root: &Path) -> Result<Vec<File>, Error> {
-    let (grammar_scope, tables) = flatten_shipped(root, &languages::cpp::CPP)?;
+    let (grammar_scope, tables) = flatten_shipped(root, &CPP)?;
     let scopes = collect_scopes(&tables, &grammar_scope);
     let rx_list = collect_rx(&tables);
     let scope_text = emit_scope_file(&scopes)?;
@@ -57,7 +58,7 @@ pub(super) fn files(root: &Path) -> Result<Vec<File>, Error> {
 
 /// Flattened C++ tables for `blank_runs` and `starts` checks.
 pub(super) fn tables(root: &Path) -> Result<Tables, Error> {
-    Ok(flatten_shipped(root, &languages::cpp::CPP)?.1)
+    Ok(flatten_shipped(root, &CPP)?.1)
 }
 
 /// Parses `part` as a dynamic `$N` scope or a fixed scope name.

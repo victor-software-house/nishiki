@@ -8,6 +8,8 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
 
+use serde_json::Value;
+
 use crate::error::Error;
 use crate::header::header;
 use crate::{File, facts};
@@ -115,7 +117,7 @@ fn read_text_or_bytes(
     if let Some(val) = row.get(text_key) {
         return Ok(facts::string(INPUT, val)?.to_owned());
     }
-    if let Some(val) = row.get(bytes_key).and_then(serde_json::Value::as_array) {
+    if let Some(val) = row.get(bytes_key).and_then(Value::as_array) {
         let mut bytes = Vec::with_capacity(val.len());
         for entry in val {
             let n = entry

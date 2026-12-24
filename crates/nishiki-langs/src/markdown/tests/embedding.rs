@@ -3,11 +3,13 @@
 
 use nishiki_core::{Limits, LineReport};
 
-use crate::{markdown, test_support};
+use crate::markdown;
+use crate::test_support::embedded;
+use crate::test_support::embedded::Embedded;
 
 /// Markdown as another language embeds it, from its start over that
 /// language's scopes.
-const EMBEDDED: test_support::embedded::Embedded = test_support::embedded::Embedded {
+const EMBEDDED: Embedded = Embedded {
     start: markdown::start_embedded,
     lex: |cx, line, state| cx.lex_from_start(line, |cx, rest| markdown::line(cx, rest, state)),
     lex_until: markdown::lex_until,
@@ -23,7 +25,7 @@ fn comment_end(bytes: &[u8], p: usize) -> bool {
 /// the line.
 #[test]
 fn an_embedding_rule_takes_a_line_back_where_no_block_is_open() {
-    let rows = test_support::embedded::lex_embedded(
+    let rows = embedded::lex_embedded(
         EMBEDDED,
         &["comment.block.documentation.svelte"],
         &["Top bar.", "-->", "x -->"],
@@ -59,7 +61,7 @@ fn an_embedding_rule_takes_a_line_back_after_a_block_closes_inside_it() {
         "{@html --> {/snippet}out:slide ",
         "</script>generics+ :-->const module function debug < x$state ",
     ];
-    let rows = test_support::embedded::lex_embedded(
+    let rows = embedded::lex_embedded(
         EMBEDDED,
         &["comment.block.documentation.svelte"],
         &lines,
@@ -85,10 +87,10 @@ fn a_lookbehind_at_an_embedded_start_reads_the_line_before_it() {
     use crate::arena::{Arena, ROOT};
     use crate::language::{Context, Line};
     use crate::scope::TABLES;
-    use crate::scratch::Scratch;
+    use crate::scratch::Scratches;
     let mut arena = Arena::new(None, &TABLES);
     let state = markdown::start_embedded(&mut arena, ROOT);
-    let mut scratch = Scratch::default();
+    let mut scratch = Scratches::default();
     scratch.core.start_line();
     let limits = Limits::default();
     let mut out = Vec::new();

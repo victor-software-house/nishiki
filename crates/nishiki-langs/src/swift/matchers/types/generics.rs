@@ -53,7 +53,7 @@ impl Lexer<'_> {
 
     /// `(?!\G)$|(?=[\n;>{}]|//|/\*)`, for `DeclarationsGenericWhereClauseEnd`.
     pub(in crate::swift) fn rx_declarations_generic_where_clause_end(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         let stop =
@@ -63,7 +63,7 @@ impl Lexer<'_> {
 
     /// `\G|,\s*`, for `DeclarationsGenericWhereClauseRequirementList`.
     pub(in crate::swift) fn rx_declarations_generic_where_clause_requirement_list(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         if self.at_g(p) {
@@ -76,7 +76,7 @@ impl Lexer<'_> {
     /// `(?=[\n,;>{}]|//|/\*)`, for
     /// `DeclarationsGenericWhereClauseRequirementListEnd`.
     pub(in crate::swift) fn rx_declarations_generic_where_clause_requirement_list_end(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         (self.at_in(p, b",;>{}\n") || self.comment_at(p)).then_some(p)
@@ -117,7 +117,7 @@ impl Lexer<'_> {
     /// `DeclarationsInheritanceClauseEnd`,
     /// `DeclarationsInheritanceClauseAt1End`.
     pub(in crate::swift) fn rx_declarations_inheritance_clause_end(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         ((!self.at_g(p) && self.at_eol(p)) || self.clause_stop(p)).then_some(p)
@@ -135,7 +135,7 @@ impl Lexer<'_> {
 
     /// `(?=[={}]|(?!\G)\bwhere\b)`, for `DeclarationsInheritanceClauseAt0End`.
     pub(in crate::swift) fn rx_declarations_inheritance_clause_at_0_end(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.clause_stop(p).then_some(p)
@@ -144,7 +144,7 @@ impl Lexer<'_> {
     /// `,\s*`, for `DeclarationsInheritanceClauseMoreTypes`,
     /// `DeclarationsTypeEnumMoreCases`.
     pub(in crate::swift) fn rx_declarations_inheritance_clause_more_types(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         let comma = self.lit(p, b",")?;
@@ -154,7 +154,7 @@ impl Lexer<'_> {
     /// `(?!\G)(?!/[*/])|(?=[,={}]|(?!\G)\bwhere\b)`, for
     /// `DeclarationsInheritanceClauseMoreTypesEnd`.
     pub(in crate::swift) fn rx_declarations_inheritance_clause_more_types_end(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         ((!self.at_g(p) && !self.comment_at(p)) || self.at_in(p, b",") || self.clause_stop(p))
@@ -163,7 +163,7 @@ impl Lexer<'_> {
 
     /// `` (?=[_`\p{L}]) ``, for `DeclarationsInheritanceClauseInheritedType`.
     pub(in crate::swift) fn rx_declarations_inheritance_clause_inherited_type(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         if p >= self.lim() {
@@ -182,18 +182,12 @@ impl Lexer<'_> {
     }
 
     /// `(?!<)`, for `DeclarationsTypeIdentifierEnd`.
-    pub(in crate::swift) fn rx_declarations_type_identifier_end(
-        &mut self,
-        p: usize,
-    ) -> Option<usize> {
+    pub(in crate::swift) fn rx_declarations_type_identifier_end(&self, p: usize) -> Option<usize> {
         (!self.at_in(p, b"<")).then_some(p)
     }
 
     /// `(?=<)`, for `DeclarationsTypeIdentifierAt0`.
-    pub(in crate::swift) fn rx_declarations_type_identifier_at_0(
-        &mut self,
-        p: usize,
-    ) -> Option<usize> {
+    pub(in crate::swift) fn rx_declarations_type_identifier_at_0(&self, p: usize) -> Option<usize> {
         self.at_in(p, b"<").then_some(p)
     }
 
@@ -209,7 +203,7 @@ impl Lexer<'_> {
     /// `\G`, for `DeclarationsInheritanceClauseAt1`,
     /// `DeclarationsGenericParameterClauseAt6At0`.
     pub(in crate::swift) fn rx_declarations_inheritance_clause_at_1(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.at_g(p).then_some(p)
@@ -229,7 +223,7 @@ impl Lexer<'_> {
     /// `DeclarationsGenericWhereClauseRequirementListAt4End`,
     /// `DeclarationsGenericWhereClauseRequirementListAt4At0End`.
     pub(in crate::swift) fn rx_declarations_generic_where_clause_requirement_list_at_3_end(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         (self.blanks_then(p, b",;>{}") || self.comment_at(p)).then_some(p)
@@ -246,7 +240,7 @@ impl Lexer<'_> {
 
     /// `\G\s*`, for `DeclarationsGenericWhereClauseRequirementListAt4At0`.
     pub(in crate::swift) fn rx_declarations_generic_where_clause_requirement_list_at_4_at_0(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.at_g(p).then(|| self.space_end(p))
@@ -254,7 +248,7 @@ impl Lexer<'_> {
 
     /// `\blet\b`, for `DeclarationsGenericParameterClauseAt2`.
     pub(in crate::swift) fn rx_declarations_generic_parameter_clause_at_2(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.keyword(p, b"let")
@@ -262,7 +256,7 @@ impl Lexer<'_> {
 
     /// `\beach\b`, for `DeclarationsGenericParameterClauseAt3`.
     pub(in crate::swift) fn rx_declarations_generic_parameter_clause_at_3(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.keyword(p, b"each")
@@ -291,7 +285,7 @@ impl Lexer<'_> {
 
     /// `,`, for `DeclarationsGenericParameterClauseAt5`, `Nested1At2`.
     pub(in crate::swift) fn rx_declarations_generic_parameter_clause_at_5(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.lit(p, b",")
@@ -311,7 +305,7 @@ impl Lexer<'_> {
     /// `DeclarationsGenericParameterClauseAt6End`,
     /// `DeclarationsGenericParameterClauseAt6At0End`.
     pub(in crate::swift) fn rx_declarations_generic_parameter_clause_at_6_end(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         (self.at_in(p, b",>") || self.where_ahead(p)).then_some(p)

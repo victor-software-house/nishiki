@@ -11,17 +11,21 @@ use nishiki::unstable::codegen::starts::BackrefStart;
 use nishiki::unstable::codegen::tables::{Rule, RuleTables, Tables};
 use serde_json::{Map, Value, json};
 
+use super::php_words;
 use super::php_words::{WordTableSpec, plan_word_tables};
 use super::php_words_emit::{extra_after_patterns, words_file};
 use super::specs::{BASE_EMIT, JSON_PROBE_CFG};
+use crate::File;
 use crate::emit::{
     EmbedSpec, Embeds, EmitSpec, GrammarExtras, NestedCaptures, RuleOrder, ScopeFormat,
     ScopeNaming, grammar_file_with, scope_file,
 };
 use crate::error::Error;
+use crate::languages::blade::BLADE;
+use crate::languages::hack::HACK;
+use crate::languages::php::PHP;
 use crate::licences::{ensure_shippable, test_data_grammars};
 use crate::source::Source;
-use crate::{File, languages};
 
 /// Header import injected into PHP-family `grammar.rs` files.
 const END_HEADER: &str = indoc!(
@@ -170,7 +174,7 @@ struct PhpFamilySpec {
 
 const SPECS: &[PhpFamilySpec] = &[
     PhpFamilySpec {
-        tables: languages::php::PHP,
+        tables: PHP,
         emit: EmitSpec {
             language: "php",
             grammar: "php",
@@ -196,7 +200,7 @@ const SPECS: &[PhpFamilySpec] = &[
         html_first: Some("Fence"),
     },
     PhpFamilySpec {
-        tables: languages::blade::BLADE,
+        tables: BLADE,
         emit: EmitSpec {
             language: "blade",
             grammar: "blade",
@@ -222,7 +226,7 @@ const SPECS: &[PhpFamilySpec] = &[
         html_first: None,
     },
     PhpFamilySpec {
-        tables: languages::hack::HACK,
+        tables: HACK,
         emit: EmitSpec {
             language: "hack",
             grammar: "hack",
@@ -297,7 +301,7 @@ pub(super) fn files(root: &Path) -> Result<Vec<File>, Error> {
 fn prepare(
     root: &Path,
     spec: &PhpFamilySpec,
-) -> Result<(String, Tables, super::php_words::PhpWordPlan), Error> {
+) -> Result<(String, Tables, php_words::PhpWordPlan), Error> {
     let test_only = test_data_grammars(root)?;
     ensure_shippable(&test_only, spec.tables.grammar)?;
     let path = root.join(format!(

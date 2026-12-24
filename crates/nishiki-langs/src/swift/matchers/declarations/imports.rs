@@ -97,7 +97,7 @@ impl Lexer<'_> {
     /// ```text
     /// (?=;|$|//|/\*)
     /// ```
-    pub(in crate::swift) fn rx_declarations_import_at_0_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_declarations_import_at_0_end(&self, p: usize) -> Option<usize> {
         self.at_statement_end(p).then_some(p)
     }
 
@@ -120,7 +120,7 @@ impl Lexer<'_> {
     /// ```text
     /// (?<=\G|\.)\$[0-9]+
     /// ```
-    pub(in crate::swift) fn rx_declarations_import_at_0_at_1(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_declarations_import_at_0_at_1(&self, p: usize) -> Option<usize> {
         self.dollar_number(p)
     }
 
@@ -161,7 +161,7 @@ impl Lexer<'_> {
     /// ```text
     /// (?!\s*(;|$|//|/\*))
     /// ```
-    pub(in crate::swift) fn rx_declarations_import_at_0_at_4(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_declarations_import_at_0_at_4(&self, p: usize) -> Option<usize> {
         let end = self.blank_end(p);
         (!self.at_statement_end(end)).then_some(p)
     }
@@ -171,10 +171,7 @@ impl Lexer<'_> {
     /// ```text
     /// (?=\s*(;|$|//|/\*))
     /// ```
-    pub(in crate::swift) fn rx_declarations_import_at_0_at_4_end(
-        &mut self,
-        p: usize,
-    ) -> Option<usize> {
+    pub(in crate::swift) fn rx_declarations_import_at_0_at_4_end(&self, p: usize) -> Option<usize> {
         let end = self.blank_end(p);
         self.at_statement_end(end).then_some(p)
     }

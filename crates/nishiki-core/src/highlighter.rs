@@ -438,7 +438,13 @@ impl Store {
     /// cached ancestor via [`Self::style_miss_chain`].
     #[inline(never)]
     fn style_miss(&mut self, theme: &Theme, stack: u32) -> Style {
-        let Self { arena, styles, .. } = self;
+        let Self {
+            arena,
+            styles,
+            id: _,
+            limits: _,
+            start: _,
+        } = self;
         let count = arena.stack_count();
         let Some(target) = usize::try_from(stack).ok().filter(|&index| index < count) else {
             return theme.defaults();

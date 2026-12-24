@@ -104,6 +104,7 @@ mod titles;
 use std::mem;
 
 pub(crate) use lexer::Scratch;
+use lexer::{Lexer, Start};
 pub(crate) use scope::NAMES;
 use scope::S;
 use state::Container;
@@ -145,13 +146,13 @@ pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
 /// does in Shiki.
 pub(crate) fn line(cx: &mut Context<'_>, line: &str, state: u32) -> Finished {
     if line.is_empty()
-        && (matches!(cx.scratch.markdown.start, lexer::Start::Document)
+        && (matches!(cx.scratch.markdown.start, Start::Document)
             || cx.arena.frame(state).parent == ROOT)
     {
         return Finished::unspent(state);
     }
     let (parts, scratch) = cx.parts();
-    let mut lexer = lexer::Lexer::new(parts, scratch, line, state);
+    let mut lexer = Lexer::new(parts, scratch, line, state);
     lexer.run();
     lexer.finish()
 }
@@ -183,7 +184,7 @@ pub(crate) fn lex_until(
     _after: Option<&dyn Halt>,
 ) -> (Finished, Option<Stopped>) {
     let text = line.text.as_bytes();
-    cx.scratch.markdown.start = lexer::Start::Embedded {
+    cx.scratch.markdown.start = Start::Embedded {
         stop: end.holds(text, line.start),
         before: line
             .text
@@ -192,7 +193,7 @@ pub(crate) fn lex_until(
     };
     let first = cx.out.len();
     let finished = cx.lex_from_start(line, |cx, rest| self::line(cx, rest, state));
-    cx.scratch.markdown.start = lexer::Start::Document;
+    cx.scratch.markdown.start = Start::Document;
     if mem::take(&mut cx.scratch.markdown.stopped) {
         return (finished, Some(Stopped::halt(line.start)));
     }

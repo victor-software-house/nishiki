@@ -1,6 +1,7 @@
 //! Per-language [`EmitSpec`] registry for Rust-generated `scope.rs` and
 //! `grammar.rs` files.
 
+use indoc::indoc;
 use nishiki::unstable::codegen::starts::BackrefStart;
 use nishiki::unstable::codegen::tables::RuleTables;
 
@@ -8,7 +9,25 @@ use crate::emit::{
     EmbedSpec, Embeds, EmitSpec, EnumLint, GatedPatterns, HandMatch, HandNested, NestedCaptures,
     RuleOrder, ScopeFormat, ScopeNaming,
 };
-use crate::languages;
+use crate::languages::bat::BAT;
+use crate::languages::coffee::COFFEE;
+use crate::languages::common_lisp::COMMON_LISP;
+use crate::languages::dart::DART;
+use crate::languages::elixir::ELIXIR;
+use crate::languages::gdscript::GDSCRIPT;
+use crate::languages::go::GO;
+use crate::languages::java::JAVA;
+use crate::languages::jinja::JINJA;
+use crate::languages::less::LESS;
+use crate::languages::lua::LUA;
+use crate::languages::powershell::POWERSHELL;
+use crate::languages::proto::PROTO;
+use crate::languages::python::PYTHON;
+use crate::languages::r::R;
+use crate::languages::ruby::RUBY;
+use crate::languages::sass::SASS;
+use crate::languages::scala::SCALA;
+use crate::languages::vb::VB;
 
 /// Generator header recorded in every Rust-emitted `scope.rs` and `grammar.rs`.
 pub(super) const GENERATOR: &str = "codegen/src/catalog.rs";
@@ -20,7 +39,7 @@ pub(super) const JSON_PROBE_CFG: &str = r#"#[cfg(all(test, feature = "json"))]"#
 const COFFEE_SVELTE_CFG: &str = r#"#[cfg(any(feature = "lang-svelte", feature = "_textmate"))]"#;
 
 /// Attribute guarding CoffeeScript's `Pattern::ALL` probe array.
-const COFFEE_ALL_CFG: &str = indoc::indoc!(
+const COFFEE_ALL_CFG: &str = indoc!(
     r#"
         #[cfg(all(
             test,
@@ -198,7 +217,7 @@ pub(super) struct Shipped {
 /// Languages whose `scope.rs` and `grammar.rs` codegen writes directly.
 pub(super) const SHIPPED: &[Shipped] = &[
     Shipped {
-        tables: languages::bat::BAT,
+        tables: BAT,
         emit: EmitSpec {
             language: "bat",
             grammar: "bat",
@@ -209,7 +228,7 @@ pub(super) const SHIPPED: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::coffee::COFFEE,
+        tables: COFFEE,
         emit: EmitSpec {
             language: "coffee",
             grammar: "coffee",
@@ -229,7 +248,7 @@ pub(super) const SHIPPED: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::common_lisp::COMMON_LISP,
+        tables: COMMON_LISP,
         emit: EmitSpec {
             language: "common_lisp",
             grammar: "common-lisp",
@@ -244,7 +263,7 @@ pub(super) const SHIPPED: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::dart::DART,
+        tables: DART,
         emit: EmitSpec {
             language: "dart",
             grammar: "dart",
@@ -257,7 +276,7 @@ pub(super) const SHIPPED: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::elixir::ELIXIR,
+        tables: ELIXIR,
         emit: EmitSpec {
             language: "elixir",
             grammar: "elixir",
@@ -276,7 +295,7 @@ pub(super) const SHIPPED: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::gdscript::GDSCRIPT,
+        tables: GDSCRIPT,
         emit: EmitSpec {
             language: "gdscript",
             grammar: "gdscript",
@@ -291,7 +310,7 @@ pub(super) const SHIPPED: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::go::GO,
+        tables: GO,
         emit: EmitSpec {
             language: "go",
             grammar: "go",
@@ -303,7 +322,7 @@ pub(super) const SHIPPED: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::java::JAVA,
+        tables: JAVA,
         emit: EmitSpec {
             language: "java",
             grammar: "java",
@@ -318,7 +337,7 @@ pub(super) const SHIPPED: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::jinja::JINJA,
+        tables: JINJA,
         emit: EmitSpec {
             language: "jinja",
             grammar: "jinja",
@@ -333,7 +352,7 @@ pub(super) const SHIPPED: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::less::LESS,
+        tables: LESS,
         emit: EmitSpec {
             language: "less",
             grammar: "less",
@@ -347,7 +366,7 @@ pub(super) const SHIPPED: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::lua::LUA,
+        tables: LUA,
         emit: EmitSpec {
             language: "lua",
             grammar: "lua",
@@ -365,7 +384,7 @@ pub(super) const SHIPPED: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::powershell::POWERSHELL,
+        tables: POWERSHELL,
         emit: EmitSpec {
             language: "powershell",
             grammar: "powershell",
@@ -379,7 +398,7 @@ pub(super) const SHIPPED: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::proto::PROTO,
+        tables: PROTO,
         emit: EmitSpec {
             language: "proto",
             grammar: "proto",
@@ -393,7 +412,7 @@ pub(super) const SHIPPED: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::python::PYTHON,
+        tables: PYTHON,
         emit: EmitSpec {
             language: "python",
             grammar: "python",
@@ -405,7 +424,7 @@ pub(super) const SHIPPED: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::r::R,
+        tables: R,
         emit: EmitSpec {
             language: "r",
             grammar: "r",
@@ -422,7 +441,7 @@ pub(super) const SHIPPED: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::ruby::RUBY,
+        tables: RUBY,
         emit: EmitSpec {
             language: "ruby",
             grammar: "ruby",
@@ -441,7 +460,7 @@ pub(super) const SHIPPED: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::sass::SASS,
+        tables: SASS,
         emit: EmitSpec {
             language: "sass",
             grammar: "sass",
@@ -456,7 +475,7 @@ pub(super) const SHIPPED: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::scala::SCALA,
+        tables: SCALA,
         emit: EmitSpec {
             language: "scala",
             grammar: "scala",
@@ -472,7 +491,7 @@ pub(super) const SHIPPED: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::vb::VB,
+        tables: VB,
         emit: EmitSpec {
             language: "vb",
             grammar: "vb",

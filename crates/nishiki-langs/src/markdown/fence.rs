@@ -10,6 +10,8 @@
 //! language's name, as `php` embeds HTML, is an [`Embed`] of its own. It has
 //! a fence `Container` and a body `Container` of its own.
 
+use memchr::memchr;
+
 use super::state::Container;
 use super::text::Cx;
 use crate::{Language, case_fold};
@@ -683,7 +685,7 @@ fn after_any(cx: &Cx<'_>, i: usize, backtick: Option<usize>) -> Option<Found> {
 /// Each dot matches any one character but a line feed, as the grammar's
 /// unescaped dot does: `css.erb` also reads `cssXerb` and `css一erb`.
 fn word_end(cx: &Cx<'_>, i: usize, word: &[u8]) -> Option<usize> {
-    let Some(dot) = memchr::memchr(b'.', word) else {
+    let Some(dot) = memchr(b'.', word) else {
         return fold_end(cx, i, word);
     };
     let at = fold_end(cx, i, word.get(..dot)?)?;
@@ -749,7 +751,7 @@ fn vue_attributes_ok(cx: &Cx<'_>, embed: Embed, i: usize) -> bool {
         || cx
             .line
             .get(i..line_end)
-            .is_none_or(|rest| memchr::memchr(b'~', rest).is_none())
+            .is_none_or(|rest| memchr(b'~', rest).is_none())
 }
 
 /// Whether the attributes at `i` allow a fence of `embed`: always, with no
@@ -773,5 +775,5 @@ pub(crate) fn has_backtick(cx: &Cx<'_>, i: usize) -> bool {
     let line_end = cx.end.min(cx.line.len());
     cx.line
         .get(i..line_end)
-        .is_some_and(|rest| memchr::memchr(b'`', rest).is_some())
+        .is_some_and(|rest| memchr(b'`', rest).is_some())
 }

@@ -19,6 +19,7 @@ mod scope;
 mod state;
 mod text;
 
+use lexer::Lexer;
 pub(crate) use scope::NAMES;
 use scope::S;
 use state::Rule;
@@ -53,7 +54,7 @@ pub(crate) fn line(
     out: &mut Vec<Token>,
     report: &mut LineReport,
 ) -> Finished {
-    let mut lexer = lexer::Lexer::new(arena, limits, line, out, state, report);
+    let mut lexer = Lexer::new(arena, limits, line, out, state, report);
     lexer.run();
     lexer.finish_line()
 }
@@ -94,7 +95,7 @@ pub(crate) fn lex_until(
         if rest.is_empty() {
             return Finished::unspent(state);
         }
-        let mut lexer = lexer::Lexer::new(
+        let mut lexer = Lexer::new(
             cx.arena,
             cx.limits,
             rest.as_bytes(),

@@ -5,7 +5,8 @@ use nishiki::unstable::codegen::tables::RuleTables;
 use super::generate_for;
 use super::specs::BASE_EMIT;
 use crate::emit::EmitSpec;
-use crate::{languages, root};
+use crate::languages::proto::PROTO;
+use crate::root;
 
 #[test]
 fn refuses_to_write_shipped_table_from_test_data_grammar() {
@@ -13,7 +14,7 @@ fn refuses_to_write_shipped_table_from_test_data_grammar() {
     let bad_tables = RuleTables {
         language: "abap",
         grammar: "abap",
-        ..languages::proto::PROTO
+        ..PROTO
     };
     let bad_emit = EmitSpec {
         language: "abap",

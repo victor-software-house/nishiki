@@ -12,10 +12,11 @@ use nishiki_core::Stack;
 use super::embed::{Embedding, Embeds, EndText, Stop};
 use super::lexer::with_carried;
 use super::{Deferrals, Grammar, Lexer, Scratch, Text};
+use crate::Token;
 use crate::arena::Arena;
 use crate::language::{Context, Halt, Halts, Line, Parts, Places, StopReason, Stopped, cut_tokens};
 use crate::limits::{Finished, Limit, Steps};
-use crate::{Token, scratch};
+use crate::scratch::Scratches;
 
 /// Lexes the capture groups that the last run of the grammar deferred
 /// ([`Grammar::defers_nested`]).
@@ -26,7 +27,7 @@ use crate::{Token, scratch};
 pub(super) fn settle_deferred<G: Embeds>(
     cx: &mut Context<'_>,
     line: Line<'_>,
-    scratch: fn(&mut scratch::Scratch) -> &mut Scratch<G>,
+    scratch: fn(&mut Scratches) -> &mut Scratch<G>,
     finished: Finished,
 ) -> Finished {
     if !G::DEFERS_NESTED || !has_deferred(scratch(cx.scratch)) {
@@ -54,7 +55,7 @@ pub(super) fn settle_deferred<G: Embeds>(
 fn lex_deferred<G: Embeds>(
     cx: &mut Context<'_>,
     line: Line<'_>,
-    scratch: fn(&mut scratch::Scratch) -> &mut Scratch<G>,
+    scratch: fn(&mut Scratches) -> &mut Scratch<G>,
     steps: &Steps,
 ) {
     let Some(mut deferrals) = scratch(cx.scratch).deferred().and_then(Option::take) else {
@@ -176,7 +177,7 @@ impl<G: Embeds> Halt for ParentTextEnd<'_, G> {
 pub(super) fn hand_over<G: Embeds>(
     cx: &mut Context<'_>,
     line: Line<'_>,
-    scratch: fn(&mut scratch::Scratch) -> &mut Scratch<G>,
+    scratch: fn(&mut Scratches) -> &mut Scratch<G>,
     outer: Option<&Halts<'_>>,
     first: Finished,
     mut embedding: Embedding,
@@ -348,7 +349,7 @@ fn lex_reading_parent_text<G: Embeds>(
     part: Line<'_>,
     inner: u32,
     (end, after): (&G::End, Option<&dyn Halt>),
-    (embedding, scratch): (&Embedding, fn(&mut scratch::Scratch) -> &mut Scratch<G>),
+    (embedding, scratch): (&Embedding, fn(&mut Scratches) -> &mut Scratch<G>),
 ) -> Option<(Finished, Option<Stopped>)> {
     let language = embedding.language;
     let mut parent_text = scratch(cx.scratch).parent_text().map_or_default(mem::take);
@@ -378,7 +379,7 @@ fn lex_reading_parent_text<G: Embeds>(
 fn resume_at<G: Grammar>(
     cx: &mut Context<'_>,
     line: Line<'_>,
-    scratch: fn(&mut scratch::Scratch) -> &mut Scratch<G>,
+    scratch: fn(&mut Scratches) -> &mut Scratch<G>,
     (embedding, inner): (u32, u32),
     stopped: Option<Stopped>,
 ) -> ControlFlow<u32, (usize, u32)> {
@@ -402,7 +403,7 @@ fn resume_at<G: Grammar>(
 /// Then the next lexer takes them over instead of opening every rule again.
 fn resumed_with<G: Grammar>(
     cx: &mut Context<'_>,
-    scratch: fn(&mut scratch::Scratch) -> &mut Scratch<G>,
+    scratch: fn(&mut Scratches) -> &mut Scratch<G>,
     embedding: u32,
     inner: u32,
 ) -> u32 {
@@ -432,7 +433,7 @@ fn with_inner(cx: &mut Context<'_>, embedding: u32, inner: u32) -> u32 {
 fn pop_host<G: Grammar>(
     cx: &mut Context<'_>,
     line: Line<'_>,
-    scratch: fn(&mut scratch::Scratch) -> &mut Scratch<G>,
+    scratch: fn(&mut Scratches) -> &mut Scratch<G>,
     state: u32,
     at: usize,
 ) -> u32 {
@@ -457,7 +458,7 @@ fn pop_host<G: Grammar>(
 fn own_starts<G: Embeds>(
     cx: &mut Context<'_>,
     line: Line<'_>,
-    scratch: fn(&mut scratch::Scratch) -> &mut Scratch<G>,
+    scratch: fn(&mut Scratches) -> &mut Scratch<G>,
     steps: &Steps,
     (state, at): (u32, usize),
     mut starts: Vec<usize>,

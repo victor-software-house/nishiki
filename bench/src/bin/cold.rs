@@ -30,6 +30,7 @@ use std::hint::black_box;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 use std::time::Instant;
+use std::{env, ffi, fs};
 
 use nishiki::{Grammar, Grammars, Highlighter, Language, State, Theme};
 use nishiki_bench::report::{Align, table_head};
@@ -53,8 +54,7 @@ fn sample(path: &Path) -> Result<(), String> {
         .and_then(|name| name.to_str())
         .and_then(Language::from_name)
         .ok_or_else(|| format!("{} is not in a language folder", path.display()))?;
-    let text =
-        std::fs::read_to_string(path).map_err(|error| format!("{}: {error}", path.display()))?;
+    let text = fs::read_to_string(path).map_err(|error| format!("{}: {error}", path.display()))?;
     let lines: Vec<&str> = text
         .lines()
         .map(|line| line.strip_suffix('\r').unwrap_or(line))
@@ -124,8 +124,8 @@ fn grammar_sample() -> Result<(), String> {
 }
 
 /// Runs this program with `args` and returns the numbers it printed.
-fn run(args: &[&std::ffi::OsStr]) -> Result<Vec<f64>, String> {
-    let exe = std::env::current_exe().map_err(|error| error.to_string())?;
+fn run(args: &[&ffi::OsStr]) -> Result<Vec<f64>, String> {
+    let exe = env::current_exe().map_err(|error| error.to_string())?;
     let output = Command::new(exe)
         .args(args)
         .output()
@@ -345,7 +345,7 @@ fn print_table(options: &Options, timings: Timings) {
 }
 
 fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    let args: Vec<String> = env::args().skip(1).collect();
     let result = match args.as_slice() {
         [flag, path] if flag == "--sample" => sample(Path::new(path)),
         [flag] if flag == "--theme" => theme_sample(),

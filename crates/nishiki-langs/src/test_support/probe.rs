@@ -133,7 +133,7 @@ pub(crate) fn answer_cases<P: Copy + Debug>(
         let value = answer(&mut arena, pattern, &case).map_or(Value::Null, |(end, captures)| {
             let captures: Vec<Option<[usize; 2]>> = captures
                 .into_iter()
-                .map(|span| span.map(|(a, b)| [a, b]))
+                .map(|span| span.map(<[usize; 2]>::from))
                 .collect();
             json!({ "end": end, "captures": captures })
         });

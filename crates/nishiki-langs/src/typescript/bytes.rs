@@ -52,7 +52,7 @@ impl Bytes {
 
     #[inline]
     pub(crate) fn has(self, byte: u8) -> bool {
-        self.0[usize::from(byte >> 6)] >> (byte & 63) & 1 != 0
+        (self.0[usize::from(byte >> 6)] >> (byte & 63)) & 1 != 0
     }
 
     /// Builds a 256-entry bitmask table mapping each byte to the OR of bit

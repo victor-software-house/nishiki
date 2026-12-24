@@ -314,7 +314,7 @@ impl Lexer<'_> {
             ),
         ];
         let tag = |category, deprecation: Deprecation, rule| {
-            let bits = TagClass { category, rule }.bits() | deprecation.bits() << 8;
+            let bits = TagClass { category, rule }.bits() | (deprecation.bits() << 8);
             Hit::new(Pattern::Tag, p, end).with([start, end, 0, 0, 0], bits)
         };
         if side == Side::Close {

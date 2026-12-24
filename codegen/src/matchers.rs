@@ -19,10 +19,11 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use chars::Chars;
-use patterns::{BeginBackref, Embed};
+use patterns::{BeginBackref, Embed, patterns};
 use proc_macro2::{Ident, Literal, TokenStream, TokenTree};
 use quote::{format_ident, quote};
 use syn::parse::Parser;
+use syn::{Attribute, ImplItem, Item};
 use writer::{ClassFunction, Matcher, Options, Refusal, anchor_test, hex, matcher};
 
 use crate::File;
@@ -100,7 +101,7 @@ fn language(root: &Path, spec: Spec) -> Result<File, Error> {
     let mut tables = Tables::default();
     let mut expressions = Vec::new();
     let mut has_backrefs = false;
-    for pattern in patterns::patterns(source, embeds)? {
+    for pattern in patterns(source, embeds)? {
         let field = format_ident!("{}", snake(&pattern.name));
         let function = format_ident!("match_{field}");
         let skips = quote!(lx.x.#field);
@@ -361,20 +362,20 @@ fn long_functions(text: &str) -> BTreeSet<String> {
 /// clippy's `too_many_lines`.
 fn expect_long(syntax: &mut syn::File, long: &BTreeSet<String>) -> Result<(), Error> {
     let expectation = || {
-        syn::Attribute::parse_outer
+        Attribute::parse_outer
             .parse2(quote! {
                 #[expect(clippy::too_many_lines, reason = "one pattern's matcher, written whole")]
             })
             .map_err(|error| Error::Shape(format!("the expectation does not parse: {error}")))
     };
     for item in &mut syntax.items {
-        if let syn::Item::Fn(function) = item
+        if let Item::Fn(function) = item
             && long.contains(&function.sig.ident.to_string())
         {
             function.attrs.extend(expectation()?);
-        } else if let syn::Item::Impl(block) = item {
+        } else if let Item::Impl(block) = item {
             for item in &mut block.items {
-                if let syn::ImplItem::Fn(function) = item
+                if let ImplItem::Fn(function) = item
                     && long.contains(&function.sig.ident.to_string())
                 {
                     function.attrs.extend(expectation()?);

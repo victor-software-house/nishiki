@@ -1,11 +1,13 @@
 //! Word-table extraction and rule-pattern collapsing for the PHP family
 //! (`php`, `blade`, `hack`).
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use nishiki::unstable::codegen::tables::Tables;
 
 use crate::error::Error;
+use crate::format;
 
 /// One word-list table configured for a PHP-family grammar.
 #[derive(Clone, Copy)]
@@ -40,8 +42,8 @@ pub(super) struct ResolvedTable {
 
 impl ResolvedTable {
     /// Maps each word in the table to the earliest list slot that owns it.
-    pub(super) fn first_slots(&self) -> std::collections::BTreeMap<&str, usize> {
-        let mut first = std::collections::BTreeMap::new();
+    pub(super) fn first_slots(&self) -> collections::BTreeMap<&str, usize> {
+        let mut first = BTreeMap::new();
         for (slot, list_words) in self.words.iter().enumerate() {
             for word in list_words {
                 first.entry(word.as_str()).or_insert(slot);
@@ -76,7 +78,7 @@ pub(super) fn plan_word_tables(
     let mut resolved = Vec::with_capacity(specs.len());
     let mut by_pattern: HashMap<usize, (usize, usize)> = HashMap::new();
     for (table_idx, &spec) in specs.iter().enumerate() {
-        let prefix = crate::format::pascal_key(spec.key);
+        let prefix = format::pascal_key(spec.key);
         let mut pattern_indices = Vec::new();
         let mut bodies = Vec::new();
         let mut words = Vec::new();

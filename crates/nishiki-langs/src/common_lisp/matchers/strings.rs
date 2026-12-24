@@ -1,5 +1,7 @@
 //! The matchers inside a string: escapes and `format` directives.
 
+use memchr::memchr;
+
 use super::super::engine::{Chain, Lexer};
 use crate::case_fold;
 use crate::rules::Chars;
@@ -179,7 +181,7 @@ impl Lexer<'_> {
         if first == name || self.symbol_end_before(name, first) != first {
             return None;
         }
-        let close = first + memchr::memchr(b'/', self.text(first, self.lim()))?;
+        let close = first + memchr(b'/', self.text(first, self.lim()))?;
         if self.symbol_end_before(first, close) != close {
             return None;
         }

@@ -28,6 +28,7 @@ mod irosashi;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 use std::time::{Duration, Instant};
+use std::{env, fs};
 
 use nishiki::{Highlighter, Language, State};
 use nishiki_bench::report::{Align, table_head};
@@ -102,7 +103,7 @@ fn extension(name: &str) -> &str {
 /// Peak resident set size of this process in MiB, read from Linux
 /// `/proc/self/status` (`VmHWM`).
 fn peak_rss_mib() -> f64 {
-    let Ok(status) = std::fs::read_to_string("/proc/self/status") else {
+    let Ok(status) = fs::read_to_string("/proc/self/status") else {
         return 0.0;
     };
     for line in status.lines() {
@@ -124,8 +125,8 @@ fn sample(engine: &str, name: &str) -> Result<(), String> {
         .next()
         .and_then(Language::from_name)
         .ok_or_else(|| format!("{name} is not a corpus path"))?;
-    let text = std::fs::read_to_string(corpus_root().join(name))
-        .map_err(|error| format!("{name}: {error}"))?;
+    let text =
+        fs::read_to_string(corpus_root().join(name)).map_err(|error| format!("{name}: {error}"))?;
     let start = Instant::now();
     let mut ready = setup(engine, language, extension(name))
         .ok_or_else(|| format!("{engine} has no {name}"))?;
@@ -144,7 +145,7 @@ fn sample(engine: &str, name: &str) -> Result<(), String> {
 /// Runs this program for one cold sample; returns setup ms, first ms, and peak
 /// RSS MiB.
 fn cold_sample(engine: &str, name: &str) -> Result<(f64, f64, f64), String> {
-    let exe = std::env::current_exe().map_err(|error| error.to_string())?;
+    let exe = env::current_exe().map_err(|error| error.to_string())?;
     let output = Command::new(exe)
         .args(["--sample", engine, name])
         .output()
@@ -169,7 +170,7 @@ fn median(values: &mut [f64]) -> f64 {
 fn reference(name: &str) -> Option<Colours> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join(format!("../../target/compare/shiki/{name}.colors"));
-    let text = std::fs::read_to_string(path).ok()?;
+    let text = fs::read_to_string(path).ok()?;
     let colours = text
         .lines()
         .map(|row| {
@@ -338,7 +339,7 @@ fn runner(options: &Options) -> Result<(), String> {
                 document.name
             ));
         }
-        let text = std::fs::read_to_string(corpus_root().join(&document.name))
+        let text = fs::read_to_string(corpus_root().join(&document.name))
             .map_err(|error| error.to_string())?;
         let bytes = f64::from(u32::try_from(text.len()).unwrap_or(u32::MAX));
         let shiki = reference(&document.name);
@@ -410,13 +411,13 @@ fn runner(options: &Options) -> Result<(), String> {
 fn write_pierre_theme(path: &str) -> Result<(), String> {
     let json = pierre_theme().ok_or("github-dark did not load")?;
     if let Some(parent) = Path::new(path).parent() {
-        std::fs::create_dir_all(parent).map_err(|error| format!("{path}: {error}"))?;
+        fs::create_dir_all(parent).map_err(|error| format!("{path}: {error}"))?;
     }
-    std::fs::write(path, json).map_err(|error| format!("{path}: {error}"))
+    fs::write(path, json).map_err(|error| format!("{path}: {error}"))
 }
 
 fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    let args: Vec<String> = env::args().skip(1).collect();
     let result = match args.as_slice() {
         [flag, engine, name] if flag == "--sample" => sample(engine, name),
         [flag, path] if flag == "--pierre-theme" => write_pierre_theme(path),

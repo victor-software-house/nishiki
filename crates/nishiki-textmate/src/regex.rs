@@ -44,9 +44,10 @@ mod tests;
 use std::sync::Mutex;
 
 use analysis::{Starts, anchors, first_bytes, literal_prefix, required_byte, uses_context};
-use memchr::{memchr, memchr2, memchr3, memmem};
+use memchr::memmem::Finder;
+use memchr::{memchr, memchr2, memchr3};
 pub use parse::Error;
-use parse::{Dialect, ParsedPattern};
+use parse::{Dialect, ParsedPattern, parse};
 use program::{Program, compile};
 
 /// The most instructions a pattern may compile to by default.
@@ -74,7 +75,7 @@ enum Prefilter {
     /// A match starts with these bytes.
     /// It is boxed, because a finder is several times the size of the other
     /// variants on `x86_64`.
-    Literal(Box<memmem::Finder<'static>>),
+    Literal(Box<Finder<'static>>),
 }
 
 /// Which programs a line runs.
@@ -246,7 +247,7 @@ impl Sketch {
     }
 
     fn build(pattern: &str, dialect: Dialect) -> Result<Self, Error> {
-        let parsed = parse::parse(pattern, dialect)?;
+        let parsed = parse(pattern, dialect)?;
         let mut set = [false; 256];
         let nullable = first_bytes(&parsed.root, &mut set);
         let relaxed = (!uses_context(&parsed.root))
@@ -292,7 +293,7 @@ impl Regex {
     #[cfg(test)]
     pub fn new(pattern: &str) -> Result<Self, Error> {
         Self::compile(
-            parse::parse(pattern, Dialect::Oniguruma)?,
+            parse(pattern, Dialect::Oniguruma)?,
             Programs::Full,
             Some(MAX_INSTRUCTIONS),
         )
@@ -307,7 +308,7 @@ impl Regex {
     #[cfg(test)]
     pub fn lean(pattern: &str) -> Result<Self, Error> {
         Self::compile(
-            parse::parse(pattern, Dialect::Oniguruma)?,
+            parse(pattern, Dialect::Oniguruma)?,
             Programs::Lean,
             Some(MAX_INSTRUCTIONS),
         )
@@ -321,7 +322,7 @@ impl Regex {
     /// Returns [`Error`] when `pattern` fails to parse or compile.
     pub fn for_grammar(pattern: &str, programs: Programs) -> Result<Self, Error> {
         Self::compile(
-            parse::parse(pattern, Dialect::Grammar)?,
+            parse(pattern, Dialect::Grammar)?,
             programs,
             Some(MAX_INSTRUCTIONS),
         )
@@ -339,7 +340,7 @@ impl Regex {
         max_instructions: Option<usize>,
     ) -> Result<Self, Error> {
         Self::compile(
-            parse::parse(pattern, Dialect::Grammar)?,
+            parse(pattern, Dialect::Grammar)?,
             programs,
             max_instructions,
         )
@@ -367,7 +368,7 @@ impl Regex {
         let tree = sketch.tree.lock().ok().and_then(|mut tree| tree.take());
         let parsed = match tree {
             Some(tree) => *tree,
-            None => parse::parse(pattern, Dialect::Grammar)?,
+            None => parse(pattern, Dialect::Grammar)?,
         };
         Self::compile(parsed, programs, Some(MAX_INSTRUCTIONS))
     }
@@ -392,7 +393,7 @@ impl Regex {
         let nullable = first_bytes(&parsed.root, &mut set);
         let members: Vec<u8> = (0..=255_u8).filter(|&b| set[usize::from(b)]).collect();
         let prefilter = if prefix.len() >= 2 {
-            Prefilter::Literal(Box::new(memmem::Finder::new(&prefix).into_owned()))
+            Prefilter::Literal(Box::new(Finder::new(&prefix).into_owned()))
         } else if nullable || members.len() == 256 {
             Prefilter::None
         } else {
@@ -446,8 +447,7 @@ impl Regex {
     /// [`Programs::Lean`] line than for a [`Programs::Full`] one.
     #[must_use]
     pub fn lean_differs(pattern: &str) -> bool {
-        parse::parse(pattern, Dialect::Grammar)
-            .is_ok_and(|parsed| ast::lean(&parsed.root).is_some())
+        parse(pattern, Dialect::Grammar).is_ok_and(|parsed| ast::lean(&parsed.root).is_some())
     }
 
     /// How many capture groups the pattern has.

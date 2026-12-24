@@ -1,12 +1,13 @@
 use indoc::indoc;
 use rstest::rstest;
 
+use crate::Language;
 use crate::test_support::leaves::{LeafRow, leaf_in, merge_by_leaf};
-use crate::{Language, test_support};
+use crate::test_support::rows;
 
 /// Lexes the lines of `text` in order from one start state.
 fn lex_lines(text: &str) -> Vec<LeafRow> {
-    merge_by_leaf(test_support::rows::lex(Language::CoffeeScript, text))
+    merge_by_leaf(rows::lex(Language::CoffeeScript, text))
 }
 
 fn lex(line: &str) -> LeafRow {
@@ -143,7 +144,7 @@ fn a_block_comment_and_a_heredoc_go_on_across_lines() {
 #[cfg(feature = "lang-vue")]
 #[test]
 fn a_vue_script_closes_with_no_coffee_rule_open() {
-    let rows = merge_by_leaf(test_support::rows::lex(
+    let rows = merge_by_leaf(rows::lex(
         Language::Vue,
         indoc! {r#"
             <script lang="coffee">

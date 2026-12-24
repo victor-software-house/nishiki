@@ -124,7 +124,7 @@ impl Lexer<'_> {
     }
 
     /// `(?=^\s*(#(e(?:lseif|lse|ndif)))\b)`, for `CompilerControlAt0End`.
-    pub(in crate::swift) fn rx_compiler_control_at_0_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_compiler_control_at_0_end(&self, p: usize) -> Option<usize> {
         let hash = self.line_hash(p)?;
         self.word_in(hash + 1, &[b"elseif", b"else", b"endif"])?;
         Some(p)
@@ -139,7 +139,7 @@ impl Lexer<'_> {
     }
 
     /// `(?=\s*/[*/])|$`, for `CompilerControlAt1End`.
-    pub(in crate::swift) fn rx_compiler_control_at_1_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_compiler_control_at_1_end(&self, p: usize) -> Option<usize> {
         let q = self.spaces(p);
         if self.at(q) == b'/' && matches!(self.at(q + 1), b'/' | b'*') {
             return Some(p);
@@ -148,12 +148,12 @@ impl Lexer<'_> {
     }
 
     /// `(&&|\|\|)`, for `CompilerControlAt1At0`.
-    pub(in crate::swift) fn rx_compiler_control_at_1_at_0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_compiler_control_at_1_at_0(&self, p: usize) -> Option<usize> {
         (self.starts(p, b"&&") || self.starts(p, b"||")).then_some(p + 2)
     }
 
     /// `\b(true|false)\b`, for `CompilerControlAt1At1`, `LiteralsBoolean`.
-    pub(in crate::swift) fn rx_compiler_control_at_1_at_1(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_compiler_control_at_1_at_1(&self, p: usize) -> Option<usize> {
         self.keyword(p, b"true")
             .or_else(|| self.keyword(p, b"false"))
     }
@@ -244,10 +244,7 @@ impl Lexer<'_> {
     }
 
     /// `\b(simulator|UIKitForMac)\b`, for `CompilerControlAt1At5At0`.
-    pub(in crate::swift) fn rx_compiler_control_at_1_at_5_at_0(
-        &mut self,
-        p: usize,
-    ) -> Option<usize> {
+    pub(in crate::swift) fn rx_compiler_control_at_1_at_5_at_0(&self, p: usize) -> Option<usize> {
         self.word_in(p, &[b"simulator", b"UIKitForMac"])
     }
 
@@ -258,10 +255,7 @@ impl Lexer<'_> {
     }
 
     /// `>=|<`, for `CompilerControlAt1At6At0`.
-    pub(in crate::swift) fn rx_compiler_control_at_1_at_6_at_0(
-        &mut self,
-        p: usize,
-    ) -> Option<usize> {
+    pub(in crate::swift) fn rx_compiler_control_at_1_at_6_at_0(&self, p: usize) -> Option<usize> {
         if self.starts(p, b">=") {
             Some(p + 2)
         } else {
@@ -271,10 +265,7 @@ impl Lexer<'_> {
 
     /// `\b[0-9]+(?:\.[0-9]+)*\b`, for `CompilerControlAt1At6At1`,
     /// `AttributesAt0At1At0`.
-    pub(in crate::swift) fn rx_compiler_control_at_1_at_6_at_1(
-        &mut self,
-        p: usize,
-    ) -> Option<usize> {
+    pub(in crate::swift) fn rx_compiler_control_at_1_at_6_at_1(&self, p: usize) -> Option<usize> {
         if !self.boundary(p) {
             return None;
         }

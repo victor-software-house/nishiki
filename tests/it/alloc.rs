@@ -11,6 +11,7 @@
 //! thread of its own. Tests running in parallel therefore do not disturb the
 //! count.
 
+use indoc::indoc;
 use nishiki::{Highlighter, Language, State, Token};
 use nishiki_alloc_count::{CountingAllocator, count, measure};
 
@@ -108,7 +109,7 @@ fn lexing_event_handlers_again_allocates_nothing() {
 /// the other grammar. The first pass already built that grammar's caches.
 #[test]
 fn switching_between_engine_grammars_again_allocates_nothing() {
-    let lines: Vec<String> = indoc::indoc! {r#"
+    let lines: Vec<String> = indoc! {r#"
         ```powershell
         Get-ChildItem | Where-Object { $_.Length -gt 0 }
         ```
@@ -139,7 +140,7 @@ fn switching_between_engine_grammars_again_allocates_nothing() {
 /// A second pass switches between them again and allocates nothing.
 #[test]
 fn switching_between_fenced_lexers_again_allocates_nothing() {
-    let lines: Vec<String> = indoc::indoc! {r#"
+    let lines: Vec<String> = indoc! {r#"
         ```bat
         for %%f in (*.txt) do (echo %%f)
         ```

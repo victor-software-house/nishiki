@@ -313,7 +313,7 @@ impl DocumentBody {
         index
             .checked_sub(1)
             .and_then(|above| self.lines.get(above))
-            .map_or(State::default(), |line| line.state)
+            .map_or_else(State::default, |line| line.state)
     }
 
     #[inline]

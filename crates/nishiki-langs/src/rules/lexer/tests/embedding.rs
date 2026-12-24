@@ -66,7 +66,7 @@ use crate::scope::TABLES;
     feature = "lang-html",
     feature = "lang-rust"
 ))]
-use crate::scratch;
+use crate::scratch::Scratches;
 
 /// The halt of the rules of [`Named`] that embed.
 /// For [`Rule::Held`] it applies where the embedded text starts, so the
@@ -195,7 +195,7 @@ fn a_rule_that_embeds_from_an_entry_stops_on_its_frame() {
     feature = "lang-html",
     feature = "lang-rust"
 ))]
-fn named_buffers(scratch: &mut scratch::Scratch) -> &mut Scratch<Named> {
+fn named_buffers(scratch: &mut Scratches) -> &mut Scratch<Named> {
     scratch
         .test_grammar
         .get_or_insert_with(|| Box::new(Scratch::<Named>::default()))
@@ -212,7 +212,7 @@ fn lex_deferred_groups() -> (Arena, Vec<Token>, LineReport) {
         .push(ROOT, Named::rule_code(Rule::Root), 0, ROOT)
         .unwrap_or(ROOT);
     let limits = Limits::default();
-    let mut scratch = scratch::Scratch::default();
+    let mut scratch = Scratches::default();
     scratch.core.start_line();
     let mut out = Vec::new();
     let mut report = LineReport::default();
@@ -306,7 +306,7 @@ fn a_language_that_halts_at_once_leaves_the_anchor_where_it_was() {
         .push(ROOT, Named::rule_code(Rule::Root), 0, ROOT)
         .unwrap_or(ROOT);
     let limits = Limits::default();
-    let mut scratch = scratch::Scratch::default();
+    let mut scratch = Scratches::default();
     scratch.core.start_line();
     let mut out = Vec::new();
     let mut report = LineReport::default();
@@ -337,7 +337,7 @@ fn a_hand_over_that_leaves_no_text_stops_where_its_end_holds() {
         .push(ROOT, Named::rule_code(Rule::Root), 0, ROOT)
         .unwrap_or(ROOT);
     let limits = Limits::default();
-    let mut scratch = scratch::Scratch::default();
+    let mut scratch = Scratches::default();
     scratch.core.start_line();
     let mut out = Vec::new();
     let mut report = LineReport::default();
@@ -383,7 +383,7 @@ fn a_rule_that_takes_the_line_feed_starts_its_language_on_the_next_line() {
         .push(ROOT, Named::rule_code(Rule::Root), 0, ROOT)
         .unwrap_or(ROOT);
     let limits = Limits::default();
-    let mut scratch = scratch::Scratch::default();
+    let mut scratch = Scratches::default();
     let mut out = Vec::new();
     let mut report = LineReport::default();
     for text in [">>", "fn"] {
@@ -411,7 +411,7 @@ fn an_end_halt_reads_the_parent_begin_text() {
         .push(ROOT, Named::rule_code(Rule::Root), 0, ROOT)
         .unwrap_or(ROOT);
     let limits = Limits::default();
-    let mut scratch = scratch::Scratch::default();
+    let mut scratch = Scratches::default();
     scratch.core.start_line();
     let mut out = Vec::new();
     let mut report = LineReport::default();
@@ -442,7 +442,7 @@ fn a_rule_that_lists_its_patterns_after_the_language_takes_them_back() {
         .push(ROOT, Named::rule_code(Rule::Root), 0, ROOT)
         .unwrap_or(ROOT);
     let limits = Limits::default();
-    let mut scratch = scratch::Scratch::default();
+    let mut scratch = Scratches::default();
     scratch.core.start_line();
     let mut out = Vec::new();
     let mut report = LineReport::default();

@@ -23,7 +23,7 @@ impl Lexer<'_> {
             return false;
         }
         let span = self.span();
-        let text = &self.line[..self.limit.min(self.line.len())];
+        let text = self.line.get(..self.limit).unwrap_or(self.line);
         let state = html_lexer::start_embedded(self.arena, ROOT);
         let lent = self.facts.steps.lend(self.limits);
         let mut cx = Context::new(
@@ -88,7 +88,7 @@ impl Lexer<'_> {
                 &mut *self.report,
             )
             .with_first_token(self.first_token);
-            let line = Line::new(&self.line[..close], text);
+            let line = Line::new(self.line.get(..close).unwrap_or(self.line), text);
             let (finished, _) =
                 html_lexer::lex_derivative_until(&mut cx, line, state, Span::Capture, None);
             self.facts.steps.take_back(finished);

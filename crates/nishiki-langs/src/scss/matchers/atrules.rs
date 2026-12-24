@@ -214,7 +214,7 @@ impl Lexer<'_> {
     }
 
     /// `(?<=@namespace)\s+(?=url)`.
-    pub(super) fn at_rule_namespace_at0(&mut self, p: usize) -> Option<usize> {
+    pub(super) fn at_rule_namespace_at0(&self, p: usize) -> Option<usize> {
         if !self.after(p, b"@namespace") {
             return None;
         }
@@ -301,7 +301,7 @@ impl Lexer<'_> {
     /// `\b(?:(?:100|[1-9]\d|\d)%|from|to)(?=\s*\{)`.
     /// Each alternative is tried in order, because the first that the
     /// lookahead accepts wins.
-    pub(super) fn at_rule_keyframes_at3_at0(&mut self, p: usize) -> Option<usize> {
+    pub(super) fn at_rule_keyframes_at3_at0(&self, p: usize) -> Option<usize> {
         if self.word_before(p) {
             return None;
         }
@@ -334,7 +334,7 @@ impl Lexer<'_> {
     }
 
     /// `==|!=|<=|>=|[<>]`.
-    pub(super) fn comparison_operators(&mut self, p: usize) -> Option<usize> {
+    pub(super) fn comparison_operators(&self, p: usize) -> Option<usize> {
         [b"==", b"!=", b"<=", b">="]
             .iter()
             .find_map(|op| self.lit(p, *op))
@@ -342,7 +342,7 @@ impl Lexer<'_> {
     }
 
     /// `(==|!=|<=|>=|[<>]|from|to|through)`, with no `\b` around the words.
-    pub(super) fn at_rule_for_at0(&mut self, p: usize) -> Option<usize> {
+    pub(super) fn at_rule_for_at0(&self, p: usize) -> Option<usize> {
         self.comparison_operators(p)
             .or_else(|| self.lit(p, b"from"))
             .or_else(|| self.lit(p, b"to"))
@@ -350,7 +350,7 @@ impl Lexer<'_> {
     }
 
     /// `\b(in|,)\b`.
-    pub(super) fn at_rule_each_at0(&mut self, p: usize) -> Option<usize> {
+    pub(super) fn at_rule_each_at0(&self, p: usize) -> Option<usize> {
         if let Some(end) = self.keyword_out_of_line(p, b"in") {
             return Some(end);
         }
@@ -374,7 +374,7 @@ impl Lexer<'_> {
     }
 
     /// `\b[-\w]+\b`: the run gives characters back until a `\b` follows.
-    pub(super) fn at_rule_forward_at2(&mut self, p: usize) -> Option<usize> {
+    pub(super) fn at_rule_forward_at2(&self, p: usize) -> Option<usize> {
         if !self.boundary(p) {
             return None;
         }

@@ -4,7 +4,9 @@
 //! Those names are made at run time.
 //! The names here are the fixed ones.
 
-crate::scope::scope_table! {
+use crate::scope::scope_table;
+
+scope_table! {
     HTML;
     TextHtmlBasic "text.html.basic"
     TagBegin "punctuation.definition.tag.begin.html"

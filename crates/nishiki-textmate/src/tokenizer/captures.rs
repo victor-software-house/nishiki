@@ -33,29 +33,35 @@ fn push_escaped_backref(out: &mut String, text: &str) {
     }
 }
 
+/// The ASCII digits `text` starts with, and the text after them.
+fn leading_digits(text: &str) -> (&str, &str) {
+    let digits = text.bytes().take_while(u8::is_ascii_digit).count();
+    text.split_at_checked(digits).unwrap_or(("", text))
+}
+
 /// Replaces every `\group` back-reference in `source` with `text`, escaped as
 /// vscode-textmate's `escapeRegExpCharacters` escapes it.
 ///
 /// Back-references to other group numbers stay as written.
+#[must_use]
 pub fn fill_begin_backref(source: &str, group: usize, text: &str) -> String {
     let mut out = String::with_capacity(source.len() + text.len());
     let mut rest = source;
-    while let Some(at) = rest.find('\\') {
-        out.push_str(&rest[..at]);
-        let after = &rest[at + 1..];
-        let digits = after.bytes().take_while(u8::is_ascii_digit).count();
-        if digits == 0 {
+    while let Some((before, after)) = rest.split_once('\\') {
+        out.push_str(before);
+        let (digits, tail) = leading_digits(after);
+        if digits.is_empty() {
             out.push('\\');
             rest = after;
             continue;
         }
-        if after[..digits].parse::<usize>().ok() == Some(group) {
+        if digits.parse::<usize>().ok() == Some(group) {
             push_escaped_backref(&mut out, text);
         } else {
             out.push('\\');
-            out.push_str(&after[..digits]);
+            out.push_str(digits);
         }
-        rest = &after[digits..];
+        rest = tail;
     }
     out.push_str(rest);
     out
@@ -79,23 +85,22 @@ pub fn fill_begin_backref(source: &str, group: usize, text: &str) -> String {
 pub(super) fn fill_backrefs(source: &str, text: &[u8], caps: &GroupSpans, out: &mut String) {
     out.clear();
     let mut rest = source;
-    while let Some(at) = rest.find('\\') {
-        out.push_str(&rest[..at]);
-        let after = &rest[at + 1..];
-        let digits = after.bytes().take_while(u8::is_ascii_digit).count();
-        if digits == 0 {
+    while let Some((before, after)) = rest.split_once('\\') {
+        out.push_str(before);
+        let (digits, tail) = leading_digits(after);
+        if digits.is_empty() {
             out.push('\\');
             rest = after;
             continue;
         }
-        let group = after[..digits]
+        let group = digits
             .parse::<usize>()
             .ok()
             .and_then(|d| caps.get(d).copied().flatten())
             .and_then(|(s, e)| text.get(s..e))
             .unwrap_or_default();
         push_escaped_backref(out, &String::from_utf8_lossy(group));
-        rest = &after[digits..];
+        rest = tail;
     }
     out.push_str(rest);
 }
@@ -118,8 +123,8 @@ const fn js_space(c: char) -> bool {
 
 /// Writes what a `$` in a scope name stands for into `out`: `$1` the text of
 /// group 1, `${1:/downcase}` and `${1:/upcase}` that text in one case.
-/// Returns how many characters of `rest`, which follows the `$`, it took, or
-/// `None`, writing nothing, when the `$` starts no such form.
+/// Returns what follows the form in `rest`, the text after the `$`, or `None`,
+/// writing nothing, when the `$` starts no such form.
 ///
 /// A form whose group the pattern does not have is no such form.
 /// It stays as written, as in vscode-textmate.
@@ -130,14 +135,14 @@ const fn js_space(c: char) -> bool {
 /// Leading dots of a group's text are dropped, since they would make an invalid
 /// scope name. Case is changed a character at a time, which differs from
 /// Shiki's only for a final capital sigma.
-fn dollar(rest: &str, text: &[u8], caps: &GroupSpans, out: &mut String) -> Option<usize> {
+fn dollar<'n>(rest: &'n str, text: &[u8], caps: &GroupSpans, out: &mut String) -> Option<&'n str> {
     let group = |digits: &str| {
         let slot = caps.get(digits.parse::<usize>().ok()?)?;
         Some(slot.and_then(|(s, e)| text.get(s..e).map(String::from_utf8_lossy)))
     };
     if let Some(body) = rest.strip_prefix('{') {
-        let close = body.find('}')?;
-        let (digits, case) = body[..close].split_once(":/")?;
+        let (form, tail) = body.split_once('}')?;
+        let (digits, case) = form.split_once(":/")?;
         let found = group(digits)?;
         let found = found.as_deref().unwrap_or_default().trim_start_matches('.');
         match case {
@@ -145,15 +150,15 @@ fn dollar(rest: &str, text: &[u8], caps: &GroupSpans, out: &mut String) -> Optio
             "upcase" => out.extend(found.chars().flat_map(char::to_uppercase)),
             _ => return None,
         }
-        return Some(close + 2);
+        return Some(tail);
     }
-    let digits = rest.bytes().take_while(u8::is_ascii_digit).count();
-    if digits == 0 {
+    let (digits, tail) = leading_digits(rest);
+    if digits.is_empty() {
         return None;
     }
-    let found = group(&rest[..digits])?;
+    let found = group(digits)?;
     out.push_str(found.as_deref().unwrap_or_default().trim_start_matches('.'));
-    Some(digits)
+    Some(tail)
 }
 
 /// Writes the scope name `name` into `out` with its `$` forms replaced by the
@@ -161,13 +166,12 @@ fn dollar(rest: &str, text: &[u8], caps: &GroupSpans, out: &mut String) -> Optio
 pub(super) fn fill_name(name: &str, text: &[u8], caps: &GroupSpans, out: &mut String) {
     out.clear();
     let mut rest = name;
-    while let Some(at) = rest.find('$') {
-        out.push_str(&rest[..at]);
-        rest = &rest[at + 1..];
-        match dollar(rest, text, caps, out) {
-            Some(taken) => rest = &rest[taken..],
-            None => out.push('$'),
-        }
+    while let Some((before, after)) = rest.split_once('$') {
+        out.push_str(before);
+        rest = dollar(after, text, caps, out).unwrap_or_else(|| {
+            out.push('$');
+            after
+        });
     }
     out.push_str(rest);
 }

@@ -10,6 +10,8 @@
 use std::fmt;
 
 #[cfg(feature = "_textmate")]
+use indoc::indoc;
+#[cfg(feature = "_textmate")]
 use nishiki_core::Limits;
 #[cfg(feature = "_textmate")]
 use nishiki_textmate::__internal::regex::{Context, Programs, Regex, Scratch, fill_begin_backref};
@@ -122,7 +124,12 @@ pub(crate) fn group_readers<G: Grammar>(pattern: G::Pattern) -> Vec<(usize, Grou
     }
     for scopes in lists {
         for &scope in &scopes.list {
-            if let ScopeName::Capture { group, .. } = G::scope(scope) {
+            if let ScopeName::Capture {
+                group,
+                prefix: _,
+                suffix: _,
+            } = G::scope(scope)
+            {
                 readers.push((group, GroupReader::ScopeText));
             }
         }
@@ -155,7 +162,11 @@ pub(crate) fn read_groups<G: Grammar>(pattern: G::Pattern) -> Vec<usize> {
 fn push_fixture_lines(text: &str, out: &mut Vec<(String, bool)>) {
     let source_lines: Vec<&str> = text
         .lines()
-        .filter_map(|record| record.strip_prefix("L ").or((record == "L").then_some("")))
+        .filter_map(|record| {
+            record
+                .strip_prefix("L ")
+                .or_else(|| (record == "L").then_some(""))
+        })
         .collect();
     if let Some((last, init)) = source_lines.split_last() {
         out.extend(init.iter().map(|line| ((*line).to_owned(), true)));
@@ -446,7 +457,7 @@ where
 #[cfg(feature = "_textmate")]
 #[test]
 fn push_fixture_lines_skips_token_records() {
-    let fixture = indoc::indoc! {"
+    let fixture = indoc! {"
         L local x = 1
         T 5 source.lua keyword.local.lua
         T 13 source.lua

@@ -42,6 +42,5 @@ fn a_cut_reads_the_host_tokens_of_its_line() {
     };
     let mut out = vec![token(9), token(3), token(8)];
     cut_tokens(&mut out, 1, 3);
-    let ends: Vec<usize> = out.iter().map(|token| token.end).collect();
-    assert_eq!(ends, [9, 3]);
+    assert_eq!(out, [token(9), token(3)]);
 }

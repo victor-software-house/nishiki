@@ -11,9 +11,10 @@ mod bytes;
 mod tokens;
 
 use std::collections::HashMap;
+use std::error::Error as StdError;
 use std::hash::{Hash, Hasher};
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
-use std::{error, fmt, mem, ptr};
+use std::{fmt, mem, ptr};
 
 use nishiki_core::__internal::arena::Arena;
 use nishiki_core::__internal::highlighter::{LinkableSyntax, SealedSyntax, lex_line};
@@ -55,8 +56,7 @@ impl Grammar {
             return Ok(Self(compiled));
         }
         let compiled = compile(json).map_err(|error| GrammarError(Reason::Compile(error)))?;
-        let mut grammars = loaded_grammars();
-        let interned = grammars
+        let interned = *loaded_grammars()
             .json
             .entry(json.into())
             .or_insert_with(|| Box::leak(Box::new(compiled)));
@@ -77,8 +77,7 @@ impl Grammar {
             return Ok(Self(compiled));
         }
         let compiled = bytes::read(bytes).map_err(GrammarError)?;
-        let mut grammars = loaded_grammars();
-        let interned = grammars
+        let interned = *loaded_grammars()
             .bytes
             .entry(bytes.into())
             .or_insert_with(|| Box::leak(Box::new(compiled)));
@@ -283,8 +282,11 @@ impl GrammarError {
         match &self.0 {
             Reason::Compile(_) => GrammarErrorReason::Compile,
             Reason::NotGrammarBytes => GrammarErrorReason::InvalidFormat,
-            Reason::Version { .. } => GrammarErrorReason::UnsupportedVersion,
-            Reason::Malformed { .. } => GrammarErrorReason::Malformed,
+            Reason::Version {
+                found: _,
+                expected: _,
+            } => GrammarErrorReason::UnsupportedVersion,
+            Reason::Malformed { at: _ } => GrammarErrorReason::Malformed,
             Reason::Link(_) => GrammarErrorReason::Link,
         }
     }
@@ -328,12 +330,17 @@ impl fmt::Display for GrammarError {
     }
 }
 
-impl error::Error for GrammarError {
-    fn source(&self) -> Option<&(dyn error::Error + 'static)> {
+impl StdError for GrammarError {
+    fn source(&self) -> Option<&(dyn StdError + 'static)> {
         match &self.0 {
             Reason::Compile(error) => Some(error),
             Reason::Link(error) => Some(error),
-            Reason::NotGrammarBytes | Reason::Version { .. } | Reason::Malformed { .. } => None,
+            Reason::NotGrammarBytes
+            | Reason::Version {
+                found: _,
+                expected: _,
+            }
+            | Reason::Malformed { at: _ } => None,
         }
     }
 }
@@ -489,6 +496,7 @@ fn linked_table(
     ) {
         Ok(linked) => {
             *table = Some(linked);
+            drop(table);
             Ok(linked)
         }
         Err(error) => {
@@ -500,6 +508,8 @@ fn linked_table(
             {
                 tables.remove(&key);
             }
+            drop(tables);
+            drop(table);
             Err(GrammarError(Reason::Link(error)))
         }
     }

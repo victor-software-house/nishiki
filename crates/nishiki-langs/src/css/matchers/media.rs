@@ -96,13 +96,13 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `\.`
-    pub(in crate::css) fn layer_name_list_at2(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn layer_name_list_at2(&self, p: usize) -> Option<usize> {
         self.lit(p, b".")
     }
 
     /// A name: `[-A-Z_a-z[^\x00-\x7F]](?:[-0-9A-Z_a-z[^\x00-\x7F]]|\\(?:\h{1,
     /// 6}|.))*`
-    pub(in crate::css) fn layer_name_list_at3(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn layer_name_list_at3(&self, p: usize) -> Option<usize> {
         self.name_end(p)
     }
 
@@ -114,20 +114,20 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `(?=\s*[^;{])`
-    pub(in crate::css) fn media_query_list(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn media_query_list(&self, p: usize) -> Option<usize> {
         let after = self.spaces(p);
         let ok = (after <= self.lim() && !matches!(self.at(after), b';' | b'{')) || after > p;
         ok.then_some(p)
     }
 
     /// `(?=\s*[;{])`
-    pub(in crate::css) fn media_query_list_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn media_query_list_end(&self, p: usize) -> Option<usize> {
         let after = self.spaces(p);
         (matches!(self.at(after), b';' | b'{') && after < self.lim()).then_some(p)
     }
 
     /// `\G`
-    pub(in crate::css) fn media_query(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn media_query(&self, p: usize) -> Option<usize> {
         (self.g && p == self.pos).then_some(p)
     }
 
@@ -180,17 +180,17 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `only`
-    pub(in crate::css) fn media_query_at3(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn media_query_at3(&self, p: usize) -> Option<usize> {
         self.media_logical(p, "only")
     }
 
     /// `not`
-    pub(in crate::css) fn media_query_at4(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn media_query_at4(&self, p: usize) -> Option<usize> {
         self.media_logical(p, "not")
     }
 
     /// `(?i)(?<=\s|^|\*/|\))and(?=\s|/\*|$)`
-    pub(in crate::css) fn media_query_at5(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn media_query_at5(&self, p: usize) -> Option<usize> {
         if !self.behind_blank_or_comment(p, b")") {
             return None;
         }
@@ -199,7 +199,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `,(?:(?:\s*,)+|(?=\s*[);{]))`
-    pub(in crate::css) fn media_query_at6(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn media_query_at6(&self, p: usize) -> Option<usize> {
         self.lit(p, b",")?;
         let mut end = p + 1;
         let mut commas = 0;
@@ -298,7 +298,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `(?i)(?<=^|[:\s]|\*/)(?:portrait|...)(?=[)\s]|$)`
-    pub(in crate::css) fn media_feature_keywords(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn media_feature_keywords(&self, p: usize) -> Option<usize> {
         if !self.behind_blank_or_comment(p, b":") {
             return None;
         }
@@ -309,12 +309,12 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `:`
-    pub(in crate::css) fn media_query_at8_at2(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn media_query_at8_at2(&self, p: usize) -> Option<usize> {
         self.lit(p, b":")
     }
 
     /// `>=|<=|[<=>]`
-    pub(in crate::css) fn media_query_at8_at3(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn media_query_at8_at3(&self, p: usize) -> Option<usize> {
         self.lit(p, b">=")
             .or_else(|| self.lit(p, b"<="))
             .or_else(|| matches!(self.s.get(p), Some(b'<' | b'=' | b'>')).then_some(p + 1))
@@ -350,17 +350,17 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `and`
-    pub(in crate::css) fn feature_query_operators_at0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn feature_query_operators_at0(&self, p: usize) -> Option<usize> {
         self.feature_operator(p, "and")
     }
 
     /// `not`
-    pub(in crate::css) fn feature_query_operators_at1(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn feature_query_operators_at1(&self, p: usize) -> Option<usize> {
         self.feature_operator(p, "not")
     }
 
     /// `or`
-    pub(in crate::css) fn feature_query_operators_at2(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn feature_query_operators_at2(&self, p: usize) -> Option<usize> {
         self.feature_operator(p, "or")
     }
 }

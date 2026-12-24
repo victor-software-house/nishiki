@@ -98,7 +98,7 @@ impl Lexer<'_> {
         let stop = self.s[body.min(self.lim())..]
             .iter()
             .position(|&b| b == b'(')
-            .map_or(self.lim(), |i| body + i);
+            .map_or_else(|| self.lim(), |i| body + i);
         let close = self.s[body.min(stop)..stop]
             .iter()
             .rposition(|&b| b == b')')?

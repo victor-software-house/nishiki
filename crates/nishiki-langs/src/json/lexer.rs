@@ -318,14 +318,14 @@ impl<'a, H: Mode<'a>> Lexer<'a, H> {
             }
         }
         match self.top() {
-            Rule::Top => self.value(p, b).unwrap_or(p + self.width_at(p)),
+            Rule::Top => self.value(p, b).unwrap_or_else(|| p + self.width_at(p)),
             Rule::Array => self.in_array(p, b),
             Rule::Object => self.in_object(p, b),
             Rule::Pair | Rule::Key | Rule::String | Rule::Block | Rule::Doc => self.in_pair(p, b),
         }
     }
 
-    fn skip_space(&mut self, mut p: usize) -> usize {
+    fn skip_space(&self, mut p: usize) -> usize {
         let from = p;
         while p < self.s.len() {
             let width = if self.s[p] < 0x80 {

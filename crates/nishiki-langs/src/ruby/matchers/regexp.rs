@@ -127,7 +127,7 @@ impl Lexer<'_> {
     }
 
     /// `\[(?:\^?])?`: the start of a character class.
-    pub(in crate::ruby) fn regexp_class_start(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn regexp_class_start(&self, p: usize) -> Option<usize> {
         let open = self.lit(p, b"[")?;
         let caret = open + usize::from(self.byte_in(open, |b| b == b'^'));
         if self.byte_in(caret, |b| b == b']') { Some(caret + 1) } else { Some(open) }
@@ -156,12 +156,12 @@ impl Lexer<'_> {
     }
 
     /// `$\n?`
-    pub(in crate::ruby) fn line_end_and_feed(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn line_end_and_feed(&self, p: usize) -> Option<usize> {
         self.at_eol(p).then(|| self.newline_end(p))
     }
 
     /// `\n`
-    pub(in crate::ruby) fn line_feed(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn line_feed(&self, p: usize) -> Option<usize> {
         (p == self.lim() && self.nl).then_some(p + 1)
     }
 

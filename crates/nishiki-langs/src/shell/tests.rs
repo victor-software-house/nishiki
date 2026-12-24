@@ -20,7 +20,7 @@ fn lex_with_states(text: &str) -> (Vec<Row>, Vec<State>) {
         for token in &tokens {
             let mut scopes: Vec<String> = highlighter
                 .scopes(token.stack())
-                .map(ToString::to_string)
+                .map(str::to_owned)
                 .collect();
             scopes.reverse();
             row.push((line[start..token.end()].to_owned(), scopes));

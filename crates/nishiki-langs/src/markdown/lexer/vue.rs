@@ -16,6 +16,7 @@ use crate::arena::{Arena, ROOT};
 use crate::html as html_lexer;
 use crate::language::{Context, Halt, Line, StopReason, Stopped};
 use crate::limits::Finished;
+use crate::vue::VueWhile;
 use crate::{Language, Token, vue};
 
 impl Lexer<'_> {
@@ -101,7 +102,8 @@ impl Lexer<'_> {
             content,
             carried,
             state: kept,
-            ..
+            name: _,
+            saved_anchor: _,
         }) = self.frames.last()
         else {
             return;
@@ -419,12 +421,10 @@ enum WhileOutcome {
 ///   block on a whitespace-only line).
 fn vue_state_while(cx: &Cx<'_>, arena: &Arena, state: u32, pos: usize) -> WhileOutcome {
     match vue::while_state(arena, state) {
-        vue::VueWhile::None => WhileOutcome::None,
-        vue::VueWhile::Script if vue::script_while_holds(cx.line, pos) => {
-            WhileOutcome::Matched(pos)
-        }
-        vue::VueWhile::Script => WhileOutcome::Failed,
-        vue::VueWhile::Markdown(md_state) => markdown_state_while(cx, arena, md_state, pos),
+        VueWhile::None => WhileOutcome::None,
+        VueWhile::Script if vue::script_while_holds(cx.line, pos) => WhileOutcome::Matched(pos),
+        VueWhile::Script => WhileOutcome::Failed,
+        VueWhile::Markdown(md_state) => markdown_state_while(cx, arena, md_state, pos),
     }
 }
 

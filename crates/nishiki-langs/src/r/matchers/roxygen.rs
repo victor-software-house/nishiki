@@ -1,7 +1,7 @@
 //! Roxygen comments: their lead, their tags, their Markdown, their LaTeX and
 //! their `@examples` blocks.
 
-use memchr::memmem;
+use memchr::{memchr, memmem};
 
 use super::super::engine::Lexer;
 use crate::rules::Chars;
@@ -170,7 +170,7 @@ impl Lexer<'_> {
 
     /// `(\s+|^)(__.+?__)\b`: bold words.
     /// The lazy `.+?` stops at the first `__` with a boundary after it.
-    pub(super) fn markdown_bold_words(&mut self, p: usize) -> Option<usize> {
+    pub(super) fn markdown_bold_words(&self, p: usize) -> Option<usize> {
         let open = self.emphasis_lead(p)?;
         if !self.starts(open, b"__") || open + 2 >= self.lim() {
             return None;
@@ -192,7 +192,7 @@ impl Lexer<'_> {
     /// The lazy repetition tries the closing `_` first at each place.
     /// A `_` that no boundary follows cannot close, and no unit can take it,
     /// so the match fails there.
-    pub(super) fn markdown_italic_words(&mut self, p: usize) -> Option<usize> {
+    pub(super) fn markdown_italic_words(&self, p: usize) -> Option<usize> {
         let open = self.emphasis_lead(p)?;
         if self.at(open) != b'_' || self.at(open + 1) == b'_' || !self.avail(open + 1) {
             return None;
@@ -288,7 +288,7 @@ impl Lexer<'_> {
         if self.at(p) != b'<' {
             return None;
         }
-        let close = p + 1 + memchr::memchr(b'>', self.text(p + 1, self.lim()))?;
+        let close = p + 1 + memchr(b'>', self.text(p + 1, self.lim()))?;
         self.spend(close - p);
         self.capture(1, p, p + 1);
         self.capture(2, p + 1, close);

@@ -10,6 +10,7 @@ use nishiki::unstable::codegen::tables::{Act, Pattern, Rule, Tables};
 
 use super::csharp_how::{How, format_how, how_of};
 use super::flatten_shipped;
+use crate::File;
 use crate::emit::simple::{
     ScopeRow, ScopeTemplate, collect_simple_scopes, max_capture_group, render_scope_file,
     root_first_order, write_end_and_backref, write_pattern_slice_field,
@@ -23,11 +24,11 @@ use crate::emit::{
 };
 use crate::error::Error;
 use crate::format::{scope_ident_parts, short_doc};
-use crate::{File, languages};
+use crate::languages::csharp::CSHARP;
 
 /// Generates `csharp/scope.rs` and `csharp/grammar.rs`.
 pub(super) fn files(root: &Path) -> Result<Vec<File>, Error> {
-    let (grammar_scope, tables) = flatten_shipped(root, &languages::csharp::CSHARP)?;
+    let (grammar_scope, tables) = flatten_shipped(root, &CSHARP)?;
     let scopes = collect_simple_scopes("csharp", &tables, &[], &grammar_scope, csharp_scope_ident)?;
     let scope_text = emit_scope_file(&scopes)?;
     let grammar_text = emit_grammar_file(&tables, &scopes)?;
@@ -45,7 +46,7 @@ pub(super) fn files(root: &Path) -> Result<Vec<File>, Error> {
 
 /// Flattened C# tables for `blank_runs` and `starts` checks.
 pub(super) fn tables(root: &Path) -> Result<Tables, Error> {
-    Ok(flatten_shipped(root, &languages::csharp::CSHARP)?.1)
+    Ok(flatten_shipped(root, &CSHARP)?.1)
 }
 
 /// Derives a C# scope identifier, correcting the grammar's misspelled word.

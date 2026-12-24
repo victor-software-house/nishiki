@@ -30,7 +30,8 @@ mod resolve;
 mod tables;
 
 use std::collections::HashMap;
-use std::{error, fmt};
+use std::error::Error;
+use std::fmt;
 
 use nishiki_core::HandOffTarget;
 
@@ -116,7 +117,7 @@ impl fmt::Display for LinkError {
     }
 }
 
-impl error::Error for LinkError {}
+impl Error for LinkError {}
 
 /// Links `root` with the grammars of `set` into the engine's tables.
 ///

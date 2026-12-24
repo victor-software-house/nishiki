@@ -14,7 +14,7 @@ use super::extras::{
 use super::template::{close_block, push_embed_map_or, write_indented, write_match_method};
 use super::{
     EmitSpec, EnumLint, RuleOrder, ScopeFormat, build_arms, is_gated_pattern, resolve_spec_embed,
-    scope_list_len, write_scope_list, write_scope_list_at,
+    scope_list_len, simple, write_scope_list, write_scope_list_at,
 };
 use crate::format::{pack_variants, short_doc};
 
@@ -314,7 +314,7 @@ fn write_rule_def(
     }
     buf.push_str("                patterns: &[");
     let count = patterns.len();
-    let single_len = super::simple::pattern_inline_len(&patterns, tables);
+    let single_len = simple::pattern_inline_len(&patterns, tables);
     if count == 0 || 16 + 12 + single_len + 4 <= 100 {
         for (i, &idx) in patterns.iter().enumerate() {
             let sep = if i > 0 { ", " } else { "" };

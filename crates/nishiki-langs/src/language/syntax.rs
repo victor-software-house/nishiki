@@ -1,8 +1,9 @@
 //! `nishiki-core` trait implementations, formatting, parsing, and optional
 //! `serde` support for [`Language`].
 
+use std::error::Error;
+use std::fmt;
 use std::str::FromStr;
-use std::{error, fmt};
 
 #[cfg(feature = "_textmate")]
 use nishiki_core::{HandOff, HandOffTarget};
@@ -14,7 +15,7 @@ use crate::arena::Arena;
 use crate::highlighter::{DirectSyntax, LanguageSyntax, SealedSyntax, lex_line};
 use crate::limits::LineReport;
 use crate::scope::TABLES;
-use crate::scratch::Scratch;
+use crate::scratch::Scratches;
 use crate::{Highlighter, State, Syntax, Token};
 
 /// Error returned when [`Language::from_str`] does not recognize a language
@@ -38,7 +39,7 @@ impl fmt::Display for ParseLanguageError {
     }
 }
 
-impl error::Error for ParseLanguageError {}
+impl Error for ParseLanguageError {}
 
 impl fmt::Display for Language {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -88,7 +89,7 @@ impl Syntax for Language {}
 
 impl SealedSyntax for Language {
     type Lexer = Self;
-    type Scratch = Scratch;
+    type Scratch = Scratches;
 
     #[inline]
     fn scope_tables(_: Self) -> &'static [&'static [&'static str]] {

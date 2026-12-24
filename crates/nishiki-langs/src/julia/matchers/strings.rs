@@ -1,5 +1,7 @@
 //! Strings, string macros, commands and their escapes and interpolations.
 
+use memchr::memchr;
+
 use super::super::chars::interpolated_start;
 use super::super::engine::Lexer;
 use crate::classes::{is_digit, is_space, is_word};
@@ -120,7 +122,7 @@ impl Lexer<'_> {
         }
         let start = interpolated_start(self.s, p + 1)?;
         let rest = self.rest_end(start);
-        let dollar = memchr::memchr(b'$', self.s.get(start..rest)?);
+        let dollar = memchr(b'$', self.s.get(start..rest)?);
         Some(dollar.map_or(rest, |k| start + k))
     }
 

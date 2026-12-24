@@ -103,7 +103,7 @@ impl Lexer<'_> {
                 };
                 let stop = (start..self.lim())
                     .find(|&i| self.starts(i, interpolation))
-                    .unwrap_or(self.lim());
+                    .unwrap_or_else(|| self.lim());
                 self.spend(stop - start);
                 let best = (start..=stop).rev().find(|&i| self.starts(i, br#"""""#));
                 let known = Stop {
@@ -139,41 +139,35 @@ impl Lexer<'_> {
     ///
     /// `.+` takes the rest of the line and gives back to the last `"""`
     /// that leaves it one character.
-    pub(in crate::swift) fn rx_literals_string_at_0_at_0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_literals_string_at_0_at_0(&self, p: usize) -> Option<usize> {
         if !(self.g && p == self.pos) || p >= self.lim() {
             return None;
         }
         Some(
             self.last_triple()
                 .filter(|&end| end > p)
-                .unwrap_or(self.lim()),
+                .unwrap_or_else(|| self.lim()),
         )
     }
 
     /// `\\\s*\n`, for `LiteralsStringAt0At1`.
-    pub(in crate::swift) fn rx_literals_string_at_0_at_1(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_literals_string_at_0_at_1(&self, p: usize) -> Option<usize> {
         self.continuation(p, b"\\")
     }
 
     /// `\S((?!\\\().)*(?=""")`, for `LiteralsStringAt0At3`.
-    pub(in crate::swift) fn rx_literals_string_at_0_at_3(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_literals_string_at_0_at_3(&self, p: usize) -> Option<usize> {
         self.string_text_before_triple(p, StringLiteral::Plain)
     }
 
     /// `\\["'0\\nrt]`, for `LiteralsStringStringGutsAt0`.
-    pub(in crate::swift) fn rx_literals_string_string_guts_at_0(
-        &mut self,
-        p: usize,
-    ) -> Option<usize> {
+    pub(in crate::swift) fn rx_literals_string_string_guts_at_0(&self, p: usize) -> Option<usize> {
         let end = self.lit(p, b"\\")?;
         (self.at(end) != b'\n' && b"\"'0\\nrt".contains(&self.at(end))).then_some(end + 1)
     }
 
     /// `\\u\{\h{1,8}}`, for `LiteralsStringStringGutsAt1`.
-    pub(in crate::swift) fn rx_literals_string_string_guts_at_1(
-        &mut self,
-        p: usize,
-    ) -> Option<usize> {
+    pub(in crate::swift) fn rx_literals_string_string_guts_at_1(&self, p: usize) -> Option<usize> {
         let end = self.lit(p, b"\\u{")?;
         self.unicode_escape_end(end)
     }
@@ -211,10 +205,7 @@ impl Lexer<'_> {
     }
 
     /// `\\.`, for `LiteralsStringStringGutsAt3`.
-    pub(in crate::swift) fn rx_literals_string_string_guts_at_3(
-        &mut self,
-        p: usize,
-    ) -> Option<usize> {
+    pub(in crate::swift) fn rx_literals_string_string_guts_at_3(&self, p: usize) -> Option<usize> {
         let after = self.lit(p, b"\\")?;
         self.any_char(after)
     }
@@ -239,18 +230,18 @@ impl Lexer<'_> {
     }
 
     /// `\\#\s*\n`, for `LiteralsStringAt1At1`.
-    pub(in crate::swift) fn rx_literals_string_at_1_at_1(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_literals_string_at_1_at_1(&self, p: usize) -> Option<usize> {
         self.continuation(p, b"\\#")
     }
 
     /// `\S((?!\\#\().)*(?=""")`, for `LiteralsStringAt1At3`.
-    pub(in crate::swift) fn rx_literals_string_at_1_at_3(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_literals_string_at_1_at_3(&self, p: usize) -> Option<usize> {
         self.string_text_before_triple(p, StringLiteral::Raw)
     }
 
     /// `\\#["'0\\nrt]`, for `LiteralsStringRawStringGutsAt0`.
     pub(in crate::swift) fn rx_literals_string_raw_string_guts_at_0(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         let end = self.lit(p, b"\\#")?;
@@ -259,7 +250,7 @@ impl Lexer<'_> {
 
     /// `\\#u\{\h{1,8}}`, for `LiteralsStringRawStringGutsAt1`.
     pub(in crate::swift) fn rx_literals_string_raw_string_guts_at_1(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         let end = self.lit(p, b"\\#u{")?;
@@ -278,7 +269,7 @@ impl Lexer<'_> {
 
     /// `\\#.`, for `LiteralsStringRawStringGutsAt3`.
     pub(in crate::swift) fn rx_literals_string_raw_string_guts_at_3(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         let after = self.lit(p, b"\\#")?;
@@ -334,7 +325,7 @@ impl Lexer<'_> {
 
     /// `[\n\r]`, for `LiteralsStringAt3At0`, `LiteralsStringAt4At0`,
     /// `LiteralsStringAt5At0`.
-    pub(in crate::swift) fn rx_literals_string_at_3_at_0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_literals_string_at_3_at_0(&self, p: usize) -> Option<usize> {
         matches!(self.at(p), b'\n' | b'\r').then_some(p + 1)
     }
 

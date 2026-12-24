@@ -26,7 +26,8 @@ mod json;
 pub(crate) mod link;
 
 use std::borrow::Cow;
-use std::{error, fmt};
+use std::error::Error;
+use std::fmt;
 
 use json::Json;
 
@@ -144,8 +145,8 @@ impl fmt::Display for CompileError {
     }
 }
 
-impl error::Error for CompileError {
-    fn source(&self) -> Option<&(dyn error::Error + 'static)> {
+impl Error for CompileError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
             Self::Json(error) => Some(error),
             Self::NoScope => None,

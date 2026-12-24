@@ -17,12 +17,12 @@ impl Lexer<'_> {
     }
 
     /// `<<=|%=|&{1,2}=|\*=|\*\*=|\+=|-=|\^=|\|{1,2}=|<<`
-    pub(in crate::ruby) fn assignment_operator(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn assignment_operator(&self, p: usize) -> Option<usize> {
         self.first_of(p, ASSIGNMENTS)
     }
 
     /// `<=>|<(?![<=])|>(?![<=>])|<=|>=|===?|=~|!=|!~|(?<=[\t ])\?`
-    pub(in crate::ruby) fn comparison(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn comparison(&self, p: usize) -> Option<usize> {
         if self.starts(p, b"<=>") {
             return Some(p + 3);
         }
@@ -39,7 +39,7 @@ impl Lexer<'_> {
     }
 
     /// `(?<=^|[\t !])!|&&|\|\||\^`
-    pub(in crate::ruby) fn logical_operator(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn logical_operator(&self, p: usize) -> Option<usize> {
         let bang = self.byte_in(p, |b| b == b'!')
             && (p == 0
                 || self
@@ -89,22 +89,22 @@ impl Lexer<'_> {
     }
 
     /// `([%\&]|\*\*|[-*+/])`
-    pub(in crate::ruby) fn arithmetic(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn arithmetic(&self, p: usize) -> Option<usize> {
         self.first_of(p, &[b"%", b"&", b"**", b"-", b"*", b"+", b"/"])
     }
 
     /// `[|~]|>>`
-    pub(in crate::ruby) fn bitwise(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn bitwise(&self, p: usize) -> Option<usize> {
         self.first_of(p, &[b"|", b"~", b">>"])
     }
 
     /// `[()]`
-    pub(in crate::ruby) fn paren(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn paren(&self, p: usize) -> Option<usize> {
         self.first_of(p, &[b"(", b")"])
     }
 
     /// A backtick that no `.` precedes: `` (?<!\.)` ``.
-    pub(in crate::ruby) fn command_start(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn command_start(&self, p: usize) -> Option<usize> {
         (!self.prev_is(p, b'.'))
             .then(|| self.lit(p, b"`"))
             .flatten()

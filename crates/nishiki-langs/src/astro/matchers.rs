@@ -480,7 +480,7 @@ impl Lexer<'_> {
         }
         let close = (name..self.lim())
             .find(|&q| self.at(q) == b'>')
-            .unwrap_or(self.lim() + 1);
+            .unwrap_or_else(|| self.lim() + 1);
         self.spend((close - name) / 8);
         let last = (name + 1..close)
             .rev()

@@ -17,6 +17,8 @@ mod operators;
 mod strings;
 mod words;
 
+use annotations::SiteForm;
+
 use super::engine::Lexer;
 use super::grammar::Pattern;
 use crate::rules::Chars;
@@ -61,8 +63,8 @@ impl Lexer<'_> {
             Pattern::NullLiteral => self.word_in(p, &[b"null"]),
 
             Pattern::AnnotationSimple => self.annotation_simple(p),
-            Pattern::AnnotationSiteList => self.annotation_site(p, annotations::SiteForm::List),
-            Pattern::AnnotationSite => self.annotation_site(p, annotations::SiteForm::Single),
+            Pattern::AnnotationSiteList => self.annotation_site(p, SiteForm::List),
+            Pattern::AnnotationSite => self.annotation_site(p, SiteForm::Single),
             Pattern::AnnotationSiteListEnd => self.lit(p, b"]"),
             Pattern::UnescapedAnnotation => self.unescaped_annotation(p),
 

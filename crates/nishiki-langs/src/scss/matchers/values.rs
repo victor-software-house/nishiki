@@ -132,7 +132,7 @@ fn arithmetic(b: u8) -> bool {
 impl Lexer<'_> {
     /// `(?=\$[-\w]+\s*:)`: the name cannot give back a character that would
     /// be white space or the colon.
-    pub(super) fn variable_setting(&mut self, p: usize) -> Option<usize> {
+    pub(super) fn variable_setting(&self, p: usize) -> Option<usize> {
         if self.at(p) != b'$' {
             return None;
         }
@@ -142,7 +142,7 @@ impl Lexer<'_> {
     }
 
     /// `\$[-\w]+(?=\s*:)`.
-    pub(super) fn variable_setting_at0(&mut self, p: usize) -> Option<usize> {
+    pub(super) fn variable_setting_at0(&self, p: usize) -> Option<usize> {
         if self.at(p) != b'$' {
             return None;
         }
@@ -152,7 +152,7 @@ impl Lexer<'_> {
     }
 
     /// `\n`: the line feed that ends the line.
-    pub(super) fn comment_line_end(&mut self, p: usize) -> Option<usize> {
+    pub(super) fn comment_line_end(&self, p: usize) -> Option<usize> {
         (p == self.lim() && self.nl).then_some(p + 1)
     }
 
@@ -193,7 +193,7 @@ impl Lexer<'_> {
 
     /// `(\$|--)[-0-9A-Z_a-z]+\b`: the name gives characters back until a
     /// `\b` follows.
-    pub(super) fn variables_at1(&mut self, p: usize) -> Option<usize> {
+    pub(super) fn variables_at1(&self, p: usize) -> Option<usize> {
         let start = if self.at(p) == b'$' { p + 1 } else { self.lit(p, b"--")? };
         if !matches!(self.at(start), b'-' | b'_' | b'0'..=b'9' | b'A'..=b'Z' | b'a'..=b'z') {
             return None;
@@ -213,7 +213,7 @@ impl Lexer<'_> {
     /// `\\(\h{1,6}|.)`: a backslash and up to six hex digits.
     /// Otherwise it is a backslash and one character that is not the line
     /// feed.
-    pub(super) fn string_single_at0(&mut self, p: usize) -> Option<usize> {
+    pub(super) fn string_single_at0(&self, p: usize) -> Option<usize> {
         if self.at(p) != b'\\' {
             return None;
         }
@@ -277,7 +277,7 @@ impl Lexer<'_> {
     }
 
     /// `[-*+/](?!\s*[-*+/])`.
-    pub(super) fn operators(&mut self, p: usize) -> Option<usize> {
+    pub(super) fn operators(&self, p: usize) -> Option<usize> {
         if !arithmetic(self.at(p)) {
             return None;
         }
@@ -287,7 +287,7 @@ impl Lexer<'_> {
 
     /// `[^\t "'),]+`.
     /// It takes the line feed too.
-    pub(super) fn parameters_at4(&mut self, p: usize) -> Option<usize> {
+    pub(super) fn parameters_at4(&self, p: usize) -> Option<usize> {
         let mut end = self.skip(p, |b| {
             !matches!(b, b'\t' | b' ' | b'"' | b'\'' | b')' | b',')
         });
@@ -309,13 +309,13 @@ impl Lexer<'_> {
     }
 
     /// `(?<![-a-z])(?=[-a-z])`.
-    pub(super) fn at_rule_media_at0_at4_at0(&mut self, p: usize) -> Option<usize> {
+    pub(super) fn at_rule_media_at0_at4_at0(&self, p: usize) -> Option<usize> {
         let name = |b: u8| b == b'-' || b.is_ascii_lowercase();
         (name(self.at(p)) && !self.prev(p).is_some_and(name)).then_some(p)
     }
 
     /// `$|(?![-a-z])`.
-    pub(super) fn at_rule_media_at0_at4_at0_end(&mut self, p: usize) -> Option<usize> {
+    pub(super) fn at_rule_media_at0_at4_at0_end(&self, p: usize) -> Option<usize> {
         let name = |b: u8| b == b'-' || b.is_ascii_lowercase();
         (self.at_eol(p) || !name(self.at(p))).then_some(p)
     }

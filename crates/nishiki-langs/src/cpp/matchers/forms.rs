@@ -3,7 +3,7 @@
 
 use super::super::engine::Lexer;
 use super::super::few::Few;
-use super::chars::is_space;
+use super::chars::{is_space, is_word};
 use super::gaps::{Gap, GapForm};
 use crate::cpp::keys::{PRIMITIVE_KEYS, STDINT_KEYS};
 use crate::rules::Chars;
@@ -230,7 +230,7 @@ impl Lexer<'_> {
         let with_tail = |part: Captures| Some((part, self.template_parameter_tail(part.0)?));
         let name = self
             .ident_ends(at)
-            .find_map(|end| with_tail((end, [(3, at, end)].into_iter().collect())));
+            .find_map(|end| with_tail((end, Few::from_iter([(3, at, end)]))));
         if name.is_some() {
             return name;
         }
@@ -623,7 +623,7 @@ impl Lexer<'_> {
         let prev = self.ch_before(p);
         let plain = (p == 0 || prev.is_some_and(|c| !is_space(c)))
             && !prev.is_some_and(|c| {
-                matches!(c, ']' | '"' | '&' | ')' | '*' | '>' | '[') || super::chars::is_word(c)
+                matches!(c, ']' | '"' | '&' | ')' | '*' | '>' | '[') || is_word(c)
             });
         let after_return = self.ends_with_at(p, b"return") && (p == 6 || !self.word_before(p - 6));
         if !plain && !after_return {

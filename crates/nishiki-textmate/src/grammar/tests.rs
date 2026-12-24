@@ -1,6 +1,6 @@
 use std::sync::{Arc, PoisonError, mpsc};
 use std::time::Duration;
-use std::{ptr, thread};
+use std::{iter, ptr, thread};
 
 use indoc::indoc;
 use nishiki_core::__internal::arena::Arena;
@@ -10,6 +10,8 @@ use nishiki_core::__internal::limits::Finished;
 use nishiki_core::{HandOffTarget, Highlighter, Stack, State, SyntaxIdentity, Token};
 use rstest::rstest;
 
+#[cfg(feature = "format")]
+use super::tokens;
 use super::{
     Grammar, Grammars, LINKED_TABLES, LinkKey, Reason, bytes, linked_table, static_grammar,
 };
@@ -162,7 +164,7 @@ fn a_grammar_from_bytes_equals_the_grammar_from_json() {
 #[test]
 fn one_set_links_once() {
     let grammar = Grammar::from_json(DEMO).unwrap();
-    let set: Grammars = [grammar].into_iter().collect();
+    let set: Grammars = iter::once(grammar).collect();
     let first = Highlighter::for_grammar(grammar, &set).unwrap();
     let second = Highlighter::for_grammar(grammar, &set).unwrap();
     assert!(ptr::eq(first.lexer().table, second.lexer().table));
@@ -323,8 +325,11 @@ fn a_failed_link_keeps_no_entry() {
         matches!(failed.0, Reason::Link(LinkError::NoHalt("no-halt-demo"))),
         "{failed:?}"
     );
-    let tables = LINKED_TABLES.lock().unwrap();
-    assert!(!tables.contains_key(&LinkKey::new(grammar, &set)));
+    let kept = LINKED_TABLES
+        .lock()
+        .unwrap()
+        .contains_key(&LinkKey::new(grammar, &set));
+    assert!(!kept);
 }
 
 /// A reversed interval such as `{1,0}` repeats at most once, possessively.
@@ -421,7 +426,7 @@ fn a_rule_index_out_of_range_fails() {
     grammar.patterns.to_mut().push(count);
     assert!(matches!(
         bytes::read(&bytes::write(&grammar)),
-        Err(Reason::Malformed { .. })
+        Err(Reason::Malformed { at: _ })
     ));
 }
 
@@ -444,7 +449,7 @@ fn a_repository_out_of_order_fails() {
     grammar.rules.to_mut().push(UnlinkedRule::default());
     assert!(matches!(
         bytes::read(&bytes::write(&grammar)),
-        Err(Reason::Malformed { .. })
+        Err(Reason::Malformed { at: _ })
     ));
     grammar
         .repository
@@ -526,7 +531,7 @@ fn every_engine_grammar_writes_rust_that_parses() {
             continue;
         }
         let grammar = Grammar::from_json(&fs::read_to_string(&path).unwrap()).unwrap();
-        let file = super::tokens::static_file(grammar);
+        let file = tokens::static_file(grammar);
         assert!(syn::parse2::<syn::File>(file).is_ok(), "{}", path.display());
         grammars += 1;
     }
@@ -571,7 +576,15 @@ fn distinct_hand_off_callbacks_with_same_identity_do_not_collide() {
             state,
             arena,
             out,
-            ..
+            scratch: _,
+            core: _,
+            limits: _,
+            report: _,
+            first_token: _,
+            host_scope: _,
+            before: _,
+            after: _,
+            no_halts: _,
         } = call;
         let stack = arena
             .named_scope(name)

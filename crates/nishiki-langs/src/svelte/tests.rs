@@ -1,11 +1,12 @@
 use indoc::indoc;
 use rstest::rstest;
 
+use crate::Language;
 use crate::test_support::leaves::{LeafRow, leaf_in, merge_by_leaf};
-use crate::{Language, test_support};
+use crate::test_support::rows;
 
 fn lex(line: &str) -> LeafRow {
-    merge_by_leaf(test_support::rows::lex(Language::Svelte, line)).remove(0)
+    merge_by_leaf(rows::lex(Language::Svelte, line)).remove(0)
 }
 
 #[test]
@@ -85,7 +86,7 @@ fn destructuring_that_closes_without_advancing_stops_the_line(
         {#each a as b
         {c}{/each}
         d}"};
-    let rows = test_support::rows::lex(Language::Svelte, text);
+    let rows = rows::lex(Language::Svelte, text);
     let mut start = 0;
     for (token, scopes) in &rows[row] {
         let end = start + token.len();
@@ -97,7 +98,7 @@ fn destructuring_that_closes_without_advancing_stops_the_line(
 }
 
 /// The scopes of the token that contains byte `at` of line `row`.
-fn scopes_at(rows: &[test_support::rows::Row], row: usize, at: usize) -> &[String] {
+fn scopes_at(rows: &[rows::Row], row: usize, at: usize) -> &[String] {
     let mut end = 0;
     let (_, scopes) = rows[row]
         .iter()
@@ -179,7 +180,7 @@ fn a_gt_in_a_language_tags_attribute_opens_its_body(
         <script lang=">let one: number = 1;</script>
         <script lang="coffee">
         x = 1"#};
-    let rows = test_support::rows::lex(Language::Svelte, text);
+    let rows = rows::lex(Language::Svelte, text);
     assert_eq!(scopes_at(&rows, row, at), want, "byte {at} of line {row}");
 }
 
@@ -189,7 +190,7 @@ fn a_gt_in_a_style_tags_attribute_opens_a_css_body() {
     let text = indoc! {r#"
         <style x=">a">
         b {}"#};
-    let rows = test_support::rows::lex(Language::Svelte, text);
+    let rows = rows::lex(Language::Svelte, text);
     let body = [
         "source.svelte",
         "meta.style.svelte",

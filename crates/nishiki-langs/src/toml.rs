@@ -22,6 +22,7 @@ mod state;
 mod string;
 mod value;
 
+use lexer::Lexer;
 pub(crate) use scope::NAMES;
 use scope::S;
 use state::Rule;
@@ -62,7 +63,7 @@ pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished 
         if rest.is_empty() {
             return Finished::unspent(state);
         }
-        let mut lexer = lexer::Lexer::new(cx, rest.as_bytes(), state, lexer::NoHalts);
+        let mut lexer = Lexer::new(cx, rest.as_bytes(), state, lexer::NoHalts);
         lexer.run();
         lexer.finish_line()
     })
@@ -91,7 +92,7 @@ pub(crate) fn lex_until(
             start: line.start,
             end,
         };
-        let mut lexer = lexer::Lexer::new(cx, rest.as_bytes(), state, mode);
+        let mut lexer = Lexer::new(cx, rest.as_bytes(), state, mode);
         halted = lexer.run().map(|p| line.start + p);
         lexer.finish_line()
     });

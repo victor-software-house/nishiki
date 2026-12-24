@@ -9,6 +9,8 @@
 //! line's matches.
 //! The list grows forward and is read once per line.
 
+use memchr::memchr_iter;
+
 use super::lexer::Opened;
 
 /// What the TypeScript lexer keeps from one line to the next.
@@ -29,7 +31,7 @@ pub(crate) struct Scratch {
 #[derive(Debug, Default)]
 pub(crate) struct Searches {
     /// The number of the line the last lexer started on, as
-    /// [`crate::scratch::Scratch::line`] numbers it.
+    /// [`crate::scratch::Scratches::line`] numbers it.
     started: u64,
     /// The number of the line the lists hold.
     listed: u64,
@@ -125,7 +127,7 @@ impl Matches {
         if let Some(rest) = bytes.get(start..) {
             let at = &mut self.at;
             match find {
-                Find::Tick => at.extend(memchr::memchr_iter(b'`', rest).map(|i| start + i)),
+                Find::Tick => at.extend(memchr_iter(b'`', rest).map(|i| start + i)),
                 Find::Open => at.extend(memchr::memchr2_iter(b'(', b'<', rest).map(|i| start + i)),
             }
             self.until = bytes.len();

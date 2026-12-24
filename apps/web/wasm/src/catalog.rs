@@ -157,16 +157,16 @@ pub(crate) fn build_meta(
         })
         .collect();
 
-    for (name, theme) in custom_themes {
+    theme_list.extend(custom_themes.iter().map(|(name, theme)| {
         let defaults = theme.defaults();
-        theme_list.push(ThemeEntry {
+        ThemeEntry {
             name: name.clone(),
             scheme: scheme_name(theme.color_scheme()),
             fg: hex_rgb(defaults.foreground),
             bg: hex_rgb(defaults.background),
             swatches: theme_swatches(theme),
-        });
-    }
+        }
+    }));
     theme_list.sort_by(|a, b| a.name.cmp(&b.name));
 
     let scenarios = SCENARIOS

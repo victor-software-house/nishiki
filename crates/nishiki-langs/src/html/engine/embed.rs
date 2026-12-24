@@ -1,7 +1,7 @@
 //! Embedded language hand-offs for `<style>` CSS, `<script>` JavaScript,
 //! event handlers, ERB Ruby, and Blade PHP.
 
-use super::super::blade::{self, PhpHalt};
+use super::super::blade::{self, BladeRule, PhpHalt};
 use super::super::erb;
 use super::super::state::{Injection, ROOT_SVELTE, Rule};
 use super::{Document, Hit, Lexer, Pattern};
@@ -207,7 +207,7 @@ impl Lexer<'_> {
         cx: &mut Context<'_>,
         line: Line<'_>,
         state: u32,
-        rule: blade::BladeRule,
+        rule: BladeRule,
         injection: Injection,
     ) -> (Finished, Option<usize>) {
         let halt = PhpHalt { rule, injection };
@@ -304,7 +304,7 @@ fn resumes_at(stopped: Option<Stopped>) -> Option<usize> {
         }) => Some(at),
         Some(Stopped {
             reason: StopReason::PopHost,
-            ..
+            at: _,
         })
         | None => None,
     }

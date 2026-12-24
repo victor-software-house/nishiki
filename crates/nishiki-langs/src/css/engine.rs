@@ -6,6 +6,7 @@
 use std::cell::Cell;
 
 use super::ahead::Ahead;
+use super::grammar;
 use super::grammar::{Nested, Pattern, Rule};
 use super::scope::S;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, NameCase, ScopeName, table_scan};
@@ -54,7 +55,7 @@ impl CssLike for Css {
         lexer.path(base, scopes)
     }
 
-    const UNIT_SCOPES: &'static [S] = &super::grammar::UNIT_SCOPES;
+    const UNIT_SCOPES: &'static [S] = &grammar::UNIT_SCOPES;
 }
 
 /// What the CSS matchers remember about a line.

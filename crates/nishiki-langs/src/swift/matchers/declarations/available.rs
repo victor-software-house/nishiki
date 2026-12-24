@@ -36,10 +36,7 @@ impl Lexer<'_> {
     /// ```text
     /// \basync\b
     /// ```
-    pub(in crate::swift) fn rx_declarations_available_types_at_3(
-        &mut self,
-        p: usize,
-    ) -> Option<usize> {
+    pub(in crate::swift) fn rx_declarations_available_types_at_3(&self, p: usize) -> Option<usize> {
         self.keyword(p, b"async")
     }
 
@@ -48,10 +45,7 @@ impl Lexer<'_> {
     /// ```text
     /// \b(?:|re)throws\b
     /// ```
-    pub(in crate::swift) fn rx_declarations_available_types_at_4(
-        &mut self,
-        p: usize,
-    ) -> Option<usize> {
+    pub(in crate::swift) fn rx_declarations_available_types_at_4(&self, p: usize) -> Option<usize> {
         self.keyword(p, b"throws")
             .or_else(|| self.keyword(p, b"rethrows"))
     }
@@ -61,10 +55,7 @@ impl Lexer<'_> {
     /// ```text
     /// \bsome\b
     /// ```
-    pub(in crate::swift) fn rx_declarations_available_types_at_5(
-        &mut self,
-        p: usize,
-    ) -> Option<usize> {
+    pub(in crate::swift) fn rx_declarations_available_types_at_5(&self, p: usize) -> Option<usize> {
         self.keyword(p, b"some")
     }
 
@@ -73,10 +64,7 @@ impl Lexer<'_> {
     /// ```text
     /// \bany\b
     /// ```
-    pub(in crate::swift) fn rx_declarations_available_types_at_6(
-        &mut self,
-        p: usize,
-    ) -> Option<usize> {
+    pub(in crate::swift) fn rx_declarations_available_types_at_6(&self, p: usize) -> Option<usize> {
         self.keyword(p, b"any")
     }
 
@@ -85,10 +73,7 @@ impl Lexer<'_> {
     /// ```text
     /// \b(?:repeat|each)\b
     /// ```
-    pub(in crate::swift) fn rx_declarations_available_types_at_7(
-        &mut self,
-        p: usize,
-    ) -> Option<usize> {
+    pub(in crate::swift) fn rx_declarations_available_types_at_7(&self, p: usize) -> Option<usize> {
         self.word_in(p, &[b"repeat", b"each"])
     }
 
@@ -97,10 +82,7 @@ impl Lexer<'_> {
     /// ```text
     /// \b(?:inout|isolated|borrowing|consuming)\b
     /// ```
-    pub(in crate::swift) fn rx_declarations_available_types_at_8(
-        &mut self,
-        p: usize,
-    ) -> Option<usize> {
+    pub(in crate::swift) fn rx_declarations_available_types_at_8(&self, p: usize) -> Option<usize> {
         self.word_in(p, &[b"inout", b"isolated", b"borrowing", b"consuming"])
     }
 
@@ -109,10 +91,7 @@ impl Lexer<'_> {
     /// ```text
     /// \bnonisolated(?:\(nonsending\)|\b)
     /// ```
-    pub(in crate::swift) fn rx_declarations_available_types_at_9(
-        &mut self,
-        p: usize,
-    ) -> Option<usize> {
+    pub(in crate::swift) fn rx_declarations_available_types_at_9(&self, p: usize) -> Option<usize> {
         if !self.boundary(p) {
             return None;
         }
@@ -129,7 +108,7 @@ impl Lexer<'_> {
     /// \bSelf\b
     /// ```
     pub(in crate::swift) fn rx_declarations_available_types_at_10(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.keyword(p, b"Self")
@@ -166,7 +145,7 @@ impl Lexer<'_> {
     /// [!?]
     /// ```
     pub(in crate::swift) fn rx_declarations_available_types_at_13(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         matches!(self.at(p), b'!' | b'?').then_some(p + 1)
@@ -178,7 +157,7 @@ impl Lexer<'_> {
     /// \.\.\.
     /// ```
     pub(in crate::swift) fn rx_declarations_available_types_at_14(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.lit(p, b"...")
@@ -190,7 +169,7 @@ impl Lexer<'_> {
     /// \bprotocol\b
     /// ```
     pub(in crate::swift) fn rx_declarations_available_types_at_15(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.keyword(p, b"protocol")
@@ -202,7 +181,7 @@ impl Lexer<'_> {
     /// (?<=\.)(?:Protocol|Type)\b
     /// ```
     pub(in crate::swift) fn rx_declarations_available_types_at_16(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         if !self.prev_is(p, b'.') {
@@ -274,7 +253,7 @@ impl Lexer<'_> {
     /// \b_\b
     /// ```
     pub(in crate::swift) fn rx_declarations_available_types_collection_type_at_2(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         (self.at(p) == b'_' && self.boundary(p) && self.boundary(p + 1)).then_some(p + 1)
@@ -287,7 +266,7 @@ impl Lexer<'_> {
     /// (?<=\s)\bof\b(?=\s+[(\[_\p{L}\d\p{N}\p{M}])
     /// ```
     pub(in crate::swift) fn rx_declarations_available_types_collection_type_at_3(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         if !self.after_space(p) {
@@ -322,7 +301,7 @@ impl Lexer<'_> {
     /// (?=[])>{}])
     /// ```
     pub(in crate::swift) fn rx_declarations_available_types_collection_type_at_4_end(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         matches!(self.at(p), b']' | b')' | b'>' | b'{' | b'}').then_some(p)

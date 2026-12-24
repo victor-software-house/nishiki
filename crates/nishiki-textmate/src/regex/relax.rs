@@ -12,7 +12,9 @@
 //! A position the automaton reports is then a position a match may start at.
 //! The exact machine decides.
 
-use regex_syntax::hir::{self, ClassUnicode, ClassUnicodeRange, Dot, Hir, Look, Repetition};
+use regex_syntax::hir::{
+    Class as HirClass, ClassUnicode, ClassUnicodeRange, Dot, Hir, Look, Repetition,
+};
 
 use super::ast::{Anchor, Class, Greediness, Member, Node};
 
@@ -44,7 +46,11 @@ pub(super) fn relaxed(node: &Node) -> Hir {
             }
             Hir::concat(parts)
         }
-        Node::Group { node: inner, .. } | Node::Atomic(inner) => relaxed(inner),
+        Node::Group {
+            node: inner,
+            index: _,
+        }
+        | Node::Atomic(inner) => relaxed(inner),
         Node::Lookaround {
             ahead: true,
             negative: false,
@@ -52,12 +58,21 @@ pub(super) fn relaxed(node: &Node) -> Hir {
         } => relaxed(body),
         Node::Empty
         | Node::Char(..)
-        | Node::Any { .. }
+        | Node::Any { newline: _ }
         | Node::Class(..)
         | Node::Alternation(_)
         | Node::Folds(_)
-        | Node::Repeat { .. }
-        | Node::Lookaround { .. }
+        | Node::Repeat {
+            node: _,
+            min: _,
+            max: _,
+            greediness: _,
+        }
+        | Node::Lookaround {
+            ahead: _,
+            negative: _,
+            node: _,
+        }
         | Node::BackReference(..)
         | Node::NamedBackReference(..)
         | Node::Subroutine(_)
@@ -70,7 +85,11 @@ pub(super) fn relaxed(node: &Node) -> Hir {
 fn hir(node: &Node) -> Hir {
     match node {
         Node::Empty
-        | Node::Lookaround { .. }
+        | Node::Lookaround {
+            ahead: _,
+            negative: _,
+            node: _,
+        }
         | Node::Anchor(
             Anchor::TextStart
             | Anchor::LastMatchEnd
@@ -99,7 +118,7 @@ fn hir(node: &Node) -> Hir {
             },
             sub: Box::new(hir(node)),
         }),
-        Node::Group { node, .. } | Node::Atomic(node) => hir(node),
+        Node::Group { node, index: _ } | Node::Atomic(node) => hir(node),
         Node::BackReference(..)
         | Node::NamedBackReference(..)
         | Node::Subroutine(_)
@@ -133,7 +152,7 @@ fn reaches_beyond_ascii(class: &Class) -> bool {
 /// A class with no member matches nothing.
 fn class_hir(class: &Class) -> Hir {
     let members = class.ascii();
-    let member = |byte: u8| members >> byte & 1 == 1;
+    let member = |byte: u8| (members >> byte) & 1 == 1;
     let mut ranges = Vec::new();
     let mut byte = 0;
     while byte < 128 {
@@ -159,5 +178,5 @@ fn class_hir(class: &Class) -> Hir {
     } else if reaches_beyond_ascii(class) {
         ranges.push(ClassUnicodeRange::new('\u{80}', char::MAX));
     }
-    Hir::class(hir::Class::Unicode(ClassUnicode::new(ranges)))
+    Hir::class(HirClass::Unicode(ClassUnicode::new(ranges)))
 }

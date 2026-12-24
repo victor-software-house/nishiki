@@ -369,6 +369,64 @@ queue:
     notes:
       - In 25 coverage jobs in December 2026 they reached 139 s and 138 s, against a limit of 180 s.
       - streaming_allocates_nothing_per_line ignores itself under coverage for the same reason.
+
+  - id: NSK-067
+    title: Update Shiki from 4.6.2 to 4.8.2
+    scope: fidelity
+    outcome: The oracle and every grammar, theme and class table from Shiki come from 4.8.2.
+    blocked_by: []
+    acceptance:
+      - >-
+        Every oracle fixture is regenerated from 4.8.2, and each changed scope is
+        reviewed before its fixture is committed.
+      - Shiki fidelity passes at 100% for every language nishiki lexes.
+      - Each new grammar has a licence row, or a recorded reason to leave it out.
+    notes:
+      - >-
+        4.8.2 is the target. 4.7.0 is the first release whose grammars differ from
+        4.6.2, and 4.8.2 changes none after 4.8.0. Only the packages were compared, not
+        the oracle output.
+      - >-
+        Grammars changed by 4.7.0: ahk2, angular-html, angular-ts, apl, asm, astro,
+        beancount, c3, coq, cpp, cpp-macro, csharp, css, cue, dart, diff, elixir,
+        emacs-lisp, erlang, gherkin, glimmer-js, glimmer-ts, go, java, jinja,
+        jinja-html, latex, llvm, luau, marko, moonbit, nsis, nushell, php, pkl, prisma,
+        ron, rust, smithy, ssh-config, surrealql, svelte, system-verilog, tex, ts-tags,
+        twig, v, vue, vue-directives, vue-interpolations, wikitext.
+      - >-
+        Grammars changed by 4.8.0: es-tag-css, es-tag-glsl, es-tag-graphql, es-tag-html,
+        es-tag-sql, es-tag-xml, graphql, lean, proto.
+      - >-
+        Grammars new in 4.7.0: abnf, agda, al, angular-host-object-literal,
+        angular-template-tag, baml, d2, elixir-heex, env-spec, es-tag-graphql, heex,
+        janet, jq, macaulay2, macaulay2-simpledoc, rescript, rhai, routeros, slim,
+        slim-interpolated-ruby, tsrx, verse, veryl, vue-pug-raw-text, vue-v-pre-html,
+        vue-v-pre-pug. New in 4.8.0: go-template, tsx-tags.
+      - >-
+        Themes changed by 4.7.0: ayu-dark, ayu-light, ayu-mirage, github-dark-default,
+        github-dark-dimmed, github-dark-high-contrast, github-light-default,
+        github-light-high-contrast, kanagawa-dragon, kanagawa-lotus, kanagawa-wave,
+        monokai, one-dark-pro, plastic, solarized-dark.
+
+  - id: NSK-068
+    title: Fix the sandbox prompt's width and the files its nishiki command reads
+    scope: apps/web/src/sandbox
+    outcome: >-
+      Long input in the sandbox shell wraps at the terminal's edge, and nishiki shows
+      a file as the shell last saved it.
+    blocked_by: []
+    acceptance:
+      - >-
+        The prompt marks its colour codes with \[ and \], and a line of input as wide as
+        the terminal does not wrap early.
+      - A file edited in the sandbox shows its new text in nishiki.
+    notes:
+      - >-
+        The prompt wraps its colour codes in \001 and \002, which BusyBox counts as
+        visible characters, so input wraps about 33 columns early.
+      - >-
+        The host command gets the fixed sample files that the kernel mounts, not what
+        the shell wrote.
 archive:
   - id: NSK-063
     title: Upgrade root Copier template from v0.0.201 to v0.0.222+

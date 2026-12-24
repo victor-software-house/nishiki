@@ -39,7 +39,7 @@ impl Lexer<'_> {
     /// {[0-7]+}|0[0-7]{0,3}|N\{(?:U\+\h{1,8}|[-\s\w]+)})`, for
     /// `LiteralsRegularExpressionLiteralUnicodeScalars`.
     pub(in crate::swift) fn rx_literals_regular_expression_literal_unicode_scalars(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         if self.at(p) != b'\\' {
@@ -90,7 +90,7 @@ impl Lexer<'_> {
     /// `[$^]|\\[ABGYZbyz]|\\K`, for
     /// `LiteralsRegularExpressionLiteralRegexGutsAt5`.
     pub(in crate::swift) fn rx_literals_regular_expression_literal_regex_guts_at_5(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         match self.at(p) {
@@ -108,7 +108,7 @@ impl Lexer<'_> {
     /// `\.|\\[CDHNORSVWXdhsvw]`, for
     /// `LiteralsRegularExpressionLiteralRegexGutsAt9`.
     pub(in crate::swift) fn rx_literals_regular_expression_literal_regex_guts_at_9(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         match self.at(p) {
@@ -122,7 +122,7 @@ impl Lexer<'_> {
     ///
     /// `.` takes no line feed.
     pub(in crate::swift) fn rx_literals_regular_expression_literal_regex_guts_at_10(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         let a = self.lit(p, b"\\c")?;
@@ -133,7 +133,7 @@ impl Lexer<'_> {
     ///
     /// `[^c]` takes the line feed.
     pub(in crate::swift) fn rx_literals_regular_expression_literal_regex_guts_at_11(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         if self.at(p) != b'\\' || p + 1 > self.lim() || self.at(p + 1) == b'c' {
@@ -144,7 +144,7 @@ impl Lexer<'_> {
 
     /// `\|`, for `LiteralsRegularExpressionLiteralRegexGutsAt12`.
     pub(in crate::swift) fn rx_literals_regular_expression_literal_regex_guts_at_12(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.lit(p, b"|")
@@ -152,7 +152,7 @@ impl Lexer<'_> {
 
     /// `[*+?]`, for `LiteralsRegularExpressionLiteralRegexGutsAt13`.
     pub(in crate::swift) fn rx_literals_regular_expression_literal_regex_guts_at_13(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         matches!(self.at(p), b'*' | b'+' | b'?').then_some(p + 1)
@@ -161,7 +161,7 @@ impl Lexer<'_> {
     /// `\{(?:\s*\d+\s*(?:,\s*\d*\s*)?}|\s*,\s*\d+\s*})`, for
     /// `LiteralsRegularExpressionLiteralRegexGutsAt14`.
     pub(in crate::swift) fn rx_literals_regular_expression_literal_regex_guts_at_14(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         let a = self.lit(p, b"{")?;
@@ -213,7 +213,7 @@ impl Lexer<'_> {
 
     /// `\\b`, for `LiteralsRegularExpressionLiteralCustomCharClassMembersAt0`.
     pub(in crate::swift) fn rx_literals_regular_expression_literal_custom_char_class_members_at_0(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.lit(p, b"\\b")
@@ -221,7 +221,7 @@ impl Lexer<'_> {
 
     /// `&&`, for `LiteralsRegularExpressionLiteralSetOperatorsAt0`.
     pub(in crate::swift) fn rx_literals_regular_expression_literal_set_operators_at_0(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.lit(p, b"&&")
@@ -229,7 +229,7 @@ impl Lexer<'_> {
 
     /// `--`, for `LiteralsRegularExpressionLiteralSetOperatorsAt1`.
     pub(in crate::swift) fn rx_literals_regular_expression_literal_set_operators_at_1(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.lit(p, b"--")
@@ -237,7 +237,7 @@ impl Lexer<'_> {
 
     /// `~~`, for `LiteralsRegularExpressionLiteralSetOperatorsAt2`.
     pub(in crate::swift) fn rx_literals_regular_expression_literal_set_operators_at_2(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.lit(p, b"~~")

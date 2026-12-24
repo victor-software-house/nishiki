@@ -1,3 +1,5 @@
+use indoc::indoc;
+
 use super::{can_match_empty, check, compare, kebab, stops_at_root};
 use crate::root;
 use crate::source::Source;
@@ -40,7 +42,7 @@ fn a_variant_is_named_in_kebab_case() {
 /// include.
 #[test]
 fn an_entry_that_includes_another_is_followed() {
-    let text = indoc::indoc!(
+    let text = indoc!(
         r##"
         {
             "scopeName": "source.alias",

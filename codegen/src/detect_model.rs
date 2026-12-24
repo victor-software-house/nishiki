@@ -9,7 +9,7 @@ use std::path::Path;
 
 use crate::error::Error;
 use crate::header::header;
-use crate::{File, facts};
+use crate::{File, facts, format};
 
 const INPUT: &str = "oracle/facts/detect-model.json";
 const OUTPUT: &str = "crates/nishiki-detect/src/model.rs";
@@ -115,17 +115,17 @@ pub(crate) fn file(root: &Path) -> Result<File, Error> {
 
 fn write_str_array(out: &mut String, name: &str, items: &[String]) {
     let decl = format!("pub(crate) const {name}: [&str; {}] = [", items.len());
-    crate::format::write_const_array(out, &decl, items.iter().map(|item| format!("{item:?},")));
+    format::write_const_array(out, &decl, items.iter().map(|item| format!("{item:?},")));
 }
 
 fn write_i16_array(out: &mut String, name: &str, items: &[i16]) {
     let decl = format!("pub(crate) const {name}: [i16; {}] = [", items.len());
-    crate::format::write_const_array(out, &decl, items.iter().map(|item| format!("{item},")));
+    format::write_const_array(out, &decl, items.iter().map(|item| format!("{item},")));
 }
 
 fn write_u32_hex_array(out: &mut String, name: &str, items: &[u32]) {
     let decl = format!("pub(crate) const {name}: &[u32] = &[");
-    crate::format::write_const_array(
+    format::write_const_array(
         out,
         &decl,
         items
@@ -136,7 +136,7 @@ fn write_u32_hex_array(out: &mut String, name: &str, items: &[u32]) {
 
 fn write_u32_dec_array(out: &mut String, name: &str, items: &[u32]) {
     let decl = format!("pub(crate) const {name}: &[u32] = &[");
-    crate::format::write_const_array(
+    format::write_const_array(
         out,
         &decl,
         items.iter().map(|&item| {
@@ -151,7 +151,7 @@ fn write_u32_dec_array(out: &mut String, name: &str, items: &[u32]) {
 
 fn write_weights_array(out: &mut String, name: &str, items: &[(u8, i8)]) {
     let decl = format!("pub(crate) const {name}: &[(u8, i8)] = &[");
-    crate::format::write_const_array(
+    format::write_const_array(
         out,
         &decl,
         items

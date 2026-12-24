@@ -25,6 +25,7 @@ mod scope;
 mod state;
 
 pub(crate) use engine::Buffers as Scratch;
+use engine::Lexer;
 pub(crate) use scope::NAMES;
 use scope::S;
 use state::Rule;
@@ -61,7 +62,7 @@ pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished 
     if line.text.is_empty() {
         return Finished::unspent(state);
     }
-    engine::Lexer::new(cx, line, state).run()
+    Lexer::new(cx, line, state).run()
 }
 
 /// Lexes `line` like [`lex`], for XML that another language embeds from
@@ -84,7 +85,7 @@ pub(crate) fn lex_until(
         return (Finished::unspent(state), None);
     }
     let halts = (end, after);
-    let mut lexer = engine::Lexer::new(cx, line, state);
+    let mut lexer = Lexer::new(cx, line, state);
     lexer.halts = Some(&halts);
     let (finished, halt) = lexer.run_until();
     (finished, halt.map(Stopped::halt))

@@ -183,12 +183,18 @@ impl Node {
     #[must_use]
     pub fn width(&self) -> (usize, Option<usize>) {
         match self {
-            Self::Empty | Self::Anchor(_) | Self::Lookaround { .. } => (0, Some(0)),
+            Self::Empty
+            | Self::Anchor(_)
+            | Self::Lookaround {
+                ahead: _,
+                negative: _,
+                node: _,
+            } => (0, Some(0)),
             Self::Subroutine(_)
             | Self::NamedSubroutine(_)
             | Self::BackReference(..)
             | Self::NamedBackReference(..) => (0, None),
-            Self::Char(..) | Self::Any { .. } | Self::Class(..) => (1, Some(1)),
+            Self::Char(..) | Self::Any { newline: _ } | Self::Class(..) => (1, Some(1)),
             Self::Sequence(items) => items.iter().fold((0, Some(0)), |(lo, hi), item| {
                 let (a, b) = item.width();
                 (lo + a, hi.zip(b).map(|(x, y)| x + y))
@@ -203,7 +209,12 @@ impl Node {
                 }
                 (if lo == usize::MAX { 0 } else { lo }, hi)
             }
-            Self::Repeat { node, min, max, .. } => {
+            Self::Repeat {
+                node,
+                min,
+                max,
+                greediness: _,
+            } => {
                 let (a, b) = node.width();
                 let min = usize::try_from(*min).unwrap_or(usize::MAX);
                 let high = match (max, b) {
@@ -215,7 +226,7 @@ impl Node {
                 };
                 (a.saturating_mul(min), high)
             }
-            Self::Group { node, .. } | Self::Atomic(node) => node.width(),
+            Self::Group { node, index: _ } | Self::Atomic(node) => node.width(),
         }
     }
 }

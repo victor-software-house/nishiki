@@ -101,7 +101,7 @@ impl Lexer<'_> {
         if word >= self.lim() || self.at(word) != b'(' {
             return None;
         }
-        let first_limit = self.find_byte(word + 1, b'/').unwrap_or(self.lim());
+        let first_limit = self.find_byte(word + 1, b'/').unwrap_or_else(|| self.lim());
         let mut close = word + 1;
         while let Some(first) = self.find_byte(close, b')').filter(|&at| at < first_limit) {
             close = first + 1;
@@ -109,7 +109,7 @@ impl Lexer<'_> {
             if open == close || open >= self.lim() || self.at(open) != b'(' {
                 continue;
             }
-            let second_limit = self.find_byte(open + 1, b'/').unwrap_or(self.lim());
+            let second_limit = self.find_byte(open + 1, b'/').unwrap_or_else(|| self.lim());
             let mut inner = open + 1;
             while let Some(second) = self.find_byte(inner, b')').filter(|&at| at < second_limit) {
                 inner = second + 1;

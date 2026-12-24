@@ -25,24 +25,27 @@ mod scope;
 pub(crate) use engine::Scratch;
 use engine::Svelte;
 pub(crate) use scope::NAMES;
+#[cfg(all(test, feature = "lang-html", feature = "lang-markdown"))]
+use scope::S;
 
 use crate::arena::Arena;
 use crate::language::{Context, Line};
 use crate::limits::Finished;
+use crate::rules;
 #[cfg(all(test, feature = "lang-html", feature = "lang-markdown"))]
 use crate::scope::Scope;
-use crate::{rules, scratch};
+use crate::scratch::Scratches;
 
 /// Svelte's buffers in the highlighter's scratch.
 /// The first Svelte line allocates them.
-fn buffers(scratch: &mut scratch::Scratch) -> &mut Scratch {
+fn buffers(scratch: &mut Scratches) -> &mut Scratch {
     scratch.svelte.get_or_insert_with(Box::default)
 }
 
 /// The scope that a Svelte document's stack starts with.
 /// HTML matches it by name; a test checks that name.
 #[cfg(all(test, feature = "lang-html", feature = "lang-markdown"))]
-pub(crate) const DOCUMENT: Scope = scope::S::Source.scope();
+pub(crate) const DOCUMENT: Scope = S::Source.scope();
 
 /// The state at the start of a Svelte document whose scopes sit on the stack
 /// `base`: one rule with `source.svelte` on top of it.

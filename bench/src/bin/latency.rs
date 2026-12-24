@@ -17,6 +17,7 @@
 //! `--tsv` prints tab-separated rows in nanoseconds instead of the table,
 //! for `bench/record.ts`.
 
+use std::env;
 use std::hint::black_box;
 use std::process::ExitCode;
 use std::time::{Duration, Instant};
@@ -44,7 +45,7 @@ fn options() -> Result<Options, String> {
         tsv: false,
         languages: Vec::new(),
     };
-    let mut args = std::env::args().skip(1);
+    let mut args = env::args().skip(1);
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--passes" => {

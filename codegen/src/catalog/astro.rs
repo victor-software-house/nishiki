@@ -9,6 +9,7 @@ use serde_json::{Value, json};
 
 use super::component_emit::{CompEmitOpts, emit_grammar_file, emit_scope_file};
 use super::component_ir::{CompConfig, CompWalker, Embed, Member};
+use super::component_patterns;
 use super::component_patterns::load_grammar_json;
 use crate::File;
 use crate::error::Error;
@@ -451,7 +452,7 @@ fn register_astro_bodies(
             )));
         }
         let node = &forms[0];
-        let inc = super::component_patterns::first_pattern_include(node)
+        let inc = component_patterns::first_pattern_include(node)
             .ok_or_else(|| Error::Shape(format!("astro: {selector}: missing include")))?;
         let &(_, maybe) = ASTRO_EXTERNALS
             .iter()

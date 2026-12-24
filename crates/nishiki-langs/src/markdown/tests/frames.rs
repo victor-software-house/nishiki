@@ -158,7 +158,7 @@ fn row(highlighter: &Highlighter<Language>, line: &str, tokens: &[Token]) -> Row
         .map(|token| {
             let mut scopes: Vec<String> = highlighter
                 .scopes(token.stack())
-                .map(ToString::to_string)
+                .map(str::to_owned)
                 .collect();
             scopes.reverse();
             let text = line[start..token.end()].to_owned();

@@ -1,3 +1,4 @@
+use indoc::indoc;
 use nishiki_core::{ColorScheme, RuleScope, State, ThemeRule, ThemeSource, Until};
 use rstest::rstest;
 
@@ -57,14 +58,14 @@ fn reused_ansi_renderer_invalidates_cache_across_highlighters() {
 fn reset_at_eol_false_tracks_sgr_state_across_lines() {
     let theme = sample_theme();
     let mut renderer = AnsiRenderer::new(AnsiOptions::builder().reset_at_eol(false).build());
-    let source = indoc::indoc! {r#"
+    let source = indoc! {r#"
         "hi"
 
         plain"#};
     let out = renderer.highlight(source, MiniSyntax, &theme);
     // Line 1 ends in italic green. The empty line emits nothing. Line 3 turns
     // italic off via SGR 23 instead of leaking it.
-    let expected = indoc::indoc! {"
+    let expected = indoc! {"
         \"hi\"
 
         \x1b[23;38;2;204;204;204mplain\x1b[0m"};
@@ -238,7 +239,7 @@ fn warm_highlight_into_allocates_zero_bytes() {
     let theme = sample_theme();
     let mut renderer = AnsiRenderer::new(AnsiOptions::new());
     let mut hl = Highlighter::new(MiniSyntax);
-    let source = indoc::indoc! {r#"
+    let source = indoc! {r#"
         let a "hello"
         let b "world"
     "#};

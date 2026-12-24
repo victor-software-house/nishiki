@@ -115,7 +115,7 @@ impl Lexer<'_> {
     }
 
     /// `(?<!\.)\belse(\s)+if\b`
-    pub(in crate::ruby) fn else_if(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn else_if(&self, p: usize) -> Option<usize> {
         if !self.not_after_dot(p) {
             return None;
         }
@@ -128,12 +128,12 @@ impl Lexer<'_> {
     }
 
     /// `(?<!\.)\b(BEGIN|begin|…|while)\b(?![!?])`
-    pub(in crate::ruby) fn control_word(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn control_word(&self, p: usize) -> Option<usize> {
         self.listed_word(p, CONTROL, Dot::Refused)
     }
 
     /// `(?<!\.)\bdo\b`
-    pub(in crate::ruby) fn do_word(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn do_word(&self, p: usize) -> Option<usize> {
         self.not_after_dot(p)
             .then(|| self.keyword_out_of_line(p, b"do"))
             .flatten()
@@ -141,7 +141,7 @@ impl Lexer<'_> {
 
     /// `(?<!\.)\b(alias|…|yield)\b(?![!?])|\bdefined\?|\
     /// b(block_given|iterator)\?`
-    pub(in crate::ruby) fn pseudo_method(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn pseudo_method(&self, p: usize) -> Option<usize> {
         self.listed_word(p, PSEUDO_METHODS, Dot::Refused)
             .or_else(|| self.word_then(p, b"defined?"))
             .or_else(|| self.word_then(p, b"block_given?"))
@@ -149,27 +149,27 @@ impl Lexer<'_> {
     }
 
     /// `\bnil\b(?![!?])`
-    pub(in crate::ruby) fn nil_word(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn nil_word(&self, p: usize) -> Option<usize> {
         self.plain_word(p, b"nil")
     }
 
     /// `\b(true|false)\b(?![!?])`
-    pub(in crate::ruby) fn boolean_word(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn boolean_word(&self, p: usize) -> Option<usize> {
         self.listed_word(p, &[b"true", b"false"], Dot::Allowed)
     }
 
     /// `\b(__(FILE|LINE)__)\b(?![!?])`
-    pub(in crate::ruby) fn file_line_word(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn file_line_word(&self, p: usize) -> Option<usize> {
         self.listed_word(p, &[b"__FILE__", b"__LINE__"], Dot::Allowed)
     }
 
     /// `\bself\b(?![!?])`
-    pub(in crate::ruby) fn self_word(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn self_word(&self, p: usize) -> Option<usize> {
         self.plain_word(p, b"self")
     }
 
     /// `\b(initialize|new|…|using)\b(?![!?])`
-    pub(in crate::ruby) fn special_method(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn special_method(&self, p: usize) -> Option<usize> {
         self.listed_word(p, SPECIAL_METHODS, Dot::Allowed)
     }
 
@@ -184,19 +184,19 @@ impl Lexer<'_> {
     }
 
     /// `$|(?=[#}])`
-    pub(in crate::ruby) fn require_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn require_end(&self, p: usize) -> Option<usize> {
         (self.at_eol(p) || self.byte_in(p, |b| b == b'#' || b == b'}')).then_some(p)
     }
 
     /// `\b((abort|…|warn)\b(?![!?])|autoload\?|exit!)`
-    pub(in crate::ruby) fn kernel_method(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn kernel_method(&self, p: usize) -> Option<usize> {
         self.listed_word(p, KERNEL, Dot::Allowed)
             .or_else(|| self.word_then(p, b"autoload?"))
             .or_else(|| self.word_then(p, b"exit!"))
     }
 
     /// `(?<!\.)\b(and|not|or)\b(?![!?])`
-    pub(in crate::ruby) fn logical_word(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn logical_word(&self, p: usize) -> Option<usize> {
         self.listed_word(p, &[b"and", b"not", b"or"], Dot::Refused)
     }
 
@@ -251,7 +251,7 @@ impl Lexer<'_> {
     }
 
     /// `\b[A-Z]\w*(?=((\.|::)[A-Za-z]|\[))`
-    pub(in crate::ruby) fn constant_before_call(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn constant_before_call(&self, p: usize) -> Option<usize> {
         if !self.boundary(p) || !self.byte_in(p, |b| b.is_ascii_uppercase()) {
             return None;
         }
@@ -264,7 +264,7 @@ impl Lexer<'_> {
     }
 
     /// `\b[A-Z_]\w*\b`
-    pub(in crate::ruby) fn constant(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn constant(&self, p: usize) -> Option<usize> {
         (self.boundary(p) && self.byte_in(p, |b| b.is_ascii_uppercase() || b == b'_'))
             .then(|| self.word_end(p + 1))
     }

@@ -1,10 +1,12 @@
 //! Tests of the C++ lexer.
 
 mod raw_strings {
+    use indoc::indoc;
+
     use crate::Language;
     use crate::test_support::scopes::scopes_of;
 
-    const LONG: &str = indoc::indoc! {r#"
+    const LONG: &str = indoc! {r#"
         auto s = R"abcdefghijklmnopqrstuvwxyz(text)abcdefghijklmnopqrstuvwxyz";
         int n;"#};
 

@@ -230,7 +230,7 @@ impl Lexer<'_> {
     /// ```text
     /// (?=;)|(?<=[]!"')?`}\w])(?=\s*#|\s*$)
     /// ```
-    pub(in crate::ruby) fn bare_params_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn bare_params_end(&self, p: usize) -> Option<usize> {
         if self.byte_in(p, |b| b == b';') {
             return Some(p);
         }
@@ -248,18 +248,18 @@ impl Lexer<'_> {
     }
 
     /// `(?=[,;]|\s*#|\s*$)`: where one bare parameter ends.
-    pub(in crate::ruby) fn bare_param_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn bare_param_end(&self, p: usize) -> Option<usize> {
         (self.byte_in(p, |b| b == b',' || b == b';') || self.rest_is_comment_or_blank(p))
             .then_some(p)
     }
 
     /// `(?=[\&*A-Z_a-z])`: where a parameter starts.
-    pub(in crate::ruby) fn param_start(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn param_start(&self, p: usize) -> Option<usize> {
         (self.name_start(p) || self.byte_in(p, |b| b == b'&' || b == b'*')).then_some(p)
     }
 
     /// `(?=[),])`: where a parameter in parentheses ends.
-    pub(in crate::ruby) fn param_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn param_end(&self, p: usize) -> Option<usize> {
         self.byte_in(p, |b| b == b')' || b == b',').then_some(p)
     }
 
@@ -338,14 +338,14 @@ impl Lexer<'_> {
     }
 
     /// `(?![(,|\s])`: where a block parameter starts.
-    pub(in crate::ruby) fn block_param_start(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn block_param_start(&self, p: usize) -> Option<usize> {
         let refused = self.byte_in(p, |b| matches!(b, b'(' | b',' | b'|'))
             || (self.avail(p) && self.space_char(p));
         (!refused).then_some(p)
     }
 
     /// `(?=,|\|\s*)`: where a block parameter ends.
-    pub(in crate::ruby) fn block_param_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn block_param_end(&self, p: usize) -> Option<usize> {
         self.byte_in(p, |b| b == b',' || b == b'|').then_some(p)
     }
 
@@ -383,14 +383,14 @@ impl Lexer<'_> {
 
     /// `(?<=[^.]\.|::)(?=[A-Za-z][!0-9?A-Z_a-z]*[^!0-9?A-Z_a-z])`: a method
     /// called after a `.` or `::`.
-    pub(in crate::ruby) fn method_call_start(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn method_call_start(&self, p: usize) -> Option<usize> {
         let after_dot = p >= 2 && self.prev_is(p, b'.') && !self.prev_is(p - 1, b'.');
         let after_colons = p >= 2 && self.text(p - 2, p) == b"::";
         ((after_dot || after_colons) && self.called_name_end(p).is_some()).then_some(p)
     }
 
     /// `(?<=[!0-9?A-Z_a-z])(?=[^!0-9?A-Z_a-z])`
-    pub(in crate::ruby) fn method_call_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn method_call_end(&self, p: usize) -> Option<usize> {
         (self.prev(p).is_some_and(Self::method_char) && self.ends_method_name(p)).then_some(p)
     }
 

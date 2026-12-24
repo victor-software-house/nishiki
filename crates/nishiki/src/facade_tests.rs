@@ -97,7 +97,9 @@ fn facade_reexports_match_underlying_crates() {
 
 #[test]
 fn language_variants_are_sorted_alphabetically() {
-    let names: Vec<String> = crate::Language::ALL
+    use crate::Language;
+
+    let names: Vec<String> = Language::ALL
         .iter()
         .map(|language| format!("{language:?}").to_ascii_lowercase())
         .collect();

@@ -203,7 +203,10 @@ fn srgb_luminance(channel: u8) -> f64 {
 /// Chooses crisp dark or white ink to maximize WCAG contrast against `(r, g,
 /// b)`.
 fn contrast_ink(r: u8, g: u8, b: u8) -> (u8, u8, u8) {
-    let lum = 0.2126 * srgb_luminance(r) + 0.7152 * srgb_luminance(g) + 0.0722 * srgb_luminance(b);
+    let lum = 0.2126_f64.mul_add(
+        srgb_luminance(r),
+        0.7152_f64.mul_add(srgb_luminance(g), 0.0722 * srgb_luminance(b)),
+    );
     if lum > 0.186 { (11, 13, 17) } else { (255, 255, 255) }
 }
 

@@ -1,5 +1,6 @@
 use std::fmt::Write as _;
 
+use indoc::indoc;
 use nishiki_core::{ColorScheme, RuleScope, State, ThemeRule, ThemeSource, Until};
 use rstest::rstest;
 
@@ -127,61 +128,77 @@ fn the_none_wrapper_omits_pre_and_code(#[case] needle: &str, #[case] expected: b
     );
 }
 
-#[test]
-fn classes_and_css_variables_modes_generate_matching_css() {
-    let theme = dark_theme();
-    let mut class_renderer = HtmlRenderer::new(
+/// The renderer of CSS classes with the prefix `tok-`, on Shiki's markup.
+fn class_renderer() -> HtmlRenderer {
+    HtmlRenderer::new(
         HtmlOptions::shiki()
             .style_mode(HtmlStyleMode::Classes)
             .class_prefix("tok-")
             .build(),
-    );
-    let html = class_renderer.highlight(r#"let x = "hi""#, MiniSyntax, &theme);
-    let css = class_renderer.render_css(&theme);
+    )
+}
 
-    let mut custom_pre = HtmlRenderer::new(
+/// The renderer of CSS variables with the prefix `nk-`.
+fn variable_renderer() -> HtmlRenderer {
+    HtmlRenderer::new(
+        HtmlOptions::builder()
+            .style_mode(HtmlStyleMode::CssVariables)
+            .class_prefix("nk-")
+            .build(),
+    )
+}
+
+#[rstest]
+#[case::pre(r#"<pre class="shiki tok-pre"><code>"#)]
+#[case::token(r#"class="tok-0""#)]
+fn classes_mode_names_the_pre_and_each_token(#[case] needle: &str) {
+    let html = class_renderer().highlight(r#"let x = "hi""#, MiniSyntax, &dark_theme());
+    assert!(html.contains(needle), "{html}");
+}
+
+#[rstest]
+#[case::pre(".tok-pre{background-color:#1E1E1E;color:#D4D4D4}")]
+#[case::token(".tok-0{color:#FF00AA;font-weight:bold}")]
+fn classes_mode_css_declares_each_class(#[case] rule: &str) {
+    let theme = dark_theme();
+    let mut renderer = class_renderer();
+    let _ = renderer.highlight(r#"let x = "hi""#, MiniSyntax, &theme);
+    let css = renderer.render_css(&theme);
+    assert!(css.contains(rule), "{css}");
+}
+
+#[test]
+fn a_custom_pre_class_is_escaped() {
+    let mut renderer = HtmlRenderer::new(
         HtmlOptions::builder()
             .style_mode(HtmlStyleMode::Classes)
             .class_prefix("tok-")
             .pre_class(r#"my-"code""#)
             .build(),
     );
-    let custom_html = custom_pre.highlight("let", MiniSyntax, &theme);
+    let html = renderer.highlight("let", MiniSyntax, &dark_theme());
+    let pre = r#"<pre class="my-&quot;code&quot; tok-pre"><code>"#;
+    assert!(html.contains(pre), "{html}");
+}
 
-    let mut var_renderer = HtmlRenderer::new(
-        HtmlOptions::builder()
-            .style_mode(HtmlStyleMode::CssVariables)
-            .class_prefix("nk-")
-            .build(),
-    );
-    let var_html = var_renderer.highlight(r#"let x = "hi""#, MiniSyntax, &theme);
-    let vars = var_renderer.render_css_vars(&theme);
+#[rstest]
+#[case::background("var(--nk-bg)")]
+#[case::token("var(--nk-c0)")]
+fn css_variables_mode_reads_each_variable(#[case] variable: &str) {
+    let html = variable_renderer().highlight(r#"let x = "hi""#, MiniSyntax, &dark_theme());
+    assert!(html.contains(variable), "{html}");
+}
 
-    let missing: Vec<_> = [
-        ("html", &html, r#"<pre class="shiki tok-pre"><code>"#),
-        ("html", &html, r#"class="tok-0""#),
-        (
-            "css",
-            &css,
-            ".tok-pre{background-color:#1E1E1E;color:#D4D4D4}",
-        ),
-        ("css", &css, ".tok-0{color:#FF00AA;font-weight:bold}"),
-        (
-            "custom_html",
-            &custom_html,
-            r#"<pre class="my-&quot;code&quot; tok-pre"><code>"#,
-        ),
-        ("var_html", &var_html, "var(--nk-bg)"),
-        ("var_html", &var_html, "var(--nk-c0)"),
-        ("vars", &vars, "--nk-fg:#D4D4D4;"),
-        ("vars", &vars, "--nk-bg:#1E1E1E;"),
-        ("vars", &vars, "--nk-c0:#FF00AA;"),
-    ]
-    .into_iter()
-    .filter(|(_, text, needle)| !text.contains(needle))
-    .map(|(label, _, needle)| format!("{label}: missing {needle:?}"))
-    .collect();
-    assert!(missing.is_empty(), "{missing:?}");
+#[rstest]
+#[case::foreground("--nk-fg:#D4D4D4;")]
+#[case::background("--nk-bg:#1E1E1E;")]
+#[case::token("--nk-c0:#FF00AA;")]
+fn css_variables_mode_declares_each_variable(#[case] declaration: &str) {
+    let theme = dark_theme();
+    let mut renderer = variable_renderer();
+    let _ = renderer.highlight(r#"let x = "hi""#, MiniSyntax, &theme);
+    let css = renderer.render_css_vars(&theme);
+    assert!(css.contains(declaration), "{css}");
 }
 
 /// Shared bold stays, and the dark-only italic on string does not bleed.
@@ -271,69 +288,71 @@ fn dual_css_variables_are_declared_for_both_themes(#[case] needle: &str) {
     assert!(css.contains(needle), "{needle:?} is missing from {css}");
 }
 
-#[test]
-fn hooks_line_numbers_and_provisional_tail_apply_cleanly() {
-    struct TestHooks;
-    impl HtmlHooks for TestHooks {
-        fn pre_attrs(&mut self, out: &mut String) {
-            out.push_str(r#" data-lang="mini""#);
-        }
-        fn code_attrs(&mut self, out: &mut String) {
-            out.push_str(r#" data-code="1""#);
-        }
-        fn line_attrs(&mut self, line_index: usize, out: &mut String) {
-            let _ = write!(out, r#" data-idx="{line_index}""#);
-        }
-        fn token_attrs(&mut self, _line_index: usize, run_start: usize, out: &mut String) {
-            if run_start == 0 {
-                out.push_str(r#" data-first="true""#);
-            }
+/// Hooks that add one attribute at each place they can.
+struct TestHooks;
+
+impl HtmlHooks for TestHooks {
+    fn pre_attrs(&mut self, out: &mut String) {
+        out.push_str(r#" data-lang="mini""#);
+    }
+    fn code_attrs(&mut self, out: &mut String) {
+        out.push_str(r#" data-code="1""#);
+    }
+    fn line_attrs(&mut self, line_index: usize, out: &mut String) {
+        let _ = write!(out, r#" data-idx="{line_index}""#);
+    }
+    fn token_attrs(&mut self, _line_index: usize, run_start: usize, out: &mut String) {
+        if run_start == 0 {
+            out.push_str(r#" data-first="true""#);
         }
     }
+}
 
-    let theme = dark_theme();
-    let mut doc = Document::new(MiniSyntax, theme.clone());
-    doc.push_str(indoc::indoc! {"
-        let a
-        fn tail"});
-    doc.lex(Until::End);
-
-    let mut renderer = HtmlRenderer::new(
+/// The renderer of line numbers and of the class of a line's provisional tail.
+fn numbered_renderer() -> HtmlRenderer {
+    HtmlRenderer::new(
         HtmlOptions::shiki()
             .line_numbers(true)
             .provisional_class("streaming-tail")
             .build(),
-    );
-    let mut out = String::new();
-    renderer.render_document_with_hooks_into(&doc, &mut TestHooks, &mut out);
+    )
+}
 
-    let mut prov = String::new();
-    let mut hl = Highlighter::new(MiniSyntax);
-    let mut state = State::default();
+#[rstest]
+#[case::pre(r#"data-lang="mini""#)]
+#[case::code(r#"data-code="1""#)]
+#[case::line(r#"data-line="1" data-idx="0""#)]
+#[case::line_number(r#"<span class="nk-line-number">1</span>"#)]
+#[case::token(r#"data-first="true""#)]
+fn a_document_has_line_numbers_and_the_hooks_attributes(#[case] needle: &str) {
+    let mut doc = Document::new(MiniSyntax, dark_theme());
+    doc.push_str(indoc! {"
+        let a
+        fn tail"});
+    doc.lex(Until::End);
+    let mut out = String::new();
+    numbered_renderer().render_document_with_hooks_into(&doc, &mut TestHooks, &mut out);
+    assert!(out.contains(needle), "{out}");
+}
+
+#[rstest]
+#[case::opens(r#"<span class="streaming-tail">"#)]
+#[case::closes("tail</span>")]
+fn a_provisional_tail_has_its_class(#[case] needle: &str) {
+    let theme = dark_theme();
+    let mut highlighter = Highlighter::new(MiniSyntax);
     let mut tokens = Vec::new();
-    let _ = hl.line("let tail", &mut state, &mut tokens);
-    renderer.render_line_with_freshness_into(
+    let _ = highlighter.line("let tail", &mut State::default(), &mut tokens);
+    let mut out = String::new();
+    numbered_renderer().render_line_with_freshness_into(
         "let tail",
         &tokens,
         Freshness::Provisional { stable: 4 },
-        &hl,
+        &highlighter,
         &theme,
-        &mut prov,
+        &mut out,
     );
-    let missing: Vec<_> = [
-        ("out", &out, r#"data-lang="mini""#),
-        ("out", &out, r#"data-code="1""#),
-        ("out", &out, r#"data-line="1" data-idx="0""#),
-        ("out", &out, r#"<span class="nk-line-number">1</span>"#),
-        ("out", &out, r#"data-first="true""#),
-        ("prov", &prov, r#"<span class="streaming-tail">"#),
-        ("prov", &prov, "tail</span>"),
-    ]
-    .into_iter()
-    .filter(|(_, text, needle)| !text.contains(needle))
-    .map(|(label, _, needle)| format!("{label}: missing {needle:?}"))
-    .collect();
-    assert!(missing.is_empty(), "{missing:?}");
+    assert!(out.contains(needle), "{out}");
 }
 
 #[test]
@@ -341,7 +360,7 @@ fn warm_highlight_into_allocates_zero_bytes() {
     let theme = dark_theme();
     let mut renderer = HtmlRenderer::new(HtmlOptions::shiki().build());
     let mut hl = Highlighter::new(MiniSyntax);
-    let source = indoc::indoc! {r#"
+    let source = indoc! {r#"
         let a = "hello <world>";;
         fn b = "again";
     "#};

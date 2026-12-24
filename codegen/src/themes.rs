@@ -7,6 +7,7 @@ use std::path::Path;
 use askama::Template;
 use nishiki_core::__internal::theme::{StringPool, bake};
 use nishiki_core::{ColorScheme, Theme};
+use serde_json::Value;
 
 use crate::emit::template::render_template;
 use crate::error::Error;
@@ -108,10 +109,7 @@ fn missing(field: &str) -> Error {
 fn hydrate_theme_scopes(raw: &serde_json::Value) -> Result<serde_json::Value, Error> {
     let mut cloned = raw.clone();
     for key in ["settings", "tokenColors"] {
-        let Some(rules) = cloned
-            .get_mut(key)
-            .and_then(serde_json::Value::as_array_mut)
-        else {
+        let Some(rules) = cloned.get_mut(key).and_then(Value::as_array_mut) else {
             continue;
         };
         for rule in rules {
@@ -120,16 +118,16 @@ fn hydrate_theme_scopes(raw: &serde_json::Value) -> Result<serde_json::Value, Er
             };
             if let Some(bytes_val) = obj.remove("scopeBytes") {
                 let text = decode_byte_array(&bytes_val)?;
-                obj.insert("scope".to_owned(), serde_json::Value::String(text));
+                obj.insert("scope".to_owned(), Value::String(text));
             } else if let Some(list_val) = obj.remove("scopeListBytes") {
                 let Some(items) = list_val.as_array() else {
                     return Err(Error::Shape(format!("{INPUT}: invalid scopeListBytes")));
                 };
                 let mut scopes = Vec::with_capacity(items.len());
                 for item in items {
-                    scopes.push(serde_json::Value::String(decode_byte_array(item)?));
+                    scopes.push(Value::String(decode_byte_array(item)?));
                 }
-                obj.insert("scope".to_owned(), serde_json::Value::Array(scopes));
+                obj.insert("scope".to_owned(), Value::Array(scopes));
             }
         }
     }

@@ -310,7 +310,9 @@ fn write_span<const WITH_HOOKS: bool, H: HtmlHooks>(
 
 fn write_pre_classes(options: &HtmlOptions, out: &mut String) {
     let classes_mode = options.style_mode == HtmlStyleMode::Classes;
-    let custom = options.pre_class.or(options.shiki_lines.then_some("shiki"));
+    let custom = options
+        .pre_class
+        .or_else(|| options.shiki_lines.then_some("shiki"));
     if custom.is_some() || classes_mode {
         out.push_str(r#" class=""#);
         if let Some(class) = custom {

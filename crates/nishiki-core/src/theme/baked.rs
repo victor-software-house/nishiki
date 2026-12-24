@@ -7,12 +7,14 @@
 //! and zero `unsafe` code, matching [`Trie::apply`] color-for-color.
 
 use std::collections::HashMap;
-use std::{error, fmt};
+use std::error::Error;
+use std::fmt;
 
+use super::explain::explain_scope_step;
 use super::trie::children::{EMPTY, Keys, MAX_PROBE, home};
 use super::trie::css::RuleColor;
 use super::trie::{Trie, match_ancestor, walk_scope_parts};
-use super::{Color, ColorScheme, FontStyle, Style, apply_uncached_chain_with};
+use super::{Color, ColorScheme, FontStyle, Style, apply_uncached_chain_with, explain};
 use crate::arena::Arena;
 use crate::bytes;
 
@@ -136,7 +138,7 @@ impl StaticTheme {
             return;
         };
         let outer = outer.iter().rev().copied();
-        super::explain::explain_scope_step(
+        explain_scope_step(
             scope,
             |node, part| self.find(node, part),
             |node| {
@@ -152,7 +154,7 @@ impl StaticTheme {
                                 parents.push(p);
                             }
                         }
-                        return Some(super::explain::RuleView {
+                        return Some(explain::RuleView {
                             parents,
                             foreground: (rule.flags & FLAG_FG != 0).then_some(rule.fg),
                             background: (rule.flags & FLAG_BG != 0).then_some(rule.bg),
@@ -329,7 +331,7 @@ impl fmt::Display for BakeError {
     }
 }
 
-impl error::Error for BakeError {}
+impl Error for BakeError {}
 
 /// Deduplicated UTF-8 string pool shared across baked static themes.
 #[derive(Clone, Debug, Default)]

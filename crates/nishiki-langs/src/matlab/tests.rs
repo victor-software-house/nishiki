@@ -1,10 +1,11 @@
 use indoc::formatdoc;
 
+use crate::Language;
 use crate::test_support::leaves::{LeafRow, leaf_in, merge_by_leaf};
-use crate::{Language, test_support};
+use crate::test_support::rows;
 
 fn lex(line: &str) -> LeafRow {
-    merge_by_leaf(test_support::rows::lex(Language::Matlab, line)).remove(0)
+    merge_by_leaf(rows::lex(Language::Matlab, line)).remove(0)
 }
 
 #[test]
@@ -41,7 +42,7 @@ fn indexing_braces_end_at_the_last_trailing_blank() {
         format on",
         ws = "  ",
     };
-    let rows = merge_by_leaf(test_support::rows::lex(Language::Matlab, &text));
+    let rows = merge_by_leaf(rows::lex(Language::Matlab, &text));
     assert_eq!(leaf_in(&rows[2], "format"), "variable.other.command.matlab");
 }
 

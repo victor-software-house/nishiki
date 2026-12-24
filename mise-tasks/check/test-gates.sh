@@ -262,12 +262,22 @@ run_shard cargo check --locked -p nishiki --tests --no-default-features --featur
 run_shard cargo check --locked -p nishiki --tests --no-default-features \
   --features detect,lang-css,lang-go,lang-markdown,lang-sql
 run_shard cargo check --locked -p nishiki --tests --no-default-features \
+  --features lang-coffee,lang-diff,textmate
+run_shard cargo check --locked -p nishiki --tests --no-default-features \
   --features lang-coffee,textmate
+run_shard cargo check --locked -p nishiki --tests --no-default-features \
+  --features lang-css,lang-diff,textmate
 run_shard cargo check --locked -p nishiki --tests --no-default-features \
   --features lang-css,lang-javascript,lang-jsx,lang-tsx,lang-typescript,textmate
 run_shard cargo check --locked -p nishiki --tests --no-default-features \
   --features lang-css,lang-javascript,textmate
 run_shard cargo check --locked -p nishiki --tests --no-default-features --features lang-css,textmate
+run_shard cargo check --locked -p nishiki --tests --no-default-features \
+  --features lang-diff,lang-javascript,textmate
+run_shard cargo check --locked -p nishiki --tests --no-default-features \
+  --features lang-diff,lang-less,textmate
+run_shard cargo check --locked -p nishiki --tests --no-default-features \
+  --features lang-diff,lang-make,textmate
 run_shard cargo check --locked -p nishiki --tests --no-default-features \
   --features lang-diff,textmate
 run_shard cargo check --locked -p nishiki --tests --no-default-features \

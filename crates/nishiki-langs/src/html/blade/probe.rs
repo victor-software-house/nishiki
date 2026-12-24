@@ -4,7 +4,7 @@ use crate::html;
 use crate::html::engine::{Document, Lexer};
 use crate::language::{Context, Line};
 use crate::limits::{Limits, LineReport};
-use crate::scratch::Scratch;
+use crate::scratch::Scratches;
 use crate::test_support::probe::{After, Anchor, Answer, Case};
 
 /// One of Blade's own expressions, named by its rule's path in the
@@ -102,7 +102,7 @@ impl Expression {
 /// The end of the rule around PHP that its line leaves open, on an HTML
 /// lexer at the case's byte.
 fn wrap_end(arena: &mut Arena, case: &Case<'_>) -> Answer {
-    let mut scratch = Scratch::default();
+    let mut scratch = Scratches::default();
     let limits = Limits::default();
     let mut tokens = Vec::new();
     let mut report = LineReport::default();

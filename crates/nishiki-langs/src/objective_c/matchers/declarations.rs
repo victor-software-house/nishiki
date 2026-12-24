@@ -1,5 +1,7 @@
 //! Objective-C declarations, properties, methods, selectors and predicates.
 
+use memchr::memchr;
+
 use crate::objective_c::engine::ObjcMemory;
 use crate::rules::{Chars, Grammar, Lexer};
 
@@ -18,7 +20,7 @@ where
         let word = self
             .lit(start, b"interface")
             .or_else(|| self.lit(start, b"protocol"))?;
-        if memchr::memchr(b';', self.text(word + 1, self.lim())).is_some() {
+        if memchr(b';', self.text(word + 1, self.lim())).is_some() {
             return None;
         }
         let name = self.space_end(word);

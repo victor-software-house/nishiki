@@ -70,7 +70,7 @@ impl Lexer<'_> {
     /// ```text
     /// (?<=})|$
     /// ```
-    pub(in crate::swift) fn rx_declarations_function_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_declarations_function_end(&self, p: usize) -> Option<usize> {
         (self.prev_is(p, b'}') || self.at_eol(p)).then_some(p)
     }
 
@@ -184,10 +184,7 @@ impl Lexer<'_> {
     ///
     /// `\s*` takes every blank.
     /// `(?!\s)` therefore contains where it stops.
-    pub(in crate::swift) fn rx_declarations_parameter_list_at_2(
-        &mut self,
-        p: usize,
-    ) -> Option<usize> {
+    pub(in crate::swift) fn rx_declarations_parameter_list_at_2(&self, p: usize) -> Option<usize> {
         if self.at(p) != b':' {
             return None;
         }
@@ -201,7 +198,7 @@ impl Lexer<'_> {
     /// (?=[),])
     /// ```
     pub(in crate::swift) fn rx_declarations_parameter_list_at_2_end(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         matches!(self.at(p), b')' | b',').then_some(p)
@@ -214,7 +211,7 @@ impl Lexer<'_> {
     /// \bsending\b
     /// ```
     pub(in crate::swift) fn rx_declarations_parameter_list_at_2_at_0(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.keyword(p, b"sending")
@@ -304,10 +301,7 @@ impl Lexer<'_> {
     /// ```text
     /// (?!\G)(?=\{|\bwhere\b|[;=])|$
     /// ```
-    pub(in crate::swift) fn rx_declarations_function_result_end(
-        &mut self,
-        p: usize,
-    ) -> Option<usize> {
+    pub(in crate::swift) fn rx_declarations_function_result_end(&self, p: usize) -> Option<usize> {
         if !(self.g && p == self.pos)
             && (matches!(self.at(p), b'{' | b';' | b'=') || self.keyword(p, b"where").is_some())
         {

@@ -26,11 +26,12 @@ pub(crate) use scope::NAMES;
 use crate::arena::Arena;
 use crate::language::{Context, Line};
 use crate::limits::Finished;
-use crate::{rules, scratch};
+use crate::rules;
+use crate::scratch::Scratches;
 
 /// Assembly's buffers in the highlighter's scratch.
 /// The first Assembly line allocates them.
-fn buffers(scratch: &mut scratch::Scratch) -> &mut Scratch {
+fn buffers(scratch: &mut Scratches) -> &mut Scratch {
     scratch.asm.get_or_insert_with(Box::default)
 }
 

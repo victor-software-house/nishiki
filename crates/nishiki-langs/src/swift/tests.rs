@@ -3,6 +3,7 @@
 use indoc::indoc;
 use rstest::rstest;
 
+use crate::Language;
 use crate::arena::Arena;
 use crate::rules::Grammar;
 use crate::scope::TABLES;
@@ -10,11 +11,11 @@ use crate::swift::engine::Swift;
 use crate::swift::grammar::Pattern;
 use crate::test_support::leaves::{leaf_in, merge_by_leaf};
 use crate::test_support::probe::{After, Anchor, Case, lexer};
+use crate::test_support::rows;
 use crate::test_support::rows::Row;
-use crate::{Language, test_support};
 
 fn lex(text: &str) -> Vec<Row> {
-    test_support::rows::lex(Language::Swift, text)
+    rows::lex(Language::Swift, text)
 }
 
 /// The innermost scope of the first token whose text is `token`.

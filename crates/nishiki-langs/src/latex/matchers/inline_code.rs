@@ -68,7 +68,8 @@ impl Lexer<'_> {
         let close = if open == self.lim() {
             text
         } else {
-            memmem::find(self.text(text, self.lim()), delimiter).map_or(self.lim(), |k| text + k)
+            memmem::find(self.text(text, self.lim()), delimiter)
+                .map_or_else(|| self.lim(), |k| text + k)
         };
         let end = if close < self.lim() { close + delimiter.len() } else { close };
         self.capture(1, p, name);

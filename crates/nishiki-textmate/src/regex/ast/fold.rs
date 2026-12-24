@@ -194,21 +194,34 @@ pub(in super::super) fn prune_repeated_folds(node: &mut Node) {
         Node::Repeat {
             node: body,
             max: None,
-            ..
+            min: _,
+            greediness: _,
         } => {
             prune_loop_body(body);
             prune_repeated_folds(body);
         }
-        Node::Repeat { node: inner, .. }
-        | Node::Group { node: inner, .. }
-        | Node::Lookaround { node: inner, .. }
+        Node::Repeat {
+            node: inner,
+            min: _,
+            max: _,
+            greediness: _,
+        }
+        | Node::Group {
+            node: inner,
+            index: _,
+        }
+        | Node::Lookaround {
+            node: inner,
+            ahead: _,
+            negative: _,
+        }
         | Node::Atomic(inner) => prune_repeated_folds(inner),
         Node::Sequence(items) | Node::Alternation(items) | Node::Folds(items) => {
             items.iter_mut().for_each(prune_repeated_folds);
         }
         Node::Empty
         | Node::Char(..)
-        | Node::Any { .. }
+        | Node::Any { newline: _ }
         | Node::Class(..)
         | Node::BackReference(..)
         | Node::NamedBackReference(..)
@@ -234,7 +247,7 @@ fn prune_loop_body(body: &mut Node) {
                         Node::Lookaround {
                             ahead: true,
                             negative: true,
-                            ..
+                            node: _
                         }
                     )
                 })
@@ -244,12 +257,21 @@ fn prune_loop_body(body: &mut Node) {
         }
         Node::Empty
         | Node::Char(_)
-        | Node::Any { .. }
+        | Node::Any { newline: _ }
         | Node::Class(_)
         | Node::Alternation(_)
-        | Node::Repeat { .. }
-        | Node::Group { .. }
-        | Node::Lookaround { .. }
+        | Node::Repeat {
+            node: _,
+            min: _,
+            max: _,
+            greediness: _,
+        }
+        | Node::Group { index: _, node: _ }
+        | Node::Lookaround {
+            ahead: _,
+            negative: _,
+            node: _,
+        }
         | Node::Atomic(_)
         | Node::BackReference(..)
         | Node::NamedBackReference(..)
@@ -269,7 +291,11 @@ fn prune_class_folds(node: &mut Node, looks: &[Node]) {
     };
     let mut starts = [false; 256];
     for look in looks {
-        if let Node::Lookaround { node: body, .. } = look
+        if let Node::Lookaround {
+            node: body,
+            ahead: _,
+            negative: _,
+        } = look
             && first_bytes(body, &mut starts)
         {
             return;

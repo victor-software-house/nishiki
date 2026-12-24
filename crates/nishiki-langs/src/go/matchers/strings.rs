@@ -29,7 +29,7 @@ impl Lexer<'_> {
     /// Taking each part greedily therefore reaches the one place a verb can
     /// follow.
     /// A part given back would leave a character no verb is.
-    pub(in crate::go) fn string_placeholder_at0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn string_placeholder_at0(&self, p: usize) -> Option<usize> {
         if p >= self.lim() || self.at(p) != b'%' {
             return None;
         }

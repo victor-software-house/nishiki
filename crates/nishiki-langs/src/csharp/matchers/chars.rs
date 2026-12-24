@@ -206,7 +206,7 @@ impl Lexer<'_> {
                     Body::MayBeEmpty => items |= 1 << depth,
                     Body::NonEmpty => items &= !(1 << depth),
                 }
-            } else if items >> depth & 1 == 0 {
+            } else if (items >> depth) & 1 == 0 {
                 self.spend(at - open_at);
                 return None;
             } else if depth == 0 {

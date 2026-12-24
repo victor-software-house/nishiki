@@ -45,11 +45,14 @@ pub(crate) use engine::GiveBack;
 #[cfg(not(feature = "lang-html-derivative"))]
 use engine::GiveBack;
 pub(crate) use engine::Scratch;
+use engine::{Document, Lexer};
 pub(crate) use scope::NAMES;
 use scope::S;
 #[cfg(any(feature = "lang-svelte", feature = "_textmate"))]
 use state::ROOT_SVELTE;
 use state::{ROOT_DERIVATIVE_FIRST, ROOT_EMBEDDED, Rule};
+#[cfg(all(feature = "lang-vue", feature = "lang-markdown"))]
+use vue::Lang;
 
 use crate::arena::{Arena, ROOT};
 use crate::language::{Context, Halt, Line, Stopped};
@@ -121,7 +124,7 @@ pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished 
     if line.text.len() <= line.start {
         return Finished::unspent(state);
     }
-    engine::Lexer::new(cx, line, state, engine::Document::Html).run()
+    Lexer::new(cx, line, state, Document::Html).run()
 }
 
 /// Lexes `line` like [`lex`], for HTML that another language embeds from
@@ -144,7 +147,7 @@ pub(crate) fn lex_until(
         return (Finished::unspent(state), None);
     }
     let halts = (end, after);
-    let mut lexer = engine::Lexer::new(cx, line, state, engine::Document::Html);
+    let mut lexer = Lexer::new(cx, line, state, Document::Html);
     lexer.give_back = Some(GiveBack::Halts(&halts));
     let (finished, halt) = lexer.run_until();
     (finished, halt.map(Stopped::halt))
@@ -170,7 +173,7 @@ pub(crate) fn lex_derivative(cx: &mut Context<'_>, line: Line<'_>, state: u32) -
     if line.text.len() <= line.start {
         return Finished::unspent(state);
     }
-    engine::Lexer::new(cx, line, state, engine::Document::Derivative).run()
+    Lexer::new(cx, line, state, Document::Derivative).run()
 }
 
 /// Whether a line feed follows the text that html-derivative is given.
@@ -201,7 +204,7 @@ pub(crate) fn lex_derivative_until(
     if line.text.len() <= line.start {
         return (Finished::unspent(state), None);
     }
-    let mut lexer = engine::Lexer::new(cx, line, state, engine::Document::Derivative);
+    let mut lexer = Lexer::new(cx, line, state, Document::Derivative);
     lexer.lf = span == Span::Line;
     lexer.give_back = give_back;
     lexer.run_until()
@@ -218,7 +221,7 @@ pub(crate) fn derivative_opens_at(
     span: Span,
 ) -> (bool, u64) {
     let start = line.start;
-    let mut lexer = engine::Lexer::new(cx, line, state, engine::Document::Derivative);
+    let mut lexer = Lexer::new(cx, line, state, Document::Derivative);
     lexer.lf = span == Span::Line;
     lexer.opens_at(start)
 }
@@ -240,7 +243,7 @@ pub(crate) fn lex_erb(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finis
     if line.text.len() <= line.start {
         return Finished::unspent(state);
     }
-    engine::Lexer::new(cx, line, state, engine::Document::Erb).run()
+    Lexer::new(cx, line, state, Document::Erb).run()
 }
 
 /// The state at the start of a Blade document whose scopes sit on the stack
@@ -286,7 +289,7 @@ pub(crate) fn lex_blade_until(
         return (Finished::unspent(state), None);
     }
     let halts = (end, after);
-    let mut lexer = engine::Lexer::new(cx, line, state, engine::Document::Blade);
+    let mut lexer = Lexer::new(cx, line, state, Document::Blade);
     lexer.give_back = Some(GiveBack::Halts(&halts));
     let (finished, halt) = lexer.run_until();
     (finished, halt.map(Stopped::halt))
@@ -299,7 +302,7 @@ pub(crate) fn lex_blade(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Fin
     if line.text.len() <= line.start {
         return Finished::unspent(state);
     }
-    engine::Lexer::new(cx, line, state, engine::Document::Blade).run()
+    Lexer::new(cx, line, state, Document::Blade).run()
 }
 
 /// The state at the start of a Vue component whose scopes sit on the stack
@@ -343,7 +346,7 @@ pub(crate) fn vue_while_state(arena: &Arena, state: u32) -> VueWhile {
     if rule == Rule::VueBody && frame.carried != 0 && frame.parent != ROOT {
         let parent = arena.frame(frame.parent);
         let lang = vue::body_lang(Rule::from_code(parent.rule), parent.carried);
-        if lang == Some(vue::Lang::Md) {
+        if lang == Some(Lang::Md) {
             return VueWhile::Markdown(frame.carried);
         }
     }
@@ -381,7 +384,7 @@ pub(crate) fn lex_vue(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finis
     if line.text.is_empty() || line.text.len() < line.start {
         return Finished::unspent(state);
     }
-    engine::Lexer::new(cx, line, state, engine::Document::Vue).run()
+    Lexer::new(cx, line, state, Document::Vue).run()
 }
 
 #[cfg(test)]

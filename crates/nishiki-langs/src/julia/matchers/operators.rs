@@ -1,5 +1,7 @@
 //! The operators.
 
+use memchr::memchr;
+
 use super::super::chars::{is_arrow, is_ident_rest, is_plus, is_relation, is_times};
 use super::super::engine::Lexer;
 use crate::classes::{is_alpha, is_letter, is_space, is_word};
@@ -86,7 +88,7 @@ impl Lexer<'_> {
         if self.at(open) != b'(' {
             return None;
         }
-        let close = memchr::memchr(b')', self.s.get(open + 1..)?)?;
+        let close = memchr(b')', self.s.get(open + 1..)?)?;
         Some(open + 2 + close)
     }
 

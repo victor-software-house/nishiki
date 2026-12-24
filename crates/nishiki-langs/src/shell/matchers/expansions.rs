@@ -634,7 +634,7 @@ impl Lexer<'_> {
     }
 
     /// `(?<![<>])(&>|\d*>&\d*|\d*(>>|[<>])|\d*<&|\d*<>)(?![<>])`
-    pub(in crate::shell) fn match_redirect_operator(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::shell) fn match_redirect_operator(&self, p: usize) -> Option<usize> {
         if matches!(self.prev(p), Some(b'<' | b'>')) {
             return None;
         }

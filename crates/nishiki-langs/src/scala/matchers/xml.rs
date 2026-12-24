@@ -1,5 +1,7 @@
 //! XML literals.
 
+use memchr::memchr;
+
 use super::super::engine::Lexer;
 use crate::rules::Chars;
 
@@ -82,7 +84,7 @@ impl Lexer<'_> {
         let start = p + 1;
         let name = self.tag_name(start, is_tag_word)?;
         let close = if self.space_at(name.end) > 0 {
-            name.end + memchr::memchr(b'>', self.s.get(name.end..)?)?
+            name.end + memchr(b'>', self.s.get(name.end..)?)?
         } else {
             name.end
         };
@@ -153,7 +155,7 @@ impl Lexer<'_> {
         }
         let start = p + 1 + usize::from(self.at(p + 1) == b'/');
         let name = self.tag_name(start, is_tag_word_or_dash)?;
-        memchr::memchr(b'>', self.s.get(name.end..)?)?;
+        memchr(b'>', self.s.get(name.end..)?)?;
         self.capture(1, p, start);
         self.capture_tag_name(start, name, [2, 3, 5]);
         Some(name.end)

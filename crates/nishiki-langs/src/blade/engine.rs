@@ -14,7 +14,7 @@ use crate::php_family::halts::{blanks_end, single_sql, sql_common};
 pub(crate) use crate::rules::embedded;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, NameCase, ScopeName, table_scan};
 use crate::scope::{Scope, Scopes};
-use crate::{classes, html, utf8};
+use crate::{Language, classes, html, utf8};
 
 /// The lexer of Blade's PHP for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Blade>;
@@ -263,14 +263,13 @@ impl rules::Embeds for Blade {
     /// Blade's row does not offer for a whole document.
     fn lex_embedded_until(
         _: Rule,
-        language: crate::Language,
+        language: Language,
         cx: &mut Context<'_>,
         line: Line<'_>,
         state: u32,
         (end, after): (&dyn Halt, Option<&dyn Halt>),
     ) -> Option<(Finished, Option<Stopped>)> {
-        (language == crate::Language::Blade)
-            .then(|| html::lex_blade_until(cx, line, state, end, after))
+        (language == Language::Blade).then(|| html::lex_blade_until(cx, line, state, end, after))
     }
 }
 

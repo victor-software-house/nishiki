@@ -78,7 +78,7 @@ fn decode(text: &[u8], pos: usize) -> Option<(u32, usize)> {
         if byte & 0xc0 != 0x80 {
             return Some((u32::from(lead), 1));
         }
-        code = code << 6 | u32::from(byte & 0x3f);
+        code = (code << 6) | u32::from(byte & 0x3f);
     }
     Some((code, width))
 }
@@ -127,7 +127,7 @@ impl ClassTable {
     /// An `#[inline]` mark instead changed how `run` compiled at one unit.
     fn matches(&self, c: u32) -> bool {
         if c < 128 {
-            self.ascii >> c & 1 == 1
+            (self.ascii >> c) & 1 == 1
         } else {
             char::from_u32(c).is_some_and(|c| self.class.matches(c))
         }
@@ -159,20 +159,33 @@ impl Machine<'_> {
                 Instruction::Lit(_)
                 | Instruction::Any(_)
                 | Instruction::Class(_)
-                | Instruction::Backref { .. } => self.consume(inst, pc, pos),
-                Instruction::Look { .. }
-                | Instruction::Atomic { .. }
+                | Instruction::Backref { group: _, case: _ } => self.consume(inst, pc, pos),
+                Instruction::Look {
+                    ahead: _,
+                    negative: _,
+                    end: _,
+                    min: _,
+                    max: _,
+                }
+                | Instruction::Atomic { end: _ }
                 | Instruction::BodyEnd
                 | Instruction::Match => self.nested(inst, pc, pos, target),
-                Instruction::Split { .. }
+                Instruction::Split {
+                    primary: _,
+                    secondary: _,
+                }
                 | Instruction::Jump(_)
                 | Instruction::Save(_)
                 | Instruction::Assert(_)
                 | Instruction::Mark(_)
-                | Instruction::Progress { .. }
-                | Instruction::Call { .. }
-                | Instruction::GroupEnd { .. }
-                | Instruction::ClassOr { .. } => self.control(inst, pc, pos),
+                | Instruction::Progress { reg: _, exit: _ }
+                | Instruction::Call { group: _ }
+                | Instruction::GroupEnd { group: _ }
+                | Instruction::ClassOr {
+                    class: _,
+                    secondary: _,
+                    lead: _,
+                } => self.control(inst, pc, pos),
             };
             match flow {
                 Flow::Go(next_pc, next_pos) => {
@@ -218,19 +231,32 @@ impl Machine<'_> {
                 .backref(as_usize(*group), *case, pos)
                 .map_or(Flow::Fail, |after| Flow::Go(pc + 1, after)),
             Instruction::Lit(_)
-            | Instruction::Split { .. }
+            | Instruction::Split {
+                primary: _,
+                secondary: _,
+            }
             | Instruction::Jump(_)
             | Instruction::Save(_)
             | Instruction::Assert(_)
             | Instruction::Mark(_)
-            | Instruction::Progress { .. }
-            | Instruction::Look { .. }
-            | Instruction::Atomic { .. }
+            | Instruction::Progress { reg: _, exit: _ }
+            | Instruction::Look {
+                ahead: _,
+                negative: _,
+                end: _,
+                min: _,
+                max: _,
+            }
+            | Instruction::Atomic { end: _ }
             | Instruction::BodyEnd
-            | Instruction::Call { .. }
-            | Instruction::GroupEnd { .. }
+            | Instruction::Call { group: _ }
+            | Instruction::GroupEnd { group: _ }
             | Instruction::Match
-            | Instruction::ClassOr { .. } => Flow::Fail,
+            | Instruction::ClassOr {
+                class: _,
+                secondary: _,
+                lead: _,
+            } => Flow::Fail,
         }
     }
 
@@ -326,10 +352,16 @@ impl Machine<'_> {
             | Instruction::Lit(_)
             | Instruction::Any(_)
             | Instruction::Class(_)
-            | Instruction::Look { .. }
-            | Instruction::Atomic { .. }
+            | Instruction::Look {
+                ahead: _,
+                negative: _,
+                end: _,
+                min: _,
+                max: _,
+            }
+            | Instruction::Atomic { end: _ }
             | Instruction::BodyEnd
-            | Instruction::Backref { .. }
+            | Instruction::Backref { group: _, case: _ }
             | Instruction::Match => Flow::Fail,
         }
     }
@@ -385,16 +417,23 @@ impl Machine<'_> {
             | Instruction::Lit(_)
             | Instruction::Any(_)
             | Instruction::Class(_)
-            | Instruction::Split { .. }
+            | Instruction::Split {
+                primary: _,
+                secondary: _,
+            }
             | Instruction::Jump(_)
             | Instruction::Save(_)
             | Instruction::Assert(_)
             | Instruction::Mark(_)
-            | Instruction::Progress { .. }
-            | Instruction::Backref { .. }
-            | Instruction::Call { .. }
-            | Instruction::GroupEnd { .. }
-            | Instruction::ClassOr { .. } => Flow::Fail,
+            | Instruction::Progress { reg: _, exit: _ }
+            | Instruction::Backref { group: _, case: _ }
+            | Instruction::Call { group: _ }
+            | Instruction::GroupEnd { group: _ }
+            | Instruction::ClassOr {
+                class: _,
+                secondary: _,
+                lead: _,
+            } => Flow::Fail,
         }
     }
 
@@ -413,7 +452,7 @@ impl Machine<'_> {
 
     fn undo(&mut self, entry: Entry) {
         match entry {
-            Entry::Branch { .. } => {}
+            Entry::Branch { pc: _, pos: _ } => {}
             Entry::Slot { index, old } => {
                 if let Some(slot) = self.scratch.slots.get_mut(as_usize(index)) {
                     *slot = old;
@@ -447,7 +486,7 @@ impl Machine<'_> {
         let mut write = mark;
         for read in mark..stack.len() {
             let entry = stack[read];
-            if !matches!(entry, Entry::Branch { .. }) {
+            if !matches!(entry, Entry::Branch { pc: _, pos: _ }) {
                 stack[write] = entry;
                 write += 1;
             }

@@ -9,6 +9,8 @@
 //!
 //! `op` is `[-!#%\&*+/:<-@^|~\p{Sm}\p{So}]`.
 
+use memchr::memchr;
+
 use super::super::engine::Lexer;
 use crate::classes::{is_lower_or_other_letter, is_symbol, is_title_or_upper};
 use crate::rules::Chars;
@@ -131,7 +133,7 @@ impl Lexer<'_> {
             return None;
         }
         let rest = self.s.get(i + 1..)?;
-        let close = memchr::memchr(b'`', rest)?;
+        let close = memchr(b'`', rest)?;
         (close > 0).then_some(i + 1 + close + 1)
     }
 

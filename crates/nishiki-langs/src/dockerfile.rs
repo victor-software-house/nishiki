@@ -23,6 +23,7 @@ mod scope;
 
 use memchr::{memchr2, memchr3};
 use nishiki_core::Stack;
+use rules::Line as RulesLine;
 pub(crate) use scope::NAMES;
 use scope::S;
 
@@ -116,7 +117,7 @@ struct Lexer<'a> {
 impl Lexer<'_> {
     fn run(&mut self, start: usize, steps: Steps) -> Finished {
         let len = self.bytes.len();
-        let mut text = rules::Line::new(self.bytes, &steps);
+        let text = RulesLine::new(self.bytes, &steps);
         let mut pos = start;
         if start == 0
             && Rule::from_code(self.frame.rule) == Rule::Top

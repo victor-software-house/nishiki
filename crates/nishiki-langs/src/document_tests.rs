@@ -7,6 +7,7 @@ use std::ops::Range;
 use std::path::Path;
 use std::{fs, str};
 
+use indoc::indoc;
 use nishiki_alloc_count::count;
 use nishiki_core::{
     Freshness, Limits, RuleScope, Stability, State, Tail, Theme, ThemeRule, ThemeSource, Token,
@@ -39,7 +40,7 @@ fn stream(document: &mut Document<Language>, text: &str, size: usize) {
 #[test]
 fn a_line_feed_alone_lexes_no_completed_line() {
     let mut document = Document::new(Language::Rust, theme());
-    let text = indoc::indoc! {"
+    let text = indoc! {"
         fn main() {
             let x = 1;
         }
@@ -54,7 +55,7 @@ fn a_line_feed_alone_lexes_no_completed_line() {
 #[test]
 fn a_completed_line_is_lexed_once() {
     let mut document = Document::new(Language::Rust, theme());
-    document.push_str(indoc::indoc! {"
+    document.push_str(indoc! {"
         let x = 1;
         let y"});
     document.lex(Until::End);
@@ -69,7 +70,7 @@ fn a_completed_line_is_lexed_once() {
 #[test]
 fn a_delta_inside_a_line_lexes_only_the_last_line() {
     let mut document = Document::new(Language::Python, theme());
-    let text = indoc::indoc! {"
+    let text = indoc! {"
         def f():
             return 1
     "};
@@ -248,7 +249,7 @@ fn an_edit_stops_where_the_states_agree() {
 #[test]
 fn a_lex_keeps_every_token_style() {
     let mut document = Document::new(Language::Python, theme());
-    let text = indoc::indoc! {"
+    let text = indoc! {"
         def f(x):
             return x + 1
         print(f"};
@@ -336,7 +337,7 @@ fn assert_no_committed_flicker(language: Language, text: &str) {
 
 #[test]
 fn balanced_stability_eliminates_lookahead_flicker_in_rust() {
-    let text = indoc::indoc! {"
+    let text = indoc! {"
         use alloc::vec::Vec;
         fn main() {
             let x = a < b;
@@ -347,7 +348,7 @@ fn balanced_stability_eliminates_lookahead_flicker_in_rust() {
 
 #[test]
 fn balanced_stability_eliminates_lookahead_flicker_in_go() {
-    let text = indoc::indoc! {"
+    let text = indoc! {"
         package main
         func run(x int) {
             fmt.Println(x)
@@ -358,7 +359,7 @@ fn balanced_stability_eliminates_lookahead_flicker_in_go() {
 
 #[test]
 fn balanced_stability_eliminates_lookahead_flicker_in_python() {
-    let text = indoc::indoc! {"
+    let text = indoc! {"
         def compute(value):
             return value + 1
     "};
@@ -373,7 +374,7 @@ fn balanced_stability_eliminates_lookahead_flicker_in_html() {
 
 #[test]
 fn balanced_stability_eliminates_lookahead_flicker_in_markdown_fences() {
-    let text = indoc::indoc! {"
+    let text = indoc! {"
         See `code` and [link](https://example.com)
         ```rust
         use alloc::vec::Vec;
@@ -513,7 +514,7 @@ fn take_style_deltas_emits_each_stack_once_and_resets_on_theme_change() {
     assert_eq!(first_stacks.len(), first.len());
     assert!(document.take_style_deltas().next().is_none());
 
-    document.push_str(indoc::indoc! {r#"
+    document.push_str(indoc! {r#"
         // comment
         "string"
     "#});

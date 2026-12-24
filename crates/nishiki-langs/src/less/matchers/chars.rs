@@ -274,7 +274,7 @@ impl Lexer<'_> {
         let stop = (p + most).min(self.lim());
         let end = (p..stop)
             .find(|&i| !class(self.at(i)))
-            .unwrap_or(stop.max(p));
+            .unwrap_or_else(|| stop.max(p));
         self.spend(end - p);
         end
     }

@@ -6,9 +6,13 @@
 //! A kept rule, one that closed without advancing, is handed on with its
 //! content scopes put back, so the check covers it too.
 
+#[cfg(any(feature = "lang-ruby", feature = "lang-svelte"))]
+use indoc::indoc;
 use nishiki_core::__internal::resume_check::{rebuilds as core_rebuilds, set_rebuilds};
+use nishiki_core::Limits;
 
 use crate::test_support::{for_each_parallel, oracle_documents};
+use crate::{Highlighter, Language, State};
 
 /// Whether every line builds its frames from the arena, as the test requires.
 pub(crate) fn rebuilds() -> bool {
@@ -17,15 +21,10 @@ pub(crate) fn rebuilds() -> bool {
 
 /// The scopes of each token in `text`, grouped by line, innermost last, lexed
 /// under `limits`.
-fn scopes(
-    language: crate::Language,
-    text: &str,
-    limits: nishiki_core::Limits,
-    rebuild: bool,
-) -> Vec<Vec<String>> {
+fn scopes(language: Language, text: &str, limits: Limits, rebuild: bool) -> Vec<Vec<String>> {
     set_rebuilds(rebuild);
-    let mut highlighter = crate::Highlighter::new_with_limits(language, limits);
-    let mut state = crate::State::default();
+    let mut highlighter = Highlighter::new_with_limits(language, limits);
+    let mut state = State::default();
     let mut tokens = Vec::new();
     let lines = text
         .lines()
@@ -48,12 +47,12 @@ fn scopes(
 
 /// Asserts that `text` gives the same tokens whether a line takes the last
 /// line's rules over or builds them again.
-fn assert_same_tokens(language: crate::Language, text: &str) {
-    assert_same_tokens_under(language, text, nishiki_core::Limits::default());
+fn assert_same_tokens(language: Language, text: &str) {
+    assert_same_tokens_under(language, text, Limits::default());
 }
 
 /// Asserts the same as [`assert_same_tokens`], under `limits`.
-fn assert_same_tokens_under(language: crate::Language, text: &str, limits: nishiki_core::Limits) {
+fn assert_same_tokens_under(language: Language, text: &str, limits: Limits) {
     let resumed = scopes(language, text, limits, false);
     let rebuilt = scopes(language, text, limits, true);
     let first = resumed.iter().zip(&rebuilt).position(|(a, b)| a != b);
@@ -76,13 +75,13 @@ fn assert_same_tokens_under(language: crate::Language, text: &str, limits: nishi
 #[cfg(feature = "lang-svelte")]
 #[test]
 fn a_script_closed_on_a_full_line_ends_there() {
-    let document = indoc::indoc! {r#"
+    let document = indoc! {r#"
         <script>let a = [1, {c: 2}];</script><div/>
         <div class="x">y</div>
     "#};
     for nodes in 1..400 {
-        let limits = nishiki_core::Limits::builder().nodes(Some(nodes)).build();
-        let lines = scopes(crate::Language::Svelte, document, limits, false);
+        let limits = Limits::builder().nodes(Some(nodes)).build();
+        let lines = scopes(Language::Svelte, document, limits, false);
         let after = lines.get(1).map_or(&[][..], Vec::as_slice);
         let script_leak = after
             .iter()
@@ -111,19 +110,19 @@ fn taking_rules_over_gives_the_tokens_rebuilding_gives() {
 fn nested_shell_lines_take_their_rules_over() {
     let mut nested = "(\n".repeat(300);
     nested.push_str(&"echo x\n".repeat(300));
-    assert_same_tokens(crate::Language::Shell, &nested);
+    assert_same_tokens(Language::Shell, &nested);
 }
 
 /// Ruby calls whose paren a heredoc takes hand their rules on unchanged.
 #[cfg(feature = "lang-ruby")]
 #[test]
 fn ruby_heredoc_calls_take_their_rules_over() {
-    let call = indoc::indoc! {"
+    let call = indoc! {"
         expect(<<~RUBY)
           x
         RUBY
     "};
-    assert_same_tokens(crate::Language::Ruby, &call.repeat(300));
+    assert_same_tokens(Language::Ruby, &call.repeat(300));
 }
 
 /// Svelte lines that end inside a style or a script hand their rules on
@@ -135,7 +134,7 @@ fn ruby_heredoc_calls_take_their_rules_over() {
 #[cfg(feature = "lang-svelte")]
 #[test]
 fn embedded_lines_at_the_node_limit_take_their_rules_over() {
-    let style = indoc::indoc! {r#"
+    let style = indoc! {r#"
         <style>
           a {
             color: red;
@@ -150,7 +149,7 @@ fn embedded_lines_at_the_node_limit_take_their_rules_over() {
         </style>
         <div class="b">x</div>
     "#};
-    let script = indoc::indoc! {"
+    let script = indoc! {"
         <script>
           let a = 1;
           const c = {
@@ -165,8 +164,8 @@ fn embedded_lines_at_the_node_limit_take_their_rules_over() {
     "};
     for document in [style, script] {
         for nodes in 1..400 {
-            let limits = nishiki_core::Limits::builder().nodes(Some(nodes)).build();
-            assert_same_tokens_under(crate::Language::Svelte, document, limits);
+            let limits = Limits::builder().nodes(Some(nodes)).build();
+            assert_same_tokens_under(Language::Svelte, document, limits);
         }
     }
 }

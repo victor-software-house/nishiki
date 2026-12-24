@@ -8,7 +8,9 @@ mod escape;
 mod group;
 
 use std::collections::HashMap;
-use std::{error, fmt, mem, result};
+use std::error::Error as StdError;
+use std::result::Result as StdResult;
+use std::{fmt, mem};
 
 use super::ast::{Anchor, Case, Class, Greediness, Node, insensitive_run, prune_repeated_folds};
 
@@ -25,9 +27,9 @@ impl fmt::Display for Error {
     }
 }
 
-impl error::Error for Error {}
+impl StdError for Error {}
 
-type Result<T> = result::Result<T, Error>;
+type Result<T> = StdResult<T, Error>;
 
 fn err<T>(message: impl Into<String>) -> Result<T> {
     Err(Error(message.into()))
@@ -65,7 +67,7 @@ pub enum Dialect {
 ///
 /// Returns an [`Error`] when the pattern is not valid in `dialect`, or uses
 /// syntax the engine refuses, such as a callout.
-pub fn parse(pattern: &str, dialect: Dialect) -> result::Result<ParsedPattern, Error> {
+pub fn parse(pattern: &str, dialect: Dialect) -> StdResult<ParsedPattern, Error> {
     let mut parser = Parser {
         dialect,
         chars: pattern.chars().collect(),

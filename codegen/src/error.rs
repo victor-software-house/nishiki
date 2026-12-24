@@ -1,7 +1,8 @@
 //! Why codegen could not generate a file.
 
+use std::error::Error as StdError;
 use std::path::PathBuf;
-use std::{error, fmt, io};
+use std::{fmt, io};
 
 use nishiki::GrammarError;
 use nishiki::unstable::codegen::GenerateError;
@@ -64,8 +65,8 @@ impl fmt::Display for Error {
     }
 }
 
-impl error::Error for Error {
-    fn source(&self) -> Option<&(dyn error::Error + 'static)> {
+impl StdError for Error {
+    fn source(&self) -> Option<&(dyn StdError + 'static)> {
         match self {
             Error::Io { source, .. } => Some(source),
             Error::Grammar { source, .. } => Some(source),

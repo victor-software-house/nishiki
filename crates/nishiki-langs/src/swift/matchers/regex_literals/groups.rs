@@ -30,7 +30,7 @@ impl Lexer<'_> {
     /// {[gw]})+|(?:[DJPSUWimnswx]|xx|y\{[gw]})*-(?:[DJPSUWimnswx]|xx|y\{[gw]})*
     /// )\)`, for `LiteralsRegularExpressionLiteralGroupOptionToggle`.
     pub(in crate::swift) fn rx_literals_regular_expression_literal_group_option_toggle(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         let a = self.lit(p, b"(?")?;

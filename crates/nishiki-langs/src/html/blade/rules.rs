@@ -196,7 +196,10 @@ impl Lexer<'_> {
             Blade::EchoRaw => Rule::BladeEchoRaw,
             Blade::EchoEscaped => Rule::BladeEchoEscaped,
             Blade::Directive(_) => Rule::BladeDirective,
-            Blade::ArgumentsComment { .. } => Rule::BladeArgumentsComment,
+            Blade::ArgumentsComment {
+                paren: _,
+                ends_php: _,
+            } => Rule::BladeArgumentsComment,
             Blade::PhpSection => Rule::BladePhpSection,
             Blade::Custom(_) => Rule::BladeDirectiveCustom,
             Blade::Attribute(_) => Rule::BladeAttribute,
@@ -319,7 +322,10 @@ impl Lexer<'_> {
             | Blade::EchoRaw
             | Blade::EchoEscaped
             | Blade::Directive(_)
-            | Blade::ArgumentsComment { .. }
+            | Blade::ArgumentsComment {
+                paren: _,
+                ends_php: _,
+            }
             | Blade::PhpSection
             | Blade::Custom(_)
             | Blade::Attribute(_)

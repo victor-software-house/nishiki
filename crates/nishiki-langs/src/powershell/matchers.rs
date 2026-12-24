@@ -18,6 +18,7 @@ mod operators;
 mod strings;
 mod variables;
 
+use numbers::Dot;
 use variables::Members::{Kept, Never};
 use variables::Sigils::{Both, Dollar};
 
@@ -147,8 +148,8 @@ impl Lexer<'_> {
             Pattern::NumericConstantAt0 => self.hex(p),
             Pattern::NumericConstantAt1 => self.real(p),
             Pattern::NumericConstantAt2 => self.binary(p),
-            Pattern::NumericConstantAt3 => self.exponent(p, numbers::Dot::Never),
-            Pattern::NumericConstantAt4 => self.exponent(p, numbers::Dot::Needed),
+            Pattern::NumericConstantAt3 => self.exponent(p, Dot::Never),
+            Pattern::NumericConstantAt4 => self.exponent(p, Dot::Needed),
             Pattern::NumericConstantAt5 => self.typed_integer(p),
             Pattern::NumericConstantAt6 => self.integer(p),
         }

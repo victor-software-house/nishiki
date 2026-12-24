@@ -3,6 +3,7 @@
 
 use super::super::engine::Lexer;
 use super::super::few::Few;
+use super::chars;
 use super::gaps::GapForm;
 use crate::cpp::keys::{BEHIND_KEYS, NOT_C3E4_KEYS};
 use crate::rules::Chars;
@@ -523,7 +524,7 @@ impl Lexer<'_> {
     pub(super) fn not_behind_listed(&self, e: usize) -> bool {
         let mut start = e;
         while let Some(c) = self.ch_before(start) {
-            if !super::chars::is_word(c) {
+            if !chars::is_word(c) {
                 break;
             }
             start -= c.len_utf8();

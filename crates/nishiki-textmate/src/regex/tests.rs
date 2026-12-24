@@ -2,14 +2,15 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::{env, fs, iter};
 
-use regex_automata::meta;
+use indoc::indoc;
+use regex_automata::meta::Regex as MetaRegex;
 use regex_syntax::hir::Hir;
 use rstest::rstest;
 
-use super::ast::orbit;
+use super::ast::{Node, orbit};
 use super::folds::{MULTI, UNFOLD};
-use super::parse::{self, Dialect};
-use super::{Context, Programs, Regex, Scratch, Sketch};
+use super::parse::{self, Dialect, parse};
+use super::{Context, Programs, Regex, Scratch, Sketch, ast};
 
 /// Representative lines containing non-ASCII characters across UTF-8 lead
 /// bytes.
@@ -150,7 +151,7 @@ fn anchors_and_search_position() {
     assert!(search("(^|\\G)ab", "xab", 0, None).is_none());
     assert!(search("(^|\\G)ab", "xab", 0, Some(1)).is_some());
     assert_eq!(find("a$", "a\n"), Some((0, 1)));
-    let ab = indoc::indoc! {"
+    let ab = indoc! {"
         a
         b"};
     assert_eq!(find("^b", ab), Some((2, 3)));
@@ -192,7 +193,7 @@ fn a_unicode_escape_takes_exactly_four_digits() {
 #[case("\\u20")]
 #[case("[\\u20]")]
 fn a_unicode_escape_with_fewer_than_four_digits_is_refused(#[case] pattern: &str) {
-    let error = parse::parse(pattern, Dialect::Grammar).unwrap_err();
+    let error = parse(pattern, Dialect::Grammar).unwrap_err();
     assert_eq!(
         error,
         parse::Error("\\u takes four hex digits".to_owned()),
@@ -201,9 +202,9 @@ fn a_unicode_escape_with_fewer_than_four_digits_is_refused(#[case] pattern: &str
 }
 
 /// The class a pattern of one class parses to.
-fn class_of(pattern: &str) -> super::ast::Class {
-    let root = parse::parse(pattern, Dialect::Grammar).unwrap().root;
-    let super::ast::Node::Class(class) = root else {
+fn class_of(pattern: &str) -> ast::Class {
+    let root = parse(pattern, Dialect::Grammar).unwrap().root;
+    let Node::Class(class) = root else {
         panic!("{pattern:?} is not one class: {root:?}");
     };
     *class
@@ -226,7 +227,7 @@ fn class_of(pattern: &str) -> super::ast::Class {
 fn a_class_knows_its_ascii_members_as_it_matches_them(#[case] pattern: &str) {
     let class = class_of(pattern);
     let tested = (0..128_u8).fold(0_u128, |bits, byte| {
-        bits | u128::from(class.matches(char::from(byte))) << byte
+        bits | (u128::from(class.matches(char::from(byte))) << byte)
     });
     assert_eq!(class.ascii(), tested, "{pattern:?}");
 }
@@ -286,13 +287,13 @@ fn a_required_character_missing_from_the_text_ends_the_search() {
 
 #[test]
 fn oniguruma_escapes_for_line_breaks_and_any_character() {
-    let ab_cd = indoc::indoc! {"
+    let ab_cd = indoc! {"
         ab
         cd"};
-    let a_b = indoc::indoc! {"
+    let a_b = indoc! {"
         a
         b"};
-    let x_y = indoc::indoc! {"
+    let x_y = indoc! {"
         x
         y"};
     assert_eq!(find("\\N+", ab_cd), Some((0, 2)));
@@ -545,7 +546,7 @@ fn differential(dir: &Path) -> Vec<String> {
             };
             if want != "-"
                 && let Some(relaxed) = relaxed
-                && !meta::Regex::builder()
+                && !MetaRegex::builder()
                     .build_from_hir(relaxed)
                     .is_ok_and(|automaton| automaton.is_match(&text.as_bytes()[from..]))
             {
@@ -684,7 +685,7 @@ fn a_line_is_full_exactly_when_it_holds_a_wide_fold_character() {
         );
     }
     assert_eq!(Programs::of("café".as_bytes()), Programs::Lean);
-    assert_eq!(Programs::of("class first".as_bytes()), Programs::Lean);
+    assert_eq!(Programs::of(b"class first"), Programs::Lean);
     assert_eq!(Programs::of("straße".as_bytes()), Programs::Full);
     assert_eq!(Programs::of("the ﬁle".as_bytes()), Programs::Full);
     assert_eq!(Programs::of(b"x\xc3"), Programs::Lean);
@@ -730,7 +731,7 @@ fn the_relaxed_form_ends_with_the_first_positive_lookahead(
     #[case] missed: &str,
 ) {
     let relaxed = relaxed_of(pattern).unwrap_or_else(|| panic!("{pattern} has no relaxed form"));
-    let automaton = meta::Regex::builder()
+    let automaton = MetaRegex::builder()
         .build_from_hir(&relaxed)
         .unwrap_or_else(|e| panic!("{pattern}: {e}"));
     assert!(automaton.is_match(matched), "{pattern} misses {matched}");

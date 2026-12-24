@@ -66,7 +66,8 @@ impl Lexer<'_> {
             content,
             carried,
             state: kept,
-            ..
+            name: _,
+            saved_anchor: _,
         }) = self.frames.last()
         else {
             return false;
@@ -112,7 +113,8 @@ impl Lexer<'_> {
         let anchored = !vue || self.anchor == Some(start);
         #[cfg(not(feature = "lang-vue"))]
         let anchored = true;
-        let line = Line::new(&self.line[..end], start).with_anchor(anchored);
+        let line =
+            Line::new(self.line.get(..end).unwrap_or(self.line), start).with_anchor(anchored);
         #[cfg(feature = "lang-html-derivative")]
         let ((state, popped), back) = match html_give_back(container) {
             Some(give_back) => {
@@ -325,7 +327,7 @@ fn lex_popping(
             finished,
             Some(Stopped {
                 reason: StopReason::Halt,
-                ..
+                at: _,
             })
             | None,
         )) => (finished, None),

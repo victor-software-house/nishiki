@@ -177,7 +177,7 @@ const BUILTIN_TYPES_BUILTIN_TYPEALIAS_AT1: &[&[u8]] =
 impl Lexer<'_> {
     /// `\bActor\b`, for `BuiltinTypesBuiltinProtocolTypeAt0`.
     pub(in crate::swift) fn rx_builtin_types_builtin_protocol_type_at_0(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.keyword(p, b"Actor")
@@ -186,7 +186,7 @@ impl Lexer<'_> {
     /// `\b(?:…)\b`, a long alternation that the word list of this
     /// matcher spells out, for `BuiltinTypesBuiltinProtocolTypeAt1`.
     pub(in crate::swift) fn rx_builtin_types_builtin_protocol_type_at_1(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.listed(p, BUILTIN_TYPES_BUILTIN_PROTOCOL_TYPE_AT1)
@@ -195,7 +195,7 @@ impl Lexer<'_> {
     /// `\b(?:…)\b`, a long alternation that the word list of this
     /// matcher spells out, for `BuiltinTypesBuiltinProtocolTypeAt2`.
     pub(in crate::swift) fn rx_builtin_types_builtin_protocol_type_at_2(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.listed(p, BUILTIN_TYPES_BUILTIN_PROTOCOL_TYPE_AT2)
@@ -204,7 +204,7 @@ impl Lexer<'_> {
     /// `\b(?:…)\b`, a long alternation that the word list of this
     /// matcher spells out, for `BuiltinTypesBuiltinTypealiasAt0`.
     pub(in crate::swift) fn rx_builtin_types_builtin_typealias_at_0(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.listed(p, BUILTIN_TYPES_BUILTIN_TYPEALIAS_AT0)
@@ -213,14 +213,14 @@ impl Lexer<'_> {
     /// `\b(?:Generator|PlaygroundQuickLook|UWord|Word)\b`, for
     /// `BuiltinTypesBuiltinTypealiasAt1`.
     pub(in crate::swift) fn rx_builtin_types_builtin_typealias_at_1(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.listed(p, BUILTIN_TYPES_BUILTIN_TYPEALIAS_AT1)
     }
 
     /// `\bAny\b`, for `BuiltinTypesAt5`.
-    pub(in crate::swift) fn rx_builtin_types_at_5(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_builtin_types_at_5(&self, p: usize) -> Option<usize> {
         self.keyword(p, b"Any")
     }
 }

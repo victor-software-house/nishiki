@@ -54,10 +54,11 @@ use super::runs::Runs;
 use super::scope::S;
 use super::state::Container;
 use super::text::LineFacts;
+use crate::Token;
 use crate::arena::{Arena, Frame as ArenaFrame, ROOT};
 use crate::language::Parts;
 use crate::limits::{Finished, Limit, Limits, LineReport, Steps};
-use crate::{Token, scratch};
+use crate::scratch::Scratches;
 
 /// What a frame on the context stack is.
 #[derive(Clone, Copy, Debug)]
@@ -128,7 +129,7 @@ pub(crate) struct Lexer<'a> {
     /// The fence the last match of the fence rule opened.
     opened: Option<block::FenceOpen>,
     /// What the highlighter keeps from line to line.
-    scratch: &'a mut scratch::Scratch,
+    scratch: &'a mut Scratches,
     /// Whether this is the first line of the document, where `\A` matches.
     /// The document's own state is its root with a carried value of 1.
     /// After the first line the root has none, so `\A` matches on one line
@@ -203,7 +204,7 @@ impl<'a> Lexer<'a> {
             out,
             report,
         }: Parts<'a>,
-        scratch: &'a mut scratch::Scratch,
+        scratch: &'a mut Scratches,
         line: &'a str,
         state: u32,
     ) -> Self {
@@ -238,7 +239,7 @@ impl<'a> Lexer<'a> {
         });
         let before_start = match scratch.markdown.start {
             Start::Document => None,
-            Start::Embedded { before, .. } => before,
+            Start::Embedded { before, stop: _ } => before,
         };
         Lexer {
             arena,
@@ -325,7 +326,10 @@ impl<'a> Lexer<'a> {
     pub(crate) fn run(&mut self) {
         let mut captures = Captures::new();
         self.check_whiles(&mut captures);
-        if let Start::Embedded { stop: true, .. } = self.scratch.markdown.start
+        if let Start::Embedded {
+            stop: true,
+            before: _,
+        } = self.scratch.markdown.start
             && self.frames.len() == 1
         {
             self.scratch.markdown.stopped = true;

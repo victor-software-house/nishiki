@@ -1,6 +1,8 @@
 //! The scope names the lexer emits, in Shiki's naming.
 
-crate::scope::scope_table! {
+use crate::scope::scope_table;
+
+scope_table! {
     XML;
     Text "text.xml"
     PunctTag "punctuation.definition.tag.xml"

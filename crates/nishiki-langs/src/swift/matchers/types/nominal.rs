@@ -49,7 +49,7 @@ impl Lexer<'_> {
 
     /// `(?=$|[={])`, for `DeclarationsTypedVariableDeclarationEnd`.
     pub(in crate::swift) fn rx_declarations_typed_variable_declaration_end(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         (self.at_eol(p) || self.at_in(p, b"={")).then_some(p)
@@ -61,7 +61,7 @@ impl Lexer<'_> {
     /// No name is a prefix of another, and `\b` ends the word.
     /// The whole word must therefore be one of the names.
     pub(in crate::swift) fn rx_declarations_types_precedencegroup_at_0(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.word_in(
@@ -98,7 +98,7 @@ impl Lexer<'_> {
     /// `DeclarationsTypeAt0ActorEnd`, `DeclarationsTypeEnumEnumEnd`,
     /// `DeclarationsExtensionExtensionEnd`.
     pub(in crate::swift) fn rx_declarations_protocol_protocol_end(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.prev_is(p, b'}').then_some(p)
@@ -107,7 +107,7 @@ impl Lexer<'_> {
     /// `$|(?=;|//|/\*|})`, for `DeclarationsProtocolProtocolMethodEnd`,
     /// `DeclarationsProtocolProtocolInitializerEnd`.
     pub(in crate::swift) fn rx_declarations_protocol_protocol_method_end(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         (self.at_eol(p) || self.at_in(p, b";}") || self.comment_at(p)).then_some(p)
@@ -156,7 +156,7 @@ impl Lexer<'_> {
 
     /// `\G(?!\s*[\n:{])`, for `DeclarationsExtensionExtensionAt0`.
     pub(in crate::swift) fn rx_declarations_extension_extension_at_0(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         (self.at_g(p) && !self.blanks_then(p, b":{")).then_some(p)
@@ -165,7 +165,7 @@ impl Lexer<'_> {
     /// `(?=\s*[\n:{])|(?!\G)(?=\s*where\b)`, for
     /// `DeclarationsExtensionExtensionAt0End`.
     pub(in crate::swift) fn rx_declarations_extension_extension_at_0_end(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         let found = self.blanks_then(p, b":{")
@@ -183,12 +183,12 @@ impl Lexer<'_> {
     /// `DeclarationsTypealiasAssignmentEnd`.
     ///
     /// The first branch is part of the second.
-    pub(in crate::swift) fn rx_declarations_typealias_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_declarations_typealias_end(&self, p: usize) -> Option<usize> {
         (self.at_eol(p) || self.at_in(p, b";") || self.comment_at(p)).then_some(p)
     }
 
     /// `\G(?=<)`, for `DeclarationsTypealiasAt0`.
-    pub(in crate::swift) fn rx_declarations_typealias_at_0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_declarations_typealias_at_0(&self, p: usize) -> Option<usize> {
         (self.at_g(p) && self.at_in(p, b"<")).then_some(p)
     }
 
@@ -205,7 +205,7 @@ impl Lexer<'_> {
     ///
     /// The first branch is part of the second.
     pub(in crate::swift) fn rx_declarations_protocol_associated_type_end(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         (self.at_eol(p) || self.at_in(p, b";}")).then_some(p)

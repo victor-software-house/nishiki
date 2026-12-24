@@ -1,12 +1,14 @@
 use indoc::indoc;
 use rstest::rstest;
 
+use crate::Language;
 #[cfg(feature = "_textmate")]
 use crate::arena::{Arena, ROOT};
 use crate::language::Halt;
+use crate::test_support::embedded;
+use crate::test_support::embedded::Embedded;
 use crate::test_support::rows::lex;
 use crate::test_support::scopes::{leaf, scopes_of};
-use crate::{Language, test_support};
 
 /// The innermost scope of each token of `row`.
 fn leaves(row: &[(String, Vec<String>)]) -> Vec<(&str, &str)> {
@@ -176,7 +178,7 @@ fn an_event_handler_line_ending_in_a_jsx_assignment_has_no_line_feed() {
 }
 
 /// HTML as another language embeds it.
-const EMBEDDED: test_support::embedded::Embedded = test_support::embedded::Embedded {
+const EMBEDDED: Embedded = Embedded {
     start: super::start_embedded,
     lex: super::lex,
     lex_until: super::lex_until,
@@ -188,12 +190,12 @@ const RUBY_HEREDOC: [&str; 3] = ["source.ruby", "meta.embedded.block.html", "tex
 
 /// Where each line halts under a Ruby here document's halts.
 fn ruby_halts(lines: &[&str]) -> Vec<Option<usize>> {
-    test_support::embedded::ruby_heredoc_halts(EMBEDDED, &RUBY_HEREDOC, lines)
+    embedded::ruby_heredoc_halts(EMBEDDED, &RUBY_HEREDOC, lines)
 }
 
 /// Where each line halts under `end` and `after`.
 fn halts(lines: &[&str], end: &dyn Halt, after: Option<&dyn Halt>) -> Vec<Option<usize>> {
-    test_support::embedded::lex_embedded(EMBEDDED, &RUBY_HEREDOC, lines, Some((end, after)))
+    embedded::lex_embedded(EMBEDDED, &RUBY_HEREDOC, lines, Some((end, after)))
         .into_iter()
         .map(|(halt, _)| halt)
         .collect()
@@ -210,11 +212,11 @@ fn at_lt(bytes: &[u8], p: usize) -> bool {
 /// Neither counts inside a tag, across lines too, or inside a script.
 #[test]
 fn ruby_takes_an_html_heredoc_line_back_only_where_no_html_rule_is_open() {
-    let rows = test_support::embedded::lex_embedded(
+    let rows = embedded::lex_embedded(
         EMBEDDED,
         &RUBY_HEREDOC,
         &["  x #{a} <b>y</b>"],
-        Some(test_support::embedded::RUBY_HALTS),
+        Some(embedded::RUBY_HALTS),
     );
     assert_eq!(rows[0].0, Some(4));
     assert_eq!(
@@ -579,13 +581,13 @@ fn a_vue_lang_attribute_takes_unicode_white_space_around_its_equals() {
             </style>"},
         1,
         &[
-            ("$a", [&variable[..], &["variable.scss"]].concat()),
+            ("$a", [(&*variable), &["variable.scss"]].concat()),
             (
                 ":",
-                [&variable[..], &["punctuation.separator.key-value.scss"]].concat(),
+                [(&*variable), &["punctuation.separator.key-value.scss"]].concat(),
             ),
             (" ", variable.clone()),
-            ("1", [&variable[..], &["constant.numeric.css"]].concat()),
+            ("1", [(&*variable), &["constant.numeric.css"]].concat()),
             (
                 ";",
                 [&scss[..], &["punctuation.terminator.rule.scss"]].concat(),
@@ -619,27 +621,23 @@ fn a_bare_vue_directive_value_ends_at_unicode_white_space() {
             (
                 ":",
                 [
-                    &directive[..],
+                    (&*directive),
                     &["punctuation.attribute-shorthand.bind.html.vue"],
                 ]
                 .concat(),
             ),
             (
                 "x",
-                [&directive[..], &["entity.other.attribute-name.html.vue"]].concat(),
+                [(&*directive), &["entity.other.attribute-name.html.vue"]].concat(),
             ),
             (
                 "=",
-                [
-                    &directive[..],
-                    &["punctuation.separator.key-value.html.vue"],
-                ]
-                .concat(),
+                [(&*directive), &["punctuation.separator.key-value.html.vue"]].concat(),
             ),
             (
                 "a",
                 [
-                    &directive[..],
+                    (&*directive),
                     &["source.ts.embedded.html.vue", "variable.other.readwrite.ts"],
                 ]
                 .concat(),

@@ -54,7 +54,7 @@ enum Mark {
 
 impl Lexer<'_> {
     /// `^=begin` or `^=end`: `word` at the start of a line.
-    pub(in crate::ruby) fn line_start_word(&mut self, p: usize, word: &[u8]) -> Option<usize> {
+    pub(in crate::ruby) fn line_start_word(&self, p: usize, word: &[u8]) -> Option<usize> {
         (p == 0).then(|| self.lit(p, word)).flatten()
     }
 
@@ -72,19 +72,19 @@ impl Lexer<'_> {
     }
 
     /// `(?!\G)`
-    pub(in crate::ruby) fn away_from_anchor(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn away_from_anchor(&self, p: usize) -> Option<usize> {
         (!self.at_g(p)).then_some(p)
     }
 
     /// `^__END__\n`
-    pub(in crate::ruby) fn data_marker(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn data_marker(&self, p: usize) -> Option<usize> {
         let end = self.line_start_word(p, b"__END__")?;
         (end == self.lim() && self.nl).then_some(end + 1)
     }
 
     /// `(?=<?xml|<(?i:html\b)|!DOCTYPE (?i:html\b))`: where HTML starts after
     /// `__END__`.
-    pub(in crate::ruby) fn data_html(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn data_html(&self, p: usize) -> Option<usize> {
         let html = |at: usize| {
             self.text(at, at + 4).eq_ignore_ascii_case(b"html") && self.word_at(at + 4).is_none()
         };
@@ -363,7 +363,7 @@ impl Lexer<'_> {
     /// `^(?!\s*#\3\s{2,}|\s*#\s*$)`: the first line that does not continue the
     /// YARD tag.
     /// Group 3 is the `#` and its blanks; see [`Lexer::yard_head`].
-    pub(in crate::ruby) fn yard_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn yard_end(&self, p: usize) -> Option<usize> {
         if p != 0 {
             return None;
         }
@@ -380,7 +380,7 @@ impl Lexer<'_> {
     }
 
     /// `^\s*#`
-    pub(in crate::ruby) fn yard_continuation(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn yard_continuation(&self, p: usize) -> Option<usize> {
         if p != 0 {
             return None;
         }

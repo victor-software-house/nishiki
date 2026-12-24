@@ -1,6 +1,7 @@
 //! Generates `crates/nishiki-langs/src/asm/words.rs` from Assembly's grammar
 //! tables and `oracle/facts/asm-spellings.json`.
 
+use std::collections::btree_map::Entry;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Write as _;
 use std::path::Path;
@@ -46,10 +47,10 @@ fn collect_merged_owners(merged_pats: &[&Pattern]) -> Result<MergedOwners, Error
                 continue;
             }
             match owners.entry(lower) {
-                std::collections::btree_map::Entry::Occupied(entry) => {
+                Entry::Occupied(entry) => {
                     also_in.push((entry.key().clone(), idx));
                 }
-                std::collections::btree_map::Entry::Vacant(entry) => {
+                Entry::Vacant(entry) => {
                     entry.insert(idx);
                 }
             }

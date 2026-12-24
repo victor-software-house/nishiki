@@ -42,7 +42,7 @@ use crate::json::Dialect as JsonDialect;
 use crate::limits::Finished;
 #[cfg(all(feature = "_textmate", feature = "_hand-lexers"))]
 use crate::scope::TABLES;
-use crate::scratch::Scratch;
+use crate::scratch::Scratches;
 #[cfg(any(
     feature = "lang-typescript",
     feature = "lang-javascript",
@@ -125,7 +125,7 @@ impl Language {
 }
 
 /// Per-line lexing context parameterized by the compiled languages' scratch.
-pub(crate) type Context<'a> = CoreContext<'a, Scratch>;
+pub(crate) type Context<'a> = CoreContext<'a, Scratches>;
 
 #[cfg(any(
     feature = "_rule-engine",

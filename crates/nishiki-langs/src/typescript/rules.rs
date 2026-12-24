@@ -1,5 +1,6 @@
 //! The rules of each context, in the grammar's priority order.
 
+use super::Dialect;
 use super::declarations::{Binding, DeclarationKeyword, Pattern};
 use super::lexer::Lexer;
 use super::scope::S;
@@ -25,7 +26,7 @@ impl<const D: u8> Lexer<'_, D> {
             return Some(p);
         }
         #[cfg(any(feature = "lang-svelte", feature = "_textmate"))]
-        if D & super::Dialect::SVELTE != 0
+        if D & Dialect::SVELTE != 0
             && let Some(next) = self.svelte_variable(p)
         {
             return Some(next);
@@ -284,7 +285,7 @@ impl<const D: u8> Lexer<'_, D> {
     /// No attribute can force that: an inline attribute would hold for every
     /// dialect of `Lexer<D>`.
     fn entry(&mut self, entry: Entry, p: usize) -> Option<usize> {
-        if D & super::Dialect::SVELTE == 0 && D != super::Dialect::TSX {
+        if D & Dialect::SVELTE == 0 && D != Dialect::TSX {
             return None;
         }
         match entry {
