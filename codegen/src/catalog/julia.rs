@@ -12,6 +12,7 @@ use nishiki::unstable::codegen::tables::Tables;
 use serde_json::Value;
 
 use super::flatten_shipped;
+use crate::File;
 use crate::emit::simple::{
     collect_simple_scopes, max_capture_group, render_sorted_scope_file, root_first_order,
     write_rule_definition_method, write_simple_pattern_def, write_simple_rule_def,
@@ -22,7 +23,7 @@ use crate::emit::{build_arms, write_groups_assert_const, write_match_method, wri
 use crate::error::Error;
 use crate::facts::read as read_facts;
 use crate::format::{pack_tokens, scope_ident_parts, short_doc};
-use crate::{File, languages};
+use crate::languages::julia::JULIA;
 
 struct ClassRow {
     name: String,
@@ -39,7 +40,7 @@ struct ClassesTemplate {
 
 /// Generates `julia/scope.rs`, `julia/grammar.rs`, and `julia/classes.rs`.
 pub(super) fn files(root: &Path) -> Result<Vec<File>, Error> {
-    let (grammar_scope, tables) = flatten_shipped(root, &languages::julia::JULIA)?;
+    let (grammar_scope, tables) = flatten_shipped(root, &JULIA)?;
     let scopes = collect_simple_scopes("julia", &tables, &[], &grammar_scope, julia_scope_ident)?;
     let scope_text = render_sorted_scope_file(
         &[
@@ -71,7 +72,7 @@ pub(super) fn files(root: &Path) -> Result<Vec<File>, Error> {
 
 /// Flattened Julia tables for `blank_runs` and `starts` checks.
 pub(super) fn tables(root: &Path) -> Result<Tables, Error> {
-    Ok(flatten_shipped(root, &languages::julia::JULIA)?.1)
+    Ok(flatten_shipped(root, &JULIA)?.1)
 }
 
 fn julia_scope_ident(name: &str) -> String {

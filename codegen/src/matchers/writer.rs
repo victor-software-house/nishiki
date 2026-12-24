@@ -11,6 +11,7 @@ mod repeat;
 use nishiki::unstable::regex::{Anchor, Dialect, parse};
 use proc_macro2::{Group, Ident, Literal, Span, TokenStream, TokenTree};
 use quote::{format_ident, quote};
+use syn::LitInt;
 
 use super::chars::Chars;
 use super::exit::resolve;
@@ -18,6 +19,7 @@ use super::patterns::BeginBackref;
 use super::shape::{
     back_reference_groups, drop_covered_arms, group_body, keep_read_groups, leading_anchor,
 };
+use crate::format;
 
 /// Options that shape a generated matcher for its host grammar.
 #[derive(Clone, Copy, Debug, Default)]
@@ -168,8 +170,8 @@ fn number(n: usize) -> Literal {
 /// `value` in hexadecimal, padded to `digits` digits, then `suffix`.
 /// An underscore separates each group of four digits, counted from the right.
 pub(super) fn hex(value: u128, digits: usize, suffix: &str) -> Literal {
-    let grouped = crate::format::fmt_hex_grouped(value, digits);
-    syn::LitInt::new(&format!("{grouped}{suffix}"), Span::call_site()).token()
+    let grouped = format::fmt_hex_grouped(value, digits);
+    LitInt::new(&format!("{grouped}{suffix}"), Span::call_site()).token()
 }
 
 /// Why a pattern with a text anchor, such as `\A` (without `MARKS_FIRST_LINE`)

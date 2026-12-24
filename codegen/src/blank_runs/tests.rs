@@ -1,3 +1,5 @@
+use indoc::indoc;
+
 use super::{impl_parts, looks_behind_at_a_wide_space, treats_wide_spaces_as_spaces};
 
 /// Whether `regex`, as a match or a begin, treats a wide space as a space.
@@ -97,7 +99,7 @@ fn a_class_intersection_is_read_as_the_engine_reads_it() {
 /// Extended mode skips its blanks and comments.
 #[test]
 fn extended_mode_skips_its_blanks_and_comments() {
-    let extended = indoc::indoc!(
+    let extended = indoc!(
         r"
             (?x) \s* # a comment
              x

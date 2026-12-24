@@ -12,7 +12,7 @@ use std::fs;
 use std::path::Path;
 
 use nishiki::unstable::codegen::starts::{BackrefStart, Start, start, takes_one_blank};
-use syn::{Expr, ImplItem, Item, Lit};
+use syn::{Expr, ImplItem, Item, Lit, Member, Pat, Stmt};
 
 use crate::catalog;
 use crate::error::Error;
@@ -181,14 +181,14 @@ impl Table {
 
 /// The rows of `Pattern::start`, whose body ends in `match self`.
 fn rows(block: &syn::Block) -> Option<BTreeMap<String, Row>> {
-    let Some(syn::Stmt::Expr(Expr::Match(arms), None)) = block.stmts.last() else {
+    let Some(Stmt::Expr(Expr::Match(arms), None)) = block.stmts.last() else {
         return None;
     };
     let mut rows = BTreeMap::new();
     for arm in &arms.arms {
         let mut body = arm.body.as_ref();
         if let Expr::Block(block) = body
-            && let Some(syn::Stmt::Expr(tail, None)) = block.block.stmts.last()
+            && let Some(Stmt::Expr(tail, None)) = block.block.stmts.last()
         {
             body = tail;
         }
@@ -197,7 +197,7 @@ fn rows(block: &syn::Block) -> Option<BTreeMap<String, Row>> {
         };
         let field = |name: &str| {
             body.fields.iter().find_map(|field| {
-                if let syn::Member::Named(ident) = &field.member
+                if let Member::Named(ident) = &field.member
                     && ident == name
                 {
                     Some(&field.expr)
@@ -268,10 +268,10 @@ fn places(expr: &Expr) -> Option<BTreeSet<String>> {
 
 /// The variant names an arm's pattern lists, such as `A` in `Pattern::A`.
 fn alternatives(pat: &syn::Pat) -> Vec<String> {
-    if let syn::Pat::Or(or) = pat {
+    if let Pat::Or(or) = pat {
         return or.cases.iter().flat_map(alternatives).collect();
     }
-    let syn::Pat::Path(path) = pat else {
+    let Pat::Path(path) = pat else {
         return Vec::new();
     };
     path.path
@@ -285,9 +285,9 @@ fn alternatives(pat: &syn::Pat) -> Vec<String> {
 /// The variants a `matches!(self, A | B)` body lists.
 fn listed(block: &syn::Block) -> BTreeSet<String> {
     let last = block.stmts.last();
-    let text = if let Some(syn::Stmt::Macro(call)) = last {
+    let text = if let Some(Stmt::Macro(call)) = last {
         call.mac.tokens.to_string()
-    } else if let Some(syn::Stmt::Expr(Expr::Macro(call), None)) = last {
+    } else if let Some(Stmt::Expr(Expr::Macro(call), None)) = last {
         call.mac.tokens.to_string()
     } else {
         String::new()

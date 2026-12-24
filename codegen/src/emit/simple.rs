@@ -11,6 +11,7 @@ use nishiki::unstable::codegen::starts::{BackrefStart, start};
 use nishiki::unstable::codegen::tables::{Act, Pattern, Rule, Tables};
 
 use super::footer::{write_start, write_start_impl};
+use super::template;
 use super::template::{build_arms, push_field, write_indented};
 use crate::error::Error;
 use crate::format::pack_variants;
@@ -166,7 +167,7 @@ pub(crate) fn write_rule_definition_method(
         |_| None,
         |_, &idx, buf| write_def(buf, &tables.rules[idx]),
     );
-    super::template::write_match_method(
+    template::write_match_method(
         out,
         &[],
         &[],

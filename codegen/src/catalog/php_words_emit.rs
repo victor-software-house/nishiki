@@ -8,6 +8,7 @@ use nishiki::unstable::codegen::tables::Tables;
 use super::php_words::{PhpWordPlan, ResolvedTable};
 use crate::emit::template::{build_arms, close_block, render_template, write_match_method};
 use crate::error::Error;
+use crate::format;
 
 struct PhpTableMeta<'a> {
     key: &'a str,
@@ -247,7 +248,7 @@ fn write_usize_slice(out: &mut String, field: &str, items: &[usize]) {
         return;
     }
     let _ = writeln!(out, "    {field}: &[");
-    crate::format::pack_tokens(out, "        ", 100, items.iter().map(|v| format!("{v},")));
+    format::pack_tokens(out, "        ", 100, items.iter().map(|v| format!("{v},")));
     out.push_str("    ],\n");
 }
 

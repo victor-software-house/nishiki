@@ -23,6 +23,7 @@ use nishiki::unstable::codegen::blank_runs::{
     looks_behind_at_a_wide_space, treats_wide_spaces_as_spaces,
 };
 use nishiki::unstable::codegen::tables::Act;
+use syn::{Item, Type};
 
 use crate::error::Error;
 use crate::{File, catalog};
@@ -133,13 +134,13 @@ fn grammar_ident(root: &Path, language: &str) -> Result<(String, String, String)
         .items
         .iter()
         .find_map(|item| {
-            if let syn::Item::Impl(tabled) = item
+            if let Item::Impl(tabled) = item
                 && let Some((name, _)) = &tabled.trait_
                 && name
                     .segments
                     .last()
                     .is_some_and(|last| last.ident == "Tabled")
-                && let syn::Type::Path(ty) = &*tabled.self_ty
+                && let Type::Path(ty) = &*tabled.self_ty
             {
                 ty.path.segments.last().map(|last| last.ident.to_string())
             } else {
@@ -152,7 +153,7 @@ fn grammar_ident(root: &Path, language: &str) -> Result<(String, String, String)
         .items
         .into_iter()
         .find_map(|item| {
-            if let syn::Item::Struct(grammar) = item
+            if let Item::Struct(grammar) = item
                 && grammar.ident == name
             {
                 Some(grammar.generics)
@@ -184,7 +185,7 @@ fn impl_parts(
     }
     let mut params = Vec::new();
     for param in generics.const_params() {
-        let syn::Type::Path(ty) = &param.ty else {
+        let Type::Path(ty) = &param.ty else {
             return Err(Error::Shape(format!(
                 "{path}: {name} takes a const of no path type"
             )));

@@ -8,7 +8,21 @@ use crate::emit::{
     EmbedSpec, Embeds, EmitEndHalt, EmitSpec, EnumLint, HandMatch, HandNested, NestedCaptures,
     RuleOrder, ScopeFormat, ScopeNaming,
 };
-use crate::languages;
+use crate::languages::cmake::CMAKE;
+use crate::languages::css::CSS;
+use crate::languages::haml::HAML;
+use crate::languages::haskell::HASKELL;
+use crate::languages::hlsl::HLSL;
+use crate::languages::kotlin::KOTLIN;
+use crate::languages::mermaid::MERMAID;
+use crate::languages::nix::NIX;
+use crate::languages::pascal::PASCAL;
+use crate::languages::perl::PERL;
+use crate::languages::postcss::POSTCSS;
+use crate::languages::scss::SCSS;
+use crate::languages::shaderlab::SHADERLAB;
+use crate::languages::swift::SWIFT;
+use crate::languages::zig::ZIG;
 
 /// Hand-written nested capture kinds shared by CSS and CSS-included SCSS
 /// patterns.
@@ -152,7 +166,7 @@ const SHADERLAB_EMBEDS: &[EmbedSpec] = &[EmbedSpec {
 /// SCSS.
 pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
     Shipped {
-        tables: languages::css::CSS,
+        tables: CSS,
         emit: EmitSpec {
             language: "css",
             grammar: "css",
@@ -169,7 +183,7 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::haml::HAML,
+        tables: HAML,
         emit: EmitSpec {
             language: "haml",
             grammar: "haml",
@@ -191,7 +205,7 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::perl::PERL,
+        tables: PERL,
         emit: EmitSpec {
             language: "perl",
             grammar: "perl",
@@ -213,7 +227,7 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::postcss::POSTCSS,
+        tables: POSTCSS,
         emit: EmitSpec {
             language: "postcss",
             grammar: "postcss",
@@ -229,7 +243,7 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::scss::SCSS,
+        tables: SCSS,
         emit: EmitSpec {
             language: "scss",
             grammar: "scss",
@@ -249,7 +263,7 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::cmake::CMAKE,
+        tables: CMAKE,
         emit: EmitSpec {
             language: "cmake",
             grammar: "cmake",
@@ -263,7 +277,7 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::hlsl::HLSL,
+        tables: HLSL,
         emit: EmitSpec {
             language: "hlsl",
             grammar: "hlsl",
@@ -278,7 +292,7 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::nix::NIX,
+        tables: NIX,
         emit: EmitSpec {
             language: "nix",
             grammar: "nix",
@@ -291,7 +305,7 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::pascal::PASCAL,
+        tables: PASCAL,
         emit: EmitSpec {
             language: "pascal",
             grammar: "pascal",
@@ -306,7 +320,7 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::shaderlab::SHADERLAB,
+        tables: SHADERLAB,
         emit: EmitSpec {
             language: "shaderlab",
             grammar: "shaderlab",
@@ -326,7 +340,7 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::zig::ZIG,
+        tables: ZIG,
         emit: EmitSpec {
             language: "zig",
             grammar: "zig",
@@ -339,7 +353,7 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::haskell::HASKELL,
+        tables: HASKELL,
         emit: EmitSpec {
             language: "haskell",
             grammar: "haskell",
@@ -354,7 +368,7 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::kotlin::KOTLIN,
+        tables: KOTLIN,
         emit: EmitSpec {
             language: "kotlin",
             grammar: "kotlin",
@@ -369,7 +383,7 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::mermaid::MERMAID,
+        tables: MERMAID,
         emit: EmitSpec {
             language: "mermaid",
             grammar: "mermaid",
@@ -384,7 +398,7 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
         },
     },
     Shipped {
-        tables: languages::swift::SWIFT,
+        tables: SWIFT,
         emit: EmitSpec {
             language: "swift",
             grammar: "swift",

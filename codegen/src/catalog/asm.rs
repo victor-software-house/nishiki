@@ -10,6 +10,7 @@ use nishiki::unstable::codegen::starts::{BackrefStart, takes_one_blank};
 use nishiki::unstable::codegen::tables::{Pattern, RuleTables, Tables};
 
 use super::{asm_words, flatten_shipped};
+use crate::File;
 use crate::emit::simple::{
     ScopeRow, ScopeTemplate, collect_simple_scopes, max_capture_group, render_scope_file,
     root_first_order, write_rule_definition_method, write_simple_pattern_def,
@@ -19,14 +20,14 @@ use crate::emit::template::{close_block, write_indented};
 use crate::emit::{build_arms, write_groups_assert_const, write_match_method, write_rule_codes};
 use crate::error::Error;
 use crate::format::{push_scope_segment, short_doc};
-use crate::{File, languages};
+use crate::languages::asm::ASM;
 
 /// Generates `asm/scope.rs`, `asm/grammar.rs`, and `asm/words.rs`.
 pub(super) fn files(root: &Path) -> Result<Vec<File>, Error> {
-    let (grammar_scope, tables) = flatten_shipped(root, &languages::asm::ASM)?;
+    let (grammar_scope, tables) = flatten_shipped(root, &ASM)?;
     let unmerged_spec = RuleTables {
         merged_words: None,
-        ..languages::asm::ASM
+        ..ASM
     };
     let (_, unmerged) = flatten_shipped(root, &unmerged_spec)?;
     let merged_pats = collect_merged_patterns(&tables, &unmerged)?;
@@ -58,7 +59,7 @@ pub(super) fn files(root: &Path) -> Result<Vec<File>, Error> {
 
 /// Flattened Assembly tables for `blank_runs` and `starts` checks.
 pub(super) fn tables(root: &Path) -> Result<Tables, Error> {
-    Ok(flatten_shipped(root, &languages::asm::ASM)?.1)
+    Ok(flatten_shipped(root, &ASM)?.1)
 }
 
 /// Extracts the contiguous prefix of register/mnemonic patterns merged into

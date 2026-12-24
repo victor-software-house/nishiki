@@ -1,6 +1,7 @@
 //! Word-list constants embedded in `grammar.rs` (Batchfile, Elixir, GDScript,
 //! Visual Basic) and standalone `words.rs` tables (Common Lisp).
 
+use std::array;
 use std::collections::{BTreeSet, HashSet};
 use std::fmt::Write as _;
 
@@ -370,7 +371,7 @@ fn vb_words(tables: &Tables) -> Result<String, Error> {
                 }
             }
         }
-        let mut buckets: [Vec<String>; 26] = std::array::from_fn(|_| Vec::new());
+        let mut buckets: [Vec<String>; 26] = array::from_fn(|_| Vec::new());
         for word in winners {
             let Some(&first) = word.as_bytes().first() else {
                 return Err(Error::Shape(format!("vb {id}: empty word")));

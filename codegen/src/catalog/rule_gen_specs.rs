@@ -6,7 +6,11 @@ use nishiki::unstable::codegen::tables::RuleTables;
 
 use super::specs::GENERATOR;
 use crate::emit::{EmbedSpec, EndHalts, RuleGenSpec, SharedRxSpec};
-use crate::languages;
+use crate::languages::latex::LATEX;
+use crate::languages::matlab::MATLAB;
+use crate::languages::objective_c::OBJECTIVE_C;
+use crate::languages::objective_cpp::OBJECTIVE_CPP;
+use crate::languages::tex::TEX;
 
 /// Embedded language for TeX (`\Sexpr{...}` in math -> R).
 const TEX_EMBEDS: &[EmbedSpec] = &[EmbedSpec {
@@ -198,7 +202,7 @@ pub(super) struct RuleGenShipped {
 /// The five `rule-generator` languages migrated to Rust codegen.
 pub(super) const RULE_GEN_SHIPPED: &[RuleGenShipped] = &[
     RuleGenShipped {
-        tables: languages::tex::TEX,
+        tables: TEX,
         emit: RuleGenSpec {
             language: "tex",
             grammar: "tex",
@@ -216,7 +220,7 @@ pub(super) const RULE_GEN_SHIPPED: &[RuleGenShipped] = &[
         },
     },
     RuleGenShipped {
-        tables: languages::latex::LATEX,
+        tables: LATEX,
         emit: RuleGenSpec {
             language: "latex",
             grammar: "latex",
@@ -237,7 +241,7 @@ pub(super) const RULE_GEN_SHIPPED: &[RuleGenShipped] = &[
         },
     },
     RuleGenShipped {
-        tables: languages::matlab::MATLAB,
+        tables: MATLAB,
         emit: RuleGenSpec {
             language: "matlab",
             grammar: "matlab",
@@ -255,7 +259,7 @@ pub(super) const RULE_GEN_SHIPPED: &[RuleGenShipped] = &[
         },
     },
     RuleGenShipped {
-        tables: languages::objective_c::OBJECTIVE_C,
+        tables: OBJECTIVE_C,
         emit: RuleGenSpec {
             language: "objective_c",
             grammar: "objective-c",
@@ -273,7 +277,7 @@ pub(super) const RULE_GEN_SHIPPED: &[RuleGenShipped] = &[
         },
     },
     RuleGenShipped {
-        tables: languages::objective_cpp::OBJECTIVE_CPP,
+        tables: OBJECTIVE_CPP,
         emit: RuleGenSpec {
             language: "objective_cpp",
             grammar: "objective-cpp",
