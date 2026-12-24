@@ -6,7 +6,7 @@ use super::super::{Act, Captures, CarriedState, Grammar};
 use super::scratch::Frame;
 use super::{CAPTURED_EOL, Lexer};
 use crate::Language;
-use crate::limits::Limit;
+use crate::limits::{Limit, Progress};
 use crate::scope::Scopes;
 
 /// The steps at one byte that open a rule, past which the tokenizer asserts
@@ -66,15 +66,15 @@ impl<G: Grammar> Lexer<'_, G> {
                 return;
             };
             self.captures[0] = Some((start, end));
-            let advanced = end > self.pos;
+            let progress = Progress::between(self.pos, end);
             let (act, captures) = G::pattern_definition(pattern);
             let stop = match act {
-                Act::End => self.end_rule(captures, start, end, advanced, line_length),
+                Act::End => self.end_rule(captures, start, end, progress, line_length),
                 Act::Begin(rule) => {
-                    self.begin_rule(rule, captures, start, end, advanced, line_length)
+                    self.begin_rule(rule, captures, start, end, progress, line_length)
                 }
                 Act::Match(name) => {
-                    self.match_rule(name, captures, start, end, advanced, line_length)
+                    self.match_rule(name, captures, start, end, progress, line_length)
                 }
             };
             if stop {
@@ -208,7 +208,7 @@ impl<G: Grammar> Lexer<'_, G> {
         table: Captures<G>,
         start: usize,
         end: usize,
-        advanced: bool,
+        progress: Progress,
         line_length: usize,
     ) -> bool {
         let top = *self.top();
@@ -217,7 +217,7 @@ impl<G: Grammar> Lexer<'_, G> {
         let popped = self.pop_frame();
         self.note_embedding();
         self.anchor = popped.anchor;
-        if !advanced && popped.enter == Some(self.pos) {
+        if progress == Progress::Stalled && popped.enter == Some(self.pos) {
             // The rule opened and closed without advancing.
             // The grammar would loop, so the rest of the line is the rule's.
             self.flags.kept = true;
@@ -241,7 +241,7 @@ impl<G: Grammar> Lexer<'_, G> {
         table: Captures<G>,
         start: usize,
         end: usize,
-        advanced: bool,
+        progress: Progress,
         line_length: usize,
     ) -> bool {
         let top_content = self.top().content;
@@ -273,7 +273,7 @@ impl<G: Grammar> Lexer<'_, G> {
         self.emit_match(table, name, start, end);
         self.anchor = Some(end);
         self.frames[top].content = content;
-        if !advanced && self.loops_below(before, rule) {
+        if progress == Progress::Stalled && self.loops_below(before, rule) {
             self.pop_frame();
             let node = self.top().content;
             self.emit(line_length, node);
@@ -371,14 +371,14 @@ impl<G: Grammar> Lexer<'_, G> {
         table: Captures<G>,
         start: usize,
         end: usize,
-        advanced: bool,
+        progress: Progress,
         line_length: usize,
     ) -> bool {
         let top_content = self.top().content;
         self.emit(start, top_content);
         let base = self.path(top_content, name);
         self.emit_match(table, base, start, end);
-        if !advanced {
+        if progress == Progress::Stalled {
             // A match that is empty and not at an advance.
             // The grammar would loop, so the enclosing rule is dropped and the
             // line stops.

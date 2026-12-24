@@ -68,6 +68,10 @@ const COMMAND_KEYWORDS: &[&[u8]] = &[
     b"if",
 ];
 
+/// The length of `nocorrect`, the longest of [`STATEMENT_KEYWORDS`] and
+/// [`COMMAND_KEYWORDS`].
+const LONGEST_KEYWORD: usize = 9;
+
 /// Keywords that open a statement one space later: `^until| until|\tuntil|…`.
 const BLOCK_KEYWORDS: &[&[u8]] = &[b"until", b"while", b"elif", b"else", b"then", b"do", b"if"];
 
@@ -143,6 +147,21 @@ pub(in crate::shell) enum Operator {
 }
 
 impl Lexer<'_> {
+    /// The run of lowercase letters at `p`, up to one more than the longest
+    /// keyword has, and where it ends.
+    ///
+    /// Every keyword is such a run, and no letter may follow one.
+    /// So a keyword is at `p` only when it is the whole run.
+    fn letters(&self, p: usize) -> (&[u8], usize) {
+        let rest = self.s.get(p..self.lim).unwrap_or_default();
+        let len = rest
+            .iter()
+            .take(LONGEST_KEYWORD + 1)
+            .take_while(|b| b.is_ascii_lowercase())
+            .count();
+        (rest.get(..len).unwrap_or_default(), p + len)
+    }
+
     /// `normal_statement`'s begin: an empty match where a statement may start.
     pub(in crate::shell) fn match_normal_statement(&self, p: usize) -> Option<usize> {
         if p == 0 && self.at_eol(self.blanks(0)) {
@@ -162,11 +181,9 @@ impl Lexer<'_> {
             return None;
         }
         let j = self.blanks(p);
-        let blocked = STATEMENT_KEYWORDS.iter().any(|keyword| {
-            self.starts(j, keyword)
-                && self.avail(j + keyword.len())
-                && !self.word_at(j + keyword.len())
-        });
+        let (keyword, end) = self.letters(j);
+        let blocked =
+            self.avail(end) && !self.word_at(end) && STATEMENT_KEYWORDS.contains(&keyword);
         if blocked { None } else { Some(j) }
     }
 
@@ -196,11 +213,9 @@ impl Lexer<'_> {
         ) {
             return None;
         }
-        let blocked = COMMAND_KEYWORDS.iter().any(|keyword| {
-            let e = j + keyword.len();
-            self.starts(j, keyword)
-                && (self.at_eol(e) || (self.avail(e) && matches!(self.at(e), b' ' | b'\t')))
-        });
+        let (keyword, end) = self.letters(j);
+        let blocked = (self.at_eol(end) || matches!(self.at(end), b' ' | b'\t'))
+            && COMMAND_KEYWORDS.contains(&keyword);
         if blocked || (c == b'\\' && j + 1 == self.lim) {
             return None;
         }
@@ -696,5 +711,21 @@ impl Lexer<'_> {
         self.span(e, e + 1, scopes![S::PunctuationDefinitionBracketNamedArray]);
         self.span(e + 1, e + 2, scopes![S::PunctuationDefinitionAssignment]);
         Some(e + 2)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{COMMAND_KEYWORDS, LONGEST_KEYWORD, STATEMENT_KEYWORDS};
+
+    /// [`super::Lexer::letters`] finds a keyword only when these are true.
+    #[test]
+    fn every_keyword_is_a_run_of_letters_within_the_longest() {
+        let keywords = || STATEMENT_KEYWORDS.iter().chain(COMMAND_KEYWORDS);
+        assert!(keywords().copied().flatten().all(u8::is_ascii_lowercase));
+        assert_eq!(
+            keywords().map(|keyword| keyword.len()).max(),
+            Some(LONGEST_KEYWORD)
+        );
     }
 }

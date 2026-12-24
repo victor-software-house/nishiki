@@ -427,6 +427,24 @@ queue:
       - >-
         The host command gets the fixed sample files that the kernel mounts, not what
         the shell wrote.
+
+  - id: NSK-069
+    title: Read the rest of the lexers without panicking indexes
+    scope: crates
+    outcome: >-
+      No library crate indexes or slices with an expression that can panic, and
+      clippy::indexing_slicing is denied.
+    blocked_by: []
+    acceptance:
+      - Clippy passes on the workspace with every feature and indexing_slicing denied, with no lowered level.
+      - Every oracle and identity check passes unchanged.
+      - Callgrind shows no benchmark more than 0.5% slower than its base, or the reason is recorded.
+    notes:
+      - 'The TOML lexer shows the pattern for line bytes: self.at(i) for a byte, and self.rest(p) for the text from a place.'
+      - It cost TOML 0.49% more instructions, and 0.005% over all 146 benchmarks.
+      - Clippy counts 991 findings in library code, most of them in nishiki-langs.
+      - About 80 read fixed tables and 50 are in the grammar.rs files that one codegen writer produces. Those need a pattern of their own.
+      - The update to templates v0.0.252 denies this lint, so it waits for this task.
 archive:
   - id: NSK-063
     title: Upgrade root Copier template from v0.0.201 to v0.0.222+

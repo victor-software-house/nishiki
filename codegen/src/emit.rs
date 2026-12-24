@@ -16,8 +16,8 @@ pub(crate) mod template;
 use std::fmt::Write as _;
 
 pub(crate) use footer::{
-    write_groups_assert_const, write_rule_codes, write_rule_codes_bits, write_start,
-    write_start_impl,
+    After, BaseSlots, OneBlank, write_groups_assert_const, write_rule_codes, write_rule_codes_bits,
+    write_start, write_start_impl,
 };
 use indoc::indoc;
 use nishiki::unstable::codegen::GenerateError;
@@ -96,7 +96,7 @@ pub(crate) fn scope_file_with_extra(
             let cfg_attr = gate
                 .filter(|_| gated_only.contains(name))
                 .map(str::to_owned);
-            ScopeRow::new(cfg_attr, ident.to_owned(), format!(r#""{name}""#), true)
+            ScopeRow::new(cfg_attr, ident.to_owned(), format!(r#""{name}""#))
         })
         .collect();
     let enum_lint_reason = (spec.scope_lint == EnumLint::ExpectEnumVariantNames)
@@ -173,7 +173,12 @@ pub(crate) fn grammar_file_with(
         spec.scope_format == ScopeFormat::Dynamic && tables_has_dynamic_group(tables);
     let mut out =
         String::with_capacity(tables.patterns.len() * 320 + tables.rules.len() * 128 + 2048);
-    write_grammar_header(&mut out, spec, extras.extra_header, has_dynamic_group)?;
+    write_grammar_header(
+        &mut out,
+        spec,
+        extras.extra_header,
+        if has_dynamic_group { GroupScope::Present } else { GroupScope::Absent },
+    )?;
     sections::write_rules(
         &mut out,
         tables,
@@ -341,13 +346,22 @@ pub(crate) fn end_backref(regex: &str, id: &str) -> Result<Option<u8>, GenerateE
     Ok(found)
 }
 
+/// Whether `Sc` has its `Group` variant.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum GroupScope {
+    /// A scope can take a capture's text.
+    Present,
+    /// No scope does.
+    Absent,
+}
+
 /// Writes the file header, imports, type aliases, and `Nested` declaration of
 /// `grammar.rs`.
 fn write_grammar_header(
     out: &mut String,
     spec: &EmitSpec,
     extra_header: &str,
-    has_dynamic_group: bool,
+    group: GroupScope,
 ) -> Result<(), Error> {
     render_template(
         out,
@@ -424,7 +438,7 @@ fn write_grammar_header(
             &ScImplTemplate {
                 enum_doc: "A scope of a rule or a capture group.",
                 fixed_doc: "A fixed scope.",
-                has_group: has_dynamic_group,
+                has_group: group == GroupScope::Present,
                 group_doc: &["A scope built from a prefix, capture group text, and suffix."],
                 code_doc: &["The code that keys a list of scopes made with `scopes!`."],
                 as_reason: "a fieldless `repr(u16)` enum has no `From` impl for its discriminant",

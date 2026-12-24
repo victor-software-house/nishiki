@@ -39,10 +39,19 @@ pub(super) enum Body {
     Plain,
 }
 
-/// The body of a `<script>` tag, when `script`, or of a `<style>` tag, with
+/// The tag whose text another language lexes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Element {
+    /// A `<script>` tag.
+    Script,
+    /// A `<style>` tag.
+    Style,
+}
+
+/// The body of the tag `element`, with
 /// the `lang` value of its mode, `meta.lang.<lang>.astro`, when one is open.
-pub(super) fn body_of(script: bool, lang: Option<&str>) -> Body {
-    if script {
+pub(super) fn body_of(element: Element, lang: Option<&str>) -> Body {
+    if element == Element::Script {
         match lang {
             None | Some("js" | "javascript" | "partytown" | "node") => Body::JavaScript,
             Some("json") => Body::Json,
@@ -357,7 +366,10 @@ impl Lexer<'_> {
         let mut lang = None;
         for (index, rule) in self.open_rules() {
             if rule == Rule::TagsLangScript || rule == Rule::TagsLangStyle {
-                return body_of(rule == Rule::TagsLangScript, lang);
+                return body_of(
+                    if rule == Rule::TagsLangScript { Element::Script } else { Element::Style },
+                    lang,
+                );
             }
             if rule.hides_bodies() {
                 return Body::Plain;

@@ -16,6 +16,8 @@ use super::footer::{
 use super::rule_gen::{format_doc_shown, resolve_rule_gen_embed};
 use super::rule_gen_spec::RuleGenSpec;
 use super::template::{close_block, render_template, write_match_method};
+use crate::emit::rule_gen::{DocPosition, Includes};
+use crate::emit::{After, BaseSlots, OneBlank};
 use crate::error::Error;
 
 struct RxEntry<'a> {
@@ -57,7 +59,7 @@ pub(super) fn write_rx_section(
         if !in_shared && !rx_of.contains_key(regex) {
             rx_of.insert(regex, pattern.id.as_str());
             rx_entries.push(RxEntry {
-                doc: format_doc_shown(regex, true),
+                doc: format_doc_shown(regex, DocPosition::Start),
                 id: pattern.id.as_str(),
             });
         }
@@ -136,24 +138,24 @@ pub(super) fn write_rg_starts(
     write_start_impl(
         out,
         &start_arms,
-        words_at_start,
-        spec.one_blank,
+        words_at_start.into(),
+        if spec.one_blank { OneBlank::Written } else { OneBlank::Omitted },
         tables,
         spec.backref_start,
     )
 }
 
 /// Writes `Rule::code`, `Rule::from_code`, `impl rules::Tabled` (including
-/// `BASE_SLOTS` when `has_base_slots`), and the `GROUPS` assertion.
+/// `BASE_SLOTS` for `BaseSlots::Used`), and the `GROUPS` assertion.
 pub(super) fn write_rg_codes_and_groups(
     out: &mut String,
     spec: &RuleGenSpec,
-    has_base_slots: bool,
+    base_slots: BaseSlots,
     max_group: usize,
 ) -> Result<(), Error> {
-    write_rule_codes_impl(out, spec.engine, spec.table, has_base_slots)?;
+    write_rule_codes_impl(out, spec.engine, spec.table, base_slots)?;
     out.push('\n');
-    write_groups_assert_const(out, max_group + 1, spec.engine, false)
+    write_groups_assert_const(out, max_group + 1, spec.engine, After::Nothing)
 }
 
 /// Writes `Rule::end_halt` for grammars with [`RuleGenSpec::end_halts`].
@@ -176,7 +178,8 @@ pub(super) fn write_end_halt(
         |_, &idx, buf| {
             let rule = &tables.rules[idx];
             if rule.end.is_none()
-                || resolve_rule_gen_embed(rule, spec.embeds, backrefs[idx].is_some()).is_none()
+                || resolve_rule_gen_embed(rule, spec.embeds, Includes::after(backrefs[idx]))
+                    .is_none()
             {
                 buf.push_str(halts.otherwise);
                 return;

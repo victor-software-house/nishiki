@@ -13,6 +13,7 @@
 
 use super::engine::Lexer;
 use super::grammar::{Pattern, table_patterns};
+use crate::php_family::matchers::NamespaceName;
 use crate::rules::Chars;
 use crate::utf8::char_at;
 
@@ -186,7 +187,7 @@ impl Lexer<'_> {
             Pattern::CommentsAt2At0End | Pattern::CommentsAt3At0End => self.comment_end(p),
             Pattern::CommentsAt3At0 => self.lit(p, b"#"),
             Pattern::Nested2At1 | Pattern::FunctionParametersAt1 => self.lit(p, b","),
-            Pattern::LanguageAt4 => self.namespace_statement(p, false),
+            Pattern::LanguageAt4 => self.namespace_statement(p, NamespaceName::Left),
             Pattern::LanguageAt4End => (self.prev_is(p, b'}') || self.php_close(p)).then_some(p),
             Pattern::LanguageAt4At2
             | Pattern::LanguageAt6At1

@@ -7,6 +7,7 @@ use super::grammar::{Pattern, Rule, Sc};
 use super::matchers::{Body, body_of};
 use super::scope::S;
 use crate::arena::Arena;
+use crate::astro::matchers::Element;
 use crate::language::{Context, Halt, Line};
 use crate::limits::Finished;
 use crate::rules::{
@@ -299,7 +300,10 @@ fn opens_body(arena: &Arena, base: u32) -> bool {
     let mut lang = None;
     for scope in arena.scopes(base) {
         if scope == "meta.script.astro" || scope == "meta.style.astro" {
-            return body_of(scope == "meta.script.astro", lang) != Body::Plain;
+            return body_of(
+                if scope == "meta.script.astro" { Element::Script } else { Element::Style },
+                lang,
+            ) != Body::Plain;
         }
         if scope.starts_with("source.") {
             return false;

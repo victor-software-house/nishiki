@@ -18,6 +18,8 @@ use nishiki_textmate::__internal::regex::{Context, Programs, Regex, Scratch, fil
 
 #[cfg(feature = "_textmate")]
 use crate::arena::Arena;
+#[cfg(feature = "_textmate")]
+use crate::rules::TextFrame;
 use crate::rules::{Act, CarriedState, Grammar, ScopeName};
 
 /// How an end pattern's back-reference reads the text a begin pattern captured.
@@ -279,7 +281,7 @@ struct Tried<P> {
     engine: Engine,
     holds_g: bool,
     holds_a: bool,
-    begin_text: Option<(&'static str, bool)>,
+    begin_text: Option<(&'static str, TextFrame)>,
     reads: Vec<usize>,
 }
 
@@ -303,9 +305,9 @@ fn build_tried<G: Grammar>(expressions: &[Expression<G::Pattern>]) -> Vec<Tried<
                 reads,
             }),
             Some(backref) => {
-                let (group, parent) = match backref {
-                    BeginBackref::Own(group) => (group, false),
-                    BeginBackref::Parent(group) => (group, true),
+                let (group, frame) = match backref {
+                    BeginBackref::Own(group) => (group, TextFrame::Innermost),
+                    BeginBackref::Parent(group) => (group, TextFrame::Parent),
                 };
                 for text in BEGIN_TEXTS {
                     let expanded = fill_begin_backref(&regex, group, text);
@@ -314,7 +316,7 @@ fn build_tried<G: Grammar>(expressions: &[Expression<G::Pattern>]) -> Vec<Tried<
                         engine: Engine::new(&expression.pattern, &expanded),
                         holds_g,
                         holds_a,
-                        begin_text: Some((text, parent)),
+                        begin_text: Some((text, frame)),
                         reads: reads.clone(),
                     });
                 }
@@ -358,8 +360,8 @@ fn compare_line<G: Grammar>(
                     if g && !entry.holds_g {
                         continue;
                     }
-                    if let Some((begin_text, parent)) = entry.begin_text {
-                        lexer.probe_begin_text(begin_text, parent);
+                    if let Some((begin_text, frame)) = entry.begin_text {
+                        lexer.probe_begin_text(begin_text, frame);
                     }
                     let text_starts: &[bool] =
                         if entry.holds_a { &[false, true] } else { &[false] };
@@ -375,10 +377,9 @@ fn compare_line<G: Grammar>(
                                 (end, kept)
                             })
                         };
-                        let mine =
-                            keep(lexer.probe_matcher(p, g, |lexer, p| {
-                                G::matcher(lexer, entry.pattern, p)
-                            }));
+                        let mine = keep(
+                            lexer.probe_matcher(p, |lexer, p| G::matcher(lexer, entry.pattern, p)),
+                        );
                         let regex = match programs {
                             Programs::Lean => &entry.engine.lean,
                             Programs::Full => &entry.engine.full,

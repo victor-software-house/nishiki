@@ -23,6 +23,15 @@ fn is_generic(b: u8) -> bool {
     is_ident(b) || matches!(b, b'<' | b'>' | b'?')
 }
 
+/// How many tokens must come before the `>`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Tokens {
+    /// At least one token.
+    One,
+    /// None or more.
+    Any,
+}
+
 impl Lexer<'_> {
     /// `(?<!\$)\b(a|b|…)\b(?!\$)` for the type words `words`, with group 1
     /// around the word, and `\s*(factory\b)?` after it when `factory` is set.
@@ -97,7 +106,7 @@ impl Lexer<'_> {
         }
         let name = self.skip(lower + 1, is_ident);
         let end = if self.at(name) == b'<' {
-            let (close, end) = self.type_arguments(name + 1, true, 0)?;
+            let (close, end) = self.type_arguments(name + 1, Tokens::One, 0)?;
             self.capture(2, name, close + 1);
             end
         } else {
@@ -132,8 +141,13 @@ impl Lexer<'_> {
     ///
     /// The greedy path is explored first, by a nested call.
     /// The other path goes on in this loop.
-    /// `first` shows that `from` follows the `<`, where one token is needed.
-    fn type_arguments(&mut self, from: usize, first: bool, depth: usize) -> Option<(usize, usize)> {
+    /// `Tokens::One` needs at least one token after the `<`.
+    fn type_arguments(
+        &mut self,
+        from: usize,
+        tokens: Tokens,
+        depth: usize,
+    ) -> Option<(usize, usize)> {
         if depth > GENERIC_CHOICES {
             self.record_depth();
             return None;
@@ -168,13 +182,13 @@ impl Lexer<'_> {
                 q = next;
                 continue;
             };
-            if let Some(found) = self.type_arguments(next, false, depth + 1) {
+            if let Some(found) = self.type_arguments(next, Tokens::Any, depth + 1) {
                 return Some(found);
             }
             q = other;
         }
         self.spend(q.saturating_sub(from));
-        let last = if first { from + 1 } else { from };
+        let last = if tokens == Tokens::One { from + 1 } else { from };
         (last..=q.min(self.lim()))
             .rev()
             .filter(|&m| self.at(m) == b'>')

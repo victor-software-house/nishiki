@@ -141,7 +141,7 @@ mod probe {
     fn matchers_answer_the_probe_cases() {
         answer_cases(&Rx::ALL, |arena, rx, case| {
             lexer::<Asm, _>(arena, case, |lexer| {
-                lexer.probe_matcher(case.p, lexer.g, |lexer, p| match rx.answer() {
+                lexer.probe_matcher(case.p, |lexer, p| match rx.answer() {
                     Answer::Pattern(pattern) => lexer.matcher(pattern, p),
                     Answer::List(index) => lexer.listed_in(p, index),
                 })

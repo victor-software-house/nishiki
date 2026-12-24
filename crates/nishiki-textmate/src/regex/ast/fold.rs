@@ -97,6 +97,15 @@ fn fold_string(fold: &[u32]) -> Node {
     )
 }
 
+/// How `(?i)` folds case.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(in super::super) enum Folds {
+    /// A character may fold to several.
+    Full,
+    /// One character folds to one, as in a lookbehind.
+    Simple,
+}
+
 /// A run of literal characters as `(?i)` reads it, as Oniguruma does.
 ///
 /// At each place, the run looks at the next three characters, and failing
@@ -112,8 +121,8 @@ fn fold_string(fold: &[u32]) -> Node {
 ///
 /// In a lookbehind, only the simple folds apply.
 /// Oniguruma reads a lookbehind one character at a time.
-pub(in super::super) fn insensitive_run(run: &[char], lookbehind: bool) -> Vec<Node> {
-    if lookbehind {
+pub(in super::super) fn insensitive_run(run: &[char], folds: Folds) -> Vec<Node> {
+    if folds == Folds::Simple {
         return run.iter().map(|&c| insensitive_char(c)).collect();
     }
     let mut out = Vec::new();

@@ -4,7 +4,7 @@ use nishiki_core::__internal::highlighter::{DirectSyntax, highlighter_id};
 use nishiki_core::__internal::theme::theme_id;
 use nishiki_core::{Document, Freshness, Highlighter, Syntax, Theme, Token};
 
-use super::{HtmlHooks, HtmlRenderer, HtmlStyleMode, HtmlWrapper, NoHooks, css, format};
+use super::{HtmlHooks, HtmlRenderer, HtmlStyleMode, NoHooks, css, format};
 use crate::{DualStyleKey, for_each_document_line, for_each_run_with_payload, for_each_text_line};
 
 impl HtmlRenderer {
@@ -173,7 +173,7 @@ impl HtmlRenderer {
             None
         };
         let mut provisional_open = false;
-        let omit_default = self.options.wrapper == HtmlWrapper::Pre;
+        let wrapper = self.options.wrapper;
         let style_mode = self.options.style_mode;
 
         for_each_run_with_payload(
@@ -204,7 +204,7 @@ impl HtmlRenderer {
                                 dark,
                                 light_style,
                                 dark_style,
-                                omit_default,
+                                wrapper,
                                 buf,
                             );
                         }

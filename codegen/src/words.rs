@@ -107,13 +107,22 @@ struct Spelling {
     cased: bool,
 }
 
+/// How a spelling's character matches.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum LetterCase {
+    /// A letter that matches in one case only.
+    OneCase,
+    /// Any other character, or a letter in both cases.
+    Either,
+}
+
 impl Spelling {
     /// The spelling of one character.
-    fn of(c: char, cased: bool) -> Self {
+    fn of(c: char, letter_case: LetterCase) -> Self {
         Self {
             text: c.to_string(),
             either: Vec::new(),
-            cased,
+            cased: letter_case == LetterCase::OneCase,
         }
     }
 
@@ -178,7 +187,10 @@ fn sorted(list: &str) -> Result<Vec<String>, Error> {
 fn spell(node: &Node) -> Option<Vec<Spelling>> {
     match node {
         Node::Empty => Some(vec![Spelling::default()]),
-        Node::Char(c) => Some(vec![Spelling::of(*c, c.is_ascii_alphabetic())]),
+        Node::Char(c) => Some(vec![Spelling::of(
+            *c,
+            if c.is_ascii_alphabetic() { LetterCase::OneCase } else { LetterCase::Either },
+        )]),
         Node::Class(class) => letters(class),
         Node::Sequence(items) => items
             .iter()
@@ -245,7 +257,10 @@ fn letters(class: &Class) -> Option<Vec<Spelling>> {
     let mut spellings: Vec<Spelling> = Vec::new();
     for c in chars {
         if !paired || !c.is_ascii_alphabetic() {
-            spellings.push(Spelling::of(c, c.is_ascii_alphabetic()));
+            spellings.push(Spelling::of(
+                c,
+                if c.is_ascii_alphabetic() { LetterCase::OneCase } else { LetterCase::Either },
+            ));
         } else if !spellings.iter().any(|s| s.text.starts_with(other_case(c))) {
             spellings.push(Spelling {
                 text: c.to_string(),

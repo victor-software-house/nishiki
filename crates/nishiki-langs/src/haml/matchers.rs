@@ -107,7 +107,7 @@ impl Lexer<'_> {
             Pattern::TagAt0 => self.lit(p, b"=="),
             Pattern::TagAt1 => self.selector(p, b'.', NameColon::Takes),
             Pattern::TagAt2 => self.selector(p, b'#', NameColon::Stops),
-            Pattern::TagAt3 => halts::attributes_begin(self.s, p, self.nl).then_some(p + 1),
+            Pattern::TagAt3 => halts::attributes_begin(self.s, p, self.nl.into()).then_some(p + 1),
             Pattern::TagAt3End => halts::attributes_end_at(self.s, p),
             Pattern::Continuation => self.continuation(p),
             Pattern::Rubyline => self.rubyline(p),

@@ -74,7 +74,7 @@ impl Lexer<'_> {
             | Document::Vue => Script::Plain,
         };
         let (next, halt) = if css {
-            Self::lex_style(&mut cx, line, inner, matches!(script, Script::Erb))
+            Self::lex_style(&mut cx, line, inner, self.document)
         } else {
             Self::lex_script(&mut cx, line, inner, script)
         };
@@ -112,9 +112,9 @@ impl Lexer<'_> {
         cx: &mut Context<'_>,
         line: Line<'_>,
         state: u32,
-        in_erb: bool,
+        document: Document,
     ) -> (Finished, Option<usize>) {
-        let (next, stopped) = if in_erb {
+        let (next, stopped) = if matches!(document, Document::Erb) {
             css::lex_until(cx, line, state, &style_end_or_erb, None)
         } else {
             css::lex_until(cx, line, state, &style_end, None)

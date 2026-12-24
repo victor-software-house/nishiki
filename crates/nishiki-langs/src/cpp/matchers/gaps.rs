@@ -11,6 +11,7 @@
 //! expression tries them.
 
 use memchr::memchr;
+use nishiki_core::__internal::context::LineFeed;
 
 use super::super::engine::Lexer;
 use super::super::few::Few;
@@ -81,12 +82,12 @@ struct Run {
 impl Run {
     /// The run whose comment opens at `open` in `s`.
     /// `s` has a `/*` there.
-    fn at(s: &[u8], nl: bool, open: usize) -> Option<Self> {
+    fn at(s: &[u8], line_feed: LineFeed, open: usize) -> Option<Self> {
         let close = comment_close(s, open)?;
         Some(Self {
             open,
             close,
-            end: blank_end(s, nl, close + 2),
+            end: blank_end(s, line_feed, close + 2),
         })
     }
 }
@@ -114,11 +115,11 @@ fn comment_close(s: &[u8], open: usize) -> Option<usize> {
 /// One function shared by both cost Java 2% of its instructions at one
 /// codegen unit, even inlined.
 /// Each therefore keeps its own loop.
-fn blank_end(s: &[u8], nl: bool, mut i: usize) -> usize {
+fn blank_end(s: &[u8], line_feed: LineFeed, mut i: usize) -> usize {
     loop {
         let width = space_width(s, i);
         if width == 0 {
-            return if nl && i == s.len() { i + 1 } else { i };
+            return if line_feed == LineFeed::Present && i == s.len() { i + 1 } else { i };
         }
         i += width;
     }
@@ -134,9 +135,9 @@ impl Iterator for Gaps<'_> {
     #[inline(always)]
     fn next(&mut self) -> Option<Gap> {
         if self.taken < self.kept {
-            let mut run = Run::at(self.s, self.nl, self.first)?;
+            let mut run = Run::at(self.s, self.nl.into(), self.first)?;
             for _ in 1..self.kept - self.taken {
-                run = Run::at(self.s, self.nl, run.end)?;
+                run = Run::at(self.s, self.nl.into(), run.end)?;
             }
             self.taken += 1;
             return Some(Gap {

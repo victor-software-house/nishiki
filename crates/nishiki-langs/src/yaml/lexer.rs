@@ -6,6 +6,8 @@ mod scalars;
 
 use std::cell::Cell;
 
+use scalars::CollectionStyle;
+
 use super::scope::S;
 use super::state::Rule;
 use crate::emit::Emitter;
@@ -45,7 +47,7 @@ pub(crate) struct Lexer<'a> {
 struct Ahead {
     from: usize,
     to: usize,
-    flow: bool,
+    style: CollectionStyle,
     found: bool,
 }
 

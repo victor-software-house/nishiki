@@ -380,7 +380,7 @@ mod probe {
             .collect();
         answer_cases(&probed, |arena, probed, case| match probed {
             Probed::Php(pattern) => lexer::<Blade, _>(arena, case, |lexer| {
-                lexer.probe_matcher(case.p, lexer.g, |lexer, p| lexer.matcher(pattern, p))
+                lexer.probe_matcher(case.p, |lexer, p| lexer.matcher(pattern, p))
             }),
             Probed::Own(expression) => expression.answer(arena, case),
         });

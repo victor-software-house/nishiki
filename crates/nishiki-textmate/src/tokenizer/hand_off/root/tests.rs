@@ -42,11 +42,11 @@ fn root_query_invalidates_cache_when_from_moves_backward() {
         last_origin: 0,
     };
     assert_eq!(
-        query.first_root_start(line.as_bytes(), true, 10, None),
+        query.first_root_start(line.as_bytes(), LineFeed::Present, 10, None),
         None
     );
     assert_eq!(
-        query.first_root_start(line.as_bytes(), true, 0, None),
+        query.first_root_start(line.as_bytes(), LineFeed::Present, 0, None),
         Some(2)
     );
 }

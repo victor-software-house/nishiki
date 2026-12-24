@@ -12,7 +12,9 @@ use std::error::Error as StdError;
 use std::result::Result as StdResult;
 use std::{fmt, mem};
 
-use super::ast::{Anchor, Case, Class, Greediness, Node, insensitive_run, prune_repeated_folds};
+use super::ast::{
+    Anchor, Case, Class, Folds, Greediness, Node, insensitive_run, prune_repeated_folds,
+};
 
 /// A pattern that does not compile: what is wrong with it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -78,7 +80,7 @@ pub fn parse(pattern: &str, dialect: Dialect) -> StdResult<ParsedPattern, Error>
             extended: false,
         },
         isolated: false,
-        lookbehind: false,
+        folds: Folds::Full,
         absent: false,
         groups: 0,
         names: HashMap::new(),
@@ -110,8 +112,8 @@ struct Parser {
     flags: Flags,
     /// Set when the last atom read was `(?i)` or another group of flags only.
     isolated: bool,
-    /// Set inside a lookbehind, where `(?i)` folds only one character to one.
-    lookbehind: bool,
+    /// The folds of `(?i)`, which are simple only inside a lookbehind.
+    folds: Folds,
     /// Set inside an absent operator's body.
     /// Oniguruma reads another absent operator there otherwise.
     absent: bool,
@@ -190,7 +192,7 @@ impl Parser {
             }
             let Some(atom) = self.atom()? else {
                 if mem::take(&mut self.isolated) {
-                    items.extend(insensitive_run(&mem::take(&mut run), self.lookbehind));
+                    items.extend(insensitive_run(&mem::take(&mut run), self.folds));
                     items.push(self.alternation()?);
                     break;
                 }
@@ -199,8 +201,8 @@ impl Parser {
             match atom {
                 Atom::Folded(c) if !self.quantifier_follows() => run.push(c),
                 Atom::Folded(c) => {
-                    items.extend(insensitive_run(&mem::take(&mut run), self.lookbehind));
-                    let single = insensitive_run(&[c], self.lookbehind);
+                    items.extend(insensitive_run(&mem::take(&mut run), self.folds));
+                    let single = insensitive_run(&[c], self.folds);
                     let node = match <[Node; 1]>::try_from(single) {
                         Ok([node]) => node,
                         Err(nodes) => Node::Sequence(nodes),
@@ -208,12 +210,12 @@ impl Parser {
                     items.push(self.quantified(node)?);
                 }
                 Atom::Node(node) => {
-                    items.extend(insensitive_run(&mem::take(&mut run), self.lookbehind));
+                    items.extend(insensitive_run(&mem::take(&mut run), self.folds));
                     items.push(self.quantified(node)?);
                 }
             }
         }
-        items.extend(insensitive_run(&run, self.lookbehind));
+        items.extend(insensitive_run(&run, self.folds));
         Ok(match items.len() {
             0 => Node::Empty,
             1 => items.pop().unwrap_or(Node::Empty),

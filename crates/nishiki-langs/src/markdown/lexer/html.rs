@@ -34,7 +34,10 @@ impl Lexer<'_> {
             &mut *self.report,
         )
         .with_first_token(self.first_token);
-        let line = Line::new(text, start).with_anchor(true);
+        let line = Line {
+            embedded: true,
+            ..Line::new(text, start)
+        };
         let (opens, spent) = html_lexer::derivative_opens_at(&mut cx, line, state, span);
         self.facts.steps.add(spent);
         opens

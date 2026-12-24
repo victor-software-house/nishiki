@@ -2,6 +2,7 @@
 
 use super::super::ParameterVariable;
 use crate::php::engine::Lexer;
+use crate::php::matchers::declarations::classes::Static;
 use crate::rules::Chars;
 
 impl Lexer<'_> {
@@ -104,7 +105,7 @@ impl Lexer<'_> {
     /// (?i)((?:(?:p(?:ublic|rivate|rotected)(?:\(set\))?|readonly)(?:\s+|(?=\?)))++)(?:(T)\s+)?((?:(&)\s*)?(\$)NAME)
     /// ```
     pub(in super::super) fn promoted_parameter(&mut self, p: usize) -> Option<usize> {
-        let at = self.property_modifiers(p, false)?;
+        let at = self.property_modifiers(p, Static::Refused)?;
         let typed = self.each_type(at, &mut |lexer, end| {
             let var_at = lexer.space_end(end);
             if var_at == end {

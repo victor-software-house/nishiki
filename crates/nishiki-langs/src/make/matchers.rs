@@ -22,6 +22,24 @@ fn closer(open: u8) -> u8 {
     if open == b'(' { b')' } else { b'}' }
 }
 
+/// A keyword that takes the rest of its line.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum LineKeyword {
+    /// `include`, `sinclude` or `-include`.
+    Include,
+    /// `vpath`.
+    Vpath,
+}
+
+/// The operators that assign to a variable, or after `define`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Operators {
+    /// `=`, `?=`, `:=`, `+=` and `!=`.
+    Variable,
+    /// The same without `!=`.
+    Define,
+}
+
 impl Lexer<'_> {
     // Characters.
 
@@ -231,8 +249,8 @@ impl Lexer<'_> {
             Pattern::VariableNameBrace => self.another(p, b'{'),
             Pattern::NestedParen => self.single(p, b'('),
             Pattern::NestedBrace => self.single(p, b'{'),
-            Pattern::Include => self.keyword_line(p, true),
-            Pattern::Vpath => self.keyword_line(p, false),
+            Pattern::Include => self.keyword_line(p, LineKeyword::Include),
+            Pattern::Vpath => self.keyword_line(p, LineKeyword::Vpath),
             Pattern::Define => self.define(p),
             Pattern::DefineHead => {
                 (self.at_g(p) && !(p == self.lim() && self.nl)).then(|| Hit::new(p, p))
@@ -372,15 +390,22 @@ impl Lexer<'_> {
     }
 
     /// `^[ ]*([s\-]?include)\b` and `^[ ]*(vpath)\b`.
-    fn keyword_line(&self, p: usize, include: bool) -> Option<Hit> {
+    fn keyword_line(&self, p: usize, keyword: LineKeyword) -> Option<Hit> {
         if p != 0 {
             return None;
         }
         let from = self.blanks(0);
-        let (word, scope): (&[u8], S) =
-            if include { (b"include", S::KwInclude) } else { (b"vpath", S::KwVpath) };
-        let word_start =
-            if include && matches!(self.at(from), b's' | b'-') { from + 1 } else { from };
+        let (word, scope): (&[u8], S) = if keyword == LineKeyword::Include {
+            (b"include", S::KwInclude)
+        } else {
+            (b"vpath", S::KwVpath)
+        };
+        let word_start = if keyword == LineKeyword::Include && matches!(self.at(from), b's' | b'-')
+        {
+            from + 1
+        } else {
+            from
+        };
         let end = word_start + word.len();
         (self.starts(word_start, word) && self.boundary_after(end))
             .then(|| Hit::new(0, end).capture(0, from, end, scope))
@@ -426,7 +451,7 @@ impl Lexer<'_> {
             return None;
         }
         let at_stop = |stop: usize| {
-            let width = self.operator(stop, false);
+            let width = self.operator(stop, Operators::Define);
             if width > 0 && self.space_w(stop + width) > 0 {
                 return Some((stop + width, Some((stop, stop + width))));
             }
@@ -452,9 +477,10 @@ impl Lexer<'_> {
     }
 
     /// The width of the assignment operator at `i`: `=`, `?=`, `:=` or `+=`.
-    /// With `bang`, it also takes `!=`, and `=` not after one of `?:+!`.
-    fn operator(&self, i: usize, assign: bool) -> usize {
-        if assign {
+    /// With [`Operators::Variable`], it also takes `!=`, and `=` not after one
+    /// of `?:+!`.
+    fn operator(&self, i: usize, operators: Operators) -> usize {
+        if operators == Operators::Variable {
             if self.at(i) == b'=' && !matches!(self.prev(i), Some(b'?' | b':' | b'+' | b'!')) {
                 return 1;
             }
@@ -614,7 +640,7 @@ impl Lexer<'_> {
         let mut end = run;
         loop {
             let after = self.spaces(end);
-            let width = self.operator(after, true);
+            let width = self.operator(after, Operators::Variable);
             if width > 0 {
                 return Some(
                     Hit::new(p, after + width)

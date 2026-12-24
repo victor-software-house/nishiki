@@ -64,6 +64,15 @@ struct LangResult {
     detail: String,
 }
 
+/// Why a language's run failed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Cause {
+    /// It ran past the time limit.
+    Stall,
+    /// It gave an error or panicked.
+    Error,
+}
+
 impl LangResult {
     /// Result row for a grammar load failure, panic, or timeout.
     fn failed(
@@ -72,7 +81,7 @@ impl LangResult {
         seed: u64,
         total_docs: usize,
         status: String,
-        stalled: bool,
+        cause: Cause,
     ) -> Self {
         let detail = format!("{id}: {status}\n");
         let first_loc = status.clone();
@@ -85,7 +94,7 @@ impl LangResult {
             diff_bytes: 0,
             checked_bytes: 0,
             status,
-            stalled,
+            stalled: cause == Cause::Stall,
             first_doc: String::new(),
             first_loc,
             first_expected: String::new(),
@@ -115,7 +124,7 @@ fn eval_docs(
                 seed,
                 total_docs,
                 format!("no grammar: {error}"),
-                false,
+                Cause::Error,
             );
         }
     };
@@ -213,7 +222,14 @@ fn run_entry(dir: &Path, entry: &Value) -> LangResult {
                         .map(|text| (*text).to_owned())
                 })
                 .unwrap_or_default();
-            LangResult::failed(id, mode, seed, total_docs, format!("panic: {text}"), false)
+            LangResult::failed(
+                id,
+                mode,
+                seed,
+                total_docs,
+                format!("panic: {text}"),
+                Cause::Error,
+            )
         }
         Err(_) => LangResult::failed(
             id,
@@ -221,7 +237,7 @@ fn run_entry(dir: &Path, entry: &Value) -> LangResult {
             seed,
             total_docs,
             format!("stalled past {} s", STALL.as_secs()),
-            true,
+            Cause::Stall,
         ),
     }
 }

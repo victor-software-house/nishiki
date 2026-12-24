@@ -360,7 +360,7 @@ pub(super) const TERMINAL: &[&[u8]] = &[b"terminal"];
 
 /// `^\s*(?=\\end\{(?:minted|lstlisting|pyglist)})`.
 pub(super) fn closes_listing(s: &[u8], p: usize) -> bool {
-    closes_env(s, p, LISTING, false)
+    closes_env(s, p, LISTING, Star::Refused)
 }
 
 /// `^\s*(?=\\end\{(?:RobExt)?(?:CacheMeCode|PlaceholderPathFromCode\*?
@@ -371,67 +371,81 @@ pub(super) fn closes_cache(s: &[u8], p: usize) -> bool {
 
 /// `^\s*(?=\\end\{hscode\*?})`.
 pub(super) fn closes_hscode(s: &[u8], p: usize) -> bool {
-    closes_env(s, p, HSCODE, true)
+    closes_env(s, p, HSCODE, Star::Optional)
 }
 
 /// `^\s*(?=\\end\{java(?:code|…)\*?})`.
 pub(super) fn closes_java(s: &[u8], p: usize) -> bool {
-    closes_env(s, p, JAVA, true)
+    closes_env(s, p, JAVA, Star::Optional)
 }
 
 /// `^\s*(?=\\end\{jl(?:code|…)\*?})`.
 pub(super) fn closes_jl(s: &[u8], p: usize) -> bool {
-    closes_env(s, p, JL, true)
+    closes_env(s, p, JL, Star::Optional)
 }
 
 /// `^\s*(?=\\end\{julia(?:code|…)\*?})`.
 pub(super) fn closes_julia(s: &[u8], p: usize) -> bool {
-    closes_env(s, p, JULIA, true)
+    closes_env(s, p, JULIA, Star::Optional)
 }
 
 /// `^\s*(?=\\end\{lua(?:code|draw)\*?})`.
 pub(super) fn closes_lua(s: &[u8], p: usize) -> bool {
-    closes_env(s, p, LUA, true)
+    closes_env(s, p, LUA, Star::Optional)
 }
 
 /// `^\s*(?=\\end\{py(?:code|…)\*?})`.
 pub(super) fn closes_py(s: &[u8], p: usize) -> bool {
-    closes_env(s, p, PY, true)
+    closes_env(s, p, PY, Star::Optional)
 }
 
 /// `^\s*(?=\\end\{pylab(?:code|…)\*?})`.
 pub(super) fn closes_pylab(s: &[u8], p: usize) -> bool {
-    closes_env(s, p, PYLAB, true)
+    closes_env(s, p, PYLAB, Star::Optional)
 }
 
 /// `^\s*(?=\\end\{(?:sageblock|…|pythonq??|pythonrepl)\*?})`.
 pub(super) fn closes_sage(s: &[u8], p: usize) -> bool {
-    closes_env(s, p, SAGE, true)
+    closes_env(s, p, SAGE, Star::Optional)
 }
 
 /// `^\s*(?=\\end\{scalacode\*?})`.
 pub(super) fn closes_scalacode(s: &[u8], p: usize) -> bool {
-    closes_env(s, p, SCALA, true)
+    closes_env(s, p, SCALA, Star::Optional)
 }
 
 /// `^\s*(?=\\end\{sympy(?:code|…)\*?})`.
 pub(super) fn closes_sympy(s: &[u8], p: usize) -> bool {
-    closes_env(s, p, SYMPY, true)
+    closes_env(s, p, SYMPY, Star::Optional)
 }
 
 /// `^\s*(?=\\end\{terminal\*?})`.
 pub(super) fn closes_terminal(s: &[u8], p: usize) -> bool {
-    closes_env(s, p, TERMINAL, true)
+    closes_env(s, p, TERMINAL, Star::Optional)
 }
 
-/// `^\s*(?=\\end\{(names)\*?})` at `p`, with the `*` when `star`.
-fn closes_env(s: &[u8], p: usize, names: &[&[u8]], star: bool) -> bool {
+/// Whether an environment's name may end in `*`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Star {
+    /// One may end the name.
+    Optional,
+    /// The name stands alone.
+    Refused,
+}
+
+/// `^\s*(?=\\end\{(names)\*?})` at `p`, with the `*` for [`Star::Optional`].
+fn closes_env(s: &[u8], p: usize, names: &[&[u8]], star: Star) -> bool {
     env_name_ahead(s, p).is_some_and(|name| is_named(name, names, star))
 }
 
-/// Whether `name` is one of `names`, or one of them and a `*` when `star`.
-pub(super) fn is_named(name: &[u8], names: &[&[u8]], star: bool) -> bool {
-    let stem = if star { name.strip_suffix(b"*").unwrap_or(name) } else { name };
+/// Whether `name` is one of `names`, or one of them and a `*` for
+/// [`Star::Optional`].
+pub(super) fn is_named(name: &[u8], names: &[&[u8]], star: Star) -> bool {
+    let stem = if star == Star::Optional {
+        name.strip_suffix(b"*").unwrap_or(name)
+    } else {
+        name
+    };
     names.contains(&stem)
 }
 

@@ -113,8 +113,10 @@ impl Lexer<'_> {
         let anchored = !vue || self.anchor == Some(start);
         #[cfg(not(feature = "lang-vue"))]
         let anchored = true;
-        let line =
-            Line::new(self.line.get(..end).unwrap_or(self.line), start).with_anchor(anchored);
+        let line = Line {
+            embedded: anchored,
+            ..Line::new(self.line.get(..end).unwrap_or(self.line), start)
+        };
         #[cfg(feature = "lang-html-derivative")]
         let ((state, popped), back) = match html_give_back(container) {
             Some(give_back) => {

@@ -4,6 +4,15 @@ use super::super::engine::Lexer;
 use super::names::is_upper_start;
 use crate::rules::Chars;
 
+/// How much white space follows `given`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Spaces {
+    /// `\s+`.
+    All,
+    /// `\s`.
+    One,
+}
+
 impl Lexer<'_> {
     /// `\s(as)\s`.
     pub(super) fn import_as(&mut self, p: usize) -> Option<usize> {
@@ -38,7 +47,7 @@ impl Lexer<'_> {
     /// Without a name after it, the selector starts again at `given`.
     pub(super) fn selector(&mut self, p: usize) -> Option<usize> {
         let with_given = self
-            .given_prefix_end(p, true)
+            .given_prefix_end(p, Spaces::All)
             .and_then(|given| self.selector_name(given).map(|found| (Some(given), found)));
         let (given, (start, group, end)) = match with_given {
             Some(found) => found,
@@ -60,13 +69,13 @@ impl Lexer<'_> {
     }
 
     /// The end of `given\s` or `given\s+` at `p`.
-    fn given_prefix_end(&self, p: usize, plus: bool) -> Option<usize> {
+    fn given_prefix_end(&self, p: usize, spaces: Spaces) -> Option<usize> {
         let word = self.lit(p, b"given")?;
         let width = self.space_at(word);
         if width == 0 {
             return None;
         }
-        Some(if plus { self.space_end(word) } else { word + width })
+        Some(if spaces == Spaces::All { self.space_end(word) } else { word + width })
     }
 
     /// `(given\s)?\s*(?:(upper)|(quoted|plain|[op]+))\s*(=>)\s*(?:
@@ -76,7 +85,7 @@ impl Lexer<'_> {
     /// `=>`.
     /// Without `given\s`, the name starts after the blanks.
     pub(super) fn renaming(&mut self, p: usize) -> Option<usize> {
-        let with_given = self.given_prefix_end(p, false).and_then(|given| {
+        let with_given = self.given_prefix_end(p, Spaces::One).and_then(|given| {
             self.renaming_from(self.space_end(given))
                 .map(|found| (Some(given), found))
         });

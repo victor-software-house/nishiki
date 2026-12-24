@@ -2,6 +2,7 @@
 
 use super::super::ReturnEnd;
 use crate::php::engine::Lexer;
+use crate::php_family::matchers::Spaces;
 use crate::rules::Chars;
 
 impl Lexer<'_> {
@@ -77,7 +78,7 @@ impl Lexer<'_> {
         if self.at(p) != b':' {
             return None;
         }
-        let (at, end) = self.after_spaces(p + 1, false, |lexer, at| {
+        let (at, end) = self.after_spaces(p + 1, Spaces::Any, |lexer, at| {
             lexer.each_type(at, &mut |lexer, end| {
                 let next = lexer.space_end(end);
                 let body = match follows {
@@ -252,8 +253,9 @@ impl Lexer<'_> {
             }
         }
         let amp = self.at(name_at) == b'&';
-        let spaces = if amp { (name_at + 1, false) } else { (function_end, true) };
-        let (name_from, name) = self.after_spaces(spaces.0, spaces.1, Self::name)?;
+        let (from, spaces) =
+            if amp { (name_at + 1, Spaces::Any) } else { (function_end, Spaces::Some) };
+        let (name_from, name) = self.after_spaces(from, spaces, Self::name)?;
         let open = opens(self, name)?;
         self.capture(1, p, at);
         self.capture(2, at, function_end);
@@ -272,7 +274,7 @@ impl Lexer<'_> {
         }
         let colon = self.space_end(p + 1);
         if self.at(colon) == b':'
-            && let Some((at, end)) = self.after_spaces(colon + 1, false, |lexer, at| {
+            && let Some((at, end)) = self.after_spaces(colon + 1, Spaces::Any, |lexer, at| {
                 lexer.each_type(at, &mut |lexer, end| lexer.body_follows(end).then_some(end))
             })
         {

@@ -50,6 +50,15 @@ fn is_text(c: char) -> bool {
     matches!(c, '!'..='/' | ':'..='?' | '\\' | '^') || is_word(c) || is_space(c)
 }
 
+/// What starts a comment.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum CommentMark {
+    /// `%%` or `#`.
+    PercentOrHash,
+    /// `%%` alone.
+    Percent,
+}
+
 impl Lexer<'_> {
     /// Whether `pattern` matches at `p`, and where its match ends.
     ///
@@ -88,8 +97,8 @@ impl Lexer<'_> {
             Pattern::StateDiagram => self.state_diagram(p),
             Pattern::XyChart => self.xy_chart(p),
             Pattern::Flowchart => self.flowchart(p),
-            Pattern::ArchitectureAt0 => self.comment(p, false),
-            Pattern::SequenceDiagramAt0 => self.comment(p, true),
+            Pattern::ArchitectureAt0 => self.comment(p, CommentMark::Percent),
+            Pattern::SequenceDiagramAt0 => self.comment(p, CommentMark::PercentOrHash),
 
             Pattern::C4ComponentAt1 => self.title(p),
             Pattern::C4ComponentAt2 => self.c4_call(p, c4::PERSON, c4::PERSON_ARGS),
@@ -375,10 +384,11 @@ impl Lexer<'_> {
         None
     }
 
-    /// `%%.*`, or `(%%|#).*` where `hash` is set: a comment to the end of the
-    /// line.
-    fn comment(&self, p: usize, hash: bool) -> Option<usize> {
-        let starts = self.starts(p, b"%%") || (hash && self.at(p) == b'#');
+    /// `%%.*`, or `(%%|#).*` for [`CommentMark::PercentOrHash`]: a comment to
+    /// the end of the line.
+    fn comment(&self, p: usize, mark: CommentMark) -> Option<usize> {
+        let starts =
+            self.starts(p, b"%%") || (mark == CommentMark::PercentOrHash && self.at(p) == b'#');
         starts.then(|| self.lim().max(p))
     }
 

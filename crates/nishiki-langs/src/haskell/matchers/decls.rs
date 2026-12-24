@@ -8,6 +8,7 @@ mod foreign;
 use super::super::engine::Lexer;
 use super::{is_op, is_var_start};
 use crate::classes::is_title_or_upper;
+use crate::haskell::matchers::Least;
 use crate::rules::Chars;
 
 /// The quote that a type's `where` must not touch on either side:
@@ -21,6 +22,24 @@ struct Stop {
     words: &'static [&'static [u8]],
     /// Whether `::` and `∷` stop it as `=` does.
     colons: bool,
+}
+
+/// The operators an export takes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Operator {
+    /// One that starts with `:`.
+    Constructor,
+    /// Any operator.
+    Any,
+}
+
+/// The form of a data declaration.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum DataForm {
+    /// `where` must end the head.
+    Gadt,
+    /// The head ends anywhere.
+    Plain,
 }
 
 impl Lexer<'_> {
@@ -57,15 +76,23 @@ impl Lexer<'_> {
     }
 
     /// `([\p{Lu}\p{Lt}]['_\p{Ll}\p{Lu}\p{Lt}\d]*)|(\()\s*(:[OP]+)\s*(\))`,
-    /// or with `[OP]+` alone when not `colon`: the name or operator that ends
-    /// an exported pattern or type.
-    pub(super) fn constructor_or_operator(&mut self, p: usize, colon: bool) -> Option<usize> {
+    /// or with `[OP]+` alone for [`Operator::Any`]: the name or operator that
+    /// ends an exported pattern or type.
+    pub(super) fn constructor_or_operator(
+        &mut self,
+        p: usize,
+        operator: Operator,
+    ) -> Option<usize> {
         if let Some(end) = self.name_from(p, is_title_or_upper) {
             self.capture(1, p, end);
             return Some(end);
         }
         let found = self.paren_op(p, |l, i| {
-            if colon { l.colon_ops(i, false) } else { l.ops(i, false) }
+            if operator == Operator::Constructor {
+                l.colon_ops(i, Least::One)
+            } else {
+                l.ops(i, Least::One)
+            }
         })?;
         Some(self.capture_paren([2, 3, 4], p, found))
     }
@@ -165,13 +192,13 @@ impl Lexer<'_> {
     /// For a GADT the head must end before `where`.
     /// The run then gives characters back from the place it stops until
     /// `where` stands there.
-    fn data_head_end(&self, i: usize, gadt: bool) -> Option<usize> {
+    fn data_head_end(&self, i: usize, form: DataForm) -> Option<usize> {
         let stop = Stop {
             words: &[b"where", b"deriving"],
             colons: false,
         };
         let mut end = self.head_end(i, stop);
-        if !gadt {
+        if form == DataForm::Plain {
             return Some(end);
         }
         loop {
@@ -188,12 +215,12 @@ impl Lexer<'_> {
     /// `^(\s*)(data|newtype)(?:\s+(family|instance))?\s+(((?!STOP).)*)` for
     /// the word `word`, with groups around the indentation, the word, the
     /// optional `family` or `instance`, and the head.
-    /// For a GADT, `gadt`, only `instance` may follow, and the head ends where
+    /// For a GADT, only `instance` may follow, and the head ends where
     /// `(?=\b(?<!'')where\b(?!''))` holds.
     ///
     /// The path through `instance` is tried first.
     /// When it fails, the head starts at the word after the blanks.
-    pub(super) fn data_head(&mut self, p: usize, word: &[u8], gadt: bool) -> Option<usize> {
+    pub(super) fn data_head(&mut self, p: usize, word: &[u8], form: DataForm) -> Option<usize> {
         if p != 0 {
             return None;
         }
@@ -203,14 +230,15 @@ impl Lexer<'_> {
         if blanks == after {
             return None;
         }
-        let keywords: &[&[u8]] = if gadt { &[b"instance"] } else { &[b"family", b"instance"] };
+        let keywords: &[&[u8]] =
+            if form == DataForm::Gadt { &[b"instance"] } else { &[b"family", b"instance"] };
         if let Some(keyword) = keywords
             .iter()
             .find_map(|keyword| self.lit(blanks, keyword))
         {
             let head = self.space_end(keyword);
             if head > keyword
-                && let Some(end) = self.data_head_end(head, gadt)
+                && let Some(end) = self.data_head_end(head, form)
             {
                 self.capture(1, 0, indent);
                 self.capture(2, indent, after);
@@ -219,7 +247,7 @@ impl Lexer<'_> {
                 return Some(end);
             }
         }
-        let end = self.data_head_end(blanks, gadt)?;
+        let end = self.data_head_end(blanks, form)?;
         self.capture(1, 0, indent);
         self.capture(2, indent, after);
         self.capture(4, blanks, end);

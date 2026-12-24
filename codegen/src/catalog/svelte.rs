@@ -12,7 +12,7 @@ use super::component_ir::{
     CompAct, CompConfig, CompPattern, CompRule, CompScope, CompWalker, Embed, Member,
 };
 use super::component_patterns;
-use super::component_patterns::load_grammar_json;
+use super::component_patterns::{ScopeSource, load_grammar_json};
 use crate::File;
 use crate::error::Error;
 use crate::licences::{ensure_shippable, test_data_grammars};
@@ -163,7 +163,7 @@ pub(super) fn files(root: &Path) -> Result<Vec<File>, Error> {
         engine: "Svelte",
         table: "SVELTE",
         keyed_scope_table: true,
-        dynamic_sc: false,
+        scope_source: ScopeSource::Fixed,
         entry_feature: "lang-typescript",
         has_while: true,
         hides_fn_name: "hides_template",

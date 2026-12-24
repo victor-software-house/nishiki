@@ -4,6 +4,24 @@ use super::engine::Lexer;
 use super::scope::S;
 use crate::scope::scopes;
 
+/// The digits that a three-digit escape takes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum EscapeDigits {
+    /// Only `0` to `7`.
+    Octal,
+    /// Any digit.
+    Decimal,
+}
+
+/// The number of a placeholder that is read.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Number {
+    /// The precision, after the dot.
+    Precision,
+    /// The width.
+    Width,
+}
+
 impl Lexer<'_> {
     /// The quote `q`, with `punctuation.definition.string.begin` on it.
     pub(super) fn quote(&mut self, p: usize, q: u8) -> bool {
@@ -42,9 +60,9 @@ impl Lexer<'_> {
 
     /// The end of an escape sequence after the backslash at `p`, as
     /// `string_escaped_char` reads it.
-    /// `octal` makes it read the digits of the three-digit form as octal
-    /// digits, as `backslash_escapes` does.
-    fn escape_end(&self, p: usize, octal: bool) -> Option<usize> {
+    /// [`EscapeDigits::Octal`] makes it read the digits of the three-digit form
+    /// as octal digits, as `backslash_escapes` does.
+    fn escape_end(&self, p: usize, digits: EscapeDigits) -> Option<usize> {
         if self.b(p) != b'\\' || p >= self.len_all() {
             return None;
         }
@@ -71,7 +89,7 @@ impl Lexer<'_> {
             return Some(after + 1);
         }
         if (b'0'..=b'3').contains(&lead) {
-            return Some(if octal {
+            return Some(if digits == EscapeDigits::Octal {
                 let mut at = after + 1;
                 let mut count = 0;
                 while count < 2 && (b'0'..=b'7').contains(&self.b(at)) && at < self.len_all() {
@@ -96,13 +114,13 @@ impl Lexer<'_> {
 
     /// A valid escape sequence.
     pub(super) fn esc_char(&mut self, p: usize) -> bool {
-        self.escape_end(p, false)
+        self.escape_end(p, EscapeDigits::Decimal)
             .is_some_and(|end| self.plain(p, end))
     }
 
     /// A valid escape sequence of an assembly string.
     pub(super) fn esc_backslash(&mut self, p: usize) -> bool {
-        self.escape_end(p, true)
+        self.escape_end(p, EscapeDigits::Octal)
             .is_some_and(|end| self.plain(p, end))
     }
 
@@ -179,18 +197,18 @@ impl Lexer<'_> {
     fn placeholder_flag(&self, i: usize) -> Option<usize> {
         if i < self.len_all()
             && matches!(self.b(i), b',' | b':' | b';' | b'_')
-            && let Some(end) = self.placeholder_width(i + 1, false)
+            && let Some(end) = self.placeholder_width(i + 1, Number::Width)
         {
             return Some(end);
         }
-        self.placeholder_width(i, false)
+        self.placeholder_width(i, Number::Width)
     }
 
     /// `((-?\d+)|\*(-?\d+\$)?)?` for the width, and the same after the dot
     /// for the precision, and then the rest.
-    fn placeholder_width(&self, i: usize, precision: bool) -> Option<usize> {
+    fn placeholder_width(&self, i: usize, number: Number) -> Option<usize> {
         let rest = |end: usize| {
-            if precision {
+            if number == Number::Precision {
                 self.placeholder_length(end)
             } else {
                 self.placeholder_precision(end)
@@ -220,7 +238,7 @@ impl Lexer<'_> {
     fn placeholder_precision(&self, i: usize) -> Option<usize> {
         if self.b(i) == b'.'
             && i < self.len_all()
-            && let Some(end) = self.placeholder_width(i + 1, true)
+            && let Some(end) = self.placeholder_width(i + 1, Number::Precision)
         {
             return Some(end);
         }

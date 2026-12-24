@@ -174,23 +174,41 @@ fn parse_stability(raw: Option<&str>) -> Stability {
     }
 }
 
+/// Whether a token shows its own background.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Backgrounds {
+    /// It does.
+    Drawn,
+    /// Only the page's background shows.
+    Omitted,
+}
+
+/// Whether the source is complete.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum SourceEnd {
+    /// It is.
+    Reached,
+    /// More text may come, so the end stays provisional.
+    Open,
+}
+
 /// The token background the rendered HTML draws, if any.
-fn drawn_background(style: Style, default_bg: Color, token_backgrounds: bool) -> Option<String> {
-    (token_backgrounds && style.background != default_bg && style.background.a > 0)
+fn drawn_background(style: Style, default_bg: Color, backgrounds: Backgrounds) -> Option<String> {
+    (backgrounds == Backgrounds::Drawn && style.background != default_bg && style.background.a > 0)
         .then(|| hex_rgb(style.background))
 }
 
 fn collect_style_entries(
     palette: &StylePalette,
     default_bg: Color,
-    token_backgrounds: bool,
+    backgrounds: Backgrounds,
 ) -> Vec<StyleEntry> {
     palette
         .styles()
         .iter()
         .enumerate()
         .map(|(idx, &style)| {
-            let bg_opt = drawn_background(style, default_bg, token_backgrounds);
+            let bg_opt = drawn_background(style, default_bg, backgrounds);
             StyleEntry {
                 id: u32::try_from(idx).unwrap_or(u32::MAX),
                 fg: hex_rgb(style.foreground),
@@ -218,13 +236,13 @@ fn inspect_document<S: Syntax>(
     code: &str,
     theme: &Theme,
     stability: Stability,
-    provisional: bool,
-    token_backgrounds: bool,
+    end: SourceEnd,
+    backgrounds: Backgrounds,
 ) -> RenderedInspection {
     let mut doc = Document::for_syntax(highlighter, theme.clone());
     doc.set_stability(stability);
     doc.push_str(code);
-    if !provisional {
+    if end == SourceEnd::Reached {
         doc.finish();
     }
     doc.lex(Until::End);
@@ -232,7 +250,7 @@ fn inspect_document<S: Syntax>(
     let html_options = HtmlOptions::builder()
         .wrapper(HtmlWrapper::None)
         .shiki_lines(true)
-        .token_backgrounds(token_backgrounds)
+        .token_backgrounds(backgrounds == Backgrounds::Drawn)
         .build();
     let mut html_renderer = HtmlRenderer::new(html_options);
     let mut html = String::with_capacity(code.len().saturating_mul(3));
@@ -284,7 +302,7 @@ fn inspect_document<S: Syntax>(
             let style = explained.style;
             let style_id = palette.intern(style);
 
-            let bg_opt = drawn_background(style, default_bg, token_backgrounds);
+            let bg_opt = drawn_background(style, default_bg, backgrounds);
             let scopes: Vec<String> = hl.scopes(stack).map(str::to_owned).collect();
 
             out_tokens.push(InspectedToken {
@@ -315,7 +333,7 @@ fn inspect_document<S: Syntax>(
         });
     }
 
-    let styles = collect_style_entries(&palette, default_bg, token_backgrounds);
+    let styles = collect_style_entries(&palette, default_bg, backgrounds);
 
     let span_count = html.matches("<span style=").count();
     let unique_stacks = seen_stacks.len();
@@ -362,8 +380,16 @@ pub(crate) fn highlight(
 ) -> HighlightResponse {
     let (theme_name, theme) = resolve_theme(&req.theme, custom_themes);
     let stability = parse_stability(req.stability.as_deref());
-    let provisional = req.provisional.unwrap_or(false);
-    let token_backgrounds = req.token_backgrounds.unwrap_or(false);
+    let end = if req.provisional.unwrap_or(false) {
+        SourceEnd::Open
+    } else {
+        SourceEnd::Reached
+    };
+    let backgrounds = if req.token_backgrounds.unwrap_or(false) {
+        Backgrounds::Drawn
+    } else {
+        Backgrounds::Omitted
+    };
 
     let (requested, detection) = if req.language.eq_ignore_ascii_case("auto") {
         let det = detect(&DetectRequest {
@@ -381,14 +407,7 @@ pub(crate) fn highlight(
     if let Some(&grammar) = custom_grammars.get(&requested) {
         let set = Grammars::new();
         if let Ok(hl) = Highlighter::for_grammar(grammar, &set) {
-            let inspected = inspect_document(
-                hl,
-                &req.code,
-                &theme,
-                stability,
-                provisional,
-                token_backgrounds,
-            );
+            let inspected = inspect_document(hl, &req.code, &theme, stability, end, backgrounds);
             return into_response(
                 requested, "custom", detection, theme_name, &theme, inspected,
             );
@@ -397,14 +416,7 @@ pub(crate) fn highlight(
 
     if let Some(lang) = Language::from_name(&requested) {
         let hl = Highlighter::new(lang);
-        let inspected = inspect_document(
-            hl,
-            &req.code,
-            &theme,
-            stability,
-            provisional,
-            token_backgrounds,
-        );
+        let inspected = inspect_document(hl, &req.code, &theme, stability, end, backgrounds);
         return into_response(
             lang.id().to_owned(),
             "compiled",
@@ -418,28 +430,14 @@ pub(crate) fn highlight(
     if let Some((grammar, set)) = grammars::load(&requested)
         && let Ok(hl) = Highlighter::for_grammar(grammar, &set)
     {
-        let inspected = inspect_document(
-            hl,
-            &req.code,
-            &theme,
-            stability,
-            provisional,
-            token_backgrounds,
-        );
+        let inspected = inspect_document(hl, &req.code, &theme, stability, end, backgrounds);
         return into_response(
             requested, "textmate", detection, theme_name, &theme, inspected,
         );
     }
 
     let hl = Highlighter::new(Language::Markdown);
-    let inspected = inspect_document(
-        hl,
-        &req.code,
-        &theme,
-        stability,
-        provisional,
-        token_backgrounds,
-    );
+    let inspected = inspect_document(hl, &req.code, &theme, stability, end, backgrounds);
     into_response(
         "markdown".to_owned(),
         "compiled",

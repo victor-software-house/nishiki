@@ -10,7 +10,7 @@ mod fold;
 mod lean;
 mod property;
 
-pub(super) use fold::{insensitive_run, orbit, prune_repeated_folds};
+pub(super) use fold::{Folds, insensitive_run, orbit, prune_repeated_folds};
 pub(super) use lean::lean;
 pub(super) use property::{builtin, is_word, property_named};
 

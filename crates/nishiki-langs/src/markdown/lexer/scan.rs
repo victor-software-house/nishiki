@@ -10,6 +10,7 @@ use super::super::text::Cx;
 use super::super::{block, inline};
 use super::{Hit, Lexer, Rule};
 use crate::Language;
+use crate::markdown::rules::BlockPlace;
 
 /// Where the rules of a container can start a match, so that the lexer tries
 /// them only at those positions. A position it skips is one where every rule
@@ -171,16 +172,17 @@ impl Lexer<'_> {
                 return Some(hit);
             }
             let byte = line.get(start).copied().unwrap_or(b'\n');
-            let (anchored, first) = if starts == Starts::Block {
+            let (place, first) = if starts == Starts::Block {
                 let cx = cx!(self);
-                (cx.at_start(start), cx.at(cx.skip_space(start)))
+                let place = if cx.at_start(start) { BlockPlace::Start } else { BlockPlace::Later };
+                (place, cx.at(cx.skip_space(start)))
             } else {
-                (false, 0)
+                (BlockPlace::Later, 0)
             };
             for &rule in list {
                 let skip = match starts {
                     Starts::Inline => !rule.opens_with(byte),
-                    Starts::Block => !rule.opens_block(anchored, byte, first),
+                    Starts::Block => !rule.opens_block(place, byte, first),
                     Starts::Nowhere | Starts::Anchored | Starts::Dash | Starts::Anywhere => false,
                 };
                 if skip {

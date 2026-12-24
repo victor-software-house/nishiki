@@ -10,16 +10,28 @@ use quote::{format_ident, quote};
 use super::super::chars::Chars;
 use super::super::exit::{bind_or_fail, exit, fail, has_exit, has_statements, label, resolve};
 use super::super::patterns::BeginBackref;
-use super::super::shape::{Follow, WordTest, first_byte, word_test};
+use super::super::shape::{Follow, first_byte};
+use super::super::word_anchor::{WordAnchor, WordTest, word_test};
 use super::{
     ClassFunction, Next, OneCharacter, Predicate, Refusal, Writer, anchor_fails, byte_pattern,
     number,
 };
+use crate::matchers::writer::TextStart;
+use crate::matchers::writer::lookbehind::Polarity;
 
 /// The fewest distinct first bytes for which an alternation dispatches on
 /// the byte at its start.
 /// With fewer, its arms fail at their first byte as fast as the dispatch.
 const DISPATCH_BYTES: usize = 3;
+
+/// The arms of an alternation that are tried.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Arms {
+    /// Only the arms that start with the byte at the position.
+    ByFirstByte,
+    /// Every arm.
+    InOrder,
+}
 
 impl Writer {
     /// A fresh name that starts with `stem`.
@@ -172,8 +184,8 @@ impl Writer {
         match node {
             Node::Empty => Ok(next.code()),
             Node::Sequence(nodes) => self.sequence(nodes, next, follow),
-            Node::Alternation(nodes) => self.alternation(nodes, true, next, follow),
-            Node::Folds(nodes) => self.alternation(nodes, false, next, follow),
+            Node::Alternation(nodes) => self.alternation(nodes, Arms::ByFirstByte, next, follow),
+            Node::Folds(nodes) => self.alternation(nodes, Arms::InOrder, next, follow),
             Node::Group { index: None, node } => self.node(node, next, follow),
             Node::Group {
                 index: Some(group),
@@ -214,7 +226,11 @@ impl Writer {
                 ahead: false,
                 negative,
                 node,
-            } => self.lookbehind(node, *negative, next),
+            } => self.lookbehind(
+                node,
+                if *negative { Polarity::Negative } else { Polarity::Positive },
+                next,
+            ),
             Node::Atomic(node) => {
                 let inner = self.first_match(node)?;
                 let looked = self.attempt(inner);
@@ -227,7 +243,10 @@ impl Writer {
                 })
             }
             Node::Anchor(anchor) => {
-                let fails = anchor_fails(*anchor, self.first_line)?;
+                let fails = anchor_fails(
+                    *anchor,
+                    if self.first_line { TextStart::Tested } else { TextStart::Refused },
+                )?;
                 let (code, fail) = (next.code(), fail());
                 Ok(quote! {
                     if #fails {
@@ -303,7 +322,11 @@ impl Writer {
             let one_sided = match node {
                 Node::Anchor(anchor @ (Anchor::WordBoundary | Anchor::NotWordBoundary)) => {
                     word_test(
-                        *anchor == Anchor::WordBoundary,
+                        if *anchor == Anchor::WordBoundary {
+                            WordAnchor::Boundary
+                        } else {
+                            WordAnchor::Inside
+                        },
                         nodes.get(..i).unwrap_or(&[]),
                         &after,
                     )
@@ -364,7 +387,7 @@ impl Writer {
     fn alternation(
         &mut self,
         nodes: &[Node],
-        dispatch: bool,
+        choice: Arms,
         next: &Next,
         follow: &Follow,
     ) -> Result<TokenStream, Refusal> {
@@ -374,7 +397,7 @@ impl Writer {
         for node in nodes {
             arms.push(self.node(node, &next, follow)?);
         }
-        let firsts = if dispatch {
+        let firsts = if choice == Arms::ByFirstByte {
             nodes.iter().map(first_byte).collect::<Option<Vec<_>>>()
         } else {
             None

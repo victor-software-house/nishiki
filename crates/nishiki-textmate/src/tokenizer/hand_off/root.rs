@@ -3,7 +3,7 @@
 
 use std::cell::{Cell, RefCell};
 
-use nishiki_core::__internal::context::{Halt, RootStart};
+use nishiki_core::__internal::context::{Halt, LineFeed, RootStart};
 
 use super::super::super::regex::Context;
 use super::super::DocStart;
@@ -56,14 +56,14 @@ impl RootQuery<'_> {
     fn first_root_start(
         &mut self,
         s: &[u8],
-        nl: bool,
+        line_feed: LineFeed,
         from: usize,
         anchor: Option<usize>,
     ) -> Option<usize> {
         if self.stopped {
             return None;
         }
-        let text_end = if nl && s.len() == self.line_len {
+        let text_end = if line_feed == LineFeed::Present && s.len() == self.line_len {
             self.end
         } else {
             s.len().min(self.s.text.len())
@@ -74,7 +74,7 @@ impl RootQuery<'_> {
             }
             self.last_origin = from;
         }
-        let allow_a = if from == 0 && nl && s.len() == self.line_len {
+        let allow_a = if from == 0 && line_feed == LineFeed::Present && s.len() == self.line_len {
             self.allow_a
         } else {
             DocStart::Passed
@@ -296,11 +296,17 @@ impl Halt for RootStarts<'_> {
 }
 
 impl RootStart for RootStarts<'_> {
-    fn first(&self, s: &[u8], nl: bool, from: usize, anchor: Option<usize>) -> Option<usize> {
+    fn first(
+        &self,
+        s: &[u8],
+        line_feed: LineFeed,
+        from: usize,
+        anchor: Option<usize>,
+    ) -> Option<usize> {
         let found = self
             .query
             .borrow_mut()
-            .first_root_start(s, nl, from, anchor);
+            .first_root_start(s, line_feed, from, anchor);
         self.hit_root.set(found.map(|at| (at, anchor)));
         found
     }

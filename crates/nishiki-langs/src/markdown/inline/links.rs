@@ -274,14 +274,14 @@ fn inline_link(
     cx: &Cx<'_>,
     runs: &mut Runs,
     p: usize,
-    bang: bool,
     owner: Destination,
     captures: &mut Captures,
 ) -> Option<usize> {
-    let open = p + usize::from(bang);
-    if bang && cx.get(p) != Some(b'!') {
-        return None;
-    }
+    let open = match owner {
+        Destination::Image if cx.get(p) == Some(b'!') => p + 1,
+        Destination::Image => return None,
+        Destination::Link => p,
+    };
     if cx.get(open) != Some(b'[') {
         return None;
     }
@@ -304,7 +304,7 @@ pub(crate) fn image_inline(
     p: usize,
     captures: &mut Captures,
 ) -> Option<usize> {
-    inline_link(cx, runs, p, true, Destination::Image, captures)
+    inline_link(cx, runs, p, Destination::Image, captures)
 }
 
 /// `(\[)(label)(])(\()…(\))`
@@ -314,5 +314,5 @@ pub(crate) fn link_inline(
     p: usize,
     captures: &mut Captures,
 ) -> Option<usize> {
-    inline_link(cx, runs, p, false, Destination::Link, captures)
+    inline_link(cx, runs, p, Destination::Link, captures)
 }

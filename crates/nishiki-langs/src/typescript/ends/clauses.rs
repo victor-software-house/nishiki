@@ -80,7 +80,7 @@ impl<const D: u8> Lexer<'_, D> {
             self.finish(closed, end);
             return Some(end);
         }
-        self.end_zero(self.eol(p), p)
+        self.eol(p).then(|| self.close_here(p))
     }
 
     /// The end of the operand of `instanceof`.

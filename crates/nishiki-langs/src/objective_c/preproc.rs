@@ -26,6 +26,15 @@ pub(super) enum Truth {
     Zero,
 }
 
+/// How the capture groups of a `#pragma mark` nest.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum MarkGroups {
+    /// The groups of C, where `#` also has its own group.
+    Nested,
+    /// One group for each part.
+    Flat,
+}
+
 #[cfg_attr(
     nishiki_unstable,
     expect(private_bounds, reason = "the bound and the methods are crate-private")
@@ -191,9 +200,9 @@ where
     }
 
     /// `^\s*(#\s*(pragma\s+mark)\s+(.*))`.
-    /// With `nested`, C's `^\s*(((#)\s*pragma\s+mark)\s+(.*))`, whose groups
-    /// nest one more level and give `#` a group of its own.
-    pub(super) fn pragma_mark(&mut self, p: usize, nested: bool) -> Option<usize> {
+    /// With [`MarkGroups::Nested`], C's `^\s*(((#)\s*pragma\s+mark)\s+(.*))`,
+    /// whose groups nest one more level and give `#` a group of its own.
+    pub(super) fn pragma_mark(&mut self, p: usize, groups: MarkGroups) -> Option<usize> {
         if p != 0 {
             return None;
         }
@@ -215,7 +224,7 @@ where
         }
         let text_end = rest.max(self.lim());
         self.capture(1, hash, text_end);
-        if nested {
+        if groups == MarkGroups::Nested {
             self.capture(2, hash, mark + 4);
             self.capture(3, hash, hash + 1);
             self.capture(4, rest, text_end);

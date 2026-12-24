@@ -8,7 +8,7 @@
 
 #[cfg(any(feature = "lang-ruby", feature = "lang-svelte"))]
 use indoc::indoc;
-use nishiki_core::__internal::resume_check::{rebuilds as core_rebuilds, set_rebuilds};
+use nishiki_core::__internal::resume_check::{Frames, rebuilds as core_rebuilds, set_frames};
 use nishiki_core::Limits;
 
 use crate::test_support::{for_each_parallel, oracle_documents};
@@ -21,8 +21,8 @@ pub(crate) fn rebuilds() -> bool {
 
 /// The scopes of each token in `text`, grouped by line, innermost last, lexed
 /// under `limits`.
-fn scopes(language: Language, text: &str, limits: Limits, rebuild: bool) -> Vec<Vec<String>> {
-    set_rebuilds(rebuild);
+fn scopes(language: Language, text: &str, limits: Limits, frames: Frames) -> Vec<Vec<String>> {
+    set_frames(frames);
     let mut highlighter = Highlighter::new_with_limits(language, limits);
     let mut state = State::default();
     let mut tokens = Vec::new();
@@ -41,7 +41,7 @@ fn scopes(language: Language, text: &str, limits: Limits, rebuild: bool) -> Vec<
                 .collect()
         })
         .collect();
-    set_rebuilds(false);
+    set_frames(Frames::Kept);
     lines
 }
 
@@ -53,8 +53,8 @@ fn assert_same_tokens(language: Language, text: &str) {
 
 /// Asserts the same as [`assert_same_tokens`], under `limits`.
 fn assert_same_tokens_under(language: Language, text: &str, limits: Limits) {
-    let resumed = scopes(language, text, limits, false);
-    let rebuilt = scopes(language, text, limits, true);
+    let resumed = scopes(language, text, limits, Frames::Kept);
+    let rebuilt = scopes(language, text, limits, Frames::Rebuilt);
     let first = resumed.iter().zip(&rebuilt).position(|(a, b)| a != b);
     assert!(
         first.is_none(),
@@ -81,7 +81,7 @@ fn a_script_closed_on_a_full_line_ends_there() {
     "#};
     for nodes in 1..400 {
         let limits = Limits::builder().nodes(Some(nodes)).build();
-        let lines = scopes(Language::Svelte, document, limits, false);
+        let lines = scopes(Language::Svelte, document, limits, Frames::Kept);
         let after = lines.get(1).map_or(&[][..], Vec::as_slice);
         let script_leak = after
             .iter()

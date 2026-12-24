@@ -194,6 +194,15 @@ const STDINT: &[&[u8]] = &[
     b"uintmax",
 ];
 
+/// Whether a name may contain `-`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Dash {
+    /// After the first character.
+    Allowed,
+    /// It ends the name.
+    Refused,
+}
+
 #[cfg_attr(
     nishiki_unstable,
     expect(private_bounds, reason = "the bound and the methods are crate-private")
@@ -271,9 +280,9 @@ where
         bytes::contains(words, self.text(p, end)).then_some(end)
     }
 
-    /// `[$A-Z_a-z][$\w]*`, with `-` among the later characters when `dash`
-    /// holds.
-    pub(super) fn dollar_name(&self, p: usize, dash: bool) -> Option<usize> {
+    /// `[$A-Z_a-z][$\w]*`, with `-` among the later characters for
+    /// [`Dash::Allowed`].
+    pub(super) fn dollar_name(&self, p: usize, dash: Dash) -> Option<usize> {
         let b = self.at(p);
         if !(b == b'$' || b == b'_' || b.is_ascii_alphabetic()) || p >= self.lim() {
             return None;
@@ -281,7 +290,7 @@ where
         let mut i = p + 1;
         loop {
             let c = self.at(i);
-            if (c == b'$' || (dash && c == b'-')) && i < self.lim() {
+            if (c == b'$' || (dash == Dash::Allowed && c == b'-')) && i < self.lim() {
                 i += 1;
             } else if let Some(width) = self.word_at(i) {
                 i += width;

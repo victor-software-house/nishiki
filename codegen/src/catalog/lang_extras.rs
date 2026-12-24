@@ -92,8 +92,8 @@ pub(super) fn extra_after_patterns(
 ) -> Result<String, Error> {
     match language {
         "python" => python_split::section(tables),
-        "css" => css_units_section(tables, spec, true),
-        "scss" => css_units_section(tables, spec, false),
+        "css" => css_units_section(tables, spec, UnitTables::NamesAndScopes),
+        "scss" => css_units_section(tables, spec, UnitTables::Scopes),
         "haskell" => haskell_words_section(tables),
         _ => word_extras::extra_after_patterns(language, tables),
     }
@@ -142,16 +142,25 @@ fn css_units(language: &str, tables: &Tables) -> Result<Vec<String>, Error> {
     Ok(units)
 }
 
+/// The tables of units that are written.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum UnitTables {
+    /// The names, the longest one and the scopes.
+    NamesAndScopes,
+    /// The scopes alone.
+    Scopes,
+}
+
 /// Renders CSS's `UNITS`/`LONGEST_UNIT`/`UNIT_SCOPES` or SCSS's `UNIT_SCOPES`.
 fn css_units_section(
     tables: &Tables,
     spec: &EmitSpec,
-    include_names: bool,
+    written: UnitTables,
 ) -> Result<String, Error> {
     let units = css_units(spec.language, tables)?;
     let count = units.len();
     let mut out = String::with_capacity(count * 32 + 256);
-    if include_names {
+    if written == UnitTables::NamesAndScopes {
         let longest = units.iter().map(String::len).max().unwrap_or(0);
         let _ = writeln!(
             out,

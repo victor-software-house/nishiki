@@ -14,15 +14,17 @@ use serde_json::Value;
 use super::flatten_shipped;
 use crate::File;
 use crate::emit::simple::{
-    collect_simple_scopes, max_capture_group, render_sorted_scope_file, root_first_order,
-    write_rule_definition_method, write_simple_pattern_def, write_simple_rule_def,
-    write_simple_starts,
+    CaptureScan, collect_simple_scopes, max_capture_group, render_sorted_scope_file,
+    root_first_order, write_rule_definition_method, write_simple_pattern_def,
+    write_simple_rule_def, write_simple_starts,
 };
 use crate::emit::template::close_block;
-use crate::emit::{build_arms, write_groups_assert_const, write_match_method, write_rule_codes};
+use crate::emit::{
+    After, OneBlank, build_arms, write_groups_assert_const, write_match_method, write_rule_codes,
+};
 use crate::error::Error;
 use crate::facts::read as read_facts;
-use crate::format::{pack_tokens, scope_ident_parts, short_doc};
+use crate::format::{DocCharset, pack_tokens, scope_ident_parts, short_doc};
 use crate::languages::julia::JULIA;
 
 struct ClassRow {
@@ -49,7 +51,6 @@ pub(super) fn files(root: &Path) -> Result<Vec<File>, Error> {
             "// Regenerate with `mise run codegen`; do not edit.",
         ],
         "JULIA",
-        true,
         &scopes,
     )?;
     let grammar_text = emit_grammar_file(&tables, &scopes)?;
@@ -80,7 +81,7 @@ fn julia_scope_ident(name: &str) -> String {
         Some(head) => (head, ""),
         None => (name, "Bare"),
     };
-    let mut out = scope_ident_parts(stripped, true);
+    let mut out = scope_ident_parts(stripped);
     out.push_str(suffix);
     out
 }
@@ -118,9 +119,9 @@ fn emit_grammar_file(tables: &Tables, scopes: &HashMap<&str, String>) -> Result<
     ));
     write_rules_section(&mut out, tables, scopes)?;
     write_patterns_section(&mut out, tables, scopes);
-    write_simple_starts(&mut out, tables, BackrefStart::Quote, false)?;
-    let max_group = max_capture_group(tables, false);
-    write_groups_assert_const(&mut out, max_group + 1, "Julia", true)?;
+    write_simple_starts(&mut out, tables, BackrefStart::Quote, OneBlank::Omitted)?;
+    let max_group = max_capture_group(tables, CaptureScan::OwnOnly);
+    write_groups_assert_const(&mut out, max_group + 1, "Julia", After::BlankLine)?;
     write_rule_codes(&mut out, "Julia", "JULIA")?;
     Ok(out)
 }
@@ -206,7 +207,7 @@ fn write_patterns_section(out: &mut String, tables: &Tables, scopes: &HashMap<&s
         "
     ));
     for pattern in &tables.patterns {
-        let doc = short_doc(&pattern.regex, true);
+        let doc = short_doc(&pattern.regex, DocCharset::Ascii);
         let _ = writeln!(out, "    /// The {} `{doc}`.", pattern.act.role());
         let _ = writeln!(out, "    {},", pattern.id);
     }

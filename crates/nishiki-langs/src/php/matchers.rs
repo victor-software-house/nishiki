@@ -33,8 +33,19 @@ mod strings;
 use super::engine::Lexer;
 use super::grammar::{Pattern, table_patterns};
 use crate::classes::is_space;
-use crate::php_family::matchers::{is_name, is_name_start, is_qualified};
+use crate::php::matchers::declarations::{Dollar, Static};
+use crate::php::matchers::expressions::Arguments;
+use crate::php_family::matchers::{NamespaceName, Spaces, is_name, is_name_start, is_qualified};
 use crate::rules::Chars;
+
+/// How many parts a union still needs.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Parts {
+    /// One further part must follow.
+    Some,
+    /// None need follow.
+    Any,
+}
 
 impl Lexer<'_> {
     /// Whether `pattern` matches at `p`, and where its match ends.
@@ -133,8 +144,8 @@ impl Lexer<'_> {
             ),
             Pattern::Nested2At3 => matches!(self.at(p), b'&' | b'|').then_some(p + 1),
 
-            Pattern::RootAt2 => self.namespace_statement(p, true),
-            Pattern::RootAt3 => self.namespace_statement(p, false),
+            Pattern::RootAt2 => self.namespace_statement(p, NamespaceName::Taken),
+            Pattern::RootAt3 => self.namespace_statement(p, NamespaceName::Left),
             Pattern::RootAt3End => (self.prev_is(p, b'}') || self.php_close(p)).then_some(p),
             Pattern::RootAt3At2
             | Pattern::RootAt5At1
@@ -205,9 +216,10 @@ impl Lexer<'_> {
             Pattern::InterfaceExtendsEnd | Pattern::ClassImplementsEnd => {
                 (self.at(p) == b'{').then_some(p)
             }
-            Pattern::ClassExtendsEnd | Pattern::RootAt52End => {
-                self.ahead_other(p, pattern == Pattern::RootAt52End)
-            }
+            Pattern::ClassExtendsEnd | Pattern::RootAt52End => self.ahead_other(
+                p,
+                if pattern == Pattern::RootAt52End { Dollar::InName } else { Dollar::EndsName },
+            ),
             Pattern::PhpTypesAt2 => self.iword_in(
                 p,
                 &[
@@ -261,8 +273,8 @@ impl Lexer<'_> {
                     (b"static", 3),
                 ],
             ),
-            Pattern::Nested10At0 => self.visibility(p, false),
-            Pattern::Nested13At0 => self.visibility(p, true),
+            Pattern::Nested10At0 => self.visibility(p, Static::Refused),
+            Pattern::Nested13At0 => self.visibility(p, Static::Allowed),
             Pattern::RootAt9 => self.class_head(p),
             Pattern::RootAt9At0 => self.anonymous_class_arguments(p),
             Pattern::RootAt9At0End
@@ -398,8 +410,8 @@ impl Lexer<'_> {
             Pattern::FunctionCallAt0 => self.qualified_call(p),
             Pattern::FunctionCallAt1 => self.call(p),
             Pattern::RootAt52 => self.instanceof(p),
-            Pattern::InstantiationAt0 => self.instantiation(p, false),
-            Pattern::InstantiationAt1 => self.instantiation(p, true),
+            Pattern::InstantiationAt0 => self.instantiation(p, Arguments::Absent),
+            Pattern::InstantiationAt1 => self.instantiation(p, Arguments::Present),
             Pattern::RootAt54 => self.word_spaces_name(p, b"goto"),
             Pattern::RootAt55 => self.label(p),
             Pattern::TernaryShorthand => self.lit(p, b"?:"),
@@ -600,7 +612,7 @@ impl Lexer<'_> {
     /// `(?i)(word)\s+(NAME)`, with the word and the name as groups 1 and 2.
     fn word_spaces_name(&mut self, p: usize, word: &[u8]) -> Option<usize> {
         let end = self.ilit(p, word)?;
-        let (at, name) = self.after_spaces(end, true, Self::name)?;
+        let (at, name) = self.after_spaces(end, Spaces::Some, Self::name)?;
         self.capture(1, p, end);
         self.capture(2, at, name);
         Some(name)
@@ -622,8 +634,10 @@ impl Lexer<'_> {
     /// with.
     fn each_type<R>(&self, p: usize, then: &mut dyn FnMut(&Self, usize) -> Option<R>) -> Option<R> {
         let named = if self.at(p) == b'?' {
-            self.after_spaces(p + 1, false, |lexer, from| lexer.q_then(from, &mut *then))
-                .map(|(_, found)| found)
+            self.after_spaces(p + 1, Spaces::Any, |lexer, from| {
+                lexer.q_then(from, &mut *then)
+            })
+            .map(|(_, found)| found)
         } else {
             self.q_then(p, then)
         };
@@ -631,7 +645,7 @@ impl Lexer<'_> {
             return named;
         }
         for end in self.type_atom(p).into_iter().flatten() {
-            if let Some(found) = self.type_union(end, true, then) {
+            if let Some(found) = self.type_union(end, Parts::Some, then) {
                 return Some(found);
             }
         }
@@ -655,7 +669,7 @@ impl Lexer<'_> {
                 .qualified(p)
                 .map_or([None, None], |end| self.q_ends(p, end));
         }
-        let Some((_, mut at)) = self.after_spaces(p + 1, false, Self::qualified) else {
+        let Some((_, mut at)) = self.after_spaces(p + 1, Spaces::Any, Self::qualified) else {
             return [None, None];
         };
         let mut parts = 0;
@@ -664,7 +678,7 @@ impl Lexer<'_> {
             if self.at(amp) != b'&' {
                 break;
             }
-            let Some((_, end)) = self.after_spaces(amp + 1, false, Self::qualified) else {
+            let Some((_, end)) = self.after_spaces(amp + 1, Spaces::Any, Self::qualified) else {
                 break;
             };
             at = end;
@@ -677,28 +691,28 @@ impl Lexer<'_> {
         ]
     }
 
-    /// `(?:\s*[\&|]\s*ATOM)+` from `at` when `first`, else `*`, greedy: each
-    /// further part is tried before `then` takes the end.
+    /// `(?:\s*[\&|]\s*ATOM)+` from `at` for [`Parts::Some`], else `*`, greedy:
+    /// each further part is tried before `then` takes the end.
     fn type_union<R>(
         &self,
         at: usize,
-        first: bool,
+        parts: Parts,
         then: &mut dyn FnMut(&Self, usize) -> Option<R>,
     ) -> Option<R> {
         self.spend(1);
         let sep = self.space_end(at);
         if matches!(self.at(sep), b'&' | b'|') {
-            let atom = self.after_spaces(sep + 1, false, |lexer, at| {
+            let atom = self.after_spaces(sep + 1, Spaces::Any, |lexer, at| {
                 let ends = lexer.type_atom(at);
                 ends[0].map(|_| ends)
             });
             for end in atom.map(|(_, ends)| ends).into_iter().flatten().flatten() {
-                if let Some(found) = self.type_union(end, false, then) {
+                if let Some(found) = self.type_union(end, Parts::Any, then) {
                     return Some(found);
                 }
             }
         }
-        if first { None } else { then(self, at) }
+        if parts == Parts::Some { None } else { then(self, at) }
     }
 
     /// `(?=\s*(?:[),]|/[*/]|#))`, the end of a parameter.

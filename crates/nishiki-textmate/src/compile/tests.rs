@@ -279,14 +279,13 @@ mod hand_offs {
     const fn target(
         id: &'static str,
         scope: &'static str,
-        halts: bool,
         reads_scopes: &'static [&'static str],
     ) -> HandOffTarget {
         HandOffTarget {
             identity: SyntaxIdentity {
                 id,
                 grammar_scope: scope,
-                halts,
+                halts: true,
                 pops_host: false,
                 reads_scopes,
             },
@@ -296,10 +295,19 @@ mod hand_offs {
         }
     }
 
-    const CSS: HandOffTarget = target("css", "source.css", true, &[]);
-    const HTML: HandOffTarget = target("html", "text.html.basic", true, &[]);
-    const PHP: HandOffTarget = target("php", "source.php", true, &["text.html.basic"]);
-    const RUST: HandOffTarget = target("rust", "source.rust", false, &[]);
+    const CSS: HandOffTarget = target("css", "source.css", &[]);
+    const HTML: HandOffTarget = target("html", "text.html.basic", &[]);
+    const PHP: HandOffTarget = target("php", "source.php", &["text.html.basic"]);
+    const RUST: HandOffTarget = HandOffTarget {
+        identity: SyntaxIdentity {
+            id: "rust",
+            grammar_scope: "source.rust",
+            halts: false,
+            pops_host: false,
+            reads_scopes: &[],
+        },
+        ..CSS
+    };
     const DEFAULTS: &[HandOffTarget] = &[CSS, HTML, PHP, RUST];
     const ONLY_CSS: &[HandOffTarget] = &[CSS];
 

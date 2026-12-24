@@ -18,6 +18,24 @@ pub(super) enum Tail {
 /// The words of `@warn`, `@debug` and `@error`.
 const WARN: [&[u8]; 3] = [b"warn", b"debug", b"error"];
 
+/// What follows a mixin's name.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Arguments {
+    /// A `(` follows the name, and is taken too.
+    Present,
+    /// The match ends with the name.
+    Ignored,
+}
+
+/// The module before a mixin's name.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Module {
+    /// A name and a dot.
+    Named,
+    /// None is read.
+    Absent,
+}
+
 impl Lexer<'_> {
     /// `((@)word)\b` at `p`, with group 1 the keyword and group 2 the `@`;
     /// the end of the keyword.
@@ -130,23 +148,28 @@ impl Lexer<'_> {
     /// the rule with parameters.
     /// The optional module name is tried first.
     /// Without the dot after it, the name is read again as the mixin's.
-    fn include_name(&mut self, p: usize, open: bool) -> Option<usize> {
+    fn include_name(&mut self, p: usize, arguments: Arguments) -> Option<usize> {
         if !self.after(p, b"@include") {
             return None;
         }
         let start = self.spaces_run(p)?;
-        if let Some(end) = self.include_tail(start, true, open) {
+        if let Some(end) = self.include_tail(start, Module::Named, arguments) {
             return Some(end);
         }
-        self.include_tail(start, false, open)
+        self.include_tail(start, Module::Absent, arguments)
     }
 
     /// The part of [`Lexer::include_name`] after the white space, with or
     /// without the module name.
-    fn include_tail(&mut self, start: usize, module: bool, open: bool) -> Option<usize> {
+    fn include_tail(
+        &mut self,
+        start: usize,
+        module: Module,
+        arguments: Arguments,
+    ) -> Option<usize> {
         let mut name = start;
         let mut module_name = None;
-        if module {
+        if module == Module::Named {
             let module_end = self.dash_word_run(start)?;
             let dot = self.spaces(module_end);
             if self.at(dot) != b'.' {
@@ -156,7 +179,7 @@ impl Lexer<'_> {
             name = dot + 1;
         }
         let name_end = self.dash_word_run(name)?;
-        let paren = if open {
+        let paren = if arguments == Arguments::Present {
             let paren = self.spaces(name_end);
             if self.at(paren) != b'(' {
                 return None;
@@ -178,12 +201,12 @@ impl Lexer<'_> {
 
     /// `(?<=@include)\s+(?:([-\w]+)\s*(\.))?([-\w]+)\s*(\()`.
     pub(super) fn at_rule_include_at0(&mut self, p: usize) -> Option<usize> {
-        self.include_name(p, true)
+        self.include_name(p, Arguments::Present)
     }
 
     /// `(?<=@include)\s+(?:([-\w]+)\s*(\.))?([-\w]+)`.
     pub(super) fn at_rule_include_at1(&mut self, p: usize) -> Option<usize> {
-        self.include_name(p, false)
+        self.include_name(p, Arguments::Ignored)
     }
 
     /// `(?<=@mixin)\s+([-\w]+)\s*(\()`.

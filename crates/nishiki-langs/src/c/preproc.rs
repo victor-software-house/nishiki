@@ -36,6 +36,15 @@ pub(super) enum Meta {
 /// The keywords of `#if`, `#ifdef` and `#ifndef`, the longest first.
 const IF_FAMILY: &[&str] = &["ifndef", "ifdef", "if"];
 
+/// What a backslash at the end of the line does.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Backslash {
+    /// It continues the line, so the head goes on.
+    Continues,
+    /// The head ends all the same.
+    Ignored,
+}
+
 impl Lexer<'_> {
     /// `^\s*(#)\s*KEYWORD\b` at the start of the line, for the first of
     /// `keywords` that matches.
@@ -209,8 +218,10 @@ impl Lexer<'_> {
 
     /// The end of the head of a conditional line: a comment, or the end of
     /// the line that no backslash continues.
-    pub(super) fn head_end(&mut self, p: usize, continued: bool) -> bool {
-        let line_end = self.nl && p == self.lim() && !(continued && self.prev(p) == Some(b'\\'));
+    pub(super) fn head_end(&mut self, p: usize, backslash: Backslash) -> bool {
+        let line_end = self.nl
+            && p == self.lim()
+            && !(backslash == Backslash::Continues && self.prev(p) == Some(b'\\'));
         (self.comment_starts(p) || line_end) && self.end_at(p, p, None)
     }
 

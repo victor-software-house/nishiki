@@ -26,6 +26,16 @@ pub(super) enum NameSource {
     Group(u8),
 }
 
+/// The rule that has the begin text in a test.
+#[cfg(all(test, feature = "_textmate"))]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum TextFrame {
+    /// The parent of the innermost rule.
+    Parent,
+    /// The innermost rule.
+    Innermost,
+}
+
 impl<G: Grammar> Lexer<'_, G> {
     pub(super) fn top(&self) -> &Frame<G> {
         &self.frames[self.frames.len() - 1]
@@ -109,15 +119,15 @@ impl<G: Grammar> Lexer<'_, G> {
 
     /// Opens synthetic frames carrying `text` as begin text for matcher
     /// differential tests.
-    /// When `parent` is true, pushes an extra child frame so
+    /// For [`TextFrame::Parent`], pushes an extra child frame so
     /// [`Self::parent_begin_text`] returns `text`.
     #[cfg(all(test, feature = "_textmate"))]
-    pub(crate) fn probe_begin_text(&mut self, text: &str, parent: bool) {
+    pub(crate) fn probe_begin_text(&mut self, text: &str, frame: TextFrame) {
         self.open();
         self.frames.truncate(1);
         let carried = self.arena.intern(text).unwrap_or(0);
         self.push_frame(G::ROOT, None, None, carried);
-        if parent {
+        if frame == TextFrame::Parent {
             self.push_frame(G::ROOT, None, None, 0);
         }
     }

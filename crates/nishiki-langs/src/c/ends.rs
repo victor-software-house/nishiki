@@ -3,7 +3,26 @@
 use super::engine::Lexer;
 use super::scope::S;
 use super::state::Rule;
+use crate::c::preproc::Backslash;
 use crate::scope::{Scopes, scopes};
+
+/// Where a block or a list of arguments stands.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Region {
+    /// The body of a `#define`, which its line ends.
+    Define,
+    /// Code outside of a macro.
+    Code,
+}
+
+/// What may follow a closing parenthesis.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum WordAhead {
+    /// No `\w` may follow.
+    Refused,
+    /// Any character may follow.
+    Allowed,
+}
 
 impl Lexer<'_> {
     /// An end that matches `start..end`, with `capture` on it.
@@ -88,11 +107,11 @@ impl Lexer<'_> {
     }
 
     /// `}|(?=\s*#\s*e(?:lif|lse|ndif)\b)` and the macro variants.
-    fn end_brace(&mut self, p: usize, in_define: bool) -> bool {
+    fn end_brace(&mut self, p: usize, region: Region) -> bool {
         if self.end_byte(p, b'}', scopes![S::PunctBlockEnd]) || self.end_else_ahead(p) {
             return true;
         }
-        in_define && self.end_blank(p)
+        region == Region::Define && self.end_blank(p)
     }
 
     /// `\)` or the end of a macro's line.
@@ -104,8 +123,8 @@ impl Lexer<'_> {
         reason = "the scan's two instances kept it out of line at one codegen unit"
     )]
     #[inline(always)]
-    fn end_paren(&mut self, p: usize, capture: Scopes<S>, in_define: bool) -> bool {
-        self.end_byte(p, b')', capture) || (in_define && self.end_blank(p))
+    fn end_paren(&mut self, p: usize, capture: Scopes<S>, region: Region) -> bool {
+        self.end_byte(p, b')', capture) || (region == Region::Define && self.end_blank(p))
     }
 
     /// `[!*]*\*/`: the end of a documentation comment.
@@ -131,9 +150,11 @@ impl Lexer<'_> {
             && self.end_at(p, p, None)
     }
 
-    /// `(?<=\))` with `(?!\w)` when `no_word` is set.
-    fn end_after_paren(&mut self, p: usize, no_word: bool) -> bool {
-        self.prev(p) == Some(b')') && (!no_word || self.word_at(p) == 0) && self.end_at(p, p, None)
+    /// `(?<=\))` with `(?!\w)` for [`WordAhead::Refused`].
+    fn end_after_paren(&mut self, p: usize, word: WordAhead) -> bool {
+        self.prev(p) == Some(b')')
+            && (word == WordAhead::Allowed || self.word_at(p) == 0)
+            && self.end_at(p, p, None)
     }
 
     /// The end of the rule `r` at `p`, if it ends there.
@@ -157,20 +178,22 @@ impl Lexer<'_> {
             | Rule::ParameterDirections
             | Rule::NumberSeparator
             | Rule::Number => false,
-            Rule::Block | Rule::BlockInner => self.end_brace(p, false),
+            Rule::Block | Rule::BlockInner => self.end_brace(p, Region::Code),
             Rule::Parens | Rule::ParensBlock | Rule::FunctionParens | Rule::CallParens => {
-                self.end_paren(p, scopes![S::PunctParensEnd], false)
+                self.end_paren(p, scopes![S::PunctParensEnd], Region::Code)
             }
-            Rule::FunctionParameters => self.end_paren(p, scopes![S::PunctParamEnd], false),
-            Rule::CallArguments => self.end_paren(p, scopes![S::PunctArgsEnd], false),
-            Rule::Method => self.end_paren(p, scopes![S::PunctArgsEndMember], false),
-            Rule::Initialization => self.end_paren(p, scopes![S::PunctParensEndInit], false),
+            Rule::FunctionParameters => self.end_paren(p, scopes![S::PunctParamEnd], Region::Code),
+            Rule::CallArguments => self.end_paren(p, scopes![S::PunctArgsEnd], Region::Code),
+            Rule::Method => self.end_paren(p, scopes![S::PunctArgsEndMember], Region::Code),
+            Rule::Initialization => self.end_paren(p, scopes![S::PunctParensEndInit], Region::Code),
             Rule::Bracket => self.end_byte(p, b']', scopes![S::PunctEndSquare]),
             Rule::Ternary | Rule::ConditionalTernary => {
                 self.end_byte(p, b':', scopes![S::OpTernary])
             }
-            Rule::FunctionDefinition => !self.at_g(p) && self.end_after_paren(p, false),
-            Rule::FunctionCall => self.end_after_paren(p, true),
+            Rule::FunctionDefinition => {
+                !self.at_g(p) && self.end_after_paren(p, WordAhead::Allowed)
+            }
+            Rule::FunctionCall => self.end_after_paren(p, WordAhead::Refused),
             Rule::DocLine | Rule::LineComment => self.end_after_line(p),
             Rule::DocBlock => self.end_doc_block(p),
             Rule::BlockComment => {
@@ -192,10 +215,12 @@ impl Lexer<'_> {
             Rule::DiagnosticText => self.end_blank(p),
             Rule::AsmString => self.end_byte(p, b'"', scopes![S::PunctStringEndAsm]),
             Rule::Define | Rule::Diagnostic => self.end_line(p),
-            Rule::DefineBlock | Rule::DefineBlockInner => self.end_brace(p, true),
-            Rule::DefineFunction => self.end_after_paren(p, true) || self.end_blank(p),
-            Rule::DefineCall => self.end_paren(p, scopes![S::PunctArgsEnd], true),
-            Rule::DefineParens => self.end_paren(p, scopes![S::PunctParensEnd], true),
+            Rule::DefineBlock | Rule::DefineBlockInner => self.end_brace(p, Region::Define),
+            Rule::DefineFunction => {
+                self.end_after_paren(p, WordAhead::Refused) || self.end_blank(p)
+            }
+            Rule::DefineCall => self.end_paren(p, scopes![S::PunctArgsEnd], Region::Define),
+            Rule::DefineParens => self.end_paren(p, scopes![S::PunctParensEnd], Region::Define),
             Rule::Include | Rule::LineDirective | Rule::Undef | Rule::PragmaDirective => {
                 self.end_comment_ahead(p) || self.end_line(p)
             }
@@ -205,10 +230,13 @@ impl Lexer<'_> {
             | Rule::EnabledIfBlock
             | Rule::DisabledIf
             | Rule::DisabledIfBlock => self.end_endif(p),
-            Rule::HeadContinuation | Rule::ConditionalElif => self.head_end(p, true),
-            Rule::HeadPlain => self.head_end(p, false),
+            Rule::HeadContinuation | Rule::ConditionalElif => {
+                self.head_end(p, Backslash::Continues)
+            }
+            Rule::HeadPlain => self.head_end(p, Backslash::Ignored),
             Rule::ConditionalParens => {
-                self.end_byte(p, b')', scopes![S::PunctParensEnd]) || self.head_end(p, true)
+                self.end_byte(p, b')', scopes![S::PunctParensEnd])
+                    || self.head_end(p, Backslash::Continues)
             }
             Rule::LiveElif
             | Rule::LiveElifBlock

@@ -9,6 +9,7 @@ use super::component_ir::{CompRule, CompWalker};
 use super::component_patterns::{
     write_comp_scopes, write_patterns_section, write_starts_and_footer,
 };
+use crate::catalog::component_patterns::ScopeSource;
 use crate::emit::simple::{ScopeRow, ScopeTemplate, render_scope_file};
 use crate::emit::template::{ScImplTemplate, close_block, push_field, render_template};
 use crate::emit::{build_arms, write_match_method};
@@ -22,7 +23,7 @@ pub(super) struct CompEmitOpts<'a> {
     pub engine: &'static str,
     pub table: &'static str,
     pub keyed_scope_table: bool,
-    pub dynamic_sc: bool,
+    pub scope_source: ScopeSource,
     pub entry_feature: &'static str,
     pub has_while: bool,
     pub hides_fn_name: &'static str,
@@ -45,7 +46,7 @@ pub(super) fn emit_scope_file(
     let header_from = format!("// from tests/engine/grammars/{}.json.", opts.grammar);
     let entries = sorted
         .into_iter()
-        .map(|(ident, name)| ScopeRow::new(None, ident.to_owned(), format!("{name:?}"), false))
+        .map(|(ident, name)| ScopeRow::on_one_line(None, ident.to_owned(), format!("{name:?}")))
         .collect();
     render_scope_file(&ScopeTemplate {
         header_lines: &[
@@ -100,7 +101,7 @@ fn write_header(out: &mut String, opts: &CompEmitOpts<'_>) -> Result<(), Error> 
         use crate::arena::Arena;
         use crate::rules::{self, embedded};
     "});
-    if opts.dynamic_sc {
+    if opts.scope_source == ScopeSource::Dynamic {
         out.push_str("use crate::scope::{Keyed, Scopes, scopes};\n");
     } else {
         out.push_str("use crate::scope::{Scopes, scopes};\n");
@@ -118,7 +119,7 @@ fn write_header(out: &mut String, opts: &CompEmitOpts<'_>) -> Result<(), Error> 
         opts.engine
     );
     let _ = writeln!(out, "pub(crate) use crate::rules::Start;\n");
-    if opts.dynamic_sc {
+    if opts.scope_source == ScopeSource::Dynamic {
         render_template(
             out,
             &ScImplTemplate {
@@ -192,7 +193,7 @@ fn write_rules_section(out: &mut String, walker: &CompWalker<'_>, opts: &CompEmi
         &walker.rules,
         |r| r.id.as_str(),
         |_| None,
-        |_, rule, buf| write_rule_def(buf, rule, opts.dynamic_sc),
+        |_, rule, buf| write_rule_def(buf, rule, opts.scope_source),
     );
     write_match_method(
         out,
@@ -333,7 +334,7 @@ fn write_rule_name_and_hide_methods(
         None,
         &suffix_arms,
     );
-    let scope_ty = if opts.dynamic_sc { "Sc" } else { "S" };
+    let scope_ty = if opts.scope_source == ScopeSource::Dynamic { "Sc" } else { "S" };
     let after_arms = build_arms(
         "Self",
         &walker.rules,
@@ -344,7 +345,7 @@ fn write_rule_name_and_hide_methods(
                 .dynamic
                 .as_ref()
                 .map_or(&[][..], |d| d.after.as_slice());
-            write_comp_scopes(buf, after, opts.dynamic_sc);
+            write_comp_scopes(buf, after, opts.scope_source);
         },
     );
     let after_sig = format!("name_after(self) -> Scopes<{scope_ty}>");
@@ -370,7 +371,7 @@ fn write_rule_name_and_hide_methods(
     write_match_method(out, &["", &hides_doc], &[], &hides_sig, None, &hides_arms);
 }
 
-fn write_rule_def(buf: &mut String, rule: &CompRule, dynamic_sc: bool) {
+fn write_rule_def(buf: &mut String, rule: &CompRule, scope_source: ScopeSource) {
     let (end_opt, patterns): (Option<&str>, Vec<&str>) = match (&rule.end, rule.injected) {
         (Some(end_id), inj) if inj > 0 => {
             let mut combined = Vec::with_capacity(rule.patterns.len() + 1);
@@ -386,10 +387,10 @@ fn write_rule_def(buf: &mut String, rule: &CompRule, dynamic_sc: bool) {
     };
     buf.push_str("RuleDefinition {\n");
     push_field(buf, "name");
-    write_comp_scopes(buf, &rule.name, dynamic_sc);
+    write_comp_scopes(buf, &rule.name, scope_source);
     buf.push_str(",\n");
     push_field(buf, "content");
-    write_comp_scopes(buf, &rule.content, dynamic_sc);
+    write_comp_scopes(buf, &rule.content, scope_source);
     buf.push_str(",\n");
     match end_opt {
         Some(id) => {

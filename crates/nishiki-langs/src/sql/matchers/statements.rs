@@ -67,6 +67,15 @@ fn lookup_function(word: &[u8]) -> Option<S> {
     Some(bucket[index].1)
 }
 
+/// The white space after an object type.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum SpaceAfter {
+    /// It must follow, and the second end is after it.
+    Required,
+    /// Both ends are the type's.
+    Ignored,
+}
+
 impl Lexer<'_> {
     /// `\b\d+\b`
     #[inline]
@@ -81,13 +90,13 @@ impl Lexer<'_> {
     /// The alternatives of `alts` that fit at `p`, in the order a regular
     /// expression tries them.
     /// Each gives where the type ends and the end of the white space after it.
-    /// When `space` is false, that second end is the match's end.
+    /// For [`SpaceAfter::Ignored`], that second end is the match's end.
     /// An optional prefix is tried before the alternative without it.
     fn object_types<'a>(
         &'a self,
         p: usize,
         alts: &'a [Alt],
-        space: bool,
+        space: SpaceAfter,
     ) -> impl Iterator<Item = (usize, usize)> + 'a {
         alts.iter().flat_map(move |alt| {
             let with = alt
@@ -99,7 +108,7 @@ impl Lexer<'_> {
                 .into_iter()
                 .flatten()
                 .filter_map(move |end| {
-                    if space {
+                    if space == SpaceAfter::Required {
                         self.spaces1(end).map(|after| (end, after))
                     } else {
                         Some((end, end))
@@ -110,7 +119,7 @@ impl Lexer<'_> {
 
     /// The first alternative of `alts` at `p` that fits.
     #[inline]
-    fn object_type(&self, p: usize, alts: &[Alt], space: bool) -> Option<(usize, usize)> {
+    fn object_type(&self, p: usize, alts: &[Alt], space: SpaceAfter) -> Option<(usize, usize)> {
         self.object_types(p, alts, space).next()
     }
 
@@ -137,7 +146,7 @@ impl Lexer<'_> {
             .flatten()
             .find_map(|phrase| {
                 let start = self.spaces1(phrase)?;
-                self.object_types(start, CREATE_TYPES, true)
+                self.object_types(start, CREATE_TYPES, SpaceAfter::Required)
                     .find_map(|(type_end, after)| {
                         let (quote, name) = match self.at(after) {
                             q @ (b'\'' | b'"' | b'`') if after < self.lim() => (Some(q), after + 1),
@@ -174,7 +183,7 @@ impl Lexer<'_> {
         let word = self.spaces(0);
         let dropped = self.lit(word, "drop")?;
         let start = self.spaces1(dropped)?;
-        let (end, _) = self.object_type(start, DROP_TYPES, false)?;
+        let (end, _) = self.object_type(start, DROP_TYPES, SpaceAfter::Ignored)?;
         Some(
             Hit::new(0, end)
                 .capture(0, word, dropped, S::KwCreate)
@@ -225,7 +234,7 @@ impl Lexer<'_> {
         let word = self.spaces(0);
         let altered = self.lit(word, "alter")?;
         let start = self.spaces1(altered)?;
-        let (end, after) = self.object_type(start, ALTER_TYPES, true)?;
+        let (end, after) = self.object_type(start, ALTER_TYPES, SpaceAfter::Required)?;
         Some(
             Hit::new(0, after)
                 .capture(0, word, altered, S::KwCreate)
@@ -245,7 +254,7 @@ impl Lexer<'_> {
             .and_then(|at| self.spaces1(at))
             .and_then(|at| self.lit(at, "on"))
             .and_then(|at| self.spaces1(at))?;
-        let (_, after) = self.object_type(start, COMMENT_TYPES, true)?;
+        let (_, after) = self.object_type(start, COMMENT_TYPES, SpaceAfter::Required)?;
         Some(Hit::new(0, after))
     }
 

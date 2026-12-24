@@ -13,6 +13,7 @@ use nishiki::unstable::codegen::tables::{Act, Pattern, Rule, Tables};
 use super::footer::{write_start, write_start_impl};
 use super::template;
 use super::template::{build_arms, push_field, write_indented};
+use crate::emit::OneBlank;
 use crate::error::Error;
 use crate::format::pack_variants;
 
@@ -32,18 +33,27 @@ pub(crate) struct ScopeRow {
 impl ScopeRow {
     /// Builds a row from `ident` and a pre-quoted `literal`, wrapping when it
     /// would exceed 100 columns.
-    pub(crate) fn new(
-        cfg_attr: Option<String>,
-        ident: String,
-        literal: String,
-        wrap: bool,
-    ) -> Self {
-        let wrapped = wrap && 4 + ident.len() + 1 + literal.len() > 100;
+    pub(crate) fn new(cfg_attr: Option<String>, ident: String, literal: String) -> Self {
+        let wrapped = 4 + ident.len() + 1 + literal.len() > 100;
         Self {
             cfg_attr,
             ident,
             literal,
             wrapped,
+        }
+    }
+
+    /// Builds a row that stays on one line, however long.
+    pub(crate) const fn on_one_line(
+        cfg_attr: Option<String>,
+        ident: String,
+        literal: String,
+    ) -> Self {
+        Self {
+            cfg_attr,
+            ident,
+            literal,
+            wrapped: false,
         }
     }
 }
@@ -80,7 +90,6 @@ pub(crate) fn render_scope_file(template: &ScopeTemplate<'_>) -> Result<String, 
 pub(crate) fn render_sorted_scope_file(
     header_lines: &[&str],
     table: &str,
-    keyed: bool,
     scopes: &HashMap<&str, String>,
 ) -> Result<String, Error> {
     let sorted: BTreeMap<&str, &str> = scopes
@@ -89,13 +98,13 @@ pub(crate) fn render_sorted_scope_file(
         .collect();
     let entries = sorted
         .into_iter()
-        .map(|(ident, name)| ScopeRow::new(None, ident.to_owned(), format!("{name:?}"), false))
+        .map(|(ident, name)| ScopeRow::on_one_line(None, ident.to_owned(), format!("{name:?}")))
         .collect();
     render_scope_file(&ScopeTemplate {
         header_lines,
         extra_doc: None,
         enum_lint_reason: None,
-        keyed,
+        keyed: true,
         table,
         entries,
     })
@@ -211,14 +220,22 @@ pub(crate) fn pattern_inline_len(indices: &[usize], tables: &Tables) -> usize {
         + indices.len().saturating_sub(1) * 2
 }
 
-/// Writes `patterns: &[...],\n` of a `RuleDefinition`, wrapping either packed
-/// onto 100-column lines (`pack = true`) or one entry per line (`pack =
-/// false`).
+/// How a list that outgrows its line is wrapped.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum ListLayout {
+    /// As many entries on a line as fit.
+    Packed,
+    /// One entry on each line.
+    OnePerLine,
+}
+
+/// Writes `patterns: &[...],\n` of a `RuleDefinition`, wrapped in
+/// the form of `layout` when it outgrows its line.
 pub(crate) fn write_pattern_slice_field(
     buf: &mut String,
     indices: &[usize],
     tables: &Tables,
-    pack: bool,
+    layout: ListLayout,
 ) {
     buf.push_str("                patterns: &[");
     let count = indices.len();
@@ -231,7 +248,7 @@ pub(crate) fn write_pattern_slice_field(
             let _ = write!(buf, "Pattern::{}", tables.patterns[idx].id);
         }
         buf.push_str("],\n");
-    } else if pack {
+    } else if layout == ListLayout::Packed {
         buf.push('\n');
         pack_variants(
             buf,
@@ -330,7 +347,7 @@ pub(crate) fn write_simple_rule_def(
     write_simple_scopes(buf, &rule.content, scopes);
     buf.push_str(",\n");
     write_end_and_backref(buf, rule.end, None, tables);
-    write_pattern_slice_field(buf, &rule.patterns, tables, true);
+    write_pattern_slice_field(buf, &rule.patterns, tables, ListLayout::Packed);
     buf.push_str("            }");
 }
 
@@ -370,7 +387,7 @@ pub(crate) fn write_simple_starts(
     out: &mut String,
     tables: &Tables,
     backref: BackrefStart,
-    one_blank: bool,
+    one_blank: OneBlank,
 ) -> Result<(), Error> {
     let mut words_at_start = false;
     let start_arms = build_arms(
@@ -384,18 +401,35 @@ pub(crate) fn write_simple_starts(
             write_start(buf, computed);
         },
     );
-    write_start_impl(out, &start_arms, words_at_start, one_blank, tables, backref)
+    write_start_impl(
+        out,
+        &start_arms,
+        words_at_start.into(),
+        one_blank,
+        tables,
+        backref,
+    )
+}
+
+/// The captures that count toward the highest group.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum CaptureScan {
+    /// The nested captures too.
+    WithNested,
+    /// The pattern's own captures.
+    OwnOnly,
 }
 
 /// Returns the highest capture group index across `tables.patterns` (plus
-/// `nested` when `include_nested` is true).
-pub(crate) fn max_capture_group(tables: &Tables, include_nested: bool) -> usize {
+/// `nested` with [`CaptureScan::WithNested`]).
+pub(crate) fn max_capture_group(tables: &Tables, captures: CaptureScan) -> usize {
     tables
         .patterns
         .iter()
         .flat_map(|p| {
             let caps = p.captures.iter().map(|&(g, _)| usize::from(g));
-            let nested = if include_nested { p.nested.as_slice() } else { &[] };
+            let nested =
+                if captures == CaptureScan::WithNested { p.nested.as_slice() } else { &[] };
             caps.chain(nested.iter().map(|&(g, _)| usize::from(g)))
         })
         .max()

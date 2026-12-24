@@ -14,7 +14,17 @@ use memchr::{memchr, memchr2};
 use super::engine::{self, Lexer};
 use super::grammar::Rx;
 use crate::classes::{is_alpha, is_number, is_word};
+use crate::latex::engine::Star;
 use crate::rules::Chars;
+
+/// What happens to the rest of the line.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum LineRest {
+    /// A rest of blanks is part of the match, with its line feed.
+    Taken,
+    /// The match ends with the text.
+    Left,
+}
 
 impl Lexer<'_> {
     /// Whether `rx` matches at `p`, and where its match ends.
@@ -26,11 +36,11 @@ impl Lexer<'_> {
         match rx {
             Rx::RootAt0 => self.space_after_short_command(p),
             Rx::SongsEnvAt0 => self.songs_env_begin(p),
-            Rx::SongsEnvAt0End => self.capped_end(p, b"\\end{songs}", true),
+            Rx::SongsEnvAt0End => self.capped_end(p, b"\\end{songs}", LineRest::Taken),
             Rx::MacroWithArgsTokenizer => self.macro_with_args(p),
-            Rx::EmbeddedCodeEnvAt0 => {
-                self.listing_begin(p, |name| engine::is_named(name, engine::LISTING, false))
-            }
+            Rx::EmbeddedCodeEnvAt0 => self.listing_begin(p, |name| {
+                engine::is_named(name, engine::LISTING, Star::Refused)
+            }),
             Rx::EmbeddedCodeEnvAt0End => self.backref_end(p, b"\\end{").map(|(_, _, end)| end),
             Rx::MultilineOptionalArgNoHighlight => {
                 if !self.at_g(p) && !self.prev_is(p, b'}') {
@@ -151,9 +161,9 @@ impl Lexer<'_> {
                 self.capture(1, p, end);
                 Some(end)
             }
-            Rx::EmbeddedCodeEnvAt17 => {
-                self.listing_begin(p, |name| engine::is_named(name, engine::TERMINAL, true))
-            }
+            Rx::EmbeddedCodeEnvAt17 => self.listing_begin(p, |name| {
+                engine::is_named(name, engine::TERMINAL, Star::Optional)
+            }),
             Rx::EmbeddedCodeEnvAt17At1 => {
                 if !self.after_arg(p) {
                     return None;
@@ -163,9 +173,9 @@ impl Lexer<'_> {
             Rx::EmbeddedCodeEnvAt17At1End => self.line_closes(p, engine::closes_terminal),
             Rx::VerbatimEnvAt0 => self.verbatim_env_begin(p),
             Rx::VerbatimEnvAt1 => self.verbatim_out_begin(p),
-            Rx::VerbatimEnvAt1End => self.capped_end(p, b"\\end{VerbatimOut}", false),
+            Rx::VerbatimEnvAt1End => self.capped_end(p, b"\\end{VerbatimOut}", LineRest::Left),
             Rx::VerbatimEnvAt2 => self.whole_env(p, b"alltt"),
-            Rx::VerbatimEnvAt2End => self.capped_end(p, b"\\end{alltt}", false),
+            Rx::VerbatimEnvAt2End => self.capped_end(p, b"\\end{alltt}", LineRest::Left),
             Rx::VerbatimEnvAt2At0 => self.alltt_command(p),
             Rx::VerbatimEnvAt3 => self.comment_env_begin(p),
             Rx::DocumentEnvAt0 => self.whole_env(p, b"document"),
@@ -185,9 +195,9 @@ impl Lexer<'_> {
             Rx::AllBalancedEnvAt3 => self.list_env_begin(p),
             Rx::AllBalancedEnvAt3End => self.list_env_end(p),
             Rx::AllBalancedEnvAt4 => self.whole_env(p, b"tikzpicture"),
-            Rx::AllBalancedEnvAt4End => self.capped_end(p, b"\\end{tikzpicture}", true),
+            Rx::AllBalancedEnvAt4End => self.capped_end(p, b"\\end{tikzpicture}", LineRest::Taken),
             Rx::AllBalancedEnvAt5 => self.whole_env(p, b"frame"),
-            Rx::AllBalancedEnvAt5End => self.capped_end(p, b"\\end{frame}", false),
+            Rx::AllBalancedEnvAt5End => self.capped_end(p, b"\\end{frame}", LineRest::Left),
             Rx::AllBalancedEnvAt6 => self.mpost_env_begin(p),
             Rx::AllBalancedEnvAt8 => self.balanced_alpha_env(p),
             Rx::DocumentclassUsepackageMacro => self.documentclass_or_usepackage(p),
@@ -348,10 +358,10 @@ impl Lexer<'_> {
         Some(close + 1)
     }
 
-    /// `(TEXT)` at `p`, with `(?:\s*\n)?` after it when `line`.
-    fn capped_end(&mut self, p: usize, text: &[u8], line: bool) -> Option<usize> {
+    /// `(TEXT)` at `p`, with `(?:\s*\n)?` after it for [`LineRest::Taken`].
+    fn capped_end(&mut self, p: usize, text: &[u8], rest: LineRest) -> Option<usize> {
         let end = self.lit(p, text)?;
-        let end = if line { self.blank_line_end(end) } else { end };
+        let end = if rest == LineRest::Taken { self.blank_line_end(end) } else { end };
         self.capture(1, p, end);
         Some(end)
     }

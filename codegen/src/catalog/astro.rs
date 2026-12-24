@@ -10,7 +10,7 @@ use serde_json::{Value, json};
 use super::component_emit::{CompEmitOpts, emit_grammar_file, emit_scope_file};
 use super::component_ir::{CompConfig, CompWalker, Embed, Member};
 use super::component_patterns;
-use super::component_patterns::load_grammar_json;
+use super::component_patterns::{ScopeSource, load_grammar_json};
 use crate::File;
 use crate::error::Error;
 use crate::licences::{ensure_shippable, test_data_grammars};
@@ -158,7 +158,7 @@ pub(super) fn files(root: &Path) -> Result<Vec<File>, Error> {
         engine: "Astro",
         table: "ASTRO",
         keyed_scope_table: false,
-        dynamic_sc: true,
+        scope_source: ScopeSource::Dynamic,
         entry_feature: "lang-tsx",
         has_while: false,
         hides_fn_name: "hides_bodies",

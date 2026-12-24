@@ -6,6 +6,7 @@ use memchr::{memchr, memrchr};
 
 use super::super::engine::{self, Lexer};
 use crate::classes::is_alpha;
+use crate::latex::engine::Star;
 use crate::rules::Chars;
 
 /// The math environments `AllBalancedEnvAt0` names, other than the
@@ -83,7 +84,7 @@ impl Lexer<'_> {
                     b"verbatim",
                     b"spverbatim",
                 ],
-                true,
+                Star::Optional,
             )
         })
     }

@@ -4,13 +4,13 @@
 use std::str;
 
 use super::super::matchers;
-use super::super::rules::{Act, Pattern, rule_definition};
+use super::super::rules::{Act, Pattern, SearchPlace, rule_definition};
 use super::super::scope::S;
 use super::super::state::Rule;
 use super::scratch::{Find, Lazy};
 use super::{Frame, Lexer};
 use crate::language::Halt;
-use crate::limits::Limit;
+use crate::limits::{Limit, Progress};
 use crate::scope::Scopes;
 use crate::utf8::char_len;
 
@@ -166,26 +166,26 @@ impl Lexer<'_> {
                 self.emit(self.halted.unwrap_or(line_length), node);
                 return;
             };
-            let advanced = end > self.pos;
+            let progress = Progress::between(self.pos, end);
             match pattern.act() {
                 Act::End => {
-                    if self.end_rule(start, end, advanced, line_length) {
+                    if self.end_rule(start, end, progress, line_length) {
                         return;
                     }
                 }
                 Act::Begin(rule) => {
-                    if self.begin_rule(rule, start, end, advanced, line_length) {
+                    if self.begin_rule(rule, start, end, progress, line_length) {
                         return;
                     }
                 }
                 Act::BeginChosen => {
                     let rule = self.chosen;
-                    if self.begin_rule(rule, start, end, advanced, line_length) {
+                    if self.begin_rule(rule, start, end, progress, line_length) {
                         return;
                     }
                 }
                 Act::Match(name) => {
-                    if self.match_rule(name, start, end, advanced, line_length) {
+                    if self.match_rule(name, start, end, progress, line_length) {
                         return;
                     }
                 }
@@ -207,14 +207,20 @@ impl Lexer<'_> {
     /// Closes the innermost rule; true when the line stops.
     /// A rule that opened and closed without advancing would loop.
     /// It therefore stays open, and the rest of the line is its.
-    fn end_rule(&mut self, start: usize, end: usize, advanced: bool, line_length: usize) -> bool {
+    fn end_rule(
+        &mut self,
+        start: usize,
+        end: usize,
+        progress: Progress,
+        line_length: usize,
+    ) -> bool {
         let top = *self.top();
         self.emit(start, top.content);
         self.emit_spans(top.name);
         self.emit(end, top.name);
         let popped = self.pop_frame();
         self.anchor = popped.anchor;
-        if !advanced && popped.enter == Some(self.pos) {
+        if progress == Progress::Stalled && popped.enter == Some(self.pos) {
             self.flags.kept = true;
             self.frames.push(Frame {
                 content: popped.name,
@@ -233,7 +239,7 @@ impl Lexer<'_> {
         rule: Rule,
         start: usize,
         end: usize,
-        advanced: bool,
+        progress: Progress,
         line_length: usize,
     ) -> bool {
         let top_content = self.top().content;
@@ -250,7 +256,7 @@ impl Lexer<'_> {
         self.emit(end, name);
         self.anchor = Some(end);
         self.frames[top].content = content;
-        if !advanced && self.loops_below(before, rule) {
+        if progress == Progress::Stalled && self.loops_below(before, rule) {
             self.pop_frame();
             let node = self.top().content;
             self.emit(line_length, node);
@@ -286,7 +292,7 @@ impl Lexer<'_> {
         name: Scopes<S>,
         start: usize,
         end: usize,
-        advanced: bool,
+        progress: Progress,
         line_length: usize,
     ) -> bool {
         let top_content = self.top().content;
@@ -294,7 +300,7 @@ impl Lexer<'_> {
         let base = self.path(top_content, name);
         self.emit_spans(base);
         self.emit(end, base);
-        if !advanced {
+        if progress == Progress::Stalled {
             if self.depth() > 0 {
                 self.pop_frame();
             }
@@ -345,6 +351,7 @@ impl Lexer<'_> {
         let definition = rule_definition(self.top().rule);
         let full = self.at_depth_limit();
         let mut p = self.pos;
+        let mut place = if p == 0 { SearchPlace::LineStart } else { SearchPlace::First };
         while p <= self.lim {
             *visited += 1;
             if HALTING && halt.holds(self.s, p) {
@@ -354,7 +361,7 @@ impl Lexer<'_> {
             let list: &[Pattern] = if p < self.lim || self.nl {
                 let byte = if p < self.lim { self.s[p] } else { b'\n' };
                 let prev = if p > 0 { self.s[p - 1] } else { 0 };
-                definition.candidates(p == self.pos, p == 0, prev, byte)
+                definition.candidates(place, prev, byte)
             } else {
                 &definition.order
             };
@@ -373,6 +380,7 @@ impl Lexer<'_> {
                 self.halted = Some(p);
                 return None;
             }
+            place = SearchPlace::Later;
             if definition.skip_blanks
                 && p < self.lim
                 && matches!(self.s[p], b' ' | b'\t')

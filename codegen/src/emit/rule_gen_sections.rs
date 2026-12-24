@@ -15,6 +15,8 @@ use super::simple::{plain_captures, write_end_and_backref, write_pattern_slice_f
 use super::template::{
     close_block, push_embed_map_or, push_field, write_indented, write_match_method,
 };
+use crate::emit::rule_gen::{DocPosition, Includes};
+use crate::emit::simple::ListLayout;
 
 const RG_RULE_ENUM_HEADER: &str = indoc!(
     r"
@@ -122,9 +124,9 @@ fn write_rg_rule_def(
         let mut combined = Vec::with_capacity(patterns.len() + 1);
         combined.extend_from_slice(patterns);
         combined.push(end_idx);
-        write_pattern_slice_field(buf, &combined, tables, false);
+        write_pattern_slice_field(buf, &combined, tables, ListLayout::OnePerLine);
     } else {
-        write_pattern_slice_field(buf, patterns, tables, false);
+        write_pattern_slice_field(buf, patterns, tables, ListLayout::OnePerLine);
     }
     buf.push_str("            }");
 }
@@ -180,12 +182,17 @@ pub(super) fn write_rg_embed_tables(
 ) {
     let has_embed = order.iter().any(|&idx| {
         tables.rules[idx].end.is_some()
-            && resolve_rule_gen_embed(&tables.rules[idx], spec.embeds, backrefs[idx].is_some())
-                .is_some()
+            && resolve_rule_gen_embed(
+                &tables.rules[idx],
+                spec.embeds,
+                Includes::after(backrefs[idx]),
+            )
+            .is_some()
     });
     let has_deferred = order.iter().any(|&idx| {
         tables.rules[idx].end.is_none()
-            && resolve_rule_gen_embed(&tables.rules[idx], spec.embeds, false).is_some()
+            && resolve_rule_gen_embed(&tables.rules[idx], spec.embeds, Includes::Transitive)
+                .is_some()
     });
     if !has_embed && !has_deferred {
         return;
@@ -218,7 +225,7 @@ fn write_rg_carried(
             let rule = &tables.rules[idx];
             if rule.end.is_some()
                 && let Some(embed) =
-                    resolve_rule_gen_embed(rule, spec.embeds, backrefs[idx].is_some())
+                    resolve_rule_gen_embed(rule, spec.embeds, Includes::after(backrefs[idx]))
             {
                 let (engine, feature) = (embed.engine, embed.feature);
                 let _ = writeln!(buf, r#"rules::embedded!({engine}, "{feature}")"#);
@@ -256,7 +263,7 @@ fn write_rg_deferred(out: &mut String, tables: &Tables, order: &[usize], spec: &
         |_, &idx, buf| {
             let rule = &tables.rules[idx];
             if rule.end.is_none()
-                && let Some(embed) = resolve_rule_gen_embed(rule, spec.embeds, false)
+                && let Some(embed) = resolve_rule_gen_embed(rule, spec.embeds, Includes::Transitive)
             {
                 let (engine, feature) = (embed.engine, embed.feature);
                 let _ = write!(buf, r#"rules::embedded!({engine}, "{feature}")"#);
@@ -292,7 +299,7 @@ fn write_rg_after_own(
             let r = &tables.rules[idx];
             r.end.is_some()
                 && r.embeds_after_own
-                && resolve_rule_gen_embed(r, spec.embeds, backrefs[idx].is_some()).is_some()
+                && resolve_rule_gen_embed(r, spec.embeds, Includes::after(backrefs[idx])).is_some()
         })
         .map(|&idx| tables.rules[idx].id.as_str())
         .collect();
@@ -345,7 +352,7 @@ pub(super) fn write_rg_patterns(
         if pattern.id == "Base" {
             write_indented(out, 4, BASE_SLOT_VARIANT);
         } else {
-            let shown = format_doc_shown(&pattern.regex, false);
+            let shown = format_doc_shown(&pattern.regex, DocPosition::Middle);
             let _ = writeln!(out, "    /// The {}: {shown}.", pattern.act.role());
             let _ = writeln!(out, "    {},", pattern.id);
         }

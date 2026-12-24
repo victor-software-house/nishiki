@@ -44,6 +44,18 @@ const HARD_RECURSION_DEPTH: usize = 256;
 #[cfg(feature = "lang-cpp")]
 const HARD_LOOP_ITERATIONS: usize = 512;
 
+/// What [`Lexer::pass_char`] passes at a wide space.
+#[cfg(feature = "_rule-tables")]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum WideSpaces {
+    /// That one character, for a grammar that looks behind at a wide space.
+    Each,
+    /// The run of that character.
+    Run,
+    /// The run of spaces, tabs and wide spaces.
+    MixedRun,
+}
+
 impl<'a, G: Grammar> Lexer<'a, G> {
     // Bytes.
 
@@ -364,26 +376,26 @@ impl<'a, G: Grammar> Lexer<'a, G> {
     /// tabs:
     ///
     /// - a run of that one character;
-    /// - with `mixed`, a run of spaces, tabs and wide spaces
+    /// - for [`WideSpaces::MixedRun`], a run of spaces, tabs and wide spaces
     ///   ([`Tabled::MIXED_BLANK_RUNS`](crate::rules::Tabled::MIXED_BLANK_RUNS)).
     ///
     /// A run of wide spaces then costs work in step with its length.
     ///
-    /// With `each`, it is the end of the character at `i` at a wide space too.
-    /// The scan of a grammar that looks behind at a wide space passes it, so
-    /// the scan tries each wide space of a run
+    /// For [`WideSpaces::Each`], it is the end of the character at `i` at a
+    /// wide space too. The scan of a grammar that looks behind at a wide space
+    /// passes it, so the scan tries each wide space of a run
     /// ([`WideSpaceLookbehind`](crate::rules::WideSpaceLookbehind)).
     ///
     /// [`BlankRuns::Skip`]: crate::rules::BlankRuns::Skip
     #[cfg(feature = "_rule-tables")]
     #[inline]
-    pub(crate) fn pass_char(&self, i: usize, mixed: bool, each: bool) -> usize {
-        if each {
+    pub(crate) fn pass_char(&self, i: usize, spaces: WideSpaces) -> usize {
+        if spaces == WideSpaces::Each {
             return self.char_end(i);
         }
         match self.s.get(i) {
             Some(&b) if b < 0x80 => i + 1,
-            Some(&b) if starts_wide_space(b) => self.pass_wide_space(i, mixed),
+            Some(&b) if starts_wide_space(b) => self.pass_wide_space(i, spaces),
             _ => self.char_end(i),
         }
     }
@@ -394,13 +406,13 @@ impl<'a, G: Grammar> Lexer<'a, G> {
     #[cfg(feature = "_rule-tables")]
     #[cold]
     #[inline(never)]
-    fn pass_wide_space(&self, i: usize, mixed: bool) -> usize {
+    fn pass_wide_space(&self, i: usize, spaces: WideSpaces) -> usize {
         let end = self.char_end(i);
         if !self.is_wide_space(i) {
             return end;
         }
         let mut run_end = end;
-        if mixed {
+        if spaces == WideSpaces::MixedRun {
             loop {
                 run_end = match self.s.get(run_end) {
                     Some(b' ' | b'\t') => run_end + 1,
@@ -560,16 +572,16 @@ impl<'a, G: Grammar> Lexer<'a, G> {
         self.dirty = true;
     }
 
-    /// Runs `matcher` at `p` with `\G` matching there or not, and gives
+    /// Runs `matcher` at `p`, where `\G` matches when `g` is set, and gives
     /// where its match ends and its capture groups: for the tests that
     /// compare matchers with Oniguruma.
     #[cfg(test)]
     pub(crate) fn probe_matcher(
         &mut self,
         p: usize,
-        g: bool,
         matcher: impl FnOnce(&mut Self, usize) -> Option<usize>,
     ) -> Option<Probe> {
+        let g = self.g;
         self.open();
         self.captures.fill(None);
         self.pos = p;

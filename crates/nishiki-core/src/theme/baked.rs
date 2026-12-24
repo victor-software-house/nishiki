@@ -13,7 +13,7 @@ use std::fmt;
 use super::explain::explain_scope_step;
 use super::trie::children::{EMPTY, Keys, MAX_PROBE, home};
 use super::trie::css::RuleColor;
-use super::trie::{Trie, match_ancestor, walk_scope_parts};
+use super::trie::{Combinator, Trie, match_ancestor, walk_scope_parts};
 use super::{Color, ColorScheme, FontStyle, Style, apply_uncached_chain_with, explain};
 use crate::arena::Arena;
 use crate::bytes;
@@ -272,7 +272,7 @@ impl StaticTheme {
                 return false;
             };
             idx += 1;
-            let direct = if selector == ">" {
+            let combinator = if selector == ">" {
                 let Some(next) = (idx < parent_len)
                     .then(|| self.parent_str(parent_start + idx))
                     .flatten()
@@ -281,11 +281,11 @@ impl StaticTheme {
                 };
                 idx += 1;
                 selector = next;
-                true
+                Combinator::Child
             } else {
-                false
+                Combinator::Descendant
             };
-            if !match_ancestor(&mut scopes, selector, direct) {
+            if !match_ancestor(&mut scopes, selector, combinator) {
                 return false;
             }
         }

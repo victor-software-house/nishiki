@@ -55,28 +55,38 @@ struct Relation {
     /// The second cardinality.
     to: Option<(usize, usize)>,
     /// The second name, and whether it sits in backticks.
-    name: (usize, usize, bool),
+    name: (usize, usize, NameForm),
     /// The colon.
     colon: Option<(usize, usize)>,
     /// The label.
     label: (usize, usize),
 }
 
+/// How a class name is written.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum NameForm {
+    /// Between backticks.
+    Quoted,
+    /// Without them.
+    Bare,
+}
+
 impl Lexer<'_> {
     /// ``(?:(`)([^`]+)(`)|([-.\w]+))`` at `p`: a name in backticks, or a
     /// plain name.
     /// It returns the longest end and whether the name sits in backticks.
-    fn quoted_name(&self, p: usize) -> Option<(usize, bool)> {
+    fn quoted_name(&self, p: usize) -> Option<(usize, NameForm)> {
         if self.at(p) == b'`' {
             let close = self.class_run1(p + 1, |c| c != '`')?;
-            return (self.at(close) == b'`' && close < self.lim()).then_some((close + 1, true));
+            return (self.at(close) == b'`' && close < self.lim())
+                .then_some((close + 1, NameForm::Quoted));
         }
-        Some((self.class_run1(p, is_name)?, false))
+        Some((self.class_run1(p, is_name)?, NameForm::Bare))
     }
 
     /// Records the groups of [`Lexer::quoted_name`], which count from `group`.
-    fn name_groups(&mut self, group: usize, p: usize, end: usize, quoted: bool) {
-        if quoted {
+    fn name_groups(&mut self, group: usize, p: usize, end: usize, form: NameForm) {
+        if form == NameForm::Quoted {
             self.capture(group, p, p + 1);
             self.capture(group + 1, p + 1, end - 1);
             self.capture(group + 2, end - 1, end);
@@ -87,8 +97,8 @@ impl Lexer<'_> {
 
     /// [`Lexer::quoted_name`] with its groups recorded.
     fn named(&mut self, group: usize, p: usize) -> Option<usize> {
-        let (end, quoted) = self.quoted_name(p)?;
-        self.name_groups(group, p, end, quoted);
+        let (end, form) = self.quoted_name(p)?;
+        self.name_groups(group, p, end, form);
         Some(end)
     }
 
@@ -102,7 +112,7 @@ impl Lexer<'_> {
         let word = self.ws1(note)?;
         let r#for = self.ci(word, b"for")?;
         let name = self.ws1(r#for)?;
-        let (name_end, quoted) = self.quoted_name(name)?;
+        let (name_end, form) = self.quoted_name(name)?;
         let text = self.ws1(name_end)?;
         let text_end = self.plain_string(text)?;
         let end = self.ws(text_end);
@@ -111,7 +121,7 @@ impl Lexer<'_> {
         }
         self.capture(1, start, note);
         self.capture(2, word, r#for);
-        self.name_groups(3, name, name_end, quoted);
+        self.name_groups(3, name, name_end, form);
         self.capture(7, text, text_end);
         Some(end)
     }
@@ -171,9 +181,9 @@ impl Lexer<'_> {
     pub(super) fn class_head(&mut self, p: usize, head: Head) -> Option<usize> {
         let word = self.ci(p, b"class")?;
         let name = self.ws1(word)?;
-        let (name_end, quoted) = self.quoted_name(name)?;
-        let after = match (head, quoted) {
-            (Head::InNamespace, true) => name_end,
+        let (name_end, form) = self.quoted_name(name)?;
+        let after = match (head, form) {
+            (Head::InNamespace, NameForm::Quoted) => name_end,
             (Head::InNamespace | Head::Body | Head::Bare, _) => self.generics(6, name_end),
         };
         let end = match head {
@@ -182,7 +192,7 @@ impl Lexer<'_> {
             Head::Bare => after,
         };
         self.capture(1, p, word);
-        self.name_groups(2, name, name_end, quoted);
+        self.name_groups(2, name, name_end, form);
         Some(end)
     }
 
@@ -461,7 +471,7 @@ impl Lexer<'_> {
             let after = self.ws(arrow_end);
             let to = self.cardinality(after).map(|end| (after, end));
             let name = to.map_or(after, |(_, end)| self.ws(end));
-            let (name_end, quoted) = self.quoted_name(name)?;
+            let (name_end, form) = self.quoted_name(name)?;
             let colon = self.ws(name_end);
             let colon_end = (self.at(colon) == b':' && colon < self.lim()).then_some(colon + 1);
             let label = self.ws(colon_end.unwrap_or(colon));
@@ -469,7 +479,7 @@ impl Lexer<'_> {
                 from,
                 arrow: (arrow, arrow_end),
                 to,
-                name: (name, name_end, quoted),
+                name: (name, name_end, form),
                 colon: colon_end.map(|end| (colon, end)),
                 label: (label, label.max(self.lim())),
             })
@@ -489,8 +499,8 @@ impl Lexer<'_> {
     /// - 12, the colon;
     /// - 13, the label.
     pub(super) fn relation(&mut self, p: usize) -> Option<usize> {
-        let (longest, quoted) = self.quoted_name(p)?;
-        let (name_end, rest) = if quoted {
+        let (longest, form) = self.quoted_name(p)?;
+        let (name_end, rest) = if form == NameForm::Quoted {
             (longest, self.relation_rest(longest)?)
         } else {
             let mut end = longest;
@@ -504,7 +514,7 @@ impl Lexer<'_> {
                 }
             }
         };
-        self.name_groups(1, p, name_end, quoted);
+        self.name_groups(1, p, name_end, form);
         for (group, span) in [
             (5, rest.from),
             (6, Some(rest.arrow)),
@@ -515,8 +525,8 @@ impl Lexer<'_> {
                 self.capture(group, from, to);
             }
         }
-        let (name, second_end, second_quoted) = rest.name;
-        self.name_groups(8, name, second_end, second_quoted);
+        let (name, second_end, second_form) = rest.name;
+        self.name_groups(8, name, second_end, second_form);
         self.capture(13, rest.label.0, rest.label.1);
         Some(rest.label.1)
     }
@@ -526,14 +536,14 @@ impl Lexer<'_> {
     /// The plain name given back would leave a name character where `\s?(:)`
     /// must start.
     fn member_owner(&mut self, p: usize) -> Option<usize> {
-        let (name_end, quoted) = self.quoted_name(p)?;
+        let (name_end, form) = self.quoted_name(p)?;
         let colon = self.ws01(name_end);
         let colon_end = self.lit(colon, b":")?;
         let space = self.space_at(colon_end);
         if space == 0 {
             return None;
         }
-        self.name_groups(1, p, name_end, quoted);
+        self.name_groups(1, p, name_end, form);
         self.capture(5, colon, colon_end);
         Some(colon_end + space)
     }

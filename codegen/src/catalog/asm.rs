@@ -12,14 +12,16 @@ use nishiki::unstable::codegen::tables::{Pattern, RuleTables, Tables};
 use super::{asm_words, flatten_shipped};
 use crate::File;
 use crate::emit::simple::{
-    ScopeRow, ScopeTemplate, collect_simple_scopes, max_capture_group, render_scope_file,
-    root_first_order, write_rule_definition_method, write_simple_pattern_def,
+    CaptureScan, ScopeRow, ScopeTemplate, collect_simple_scopes, max_capture_group,
+    render_scope_file, root_first_order, write_rule_definition_method, write_simple_pattern_def,
     write_simple_rule_def, write_simple_starts,
 };
 use crate::emit::template::{close_block, write_indented};
-use crate::emit::{build_arms, write_groups_assert_const, write_match_method, write_rule_codes};
+use crate::emit::{
+    After, OneBlank, build_arms, write_groups_assert_const, write_match_method, write_rule_codes,
+};
 use crate::error::Error;
-use crate::format::{push_scope_segment, short_doc};
+use crate::format::{DocCharset, Segment, push_scope_segment, short_doc};
 use crate::languages::asm::ASM;
 
 /// Generates `asm/scope.rs`, `asm/grammar.rs`, and `asm/words.rs`.
@@ -98,7 +100,12 @@ fn asm_scope_ident(name: &str) -> String {
         if part == "x86_64" {
             continue;
         }
-        push_scope_segment(&mut out, part, &['-', '_'], segment == 0);
+        push_scope_segment(
+            &mut out,
+            part,
+            &['-', '_'],
+            if segment == 0 { Segment::First } else { Segment::Later },
+        );
         segment += 1;
     }
     let bytes = out.as_bytes();
@@ -118,7 +125,7 @@ fn emit_scope_file(scopes: &HashMap<&str, String>) -> Result<String, Error> {
         .collect();
     let entries = sorted
         .into_iter()
-        .map(|(ident, name)| ScopeRow::new(None, ident.to_owned(), format!("{name:?}"), true))
+        .map(|(ident, name)| ScopeRow::new(None, ident.to_owned(), format!("{name:?}")))
         .collect();
     render_scope_file(&ScopeTemplate {
         header_lines: &[
@@ -179,13 +186,18 @@ fn emit_grammar_file(
     write_rules_section(&mut out, tables, scopes);
     write_patterns_section(&mut out, tables, scopes);
     write_rx_probe(&mut out, tables, merged_pats);
-    let one_blank = tables
+    let takes_one = tables
         .patterns
         .iter()
         .any(|p| takes_one_blank(&p.regex, BackrefStart::Quote));
-    write_simple_starts(&mut out, tables, BackrefStart::Quote, one_blank)?;
-    let max_group = max_capture_group(tables, false);
-    write_groups_assert_const(&mut out, max_group + 1, "Asm", true)?;
+    write_simple_starts(
+        &mut out,
+        tables,
+        BackrefStart::Quote,
+        if takes_one { OneBlank::Written } else { OneBlank::Omitted },
+    )?;
+    let max_group = max_capture_group(tables, CaptureScan::OwnOnly);
+    write_groups_assert_const(&mut out, max_group + 1, "Asm", After::BlankLine)?;
     write_rule_codes(&mut out, "Asm", "ASM")?;
     Ok(out)
 }
@@ -233,7 +245,7 @@ fn write_patterns_section(out: &mut String, tables: &Tables, scopes: &HashMap<&s
         if pattern.id == "Word" {
             out.push_str("    /// The registers and mnemonics, merged.\n");
         } else {
-            let doc = short_doc(&pattern.regex, true);
+            let doc = short_doc(&pattern.regex, DocCharset::Ascii);
             let _ = writeln!(out, "    /// The {} `{doc}`.", pattern.act.role());
         }
         let _ = writeln!(out, "    {},", pattern.id);

@@ -12,18 +12,18 @@ use super::csharp_how::{How, format_how, how_of};
 use super::flatten_shipped;
 use crate::File;
 use crate::emit::simple::{
-    ScopeRow, ScopeTemplate, collect_simple_scopes, max_capture_group, render_scope_file,
-    root_first_order, write_end_and_backref, write_pattern_slice_field,
+    CaptureScan, ListLayout, ScopeRow, ScopeTemplate, collect_simple_scopes, max_capture_group,
+    render_scope_file, root_first_order, write_end_and_backref, write_pattern_slice_field,
     write_rule_definition_method, write_simple_captures_field, write_simple_scopes,
     write_simple_starts,
 };
 use crate::emit::template::{close_block, push_field, write_indented};
 use crate::emit::{
-    build_arms, write_groups_assert_const, write_match_method, write_rule_codes,
+    After, OneBlank, build_arms, write_groups_assert_const, write_match_method, write_rule_codes,
     write_while_pattern,
 };
 use crate::error::Error;
-use crate::format::{scope_ident_parts, short_doc};
+use crate::format::{DocCharset, scope_ident_parts, short_doc};
 use crate::languages::csharp::CSHARP;
 
 /// Generates `csharp/scope.rs` and `csharp/grammar.rs`.
@@ -53,7 +53,7 @@ pub(super) fn tables(root: &Path) -> Result<Tables, Error> {
 fn csharp_scope_ident(name: &str) -> String {
     let fixed = name.replace("pre\x66fix", "prefix");
     let stripped = fixed.strip_suffix(".cs").unwrap_or(&fixed);
-    scope_ident_parts(stripped, true)
+    scope_ident_parts(stripped)
 }
 
 /// Renders `crates/nishiki-langs/src/csharp/scope.rs`.
@@ -67,7 +67,7 @@ fn emit_scope_file(scopes: &HashMap<&str, String>) -> Result<String, Error> {
         .into_iter()
         .map(|(ident, name)| {
             let escaped = name.replace(bad, r"pre\x66fix");
-            ScopeRow::new(None, ident.to_owned(), format!(r#""{escaped}""#), false)
+            ScopeRow::on_one_line(None, ident.to_owned(), format!(r#""{escaped}""#))
         })
         .collect();
     render_scope_file(&ScopeTemplate {
@@ -235,7 +235,7 @@ fn write_rule_def(buf: &mut String, rule: &Rule, tables: &Tables, scopes: &HashM
     buf.push_str(",\n");
     let end = rule.end.filter(|&idx| tables.patterns[idx].act == Act::End);
     write_end_and_backref(buf, end, None, tables);
-    write_pattern_slice_field(buf, &rule.patterns, tables, false);
+    write_pattern_slice_field(buf, &rule.patterns, tables, ListLayout::OnePerLine);
     buf.push_str("            }");
 }
 
@@ -259,7 +259,7 @@ fn write_patterns_section(
         "#
     ));
     for pattern in &tables.patterns {
-        let doc = short_doc(&pattern.regex, false);
+        let doc = short_doc(&pattern.regex, DocCharset::Any);
         let _ = writeln!(out, "    /// The {} `{doc}`.", pattern.act.role());
         let _ = writeln!(out, "    {},", pattern.id);
     }
@@ -409,7 +409,7 @@ fn write_how_and_fn(out: &mut String, hand_sources: &[(&str, &str)]) {
         "
     ));
     for &(source, id) in hand_sources {
-        let doc = short_doc(source, false);
+        let doc = short_doc(source, DocCharset::Any);
         let _ = writeln!(out, "    /// `{doc}`.");
         let _ = writeln!(out, "    {id},");
     }
@@ -417,8 +417,8 @@ fn write_how_and_fn(out: &mut String, hand_sources: &[(&str, &str)]) {
 }
 
 fn write_starts_and_footer(out: &mut String, tables: &Tables) -> Result<(), Error> {
-    write_simple_starts(out, tables, BackrefStart::Quote, false)?;
-    let max_group = max_capture_group(tables, true);
-    write_groups_assert_const(out, max_group + 1, "CSharp", true)?;
+    write_simple_starts(out, tables, BackrefStart::Quote, OneBlank::Omitted)?;
+    let max_group = max_capture_group(tables, CaptureScan::WithNested);
+    write_groups_assert_const(out, max_group + 1, "CSharp", After::BlankLine)?;
     write_rule_codes(out, "CSharp", "CSHARP")
 }

@@ -3,6 +3,7 @@
 use super::super::super::engine::Lexer;
 use super::super::{is_op, is_var_start};
 use crate::classes::{is_digit, is_lower, is_title, is_title_or_upper};
+use crate::haskell::matchers::Least;
 use crate::rules::Chars;
 
 /// `['._\p{Ll}\p{Lu}\p{Lt}\d]`: a character of a constructor's word.
@@ -38,7 +39,7 @@ impl Lexer<'_> {
             self.capture(2, indent, end);
             return Some(end);
         }
-        let found = self.paren_op(indent, |l, i| l.colon_ops(i, true))?;
+        let found = self.paren_op(indent, |l, i| l.colon_ops(i, Least::Zero))?;
         self.capture(1, 0, indent);
         Some(self.capture_paren([3, 4, 5], indent, found))
     }
@@ -55,7 +56,7 @@ impl Lexer<'_> {
             self.capture(1, p, end);
             return Some(end);
         }
-        let found = self.paren_op(p, |l, i| l.colon_ops(i, true))?;
+        let found = self.paren_op(p, |l, i| l.colon_ops(i, Least::Zero))?;
         Some(self.capture_paren([2, 3, 4], p, found))
     }
 
@@ -83,7 +84,7 @@ impl Lexer<'_> {
             self.capture(1, p, end);
             return Some(end);
         }
-        let found = self.paren_op(p, |l, i| l.ops(i, false))?;
+        let found = self.paren_op(p, |l, i| l.ops(i, Least::One))?;
         Some(self.capture_paren([2, 3, 4], p, found))
     }
 
@@ -105,7 +106,7 @@ impl Lexer<'_> {
             self.capture(1, p, end);
             return Some(end);
         }
-        let found = self.paren_op(p, |l, i| l.ops(i, false))?;
+        let found = self.paren_op(p, |l, i| l.ops(i, Least::One))?;
         Some(self.capture_paren([2, 3, 4], p, found))
     }
 
@@ -195,7 +196,7 @@ impl Lexer<'_> {
     fn infix_constructor(&self, i: usize) -> Option<InfixConstructor> {
         let at = self.space_end(i);
         if !self.before_is(at, is_op)
-            && let Some(end) = self.colon_ops(at, true)
+            && let Some(end) = self.colon_ops(at, Least::Zero)
         {
             return Some(InfixConstructor::Operator(at, end));
         }
@@ -235,7 +236,7 @@ impl Lexer<'_> {
             self.capture(10, p, end);
             return Some(end);
         }
-        let found = self.paren_op(p, |l, i| l.colon_ops(i, true))?;
+        let found = self.paren_op(p, |l, i| l.colon_ops(i, Least::Zero))?;
         Some(self.capture_paren([11, 12, 13], p, found))
     }
 

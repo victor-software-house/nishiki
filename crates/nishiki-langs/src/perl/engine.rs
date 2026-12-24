@@ -196,11 +196,20 @@ fn name_start(s: &[u8], p: usize) -> usize {
     if s.get(p + 1) == Some(&b'#') { p + 2 } else { p + 1 }
 }
 
-/// One unit of `([$0-9A-Z_a-z]|::)` at `i`, or of `([$7A-Za-z]|::)` when
-/// `first`.
-fn name_unit(s: &[u8], i: usize, first: bool) -> Option<usize> {
+/// Where in a name a character stands.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum NamePart {
+    /// `[$7A-Za-z]`.
+    First,
+    /// `[$0-9A-Z_a-z]`.
+    Later,
+}
+
+/// One unit of `([$0-9A-Z_a-z]|::)` at `i`, or of `([$7A-Za-z]|::)` for
+/// [`NamePart::First`].
+fn name_unit(s: &[u8], i: usize, part: NamePart) -> Option<usize> {
     let b = *s.get(i)?;
-    let one = if first {
+    let one = if part == NamePart::First {
         b == b'$' || b == b'7' || b.is_ascii_alphabetic()
     } else {
         b == b'$' || is_ascii_word(b)
@@ -216,14 +225,14 @@ fn name_unit(s: &[u8], i: usize, first: bool) -> Option<usize> {
 
 /// `([$%@](#)?)([$7A-Za-z]|::)([$0-9A-Z_a-z]|::)*\b` at `p`.
 fn named(s: &[u8], p: usize) -> bool {
-    let Some(mut at) = name_unit(s, name_start(s, p), true) else {
+    let Some(mut at) = name_unit(s, name_start(s, p), NamePart::First) else {
         return false;
     };
     loop {
         if boundary(s, at) {
             return true;
         }
-        match name_unit(s, at, false) {
+        match name_unit(s, at, NamePart::Later) {
             Some(next) => at = next,
             None => return false,
         }
@@ -236,10 +245,10 @@ fn braced(s: &[u8], p: usize) -> bool {
     if s.get(p) != Some(&b'{') {
         return false;
     }
-    let Some(mut at) = name_unit(s, p + 1, true) else {
+    let Some(mut at) = name_unit(s, p + 1, NamePart::First) else {
         return false;
     };
-    while let Some(next) = name_unit(s, at, false) {
+    while let Some(next) = name_unit(s, at, NamePart::Later) {
         at = next;
     }
     s.get(at) == Some(&b'}')

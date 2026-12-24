@@ -48,15 +48,15 @@ impl Rule {
     fn matches<'a>(&self, mut scopes: impl Iterator<Item = &'a str>) -> bool {
         let mut selectors = self.parents.iter();
         while let Some(selector) = selectors.next() {
-            let (selector, direct) = if selector == ">" {
+            let (selector, combinator) = if selector == ">" {
                 match selectors.next() {
-                    Some(next) => (next, true),
+                    Some(next) => (next, Combinator::Child),
                     None => return false,
                 }
             } else {
-                (selector, false)
+                (selector, Combinator::Descendant)
             };
-            if !match_ancestor(&mut scopes, selector, direct) {
+            if !match_ancestor(&mut scopes, selector, combinator) {
                 return false;
             }
         }
@@ -85,19 +85,28 @@ impl Rule {
     }
 }
 
-/// Advances `scopes` until an enclosing scope matches `selector`, failing at
-/// the first scope when `direct` is true.
+/// How a parent selector relates to the scope it encloses.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Combinator {
+    /// `>`: it is the direct parent.
+    Child,
+    /// It may be any enclosing scope.
+    Descendant,
+}
+
+/// Advances `scopes` until an enclosing scope matches `selector`.
+/// Under [`Combinator::Child`], it fails at the first scope.
 #[inline]
 pub(super) fn match_ancestor<'a>(
     scopes: &mut impl Iterator<Item = &'a str>,
     selector: &str,
-    direct: bool,
+    combinator: Combinator,
 ) -> bool {
     for scope in scopes {
         if scope_matches(scope, selector) {
             return true;
         }
-        if direct {
+        if combinator == Combinator::Child {
             return false;
         }
     }

@@ -77,13 +77,13 @@ pub(super) fn extract_and_accumulate(raw: &[u8], scores: &mut [i32; NUM_LANGS]) 
     let bytes = raw.get(..win_len).unwrap_or(raw);
     let mut acc = Accumulator::new(scores);
     let mut c = ScanCounters::default();
-    let mut line_start = true;
+    let mut place = WordPlace::LineStart;
     let mut i = 0;
 
     while i < win_len {
         let b = bytes[i];
         if b == b'\n' || b == b'\r' {
-            line_start = true;
+            place = WordPlace::LineStart;
             i += 1;
             continue;
         }
@@ -91,16 +91,16 @@ pub(super) fn extract_and_accumulate(raw: &[u8], scores: &mut [i32; NUM_LANGS]) 
             i += 1;
             continue;
         }
-        if line_start {
+        if place == WordPlace::LineStart {
             scan_line_start(bytes, i, &mut acc, &mut c);
         }
         if is_ident_start(b) {
-            i = scan_ident(bytes, i, line_start, &mut acc, &mut c);
-            line_start = false;
+            i = scan_ident(bytes, i, place, &mut acc, &mut c);
+            place = WordPlace::Inline;
             continue;
         }
         i = scan_punct(bytes, i, &mut acc, &mut c);
-        line_start = false;
+        place = WordPlace::Inline;
     }
 
     emit_summary_markers(bytes, &c, &mut acc);
@@ -164,10 +164,19 @@ fn scan_line_start(bytes: &[u8], i: usize, acc: &mut Accumulator<'_>, c: &mut Sc
     }
 }
 
+/// Where a word stands in its line.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum WordPlace {
+    /// It is the first word of its line.
+    LineStart,
+    /// Something other than blanks is before it.
+    Inline,
+}
+
 fn scan_ident(
     bytes: &[u8],
     start: usize,
-    line_start: bool,
+    place: WordPlace,
     acc: &mut Accumulator<'_>,
     c: &mut ScanCounters,
 ) -> usize {
@@ -180,7 +189,7 @@ fn scan_ident(
     if tok.len() >= 2 && tok.len() <= 24 {
         acc.push_hash(fnv1a_tag(1, tok));
         acc.push_hash(fnv1a_tag_lower(6, tok));
-        if line_start {
+        if place == WordPlace::LineStart {
             acc.push_hash(fnv1a_tag(2, tok));
             acc.push_hash(fnv1a_tag_lower(7, tok));
         }
@@ -192,11 +201,11 @@ fn scan_ident(
 
     if let Some(&nb) = bytes.get(i) {
         match nb {
-            b':' => scan_post_ident_colon(bytes, i, line_start, acc, c),
+            b':' => scan_post_ident_colon(bytes, i, place, acc, c),
             b'!' if matches!(bytes.get(i + 1), Some(b'(' | b'[')) => {
                 acc.push_marker(b"rust_macro_call");
             }
-            b' ' if line_start && bytes.get(i + 1..i + 3) == Some(b"= ") => {
+            b' ' if place == WordPlace::LineStart && bytes.get(i + 1..i + 3) == Some(b"= ") => {
                 c.toml_keys += 1;
                 acc.push_marker(b"line_ident_eq");
             }
@@ -214,7 +223,7 @@ fn scan_ident(
 fn scan_post_ident_colon(
     bytes: &[u8],
     i: usize,
-    line_start: bool,
+    place: WordPlace,
     acc: &mut Accumulator<'_>,
     c: &mut ScanCounters,
 ) {
@@ -241,7 +250,7 @@ fn scan_post_ident_colon(
         c.ts_types += 1;
         acc.push_marker(b"ts_type_annotation");
     }
-    if line_start
+    if place == WordPlace::LineStart
         && matches!(
             bytes.get(i + 1).copied().unwrap_or(b'\n'),
             b' ' | b'\n' | b'\r'

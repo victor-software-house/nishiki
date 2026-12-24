@@ -69,6 +69,15 @@ const RESERVED: [(usize, &str); 18] = [
     (12, "∀"),
 ];
 
+/// The letter after a quasi-quote's bracket.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum QuoteLetter {
+    /// It may be missing.
+    Optional,
+    /// It must be there.
+    Required,
+}
+
 impl Lexer<'_> {
     /// `(?<![#@])-}`: a stray end of a block comment.
     pub(super) fn stray_close(&self, p: usize) -> Option<usize> {
@@ -294,8 +303,8 @@ impl Lexer<'_> {
     }
 
     /// `(\[)([x])?(\|\|?)` for the letters `letters`, the letter required
-    /// unless `optional`: a quasi-quote's start, with groups around the
-    /// bracket, the letter and the bars.
+    /// for [`QuoteLetter::Required`]: a quasi-quote's start, with groups around
+    /// the bracket, the letter and the bars.
     ///
     /// A letter that no bar follows leaves the bar at a letter, where it
     /// fails.
@@ -303,11 +312,11 @@ impl Lexer<'_> {
         &mut self,
         p: usize,
         letters: &[u8],
-        optional: bool,
+        presence: QuoteLetter,
     ) -> Option<usize> {
         let after = self.lit(p, b"[")?;
         let letter = (after < self.lim() && letters.contains(&self.at(after))).then_some(after);
-        if letter.is_none() && !optional {
+        if letter.is_none() && presence == QuoteLetter::Required {
             return None;
         }
         let bars = letter.map_or(after, |at| at + 1);
