@@ -41,7 +41,7 @@ fn is_bare(b: u8) -> bool {
 impl<H: Mode> Lexer<'_, H> {
     /// A key, its `=` and the value after it, at `p`.
     pub(super) fn key_value(&mut self, p: usize) -> Option<usize> {
-        let b = self.s[p];
+        let b = self.at(p);
         if !(is_bare(b) || b == b'"' || b == b'\'') || p < self.no_key_before {
             return None;
         }
@@ -60,7 +60,7 @@ impl<H: Mode> Lexer<'_, H> {
         if self.last_eq.is_none_or(|last| last < p) {
             return None;
         }
-        if self.s[p] == b'"'
+        if self.at(p) == b'"'
             && let Some(close) = self.next_quote_equals(p)
         {
             let equals = self.skip_space(close + 1);
@@ -157,7 +157,7 @@ impl<H: Mode> Lexer<'_, H> {
                     let offset = memchr2(b'"', b'\\', rest)?;
                     self.steps.spend(offset);
                     j += offset;
-                    if self.s[j] == b'"' {
+                    if self.at(j) == b'"' {
                         return Some(j + 1);
                     }
                     if j + 1 >= self.s.len() {
@@ -204,7 +204,7 @@ impl<H: Mode> Lexer<'_, H> {
                 j = char_start(self.s, j - 1);
             }
             self.steps.spend(equals - j);
-            if j > p + 1 && self.s[j - 1] == b'"' {
+            if j > p + 1 && self.at(j - 1) == b'"' {
                 self.quote_eq.set((p, j - 1));
                 return Some(j - 1);
             }
@@ -225,7 +225,7 @@ impl<H: Mode> Lexer<'_, H> {
         let close = end - 1;
         let mut i = p + 1;
         while i < close {
-            match self.s[i] {
+            match self.at(i) {
                 b'"' => {
                     self.tok_at(i, i + 1, &[S::Invalid]);
                     i += 1;
@@ -249,7 +249,7 @@ impl<H: Mode> Lexer<'_, H> {
     fn dotted(&mut self, p: usize, end: usize) {
         let mut i = p;
         while i < end {
-            match self.s[i] {
+            match self.at(i) {
                 b'.' => {
                     self.tok_at(i, i + 1, &[S::Key, S::PunctKeySep]);
                     i += 1;
@@ -257,7 +257,7 @@ impl<H: Mode> Lexer<'_, H> {
                 quote @ (b'"' | b'\'') => i = self.quoted_name(i, quote),
                 _ => {
                     let from = i;
-                    while i < end && !matches!(self.s[i], b'.' | b'"' | b'\'') {
+                    while i < end && !matches!(self.at(i), b'.' | b'"' | b'\'') {
                         i += self.width_at(i);
                     }
                     self.tok_at(from, i, &[S::Key]);
@@ -275,7 +275,7 @@ impl<H: Mode> Lexer<'_, H> {
         let mut j = i + 1;
         while j < close {
             if quote == b'"'
-                && self.s[j] == b'\\'
+                && self.at(j) == b'\\'
                 && let Some((len, scope)) = self.escape(j)
                 && j + len <= close
             {

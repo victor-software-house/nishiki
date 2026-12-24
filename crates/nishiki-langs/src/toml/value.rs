@@ -32,7 +32,7 @@ fn is_binary(b: u8) -> bool {
 impl<H: Mode> Lexer<'_, H> {
     /// The value that starts at `p`, if one does.
     pub(super) fn value(&mut self, p: usize) -> Option<usize> {
-        match self.s[p] {
+        match self.at(p) {
             quote @ (b'"' | b'\'') => {
                 let multi = self.at(p + 1) == quote && self.at(p + 2) == quote;
                 let rule = match (quote, multi) {
@@ -75,7 +75,7 @@ impl<H: Mode> Lexer<'_, H> {
         if let Some(end) = self.value(p) {
             return end;
         }
-        if self.s[p] != b'=' {
+        if self.at(p) != b'=' {
             return p + self.width_at(p);
         }
         let mut end = p;
@@ -98,7 +98,7 @@ impl<H: Mode> Lexer<'_, H> {
 
     /// A date, time, number or boolean at `p`: its end and scope.
     fn scalar(&self, p: usize) -> Option<(usize, S)> {
-        match self.s[p] {
+        match self.at(p) {
             b'0'..=b'9' => self
                 .date_time(p)
                 .map(|end| (end, S::Date))
@@ -115,7 +115,7 @@ impl<H: Mode> Lexer<'_, H> {
     fn boolean(&self, p: usize) -> Option<(usize, S)> {
         [&b"true"[..], b"false"]
             .into_iter()
-            .find(|word| self.s[p..].starts_with(word))
+            .find(|word| self.rest(p).starts_with(word))
             .map(|word| (p + word.len(), S::Boolean))
     }
 

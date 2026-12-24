@@ -190,6 +190,11 @@ impl<'a, H: Mode> Lexer<'a, H> {
         self.s.get(i).copied().unwrap_or(0)
     }
 
+    /// The bytes from `i`, or none past the end.
+    pub(super) fn rest(&self, i: usize) -> &[u8] {
+        self.s.get(i..).unwrap_or_default()
+    }
+
     /// The width of the character at `i`, at least 1.
     pub(super) fn width_at(&self, i: usize) -> usize {
         let Some(&lead) = self.s.get(i) else {
@@ -316,7 +321,7 @@ impl<'a, H: Mode> Lexer<'a, H> {
         if space_width(self.s, p) > 0 {
             return self.space(p);
         }
-        match self.s[p] {
+        match self.at(p) {
             b'#' => return self.comment(p),
             b'[' if p == self.first => {
                 if let Some(end) = self.header(p) {
@@ -338,7 +343,7 @@ impl<'a, H: Mode> Lexer<'a, H> {
     fn space(&mut self, p: usize) -> usize {
         let end = self.skip_space(p);
         if p == 0 && end == self.first && end < self.s.len() {
-            match self.s[end] {
+            match self.at(end) {
                 b'#' if self.blanks(end) => self.tok(end, &[S::CommentLeading]),
                 b'[' => {
                     if let Some((_, double)) = self.header_end() {
@@ -356,7 +361,7 @@ impl<'a, H: Mode> Lexer<'a, H> {
     /// it.
     /// Other white space does not get the leading-space scope.
     fn blanks(&self, end: usize) -> bool {
-        self.s[..end].iter().all(|&b| b == b' ' || b == b'\t')
+        self.s.iter().take(end).all(|&b| b == b' ' || b == b'\t')
     }
 
     /// `\s*#.*`: a comment to the end of the line.
@@ -395,7 +400,7 @@ impl<'a, H: Mode> Lexer<'a, H> {
             let rest = self.s.get(start..)?;
             let offset = memchr2(b'[', b']', rest)?;
             self.steps.spend(offset);
-            if rest[offset] != b']' {
+            if self.at(start + offset) != b']' {
                 return None;
             }
             let close = start + offset;
@@ -420,12 +425,12 @@ impl<'a, H: Mode> Lexer<'a, H> {
                 i += width;
                 continue;
             }
-            if self.s[i] == b'.' {
+            if self.at(i) == b'.' {
                 i += 1;
                 continue;
             }
             let from = i;
-            while i < close && space_width(self.s, i) == 0 && self.s[i] != b'.' {
+            while i < close && space_width(self.s, i) == 0 && self.at(i) != b'.' {
                 i += self.width_at(i);
             }
             self.tok(from, &[group]);
@@ -444,7 +449,7 @@ impl<'a, H: Mode> Lexer<'a, H> {
         if space_width(self.s, p) > 0 {
             return self.leading_space(p);
         }
-        match self.s[p] {
+        match self.at(p) {
             b']' => return self.finish(p, p + 1, S::PunctArrayEnd),
             b'#' => return self.comment(p),
             b',' if self.array_next() == ArrayNext::Comma => {
@@ -482,7 +487,7 @@ impl<'a, H: Mode> Lexer<'a, H> {
         if space_width(self.s, p) > 0 {
             return self.leading_space(p);
         }
-        match self.s[p] {
+        match self.at(p) {
             b'}' => return self.finish(p, p + 1, S::PunctInlineEnd),
             b',' => {
                 self.tok_at(p, p + 1, &[S::PunctInlineSep]);

@@ -14,13 +14,13 @@ impl<H: Mode> Lexer<'_, H> {
     #[inline]
     pub(super) fn in_basic(&mut self, p: usize) -> usize {
         let multi = self.top() == Rule::MultilineBasic;
-        let Some(offset) = memchr2(b'"', b'\\', &self.s[p..]) else {
+        let Some(offset) = memchr2(b'"', b'\\', self.rest(p)) else {
             self.steps.spend(self.s.len() - p);
             return self.s.len();
         };
         let q = p + offset;
         self.steps.spend(offset);
-        if self.s[q] == b'"' {
+        if self.at(q) == b'"' {
             return if multi {
                 self.multi_quote(q, b'"')
             } else {
@@ -42,7 +42,7 @@ impl<H: Mode> Lexer<'_, H> {
 
     /// Takes the text of a `'` or `'''` string up to its closing quote.
     pub(super) fn in_literal(&mut self, p: usize) -> usize {
-        let Some(offset) = memchr(b'\'', &self.s[p..]) else {
+        let Some(offset) = memchr(b'\'', self.rest(p)) else {
             self.steps.spend(self.s.len() - p);
             return self.s.len();
         };
