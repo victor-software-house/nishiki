@@ -154,7 +154,21 @@ fn build_doc_text(lines: &[&str], repeats: usize) -> String {
     out
 }
 
-fn stream_into_doc(lang: Language, text: &str, theme: Theme, shrink: bool) -> Document<Language> {
+/// What happens to spare capacity after the last chunk.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum SpareCapacity {
+    /// `shrink_to_fit` gives it back.
+    Released,
+    /// The buffers keep it.
+    Kept,
+}
+
+fn stream_into_doc(
+    lang: Language,
+    text: &str,
+    theme: Theme,
+    spare: SpareCapacity,
+) -> Document<Language> {
     let mut doc = Document::new(lang, theme);
     for chunk in text.as_bytes().chunks(STREAM_CHUNK_BYTES) {
         doc.push(chunk);
@@ -162,7 +176,7 @@ fn stream_into_doc(lang: Language, text: &str, theme: Theme, shrink: bool) -> Do
     }
     doc.finish();
     doc.lex(Until::End);
-    if shrink {
+    if spare == SpareCapacity::Released {
         doc.shrink_to_fit();
     }
     doc
@@ -180,7 +194,12 @@ fn measure_concurrent_docs(theme: &Theme) -> (Snapshot, Snapshot, Snapshot, usiz
     let warm_snap = measure_retained(|| {
         let mut docs = Vec::with_capacity(CONCURRENT_DOCS);
         for (lang, text) in &inputs {
-            docs.push(stream_into_doc(*lang, text, theme.clone(), false));
+            docs.push(stream_into_doc(
+                *lang,
+                text,
+                theme.clone(),
+                SpareCapacity::Kept,
+            ));
         }
         docs
     });
@@ -188,14 +207,19 @@ fn measure_concurrent_docs(theme: &Theme) -> (Snapshot, Snapshot, Snapshot, usiz
     let shrunk_snap = measure_retained(|| {
         let mut docs = Vec::with_capacity(CONCURRENT_DOCS);
         for (lang, text) in &inputs {
-            docs.push(stream_into_doc(*lang, text, theme.clone(), true));
+            docs.push(stream_into_doc(
+                *lang,
+                text,
+                theme.clone(),
+                SpareCapacity::Released,
+            ));
         }
         docs
     });
 
     let docs: Vec<Document<Language>> = inputs
         .iter()
-        .map(|(lang, text)| stream_into_doc(*lang, text, theme.clone(), true))
+        .map(|(lang, text)| stream_into_doc(*lang, text, theme.clone(), SpareCapacity::Released))
         .collect();
     let render_snap = measure_retained(|| {
         let mut html_renderer = HtmlRenderer::new(HtmlOptions::default());
@@ -290,14 +314,16 @@ fn main() {
     // per-document measurements reflect document residency alone.
     for &(lang, sample) in SAMPLES {
         let text = build_doc_text(sample, 1);
-        let _ = stream_into_doc(lang, &text, static_theme.clone(), true);
+        let _ = stream_into_doc(lang, &text, static_theme.clone(), SpareCapacity::Released);
     }
 
     println!();
     println!("per-language single finished document (4x sample, warm process, shrink_to_fit):");
     for &(lang, sample) in SAMPLES {
         let text = build_doc_text(sample, 4);
-        let snap = measure_retained(|| stream_into_doc(lang, &text, static_theme.clone(), true));
+        let snap = measure_retained(|| {
+            stream_into_doc(lang, &text, static_theme.clone(), SpareCapacity::Released)
+        });
         println!(
             "  {:12} source_kib={:5.1} live_kib={:6.1} peak_kib={:6.1} allocs={}",
             format!("{lang:?}"),

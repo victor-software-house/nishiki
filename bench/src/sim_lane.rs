@@ -57,6 +57,15 @@ pub struct StreamLane {
     flickers: usize,
 }
 
+/// Whether a chunk ends the stream.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Chunk {
+    /// The document ends after it.
+    Last,
+    /// Another one follows.
+    More,
+}
+
 impl StreamLane {
     /// Creates a fresh streaming lane for `language`, `theme`, and `stability`.
     #[must_use]
@@ -93,7 +102,7 @@ impl StreamLane {
         &mut self,
         slice: &str,
         chunk_num: usize,
-        is_last: bool,
+        chunk: Chunk,
         events: &mut Vec<FlickerEvent>,
     ) {
         let step_start = Instant::now();
@@ -101,7 +110,7 @@ impl StreamLane {
         self.doc.lex(Until::End);
         let added = self.inspect_flickers(chunk_num, events);
         self.flickers += added;
-        if is_last {
+        if chunk == Chunk::Last {
             self.doc.finish();
             self.doc.lex(Until::End);
             let final_added = self.inspect_flickers(chunk_num, events);

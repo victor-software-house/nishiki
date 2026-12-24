@@ -25,7 +25,7 @@ use nishiki_bench::sim_flicker::{
     FlickerEvent, SgrState, committed_cell_count, diff_flickers, styled_cells,
 };
 use nishiki_bench::sim_lane::{
-    FrameMeta, StreamLane, format_compare_json, format_stream_json, push_json_escaped,
+    Chunk, FrameMeta, StreamLane, format_compare_json, format_stream_json, push_json_escaped,
     stability_name,
 };
 use nishiki_bench::sim_scenarios::{Scenario, load_scenarios};
@@ -401,7 +401,12 @@ fn run_stream_or_cast(opts: &Options, scenario: &Scenario, theme: &Theme) -> Exi
         let slice = &scenario.text[step.range.clone()];
         bytes_pushed += slice.len();
         let is_last = idx + 1 == schedule.len();
-        lane.push_chunk(slice, idx + 1, is_last, &mut pending_events);
+        lane.push_chunk(
+            slice,
+            idx + 1,
+            if is_last { Chunk::Last } else { Chunk::More },
+            &mut pending_events,
+        );
 
         let must_emit = is_last || !pending_events.is_empty() || (idx + 1) % stride == 0;
         if !must_emit {
@@ -561,8 +566,18 @@ fn run_compare_pass(
         bytes_pushed += slice.len();
         let is_last = idx + 1 == schedule.len();
 
-        fast.push_chunk(slice, idx + 1, is_last, &mut pending_events);
-        zero.push_chunk(slice, idx + 1, is_last, &mut pending_events);
+        fast.push_chunk(
+            slice,
+            idx + 1,
+            if is_last { Chunk::Last } else { Chunk::More },
+            &mut pending_events,
+        );
+        zero.push_chunk(
+            slice,
+            idx + 1,
+            if is_last { Chunk::Last } else { Chunk::More },
+            &mut pending_events,
+        );
 
         if opts.cadence != Cadence::Firehose {
             let active_elapsed = start.elapsed().saturating_sub(paused_total);
