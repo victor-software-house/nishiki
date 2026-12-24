@@ -407,6 +407,26 @@ queue:
         github-dark-dimmed, github-dark-high-contrast, github-light-default,
         github-light-high-contrast, kanagawa-dragon, kanagawa-lotus, kanagawa-wave,
         monokai, one-dark-pro, plastic, solarized-dark.
+
+  - id: NSK-068
+    title: Fix the sandbox prompt's width and the files its nishiki command reads
+    scope: apps/web/src/sandbox
+    outcome: >-
+      Long input in the sandbox shell wraps at the terminal's edge, and nishiki shows
+      a file as the shell last saved it.
+    blocked_by: []
+    acceptance:
+      - >-
+        The prompt marks its colour codes with \[ and \], and a line of input as wide as
+        the terminal does not wrap early.
+      - A file edited in the sandbox shows its new text in nishiki.
+    notes:
+      - >-
+        The prompt wraps its colour codes in \001 and \002, which BusyBox counts as
+        visible characters, so input wraps about 33 columns early.
+      - >-
+        The host command gets the fixed sample files that the kernel mounts, not what
+        the shell wrote.
 archive:
   - id: NSK-063
     title: Upgrade root Copier template from v0.0.201 to v0.0.222+
