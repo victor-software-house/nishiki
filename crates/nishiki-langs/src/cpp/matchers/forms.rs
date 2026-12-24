@@ -1,6 +1,8 @@
 //! Declaration forms: `#include`, template parameters, enumerators, lambda
 //! introducers, banners and the builtin types.
 
+use std::iter;
+
 use super::super::engine::Lexer;
 use super::super::few::Few;
 use super::chars;
@@ -231,7 +233,7 @@ impl Lexer<'_> {
         let with_tail = |part: Captures| Some((part, self.template_parameter_tail(part.0)?));
         let name = self
             .ident_ends(at)
-            .find_map(|end| with_tail((end, [(3, at, end)].into_iter().collect())));
+            .find_map(|end| with_tail((end, iter::once((3, at, end)).collect())));
         if name.is_some() {
             return name;
         }

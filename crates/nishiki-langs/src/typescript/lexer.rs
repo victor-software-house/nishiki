@@ -423,8 +423,9 @@ impl<'a, const D: u8> Lexer<'a, D> {
     fn check_skipped(&mut self, from: usize, to: usize) {
         let mut q = from;
         while q < to {
+            let matched = self.step(q);
             debug_assert!(
-                self.step(q).is_none(),
+                matched.is_none(),
                 "a rule matched at byte {q}, which the skip passed over"
             );
             q += self.char_len(q);

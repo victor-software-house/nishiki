@@ -184,10 +184,14 @@ impl Lexer<'_> {
                     Starts::Nowhere | Starts::Anchored | Starts::Dash | Starts::Anywhere => false,
                 };
                 if skip {
-                    debug_assert!(
-                        self.try_rule(rule, start, captures).is_none(),
-                        "{rule:?} matches at byte {start} outside the bytes it opens with"
-                    );
+                    #[cfg(debug_assertions)]
+                    {
+                        let hit = self.try_rule(rule, start, captures);
+                        assert!(
+                            hit.is_none(),
+                            "{rule:?} matches at byte {start} outside the bytes it opens with"
+                        );
+                    }
                     continue;
                 }
                 if let Some(hit) = self.try_rule(rule, start, captures) {

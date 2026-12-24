@@ -173,6 +173,6 @@ pub fn path_slot(base: u32, key: u16) -> usize {
 #[doc(hidden)]
 macro_rules! scopes {
     ($($scope:expr),+ $(,)?) => {
-        const { &$crate::__internal::scope::Keyed::new([$($scope),*], [$($scope.code()),*]) }
+        const { &$crate::__internal::scope::Keyed::new([$($scope),+], [$($scope.code()),+]) }
     };
 }
