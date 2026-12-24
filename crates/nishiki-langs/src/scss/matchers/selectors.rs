@@ -333,7 +333,7 @@ impl Lexer<'_> {
             if let Some(value) = self.attribute_value(start) {
                 let end = match value {
                     AttributeValue::Bare(end) => end,
-                    AttributeValue::Quoted { close, .. } => close + 1,
+                    AttributeValue::Quoted { close, quote: _ } => close + 1,
                 };
                 let bracket = self.spaces(end);
                 if self.at(bracket) == b']' {

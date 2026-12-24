@@ -462,7 +462,7 @@ fn a_push_after_finish_opens_the_document_again(#[case] delta: &[u8]) {
     assert!(
         matches!(
             document.line(0).map(|line| line.freshness()),
-            Some(Freshness::Provisional { .. })
+            Some(Freshness::Provisional { stable: _ })
         ),
         "after {delta:?}"
     );
@@ -549,7 +549,7 @@ fn a_deferred_lex_reports_the_last_line_changed() {
     document.lex(Until::End);
     assert!(matches!(
         document.line(0).map(|line| line.freshness()),
-        Some(Freshness::Provisional { .. })
+        Some(Freshness::Provisional { stable: _ })
     ));
     assert_eq!(
         document

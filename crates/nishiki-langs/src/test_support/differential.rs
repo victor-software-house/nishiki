@@ -124,7 +124,12 @@ pub(crate) fn group_readers<G: Grammar>(pattern: G::Pattern) -> Vec<(usize, Grou
     }
     for scopes in lists {
         for &scope in &scopes.list {
-            if let ScopeName::Capture { group, .. } = G::scope(scope) {
+            if let ScopeName::Capture {
+                group,
+                prefix: _,
+                suffix: _,
+            } = G::scope(scope)
+            {
                 readers.push((group, GroupReader::ScopeText));
             }
         }

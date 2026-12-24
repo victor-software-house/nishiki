@@ -123,7 +123,7 @@ pub(crate) fn lex_embedded_stops(
             }) => at,
             Some(Stopped {
                 reason: StopReason::PopHost,
-                ..
+                at: _,
             })
             | None => text.len(),
         };

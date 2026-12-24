@@ -66,7 +66,8 @@ impl Lexer<'_> {
             content,
             carried,
             state: kept,
-            ..
+            name: _,
+            saved_anchor: _,
         }) = self.frames.last()
         else {
             return false;
@@ -326,7 +327,7 @@ fn lex_popping(
             finished,
             Some(Stopped {
                 reason: StopReason::Halt,
-                ..
+                at: _,
             })
             | None,
         )) => (finished, None),

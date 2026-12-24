@@ -239,7 +239,7 @@ impl<'a> Lexer<'a> {
         });
         let before_start = match scratch.markdown.start {
             Start::Document => None,
-            Start::Embedded { before, .. } => before,
+            Start::Embedded { before, stop: _ } => before,
         };
         Lexer {
             arena,
@@ -326,7 +326,10 @@ impl<'a> Lexer<'a> {
     pub(crate) fn run(&mut self) {
         let mut captures = Captures::new();
         self.check_whiles(&mut captures);
-        if let Start::Embedded { stop: true, .. } = self.scratch.markdown.start
+        if let Start::Embedded {
+            stop: true,
+            before: _,
+        } = self.scratch.markdown.start
             && self.frames.len() == 1
         {
             self.scratch.markdown.stopped = true;

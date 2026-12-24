@@ -206,7 +206,11 @@ impl<G: Grammar> Lexer<'_, G> {
             let fixed_scope = match G::scope(scope) {
                 ScopeName::Fixed(fixed_scope) => fixed_scope,
                 #[cfg(any(test, nishiki_unstable, feature = "_capture-names"))]
-                ScopeName::Capture { .. } => {
+                ScopeName::Capture {
+                    prefix: _,
+                    group: _,
+                    suffix: _,
+                } => {
                     fixed = false;
                     stack = self.path_one(stack, scope);
                     continue;

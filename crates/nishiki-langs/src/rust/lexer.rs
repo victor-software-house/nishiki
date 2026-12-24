@@ -410,7 +410,8 @@ impl<'a> Lexer<'a> {
             parent,
             rule,
             stack,
-            ..
+            carried: _,
+            depth: _,
         } = self.frame;
         match self.arena.push(parent, rule, carried, stack) {
             Some(state) => self.enter(state),

@@ -304,7 +304,7 @@ fn resumes_at(stopped: Option<Stopped>) -> Option<usize> {
         }) => Some(at),
         Some(Stopped {
             reason: StopReason::PopHost,
-            ..
+            at: _,
         })
         | None => None,
     }

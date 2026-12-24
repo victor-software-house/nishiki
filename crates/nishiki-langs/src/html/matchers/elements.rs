@@ -76,7 +76,11 @@ impl Lexer<'_> {
                 end,
                 side: Side::Open,
             } if self.s[start..end].eq_ignore_ascii_case(word.as_bytes()) => (start, end),
-            TagName::Ascii { .. } => return None,
+            TagName::Ascii {
+                start: _,
+                end: _,
+                side: _,
+            } => return None,
             TagName::Wide => {
                 let mut buffer = [0; MAX_NAME];
                 let (start, end, side, name) = self.folded_tag_name(p, &mut buffer)?;
@@ -126,9 +130,11 @@ impl Lexer<'_> {
         }
         let mut buffer = [0; MAX_NAME];
         let listed = match self.tag_name(p) {
-            Some(TagName::Ascii { start, end, .. }) => {
-                lowered(&self.s[start..end], &mut buffer).map(|name| (start, end, name))
-            }
+            Some(TagName::Ascii {
+                start,
+                end,
+                side: _,
+            }) => lowered(&self.s[start..end], &mut buffer).map(|name| (start, end, name)),
             Some(TagName::Wide) => self
                 .folded_tag_name(p, &mut buffer)
                 .map(|(start, end, _, name)| (start, end, name)),

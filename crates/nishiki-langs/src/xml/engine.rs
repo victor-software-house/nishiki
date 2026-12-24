@@ -247,7 +247,19 @@ impl<'a> Lexer<'a> {
             chain,
             steps,
             halted,
-            ..
+            s: _,
+            text: _,
+            lim: _,
+            out: _,
+            arena: _,
+            limits: _,
+            report: _,
+            last: _,
+            pos: _,
+            space_run: _,
+            name_run: _,
+            angle_run: _,
+            halts: _,
         } = self;
         scratch.xml = Buffers { frames, chain };
         (steps.finish(state), halted)
@@ -497,7 +509,7 @@ impl<'a> Lexer<'a> {
             }) => Some(at),
             Some(Stopped {
                 reason: StopReason::PopHost,
-                ..
+                at: _,
             })
             | None => None,
         };

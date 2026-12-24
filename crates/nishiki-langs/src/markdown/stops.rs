@@ -102,7 +102,12 @@ impl Stops {
             }
         }
         let generation = self.generation;
-        let Self { memo, path, .. } = self;
+        let Self {
+            memo,
+            path,
+            text: _,
+            generation: _,
+        } = self;
         let memo = &mut memo[opener.index()];
         path.clear();
         let mut q = start;

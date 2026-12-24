@@ -102,7 +102,8 @@ impl Lexer<'_> {
             content,
             carried,
             state: kept,
-            ..
+            name: _,
+            saved_anchor: _,
         }) = self.frames.last()
         else {
             return;

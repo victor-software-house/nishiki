@@ -249,7 +249,9 @@ pub extern "C" fn nk_stream_step(ptr: *const u8, len: usize) -> usize {
         let EngineState {
             live_session,
             result_buf,
-            ..
+            custom_themes: _,
+            custom_grammars: _,
+            custom_grammar_sources: _,
         } = &mut *state;
         match live_session.as_mut() {
             Some(session) => {

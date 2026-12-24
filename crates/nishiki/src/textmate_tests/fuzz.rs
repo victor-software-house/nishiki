@@ -132,7 +132,7 @@ fn eval_docs(
             missed,
             message,
             first,
-            ..
+            reached: _,
         } = compare(&mut highlighter, &lines, &[]);
         checked_bytes += checked;
         diff_bytes += missed;

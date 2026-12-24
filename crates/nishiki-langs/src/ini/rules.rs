@@ -103,9 +103,18 @@ impl Hit {
     /// Where the match starts.
     pub(super) fn start(self) -> usize {
         match self {
-            Self::Comment { start, .. } | Self::Key { start, .. } => start,
-            Self::Section { .. } => 0,
-            Self::Quote { at, .. } => at,
+            Self::Comment {
+                start,
+                at: _,
+                mark: _,
+            }
+            | Self::Key {
+                start,
+                end: _,
+                equals: _,
+            } => start,
+            Self::Section { close: _ } => 0,
+            Self::Quote { at, quote: _ } => at,
         }
     }
 }

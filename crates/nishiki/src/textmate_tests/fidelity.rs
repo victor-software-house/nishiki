@@ -247,7 +247,16 @@ fn every_shiki_grammar_matches_shiki() {
         let (found, refusals) = outcome(&dir, language);
         measured += 1;
         let row = result(sample, &found, &mut details);
-        if matches!(found, Outcome::Compared(Comparison { first: None, .. })) {
+        if matches!(
+            found,
+            Outcome::Compared(Comparison {
+                first: None,
+                checked: _,
+                missed: _,
+                message: _,
+                reached: _
+            })
+        ) {
             equal += 1;
         }
         for &(pattern, ref reason) in &refusals {

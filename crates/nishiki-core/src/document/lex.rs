@@ -96,7 +96,14 @@ impl DocumentBody {
 
     fn defers(&self, lexed: usize, len: usize) -> bool {
         match (self.stream, self.tail_rule) {
-            (Stream::Finished, Tail::EveryDelta | Tail::Amortized { .. })
+            (
+                Stream::Finished,
+                Tail::EveryDelta
+                | Tail::Amortized {
+                    short: _,
+                    growth: _,
+                },
+            )
             | (Stream::Open, Tail::EveryDelta) => false,
             (Stream::Open, Tail::Amortized { short, growth }) => {
                 len > short && lexed < len && (len - lexed).saturating_mul(growth) < lexed
