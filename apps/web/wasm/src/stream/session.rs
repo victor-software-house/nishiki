@@ -8,7 +8,7 @@ use nishiki::{AnsiOptions, Language, Stability, Theme};
 use crate::catalog::find_scenario;
 use crate::highlight::resolve_theme;
 use crate::stream::chunker::{MAX_STREAM_BYTES, ScheduledChunk, build_schedule, clamp_utf8_prefix};
-use crate::stream::lane::LaneState;
+use crate::stream::lane::{Emission, Frame, LaneState, Pace};
 use crate::stream::{
     FlickerEventOut, LiveStepOut, StreamOpenRequest, StreamOpenResponse, StreamStepRequest,
     build_ansi_options, parse_depth,
@@ -104,17 +104,17 @@ impl LiveStreamSession {
 
     fn lex_both_budgeted(
         &mut self,
-        raw_delta: bool,
+        pace: Pace,
         half_budget: f64,
         sim_lag_us: f64,
     ) -> (f64, bool, f64, bool) {
         if self.cursor.is_multiple_of(2) {
-            let (fd, fl) = self.fast.lex_budgeted(raw_delta, half_budget, sim_lag_us);
-            let (zd, zl) = self.zero.lex_budgeted(raw_delta, half_budget, sim_lag_us);
+            let (fd, fl) = self.fast.lex_budgeted(pace, half_budget, sim_lag_us);
+            let (zd, zl) = self.zero.lex_budgeted(pace, half_budget, sim_lag_us);
             (fd, fl, zd, zl)
         } else {
-            let (zd, zl) = self.zero.lex_budgeted(raw_delta, half_budget, sim_lag_us);
-            let (fd, fl) = self.fast.lex_budgeted(raw_delta, half_budget, sim_lag_us);
+            let (zd, zl) = self.zero.lex_budgeted(pace, half_budget, sim_lag_us);
+            let (fd, fl) = self.fast.lex_budgeted(pace, half_budget, sim_lag_us);
             (fd, fl, zd, zl)
         }
     }
@@ -135,7 +135,7 @@ impl LiveStreamSession {
     pub(crate) fn step(&mut self, req: &StreamStepRequest) -> LiveStepOut<'_> {
         let target_ms = req.target_ms.clamp(0.0, self.duration_ms);
         let force_render = req.force_render.unwrap_or(false);
-        let raw_delta = req.deadline_mode == "raw-delta";
+        let pace = if req.deadline_mode == "raw-delta" { Pace::Budgeted } else { Pace::Whole };
         let half_budget = if req.budget_us > 0.0 { req.budget_us * 0.5 } else { 0.0 };
         let sim_lag_us = req.sim_lag_us.clamp(0.0, 20_000.0);
 
@@ -162,7 +162,7 @@ impl LiveStreamSession {
         } else {
             self.step_incremental(
                 target_cursor,
-                raw_delta,
+                pace,
                 half_budget,
                 sim_lag_us,
                 &mut new_flickers,
@@ -186,13 +186,16 @@ impl LiveStreamSession {
                 self.fast.render_full();
                 self.zero.render_full();
             }
-            self.fast.commit_emission(self.cols, reset_terminal);
-            self.zero.commit_emission(self.cols, reset_terminal);
+            let emission = if reset_terminal { Emission::Full } else { Emission::Incremental };
+            self.fast.commit_emission(self.cols, emission);
+            self.zero.commit_emission(self.cols, emission);
         }
 
         let bytes_f = f64::from(u32::try_from(self.bytes_sent).unwrap_or(u32::MAX));
         let chunks_f = f64::from(u32::try_from(self.cursor).unwrap_or(u32::MAX));
         let sim_s = (self.current_ms / 1000.0).max(0.001);
+
+        let frame = if dirty { Frame::Changed } else { Frame::Same };
 
         LiveStepOut {
             dirty,
@@ -208,10 +211,10 @@ impl LiveStreamSession {
             frame_lex_us: (frame_lex_us * 10.0).round() / 10.0,
             fast: self
                 .fast
-                .live_view(dirty, bytes_f, chunks_f, sim_s, fast_stale),
+                .live_view(frame, bytes_f, chunks_f, sim_s, fast_stale),
             zero: self
                 .zero
-                .live_view(dirty, bytes_f, chunks_f, sim_s, zero_stale),
+                .live_view(frame, bytes_f, chunks_f, sim_s, zero_stale),
             new_flickers,
         }
     }
@@ -243,7 +246,7 @@ impl LiveStreamSession {
     fn step_incremental(
         &mut self,
         target_cursor: usize,
-        raw_delta: bool,
+        pace: Pace,
         half_budget: f64,
         sim_lag_us: f64,
         events: &mut Vec<FlickerEventOut>,
@@ -263,7 +266,7 @@ impl LiveStreamSession {
             self.cursor += 1;
             pushed_any = true;
 
-            if !raw_delta && sim_lag_us <= 0.0 {
+            if pace == Pace::Whole && sim_lag_us <= 0.0 {
                 let (fdt, zdt) = self.lex_both_full();
                 frame_lex_us += fdt + zdt;
                 self.fast.diff_flickers(self.cursor, events);
@@ -281,10 +284,13 @@ impl LiveStreamSession {
             self.zero.mark_dirty_from(line);
         }
 
-        if raw_delta || sim_lag_us > 0.0 || fast_first_stale.is_some() || zero_first_stale.is_some()
+        if pace == Pace::Budgeted
+            || sim_lag_us > 0.0
+            || fast_first_stale.is_some()
+            || zero_first_stale.is_some()
         {
             let (fdt, f_lexed, zdt, z_lexed) =
-                self.lex_both_budgeted(raw_delta, half_budget, sim_lag_us);
+                self.lex_both_budgeted(pace, half_budget, sim_lag_us);
             frame_lex_us += fdt + zdt;
             if f_lexed {
                 self.fast.diff_flickers(self.cursor, events);

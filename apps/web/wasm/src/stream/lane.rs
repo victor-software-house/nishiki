@@ -23,6 +23,33 @@ pub(crate) struct LatencyRing {
     head: usize,
 }
 
+/// How much a lane lexes in one frame.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Pace {
+    /// As much as the time budget allows.
+    Budgeted,
+    /// Every stale line.
+    Whole,
+}
+
+/// What a frame writes to the terminal.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Emission {
+    /// The whole document again.
+    Full,
+    /// The lines from the first changed one.
+    Incremental,
+}
+
+/// Whether a step has new output.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Frame {
+    /// It has.
+    Changed,
+    /// The last output still stands.
+    Same,
+}
+
 impl LatencyRing {
     pub(crate) const fn new() -> Self {
         Self {
@@ -173,12 +200,12 @@ impl LaneState {
     /// lag and the final lex.
     pub(crate) fn lex_budgeted(
         &mut self,
-        raw_delta: bool,
+        pace: Pace,
         budget_us: f64,
         sim_lag_us: f64,
     ) -> (f64, bool) {
         let start = now_us();
-        if !raw_delta || budget_us <= 0.0 {
+        if pace == Pace::Whole || budget_us <= 0.0 {
             let stale_before = self.stale_line_count();
             if sim_lag_us > 0.0 && stale_before > 0 {
                 let count_f = f64::from(u32::try_from(stale_before).unwrap_or(1));
@@ -413,9 +440,13 @@ impl LaneState {
 
     /// Updates cached visual row counts incrementally from `dirty_start` (or
     /// from line 0 after a full rewrite) and accounts emitted ANSI bytes.
-    pub(crate) fn commit_emission(&mut self, cols: usize, full_rewrite: bool) {
+    pub(crate) fn commit_emission(&mut self, cols: usize, emission: Emission) {
         let total = self.doc.line_count();
-        let start = if full_rewrite { 0 } else { self.dirty_start.min(self.emitted_vrows.len()) };
+        let start = if emission == Emission::Full {
+            0
+        } else {
+            self.dirty_start.min(self.emitted_vrows.len())
+        };
         self.emitted_vrows.truncate(start);
         self.emitted_vrows.reserve(total.saturating_sub(start));
         for idx in start..total {
@@ -440,7 +471,7 @@ impl LaneState {
     /// Borrows live lane metrics and ANSI output without cloning `self.ansi`.
     pub(crate) fn live_view(
         &self,
-        dirty: bool,
+        frame: Frame,
         bytes_f: f64,
         chunks_f: f64,
         sim_s: f64,
@@ -454,7 +485,7 @@ impl LaneState {
             flickers: self.flickers,
             ansi_bytes: self.ansi_bytes,
             stale_lines,
-            ansi: if dirty { self.ansi.as_str() } else { "" },
+            ansi: if frame == Frame::Changed { self.ansi.as_str() } else { "" },
         }
     }
 
