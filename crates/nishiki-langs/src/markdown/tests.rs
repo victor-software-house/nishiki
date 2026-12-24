@@ -31,7 +31,7 @@ fn lex(text: &str) -> Vec<Vec<(String, Vec<String>)>> {
         for token in &tokens {
             let mut scopes: Vec<String> = highlighter
                 .scopes(token.stack())
-                .map(ToString::to_string)
+                .map(str::to_owned)
                 .collect();
             scopes.reverse();
             row.push((line[start..token.end()].to_owned(), scopes));

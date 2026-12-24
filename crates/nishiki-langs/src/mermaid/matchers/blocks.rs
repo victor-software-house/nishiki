@@ -27,7 +27,7 @@ impl Lexer<'_> {
             return None;
         }
         let mut name = self.ws(p);
-        if let Fence::Attributes = fence {
+        if matches!(fence, Fence::Attributes) {
             name = self.lit(name, b"{")?;
             name = self.ws(name);
             name += usize::from(self.at(name) == b'.');

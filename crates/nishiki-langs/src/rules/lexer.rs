@@ -369,7 +369,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
             }
             let rule = G::rule_from_code(frame.rule);
             let parent = if G::BEGIN_STACKS {
-                G::begin_stack(self, rule).unwrap_or(self.top().content)
+                G::begin_stack(self, rule).unwrap_or_else(|| self.top().content)
             } else {
                 self.top().content
             };

@@ -145,7 +145,7 @@ impl Lexer<'_> {
             return None;
         }
         let end = self.s.get(code..).map_or(code, |rest| {
-            memmem::find(rest, b"*/").map_or(self.lim(), |at| code + at)
+            memmem::find(rest, b"*/").map_or_else(|| self.lim(), |at| code + at)
         });
         self.spend(end.saturating_sub(code));
         self.capture(1, code, end);

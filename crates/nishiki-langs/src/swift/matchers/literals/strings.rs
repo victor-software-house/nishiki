@@ -103,7 +103,7 @@ impl Lexer<'_> {
                 };
                 let stop = (start..self.lim())
                     .find(|&i| self.starts(i, interpolation))
-                    .unwrap_or(self.lim());
+                    .unwrap_or_else(|| self.lim());
                 self.spend(stop - start);
                 let best = (start..=stop).rev().find(|&i| self.starts(i, br#"""""#));
                 let known = Stop {
@@ -146,7 +146,7 @@ impl Lexer<'_> {
         Some(
             self.last_triple()
                 .filter(|&end| end > p)
-                .unwrap_or(self.lim()),
+                .unwrap_or_else(|| self.lim()),
         )
     }
 

@@ -80,7 +80,11 @@ pub(crate) fn oracle_documents() -> Vec<(Language, String)> {
             let text = fs::read_to_string(&file).expect("a fixture is readable");
             let lines: Vec<&str> = text
                 .lines()
-                .filter_map(|record| record.strip_prefix("L ").or((record == "L").then_some("")))
+                .filter_map(|record| {
+                    record
+                        .strip_prefix("L ")
+                        .or_else(|| (record == "L").then_some(""))
+                })
                 .collect();
             documents.push((language, lines.join("\n")));
         }

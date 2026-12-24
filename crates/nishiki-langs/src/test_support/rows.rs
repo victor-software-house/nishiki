@@ -22,7 +22,7 @@ pub(crate) fn lex_with(highlighter: &mut Highlighter<crate::Language>, text: &st
         for token in &tokens {
             let mut scopes: Vec<String> = highlighter
                 .scopes(token.stack())
-                .map(ToString::to_string)
+                .map(str::to_owned)
                 .collect();
             scopes.reverse();
             row.push((line[start..token.end()].to_owned(), scopes));

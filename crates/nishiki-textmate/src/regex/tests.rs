@@ -685,7 +685,7 @@ fn a_line_is_full_exactly_when_it_holds_a_wide_fold_character() {
         );
     }
     assert_eq!(Programs::of("café".as_bytes()), Programs::Lean);
-    assert_eq!(Programs::of("class first".as_bytes()), Programs::Lean);
+    assert_eq!(Programs::of(b"class first"), Programs::Lean);
     assert_eq!(Programs::of("straße".as_bytes()), Programs::Full);
     assert_eq!(Programs::of("the ﬁle".as_bytes()), Programs::Full);
     assert_eq!(Programs::of(b"x\xc3"), Programs::Lean);

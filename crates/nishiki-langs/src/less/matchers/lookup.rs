@@ -143,7 +143,7 @@ impl Lexer<'_> {
                 folded.copy_from_slice(text);
                 folded.make_ascii_lowercase();
                 let (found, more) = find(table, folded);
-                word = word.or(found.filter(|word| word.folded));
+                word = word.or_else(|| found.filter(|word| word.folded));
                 goes_on |= more;
             }
             if let Some(word) = word

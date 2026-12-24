@@ -585,7 +585,7 @@ impl<G: CssLike> Lexer<'_, G> {
         if self.find(Find::Semicolon, end).is_some() {
             return true;
         }
-        let brace = self.find(Find::Open, end).unwrap_or(self.lim());
+        let brace = self.find(Find::Open, end).unwrap_or_else(|| self.lim());
         if self
             .find(Find::Close, end)
             .is_some_and(|close| close < brace)

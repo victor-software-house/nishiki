@@ -457,7 +457,7 @@ impl Lexer<'_> {
             .s
             .get(p..self.lim())
             .and_then(|rest| memchr::memchr3(b'"', b'/', b'`', rest))
-            .map_or(self.text_end(), |at| p + at);
+            .map_or_else(|| self.text_end(), |at| p + at);
         self.spend(stop.saturating_sub(p) + 1);
         stop.max(p)
     }

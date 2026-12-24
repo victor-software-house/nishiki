@@ -144,7 +144,10 @@ fn parse_text(content: &str, source: &str) -> Vec<Line> {
     let mut lines: Vec<Line> = Vec::new();
     let mut start = 0;
     for record in content.lines() {
-        if let Some(text) = record.strip_prefix("L ").or((record == "L").then_some("")) {
+        if let Some(text) = record
+            .strip_prefix("L ")
+            .or_else(|| (record == "L").then_some(""))
+        {
             lines.push(Line {
                 text: text.to_owned(),
                 stacks: Vec::new(),

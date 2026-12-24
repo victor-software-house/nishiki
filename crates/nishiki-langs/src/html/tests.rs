@@ -581,13 +581,13 @@ fn a_vue_lang_attribute_takes_unicode_white_space_around_its_equals() {
             </style>"},
         1,
         &[
-            ("$a", [&variable[..], &["variable.scss"]].concat()),
+            ("$a", [(&*variable), &["variable.scss"]].concat()),
             (
                 ":",
-                [&variable[..], &["punctuation.separator.key-value.scss"]].concat(),
+                [(&*variable), &["punctuation.separator.key-value.scss"]].concat(),
             ),
             (" ", variable.clone()),
-            ("1", [&variable[..], &["constant.numeric.css"]].concat()),
+            ("1", [(&*variable), &["constant.numeric.css"]].concat()),
             (
                 ";",
                 [&scss[..], &["punctuation.terminator.rule.scss"]].concat(),
@@ -621,27 +621,23 @@ fn a_bare_vue_directive_value_ends_at_unicode_white_space() {
             (
                 ":",
                 [
-                    &directive[..],
+                    (&*directive),
                     &["punctuation.attribute-shorthand.bind.html.vue"],
                 ]
                 .concat(),
             ),
             (
                 "x",
-                [&directive[..], &["entity.other.attribute-name.html.vue"]].concat(),
+                [(&*directive), &["entity.other.attribute-name.html.vue"]].concat(),
             ),
             (
                 "=",
-                [
-                    &directive[..],
-                    &["punctuation.separator.key-value.html.vue"],
-                ]
-                .concat(),
+                [(&*directive), &["punctuation.separator.key-value.html.vue"]].concat(),
             ),
             (
                 "a",
                 [
-                    &directive[..],
+                    (&*directive),
                     &["source.ts.embedded.html.vue", "variable.other.readwrite.ts"],
                 ]
                 .concat(),

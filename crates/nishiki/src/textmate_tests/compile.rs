@@ -255,7 +255,7 @@ mod survey {
                 let root_scope = header["root"].as_str().unwrap();
                 let root = grammars.iter().find(|g| g.scope == root_scope).unwrap();
                 let set: Vec<&UnlinkedGrammar> = grammars.iter().collect();
-                for (way, (name, set)) in [("full", &set[..]), ("alone", &[][..])]
+                for (way, (name, set)) in [("full", (&*set)), ("alone", &[][..])]
                     .into_iter()
                     .enumerate()
                 {

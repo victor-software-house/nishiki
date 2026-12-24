@@ -118,12 +118,12 @@ impl<G: CssLike> Lexer<'_, G> {
         if colons > word_end && self.space_at(colons) > 0 {
             return false;
         }
-        let brace = self.find(Find::Open, p).unwrap_or(self.lim());
+        let brace = self.find(Find::Open, p).unwrap_or_else(|| self.lim());
         let terminator = |found: Option<usize>| found.is_some_and(|at| at < brace);
         if terminator(self.find(Find::Semicolon, p)) || terminator(self.find(Find::Close, p)) {
             return false;
         }
-        let plain = self.find(Find::Colon, p).unwrap_or(self.lim());
+        let plain = self.find(Find::Colon, p).unwrap_or_else(|| self.lim());
         plain <= p || !self.starts(plain, b":::")
     }
 

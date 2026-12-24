@@ -145,7 +145,7 @@ impl Lexer<'_> {
             .get(p..self.lim())
             .and_then(|rest| memchr(close, rest))
             .map(|at| p + at);
-        self.spend(found.map_or(self.lim().saturating_sub(p), |at| at - p) + 1);
+        self.spend(found.map_or_else(|| self.lim().saturating_sub(p), |at| at - p) + 1);
         found
     }
 }

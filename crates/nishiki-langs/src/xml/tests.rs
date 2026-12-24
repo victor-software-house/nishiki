@@ -268,7 +268,7 @@ fn a_processing_instruction_reads_names_after_a_space() {
 #[test]
 fn java_in_a_page_runs_up_to_a_closing_mark_that_java_is_not_inside() {
     let rows = lex_lines(&["<% if (a) { %> b", "} %> c"]);
-    let [first, second] = &rows[..] else {
+    let [first, second] = &*rows else {
         panic!("two rows, not {rows:?}");
     };
     assert!(

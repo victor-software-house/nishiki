@@ -339,7 +339,7 @@ impl<G: Grammar> Lexer<'_, G> {
         self.low = self.low.min(self.frames.len());
         let parent_state = self.top().state;
         let parent_scopes = if G::BEGIN_STACKS {
-            G::begin_stack(self, rule).unwrap_or(self.top().content)
+            G::begin_stack(self, rule).unwrap_or_else(|| self.top().content)
         } else {
             self.top().content
         };

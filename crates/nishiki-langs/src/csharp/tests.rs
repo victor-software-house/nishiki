@@ -136,9 +136,9 @@ fn oracle_diff() {
                         let parts: Vec<&str> = s.split(' ').collect();
                         parts[parts.len().saturating_sub(2)..].join(" ")
                     };
-                    let entry = groups
-                        .entry((tail(want), tail(got)))
-                        .or_insert((0, format!("{name}:{}:{} {text:?}", number + 1, column + 1)));
+                    let entry = groups.entry((tail(want), tail(got))).or_insert_with(|| {
+                        (0, format!("{name}:{}:{} {text:?}", number + 1, column + 1))
+                    });
                     entry.0 += 1;
                 }
             }
