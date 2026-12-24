@@ -180,7 +180,7 @@ fn the_long_s_is_an_s_where_the_grammar_ignores_case() {
     "corn\u{fb02}owerblue",
     "support.constant.color.w3c-extended-color-name.css"
 )]
-#[case("a{su\u{fb03}x:1}", "su\u{fb03}x", "support.type.property-name.css")]
+#[case("a{ su\u{fb03}x:1}", "su\u{fb03}x", "support.type.property-name.css")]
 #[case(
     "a{b:di\u{fb00}erence}",
     "di\u{fb00}erence",
