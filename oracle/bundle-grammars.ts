@@ -8,7 +8,7 @@
 // for in `oracle/long-tail-licences.ts` (either `allowedLongTail` or
 // `refusedLongTail`) or already built into `nishiki-langs`.
 import { readFileSync, writeFileSync } from "node:fs";
-import { bundledLanguages, bundledLanguagesInfo } from "shiki@4.6.1";
+import { bundledLanguages, bundledLanguagesInfo } from "shiki@4.6.2";
 import { allowedLongTail, refusedLongTail } from "./long-tail-licences.ts";
 
 const MAGIC = new TextEncoder().encode("NSKGF001");

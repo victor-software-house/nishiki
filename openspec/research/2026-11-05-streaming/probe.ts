@@ -21,7 +21,7 @@ import {
   createHighlighter,
   type GrammarState,
   type ThemedToken,
-} from "shiki@4.6.1";
+} from "shiki@4.6.2";
 import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { $ } from "bun";

@@ -7,8 +7,8 @@
 // crates/nishiki-langs/src/asm/words.rs.
 //
 // Run with `bun run oracle/asm-spellings.ts` and commit the result.
-import { createOnigurumaEngine } from "@shikijs/engine-oniguruma@4.6.1";
-import asm from "@shikijs/langs@4.6.1/asm";
+import { createOnigurumaEngine } from "@shikijs/engine-oniguruma@4.6.2";
+import asm from "@shikijs/langs@4.6.2/asm";
 import { expand } from "./alternation.ts";
 import { bundledOniguruma, writeFacts } from "./facts.ts";
 
@@ -92,7 +92,7 @@ function pureWords(regex: string): string[] | undefined {
   return words.every((word) => /^[0-9A-Z_a-z]+$/.test(word)) ? words : undefined;
 }
 
-const engine = await createOnigurumaEngine(import("@shikijs/engine-oniguruma@4.6.1/wasm-inlined"));
+const engine = await createOnigurumaEngine(import("@shikijs/engine-oniguruma@4.6.2/wasm-inlined"));
 
 function accepts(regex: string, text: string): boolean {
   const str = engine.createString(text);

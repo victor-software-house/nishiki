@@ -1,5 +1,5 @@
 {
-  "measured": "shiki 4.6.1, tokenizing with its json, typescript and python grammars",
+  "measured": "shiki 4.6.2, tokenizing with its json, typescript and python grammars",
   "script": "oracle/classes.ts",
   "points": [
     "0080..D7FF",

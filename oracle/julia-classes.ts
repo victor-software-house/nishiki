@@ -3,8 +3,8 @@
 // crates/nishiki-langs/src/julia/classes.rs.
 //
 // Run with `bun run oracle/julia-classes.ts` and commit the result.
-import { createOnigurumaEngine } from "@shikijs/engine-oniguruma@4.6.1";
-import julia from "@shikijs/langs@4.6.1/julia";
+import { createOnigurumaEngine } from "@shikijs/engine-oniguruma@4.6.2";
+import julia from "@shikijs/langs@4.6.2/julia";
 import { bundledOniguruma, type JuliaClassFact, writeFacts } from "./facts.ts";
 
 type Node = { match?: string; begin?: string; patterns?: Node[]; include?: string };
@@ -33,7 +33,7 @@ for (let cp = 1; cp < 0x34000; cp++) {
 }
 for (let cp = 0xe0000; cp < 0xe0200; cp++) points.push(cp);
 
-const engine = await createOnigurumaEngine(import("@shikijs/engine-oniguruma@4.6.1/wasm-inlined"));
+const engine = await createOnigurumaEngine(import("@shikijs/engine-oniguruma@4.6.2/wasm-inlined"));
 
 function measure(cls: string): boolean[] {
   const offsets: number[] = [];

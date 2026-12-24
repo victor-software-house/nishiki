@@ -12,11 +12,11 @@ The reasons for each rule are in the [`bench-methodology` design](../../openspec
 | tree-sitter-highlight | 0.27.3 | whole documents, each grammar crate's highlight query |
 | lumis | 0.19.9 | Tree-sitter highlight iterator with Neovim `github_dark` (`lumis/`) |
 | arborium | 2.18.2 | Tree-sitter span highlighter with `github_dark` (`arborium/`) |
-| ferriki | 1.4.2 | synchronous Rust TextMate engine with Shiki JSON grammars and `github-dark` |
+| ferriki | 1.5.0 | synchronous Rust TextMate engine with Shiki JSON grammars and `github-dark` |
 | irosashi | 0.4.0 | Rust TextMate engine with embedded VS Code grammars and `github-dark` |
 | giallo | 0.6.0 | on the bench box only, with the `giallo` feature |
-| Shiki | 4.6.1 | in Bun, Oniguruma and JavaScript engines (`shiki.ts`) |
-| @pierre/highlights | 0.6.0 | in Bun, its WebAssembly lexers (`shiki.ts`) |
+| Shiki | 4.6.2 | in Bun, Oniguruma and JavaScript engines (`shiki.ts`) |
+| @pierre/highlights | 0.7.0 | in Bun, its WebAssembly lexers (`shiki.ts`) |
 
 The repository's [`package.json`](../../package.json) and [`bun.lock`](../../bun.lock) pin Shiki, @pierre/highlights and every package below them.
 
@@ -61,7 +61,7 @@ None ships: `publish = false` and the crate's `include` both leave `bench/` out.
 | tree-sitter, tree-sitter-highlight | 0.27.3 | MIT | crates.io manifest |
 | lumis | 0.19.9 | MIT | crates.io manifest |
 | arborium | 2.18.2 | MIT OR Apache-2.0 | crates.io manifest |
-| ferriki | 1.4.2 | MIT OR Apache-2.0 | crates.io manifest |
+| ferriki | 1.5.0 | MIT OR Apache-2.0 | crates.io manifest |
 | irosashi | 0.4.0 | MIT | crates.io manifest |
 | tree-sitter-bash | 0.25.1 | MIT | [LICENSE][ts-bash] |
 | tree-sitter-c | 0.24.2 | MIT | [LICENSE][ts-c] |
@@ -80,9 +80,9 @@ None ships: `publish = false` and the crate's `include` both leave `bench/` out.
 | tree-sitter-yaml | 0.7.2 | MIT | [LICENSE][ts-yaml] |
 | serde_json | 1.0.154 | MIT OR Apache-2.0 | crates.io manifest |
 | giallo, behind the `giallo` feature | 0.6.0 | EUPL-1.2, copyleft | [Cargo.toml][giallo-cargo] |
-| shiki, in Bun | 4.6.1 | MIT | already pinned by `oracle/generate.ts` |
-| @shikijs/stream, in Bun, for the stream comparison only | 4.6.1 | MIT | [LICENSE][shiki-stream-licence] |
-| @pierre/highlights, in Bun | 0.6.0 | Apache-2.0; its `NOTICE.md` names no licence for its grammars | [LICENSE.md][pierre-licence] |
+| shiki, in Bun | 4.6.2 | MIT | already pinned by `oracle/generate.ts` |
+| @shikijs/stream, in Bun, for the stream comparison only | 4.6.2 | MIT | [LICENSE][shiki-stream-licence] |
+| @pierre/highlights, in Bun | 0.7.0 | Apache-2.0; its `NOTICE.md` names no licence for its grammars | [LICENSE.md][pierre-licence] |
 
 Each grammar's licence was read in its repository at the commit its release tag names.
 The two-face summary covers only the syntaxes two-face acknowledges.
@@ -143,8 +143,8 @@ The Bench job runs `bench:check` on a pull request labelled `bench`.
 That keeps it building.
 A recorded comparison runs on the reference host, under the rules in [`../AGENTS.md`](../AGENTS.md).
 
-[shiki-stream-licence]: https://unpkg.com/@shikijs/stream@4.6.1/LICENSE
-[pierre-licence]: https://unpkg.com/@pierre/highlights@0.6.0/LICENSE.md
+[shiki-stream-licence]: https://unpkg.com/@shikijs/stream@4.6.2/LICENSE
+[pierre-licence]: https://unpkg.com/@pierre/highlights@0.7.0/LICENSE.md
 [two-face-ack]: https://github.com/CosmicHorrorDev/two-face/blob/33f7e243b6174e8f0c63fd7698ec5736d715e355/generated/acknowledgements_full.md
 [giallo-cargo]: https://github.com/getzola/giallo/blob/9136c2d78cd43321d2fbd845942ed07ff2e3f435/Cargo.toml
 [ts-bash]: https://github.com/tree-sitter/tree-sitter-bash/blob/a06c2e4415e9bc0346c6b86d401879ffb44058f7/LICENSE

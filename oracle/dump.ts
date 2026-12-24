@@ -7,7 +7,7 @@
 // Each file is written to `<outdir>/<file name>.<lang>.txt`.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename } from "node:path";
-import { createHighlighter } from "shiki@4.6.1";
+import { createHighlighter } from "shiki@4.6.2";
 import { fixture } from "./fixture.ts";
 import { grammars } from "./grammars.ts";
 

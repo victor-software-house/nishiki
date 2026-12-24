@@ -38,10 +38,10 @@
 // An engine with no edit API skips the edit traces.
 // Rows are tab-separated: engine, trace, deltas, setup ms, first delta µs,
 // steady p50, p99 and maximum µs, and the final colours' fidelity.
-import { bundledLanguages, createHighlighter, type RegexEngine } from "shiki@4.6.1";
-import { createJavaScriptRegexEngine } from "shiki@4.6.1/engine/javascript";
-import { createOnigurumaEngine } from "shiki@4.6.1/engine/oniguruma";
-import { ShikiStreamTokenizer } from "@shikijs/stream@4.6.1";
+import { bundledLanguages, createHighlighter, type RegexEngine } from "shiki@4.6.2";
+import { createJavaScriptRegexEngine } from "shiki@4.6.2/engine/javascript";
+import { createOnigurumaEngine } from "shiki@4.6.2/engine/oniguruma";
+import { ShikiStreamTokenizer } from "@shikijs/stream@4.6.2";
 import { loadTraces, type Trace } from "../traces.ts";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -212,7 +212,7 @@ async function pierreReady(file: File): Promise<Ready> {
     throw new Error(`${pierreTheme} is missing: run mise run bench:compare, which writes it`);
   }
   const zedTheme = await Bun.file(pierreTheme).json();
-  const { codeToTokens, isSupportedLanguage } = await import("@pierre/highlights@0.6.0");
+  const { codeToTokens, isSupportedLanguage } = await import("@pierre/highlights@0.7.0");
   if (!isSupportedLanguage(file.lang)) {
     throw new Error(`pierre does not support ${file.lang}`);
   }
@@ -228,7 +228,7 @@ async function pierreReady(file: File): Promise<Ready> {
 /** Each engine's setup, timed as a whole. */
 const engines = {
   "shiki-oniguruma": (file: File) =>
-    shikiReady(file, createOnigurumaEngine(import("shiki@4.6.1/wasm"))),
+    shikiReady(file, createOnigurumaEngine(import("shiki@4.6.2/wasm"))),
   "shiki-javascript": (file: File) => shikiReady(file, createJavaScriptRegexEngine()),
   pierre: pierreReady,
 } as const;
@@ -443,7 +443,7 @@ async function zedTheme(): Promise<unknown> {
 async function pierreStream(trace: Trace): Promise<Replay> {
   const theme = await zedTheme();
   const start = performance.now();
-  const { StreamTokenizer } = await import("@pierre/highlights@0.6.0");
+  const { StreamTokenizer } = await import("@pierre/highlights@0.7.0");
   const tokenizer = new StreamTokenizer({
     lang: trace.language,
     theme,
@@ -468,7 +468,7 @@ async function pierreStream(trace: Trace): Promise<Replay> {
 async function pierreLive(trace: Trace): Promise<Replay> {
   const theme = await zedTheme();
   const start = performance.now();
-  const { LiveTokenizer } = await import("@pierre/highlights@0.6.0");
+  const { LiveTokenizer } = await import("@pierre/highlights@0.7.0");
   const live = new LiveTokenizer({
     lang: trace.language,
     theme,
