@@ -125,6 +125,13 @@ fn a_click_gives_the_space_before_its_tooltip_back() {
     assert_eq!(leaf(text, r#""https://x""#), "string");
 }
 
+/// The scope of each byte of the `(text, scope)` runs of one line.
+fn leaf_per_byte<'a>(runs: &[(&str, &'a str)]) -> Vec<&'a str> {
+    runs.iter()
+        .flat_map(|(text, leaf)| iter::repeat_n(*leaf, text.len()))
+        .collect()
+}
+
 /// The innermost scope of each byte of `row`, as `lex` gives it.
 fn byte_leaves(row: &[(String, String)]) -> Vec<&str> {
     row.iter()
@@ -183,11 +190,7 @@ fn a_clicks_tooltip_ends_at_its_last_quote() {
         .concat(),
     ];
     for (row, want) in rows[1..].iter().zip(want) {
-        let want: Vec<&str> = want
-            .iter()
-            .flat_map(|(text, leaf)| iter::repeat_n(*leaf, text.len()))
-            .collect();
-        assert_eq!(byte_leaves(row), want, "{row:?}");
+        assert_eq!(byte_leaves(row), leaf_per_byte(&want), "{row:?}");
     }
 }
 

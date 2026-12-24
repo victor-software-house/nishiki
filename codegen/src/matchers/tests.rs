@@ -209,60 +209,43 @@ fn a_pattern_the_lexer_cannot_test_has_no_matcher(#[case] regex: &str, #[case] w
     );
 }
 
-#[test]
-fn begin_backref_ends_match_carried_begin_text() {
-    let own1 = Options {
+/// The code of an end pattern whose back-reference reads carried text.
+fn written_end(regex: &str, reads: &[usize], backref: BeginBackref) -> String {
+    let options = Options {
         first_line: false,
-        backref: Some(BeginBackref::Own(1)),
+        backref: Some(backref),
     };
-    let comment_end = written_with(r"(--)?]\1]", &[], own1);
-    let long_string_end = written_with(r"]\1][\t ]*", &[], own1);
+    written_with(regex, reads, options)
+}
 
-    let own2 = Options {
-        first_line: false,
-        backref: Some(BeginBackref::Own(2)),
-    };
-    let cdef_end = written_with(r"(]\2])[\t ]*", &[1], own2);
+#[rstest]
+#[case::comment(r"(--)?]\1]", &[], BeginBackref::Own(1), "begin_text")]
+#[case::long_string(r"]\1][\t ]*", &[], BeginBackref::Own(1), "begin_text")]
+#[case::cdef(r"(]\2])[\t ]*", &[1], BeginBackref::Own(2), "begin_text")]
+#[case::cdef_body(r"(?=]\2])", &[], BeginBackref::Parent(2), "parent_begin_text")]
+fn begin_backref_ends_match_carried_begin_text(
+    #[case] regex: &str,
+    #[case] reads: &[usize],
+    #[case] backref: BeginBackref,
+    #[case] text: &str,
+) {
+    let code = written_end(regex, reads, backref);
+    let compared = format!("match_bytes(lx,pos,lx.{text}().as_bytes())");
+    assert!(code.contains(&compared), "{code}");
+}
 
-    let parent2 = Options {
-        first_line: false,
-        backref: Some(BeginBackref::Parent(2)),
-    };
-    let cdef_body_end = written_with(r"(?=]\2])", &[], parent2);
-
-    let missing: Vec<_> = [
-        (
-            &comment_end,
-            "match_bytes(lx,pos,lx.begin_text().as_bytes())",
-            "comment_end backref",
-        ),
-        (
-            &comment_end,
-            "Found<2>",
-            "local group 1 of (--)? must not be kept for a begin backref",
-        ),
-        (
-            &long_string_end,
-            "match_bytes(lx,pos,lx.begin_text().as_bytes())",
-            "long_string_end backref",
-        ),
-        (
-            &cdef_end,
-            "match_bytes(lx,pos,lx.begin_text().as_bytes())",
-            "cdef_end backref",
-        ),
-        (&cdef_end, "Found<4>", "cdef_end capture slots"),
-        (
-            &cdef_body_end,
-            "match_bytes(lx,pos,lx.parent_begin_text().as_bytes())",
-            "cdef_body_end parent backref",
-        ),
-    ]
-    .into_iter()
-    .filter(|(code, needle, _)| !code.contains(needle))
-    .map(|(code, needle, note)| format!("{note}: missing {needle:?} in {code}"))
-    .collect();
-    assert!(missing.is_empty(), "{missing:?}");
+/// The local group 1 of `(--)?` is not kept for a begin back-reference.
+#[rstest]
+#[case::comment(r"(--)?]\1]", &[], BeginBackref::Own(1), "Found<2>")]
+#[case::cdef(r"(]\2])[\t ]*", &[1], BeginBackref::Own(2), "Found<4>")]
+fn begin_backref_ends_keep_only_the_groups_read(
+    #[case] regex: &str,
+    #[case] reads: &[usize],
+    #[case] backref: BeginBackref,
+    #[case] found: &str,
+) {
+    let code = written_end(regex, reads, backref);
+    assert!(code.contains(found), "{code}");
 }
 
 #[test]

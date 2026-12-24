@@ -1,8 +1,9 @@
+use crate::Language;
 use crate::test_support::leaves::{LeafRow, leaf_in, merge_by_leaf};
-use crate::{Language, test_support};
+use crate::test_support::rows;
 
 fn lex(line: &str) -> LeafRow {
-    merge_by_leaf(test_support::rows::lex(Language::Proto, line)).remove(0)
+    merge_by_leaf(rows::lex(Language::Proto, line)).remove(0)
 }
 
 #[test]
@@ -149,13 +150,16 @@ mod generated {
             anchor: Anchor::Free,
             after: After::LineFeed,
         };
-        let ends = lexer::<Proto, _>(&mut Arena::new(None, &TABLES), &case, |lexer| {
-            [0, 1].map(|p| {
+        let mut arena = Arena::new(None, &TABLES);
+        let (at_zero, at_one) = lexer::<Proto, _>(&mut arena, &case, |lexer| {
+            let mut field_end = |p| {
                 lexer
                     .probe_matcher(p, false, |lexer, p| lexer.matcher(Pattern::Field, p))
                     .map(|(end, _)| end)
-            })
+            };
+            (field_end(0), field_end(1))
         });
-        assert_eq!(ends, [None, Some(text.len())]);
+        assert_eq!(at_zero, None);
+        assert_eq!(at_one, Some(text.len()));
     }
 }
