@@ -441,10 +441,24 @@ queue:
       - Callgrind shows no benchmark more than 0.5% slower than its base, or the reason is recorded.
     notes:
       - 'The TOML lexer shows the pattern for line bytes: self.at(i) for a byte, and self.rest(p) for the text from a place.'
-      - It cost TOML 0.49% more instructions, and 0.005% over all 146 benchmarks.
+      - A loop over self.at(i) costs more than an indexed one. Where a loop looks for a byte, search the slice from self.rest(p) instead.
       - Clippy counts 991 findings in library code, most of them in nishiki-langs.
       - About 80 read fixed tables and 50 are in the grammar.rs files that one codegen writer produces. Those need a pattern of their own.
-      - The update to templates v0.0.252 denies this lint, so it waits for this task.
+      - The update to templates v0.0.253 denies this lint, so it waits for this task.
+  - id: NSK-070
+    title: Update the root template to v0.0.253
+    scope: template, crates, tests
+    outcome: >-
+      The root records templates v0.0.253 and passes its lints, with no lowered level.
+    blocked_by: [NSK-069]
+    acceptance:
+      - The Template check reports no change for the root.
+      - Clippy passes with fn_params_excessive_bools at 0 parameters, or the six public setters carry a stated reason.
+      - Every action pin of the hand-written workflows matches the template's commit.
+    notes:
+      - Only the rust-perf pin is taken early, because the older one fails before it measures.
+      - The six public setters are in AnsiOptionsBuilder and HtmlOptionsBuilder. Whether they take enums is a public API decision.
+      - Clippy 1.100.1 panics in literal_string_with_formatting_args on a string with a character of several bytes between braces.
 archive:
   - id: NSK-063
     title: Upgrade root Copier template from v0.0.201 to v0.0.222+
