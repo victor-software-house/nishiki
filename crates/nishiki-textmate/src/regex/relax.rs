@@ -12,7 +12,9 @@
 //! A position the automaton reports is then a position a match may start at.
 //! The exact machine decides.
 
-use regex_syntax::hir::{self, ClassUnicode, ClassUnicodeRange, Dot, Hir, Look, Repetition};
+use regex_syntax::hir::{
+    Class as HirClass, ClassUnicode, ClassUnicodeRange, Dot, Hir, Look, Repetition,
+};
 
 use super::ast::{Anchor, Class, Greediness, Member, Node};
 
@@ -159,5 +161,5 @@ fn class_hir(class: &Class) -> Hir {
     } else if reaches_beyond_ascii(class) {
         ranges.push(ClassUnicodeRange::new('\u{80}', char::MAX));
     }
-    Hir::class(hir::Class::Unicode(ClassUnicode::new(ranges)))
+    Hir::class(HirClass::Unicode(ClassUnicode::new(ranges)))
 }

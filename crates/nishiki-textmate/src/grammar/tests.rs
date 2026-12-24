@@ -10,6 +10,8 @@ use nishiki_core::__internal::limits::Finished;
 use nishiki_core::{HandOffTarget, Highlighter, Stack, State, SyntaxIdentity, Token};
 use rstest::rstest;
 
+#[cfg(feature = "format")]
+use super::tokens;
 use super::{
     Grammar, Grammars, LINKED_TABLES, LinkKey, Reason, bytes, linked_table, static_grammar,
 };
@@ -526,7 +528,7 @@ fn every_engine_grammar_writes_rust_that_parses() {
             continue;
         }
         let grammar = Grammar::from_json(&fs::read_to_string(&path).unwrap()).unwrap();
-        let file = super::tokens::static_file(grammar);
+        let file = tokens::static_file(grammar);
         assert!(syn::parse2::<syn::File>(file).is_ok(), "{}", path.display());
         grammars += 1;
     }

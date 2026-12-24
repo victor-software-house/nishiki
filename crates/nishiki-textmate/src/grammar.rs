@@ -11,9 +11,10 @@ mod bytes;
 mod tokens;
 
 use std::collections::HashMap;
+use std::error::Error as StdError;
 use std::hash::{Hash, Hasher};
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
-use std::{error, fmt, mem, ptr};
+use std::{fmt, mem, ptr};
 
 use nishiki_core::__internal::arena::Arena;
 use nishiki_core::__internal::highlighter::{LinkableSyntax, SealedSyntax, lex_line};
@@ -328,8 +329,8 @@ impl fmt::Display for GrammarError {
     }
 }
 
-impl error::Error for GrammarError {
-    fn source(&self) -> Option<&(dyn error::Error + 'static)> {
+impl StdError for GrammarError {
+    fn source(&self) -> Option<&(dyn StdError + 'static)> {
         match &self.0 {
             Reason::Compile(error) => Some(error),
             Reason::Link(error) => Some(error),

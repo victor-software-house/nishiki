@@ -14,7 +14,7 @@
 
 use std::sync::Mutex;
 
-use regex_automata::meta::{self, Cache};
+use regex_automata::meta::{self, Cache, Config, Regex};
 use regex_automata::util::prefilter::Prefilter;
 use regex_automata::{Input, MatchKind};
 use regex_syntax::hir::literal::{ExtractKind, Extractor, Seq};
@@ -28,7 +28,7 @@ use crate::table::Cells;
 pub(crate) struct Scanner {
     /// The list's rules, in the order of the grammar.
     pub(crate) rules: &'static [usize],
-    meta: Option<meta::Regex>,
+    meta: Option<Regex>,
     /// The list position of each pattern of the automaton.
     set: Vec<usize>,
     /// The positions in the list searched one by one.
@@ -75,8 +75,8 @@ enum Prefixes {
 /// million instructions on CMake's first token.
 /// The lazy DFA's cache contains at most `dfa_cache` bytes, the grammar's
 /// [`Grammar::dfa_cache`](crate::table::Grammar::dfa_cache).
-fn compile(hirs: &[&Hir], dfa_cache: usize) -> Result<meta::Regex, Box<meta::BuildError>> {
-    let config = meta::Config::new()
+fn compile(hirs: &[&Hir], dfa_cache: usize) -> Result<Regex, Box<meta::BuildError>> {
+    let config = Config::new()
         .match_kind(MatchKind::LeftmostFirst)
         .nfa_size_limit(Some(1 << 24))
         .hybrid_cache_capacity(dfa_cache);
@@ -84,7 +84,7 @@ fn compile(hirs: &[&Hir], dfa_cache: usize) -> Result<meta::Regex, Box<meta::Bui
         Prefixes::Literals => config,
         Prefixes::Extracted(prefilter) => config.auto_prefilter(false).prefilter(prefilter),
     };
-    meta::Regex::builder()
+    Regex::builder()
         .configure(config)
         .build_many_from_hir(hirs)
         .map_err(Box::new)
