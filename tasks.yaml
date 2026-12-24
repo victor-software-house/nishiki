@@ -441,7 +441,7 @@ queue:
       - Callgrind shows no benchmark more than 0.5% slower than its base, or the reason is recorded.
     notes:
       - 'The TOML lexer shows the pattern for line bytes: self.at(i) for a byte, and self.rest(p) for the text from a place.'
-      - It cost TOML 0.49% more instructions, and 0.005% over all 146 benchmarks.
+      - A loop over self.at(i) costs more than an indexed one. Where a loop looks for a byte, search the slice from self.rest(p) instead.
       - Clippy counts 991 findings in library code, most of them in nishiki-langs.
       - About 80 read fixed tables and 50 are in the grammar.rs files that one codegen writer produces. Those need a pattern of their own.
       - The update to templates v0.0.253 denies this lint, so it waits for this task.
