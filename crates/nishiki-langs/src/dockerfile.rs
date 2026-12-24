@@ -117,7 +117,7 @@ struct Lexer<'a> {
 impl Lexer<'_> {
     fn run(&mut self, start: usize, steps: Steps) -> Finished {
         let len = self.bytes.len();
-        let mut text = RulesLine::new(self.bytes, &steps);
+        let text = RulesLine::new(self.bytes, &steps);
         let mut pos = start;
         if start == 0
             && Rule::from_code(self.frame.rule) == Rule::Top

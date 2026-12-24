@@ -43,6 +43,7 @@ fn leading_digits(text: &str) -> (&str, &str) {
 /// vscode-textmate's `escapeRegExpCharacters` escapes it.
 ///
 /// Back-references to other group numbers stay as written.
+#[must_use]
 pub fn fill_begin_backref(source: &str, group: usize, text: &str) -> String {
     let mut out = String::with_capacity(source.len() + text.len());
     let mut rest = source;

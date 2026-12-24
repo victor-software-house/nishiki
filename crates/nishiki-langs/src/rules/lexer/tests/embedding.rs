@@ -61,6 +61,11 @@ use crate::rules::{Embedding, Embeds, FnHalt, ParentTextEnd};
     feature = "lang-rust"
 ))]
 use crate::scope::TABLES;
+#[cfg(any(
+    feature = "lang-javascript",
+    feature = "lang-html",
+    feature = "lang-rust"
+))]
 use crate::scratch::Scratch as CrateScratch;
 
 /// The halt of the rules of [`Named`] that embed.

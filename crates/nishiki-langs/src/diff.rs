@@ -63,7 +63,7 @@ pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished 
     }
     let base = cx.arena.frame(state).stack;
     let steps = Steps::new(cx.limits, bytes.len() - start);
-    let mut text = RulesLine::new(bytes, &steps);
+    let text = RulesLine::new(bytes, &steps);
     let mut pos = start;
     let mut emit = Emit {
         arena: cx.arena,

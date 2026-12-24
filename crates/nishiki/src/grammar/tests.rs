@@ -1,6 +1,14 @@
 //! Hand-off integration tests between `nishiki_textmate::Grammar` and compiled
 //! [`Language`](crate::Language) lexers.
 
+#[cfg(any(
+    feature = "lang-diff",
+    feature = "lang-css",
+    feature = "lang-javascript",
+    feature = "lang-coffee",
+    feature = "lang-make",
+    feature = "lang-less"
+))]
 use indoc::indoc;
 #[cfg(feature = "lang-diff")]
 use nishiki_textmate::__internal::Reason;

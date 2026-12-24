@@ -154,7 +154,7 @@ struct Lexer<'a> {
 impl Lexer<'_> {
     fn run(&mut self, start: usize, steps: Steps) -> Finished {
         let len = self.bytes.len();
-        let mut text = RulesLine::new(self.bytes, &steps);
+        let text = RulesLine::new(self.bytes, &steps);
         let mut slots = Slots::UNKNOWN;
         let mut pos = start;
         while pos < len {
@@ -165,7 +165,7 @@ impl Lexer<'_> {
             }
             let from = pos;
             pos = match Rule::from_code(self.frame.rule) {
-                Rule::Top => self.top(&mut text, &mut slots, pos),
+                Rule::Top => self.top(&text, &mut slots, pos),
                 Rule::Single => self.string(pos, Quote::Single),
                 Rule::Double => self.string(pos, Quote::Double),
             };
