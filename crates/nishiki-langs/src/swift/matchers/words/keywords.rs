@@ -27,7 +27,7 @@ const KEYWORDS_AT21: &[&[u8]] = &[b"Self", b"self", b"super"];
 impl Lexer<'_> {
     /// `(?<!\.)\b(?:if|else|guard|where|switch|case|default|fallthrough)\b`,
     /// for `KeywordsAt0`.
-    pub(in crate::swift) fn rx_keywords_at_0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_keywords_at_0(&self, p: usize) -> Option<usize> {
         if self.prev_is(p, b'.') {
             return None;
         }
@@ -36,7 +36,7 @@ impl Lexer<'_> {
 
     /// `(?<!\.)\b(?:continue|break|fallthrough|return|yield)\b`, for
     /// `KeywordsAt1`.
-    pub(in crate::swift) fn rx_keywords_at_1(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_keywords_at_1(&self, p: usize) -> Option<usize> {
         if self.prev_is(p, b'.') {
             return None;
         }
@@ -44,7 +44,7 @@ impl Lexer<'_> {
     }
 
     /// `(?<!\.)\b(?:while|for|in|each)\b`, for `KeywordsAt2`.
-    pub(in crate::swift) fn rx_keywords_at_2(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_keywords_at_2(&self, p: usize) -> Option<usize> {
         if self.prev_is(p, b'.') {
             return None;
         }
@@ -52,7 +52,7 @@ impl Lexer<'_> {
     }
 
     /// `` \bany\b(?=\s*`?[_\p{L}]) ``, for `KeywordsAt4`.
-    pub(in crate::swift) fn rx_keywords_at_4(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_keywords_at_4(&self, p: usize) -> Option<usize> {
         let end = self.keyword(p, b"any")?;
         self.ahead_ident(self.space_end(end)).then_some(end)
     }
@@ -70,7 +70,7 @@ impl Lexer<'_> {
     }
 
     /// `(?<!\.)\bdefer\b`, for `KeywordsAt6`.
-    pub(in crate::swift) fn rx_keywords_at_6(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_keywords_at_6(&self, p: usize) -> Option<usize> {
         if self.prev_is(p, b'.') {
             return None;
         }
@@ -99,7 +99,7 @@ impl Lexer<'_> {
     }
 
     /// `(?<!\.)\b(?:catch|throw|try)\b|\btry[!?]\B`, for `KeywordsAt8`.
-    pub(in crate::swift) fn rx_keywords_at_8(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_keywords_at_8(&self, p: usize) -> Option<usize> {
         if !self.prev_is(p, b'.') {
             const WORDS: &[&[u8]] = &[b"catch", b"throw", b"try"];
             if let Some(end) = self.listed(p, WORDS) {
@@ -114,7 +114,7 @@ impl Lexer<'_> {
     }
 
     /// `(?<!\.)\b(?:|re)throws\b`, for `KeywordsAt9`.
-    pub(in crate::swift) fn rx_keywords_at_9(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_keywords_at_9(&self, p: usize) -> Option<usize> {
         if self.prev_is(p, b'.') {
             return None;
         }
@@ -148,7 +148,7 @@ impl Lexer<'_> {
     }
 
     /// `(?<!\.)\b(?:super|self|Self)\b`, for `KeywordsAt21`.
-    pub(in crate::swift) fn rx_keywords_at_21(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_keywords_at_21(&self, p: usize) -> Option<usize> {
         if self.prev_is(p, b'.') {
             return None;
         }
@@ -157,7 +157,7 @@ impl Lexer<'_> {
 
     /// `(?:\B#(?:file|filePath|fileID|line|column|function|dsohandle|isolation)|\b__(?:FILE|LINE|COLUMN|FUNCTION|DSO_HANDLE)__)\b`,
     /// for `KeywordsAt22`.
-    pub(in crate::swift) fn rx_keywords_at_22(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_keywords_at_22(&self, p: usize) -> Option<usize> {
         const HASHED: &[&[u8]] = &[
             b"column",
             b"dsohandle",
@@ -189,7 +189,7 @@ impl Lexer<'_> {
     }
 
     /// `(?<!\.)\bimport\b`, for `KeywordsAt23`.
-    pub(in crate::swift) fn rx_keywords_at_23(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_keywords_at_23(&self, p: usize) -> Option<usize> {
         if self.prev_is(p, b'.') {
             return None;
         }
@@ -197,7 +197,7 @@ impl Lexer<'_> {
     }
 
     /// `` (?<!\.)\bconsume(?=\s+`?[_\p{L}]) ``, for `KeywordsAt24`.
-    pub(in crate::swift) fn rx_keywords_at_24(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_keywords_at_24(&self, p: usize) -> Option<usize> {
         if self.prev_is(p, b'.') || !self.boundary(p) {
             return None;
         }
@@ -206,7 +206,7 @@ impl Lexer<'_> {
     }
 
     /// `` (?<!\.)\bcopy(?=\s+`?[_\p{L}]) ``, for `KeywordsAt25`.
-    pub(in crate::swift) fn rx_keywords_at_25(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_keywords_at_25(&self, p: usize) -> Option<usize> {
         if self.prev_is(p, b'.') || !self.boundary(p) {
             return None;
         }

@@ -35,7 +35,7 @@ impl Lexer<'_> {
     /// `(?=[;}])|(?!\G)(?!/[*/])(?=[^,\s])`, for
     /// `DeclarationsTypeEnumEnumCaseClauseEnd`.
     pub(in crate::swift) fn rx_declarations_type_enum_enum_case_clause_end(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         (self.at_in(p, b";}") || self.case_continues(p)).then_some(p)
@@ -43,7 +43,7 @@ impl Lexer<'_> {
 
     /// `(?<=\))|(?![(=])`, for `DeclarationsTypeEnumEnumCaseEnd`.
     pub(in crate::swift) fn rx_declarations_type_enum_enum_case_end(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         (self.prev_is(p, b')') || !self.at_in(p, b"(=")).then_some(p)
@@ -97,7 +97,7 @@ impl Lexer<'_> {
     /// `ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt1End`,
     /// `ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt2End`.
     pub(in crate::swift) fn rx_declarations_type_enum_associated_values_at_1_end(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.at_in(p, b"]),").then_some(p)
@@ -122,7 +122,7 @@ impl Lexer<'_> {
     /// `(?![]),])(?=\S)`, for `DeclarationsTypeEnumAssociatedValuesAt3`,
     /// `ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt2`.
     pub(in crate::swift) fn rx_declarations_type_enum_associated_values_at_3(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         (p < self.lim() && !self.at_in(p, b"]),") && self.space_at(p) == 0).then_some(p)
@@ -145,7 +145,7 @@ impl Lexer<'_> {
     /// The third member already contains the first two.
     /// So the class is the case clause's lookahead.
     pub(in crate::swift) fn rx_declarations_type_enum_more_cases_end(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.case_continues(p).then_some(p)

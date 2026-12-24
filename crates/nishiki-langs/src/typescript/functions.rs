@@ -240,7 +240,7 @@ impl<const D: u8> Lexer<'_, D> {
         self.parameter_like(p, ParameterStyle::Parameter)
     }
 
-    fn fin_ws(&mut self, e: usize) -> usize {
+    fn fin_ws(&self, e: usize) -> usize {
         self.ws(e)
     }
 

@@ -208,7 +208,7 @@ impl Lexer<'_> {
     /// Front matter's closing rule applies last, so on the first line that
     /// it would close, the front matter begins instead.
     fn try_end(
-        &mut self,
+        &self,
         end: End,
         container: Container,
         start: usize,

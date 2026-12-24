@@ -143,7 +143,7 @@ impl<'a> Line<'a> {
     }
 
     /// The end of the white space run from `i`.
-    fn spaces(&mut self, mut i: usize) -> usize {
+    fn spaces(&self, mut i: usize) -> usize {
         let from = i;
         while let width @ 1.. = self.space_at(i) {
             i += width;
@@ -166,7 +166,7 @@ impl<'a> Line<'a> {
     /// The first match from `from` is at the first `mark` byte.
     /// It is at the line's start instead when only tabs and spaces lie before
     /// the mark and the search starts there.
-    pub(super) fn comment(&mut self, from: usize, mark: CommentMark) -> Option<Hit> {
+    pub(super) fn comment(&self, from: usize, mark: CommentMark) -> Option<Hit> {
         let rest = self.s.get(from..)?;
         let at = from + memchr(mark.byte(), rest)?;
         self.steps.spend(at - from);
@@ -191,7 +191,7 @@ impl<'a> Line<'a> {
     /// character.
     /// So only whole runs are tried.
     /// The key starts at the first position of the run that has a `\b`.
-    pub(super) fn key(&mut self, from: usize) -> Option<Hit> {
+    pub(super) fn key(&self, from: usize) -> Option<Hit> {
         let len = self.s.len();
         let mut i = from;
         loop {
@@ -225,7 +225,7 @@ impl<'a> Line<'a> {
     }
 
     /// `^(\[)(.*?)(])`: the first `]` of a line that starts with `[`.
-    pub(super) fn section(&mut self) -> Option<Hit> {
+    pub(super) fn section(&self) -> Option<Hit> {
         if self.s.first() != Some(&b'[') {
             return None;
         }
@@ -235,7 +235,7 @@ impl<'a> Line<'a> {
     }
 
     /// The first `quote` at or after `from`.
-    pub(super) fn quote(&mut self, from: usize, quote: Quote) -> Option<Hit> {
+    pub(super) fn quote(&self, from: usize, quote: Quote) -> Option<Hit> {
         let rest = self.s.get(from..)?;
         let at = from + memchr(quote.byte(), rest)?;
         self.steps.spend(at - from);

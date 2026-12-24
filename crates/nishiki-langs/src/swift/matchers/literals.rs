@@ -45,12 +45,12 @@ pub(in crate::swift) struct Memo {
 
 impl Lexer<'_> {
     /// `\bnil\b`, for `LiteralsAt3`.
-    pub(in crate::swift) fn rx_literals_at_3(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_literals_at_3(&self, p: usize) -> Option<usize> {
         self.keyword(p, b"nil")
     }
 
     /// `\B#((?:color|image|file)Literal)\b`, for `LiteralsAt4`.
-    pub(in crate::swift) fn rx_literals_at_4(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_literals_at_4(&self, p: usize) -> Option<usize> {
         if self.boundary(p) {
             return None;
         }
@@ -62,7 +62,7 @@ impl Lexer<'_> {
     }
 
     /// `\B#externalMacro\b`, for `LiteralsAt5`.
-    pub(in crate::swift) fn rx_literals_at_5(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_literals_at_5(&self, p: usize) -> Option<usize> {
         if self.boundary(p) {
             return None;
         }
@@ -71,7 +71,7 @@ impl Lexer<'_> {
     }
 
     /// `\B#keyPath\b`, for `LiteralsAt6`.
-    pub(in crate::swift) fn rx_literals_at_6(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_literals_at_6(&self, p: usize) -> Option<usize> {
         if self.boundary(p) {
             return None;
         }

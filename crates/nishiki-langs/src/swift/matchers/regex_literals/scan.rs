@@ -48,7 +48,7 @@ impl Lexer<'_> {
 
     /// `/\1`, for `LiteralsRegularExpressionLiteralAt0End`.
     pub(in crate::swift) fn rx_literals_regular_expression_literal_at_0_end(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         if self.at(p) != b'/' {
@@ -183,7 +183,7 @@ impl Lexer<'_> {
     /// A scan that passes through many items leaves its path in the memo.
     /// A later start of the same literal kind that lands on that path ends
     /// the same way.
-    fn contents_end(&mut self, start: usize, key: usize, hashes: &[u8]) -> Option<usize> {
+    fn contents_end(&self, start: usize, key: usize, hashes: &[u8]) -> Option<usize> {
         if let Some(scan) = self.x.regex_literals.scan.get()
             && scan.key == key
             && scan.start == start

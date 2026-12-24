@@ -55,7 +55,7 @@ impl Lexer<'_> {
     }
 
     /// `^\2$`: the line that is the here document's name alone.
-    pub(in crate::ruby) fn assigned_heredoc_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn assigned_heredoc_end(&self, p: usize) -> Option<usize> {
         if p != 0 {
             return None;
         }
@@ -64,7 +64,7 @@ impl Lexer<'_> {
     }
 
     /// `^<<[-~]?[A-Z_a-z]\w*`
-    pub(in crate::ruby) fn heredoc_at_line_start(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn heredoc_at_line_start(&self, p: usize) -> Option<usize> {
         if p != 0 {
             return None;
         }
@@ -74,7 +74,7 @@ impl Lexer<'_> {
     }
 
     /// `$`
-    pub(in crate::ruby) fn line_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn line_end(&self, p: usize) -> Option<usize> {
         self.at_eol(p).then_some(p)
     }
 
@@ -104,7 +104,7 @@ impl Lexer<'_> {
     }
 
     /// `^\s*\6$`: the line that closes here documents.
-    pub(in crate::ruby) fn heredoc_openers_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn heredoc_openers_end(&self, p: usize) -> Option<usize> {
         if p != 0 {
             return None;
         }

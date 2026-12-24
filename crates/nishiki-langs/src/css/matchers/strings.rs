@@ -9,32 +9,32 @@ use crate::rules::{Chars, Lexer};
 )]
 impl<G: CssLike> Lexer<'_, G> {
     /// `/\*`
-    pub(in crate::css) fn comment_block(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn comment_block(&self, p: usize) -> Option<usize> {
         self.lit(p, b"/*")
     }
 
     /// `\*/`
-    pub(in crate::css) fn comment_block_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn comment_block_end(&self, p: usize) -> Option<usize> {
         self.lit(p, b"*/")
     }
 
     /// `\\\h{1,6}`
-    pub(in crate::css) fn escapes_at0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn escapes_at0(&self, p: usize) -> Option<usize> {
         self.hex_escape_end(p)
     }
 
     /// `\\$\s*`: a backslash that ends the line, and the line feed.
-    pub(in crate::css) fn escapes_at1(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn escapes_at1(&self, p: usize) -> Option<usize> {
         (self.s.get(p) == Some(&b'\\') && p + 1 == self.lim()).then(|| self.spaces(p + 1))
     }
 
     /// `^(?<!\G)`: the start of a line that is not where `\G` is.
-    pub(in crate::css) fn escapes_at1_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn escapes_at1_end(&self, p: usize) -> Option<usize> {
         (p == 0 && !(self.g && p == self.pos)).then_some(p)
     }
 
     /// `\\.`
-    pub(in crate::css) fn escapes_at2(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn escapes_at2(&self, p: usize) -> Option<usize> {
         (self.s.get(p) == Some(&b'\\') && p + 1 < self.lim()).then(|| self.char_end(p + 1))
     }
 
@@ -81,37 +81,37 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `"`
-    pub(in crate::css) fn string_at0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn string_at0(&self, p: usize) -> Option<usize> {
         self.quote(p, b'"')
     }
 
     /// `"|(?<!\\)(?=$|\n)`
-    pub(in crate::css) fn string_at0_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn string_at0_end(&self, p: usize) -> Option<usize> {
         self.string_closing(p, b'"')
     }
 
     /// `(?:\G|^)(?=(?:[^"\\]|\\.)+$)`
-    pub(in crate::css) fn string_at0_at0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn string_at0_at0(&self, p: usize) -> Option<usize> {
         self.string_unclosed(p, b'"')
     }
 
     /// `$`
-    pub(in crate::css) fn string_at0_at0_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn string_at0_at0_end(&self, p: usize) -> Option<usize> {
         self.at_eol(p).then_some(p)
     }
 
     /// `'`
-    pub(in crate::css) fn string_at1(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn string_at1(&self, p: usize) -> Option<usize> {
         self.quote(p, b'\'')
     }
 
     /// `'|(?<!\\)(?=$|\n)`
-    pub(in crate::css) fn string_at1_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn string_at1_end(&self, p: usize) -> Option<usize> {
         self.string_closing(p, b'\'')
     }
 
     /// `(?:\G|^)(?=(?:[^'\\]|\\.)+$)`
-    pub(in crate::css) fn string_at1_at0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn string_at1_at0(&self, p: usize) -> Option<usize> {
         self.string_unclosed(p, b'\'')
     }
 }

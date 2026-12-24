@@ -73,7 +73,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `\A﻿?(?i:(?=\s*@charset\b))`: the start of the document.
-    pub(in crate::css) fn at_rules_at0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn at_rules_at0(&self, p: usize) -> Option<usize> {
         if p != 0 || !self.first_line {
             return None;
         }
@@ -84,7 +84,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `;|(?=$)`
-    pub(in crate::css) fn at_rules_at0_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn at_rules_at0_end(&self, p: usize) -> Option<usize> {
         self.lit(p, b";").or_else(|| self.at_eol(p).then_some(p))
     }
 
@@ -181,12 +181,12 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `"|$`
-    pub(in crate::css) fn at_rules_at0_at2_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn at_rules_at0_at2_end(&self, p: usize) -> Option<usize> {
         self.lit(p, br#"""#).or_else(|| self.at_eol(p).then_some(p))
     }
 
     /// `(?:\G|^)(?=[^"]+$)`
-    pub(in crate::css) fn at_rules_at0_at2_at0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn at_rules_at0_at2_at0(&self, p: usize) -> Option<usize> {
         let anchored = self.at_anchor(p) || p == 0;
         (anchored && self.find(Find::Quote, p).is_none()).then_some(p)
     }
@@ -207,12 +207,12 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `;`
-    pub(in crate::css) fn at_rules_at1_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn at_rules_at1_end(&self, p: usize) -> Option<usize> {
         self.lit(p, b";")
     }
 
     /// `\G\s*(?=/\*)`
-    pub(in crate::css) fn at_rules_at1_at0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn at_rules_at1_at0(&self, p: usize) -> Option<usize> {
         if !self.at_anchor(p) {
             return None;
         }
@@ -221,12 +221,12 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `(?<=\*/)\s*`
-    pub(in crate::css) fn at_rules_at1_at0_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn at_rules_at1_at0_end(&self, p: usize) -> Option<usize> {
         (p >= 2 && self.text(p - 2, p) == b"*/").then(|| self.spaces(p))
     }
 
     /// `\s+`
-    pub(in crate::css) fn at_rules_at1_at3(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn at_rules_at1_at3(&self, p: usize) -> Option<usize> {
         let end = self.spaces(p);
         (end > p).then_some(end)
     }
@@ -240,7 +240,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `(?!\G)`
-    pub(in crate::css) fn at_rules_at2_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn at_rules_at2_end(&self, p: usize) -> Option<usize> {
         (!self.at_anchor(p)).then_some(p)
     }
 
@@ -285,7 +285,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `(?<=})`
-    pub(in crate::css) fn font_features_at0_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn font_features_at0_end(&self, p: usize) -> Option<usize> {
         (p > 0 && self.s.get(p - 1) == Some(&b'}')).then_some(p)
     }
 
@@ -318,12 +318,12 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `(?i)(?=@media([(\s]|/\*|$))`
-    pub(in crate::css) fn at_rules_at4(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn at_rules_at4(&self, p: usize) -> Option<usize> {
         self.at_ahead(p, "media", b"(")
     }
 
     /// `(?<=})(?!\G)`
-    pub(in crate::css) fn at_rules_at4_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn at_rules_at4_end(&self, p: usize) -> Option<usize> {
         self.after_brace_not_anchor(p).then_some(p)
     }
 
@@ -333,7 +333,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `(?i)(?=@counter-style(["';{\s]|/\*|$))`
-    pub(in crate::css) fn at_rules_at5(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn at_rules_at5(&self, p: usize) -> Option<usize> {
         self.at_ahead(p, "counter-style", br#""';{"#)
     }
 
@@ -343,13 +343,13 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `(?=\s*\{)`
-    pub(in crate::css) fn at_rules_at5_at0_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn at_rules_at5_at0_end(&self, p: usize) -> Option<usize> {
         let after = self.spaces(p);
         (self.at(after) == b'{' && after < self.lim()).then_some(p)
     }
 
     /// `(?i)(?=@document(["';{\s]|/\*|$))`
-    pub(in crate::css) fn at_rules_at6(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn at_rules_at6(&self, p: usize) -> Option<usize> {
         self.at_ahead(p, "document", br#""';{"#)
     }
 
@@ -375,7 +375,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `(?i)(?=@(?:-(?:webkit|moz|o|ms)-)?keyframes(["';{\s]|/\*|$))`
-    pub(in crate::css) fn at_rules_at7(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn at_rules_at7(&self, p: usize) -> Option<usize> {
         let end = self.keyframes_word(p)?;
         self.at_follows(end, br#""';{"#).then_some(p)
     }
@@ -416,12 +416,12 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `(?i)(?=@supports([(\s]|/\*|$))`
-    pub(in crate::css) fn at_rules_at8(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn at_rules_at8(&self, p: usize) -> Option<usize> {
         self.at_ahead(p, "supports", b"(")
     }
 
     /// `(?<=})(?!\G)|(?=;)`
-    pub(in crate::css) fn at_rules_at8_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn at_rules_at8_end(&self, p: usize) -> Option<usize> {
         (self.after_brace_not_anchor(p) || (self.at(p) == b';' && p < self.lim())).then_some(p)
     }
 
@@ -431,12 +431,12 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `(?i)(?=@layer(?:[;{\s]|/\*|$))`
-    pub(in crate::css) fn at_rules_at9(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn at_rules_at9(&self, p: usize) -> Option<usize> {
         self.at_ahead(p, "layer", b";{")
     }
 
     /// `(?<=})(?!\G)|;`
-    pub(in crate::css) fn at_rules_at9_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn at_rules_at9_end(&self, p: usize) -> Option<usize> {
         if self.after_brace_not_anchor(p) {
             return Some(p);
         }
@@ -469,7 +469,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `(?=\s*[;@{])`
-    pub(in crate::css) fn at_rules_at10_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn at_rules_at10_end(&self, p: usize) -> Option<usize> {
         let after = self.spaces(p);
         (matches!(self.at(after), b';' | b'@' | b'{') && after < self.lim()).then_some(p)
     }
@@ -495,7 +495,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `;|(?=[@{])`
-    pub(in crate::css) fn at_rules_at13_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn at_rules_at13_end(&self, p: usize) -> Option<usize> {
         self.lit(p, b";")
             .or_else(|| (matches!(self.at(p), b'@' | b'{') && p < self.lim()).then_some(p))
     }
@@ -526,7 +526,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `(?i)(?=@[-\w]+[^;]+;s*$)`
-    pub(in crate::css) fn at_rules_at14(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn at_rules_at14(&self, p: usize) -> Option<usize> {
         self.lit(p, b"@")?;
         if !self.wordish_at(p + 1) {
             return None;
@@ -539,7 +539,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `(?<=;)(?!\G)`
-    pub(in crate::css) fn at_rules_at14_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn at_rules_at14_end(&self, p: usize) -> Option<usize> {
         (p > 0 && self.s.get(p - 1) == Some(&b';') && !self.at_anchor(p)).then_some(p)
     }
 
@@ -556,7 +556,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `(?i)(?=@[-\w]+([({\s]|/\*|$))`
-    pub(in crate::css) fn at_rules_at15(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn at_rules_at15(&self, p: usize) -> Option<usize> {
         self.lit(p, b"@")?;
         let end = self.wordish_run(p + 1);
         (end > p + 1 && self.at_follows(end, b"({")).then_some(p)

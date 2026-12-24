@@ -86,7 +86,7 @@ impl Lexer<'_> {
     }
 
     /// `(?<!\.)\b(?:associatedtype|operator|typealias)\b`, for `KeywordsAt12`.
-    pub(in crate::swift) fn rx_keywords_at_12(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_keywords_at_12(&self, p: usize) -> Option<usize> {
         if self.prev_is(p, b'.') {
             return None;
         }
@@ -94,50 +94,47 @@ impl Lexer<'_> {
     }
 
     /// `` (?<!\.)\b(class)\b(?=\s*`?[_\p{L}]) ``, for `KeywordsAt13Class`.
-    pub(in crate::swift) fn rx_keywords_at_13_class(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_keywords_at_13_class(&self, p: usize) -> Option<usize> {
         self.declaration_keyword(p, b"class")
     }
 
     /// `` (?<!\.)\b(enum)\b(?=\s*`?[_\p{L}]) ``, for `KeywordsAt13Enum`.
-    pub(in crate::swift) fn rx_keywords_at_13_enum(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_keywords_at_13_enum(&self, p: usize) -> Option<usize> {
         self.declaration_keyword(p, b"enum")
     }
 
     /// `` (?<!\.)\b(extension)\b(?=\s*`?[_\p{L}]) ``, for
     /// `KeywordsAt13Extension`.
-    pub(in crate::swift) fn rx_keywords_at_13_extension(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_keywords_at_13_extension(&self, p: usize) -> Option<usize> {
         self.declaration_keyword(p, b"extension")
     }
 
     /// `` (?<!\.)\b(precedencegroup)\b(?=\s*`?[_\p{L}]) ``, for
     /// `KeywordsAt13Precedencegroup`.
-    pub(in crate::swift) fn rx_keywords_at_13_precedencegroup(
-        &mut self,
-        p: usize,
-    ) -> Option<usize> {
+    pub(in crate::swift) fn rx_keywords_at_13_precedencegroup(&self, p: usize) -> Option<usize> {
         self.declaration_keyword(p, b"precedencegroup")
     }
 
     /// `` (?<!\.)\b(protocol)\b(?=\s*`?[_\p{L}]) ``, for
     /// `KeywordsAt13Protocol`.
-    pub(in crate::swift) fn rx_keywords_at_13_protocol(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_keywords_at_13_protocol(&self, p: usize) -> Option<usize> {
         self.declaration_keyword(p, b"protocol")
     }
 
     /// `` (?<!\.)\b(struct)\b(?=\s*`?[_\p{L}]) ``, for `KeywordsAt13Struct`.
-    pub(in crate::swift) fn rx_keywords_at_13_struct(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_keywords_at_13_struct(&self, p: usize) -> Option<usize> {
         self.declaration_keyword(p, b"struct")
     }
 
     /// `` (?<!\.)\b(actor)\b(?=\s*`?[_\p{L}]) ``, for `KeywordsAt13Actor`.
-    pub(in crate::swift) fn rx_keywords_at_13_actor(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_keywords_at_13_actor(&self, p: usize) -> Option<usize> {
         self.declaration_keyword(p, b"actor")
     }
 
     /// `(?<!\.)\b(?:
     /// inout|static|final|lazy|mutating|nonmutating|optional|indirect|required|override|dynamic|convenience|infix|prefix|postfix|distributed|borrowing|consuming)\
     /// b`, for `KeywordsAt14`.
-    pub(in crate::swift) fn rx_keywords_at_14(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_keywords_at_14(&self, p: usize) -> Option<usize> {
         if self.prev_is(p, b'.') {
             return None;
         }
@@ -145,7 +142,7 @@ impl Lexer<'_> {
     }
 
     /// `(?<!\.)\bnonisolated(?:\(nonsending\)|\b)`, for `KeywordsAt15`.
-    pub(in crate::swift) fn rx_keywords_at_15(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_keywords_at_15(&self, p: usize) -> Option<usize> {
         if self.prev_is(p, b'.') || !self.boundary(p) {
             return None;
         }
@@ -159,7 +156,7 @@ impl Lexer<'_> {
     /// `\binit[!?]|\binit\b|(?<!\.)\b(?:
     /// func|deinit|subscript|didSet|set|willSet|yielding\s+borrow|yielding\
     /// s+mutate)\b`, for `KeywordsAt16`.
-    pub(in crate::swift) fn rx_keywords_at_16(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_keywords_at_16(&self, p: usize) -> Option<usize> {
         if self.boundary(p)
             && let Some(end) = self.lit(p, b"init")
         {
@@ -235,7 +232,7 @@ impl Lexer<'_> {
 
     /// `(?<!\.)\b(?:fileprivate|private|internal|public|open|package)\b`, for
     /// `KeywordsAt18`.
-    pub(in crate::swift) fn rx_keywords_at_18(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_keywords_at_18(&self, p: usize) -> Option<usize> {
         if self.prev_is(p, b'.') {
             return None;
         }
@@ -244,7 +241,7 @@ impl Lexer<'_> {
 
     /// `(?<!\.)\bunowned\((?:|un)safe\)|(?<!\.)\b(?:weak|unowned)\b`, for
     /// `KeywordsAt19`.
-    pub(in crate::swift) fn rx_keywords_at_19(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_keywords_at_19(&self, p: usize) -> Option<usize> {
         if self.prev_is(p, b'.') || !self.boundary(p) {
             return None;
         }

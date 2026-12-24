@@ -61,7 +61,7 @@ impl Lexer<'_> {
 
     /// `--|NAME`: two dashes, or a CSS name.
     #[inline(never)]
-    pub(super) fn dashes_or_name(&mut self, p: usize) -> Option<usize> {
+    pub(super) fn dashes_or_name(&self, p: usize) -> Option<usize> {
         self.lit(p, b"--")
             .or_else(|| self.name(p, Class::NameStart, Class::NameRest, Escape::Any))
     }

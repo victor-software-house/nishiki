@@ -260,13 +260,13 @@ impl Lexer<'_> {
     }
 
     /// `\d+`.
-    pub(super) fn selector_pseudo_class_at0_at1(&mut self, p: usize) -> Option<usize> {
+    pub(super) fn selector_pseudo_class_at0_at1(&self, p: usize) -> Option<usize> {
         let end = self.digit_end(p);
         (end > p).then_some(end)
     }
 
     /// `(?:(?<=\d)n|\b(n|even|odd))\b`.
-    pub(super) fn selector_pseudo_class_at0_at2(&mut self, p: usize) -> Option<usize> {
+    pub(super) fn selector_pseudo_class_at0_at2(&self, p: usize) -> Option<usize> {
         if self.at(p) == b'n'
             && self.char_before(p).is_some_and(classes::is_digit)
             && self.word_at(p + 1).is_none()

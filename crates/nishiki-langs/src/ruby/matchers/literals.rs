@@ -50,7 +50,7 @@ impl Lexer<'_> {
     /// or a `\b`, since the digits and `_` are all `\w`.
     /// Of the fraction, the whole run can take an exponent.
     /// The point alone can end at `\b` before a digit.
-    pub(in crate::ruby) fn number(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn number(&self, p: usize) -> Option<usize> {
         if self.word_before(p) {
             return None;
         }
@@ -117,7 +117,7 @@ impl Lexer<'_> {
 
     /// `(?<!\w)\?(\\(x\h{1,2}(?!\h)\b|0[0-7]{0,2}(?![0-7])\b|[^0CMx])|(\\
     /// [CM]-)+\w|[^\\\s])`: a character literal such as `?a` or `?\n`.
-    pub(in crate::ruby) fn character_literal(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn character_literal(&self, p: usize) -> Option<usize> {
         if self.word_before(p) || !self.byte_in(p, |b| b == b'?') {
             return None;
         }
@@ -169,7 +169,7 @@ impl Lexer<'_> {
     }
 
     /// `\\(?:[0-7]{1,3}|x[A-Fa-f\d]{1,2}|.)`
-    pub(in crate::ruby) fn escaped_char(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn escaped_char(&self, p: usize) -> Option<usize> {
         if !self.byte_in(p, |b| b == b'\\') {
             return None;
         }
@@ -198,13 +198,13 @@ impl Lexer<'_> {
     }
 
     /// `\\[chars]`: a backslash and one of `chars`.
-    pub(in crate::ruby) fn escaped_one_of(&mut self, p: usize, chars: &[u8]) -> Option<usize> {
+    pub(in crate::ruby) fn escaped_one_of(&self, p: usize, chars: &[u8]) -> Option<usize> {
         (self.byte_in(p, |b| b == b'\\') && self.byte_in(p + 1, |b| chars.contains(&b)))
             .then_some(p + 2)
     }
 
     /// `\\.`
-    pub(in crate::ruby) fn escaped_any(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn escaped_any(&self, p: usize) -> Option<usize> {
         (self.byte_in(p, |b| b == b'\\') && p + 1 < self.lim()).then(|| self.char_end(p + 1))
     }
 
@@ -245,7 +245,7 @@ impl Lexer<'_> {
     }
 
     /// `%[Qx]?open`
-    pub(in crate::ruby) fn percent_quoted(&mut self, p: usize, open: u8) -> Option<usize> {
+    pub(in crate::ruby) fn percent_quoted(&self, p: usize, open: u8) -> Option<usize> {
         let letter = self.lit(p, b"%")?;
         let at = letter + usize::from(self.byte_in(letter, |b| b == b'Q' || b == b'x'));
         self.byte_in(at, |b| b == open).then_some(at + 1)
@@ -255,7 +255,7 @@ impl Lexer<'_> {
     /// A delimiter that was the line feed lies outside the line's text.
     /// Its begin text is therefore empty, and the next line feed closes the
     /// literal.
-    pub(in crate::ruby) fn repeated_delimiter(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn repeated_delimiter(&self, p: usize) -> Option<usize> {
         if self.begin_text().is_empty() {
             return (p == self.lim() && self.at(p) == b'\n').then_some(p + 1);
         }
@@ -270,26 +270,26 @@ impl Lexer<'_> {
     }
 
     /// `\1[eimnosux]*`
-    pub(in crate::ruby) fn repeated_delimiter_flags(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn repeated_delimiter_flags(&self, p: usize) -> Option<usize> {
         let end = self.repeated_delimiter(p)?;
         Some(self.regexp_flags(end))
     }
 
     /// `close[eimnosux]*`
-    pub(in crate::ruby) fn close_with_flags(&mut self, p: usize, close: u8) -> Option<usize> {
+    pub(in crate::ruby) fn close_with_flags(&self, p: usize, close: u8) -> Option<usize> {
         self.byte_in(p, |b| b == close)
             .then(|| self.regexp_flags(p + 1))
     }
 
     /// `(?<!\()/=`
-    pub(in crate::ruby) fn divide_assign(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn divide_assign(&self, p: usize) -> Option<usize> {
         (!self.prev_is(p, b'('))
             .then(|| self.lit(p, b"/="))
             .flatten()
     }
 
     /// `(?<=\{)(\s+)`
-    pub(in crate::ruby) fn blanks_after_brace(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::ruby) fn blanks_after_brace(&self, p: usize) -> Option<usize> {
         if !self.prev_is(p, b'{') {
             return None;
         }

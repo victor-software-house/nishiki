@@ -73,7 +73,7 @@ impl Lexer<'_> {
     /// document's outer rule opens, before its opener.
     #[inline(never)]
     pub(in crate::ruby) fn embedded_heredoc_ahead(
-        &mut self,
+        &self,
         p: usize,
         names: &[&[u8]],
     ) -> Option<usize> {
@@ -82,7 +82,7 @@ impl Lexer<'_> {
 
     /// ``(?><<[-~]?(["'`]?)((?:[_\w]+_|)NAME)\b\1)``: the opener.
     #[inline(never)]
-    pub(in crate::ruby) fn embedded_heredoc(&mut self, p: usize, names: &[&[u8]]) -> Option<usize> {
+    pub(in crate::ruby) fn embedded_heredoc(&self, p: usize, names: &[&[u8]]) -> Option<usize> {
         self.embedded_opener(p, names)
     }
 
@@ -93,11 +93,7 @@ impl Lexer<'_> {
 
     /// `^\s*((?:[_\w]+_|)NAME)$\n?`: the line that closes the here document.
     #[inline(never)]
-    pub(in crate::ruby) fn embedded_heredoc_end(
-        &mut self,
-        p: usize,
-        names: &[&[u8]],
-    ) -> Option<usize> {
+    pub(in crate::ruby) fn embedded_heredoc_end(&self, p: usize, names: &[&[u8]]) -> Option<usize> {
         if p != 0 {
             return None;
         }
@@ -109,7 +105,7 @@ impl Lexer<'_> {
     /// until one applies only its name.
     #[inline(never)]
     pub(in crate::ruby) fn embedded_heredoc_goes_on(
-        &mut self,
+        &self,
         p: usize,
         names: &[&[u8]],
     ) -> Option<usize> {

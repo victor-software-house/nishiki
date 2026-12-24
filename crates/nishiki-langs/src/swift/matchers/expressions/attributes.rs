@@ -142,7 +142,7 @@ impl Lexer<'_> {
     }
 
     /// `(?!\G\()`, for `AttributesAt2End`.
-    pub(in crate::swift) fn rx_attributes_at_2_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_attributes_at_2_end(&self, p: usize) -> Option<usize> {
         (!(self.g && p == self.pos && self.at(p) == b'(')).then_some(p)
     }
 

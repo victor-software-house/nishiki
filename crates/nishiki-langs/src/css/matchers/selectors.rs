@@ -58,7 +58,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `/deep/|>>>`
-    pub(in crate::css) fn combinator_invalid(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn combinator_invalid(&self, p: usize) -> Option<usize> {
         self.lit(p, b"/deep/").or_else(|| self.lit(p, b">>>"))
     }
 
@@ -128,24 +128,24 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// The begin of a selector, which is where one can start.
-    pub(in crate::css) fn selector(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn selector(&self, p: usize) -> Option<usize> {
         (self.selector_behind(p) && self.selector_start_ahead(p) && self.selector_not_property(p))
             .then_some(p)
     }
 
     /// `(?=\s*(?:[)/@{]|$))`
-    pub(in crate::css) fn selector_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn selector_end(&self, p: usize) -> Option<usize> {
         let after = self.spaces(p);
         (after > self.lim() || matches!(self.at(after), b')' | b'/' | b'@' | b'{')).then_some(p)
     }
 
     /// `,`
-    pub(in crate::css) fn commas(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn commas(&self, p: usize) -> Option<usize> {
         self.lit(p, b",")
     }
 
     /// `>>|[+>~]`
-    pub(in crate::css) fn combinators_at1(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn combinators_at1(&self, p: usize) -> Option<usize> {
         self.lit(p, b">>")
             .or_else(|| matches!(self.s.get(p), Some(b'+' | b'>' | b'~')).then_some(p + 1))
     }
@@ -196,7 +196,7 @@ impl<G: CssLike> Lexer<'_, G> {
 
     /// The tag names of the grammar's `tag-names`:
     /// `(?i)(?<![-:\w])(?:a|abbr|...)(?=[#\&)+,.:>\[{|~\s]|/\*|$)`.
-    pub(in crate::css) fn tag_names(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn tag_names(&self, p: usize) -> Option<usize> {
         if self.wordish_before(p) || self.char_before(p) == Some(':') {
             return None;
         }
@@ -208,12 +208,12 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `&`
-    pub(in crate::css) fn selector_innards_at6(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn selector_innards_at6(&self, p: usize) -> Option<usize> {
         self.lit(p, b"&")
     }
 
     /// `\*`
-    pub(in crate::css) fn selector_innards_at7(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn selector_innards_at7(&self, p: usize) -> Option<usize> {
         self.lit(p, b"*")
     }
 
@@ -321,12 +321,12 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `\[`
-    pub(in crate::css) fn selector_innards_at11(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn selector_innards_at11(&self, p: usize) -> Option<usize> {
         self.lit(p, b"[")
     }
 
     /// `]`
-    pub(in crate::css) fn selector_innards_at11_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn selector_innards_at11_end(&self, p: usize) -> Option<usize> {
         self.lit(p, b"]")
     }
 
@@ -397,7 +397,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `[$*^|~]?=`
-    pub(in crate::css) fn selector_innards_at11_at5(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn selector_innards_at11_at5(&self, p: usize) -> Option<usize> {
         if matches!(self.s.get(p), Some(b'$' | b'*' | b'^' | b'|' | b'~')) && self.at(p + 1) == b'='
         {
             return Some(p + 2);
@@ -406,7 +406,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `\|`
-    pub(in crate::css) fn selector_innards_at11_at6(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn selector_innards_at11_at6(&self, p: usize) -> Option<usize> {
         self.lit(p, b"|")
     }
 
@@ -459,7 +459,7 @@ impl<G: CssLike> Lexer<'_, G> {
 
     /// The custom element
     /// `(?<![-@\w])(?=[a-z]\w*-)(?:(?![A-Z])[-\w])+(?![-(\w])`.
-    pub(in crate::css) fn selector_innards_at15(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn selector_innards_at15(&self, p: usize) -> Option<usize> {
         if self.wordish_before(p) || self.char_before(p) == Some('@') {
             return None;
         }
@@ -579,7 +579,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `\)`
-    pub(in crate::css) fn functional_pseudo_classes_at0_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn functional_pseudo_classes_at0_end(&self, p: usize) -> Option<usize> {
         self.lit(p, b")")
     }
 
@@ -596,7 +596,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `(?<=[(,\s])[A-Za-z]+(-[0-9A-Za-z]*|\\(?:\h{1,6}|.))*(?=[),\s])`
-    pub(in crate::css) fn functional_pseudo_classes_at1_at0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn functional_pseudo_classes_at1_at0(&self, p: usize) -> Option<usize> {
         let behind =
             p > 0 && (matches!(self.s.get(p - 1), Some(b'(' | b',')) || self.space_before(p));
         if !behind {
@@ -621,10 +621,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `"`
-    pub(in crate::css) fn functional_pseudo_classes_at1_at1_end(
-        &mut self,
-        p: usize,
-    ) -> Option<usize> {
+    pub(in crate::css) fn functional_pseudo_classes_at1_at1_end(&self, p: usize) -> Option<usize> {
         self.lit(p, br#"""#)
     }
 
@@ -647,26 +644,17 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// The language ranges of a double-quoted string.
-    pub(in crate::css) fn functional_pseudo_classes_at1_at1_at1(
-        &mut self,
-        p: usize,
-    ) -> Option<usize> {
+    pub(in crate::css) fn functional_pseudo_classes_at1_at1_at1(&self, p: usize) -> Option<usize> {
         self.language_range(p, b'"')
     }
 
     /// `'`
-    pub(in crate::css) fn functional_pseudo_classes_at1_at2_end(
-        &mut self,
-        p: usize,
-    ) -> Option<usize> {
+    pub(in crate::css) fn functional_pseudo_classes_at1_at2_end(&self, p: usize) -> Option<usize> {
         self.lit(p, b"'")
     }
 
     /// The language ranges of a single-quoted string.
-    pub(in crate::css) fn functional_pseudo_classes_at1_at2_at1(
-        &mut self,
-        p: usize,
-    ) -> Option<usize> {
+    pub(in crate::css) fn functional_pseudo_classes_at1_at2_at1(&self, p: usize) -> Option<usize> {
         self.language_range(p, b'\'')
     }
 
@@ -689,7 +677,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `(?i)[-+]?(\d+n?|n)(\s*[-+]\s*\d+)?`
-    pub(in crate::css) fn functional_pseudo_classes_at3_at0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn functional_pseudo_classes_at3_at0(&self, p: usize) -> Option<usize> {
         let sign = usize::from(matches!(self.at(p), b'+' | b'-') && p < self.lim());
         let digits = self.digit_end(p + sign);
         let mut end = if digits > p + sign {
@@ -709,7 +697,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `(?i)even|odd`
-    pub(in crate::css) fn functional_pseudo_classes_at3_at1(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::css) fn functional_pseudo_classes_at3_at1(&self, p: usize) -> Option<usize> {
         self.lit_ci(p, "even").or_else(|| self.lit_ci(p, "odd"))
     }
 }

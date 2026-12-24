@@ -325,7 +325,7 @@ impl<'a, H: Mode<'a>> Lexer<'a, H> {
         }
     }
 
-    fn skip_space(&mut self, mut p: usize) -> usize {
+    fn skip_space(&self, mut p: usize) -> usize {
         let from = p;
         while p < self.s.len() {
             let width = if self.s[p] < 0x80 {

@@ -64,7 +64,7 @@ impl<'a> Line<'a> {
     }
 
     /// The end of the run of `\d` characters from `i`.
-    fn digits(&mut self, mut i: usize) -> usize {
+    fn digits(&self, mut i: usize) -> usize {
         let from = i;
         while let width @ 1.. = digit_width(self.s, i) {
             i += width;
@@ -74,7 +74,7 @@ impl<'a> Line<'a> {
     }
 
     /// The end of the white space run from `i`.
-    fn spaces(&mut self, mut i: usize) -> usize {
+    fn spaces(&self, mut i: usize) -> usize {
         let from = i;
         while let width @ 1.. = space_width(self.s, i) {
             i += width;
@@ -106,7 +106,7 @@ impl<'a> Line<'a> {
 
     /// The rule that matches at the start of the line, the first in the
     /// grammar's order.
-    pub(super) fn at_start(&mut self) -> Option<Hit> {
+    pub(super) fn at_start(&self) -> Option<Hit> {
         let first = *self.s.first()?;
         match first {
             b'*' => self
@@ -146,7 +146,7 @@ impl<'a> Line<'a> {
     }
 
     /// `^\d+(,\d+)*(a|d|c)\d+(,\d+)*$`
-    fn normal_range(&mut self) -> Option<Hit> {
+    fn normal_range(&self) -> Option<Hit> {
         let mut i = self.digits(0);
         if i == 0 {
             return None;
@@ -164,7 +164,7 @@ impl<'a> Line<'a> {
     }
 
     /// `(,\d+)*` from `i`.
-    fn number_list(&mut self, mut i: usize) -> usize {
+    fn number_list(&self, mut i: usize) -> usize {
         while self.s.get(i) == Some(&b',') {
             let end = self.digits(i + 1);
             if end == i + 1 {
@@ -184,7 +184,7 @@ impl<'a> Line<'a> {
     /// That place is the first `@@` at least one character past the group's
     /// start.
     /// The white space before that `@@` is left to the second `\s*`.
-    fn unified_range(&mut self) -> Option<Hit> {
+    fn unified_range(&self) -> Option<Hit> {
         if !self.starts(b"@@") {
             return None;
         }
@@ -231,7 +231,7 @@ impl<'a> Line<'a> {
     }
 
     /// `^diff (-|\S+\s+\S+).*$`
-    fn header_command(&mut self) -> Option<Hit> {
+    fn header_command(&self) -> Option<Hit> {
         if !self.starts(b"diff ") {
             return None;
         }
@@ -254,7 +254,7 @@ impl<'a> Line<'a> {
     }
 
     /// `(^(((-{3}) .+)|((\*{3}) .+))$|^(={4}) .+(?= - ))`
-    fn header_from(&mut self) -> Option<Hit> {
+    fn header_from(&self) -> Option<Hit> {
         let len = self.len();
         if (self.starts(b"--- ") || self.starts(b"*** ")) && len >= 5 {
             return Some(Hit::whole(len, S::MetaFromFile).with(0, 0, 3, S::PunctFromFile));
@@ -277,7 +277,7 @@ impl<'a> Line<'a> {
     /// ` (-) .* (={4})$` from `from`: the grammar's one rule without `^`.
     /// It matches from the first ` - ` that leaves room for ` ====` at the end
     /// of the line.
-    pub(super) fn header_to_inline(&mut self, from: usize) -> Option<Hit> {
+    pub(super) fn header_to_inline(&self, from: usize) -> Option<Hit> {
         let len = self.len();
         self.steps.spend(len.saturating_sub(from));
         if !self.s.ends_with(b" ====") || len < from + 8 {
@@ -327,7 +327,7 @@ impl<'a> Line<'a> {
     }
 
     /// `^index [0-9a-f]{7,40}\.\.[0-9a-f]{7,40}.*$`
-    fn index_git(&mut self) -> Option<Hit> {
+    fn index_git(&self) -> Option<Hit> {
         if !self.starts(b"index ") {
             return None;
         }
@@ -340,7 +340,7 @@ impl<'a> Line<'a> {
     }
 
     /// The end of the run of `[0-9a-f]` from `i`.
-    fn hex_run(&mut self, i: usize) -> usize {
+    fn hex_run(&self, i: usize) -> usize {
         let run = self.s[i..]
             .iter()
             .take_while(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
@@ -360,7 +360,7 @@ impl<'a> Line<'a> {
     }
 
     /// `^Only in .*: .*$`
-    fn only_in(&mut self) -> Option<Hit> {
+    fn only_in(&self) -> Option<Hit> {
         if !self.starts(b"Only in ") {
             return None;
         }

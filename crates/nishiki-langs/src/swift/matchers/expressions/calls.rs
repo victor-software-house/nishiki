@@ -38,7 +38,7 @@ impl Lexer<'_> {
     /// `\$[0-9]+`, for
     /// `ExpressionsWithoutTrailingClosuresOrMemberReferencesClosureParameter`.
     pub(in crate::swift) fn rx_expressions_without_trailing_closures_or_member_references_closure_parameter(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         if self.at(p) != b'$' {
@@ -141,7 +141,7 @@ impl Lexer<'_> {
     /// `[^),\s]+`, for
     /// `ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityConditionAt2`.
     pub(in crate::swift) fn rx_expressions_without_trailing_closures_or_member_references_availability_condition_at_2(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         let end = self.plain_end(p);
@@ -207,7 +207,7 @@ impl Lexer<'_> {
     /// ``(#(?<q>`?)[_\p{L}][_\p{L}\p{N}\p{M}]*(\k<q>))``, for
     /// `ExpressionsWithoutTrailingClosuresOrMemberReferencesMacroExpansion`.
     pub(in crate::swift) fn rx_expressions_without_trailing_closures_or_member_references_macro_expansion(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         if self.at(p) != b'#' {

@@ -170,7 +170,7 @@ impl Lexer<'_> {
 
     /// `(\s+|^)(__.+?__)\b`: bold words.
     /// The lazy `.+?` stops at the first `__` with a boundary after it.
-    pub(super) fn markdown_bold_words(&mut self, p: usize) -> Option<usize> {
+    pub(super) fn markdown_bold_words(&self, p: usize) -> Option<usize> {
         let open = self.emphasis_lead(p)?;
         if !self.starts(open, b"__") || open + 2 >= self.lim() {
             return None;
@@ -192,7 +192,7 @@ impl Lexer<'_> {
     /// The lazy repetition tries the closing `_` first at each place.
     /// A `_` that no boundary follows cannot close, and no unit can take it,
     /// so the match fails there.
-    pub(super) fn markdown_italic_words(&mut self, p: usize) -> Option<usize> {
+    pub(super) fn markdown_italic_words(&self, p: usize) -> Option<usize> {
         let open = self.emphasis_lead(p)?;
         if self.at(open) != b'_' || self.at(open + 1) == b'_' || !self.avail(open + 1) {
             return None;

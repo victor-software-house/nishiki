@@ -72,7 +72,7 @@ impl Lexer<'_> {
     /// `\\[1-9][0-9]+`, for
     /// `LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt5`.
     pub(in crate::swift) fn rx_literals_regular_expression_literal_backreference_or_subpattern_at_5(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         if self.at(p) != b'\\' || !matches!(self.at(p + 1), b'1'..=b'9') {
@@ -100,7 +100,7 @@ impl Lexer<'_> {
     /// `\(\?R\)`, for
     /// `LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt7`.
     pub(in crate::swift) fn rx_literals_regular_expression_literal_backreference_or_subpattern_at_7(
-        &mut self,
+        &self,
         p: usize,
     ) -> Option<usize> {
         self.lit(p, b"(?R)")

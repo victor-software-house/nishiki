@@ -19,7 +19,7 @@ impl Lexer<'_> {
     }
 
     /// `\S+`, for `Nested0At0`, `Nested1At3`.
-    pub(in crate::swift) fn rx_nested_0_at_0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_nested_0_at_0(&self, p: usize) -> Option<usize> {
         let mut i = p;
         while i < self.lim() && self.space_at(i) == 0 {
             i = self.char_end(i);
@@ -50,7 +50,7 @@ impl Lexer<'_> {
     /// `DeclarationsTypeIdentifierAt0End`,
     /// `DeclarationsTypeEnumRawValueAssignmentEnd`, `OperatorsAt1End`,
     /// `DeclarationsTypealiasAt0End`.
-    pub(in crate::swift) fn rx_nested_1_at_0_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_nested_1_at_0_end(&self, p: usize) -> Option<usize> {
         (!(self.g && p == self.pos)).then_some(p)
     }
 
@@ -73,7 +73,7 @@ impl Lexer<'_> {
     }
 
     /// `(?<=[!?])[!?]+`, for `Nested2At0`.
-    pub(in crate::swift) fn rx_nested_2_at_0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_nested_2_at_0(&self, p: usize) -> Option<usize> {
         if !(self.prev_is(p, b'!') || self.prev_is(p, b'?')) {
             return None;
         }
@@ -82,43 +82,43 @@ impl Lexer<'_> {
     }
 
     /// `\.`, for `Nested3At0`, `DeclarationsImportAt0At3`.
-    pub(in crate::swift) fn rx_nested_3_at_0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_nested_3_at_0(&self, p: usize) -> Option<usize> {
         (p < self.lim() && self.at(p) == b'.').then_some(p + 1)
     }
 
     /// `\G(\+\+|--)$`, for `Nested7At0`, `Nested8At0`.
-    pub(in crate::swift) fn rx_nested_7_at_0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_nested_7_at_0(&self, p: usize) -> Option<usize> {
         self.only(p, &[b"++", b"--"], b"")
     }
 
     /// `\G([-+])$`, for `Nested7At1`.
-    pub(in crate::swift) fn rx_nested_7_at_1(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_nested_7_at_1(&self, p: usize) -> Option<usize> {
         self.only(p, &[b"-", b"+"], b"")
     }
 
     /// `\G!$`, for `Nested7At2`, `Nested8At1`.
-    pub(in crate::swift) fn rx_nested_7_at_2(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_nested_7_at_2(&self, p: usize) -> Option<usize> {
         self.only(p, &[b"!"], b"")
     }
 
     /// `\G~$`, for `Nested7At3`.
-    pub(in crate::swift) fn rx_nested_7_at_3(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_nested_7_at_3(&self, p: usize) -> Option<usize> {
         self.only(p, &[b"~"], b"")
     }
 
     /// `.+`, for `Nested7At4`, `Nested8At2`, `Nested9At11`, `Nested10At0`,
     /// `Nested11At0`, `Nested12At1`.
-    pub(in crate::swift) fn rx_nested_7_at_4(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_nested_7_at_4(&self, p: usize) -> Option<usize> {
         (p < self.lim()).then_some(self.lim())
     }
 
     /// `\G=$`, for `Nested9At0`.
-    pub(in crate::swift) fn rx_nested_9_at_0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_nested_9_at_0(&self, p: usize) -> Option<usize> {
         self.only(p, &[b"="], b"")
     }
 
     /// `\G([-%*+/]|<<|>>|[\&^|]|&&|\|\|)=$`, for `Nested9At1`.
-    pub(in crate::swift) fn rx_nested_9_at_1(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_nested_9_at_1(&self, p: usize) -> Option<usize> {
         self.only(
             p,
             &[
@@ -129,52 +129,52 @@ impl Lexer<'_> {
     }
 
     /// `\G([-*+/])$`, for `Nested9At2`.
-    pub(in crate::swift) fn rx_nested_9_at_2(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_nested_9_at_2(&self, p: usize) -> Option<usize> {
         self.only(p, &[b"-", b"*", b"+", b"/"], b"")
     }
 
     /// `\G&([-*+])$`, for `Nested9At3`.
-    pub(in crate::swift) fn rx_nested_9_at_3(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_nested_9_at_3(&self, p: usize) -> Option<usize> {
         self.only(p, &[b"&-", b"&*", b"&+"], b"")
     }
 
     /// `\G%$`, for `Nested9At4`.
-    pub(in crate::swift) fn rx_nested_9_at_4(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_nested_9_at_4(&self, p: usize) -> Option<usize> {
         self.only(p, &[b"%"], b"")
     }
 
     /// `\G(==|!=|[<>]|>=|<=|~=)$`, for `Nested9At5`.
-    pub(in crate::swift) fn rx_nested_9_at_5(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_nested_9_at_5(&self, p: usize) -> Option<usize> {
         self.only(p, &[b"==", b"!=", b"<", b">", b">=", b"<=", b"~="], b"")
     }
 
     /// `\G\?\?$`, for `Nested9At6`.
-    pub(in crate::swift) fn rx_nested_9_at_6(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_nested_9_at_6(&self, p: usize) -> Option<usize> {
         self.only(p, &[b"??"], b"")
     }
 
     /// `\G(&&|\|\|)$`, for `Nested9At7`.
-    pub(in crate::swift) fn rx_nested_9_at_7(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_nested_9_at_7(&self, p: usize) -> Option<usize> {
         self.only(p, &[b"&&", b"||"], b"")
     }
 
     /// `\G([\&^|]|<<|>>)$`, for `Nested9At8`.
-    pub(in crate::swift) fn rx_nested_9_at_8(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_nested_9_at_8(&self, p: usize) -> Option<usize> {
         self.only(p, &[b"&", b"^", b"|", b"<<", b">>"], b"")
     }
 
     /// `\G([!=]==)$`, for `Nested9At9`.
-    pub(in crate::swift) fn rx_nested_9_at_9(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_nested_9_at_9(&self, p: usize) -> Option<usize> {
         self.only(p, &[b"!==", b"==="], b"")
     }
 
     /// `\G\?$`, for `Nested9At10`.
-    pub(in crate::swift) fn rx_nested_9_at_10(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_nested_9_at_10(&self, p: usize) -> Option<usize> {
         self.only(p, &[b"?"], b"")
     }
 
     /// `\G\.\.[.<]$`, for `Nested12At0`.
-    pub(in crate::swift) fn rx_nested_12_at_0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_nested_12_at_0(&self, p: usize) -> Option<usize> {
         self.only(p, &[b"...", b"..<"], b"")
     }
 
@@ -208,7 +208,7 @@ impl Lexer<'_> {
     }
 
     /// `\brethrows\b`, for `Nested15At0`.
-    pub(in crate::swift) fn rx_nested_15_at_0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_nested_15_at_0(&self, p: usize) -> Option<usize> {
         self.keyword(p, b"rethrows")
     }
 }

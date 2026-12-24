@@ -162,7 +162,7 @@ impl Lexer<'_> {
     /// `(\B-|\b)(?<![]()\[_{}\p{L}\p{N}\p{M}]\.)[0-9][0-9_]*(?=\.[0-9]|[Ee])(?:
     /// \.[0-9][0-9_]*)?(?:[Ee][-+]?[0-9][0-9_]*)?\b(?!\.[0-9])`, for
     /// `LiteralsNumericAt0`.
-    pub(in crate::swift) fn rx_literals_numeric_at_0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_literals_numeric_at_0(&self, p: usize) -> Option<usize> {
         let s = self.number_start(p, AfterMember::Refused)?;
         if !self.at(s).is_ascii_digit() {
             return None;
@@ -189,7 +189,7 @@ impl Lexer<'_> {
 
     /// `(\B-|\b)(?<![]()\[_{}\p{L}\p{N}\p{M}]\.)(0x\h[_\h]*)(?:\.\h[_\h]*)?
     /// [Pp][-+]?[0-9][0-9_]*\b(?!\.[0-9])`, for ``LiteralsNumericAt1``.
-    pub(in crate::swift) fn rx_literals_numeric_at_1(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_literals_numeric_at_1(&self, p: usize) -> Option<usize> {
         let s = self.number_start(p, AfterMember::Refused)?;
         let mut q = self.hex_run(s)?;
         if self.at(q) == b'.' && self.at(q + 1).is_ascii_hexdigit() {
@@ -211,7 +211,7 @@ impl Lexer<'_> {
     ///
     /// After the sign `\b` cannot hold.
     /// The sign is therefore left out.
-    pub(in crate::swift) fn rx_literals_numeric_at_2(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_literals_numeric_at_2(&self, p: usize) -> Option<usize> {
         let s = self.number_start(p, AfterMember::Refused)?;
         let mut q = self.hex_run(s)?;
         if self.at(q) == b'.' && self.at(q + 1).is_ascii_hexdigit() {
@@ -235,7 +235,7 @@ impl Lexer<'_> {
 
     /// `(\B-|\b)(?<![]()\[_{}\p{L}\p{N}\p{M}]\.)(0x\h[_\h]*)\.[0-9][.\w]*`, for
     /// `LiteralsNumericAt3`.
-    pub(in crate::swift) fn rx_literals_numeric_at_3(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_literals_numeric_at_3(&self, p: usize) -> Option<usize> {
         let s = self.number_start(p, AfterMember::Refused)?;
         let r = self.hex_run(s)?;
         if !self.dot_digit(r) {
@@ -245,7 +245,7 @@ impl Lexer<'_> {
     }
 
     /// `(?<=\s|^)-?\.[0-9][.\w]*`, for `LiteralsNumericAt4`.
-    pub(in crate::swift) fn rx_literals_numeric_at_4(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_literals_numeric_at_4(&self, p: usize) -> Option<usize> {
         let after_space = p == 0 || self.char_before(p).is_some_and(is_space);
         if !after_space {
             return None;
@@ -264,7 +264,7 @@ impl Lexer<'_> {
     /// Every position it gives back contains a hex digit or an underscore.
     /// `[.\w]+` takes either.
     /// The second try therefore always ends the search.
-    pub(in crate::swift) fn rx_literals_numeric_at_5(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_literals_numeric_at_5(&self, p: usize) -> Option<usize> {
         let s = self.number_start(p, AfterMember::Allowed)?;
         if self.at(s) != b'0'
             || !matches!(self.at(s + 1), b'b' | b'o' | b'x')
@@ -286,7 +286,7 @@ impl Lexer<'_> {
     }
 
     /// `(?<=[]()\[_{}\p{L}\p{N}\p{M}]\.)[0-9]+\b`, for `LiteralsNumericAt6`.
-    pub(in crate::swift) fn rx_literals_numeric_at_6(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_literals_numeric_at_6(&self, p: usize) -> Option<usize> {
         if !self.member_dot_before(p) {
             return None;
         }
@@ -296,7 +296,7 @@ impl Lexer<'_> {
 
     /// `(\B-|\b)(?<![]()\[_{}\p{L}\p{N}\p{M}]\.)0b[01][01_]*\b(?!\.[0-9])`, for
     /// `LiteralsNumericAt7`.
-    pub(in crate::swift) fn rx_literals_numeric_at_7(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_literals_numeric_at_7(&self, p: usize) -> Option<usize> {
         self.radix_literal(
             p,
             b"0b",
@@ -307,7 +307,7 @@ impl Lexer<'_> {
 
     /// `(\B-|\b)(?<![]()\[_{}\p{L}\p{N}\p{M}]\.)0o[0-7][0-7_]*\b(?!\.[0-9])`,
     /// for `LiteralsNumericAt8`.
-    pub(in crate::swift) fn rx_literals_numeric_at_8(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_literals_numeric_at_8(&self, p: usize) -> Option<usize> {
         self.radix_literal(
             p,
             b"0o",
@@ -318,18 +318,18 @@ impl Lexer<'_> {
 
     /// `(\B-|\b)(?<![]()\[_{}\p{L}\p{N}\p{M}]\.)[0-9][0-9_]*\b(?!\.[0-9])`, for
     /// `LiteralsNumericAt9`.
-    pub(in crate::swift) fn rx_literals_numeric_at_9(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_literals_numeric_at_9(&self, p: usize) -> Option<usize> {
         self.radix_literal(p, b"", |b| b.is_ascii_digit(), is_digit_or_underscore)
     }
 
     /// `(\B-|\b)(?<![]()\[_{}\p{L}\p{N}\p{M}]\.)0x\h[_\h]*\b(?!\.[0-9])`, for
     /// `LiteralsNumericAt10`.
-    pub(in crate::swift) fn rx_literals_numeric_at_10(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_literals_numeric_at_10(&self, p: usize) -> Option<usize> {
         self.radix_literal(p, b"0x", |b| b.is_ascii_hexdigit(), is_hex_or_underscore)
     }
 
     /// `(\B-|\b)[0-9][.\w]*`, for `LiteralsNumericAt11`.
-    pub(in crate::swift) fn rx_literals_numeric_at_11(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_literals_numeric_at_11(&self, p: usize) -> Option<usize> {
         let s = self.number_start(p, AfterMember::Allowed)?;
         self.at(s)
             .is_ascii_digit()

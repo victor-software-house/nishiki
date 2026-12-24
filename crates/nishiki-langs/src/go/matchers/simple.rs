@@ -72,87 +72,87 @@ impl Lexer<'_> {
     }
 
     /// `(?!\G)`
-    pub(in crate::go) fn never_anchor_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn never_anchor_end(&self, p: usize) -> Option<usize> {
         (!self.at_anchor(p)).then_some(p)
     }
 
     /// `\d\w*`
-    pub(in crate::go) fn digit_word(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn digit_word(&self, p: usize) -> Option<usize> {
         (self.digit_end(p) > p).then(|| self.word_run(p))
     }
 
     /// `\w+`
-    pub(in crate::go) fn word(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn word(&self, p: usize) -> Option<usize> {
         (p < self.lim() && self.word_at(p).is_some()).then(|| self.word_run(p))
     }
 
     /// `,`
-    pub(in crate::go) fn comma(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn comma(&self, p: usize) -> Option<usize> {
         self.lit(p, b",")
     }
 
     /// `;`
-    pub(in crate::go) fn semicolon(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn semicolon(&self, p: usize) -> Option<usize> {
         self.lit(p, b";")
     }
 
     /// `\(`
-    pub(in crate::go) fn open_paren(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn open_paren(&self, p: usize) -> Option<usize> {
         self.lit(p, b"(")
     }
 
     /// `\)`
-    pub(in crate::go) fn close_paren(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn close_paren(&self, p: usize) -> Option<usize> {
         self.lit(p, b")")
     }
 
     /// `\[`
-    pub(in crate::go) fn open_square(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn open_square(&self, p: usize) -> Option<usize> {
         self.lit(p, b"[")
     }
 
     /// `]`
-    pub(in crate::go) fn close_square(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn close_square(&self, p: usize) -> Option<usize> {
         self.lit(p, b"]")
     }
 
     /// `\{`
-    pub(in crate::go) fn open_curly(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn open_curly(&self, p: usize) -> Option<usize> {
         self.lit(p, b"{")
     }
 
     /// `}`
-    pub(in crate::go) fn close_curly(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn close_curly(&self, p: usize) -> Option<usize> {
         self.lit(p, b"}")
     }
 
     /// `:`
-    pub(in crate::go) fn colon_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn colon_end(&self, p: usize) -> Option<usize> {
         self.lit(p, b":")
     }
 
     /// `'`
-    pub(in crate::go) fn rune_quote(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn rune_quote(&self, p: usize) -> Option<usize> {
         self.lit(p, b"'")
     }
 
     /// `"`
-    pub(in crate::go) fn double_quote(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn double_quote(&self, p: usize) -> Option<usize> {
         self.lit(p, br#"""#)
     }
 
     /// `` ` ``
-    pub(in crate::go) fn backquote(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn backquote(&self, p: usize) -> Option<usize> {
         self.lit(p, b"`")
     }
 
     /// `\.(?!\.\.)`
-    pub(in crate::go) fn delimiters_at1(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn delimiters_at1(&self, p: usize) -> Option<usize> {
         (self.at(p) == b'.' && p < self.lim() && !self.starts(p + 1, b"..")).then_some(p + 1)
     }
 
     /// `:(?!=)`
-    pub(in crate::go) fn delimiters_at2(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn delimiters_at2(&self, p: usize) -> Option<usize> {
         (self.at(p) == b':' && p < self.lim() && self.at(p + 1) != b'=').then_some(p + 1)
     }
 
@@ -214,7 +214,7 @@ impl Lexer<'_> {
     }
 
     /// `\n|$`
-    pub(in crate::go) fn line_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn line_end(&self, p: usize) -> Option<usize> {
         self.eol_end(p)
     }
 
@@ -237,7 +237,7 @@ impl Lexer<'_> {
     }
 
     /// `\b0[0-7]*[89]\d*\b`
-    pub(in crate::go) fn syntax_errors_at1(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn syntax_errors_at1(&self, p: usize) -> Option<usize> {
         if self.word_before(p) || self.at(p) != b'0' || p >= self.lim() {
             return None;
         }
@@ -280,62 +280,62 @@ impl Lexer<'_> {
     }
 
     /// `\b(break|case|...)\b`
-    pub(in crate::go) fn keywords_at0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn keywords_at0(&self, p: usize) -> Option<usize> {
         self.word_in_set(p, const { &WordSet::new(CONTROL) })
     }
 
     /// `\bchan\b`
-    pub(in crate::go) fn chan_word(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn chan_word(&self, p: usize) -> Option<usize> {
         self.keyword(p, b"chan")
     }
 
     /// `\bconst\b`
-    pub(in crate::go) fn const_word(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn const_word(&self, p: usize) -> Option<usize> {
         self.keyword(p, b"const")
     }
 
     /// `\bvar\b`
-    pub(in crate::go) fn var_word(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn var_word(&self, p: usize) -> Option<usize> {
         self.keyword(p, b"var")
     }
 
     /// `\bfunc\b`
-    pub(in crate::go) fn func_word(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn func_word(&self, p: usize) -> Option<usize> {
         self.keyword(p, b"func")
     }
 
     /// `\binterface\b`
-    pub(in crate::go) fn interface_word(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn interface_word(&self, p: usize) -> Option<usize> {
         self.keyword(p, b"interface")
     }
 
     /// `\bmap\b`
-    pub(in crate::go) fn map_word(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn map_word(&self, p: usize) -> Option<usize> {
         self.keyword(p, b"map")
     }
 
     /// `\bstruct\b`
-    pub(in crate::go) fn struct_word(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn struct_word(&self, p: usize) -> Option<usize> {
         self.keyword(p, b"struct")
     }
 
     /// `\bimport\b`
-    pub(in crate::go) fn import_word(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn import_word(&self, p: usize) -> Option<usize> {
         self.keyword(p, b"import")
     }
 
     /// `\btype\b`
-    pub(in crate::go) fn type_word(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn type_word(&self, p: usize) -> Option<usize> {
         self.keyword(p, b"type")
     }
 
     /// `\bcase\b`
-    pub(in crate::go) fn case_word(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn case_word(&self, p: usize) -> Option<usize> {
         self.keyword(p, b"case")
     }
 
     /// `\binvalid\b\s+\btype\b`
-    pub(in crate::go) fn invalid_type(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn invalid_type(&self, p: usize) -> Option<usize> {
         let word = self.keyword(p, b"invalid")?;
         let next = self.spaces(word);
         if next == word {
@@ -345,42 +345,42 @@ impl Lexer<'_> {
     }
 
     /// `\bbool\b`
-    pub(in crate::go) fn bool_word(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn bool_word(&self, p: usize) -> Option<usize> {
         self.keyword(p, b"bool")
     }
 
     /// `\bbyte\b`
-    pub(in crate::go) fn byte_word(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn byte_word(&self, p: usize) -> Option<usize> {
         self.keyword(p, b"byte")
     }
 
     /// `\berror\b`
-    pub(in crate::go) fn error_word(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn error_word(&self, p: usize) -> Option<usize> {
         self.keyword(p, b"error")
     }
 
     /// `\brune\b`
-    pub(in crate::go) fn rune_word(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn rune_word(&self, p: usize) -> Option<usize> {
         self.keyword(p, b"rune")
     }
 
     /// `\bstring\b`
-    pub(in crate::go) fn string_word(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn string_word(&self, p: usize) -> Option<usize> {
         self.keyword(p, b"string")
     }
 
     /// `\buintptr\b`
-    pub(in crate::go) fn uintptr_word(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn uintptr_word(&self, p: usize) -> Option<usize> {
         self.keyword(p, b"uintptr")
     }
 
     /// `\bany\b`
-    pub(in crate::go) fn any_word(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn any_word(&self, p: usize) -> Option<usize> {
         self.keyword(p, b"any")
     }
 
     /// `\bcomparable\b`
-    pub(in crate::go) fn comparable_word(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn comparable_word(&self, p: usize) -> Option<usize> {
         self.keyword(p, b"comparable")
     }
 
@@ -395,27 +395,27 @@ impl Lexer<'_> {
     }
 
     /// `<-`
-    pub(in crate::go) fn arrow(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn arrow(&self, p: usize) -> Option<usize> {
         self.lit(p, b"<-")
     }
 
     /// `--`
-    pub(in crate::go) fn decrement(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn decrement(&self, p: usize) -> Option<usize> {
         self.lit(p, b"--")
     }
 
     /// `\+\+`
-    pub(in crate::go) fn increment(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn increment(&self, p: usize) -> Option<usize> {
         self.lit(p, b"++")
     }
 
     /// `\.\.\.`
-    pub(in crate::go) fn ellipsis(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn ellipsis(&self, p: usize) -> Option<usize> {
         self.lit(p, b"...")
     }
 
     /// `(?<!\w)[\&*]+(?!\d)(?=[]\[\w]|<-)`
-    pub(in crate::go) fn operators_at0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn operators_at0(&self, p: usize) -> Option<usize> {
         if self.word_before(p) {
             return None;
         }
@@ -571,7 +571,7 @@ impl Lexer<'_> {
     }
 
     /// `[^']+`: everything up to the next quote, the line feed included.
-    pub(in crate::go) fn runes_at0_at1(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn runes_at0_at1(&self, p: usize) -> Option<usize> {
         if p > self.lim() {
             return None;
         }
@@ -595,7 +595,7 @@ impl Lexer<'_> {
     }
 
     /// `\\[^"'0-7Uabfnrtuvx]`
-    pub(in crate::go) fn string_escaped_char_at1(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn string_escaped_char_at1(&self, p: usize) -> Option<usize> {
         if self.at(p) != b'\\' || p >= self.lim() || p + 1 > self.lim() {
             return None;
         }
@@ -613,18 +613,18 @@ impl Lexer<'_> {
     }
 
     /// `(?=.)`
-    pub(in crate::go) fn nested4_at0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn nested4_at0(&self, p: usize) -> Option<usize> {
         (p < self.lim()).then_some(p)
     }
 
     /// `(?<=\h)_(?=\h)`
-    pub(in crate::go) fn nested5_at0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn nested5_at0(&self, p: usize) -> Option<usize> {
         let behind = p > 0 && self.hex_at(p - 1);
         (behind && self.at(p) == b'_' && self.hex_at(p + 1)).then_some(p + 1)
     }
 
     /// `(?:[.0-9A-Z_a-z]|(?<=[EPep])[-+])+`
-    pub(in crate::go) fn nested4_at0_at2(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn nested4_at0_at2(&self, p: usize) -> Option<usize> {
         let end = self.number_tail(p);
         (end > p).then_some(end)
     }
@@ -647,7 +647,7 @@ impl Lexer<'_> {
     }
 
     /// `(?<!\w)\.?\d(?:[.0-9A-Z_a-z]|(?<=[EPep])[-+])*`
-    pub(in crate::go) fn numeric_literals(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn numeric_literals(&self, p: usize) -> Option<usize> {
         if self.word_before(p) {
             return None;
         }

@@ -108,7 +108,7 @@ impl Lexer<'_> {
     }
 
     /// `\b(is\b|as([!?]\B|\b))`, for `OperatorsAt0`.
-    pub(in crate::swift) fn rx_operators_at_0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_operators_at_0(&self, p: usize) -> Option<usize> {
         if !self.boundary(p) {
             return None;
         }
@@ -124,7 +124,7 @@ impl Lexer<'_> {
 
     /// `(?=(?<oph>[-!%\&*+/<-?^|~¡-§©«¬®°±¶»¿×÷‖‗†-‧‰-‾⁁-⁓⁕-⁞←-⏿─-❵➔-⯿⸀-⹿、。〃
     /// 〈-〰])|\.(\g<oph>|[.̀-ͯ᷀-᷿⃐-⃿︀-️︠-︯\x{E0100}-\x{E01EF}]))`, for `OperatorsAt1`.
-    pub(in crate::swift) fn rx_operators_at_1(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_operators_at_1(&self, p: usize) -> Option<usize> {
         let (c, end) = self.char_at(p)?;
         if is_op_head(c) {
             return Some(p);
@@ -190,7 +190,7 @@ impl Lexer<'_> {
     }
 
     /// `(?=\{)`, for `ConditionalsAt0End`.
-    pub(in crate::swift) fn rx_conditionals_at_0_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_conditionals_at_0_end(&self, p: usize) -> Option<usize> {
         (self.at(p) == b'{').then_some(p)
     }
 
@@ -204,7 +204,7 @@ impl Lexer<'_> {
     }
 
     /// `(?=\{)|$`, for `ConditionalsAt1End`.
-    pub(in crate::swift) fn rx_conditionals_at_1_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_conditionals_at_1_end(&self, p: usize) -> Option<usize> {
         (self.at(p) == b'{' || self.at_eol(p)).then_some(p)
     }
 }

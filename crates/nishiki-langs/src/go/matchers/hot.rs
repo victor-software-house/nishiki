@@ -241,7 +241,7 @@ impl Lexer<'_> {
     }
 
     /// `\b\w+(?:,\s*\w+)*(?=\s*:=)`
-    pub(in crate::go) fn variable_assignment_at0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn variable_assignment_at0(&self, p: usize) -> Option<usize> {
         if p >= self.lim() || self.word_at(p).is_none() || self.word_before(p) {
             return None;
         }
@@ -251,7 +251,7 @@ impl Lexer<'_> {
     }
 
     /// `\b[*.\w]+(?:,\s*[*.\w]+)*(?=\s*=(?!=))`
-    pub(in crate::go) fn variable_assignment_at1(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::go) fn variable_assignment_at1(&self, p: usize) -> Option<usize> {
         let in_class = |lx: &Self, i: usize| matches!(lx.at(i), b'*' | b'.') || lx.class_word_at(i);
         if p >= self.lim() || !in_class(self, p) || self.word_before(p) == self.word_at(p).is_some()
         {

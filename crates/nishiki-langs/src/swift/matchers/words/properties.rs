@@ -174,7 +174,7 @@ const BUILTIN_PROPERTIES_AT3: &[&[u8]] = &[
 impl Lexer<'_> {
     /// `(?<=(?:^|\W)(?:Process\.|CommandLine\.))(arguments|argc|unsafeArgv)`,
     /// for `BuiltinPropertiesAt0`.
-    pub(in crate::swift) fn rx_builtin_properties_at_0(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_builtin_properties_at_0(&self, p: usize) -> Option<usize> {
         let after = |owner: &[u8]| {
             p >= owner.len()
                 && self.text(p - owner.len(), p) == owner
@@ -193,7 +193,7 @@ impl Lexer<'_> {
 
     /// `(?<=\.)(?:…)\b`, a long alternation that the word list of this
     /// matcher spells out, for `BuiltinPropertiesAt1`.
-    pub(in crate::swift) fn rx_builtin_properties_at_1(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_builtin_properties_at_1(&self, p: usize) -> Option<usize> {
         if !self.prev_is(p, b'.') {
             return None;
         }
@@ -203,7 +203,7 @@ impl Lexer<'_> {
     /// `(?<=\.)(?:
     /// boolValue|disposition|end|objectIdentifier|quickLookObject|start|valueType)\
     /// b`, for `BuiltinPropertiesAt2`.
-    pub(in crate::swift) fn rx_builtin_properties_at_2(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_builtin_properties_at_2(&self, p: usize) -> Option<usize> {
         if !self.prev_is(p, b'.') {
             return None;
         }
@@ -212,7 +212,7 @@ impl Lexer<'_> {
 
     /// `(?<=\.)(?:…)\b`, a long alternation that the word list of this
     /// matcher spells out, for `BuiltinPropertiesAt3`.
-    pub(in crate::swift) fn rx_builtin_properties_at_3(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_builtin_properties_at_3(&self, p: usize) -> Option<usize> {
         if !self.prev_is(p, b'.') {
             return None;
         }

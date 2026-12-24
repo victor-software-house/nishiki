@@ -135,7 +135,7 @@ impl Lexer<'_> {
     }
 
     /// `</\1\s*>|/>`, with `\1` the tag's name, the rule's begin text.
-    pub(super) fn tag_lang_end(&mut self, p: usize) -> Option<usize> {
+    pub(super) fn tag_lang_end(&self, p: usize) -> Option<usize> {
         if let Some(name) = self.lit(p, b"</")
             && let Some(width) = self.begin_text_at(name)
         {

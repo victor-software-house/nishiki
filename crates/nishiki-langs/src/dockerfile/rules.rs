@@ -84,7 +84,7 @@ impl<'a> Line<'a> {
     }
 
     /// The first rule of the grammar that matches at the start of the line.
-    pub(super) fn at_start(&mut self) -> Option<Hit> {
+    pub(super) fn at_start(&self) -> Option<Hit> {
         self.named_stage()
             .or_else(|| self.instruction_line())
             .or_else(|| self.comment())
@@ -97,7 +97,7 @@ impl<'a> Line<'a> {
     }
 
     /// The end of the white space run from `i`.
-    fn spaces(&mut self, mut i: usize) -> usize {
+    fn spaces(&self, mut i: usize) -> usize {
         let from = i;
         while let width @ 1.. = self.space_at(i) {
             i += width;
@@ -145,7 +145,7 @@ impl<'a> Line<'a> {
     }
 
     /// `^\s*\b(?i:(FROM))\b.*?\b(?i:(AS))\b`
-    fn named_stage(&mut self) -> Option<Hit> {
+    fn named_stage(&self) -> Option<Hit> {
         let start = self.spaces(0);
         let from_end = self.keyword(start, b"FROM")?;
         if self.word_at(from_end) {
@@ -190,7 +190,7 @@ impl<'a> Line<'a> {
     ///
     /// The grammar's `CMD` and `ENTRYPOINT` rule after it is never reached,
     /// because this one matches those first.
-    fn instruction_line(&mut self) -> Option<Hit> {
+    fn instruction_line(&self) -> Option<Hit> {
         let start = self.spaces(0);
         if let Some(onbuild_end) = self.keyword(start, b"ONBUILD") {
             let word = self.spaces(onbuild_end);
@@ -247,7 +247,7 @@ impl<'a> Line<'a> {
     }
 
     /// `^(\s*)((#).*$\n?)`
-    fn comment(&mut self) -> Option<Hit> {
+    fn comment(&self) -> Option<Hit> {
         let start = self.spaces(0);
         if self.s.get(start) != Some(&b'#') {
             return None;

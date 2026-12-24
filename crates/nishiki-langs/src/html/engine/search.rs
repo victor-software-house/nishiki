@@ -193,7 +193,7 @@ impl Lexer<'_> {
     /// and then its patterns in order.
     /// The injection is tried where it comes before every one of them, as
     /// [`Injection::precedes`] ranks it.
-    pub(super) fn search(&mut self) -> Option<Hit> {
+    pub(super) fn search(&self) -> Option<Hit> {
         let rule = self.top().rule;
         let injection = self.top().injection;
         let end = self.end_pos();

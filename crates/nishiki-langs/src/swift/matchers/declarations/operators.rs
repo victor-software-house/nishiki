@@ -190,7 +190,7 @@ impl Lexer<'_> {
     /// ```text
     /// ((?!$|;|//|/\*)\S)+
     /// ```
-    pub(in crate::swift) fn rx_declarations_operator_at_2(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_declarations_operator_at_2(&self, p: usize) -> Option<usize> {
         let mut i = p;
         while let Some((c, end)) = self.char_at(i) {
             if c == ';' || is_space(c) || (c == '/' && matches!(self.at(i + 1), b'/' | b'*')) {
@@ -294,7 +294,7 @@ impl Lexer<'_> {
     /// ```text
     /// $|(?=;|//|/\*|[=}])
     /// ```
-    pub(in crate::swift) fn rx_declarations_macro_end(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::swift) fn rx_declarations_macro_end(&self, p: usize) -> Option<usize> {
         (self.at_eol(p) || matches!(self.at(p), b';' | b'=' | b'}') || self.at_statement_end(p))
             .then_some(p)
     }

@@ -469,7 +469,7 @@ impl Lexer<'_> {
     }
 
     /// A zero-width match after `b`: `(?<=\))`.
-    pub(super) fn match_after(&mut self, p: usize, b: u8) -> Option<usize> {
+    pub(super) fn match_after(&self, p: usize, b: u8) -> Option<usize> {
         (self.prev(p) == Some(b)).then_some(p)
     }
 }

@@ -182,7 +182,7 @@ impl Lexer<'_> {
     /// Of matches that start at one byte, the rule the grammar lists first
     /// wins, and it is the first in `found`.
     /// `min_by_key` keeps the first of equal keys.
-    fn top(&mut self, text: &mut rules::Line<'_>, slots: &mut Slots, pos: usize) -> usize {
+    fn top(&mut self, text: &rules::Line<'_>, slots: &mut Slots, pos: usize) -> usize {
         let found = [
             slots.hash.at(pos, || text.comment(pos, CommentMark::Hash)),
             slots
