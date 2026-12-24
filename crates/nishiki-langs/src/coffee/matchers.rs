@@ -19,6 +19,7 @@ mod keywords;
 mod strings;
 
 use expressions::{Ahead, LoneAt};
+use strings::Quote;
 
 use super::engine::{Coffee, Dialect, Lexer};
 use super::grammar::{Pattern, Rule};
@@ -66,8 +67,8 @@ where
         match pattern {
             Pattern::DoubleString | Pattern::DoubleStringEnd => self.lit(p, br#"""#),
             Pattern::SingleString | Pattern::SingleStringEnd => self.lit(p, b"'"),
-            Pattern::DoubleEscape => self.string_escape(p, strings::Quote::Double),
-            Pattern::SingleEscape => self.string_escape(p, strings::Quote::Single),
+            Pattern::DoubleEscape => self.string_escape(p, Quote::Double),
+            Pattern::SingleEscape => self.string_escape(p, Quote::Single),
             Pattern::SingleHeredoc | Pattern::SingleHeredocEnd => self.lit(p, b"'''"),
             Pattern::DoubleHeredoc | Pattern::DoubleHeredocEnd => self.lit(p, br#"""""#),
             Pattern::SingleHeredocEscape | Pattern::DoubleHeredocEscape => {

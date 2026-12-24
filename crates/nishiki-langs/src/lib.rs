@@ -255,11 +255,13 @@ pub mod __internal {
     #[cfg(feature = "_textmate")]
     use nishiki_core::HandOffTarget;
 
+    #[cfg(feature = "_textmate")]
+    use crate::Language;
     pub use crate::scope::TABLES;
 
     /// Static hand-off descriptors for every enabled compiled language.
     #[cfg(feature = "_textmate")]
-    pub const HAND_OFF_TARGETS: &[HandOffTarget] = crate::Language::HAND_OFF_TARGETS;
+    pub const HAND_OFF_TARGETS: &[HandOffTarget] = Language::HAND_OFF_TARGETS;
 }
 
 /// Repository root resolved from `NISHIKI_WORKSPACE_ROOT` (set by

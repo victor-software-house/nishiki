@@ -17,6 +17,7 @@ mod scope;
 
 use engine::Lua;
 pub(crate) use engine::Scratch;
+use memchr::memchr;
 pub(crate) use scope::NAMES;
 
 use crate::arena::Arena;
@@ -73,7 +74,7 @@ impl Halt for LongBracketClose {
         let end = to.saturating_add(1).min(s.len());
         let mut p = from;
         while p < end {
-            let at = p + memchr::memchr(b']', s.get(p..end)?)?;
+            let at = p + memchr(b']', s.get(p..end)?)?;
             if self.holds(s, at) {
                 return Some(at);
             }

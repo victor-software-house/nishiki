@@ -2,6 +2,8 @@
 
 use std::str;
 
+use memchr::memchr;
+
 use super::lexer::{Feed, Lexer, Tail};
 use super::scope::S;
 use super::state::Rule;
@@ -34,7 +36,7 @@ impl Lexer<'_> {
         if self.s[p..].starts_with(b"*/") {
             return self.finish(p, p + 2, S::PunctComment);
         }
-        let next = memchr::memchr(b'*', &self.s[p + 1..]).map_or(self.s.len(), |k| p + 1 + k);
+        let next = memchr(b'*', &self.s[p + 1..]).map_or(self.s.len(), |k| p + 1 + k);
         self.steps.spend(next - p);
         next
     }

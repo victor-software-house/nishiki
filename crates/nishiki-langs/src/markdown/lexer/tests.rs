@@ -41,7 +41,7 @@ mod root_slot {
     use crate::markdown::state::Container;
     use crate::markdown::text::LineFacts;
     use crate::scope::TABLES;
-    use crate::scratch;
+    use crate::scratch::Scratch;
 
     /// A place for a slot: where the scan starts, and where `\G` holds.
     type Place = (usize, Option<usize>);
@@ -56,7 +56,7 @@ mod root_slot {
         let limits = Limits::default();
         let mut out = Vec::new();
         let mut report = LineReport::default();
-        let mut scratch = scratch::Scratch::default();
+        let mut scratch = Scratch::default();
         let parts = Parts {
             arena: &mut arena,
             limits: &limits,

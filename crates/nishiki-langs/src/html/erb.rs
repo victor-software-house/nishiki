@@ -18,7 +18,7 @@
 //! `[^%]*%>` cannot step over a `%`.
 //! It therefore matches where the first `%` ahead is followed by `>`.
 
-use memchr::memmem;
+use memchr::{memchr, memmem};
 
 use crate::arena::Arena;
 use crate::language::{Context, Halt, Line, Stopped};
@@ -121,7 +121,7 @@ fn percents(s: &[u8], p: usize) -> Option<usize> {
 /// `[^%]*%>` at `p`: whether the first `%` from `p` is followed by `>`.
 fn closes(s: &[u8], p: usize) -> bool {
     let rest = s.get(p..).unwrap_or_default();
-    memchr::memchr(b'%', rest).is_some_and(|at| rest.get(at + 1) == Some(&b'>'))
+    memchr(b'%', rest).is_some_and(|at| rest.get(at + 1) == Some(&b'>'))
 }
 
 /// The end of the run of `\s` characters from `p`.

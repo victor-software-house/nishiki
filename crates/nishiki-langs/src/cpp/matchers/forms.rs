@@ -3,6 +3,7 @@
 
 use super::super::engine::Lexer;
 use super::super::few::Few;
+use super::chars;
 use super::chars::is_space;
 use super::gaps::{Gap, GapForm};
 use crate::cpp::keys::{PRIMITIVE_KEYS, STDINT_KEYS};
@@ -623,7 +624,7 @@ impl Lexer<'_> {
         let prev = self.ch_before(p);
         let plain = (p == 0 || prev.is_some_and(|c| !is_space(c)))
             && !prev.is_some_and(|c| {
-                matches!(c, ']' | '"' | '&' | ')' | '*' | '>' | '[') || super::chars::is_word(c)
+                matches!(c, ']' | '"' | '&' | ')' | '*' | '>' | '[') || chars::is_word(c)
             });
         let after_return = self.ends_with_at(p, b"return") && (p == 6 || !self.word_before(p - 6));
         if !plain && !after_return {

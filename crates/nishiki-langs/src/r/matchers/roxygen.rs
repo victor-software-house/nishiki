@@ -1,7 +1,7 @@
 //! Roxygen comments: their lead, their tags, their Markdown, their LaTeX and
 //! their `@examples` blocks.
 
-use memchr::memmem;
+use memchr::{memchr, memmem};
 
 use super::super::engine::Lexer;
 use crate::rules::Chars;
@@ -288,7 +288,7 @@ impl Lexer<'_> {
         if self.at(p) != b'<' {
             return None;
         }
-        let close = p + 1 + memchr::memchr(b'>', self.text(p + 1, self.lim()))?;
+        let close = p + 1 + memchr(b'>', self.text(p + 1, self.lim()))?;
         self.spend(close - p);
         self.capture(1, p, p + 1);
         self.capture(2, p + 1, close);

@@ -8,6 +8,7 @@
 use super::engine::Lexer;
 use super::scope::S;
 use super::state::Rule;
+use super::wordset;
 use crate::scope::{Scopes, scopes};
 
 impl Lexer<'_> {
@@ -148,7 +149,7 @@ impl Lexer<'_> {
 
     /// `\b(__asm__|asm)\b\s*((?:volatile)?)`.
     pub(super) fn asm_begin(&mut self, p: usize) -> bool {
-        let Some(end) = self.word_in(p, super::wordset::ASM) else {
+        let Some(end) = self.word_in(p, wordset::ASM) else {
             return false;
         };
         let ws = self.skip_space(end);

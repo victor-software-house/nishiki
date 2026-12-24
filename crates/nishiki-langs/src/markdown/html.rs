@@ -4,6 +4,8 @@
 //! Each function matches one rule at `p`. html-derivative takes the text they
 //! hold.
 
+use memchr::{memchr, memchr_iter};
+
 use super::captures::Captures;
 use super::text::Cx;
 use crate::case_fold;
@@ -27,7 +29,7 @@ fn raw_closes<'a>(cx: &'a Cx<'a>, from: usize) -> impl Iterator<Item = usize> + 
     let end = cx.end.min(cx.line.len());
     let rest = cx.line.get(from..end).unwrap_or_default();
     cx.spend(rest.len() / 16);
-    memchr::memchr_iter(b'<', rest)
+    memchr_iter(b'<', rest)
         .map(move |at| from + at)
         .filter(|&at| {
             cx.get(at + 1) == Some(b'/')
@@ -140,7 +142,7 @@ fn short_tag_line(cx: &Cx<'_>, p: usize) -> bool {
     let end = cx.end.min(cx.line.len());
     let rest = cx.line.get(k + space..end).unwrap_or_default();
     cx.spend(rest.len() / 16);
-    memchr::memchr_iter(b'>', rest).any(|at| cx.only_space_after(k + space + at + 1))
+    memchr_iter(b'>', rest).any(|at| cx.only_space_after(k + space + at + 1))
 }
 
 /// `^(?!\s*$)`.
@@ -162,5 +164,5 @@ pub(crate) fn wrap_open(cx: &Cx<'_>, p: usize) -> Option<usize> {
     let end = cx.end.min(cx.line.len());
     let rest = cx.line.get(p + 1..end).unwrap_or_default();
     cx.spend(rest.len() / 16);
-    memchr::memchr(b'>', rest).map(|_| p)
+    memchr(b'>', rest).map(|_| p)
 }

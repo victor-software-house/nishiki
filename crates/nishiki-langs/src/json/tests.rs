@@ -1,11 +1,15 @@
 use indoc::indoc;
 use rstest::rstest;
 
+use super::Dialect;
+use crate::Language;
+use crate::test_support::embedded::Embedded;
 use crate::test_support::rows::Row;
-use crate::{Language, test_support};
+use crate::test_support::scopes::scopes_of as shared_scopes_of;
+use crate::test_support::{embedded, rows};
 
 fn lex_as(language: Language, text: &str) -> Vec<Row> {
-    test_support::rows::lex(language, text)
+    rows::lex(language, text)
 }
 
 fn lex(text: &str) -> Vec<Row> {
@@ -14,7 +18,7 @@ fn lex(text: &str) -> Vec<Row> {
 
 /// The scopes of the first token whose text is `token`, outermost first.
 fn scopes_of(text: &str, token: &str) -> Vec<String> {
-    test_support::scopes::scopes_of(Language::Json, text, token)
+    shared_scopes_of(Language::Json, text, token)
 }
 
 #[test]
@@ -169,11 +173,11 @@ fn a_value_ends_at_the_brace_that_closes_its_object() {
 }
 
 /// JSON as a PHP heredoc tagged `JSON` embeds it.
-const EMBEDDED: test_support::embedded::Embedded = test_support::embedded::Embedded {
+const EMBEDDED: Embedded = Embedded {
     start: super::start_embedded,
-    lex: |cx, line, state| super::lex(cx, super::Dialect::Json, line, state),
+    lex: |cx, line, state| super::lex(cx, Dialect::Json, line, state),
     lex_until: |cx, line, state, end, after| {
-        super::lex_until(cx, super::Dialect::Json, line, state, end, after)
+        super::lex_until(cx, Dialect::Json, line, state, end, after)
     },
 };
 
@@ -186,7 +190,7 @@ fn heredoc_end(bytes: &[u8], p: usize) -> bool {
 
 /// Where each line halts under [`heredoc_end`], and its tokens.
 fn heredoc_rows(lines: &[&str]) -> Vec<(Option<usize>, Row)> {
-    test_support::embedded::lex_embedded(EMBEDDED, &[], lines, Some((&heredoc_end, None)))
+    embedded::lex_embedded(EMBEDDED, &[], lines, Some((&heredoc_end, None)))
 }
 
 #[test]
@@ -210,12 +214,7 @@ fn embedded_json_halts_only_where_no_array_or_object_is_open() {
 #[test]
 fn embedded_json_without_halts_lexes_as_a_document_does() {
     let lines = [r#"{"a": [1, true]}"#, "  // c"];
-    let plain = test_support::embedded::lex_embedded(EMBEDDED, &[], &lines, None);
-    let halting = test_support::embedded::lex_embedded(
-        EMBEDDED,
-        &[],
-        &lines,
-        Some((&|_: &[u8], _| false, None)),
-    );
+    let plain = embedded::lex_embedded(EMBEDDED, &[], &lines, None);
+    let halting = embedded::lex_embedded(EMBEDDED, &[], &lines, Some((&|_: &[u8], _| false, None)));
     assert_eq!(plain, halting);
 }

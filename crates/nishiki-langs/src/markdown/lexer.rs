@@ -54,10 +54,11 @@ use super::runs::Runs;
 use super::scope::S;
 use super::state::Container;
 use super::text::LineFacts;
+use crate::Token;
 use crate::arena::{Arena, Frame as ArenaFrame, ROOT};
 use crate::language::Parts;
 use crate::limits::{Finished, Limit, Limits, LineReport, Steps};
-use crate::{Token, scratch};
+use crate::scratch::Scratch as CrateScratch;
 
 /// What a frame on the context stack is.
 #[derive(Clone, Copy, Debug)]
@@ -128,7 +129,7 @@ pub(crate) struct Lexer<'a> {
     /// The fence the last match of the fence rule opened.
     opened: Option<block::FenceOpen>,
     /// What the highlighter keeps from line to line.
-    scratch: &'a mut scratch::Scratch,
+    scratch: &'a mut CrateScratch,
     /// Whether this is the first line of the document, where `\A` matches.
     /// The document's own state is its root with a carried value of 1.
     /// After the first line the root has none, so `\A` matches on one line
@@ -203,7 +204,7 @@ impl<'a> Lexer<'a> {
             out,
             report,
         }: Parts<'a>,
-        scratch: &'a mut scratch::Scratch,
+        scratch: &'a mut CrateScratch,
         line: &'a str,
         state: u32,
     ) -> Self {

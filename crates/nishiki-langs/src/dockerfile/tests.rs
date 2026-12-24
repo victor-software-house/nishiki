@@ -1,14 +1,14 @@
+#[cfg(feature = "lang-markdown")]
+use indoc::indoc;
 use nishiki_core::{Limits, Work};
 
 use crate::test_support::leaves::{LeafRow, leaf_row, merge_by_leaf};
-use crate::{Highlighter, Language, State, test_support};
+use crate::test_support::rows;
+use crate::{Highlighter, Language, State};
 
 /// Lexes `lines` in order from one start state.
 fn lex_lines(lines: &[&str]) -> Vec<LeafRow> {
-    merge_by_leaf(test_support::rows::lex(
-        Language::Dockerfile,
-        &lines.join("\n"),
-    ))
+    merge_by_leaf(rows::lex(Language::Dockerfile, &lines.join("\n")))
 }
 
 fn lex(line: &str) -> LeafRow {
@@ -144,9 +144,9 @@ fn the_folds_of_case_insensitive_matching_apply() {
 #[test]
 #[cfg(feature = "lang-markdown")]
 fn a_fence_inside_a_quote_loses_its_line_start_anchors() {
-    let rows = merge_by_leaf(test_support::rows::lex(
+    let rows = merge_by_leaf(rows::lex(
         Language::Markdown,
-        indoc::indoc! {"
+        indoc! {"
             > ```dockerfile
             > RUN x"},
     ));

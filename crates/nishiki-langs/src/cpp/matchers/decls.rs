@@ -4,6 +4,7 @@
 use super::super::engine::Lexer;
 use super::super::few::Few;
 use super::super::limits::MAX_ENDS;
+use super::chars;
 use super::directives::QUALIFIER_SET;
 use super::gaps::{Gap, GapForm};
 use crate::cpp::matchers::{NEED_BRACKETS, NEED_PAREN};
@@ -141,8 +142,7 @@ impl Lexer<'_> {
     fn not_contextual(&self, p: usize) -> bool {
         for word in [&b"override"[..], b"final"] {
             if let Some(end) = self.lit(p, word)
-                && (self.ch(end).is_some_and(|(c, _)| !super::chars::is_word(c))
-                    || self.at(end) == b'$')
+                && (self.ch(end).is_some_and(|(c, _)| !chars::is_word(c)) || self.at(end) == b'$')
             {
                 return false;
             }
@@ -155,7 +155,7 @@ impl Lexer<'_> {
         let Some((c, _)) = self.ch(p) else {
             return false;
         };
-        !super::chars::is_space(c) && !matches!(c, ':' | 'A'..='Z' | 'a'..='{')
+        !chars::is_space(c) && !matches!(c, ':' | 'A'..='Z' | 'a'..='{')
     }
 
     /// `((?<!\w)KW(?!\w))GAP((?<!\w)ID(?!\w))(GAP?(?:[\&*]GAP)*[\&*])?GAP\b(?!

@@ -7,6 +7,8 @@ use super::captures::Captures;
 use super::fence::{self, Embed};
 use super::state::Fence;
 use super::text::Cx;
+#[cfg(feature = "lang-vue")]
+use crate::Language;
 
 /// `(^|\G) {0,3}([-*_])( {0,2}\2){2,}[\t ]*$\n?`
 pub(crate) fn separator(cx: &Cx<'_>, p: usize) -> Option<usize> {
@@ -296,7 +298,7 @@ pub(crate) fn vue_fence_open(cx: &Cx<'_>, p: usize, captures: &mut Captures) -> 
     Some(FenceOpen {
         end: cx.end,
         fence,
-        embed: Some(Embed::Lang(crate::Language::Vue)),
+        embed: Some(Embed::Lang(Language::Vue)),
     })
 }
 

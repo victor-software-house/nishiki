@@ -3,13 +3,15 @@ use nishiki_core::{Limit, Limits, Work};
 #[cfg(feature = "lang-markdown")]
 use rstest::rstest;
 
+use crate::test_support::rows;
 use crate::test_support::rows::Row;
-use crate::{Highlighter, Language, State, test_support};
+use crate::test_support::scopes::scopes_of as shared_scopes_of;
+use crate::{Highlighter, Language, State};
 
 /// Lexes `text` with `highlighter`.
 /// Each token's scopes leave out the document's `source.makefile`.
 fn lex_with(highlighter: &mut Highlighter<Language>, text: &str) -> Vec<Row> {
-    test_support::rows::without_root(test_support::rows::lex_with(highlighter, text))
+    rows::without_root(rows::lex_with(highlighter, text))
 }
 
 fn lex(text: &str) -> Vec<Row> {
@@ -19,7 +21,7 @@ fn lex(text: &str) -> Vec<Row> {
 /// The scopes of the first token whose text is `token`, outermost first,
 /// without `source.makefile`.
 fn scopes_of(text: &str, token: &str) -> Vec<String> {
-    test_support::scopes::scopes_of(Language::Make, text, token).split_off(1)
+    shared_scopes_of(Language::Make, text, token).split_off(1)
 }
 
 fn names(scopes: &[&str]) -> Vec<String> {
@@ -261,7 +263,7 @@ fn a_comment_may_continue_over_lines_and_an_escaped_hash_starts_none() {
 
 #[test]
 fn an_unclosed_reference_takes_the_line_feed_and_leaves_the_assignment_open() {
-    let rows = lex(indoc::indoc! {"
+    let rows = lex(indoc! {"
         x = $(
         z = 1"});
     assert_eq!(

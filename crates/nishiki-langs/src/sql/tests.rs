@@ -1,14 +1,17 @@
+use indoc::indoc;
 use nishiki_core::{Limit, Limits, Work};
 use rstest::rstest;
 
 use super::words::{FUNCTIONS, GLOBALS, KEYWORDS};
+use crate::test_support::rows;
 use crate::test_support::rows::Row;
-use crate::{Highlighter, Language, State, test_support};
+use crate::test_support::scopes::scopes_of as shared_scopes_of;
+use crate::{Highlighter, Language, State};
 
 /// Lexes `text` with `highlighter`.
 /// Each token's scopes leave out the document's `source.sql`.
 fn lex_with(highlighter: &mut Highlighter<Language>, text: &str) -> Vec<Row> {
-    test_support::rows::without_root(test_support::rows::lex_with(highlighter, text))
+    rows::without_root(rows::lex_with(highlighter, text))
 }
 
 fn lex(text: &str) -> Vec<Row> {
@@ -18,7 +21,7 @@ fn lex(text: &str) -> Vec<Row> {
 /// The scopes of the first token whose text is `token`, outermost first,
 /// without `source.sql`.
 fn scopes_of(text: &str, token: &str) -> Vec<String> {
-    test_support::scopes::scopes_of(Language::Sql, text, token).split_off(1)
+    shared_scopes_of(Language::Sql, text, token).split_off(1)
 }
 
 fn names(scopes: &[&str]) -> Vec<String> {
@@ -249,7 +252,7 @@ fn a_function_name_needs_its_parenthesis() {
 
 #[test]
 fn a_hash_is_no_comment_and_a_double_dash_is() {
-    let rows = lex(indoc::indoc! {"
+    let rows = lex(indoc! {"
         # a
         -- b"});
     assert_eq!(rows[0][0].1, Vec::<String>::new());
@@ -268,7 +271,7 @@ fn a_hash_is_no_comment_and_a_double_dash_is() {
 
 #[test]
 fn a_block_comment_nests_and_goes_on_across_lines() {
-    let rows = lex(indoc::indoc! {"
+    let rows = lex(indoc! {"
         /* a /* b */
         still */ x"});
     assert_eq!(rows[1][0].1, names(&["comment.block"]));
@@ -295,7 +298,7 @@ fn a_string_closed_on_its_line_ignores_a_backslash_before_its_quote() {
 
 #[test]
 fn a_string_that_goes_on_ends_on_a_later_line() {
-    let rows = lex(indoc::indoc! {"
+    let rows = lex(indoc! {"
         select 'ab
         cd' x"});
     assert_eq!(rows[1][0].1, names(&["string.quoted.single.sql"]));

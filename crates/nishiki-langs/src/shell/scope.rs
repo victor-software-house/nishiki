@@ -3,7 +3,9 @@
 // Three scope names spell the word for `(` and `)` without its final letter,
 // as the grammar does.
 // The escape in each keeps the spelling checker from reading it as a typo.
-crate::scope::scope_table! {
+use crate::scope::scope_table;
+
+scope_table! {
     keyed SHELL;
     Source "source.shell"
     StorageTypeAlias "storage.type.alias.shell"

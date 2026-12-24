@@ -25,7 +25,7 @@ mod scope;
 
 use memchr::{memchr, memchr2};
 use nishiki_core::Stack;
-use rules::{CommentMark, Hit, Quote};
+use rules::{CommentMark, Hit, Line as RulesLine, Quote};
 pub(crate) use scope::NAMES;
 use scope::S;
 
@@ -154,7 +154,7 @@ struct Lexer<'a> {
 impl Lexer<'_> {
     fn run(&mut self, start: usize, steps: Steps) -> Finished {
         let len = self.bytes.len();
-        let mut text = rules::Line::new(self.bytes, &steps);
+        let mut text = RulesLine::new(self.bytes, &steps);
         let mut slots = Slots::UNKNOWN;
         let mut pos = start;
         while pos < len {

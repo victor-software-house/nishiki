@@ -21,6 +21,7 @@ mod scope;
 mod state;
 mod strings;
 
+use lexer::Lexer;
 pub(crate) use scope::NAMES;
 use scope::S;
 use state::Rule;
@@ -55,7 +56,7 @@ pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
 /// It still ends an `if` that its line feed closes.
 pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished {
     cx.lex_from_start(line, |cx, rest| {
-        let mut lexer = lexer::Lexer::new(cx, rest.as_bytes(), state);
+        let mut lexer = Lexer::new(cx, rest.as_bytes(), state);
         lexer.run();
         lexer.finish_line()
     })

@@ -1,8 +1,9 @@
 //! `nishiki-core` trait implementations, formatting, parsing, and optional
 //! `serde` support for [`Language`].
 
+use std::error::Error;
+use std::fmt;
 use std::str::FromStr;
-use std::{error, fmt};
 
 #[cfg(feature = "_textmate")]
 use nishiki_core::{HandOff, HandOffTarget};
@@ -38,7 +39,7 @@ impl fmt::Display for ParseLanguageError {
     }
 }
 
-impl error::Error for ParseLanguageError {}
+impl Error for ParseLanguageError {}
 
 impl fmt::Display for Language {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {

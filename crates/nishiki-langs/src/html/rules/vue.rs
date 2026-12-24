@@ -9,6 +9,16 @@ use super::super::state::Rule;
 #[cfg(feature = "lang-vue")]
 use super::super::state::{carried_bits, name};
 #[cfg(feature = "lang-vue")]
+use super::super::vue::Argument;
+#[cfg(feature = "lang-vue")]
+use super::super::vue::Block;
+#[cfg(feature = "lang-vue")]
+use super::super::vue::Directive;
+#[cfg(feature = "lang-vue")]
+use super::super::vue::Lang;
+#[cfg(feature = "lang-vue")]
+use super::super::vue::StringOf;
+#[cfg(feature = "lang-vue")]
 use super::super::vue::{self, TemplateTag, VuePattern, VueRule};
 
 impl Lexer<'_> {
@@ -71,18 +81,18 @@ impl Lexer<'_> {
                 ],
             ),
             VueRule::Directive => {
-                let scope = match vue::Directive::from_carried(carried) {
-                    vue::Directive::Control => S::DirectiveControl,
-                    vue::Directive::Original => S::DirectiveVue,
-                    vue::Directive::Generic => S::GenericAttribute,
-                    vue::Directive::Style => S::StyleAttribute,
+                let scope = match Directive::from_carried(carried) {
+                    Directive::Control => S::DirectiveControl,
+                    Directive::Original => S::DirectiveVue,
+                    Directive::Generic => S::GenericAttribute,
+                    Directive::Style => S::StyleAttribute,
                 };
                 self.path(base, &[scope])
             }
-            VueRule::ExprString => match vue::StringOf::from_carried(carried) {
-                vue::StringOf::Directive => base,
-                vue::StringOf::Generic => self.path(base, &[S::TypeParameters]),
-                vue::StringOf::Style => self.path(base, &[S::CssEmbedded]),
+            VueRule::ExprString => match StringOf::from_carried(carried) {
+                StringOf::Directive => base,
+                StringOf::Generic => self.path(base, &[S::TypeParameters]),
+                StringOf::Style => self.path(base, &[S::CssEmbedded]),
             },
             VueRule::Expr => self.path(base, &[S::TsEmbedded]),
         }
@@ -105,7 +115,7 @@ impl Lexer<'_> {
     #[inline(never)]
     pub(super) fn vue_content_stack(&mut self, name: u32, rule: Rule, carried: u32) -> u32 {
         if rule.vue() == Some(VueRule::Element)
-            && vue::Block::from_bits(carried_bits(carried)) == vue::Block::Lang(vue::Lang::Html)
+            && Block::from_bits(carried_bits(carried)) == Block::Lang(Lang::Html)
         {
             return self.path(name, &[S::TextHtmlDerivative]);
         }
@@ -276,16 +286,16 @@ impl Lexer<'_> {
                         self.capture(base, name_end, colon_end, &[S::VueKeyValue]);
                     }
                 }
-                match vue::Argument::from_code(argument) {
-                    vue::Argument::Bracketed => {
+                match Argument::from_code(argument) {
+                    Argument::Bracketed => {
                         self.capture(base, argument_start, argument_start + 1, &[S::VueKeyValue]);
                         self.vue_argument(base, argument_start + 1, argument_end);
                         self.capture(base, argument_end, argument_end + 1, &[S::VueKeyValue]);
                     }
-                    vue::Argument::Plain => {
+                    Argument::Plain => {
                         self.capture(base, argument_start, argument_end, &[S::VueAttributeName]);
                     }
-                    vue::Argument::Absent => {}
+                    Argument::Absent => {}
                 }
             }
             VuePattern::ExprString => {

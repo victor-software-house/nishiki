@@ -1,16 +1,18 @@
 use indoc::indoc;
 use rstest::rstest;
 
+use crate::Language;
+use crate::test_support::rows;
 use crate::test_support::rows::Row;
-use crate::{Language, test_support};
+use crate::test_support::scopes::scopes_of as shared_scopes_of;
 
 fn lex(text: &str) -> Vec<Row> {
-    test_support::rows::lex(Language::Python, text)
+    rows::lex(Language::Python, text)
 }
 
 /// The scopes of the first token whose text is `token`, outermost first.
 fn scopes_of(text: &str, token: &str) -> Vec<String> {
-    test_support::scopes::scopes_of(Language::Python, text, token)
+    shared_scopes_of(Language::Python, text, token)
 }
 
 fn last(text: &str, token: &str) -> String {

@@ -1,6 +1,8 @@
 //! Comments, doc comments, attributes, strings, regular expressions in
 //! strings, SQL strings and heredocs.
 
+use memchr::memchr;
+
 use super::super::engine::Lexer;
 use super::is_ident_start;
 use crate::php_family::matchers::is_flag;
@@ -109,7 +111,7 @@ impl Lexer<'_> {
         if at >= self.lim() {
             return None;
         }
-        let close = memchr::memchr(b'}', self.text(at + 1, self.lim()))?;
+        let close = memchr(b'}', self.text(at + 1, self.lim()))?;
         self.capture(1, p + 1, at);
         Some(at + 1 + close + 1)
     }
@@ -192,7 +194,7 @@ impl Lexer<'_> {
     /// `(\{\$.*?})`.
     pub(super) fn brace_variable(&self, p: usize) -> Option<usize> {
         let at = self.lit(p, b"{$")?;
-        let close = memchr::memchr(b'}', self.text(at, self.lim()))?;
+        let close = memchr(b'}', self.text(at, self.lim()))?;
         Some(at + close + 1)
     }
 

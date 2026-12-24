@@ -1,5 +1,6 @@
 //! Calls, arrow functions, casts and the expression forms that open a context.
 
+use super::bytes;
 use super::bytes::{Bytes, LITERAL_START, NAME_START};
 use super::chars::Before;
 use super::lexer::Lexer;
@@ -145,7 +146,7 @@ impl<const D: u8> Lexer<'_, D> {
                     .then(|| self.arrow_head(p))
                     .flatten()
             }),
-            b if b < 0x80 && super::bytes::ASCII_NAME_START.has(b) => self.arrow_single_name(p),
+            b if b < 0x80 && bytes::ASCII_NAME_START.has(b) => self.arrow_single_name(p),
             _ if self.space_at(p) => self.has_open_after(p).then(|| self.arrow_head(p)).flatten(),
             _ => self.arrow_single_name(p),
         }

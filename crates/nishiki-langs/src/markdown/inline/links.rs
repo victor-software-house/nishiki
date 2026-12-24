@@ -1,5 +1,7 @@
 //! Inline links, inline images, bracketed labels and link destinations.
 
+use memchr::memchr;
+
 use super::super::captures::Captures;
 use super::super::runs::Runs;
 use super::super::text::Cx;
@@ -73,7 +75,7 @@ pub(super) fn bracketed_link(cx: &Cx<'_>, p: usize) -> Option<usize> {
     let bracket = if cx.get(after) == Some(b' ') { after + 1 } else { after };
     if cx.get(bracket) == Some(b'[') {
         let rest = cx.line.get(bracket + 1..cx.end.min(cx.line.len()))?;
-        if let Some(i) = memchr::memchr(b']', rest) {
+        if let Some(i) = memchr(b']', rest) {
             return Some(bracket + 1 + i + 1);
         }
     }

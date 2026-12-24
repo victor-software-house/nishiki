@@ -1,6 +1,6 @@
 //! Comments and the dartdoc inside documentation comments.
 
-use memchr::memmem;
+use memchr::{memchr, memmem};
 
 use super::super::engine::Lexer;
 use crate::rules::Chars;
@@ -105,7 +105,7 @@ impl Lexer<'_> {
             return None;
         }
         let rest = self.s.get(p + 1..)?;
-        let close = memchr::memchr(b']', rest)?;
+        let close = memchr(b']', rest)?;
         self.spend(close);
         Some(p + 1 + close + 1)
     }
@@ -116,7 +116,7 @@ impl Lexer<'_> {
             return None;
         }
         let rest = self.s.get(p + 1..)?;
-        let close = memchr::memchr(b'`', rest)?;
+        let close = memchr(b'`', rest)?;
         self.spend(close);
         (close > 0).then_some(p + 1 + close + 1)
     }

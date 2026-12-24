@@ -26,11 +26,12 @@ pub(crate) use scope::NAMES;
 use crate::arena::Arena;
 use crate::language::{Context, Line};
 use crate::limits::Finished;
-use crate::{rules, scratch};
+use crate::rules;
+use crate::scratch::Scratch as CrateScratch;
 
 /// Mermaid's buffers in the highlighter's scratch.
 /// The first Mermaid line allocates them.
-fn buffers(scratch: &mut scratch::Scratch) -> &mut Scratch {
+fn buffers(scratch: &mut CrateScratch) -> &mut Scratch {
     scratch.mermaid.get_or_insert_with(Box::default)
 }
 

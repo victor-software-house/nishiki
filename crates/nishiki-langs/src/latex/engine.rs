@@ -3,6 +3,8 @@
 //! It contains the grammar's types, what its matchers remember about a line,
 //! and where an embedded language hands the line back.
 
+use memchr::memchr;
+
 use super::grammar::{Expr, Nested, Pattern, Rule, Sc};
 use super::scope::S;
 use crate::arena::Arena;
@@ -466,6 +468,6 @@ fn env_name_ahead(s: &[u8], p: usize) -> Option<&[u8]> {
         at += width;
     }
     let rest = s.get(at..)?.strip_prefix(b"\\end{")?;
-    let close = memchr::memchr(b'}', rest)?;
+    let close = memchr(b'}', rest)?;
     rest.get(..close)
 }

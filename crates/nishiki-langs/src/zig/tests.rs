@@ -1,8 +1,9 @@
+use crate::Language;
 use crate::test_support::leaves::{LeafRow, leaf_in, merge_by_leaf};
-use crate::{Language, test_support};
+use crate::test_support::rows;
 
 fn lex(line: &str) -> LeafRow {
-    merge_by_leaf(test_support::rows::lex(Language::Zig, line)).remove(0)
+    merge_by_leaf(rows::lex(Language::Zig, line)).remove(0)
 }
 
 #[test]

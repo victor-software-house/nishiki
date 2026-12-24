@@ -7,7 +7,7 @@ use super::scope::S;
 use crate::arena::Arena;
 use crate::language::Halt;
 pub(crate) use crate::rules::embedded;
-use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
+use crate::rules::{self, Act, Captures, CarriedState, EndText, Grammar, ScopeName, table_scan};
 use crate::scope::{Scope, Scopes};
 
 /// The HAML lexer for one line.
@@ -190,7 +190,7 @@ impl rules::Embeds for Haml {
 
     /// A filter's end repeats the indent its begin captured, which the
     /// filter's frame, the parent of the body that embeds, carries.
-    const END_TEXT: rules::EndText = rules::EndText::ParentBeginText;
+    const END_TEXT: EndText = EndText::ParentBeginText;
 
     fn end_holds(end: &End, parent_text: &[u8], s: &[u8], p: usize) -> bool {
         end.holds_at(parent_text, s, p)

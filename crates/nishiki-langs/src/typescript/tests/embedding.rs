@@ -8,6 +8,7 @@ use crate::arena::{Arena, ROOT};
 use crate::language::Halt;
 use crate::scope::TABLES;
 use crate::typescript;
+use crate::typescript::Dialect;
 
 /// Lexes `lines` as JavaScript like [`until_in`].
 fn until(
@@ -17,14 +18,7 @@ fn until(
     end: &dyn Halt,
     after: Option<&dyn Halt>,
 ) -> Vec<(Option<usize>, Row)> {
-    until_in(
-        typescript::Dialect::JavaScript,
-        base,
-        start,
-        lines,
-        end,
-        after,
-    )
+    until_in(Dialect::JavaScript, base, start, lines, end, after)
 }
 
 /// Lexes `lines` in `dialect` from the state `start` makes over the scopes
@@ -37,7 +31,7 @@ fn until(
     reason = "test helper fails if arena scope table overflows"
 )]
 fn until_in(
-    dialect: typescript::Dialect,
+    dialect: Dialect,
     base: &[&str],
     start: fn(&mut Arena, u32) -> u32,
     lines: &[&str],
@@ -113,7 +107,7 @@ fn leaf_of(row: &Row, token: &str) -> String {
 #[test]
 fn a_template_body_halts_at_a_backtick_outside_its_substitutions() {
     let rows = until_in(
-        typescript::Dialect::Tsx,
+        Dialect::Tsx,
         &[],
         typescript::start_template,
         &["a ${`b`} \\` c` d"],
@@ -129,7 +123,7 @@ fn a_template_body_halts_at_a_backtick_outside_its_substitutions() {
     assert_eq!(leaf_of(row, "\\`"), "constant.character.escape.tsx");
     let after_bracket = |bytes: &[u8], p: usize| p > 0 && bytes.get(p - 1) == Some(&b'>');
     let rows = until_in(
-        typescript::Dialect::Tsx,
+        Dialect::Tsx,
         &[],
         typescript::start_template,
         &["ab>c` d"],
@@ -142,7 +136,7 @@ fn a_template_body_halts_at_a_backtick_outside_its_substitutions() {
 #[test]
 fn tsx_runs_the_object_literal_entry() {
     let rows = until_in(
-        typescript::Dialect::Tsx,
+        Dialect::Tsx,
         &[],
         typescript::start_object_literal,
         &["{a: <b />} x"],

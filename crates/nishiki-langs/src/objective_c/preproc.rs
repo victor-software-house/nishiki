@@ -4,6 +4,8 @@
 //! Most directives start `^\s*#\s*` and then name a word with `\b` after it.
 //! The word is then the whole run of word characters there.
 
+use memchr::memchr;
+
 use super::engine::ObjcMemory;
 use crate::rules::{Chars, Grammar, Lexer};
 use crate::{bytes, classes};
@@ -90,7 +92,7 @@ where
     pub(super) fn to_comment(&self, i: usize) -> usize {
         let rest = self.text(i, self.lim());
         let mut at = 0;
-        while let Some(slash) = memchr::memchr(b'/', &rest[at..]) {
+        while let Some(slash) = memchr(b'/', &rest[at..]) {
             let k = at + slash;
             if matches!(rest.get(k + 1), Some(b'*' | b'/')) {
                 self.spend(k);

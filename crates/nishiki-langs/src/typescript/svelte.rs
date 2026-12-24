@@ -3,6 +3,9 @@
 //! The grammar tries it before the embedded language's own rules, in every
 //! one of its contexts.
 
+use memchr::memchr;
+
+use super::Dialect;
 use super::lexer::Lexer;
 use super::scope::S;
 
@@ -36,12 +39,12 @@ impl<const D: u8> Lexer<'_, D> {
     /// It ends at the next `$` before `target`, where Svelte's injection can
     /// match, since it applies in every context.
     pub(crate) fn svelte_body_end(&self, step: usize, target: usize) -> usize {
-        if D & super::Dialect::SVELTE == 0 {
+        if D & Dialect::SVELTE == 0 {
             return target;
         }
         self.bytes
             .get(step..target)
-            .and_then(|text| memchr::memchr(b'$', text))
+            .and_then(|text| memchr(b'$', text))
             .map_or(target, |at| step + at)
     }
 }

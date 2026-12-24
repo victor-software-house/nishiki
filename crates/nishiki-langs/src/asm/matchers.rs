@@ -21,9 +21,14 @@ mod numbers;
 use std::cmp::Ordering;
 use std::str;
 
+use directives::After;
+use labels::Head;
+use numbers::Base;
+
 use super::engine::{Lexer, Lowered, Spelling};
 use super::grammar::Pattern;
 use super::words;
+use super::words::WORDS;
 use crate::rules::Chars;
 use crate::{bytes, case_fold};
 
@@ -48,29 +53,29 @@ impl Lexer<'_> {
     pub(super) fn matcher(&mut self, pattern: Pattern, p: usize) -> Option<usize> {
         match pattern {
             Pattern::Word => self.word(p),
-            Pattern::ConstantsAt0 => self.prefixed_fraction(p, numbers::Base::Binary),
-            Pattern::ConstantsAt1 => self.prefixed_exponent(p, numbers::Base::Binary),
-            Pattern::ConstantsAt2 => self.prefixed_fraction(p, numbers::Base::Octal),
-            Pattern::ConstantsAt3 => self.prefixed_exponent(p, numbers::Base::Octal),
+            Pattern::ConstantsAt0 => self.prefixed_fraction(p, Base::Binary),
+            Pattern::ConstantsAt1 => self.prefixed_exponent(p, Base::Binary),
+            Pattern::ConstantsAt2 => self.prefixed_fraction(p, Base::Octal),
+            Pattern::ConstantsAt3 => self.prefixed_exponent(p, Base::Octal),
             Pattern::ConstantsAt4 => self.decimal_fraction(p),
             Pattern::ConstantsAt5 => self.decimal_exponent(p),
             Pattern::ConstantsAt6 => self.packed_bcd(p),
-            Pattern::ConstantsAt7 => self.prefixed_fraction(p, numbers::Base::Hex),
-            Pattern::ConstantsAt8 => self.prefixed_exponent(p, numbers::Base::Hex),
+            Pattern::ConstantsAt7 => self.prefixed_fraction(p, Base::Hex),
+            Pattern::ConstantsAt8 => self.prefixed_exponent(p, Base::Hex),
             Pattern::ConstantsAt9 => self.dollar_fraction(p),
             Pattern::ConstantsAt10 => self.dollar_exponent(p),
-            Pattern::ConstantsAt11 => self.integer(p, numbers::Base::Binary),
-            Pattern::ConstantsAt12 => self.integer(p, numbers::Base::Octal),
+            Pattern::ConstantsAt11 => self.integer(p, Base::Binary),
+            Pattern::ConstantsAt12 => self.integer(p, Base::Octal),
             Pattern::ConstantsAt13 => self.decimal(p),
             Pattern::ConstantsAt14 => self.dollar_hex(p),
-            Pattern::ConstantsAt15 => self.integer(p, numbers::Base::Hex),
+            Pattern::ConstantsAt15 => self.integer(p, Base::Hex),
             Pattern::EntitiesAt0 => self.section(p),
             Pattern::EntitiesAt1 => self.global(p),
             Pattern::EntitiesAt2 => self.dollar_name(p),
             Pattern::EntitiesAt3 => self.special_label(p),
-            Pattern::EntitiesAt4 => self.label(p, labels::Head::Name),
+            Pattern::EntitiesAt4 => self.label(p, Head::Name),
             Pattern::EntitiesAt5 => self.local_number(p),
-            Pattern::EntitiesAt6 => self.label(p, labels::Head::Invalid),
+            Pattern::EntitiesAt6 => self.label(p, Head::Invalid),
             Pattern::SupportAt0 => self.listed(
                 p,
                 words::SUPPORT_AT0,
@@ -130,20 +135,18 @@ impl Lexer<'_> {
             Pattern::CommentsAt1 => self.lit(p, b"/*"),
             Pattern::CommentsAt1End => self.lit(p, b"*/"),
             Pattern::CommentsAt2 => self.if_zero(p),
-            Pattern::CommentsAt2End => {
-                self.directive_line(p, &[b"endif"], directives::After::Boundary)
-            }
+            Pattern::CommentsAt2End => self.directive_line(p, &[b"endif"], After::Boundary),
             Pattern::PreprocessorAt0 => {
-                self.directive_line(p, words::PREPROCESSOR_AT0, directives::After::Boundary)
+                self.directive_line(p, words::PREPROCESSOR_AT0, After::Boundary)
             }
             Pattern::PreprocessorAt1 => {
-                self.directive_line(p, words::PREPROCESSOR_AT1, directives::After::Blanks)
+                self.directive_line(p, words::PREPROCESSOR_AT1, After::Blanks)
             }
             Pattern::PreprocessorAt2 => {
-                self.directive_line(p, words::PREPROCESSOR_AT2, directives::After::Boundary)
+                self.directive_line(p, words::PREPROCESSOR_AT2, After::Boundary)
             }
             Pattern::PreprocessorAt3 => {
-                self.directive_line(p, words::PREPROCESSOR_AT3, directives::After::Boundary)
+                self.directive_line(p, words::PREPROCESSOR_AT3, After::Boundary)
             }
             Pattern::PreprocessorAt0End | Pattern::PreprocessorAt3End => {
                 self.at_eol(p).then_some(p)
@@ -244,7 +247,7 @@ impl Lexer<'_> {
                 .and_then(|before| words::ENDS.get(before))
                 .map_or(0, |&end| usize::from(end));
             let end = usize::from(*words::ENDS.get(mid)?);
-            let word = words::WORDS.get(start..end)?;
+            let word = WORDS.get(start..end)?;
             match bytes::order(word, letters) {
                 Ordering::Less => low = mid + 1,
                 Ordering::Greater => high = mid,

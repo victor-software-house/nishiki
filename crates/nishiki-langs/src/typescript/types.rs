@@ -1,5 +1,6 @@
 //! Types: annotations, generics, object and function types.
 
+use super::Dialect;
 use super::bytes::{Bytes, COMMENT_START, DIGIT, NAME_START, STRING_START};
 use super::lexer::Lexer;
 use super::look::Annotation;
@@ -433,7 +434,7 @@ impl<const D: u8> Lexer<'_, D> {
     #[cold]
     #[inline(never)]
     pub(crate) fn generic_attribute_rules(&mut self, p: usize) -> Option<usize> {
-        if !cfg!(feature = "lang-vue") || D != super::Dialect::TYPESCRIPT {
+        if !cfg!(feature = "lang-vue") || D != Dialect::TYPESCRIPT {
             return None;
         }
         if let Some(r) = self.comment(p) {

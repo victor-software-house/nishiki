@@ -1,6 +1,8 @@
 //! Lexing a text line by line as one document, into each token's text and
 //! scope names.
 
+use crate::{Highlighter, State};
+
 /// One lexed line: each token's text and its scope names, outermost first.
 pub(crate) type Row = Vec<(String, Vec<String>)>;
 
@@ -8,11 +10,8 @@ pub(crate) type Row = Vec<(String, Vec<String>)>;
 /// start.
 /// It asserts that no line reaches a limit and that each line's tokens cover
 /// it.
-pub(crate) fn lex_with(
-    highlighter: &mut crate::Highlighter<crate::Language>,
-    text: &str,
-) -> Vec<Row> {
-    let mut state = crate::State::default();
+pub(crate) fn lex_with(highlighter: &mut Highlighter<crate::Language>, text: &str) -> Vec<Row> {
+    let mut state = State::default();
     let mut rows = Vec::new();
     for line in text.split('\n') {
         let mut tokens = Vec::new();
@@ -37,7 +36,7 @@ pub(crate) fn lex_with(
 
 /// Lexes `text` as `language` with a new highlighter, as [`lex_with`] does.
 pub(crate) fn lex(language: crate::Language, text: &str) -> Vec<Row> {
-    lex_with(&mut crate::Highlighter::new(language), text)
+    lex_with(&mut Highlighter::new(language), text)
 }
 
 /// `rows` without each token's outermost scope, the document's root.

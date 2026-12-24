@@ -2,7 +2,7 @@
 
 use std::mem;
 
-use super::super::blade;
+use super::super::blade::BladeRule;
 use super::super::scope::S;
 use super::super::state::{self, Injection, Rule};
 use super::{Document, Lexer};
@@ -177,7 +177,7 @@ impl Lexer<'_> {
     #[cold]
     #[inline(never)]
     pub(in crate::html) fn blade_base(&self, rule: Rule, state: u32, content: u32) -> u32 {
-        if rule.blade().is_some_and(blade::BladeRule::holds_php) {
+        if rule.blade().is_some_and(BladeRule::holds_php) {
             let inner = self.arena.frame(state).carried;
             if inner != 0 {
                 return self.arena.frame(inner).stack;

@@ -14,20 +14,21 @@ use std::sync::OnceLock;
 use super::engine::{Coffee, SVELTE};
 use super::grammar::{Pattern, Rule};
 use crate::rules;
+use crate::rules::{Tables, blank_runs};
 
 impl rules::Tabled for Coffee<SVELTE> {
     const WORDS_AT_START: bool = Pattern::WORDS_AT_START;
-    const MIXED_BLANK_RUNS: bool = rules::blank_runs::COFFEE;
+    const MIXED_BLANK_RUNS: bool = blank_runs::COFFEE;
 
     fn pattern_start(pattern: Pattern) -> rules::Start {
         pattern.start()
     }
 
-    fn tables(rule: Rule) -> &'static rules::Tables<Self> {
-        static TABLES: [OnceLock<rules::Tables<Coffee<SVELTE>>>; Rule::ALL.len()] =
+    fn tables(rule: Rule) -> &'static Tables<Self> {
+        static TABLES: [OnceLock<Tables<Coffee<SVELTE>>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
         let index = usize::from(rule.code() & 0xff);
-        TABLES[index].get_or_init(move || rules::Tables::build(injected(rule)))
+        TABLES[index].get_or_init(move || Tables::build(injected(rule)))
     }
 }
 

@@ -1,3 +1,5 @@
+use indoc::indoc;
+
 use super::{Shut, Titles};
 
 /// The first stop at or after `from` in `line`, found by a plain scan.
@@ -9,7 +11,7 @@ fn plain(line: &[u8], from: usize) -> usize {
 
 /// A line whose stops are its `)`s and a line feed.
 fn line_with_stops() -> &'static [u8] {
-    indoc::indoc! {"
+    indoc! {"
         ab)cd  ef)g
         hi)jk
     "}

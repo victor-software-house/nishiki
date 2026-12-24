@@ -21,6 +21,8 @@ mod commands;
 mod set;
 mod variables;
 
+use memchr::memchr;
+
 use super::engine::{Lexer, Marks};
 use super::grammar::Pattern;
 use crate::case_fold;
@@ -290,7 +292,7 @@ impl Lexer<'_> {
     /// The first `=` at or after `from` on the line.
     fn equals_from(&self, from: usize) -> Option<usize> {
         let rest = self.s.get(from..)?;
-        let found = memchr::memchr(b'=', rest);
+        let found = memchr(b'=', rest);
         self.spend(found.map_or(rest.len(), |at| at + 1));
         found.map(|at| from + at)
     }

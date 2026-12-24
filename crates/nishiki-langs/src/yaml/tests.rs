@@ -3,13 +3,14 @@ use nishiki_core::{Limit, Limits};
 use rstest::rstest;
 
 use crate::test_support::embedded::{self, Embedded};
+use crate::test_support::rows;
 use crate::test_support::rows::Row;
-use crate::{Highlighter, Language, State, test_support};
+use crate::{Highlighter, Language, State};
 
 /// Lexes `text` and returns, per line, each token's text with its scope
 /// stack, outermost first, without the `.yaml` suffix.
 fn lex(text: &str) -> Vec<Row> {
-    let mut rows = test_support::rows::lex(Language::Yaml, text);
+    let mut rows = rows::lex(Language::Yaml, text);
     for (_, scopes) in rows.iter_mut().flatten() {
         for scope in scopes {
             scope.truncate(scope.trim_end_matches(".yaml").len());

@@ -9,6 +9,8 @@
 
 use std::cell::Cell;
 
+use memchr::memchr;
+
 use super::block;
 use super::captures::Captures;
 #[cfg(feature = "lang-html-derivative")]
@@ -296,7 +298,7 @@ fn opening_at(cx: &Cx<'_>, p: usize) -> Option<Opening> {
 fn first_definition(cx: &Cx<'_>, from: usize) -> Option<(usize, Definition)> {
     let mut captures = Captures::new();
     let mut search = from;
-    while let Some(offset) = memchr::memchr(b'[', cx.line.get(search..)?) {
+    while let Some(offset) = memchr(b'[', cx.line.get(search..)?) {
         let bracket = search + offset;
         let mut start = bracket;
         while start > from {

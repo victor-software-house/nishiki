@@ -1,6 +1,6 @@
 //! Anonymous functions and their clauses, module and `def` heads, and calls.
 
-use memchr::memmem;
+use memchr::{memchr, memmem};
 
 use super::super::engine::Lexer;
 use crate::rules::Chars;
@@ -86,7 +86,7 @@ impl Lexer<'_> {
         }
         let lead = self.space_end(0);
         s.get(lead) == Some(&b'(')
-            && memchr::memchr(b')', s.get(lead + 1..).unwrap_or_default())
+            && memchr(b')', s.get(lead + 1..).unwrap_or_default())
                 .is_some_and(|close| arrows.last > lead + 1 + close)
     }
 

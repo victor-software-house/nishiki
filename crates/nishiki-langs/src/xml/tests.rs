@@ -2,12 +2,14 @@ use nishiki_core::Limits;
 use rstest::rstest;
 
 use crate::language::Halt;
+use crate::test_support::embedded::Embedded;
 use crate::test_support::leaves::{LeafRow, leaf_row, merge_by_leaf};
-use crate::{Highlighter, Language, State, test_support};
+use crate::test_support::{embedded, rows};
+use crate::{Highlighter, Language, State};
 
 /// Lexes `lines` in order from one start state.
 fn lex_lines(lines: &[&str]) -> Vec<LeafRow> {
-    merge_by_leaf(test_support::rows::lex(Language::Xml, &lines.join("\n")))
+    merge_by_leaf(rows::lex(Language::Xml, &lines.join("\n")))
 }
 
 fn lex(line: &str) -> LeafRow {
@@ -342,7 +344,7 @@ fn java_does_not_read_into_the_middle_of_a_character_after_its_end() {
 }
 
 /// XML as another language embeds it.
-const EMBEDDED: test_support::embedded::Embedded = test_support::embedded::Embedded {
+const EMBEDDED: Embedded = Embedded {
     start: super::start_embedded,
     lex: super::lex,
     lex_until: super::lex_until,
@@ -356,12 +358,12 @@ const RUBY_HEREDOC: [&str; 3] = ["source.ruby", "meta.embedded.block.xml", "text
 
 /// Where each line halts under a Ruby here document's halts.
 fn ruby_halts(lines: &[&str]) -> Vec<Option<usize>> {
-    test_support::embedded::ruby_heredoc_halts(EMBEDDED, &RUBY_HEREDOC, lines)
+    embedded::ruby_heredoc_halts(EMBEDDED, &RUBY_HEREDOC, lines)
 }
 
 /// Where each line halts under `end` and `after`.
 fn halts(lines: &[&str], end: &dyn Halt, after: Option<&dyn Halt>) -> Vec<Option<usize>> {
-    test_support::embedded::lex_embedded(EMBEDDED, &RUBY_HEREDOC, lines, Some((end, after)))
+    embedded::lex_embedded(EMBEDDED, &RUBY_HEREDOC, lines, Some((end, after)))
         .into_iter()
         .map(|(halt, _)| halt)
         .collect()
@@ -381,11 +383,11 @@ fn at_lt(bytes: &[u8], p: usize) -> bool {
 /// that spans lines.
 #[test]
 fn ruby_takes_an_xml_heredoc_line_back_only_where_no_xml_rule_is_open() {
-    let rows = test_support::embedded::lex_embedded(
+    let rows = embedded::lex_embedded(
         EMBEDDED,
         &RUBY_HEREDOC,
         &["  x #{a} <b>y</b>"],
-        Some(test_support::embedded::RUBY_HALTS),
+        Some(embedded::RUBY_HALTS),
     );
     assert_eq!(rows[0].0, Some(4));
     assert_eq!(

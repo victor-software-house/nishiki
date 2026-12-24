@@ -5,6 +5,8 @@
 
 use std::cell::Cell;
 
+use memchr::memchr;
+
 /// The last search for each byte the CSS lookaheads look for: where it
 /// started and what it found.
 #[derive(Debug)]
@@ -75,7 +77,7 @@ impl Ahead {
             return (found, 0);
         }
         let rest = s.get(from..).unwrap_or(&[]);
-        let hit = memchr::memchr(what.byte(), rest);
+        let hit = memchr(what.byte(), rest);
         slot.set((from, hit.map(|at| from + at)));
         (hit.map(|at| from + at), hit.map_or(rest.len(), |at| at + 1))
     }

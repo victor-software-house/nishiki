@@ -1,6 +1,8 @@
 //! The fields of structs and interfaces, and the declarations the language
 //! server's hover text shows.
 
+use memchr::memchr;
+
 use super::super::engine::Lexer;
 use super::params::Commas;
 use super::types::Lead;
@@ -182,7 +184,7 @@ impl Lexer<'_> {
             .rposition(|&b| b == b'}')
             .map(|at| p + at);
         let needs_retry_check = close.map_or_else(
-            || stop < self.lim() && memchr::memchr(b'}', self.text(stop, self.lim())).is_some(),
+            || stop < self.lim() && memchr(b'}', self.text(stop, self.lim())).is_some(),
             |close| self.spaces(close + 1).min(stop) < stop,
         );
         if needs_retry_check && self.exceeds_retry_limit(p, stop, close) {

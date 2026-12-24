@@ -60,7 +60,7 @@ mod text;
 mod type_aliases;
 mod types;
 
-use lexer::Halts;
+use lexer::{Halts, Lexer};
 pub(crate) use scope::NAMES;
 use scope::S;
 pub(crate) use searches::Scratch;
@@ -399,7 +399,7 @@ fn run<const D: u8>(
     state: u32,
     halts: Option<Halts<'_>>,
 ) -> (Finished, Option<usize>) {
-    let mut lexer = lexer::Lexer::<D>::new(cx, line, from, state, halts);
+    let mut lexer = Lexer::<D>::new(cx, line, from, state, halts);
     lexer.run();
     let halt = lexer.halted_at();
     (lexer.finish_line(), halt)

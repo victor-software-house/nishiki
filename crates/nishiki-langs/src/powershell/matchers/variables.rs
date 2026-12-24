@@ -4,6 +4,8 @@
 //! The copy for strings takes no members after the name, such as `.Count`.
 //! [`Members`] marks which copy a matcher follows.
 
+use memchr::memchr;
+
 use super::super::engine::Lexer;
 use super::is_name;
 use crate::rules::Chars;
@@ -242,7 +244,7 @@ impl Lexer<'_> {
     /// The `[^}]*` runs to the first `}`.
     /// It then gives back one character for ``[^`}]``, which a backtick fails.
     fn braced_text(&self, from: usize) -> Option<usize> {
-        let close = from + memchr::memchr(b'}', self.s.get(from..)?)?;
+        let close = from + memchr(b'}', self.s.get(from..)?)?;
         self.spend(close - from);
         (close > from && self.at(close - 1) != b'`').then_some(close)
     }

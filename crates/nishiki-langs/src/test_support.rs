@@ -5,6 +5,9 @@
 //! A group of many languages is a private `_test-…` feature in `Cargo.toml`,
 //! which those languages' features enable.
 
+#[cfg(any(feature = "_rule-engine", feature = "lang-shell", feature = "all"))]
+use crate::Language;
+
 #[cfg(feature = "_test-rows")]
 pub(crate) mod rows;
 
@@ -47,7 +50,7 @@ pub(crate) mod probe;
 
 /// The text of every oracle fixture, with its language.
 #[cfg(any(feature = "_rule-engine", feature = "lang-shell", feature = "all"))]
-pub(crate) fn oracle_documents() -> Vec<(crate::Language, String)> {
+pub(crate) fn oracle_documents() -> Vec<(Language, String)> {
     use std::fs;
 
     let root = crate::workspace_root().join("tests/oracle");
@@ -62,7 +65,7 @@ pub(crate) fn oracle_documents() -> Vec<(crate::Language, String)> {
         let Some(language) = dir
             .file_name()
             .and_then(|name| name.to_str())
-            .and_then(crate::Language::from_name)
+            .and_then(Language::from_name)
         else {
             continue;
         };

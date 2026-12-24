@@ -1,10 +1,11 @@
 use rstest::rstest;
 
 use crate::test_support::leaves::{LeafRow, leaf_in, merge_by_leaf};
-use crate::{Language, css, test_support};
+use crate::test_support::rows;
+use crate::{Language, css};
 
 fn lex(line: &str) -> LeafRow {
-    merge_by_leaf(test_support::rows::lex(Language::Scss, line)).remove(0)
+    merge_by_leaf(rows::lex(Language::Scss, line)).remove(0)
 }
 
 #[test]

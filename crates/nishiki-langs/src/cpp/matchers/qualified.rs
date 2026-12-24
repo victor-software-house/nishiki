@@ -4,6 +4,7 @@
 
 use super::super::engine::Lexer;
 use super::super::few::Few;
+use super::chars;
 use super::gaps::{Gap, GapForm};
 use super::heads::Pointers;
 use crate::cpp::keys::{NOT_0C8F_KEYS, NOT_C3E4_KEYS, Words};
@@ -237,7 +238,7 @@ impl Lexer<'_> {
             for (end, tpl) in finals {
                 let blocked = self
                     .ch(end)
-                    .is_some_and(|(c, _)| matches!(c, '.' | ':' | '<') || super::chars::is_word(c));
+                    .is_some_and(|(c, _)| matches!(c, '.' | ':' | '<') || chars::is_word(c));
                 if blocked {
                     continue;
                 }

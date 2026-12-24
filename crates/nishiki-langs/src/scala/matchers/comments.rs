@@ -1,5 +1,7 @@
 //! Comments, Scaladoc, the script header and the `//> using` directive.
 
+use memchr::memchr;
+
 use super::super::engine::Lexer;
 use crate::rules::Chars;
 
@@ -118,7 +120,7 @@ impl Lexer<'_> {
     /// `[^]]+` runs to the first `]`, which must start `]]`.
     pub(super) fn doc_link(&mut self, p: usize) -> Option<usize> {
         let open = self.lit(p, b"[[")?;
-        let close = open + memchr::memchr(b']', self.s.get(open..)?)?;
+        let close = open + memchr(b']', self.s.get(open..)?)?;
         if close == open {
             return None;
         }

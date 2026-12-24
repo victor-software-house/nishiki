@@ -1,6 +1,8 @@
 //! Code: argument names, function definitions and calls, keywords, names,
 //! numbers and operators.
 
+use memchr::memchr;
+
 use super::super::engine::Lexer;
 use crate::classes::{is_connector, is_digit, is_letter, is_letter_number, is_nonenclosing_mark};
 use crate::rules::Chars;
@@ -235,7 +237,7 @@ impl Lexer<'_> {
     pub(super) fn operator(&self, p: usize) -> Option<usize> {
         let b = self.at(p);
         if b == b'%' {
-            let close = memchr::memchr(b'%', self.text(p + 1, self.lim()))?;
+            let close = memchr(b'%', self.text(p + 1, self.lim()))?;
             self.spend(close);
             return Some(p + close + 2);
         }

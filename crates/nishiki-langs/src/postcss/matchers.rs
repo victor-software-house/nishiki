@@ -11,6 +11,8 @@
 //! A lookbehind reads the whole line, the host's text included where another
 //! language embeds PostCSS, as vscode-textmate's does.
 
+use memchr::memchr;
+
 use super::engine::Lexer;
 use super::grammar::Pattern;
 use crate::bytes;
@@ -520,7 +522,7 @@ impl Lexer<'_> {
             return None;
         }
         let from = self.char_end(p);
-        let close = memchr::memchr(b')', self.text(from, self.lim()))?;
+        let close = memchr(b')', self.text(from, self.lim()))?;
         self.spend(close + 1);
         Some(from + close)
     }

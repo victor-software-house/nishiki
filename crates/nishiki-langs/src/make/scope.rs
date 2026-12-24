@@ -7,7 +7,9 @@
 
 // The grammar spells the comma's scope with a misspelled word.
 // The escape in it keeps the spelling checker from reading it as a typo.
-crate::scope::scope_table! {
+use crate::scope::scope_table;
+
+scope_table! {
     keyed MAKE;
     Source "source.makefile"
     Continuation "constant.character.escape.continuation.makefile"

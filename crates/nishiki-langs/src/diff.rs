@@ -21,6 +21,7 @@ mod rules;
 mod scope;
 
 use nishiki_core::Stack;
+use rules::Line as RulesLine;
 pub(crate) use scope::NAMES;
 use scope::S;
 
@@ -62,7 +63,7 @@ pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished 
     }
     let base = cx.arena.frame(state).stack;
     let steps = Steps::new(cx.limits, bytes.len() - start);
-    let mut text = rules::Line::new(bytes, &steps);
+    let mut text = RulesLine::new(bytes, &steps);
     let mut pos = start;
     let mut emit = Emit {
         arena: cx.arena,

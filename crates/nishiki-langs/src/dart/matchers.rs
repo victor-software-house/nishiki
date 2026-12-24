@@ -15,6 +15,8 @@ mod operators;
 mod strings;
 mod words;
 
+use names::Factory;
+
 use super::engine::Lexer;
 use super::grammar::Pattern;
 use crate::rules::Chars;
@@ -81,17 +83,17 @@ impl Lexer<'_> {
             }
 
             Pattern::ClassIdentifierWithOptionalFactoryMethodAt0 => {
-                self.type_word(p, words::PRIMITIVES, names::Factory::Optional)
+                self.type_word(p, words::PRIMITIVES, Factory::Optional)
             }
             Pattern::ClassIdentifierWithOptionalFactoryMethodAt1 => {
-                self.type_word(p, &[b"void"], names::Factory::Optional)
+                self.type_word(p, &[b"void"], Factory::Optional)
             }
             Pattern::ClassIdentifierWithOptionalFactoryMethodAt2 => {
-                self.class_name(p, names::Factory::Optional)
+                self.class_name(p, Factory::Optional)
             }
             Pattern::ClassIdentifierAt0 => self.plain_word(p, words::PRIMITIVES),
             Pattern::ClassIdentifierAt1 => self.plain_word(p, &[b"void"]),
-            Pattern::ClassIdentifierAt2 => self.class_name(p, names::Factory::Never),
+            Pattern::ClassIdentifierAt2 => self.class_name(p, Factory::Never),
             Pattern::ClassIdentifierWithOptionalFactoryMethodAt2End
             | Pattern::ClassIdentifierAt2End => (self.at(p) != b'<').then_some(p),
             Pattern::TypeArgs => self.captured(p, b"<"),

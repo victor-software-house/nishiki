@@ -1,6 +1,6 @@
 //! Block, quoted and plain scalar lexing and key lookahead.
 
-use memchr::memchr2;
+use memchr::{memchr, memchr2};
 
 use super::super::scalar;
 use super::super::scope::S;
@@ -164,7 +164,7 @@ impl Lexer<'_> {
     pub(super) fn single_body(&mut self, p: usize) -> usize {
         let len = self.s.len();
         let mut i = p;
-        while let Some(offset) = memchr::memchr(b'\'', &self.s[i..]) {
+        while let Some(offset) = memchr(b'\'', &self.s[i..]) {
             i += offset;
             self.steps.spend(1);
             if self.at(i + 1) == b'\'' {

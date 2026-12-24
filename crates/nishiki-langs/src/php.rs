@@ -33,11 +33,12 @@ pub(crate) use scope::NAMES;
 use crate::arena::{Arena, ROOT};
 use crate::language::{Context, Halt, Line, Stopped};
 use crate::limits::Finished;
-use crate::{rules, scratch};
+use crate::rules;
+use crate::scratch::Scratch as CrateScratch;
 
 /// PHP's buffers in the highlighter's scratch.
 /// The first PHP line allocates them.
-fn buffers(scratch: &mut scratch::Scratch) -> &mut Scratch {
+fn buffers(scratch: &mut CrateScratch) -> &mut Scratch {
     scratch.php.get_or_insert_with(Box::default)
 }
 

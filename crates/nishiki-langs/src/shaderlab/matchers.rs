@@ -19,6 +19,7 @@
 use super::engine::{Lexer, Word};
 use super::grammar::Pattern;
 use super::words;
+use super::words::WORDS;
 use crate::rules::Chars;
 use crate::{bytes, case_fold};
 
@@ -119,7 +120,7 @@ impl Lexer<'_> {
                 .and_then(|len| letters.get(..len))
                 .map_or(0, |lower| bits_of(words::FOLDED, lower));
             word.end = Some(end);
-            word.bits = bits_of(words::WORDS, text) | folded;
+            word.bits = bits_of(WORDS, text) | folded;
         }
         self.x.word.set(word);
         word

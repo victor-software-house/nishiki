@@ -15,6 +15,8 @@
 
 use std::mem;
 
+use memchr::memchr;
+
 use super::stops::{Opener, Step, Stops};
 use super::titles::{Shut, Titles};
 
@@ -259,7 +261,7 @@ fn scan<C: Closer>(line: &[u8], open: Open, at: &C) -> (Scanned, usize) {
         return (Scanned::Settled(None), 0);
     }
     let mut i = open_end;
-    while let Some(found) = text.get(i..).and_then(|rest| memchr::memchr(byte, rest)) {
+    while let Some(found) = text.get(i..).and_then(|rest| memchr(byte, rest)) {
         let start = i + found;
         let stop = run_end(start);
         if stop - start == open_len && at.eligible(start) {
@@ -303,7 +305,7 @@ impl Table {
         let mut count = 0;
         let mut longest = 0;
         let mut i = 0;
-        while let Some(found) = line.get(i..).and_then(|rest| memchr::memchr(byte, rest)) {
+        while let Some(found) = line.get(i..).and_then(|rest| memchr(byte, rest)) {
             let start = i + found;
             let len = line[start..].iter().take_while(|&&b| b == byte).count();
             self.runs.push(Run {

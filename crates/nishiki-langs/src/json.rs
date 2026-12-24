@@ -21,6 +21,7 @@ mod lexer;
 mod scope;
 mod state;
 
+use lexer::{Embedded, Lexer};
 pub(crate) use scope::NAMES;
 use scope::S;
 use state::Rule;
@@ -79,7 +80,7 @@ pub(crate) fn lex(cx: &mut Context<'_>, dialect: Dialect, line: Line<'_>, state:
         if rest.is_empty() {
             return Finished::unspent(state);
         }
-        let mut lexer = lexer::Lexer::new(cx, dialect, rest.as_bytes(), state, lexer::NoHalts);
+        let mut lexer = Lexer::new(cx, dialect, rest.as_bytes(), state, lexer::NoHalts);
         lexer.run();
         lexer.finish_line()
     })
@@ -115,8 +116,8 @@ pub(crate) fn lex_until(
             end,
             after,
         };
-        let mode = lexer::Embedded::new(halts);
-        let mut lexer = lexer::Lexer::new(cx, dialect, rest.as_bytes(), state, mode);
+        let mode = Embedded::new(halts);
+        let mut lexer = Lexer::new(cx, dialect, rest.as_bytes(), state, mode);
         lexer.run();
         halted = lexer.halted().map(|p| line.start + p);
         lexer.finish_line()

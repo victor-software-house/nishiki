@@ -27,11 +27,12 @@ pub(crate) use scope::NAMES;
 use crate::arena::Arena;
 use crate::language::{Context, Halts, Line, Stopped};
 use crate::limits::Finished;
-use crate::{html, rules, scratch};
+use crate::scratch::Scratch as CrateScratch;
+use crate::{html, rules};
 
 /// The buffers of Blade's PHP in the highlighter's scratch.
 /// The first line of PHP allocates them.
-fn buffers(scratch: &mut scratch::Scratch) -> &mut Scratch {
+fn buffers(scratch: &mut CrateScratch) -> &mut Scratch {
     scratch.blade.get_or_insert_with(Box::default)
 }
 

@@ -2,6 +2,8 @@
 //! variables.
 //! Their rules open on a lookahead over the line's rest.
 
+use memchr::memchr_iter;
+
 use crate::java::engine::Lexer;
 use crate::rules::Chars;
 
@@ -299,7 +301,7 @@ impl Lexer<'_> {
     /// precedes `\s*\(`, over the whole line.
     fn last_signature(&self) -> Option<usize> {
         let mut best = None;
-        for open in memchr::memchr_iter(b'(', self.s) {
+        for open in memchr_iter(b'(', self.s) {
             let mut k = open;
             while k > 0 && self.space_at(self.char_start_before(k)) > 0 {
                 k = self.char_start_before(k);

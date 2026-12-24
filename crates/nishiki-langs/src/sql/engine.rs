@@ -9,6 +9,8 @@
 
 use std::cell::Cell;
 
+use memchr::memchr;
+
 use super::matchers::LONGEST;
 use super::rules::{Pattern, patterns};
 use super::scope::S;
@@ -114,7 +116,7 @@ impl Lexer<'_> {
             return found;
         }
         let rest = self.s.get(from..self.lim())?;
-        let found = memchr::memchr(byte, rest).map(|at| at + from);
+        let found = memchr(byte, rest).map(|at| at + from);
         self.spend(found.map_or(rest.len(), |at| at - from));
         cell.set((from, found));
         found

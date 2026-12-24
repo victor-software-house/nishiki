@@ -22,6 +22,13 @@ mod flow;
 mod sequence;
 mod state;
 
+use blocks::Fence;
+use charts::{Gap, GitValue};
+use class::{After, Head};
+use flow::FLOW_DIRECTIONS;
+use sequence::Tail;
+use state::STATE_DIRECTIONS;
+
 use super::engine::Lexer;
 use super::grammar::Pattern;
 use crate::case_fold;
@@ -57,10 +64,8 @@ impl Lexer<'_> {
     #[expect(clippy::too_many_lines, reason = "one arm per pattern of the grammar")]
     pub(super) fn matcher(&mut self, pattern: Pattern, p: usize) -> Option<usize> {
         match pattern {
-            Pattern::MermaidCodeBlock => self.code_block(p, blocks::Fence::Plain),
-            Pattern::MermaidCodeBlockWithAttributes => {
-                self.code_block(p, blocks::Fence::Attributes)
-            }
+            Pattern::MermaidCodeBlock => self.code_block(p, Fence::Plain),
+            Pattern::MermaidCodeBlockWithAttributes => self.code_block(p, Fence::Attributes),
             Pattern::MermaidCodeBlockEnd => self.block_end(p, b"`~"),
             Pattern::ArchitectureEnd => self.block_end(p, b":`~"),
             Pattern::MermaidAdoCodeBlock => self.ado_block(p),
@@ -112,9 +117,9 @@ impl Lexer<'_> {
             Pattern::ClassDiagramAt1 => self.class_note(p),
             Pattern::ClassDiagramAt2 => self.namespace(p),
             Pattern::ClassDiagramAt2End => self.namespace_end(p),
-            Pattern::ClassDiagramAt2At1 => self.class_head(p, class::Head::InNamespace),
-            Pattern::ClassDiagramAt7 => self.class_head(p, class::Head::Body),
-            Pattern::ClassDiagramAt8 => self.class_head(p, class::Head::Bare),
+            Pattern::ClassDiagramAt2At1 => self.class_head(p, Head::InNamespace),
+            Pattern::ClassDiagramAt7 => self.class_head(p, Head::Body),
+            Pattern::ClassDiagramAt8 => self.class_head(p, Head::Bare),
             Pattern::ClassDiagramAt2At1End => self.group_one(p, b"}"),
             Pattern::ClassDiagramAt2At1At1 => self.method_head(p),
             Pattern::ClassDiagramAt2At1At1End => self.method_end(p),
@@ -122,15 +127,15 @@ impl Lexer<'_> {
             Pattern::ClassDiagramAt2At1At2 => self.map_field(p),
             Pattern::ClassDiagramAt2At1At3 => self.typed_field(p),
             Pattern::ClassDiagramAt2At1At4 => self.field(p),
-            Pattern::ClassDiagramAt2At1At5 => self.stereotype(p, class::After::Name),
-            Pattern::ClassDiagramAt6 => self.stereotype(p, class::After::Class),
+            Pattern::ClassDiagramAt2At1At5 => self.stereotype(p, After::Name),
+            Pattern::ClassDiagramAt6 => self.stereotype(p, After::Class),
             Pattern::ClassDiagramAt3 => self.relation(p),
             Pattern::ClassDiagramAt4 => self.member_method(p),
             Pattern::ClassDiagramAt5 => self.member_field(p),
 
             Pattern::FlowchartAt1 => self.subgraph_titled(p),
             Pattern::FlowchartAt2 => self.subgraph(p),
-            Pattern::FlowchartAt3 => self.direction(p, flow::FLOW_DIRECTIONS),
+            Pattern::FlowchartAt3 => self.direction(p, FLOW_DIRECTIONS),
             Pattern::FlowchartAt4 => self.end_word(p),
             Pattern::FlowchartAt5 => self.node(p),
             Pattern::FlowchartAt5End => self.node_end(p),
@@ -155,16 +160,14 @@ impl Lexer<'_> {
             Pattern::SequenceDiagramAt2 => self.participant(p),
             Pattern::SequenceDiagramAt3 => self.activation(p),
             Pattern::SequenceDiagramAt4 => self.note(p),
-            Pattern::SequenceDiagramAt5 => self.keyword_rest(p, &[b"loop"], sequence::Tail::Open),
+            Pattern::SequenceDiagramAt5 => self.keyword_rest(p, &[b"loop"], Tail::Open),
             Pattern::SequenceDiagramAt6 => self.sequence_end(p),
-            Pattern::SequenceDiagramAt7 => {
-                self.keyword_rest(p, sequence::BLOCKS, sequence::Tail::ToEnd)
-            }
+            Pattern::SequenceDiagramAt7 => self.keyword_rest(p, sequence::BLOCKS, Tail::ToEnd),
             Pattern::SequenceDiagramAt8 => self.message(p),
             Pattern::SequenceDiagramAt9 => self.transparent_box(p),
-            Pattern::SequenceDiagramAt10 => self.keyword_rest(p, &[b"box"], sequence::Tail::Open),
+            Pattern::SequenceDiagramAt10 => self.keyword_rest(p, &[b"box"], Tail::Open),
 
-            Pattern::StateDiagramAt1 => self.direction(p, state::STATE_DIRECTIONS),
+            Pattern::StateDiagramAt1 => self.direction(p, STATE_DIRECTIONS),
             Pattern::StateDiagramAt2 => self.spaced(p, b"}"),
             Pattern::StateDiagramAt3 => self.spaced(p, b"--"),
             Pattern::StateDiagramAt4 => self.lone_state(p),
@@ -193,28 +196,24 @@ impl Lexer<'_> {
             Pattern::GanttAt3 => self.tick_interval(p),
             Pattern::GanttAt5 => self.excludes(p),
             Pattern::GanttAt6 => self.today_marker(p),
-            Pattern::GanttAt7 => self.titled(p, &[b"section"], charts::Gap::Some),
+            Pattern::GanttAt7 => self.titled(p, &[b"section"], Gap::Some),
             Pattern::GanttAt8 => self.task(p),
             Pattern::GanttAt8End => self.at_eol(p).then_some(p),
             Pattern::GanttAt8At0 => charts::TASK_TAGS.iter().find_map(|word| self.lit(p, word)),
             Pattern::GitGraphAt1 => self.git_command(p),
-            Pattern::GitGraphAt1At0 => self.git_option(p, b"id", charts::GitValue::Quoted),
-            Pattern::GitGraphAt1At1 => self.git_option(p, b"type", charts::GitValue::Type),
-            Pattern::GitGraphAt1At2 => self.git_option(p, b"tag", charts::GitValue::Tag),
+            Pattern::GitGraphAt1At0 => self.git_option(p, b"id", GitValue::Quoted),
+            Pattern::GitGraphAt1At1 => self.git_option(p, b"type", GitValue::Type),
+            Pattern::GitGraphAt1At2 => self.git_option(p, b"tag", GitValue::Tag),
             Pattern::GitGraphAt2 => self.checkout(p),
-            Pattern::GitGraphAt3 => {
-                self.branch_or_merge(p, b"branch", b"order", charts::GitValue::Order)
-            }
-            Pattern::GitGraphAt4 => {
-                self.branch_or_merge(p, b"merge", b"tag", charts::GitValue::Quoted)
-            }
+            Pattern::GitGraphAt3 => self.branch_or_merge(p, b"branch", b"order", GitValue::Order),
+            Pattern::GitGraphAt4 => self.branch_or_merge(p, b"merge", b"tag", GitValue::Quoted),
             Pattern::GitGraphAt5 => self.cherry_pick(p),
             Pattern::MindmapAt1 => self.mindmap_class(p),
             Pattern::MindmapAt2 => self.mindmap_icon(p),
             Pattern::MindmapAt3 => self.mindmap_shape(p),
             Pattern::MindmapAt4 => self.mindmap_text(p),
             Pattern::PieAt2 => self.slice(p),
-            Pattern::QuadrantChartAt1 => self.titled(p, &[b"title"], charts::Gap::Any),
+            Pattern::QuadrantChartAt1 => self.titled(p, &[b"title"], Gap::Any),
             Pattern::QuadrantChartAt2 => self.quadrant_axis(p),
             Pattern::QuadrantChartAt2At0 => self.axis_arrow(p),
             Pattern::QuadrantChartAt3 => self.quadrant(p),
@@ -232,7 +231,7 @@ impl Lexer<'_> {
             Pattern::RequirementDiagramAt2At1 => self.property(p, b"docref:", charts::is_property),
             Pattern::RequirementDiagramAt3 => self.requirement_link(p, b"-", b"->"),
             Pattern::RequirementDiagramAt4 => self.requirement_link(p, b"<-", b"-"),
-            Pattern::JourneyAt1 => self.titled(p, &[b"title", b"section"], charts::Gap::Some),
+            Pattern::JourneyAt1 => self.titled(p, &[b"title", b"section"], Gap::Some),
             Pattern::JourneyAt2 => self.journey_task(p),
             Pattern::JourneyAt2At0 => self.journey_actor(p),
             Pattern::XyChartAt2 => self.axis(p, b"x-axis"),
@@ -385,7 +384,7 @@ impl Lexer<'_> {
 
     /// `(?i)^\s*(title)\s+(\s*[!-/:-?\\^\w\s]*)`: a title.
     fn title(&mut self, p: usize) -> Option<usize> {
-        self.titled(p, &[b"title"], charts::Gap::Some)
+        self.titled(p, &[b"title"], Gap::Some)
     }
 
     /// `^(?i)\s*(direction)\s+(A|B|…)`: a diagram's direction, one of

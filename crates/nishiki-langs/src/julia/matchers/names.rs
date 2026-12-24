@@ -1,5 +1,7 @@
 //! Functions, keywords, macros, types, symbols and the end of a `for` head.
 
+use memchr::memchr;
+
 use super::super::chars::is_macro_operator;
 use super::super::engine::Lexer;
 use super::operators::ends_operand;
@@ -161,9 +163,9 @@ impl Lexer<'_> {
         let Some(rest) = self.s.get(p + 1..) else {
             return false;
         };
-        let stop = p + 1 + memchr::memchr(b'#', rest).unwrap_or(rest.len());
+        let stop = p + 1 + memchr(b'#', rest).unwrap_or(rest.len());
         let mut from = p + 1;
-        while let Some(k) = self.s.get(from..stop).and_then(|s| memchr::memchr(b')', s)) {
+        while let Some(k) = self.s.get(from..stop).and_then(|s| memchr(b')', s)) {
             let close = from + k;
             self.spend(close + 1 - from);
             if self.signature_tail(close + 1) {
@@ -210,7 +212,7 @@ impl Lexer<'_> {
         }
         let from = end + space + 1;
         let mut q = from;
-        while let Some(k) = self.s.get(q..).and_then(|s| memchr::memchr(b'=', s)) {
+        while let Some(k) = self.s.get(q..).and_then(|s| memchr(b'=', s)) {
             let at = q + k;
             if !matches!(self.at(at + 1), b'=' | b'>') {
                 self.spend(at - from);

@@ -1,5 +1,7 @@
 //! Variables, member and static access, calls, casts, operators and numbers.
 
+use memchr::memchr;
+
 use super::super::super::engine::Lexer;
 use super::super::{is_iletter, is_ipath, is_iword, is_name, is_name_start};
 use crate::rules::Chars;
@@ -167,7 +169,7 @@ impl Lexer<'_> {
     /// `(\$\{)(?=.*?})`.
     pub(in crate::hack) fn variable_brace_open(&mut self, p: usize) -> Option<usize> {
         let at = self.lit(p, b"${")?;
-        memchr::memchr(b'}', self.text(at, self.lim()))?;
+        memchr(b'}', self.text(at, self.lim()))?;
         self.capture(1, p, at);
         Some(at)
     }

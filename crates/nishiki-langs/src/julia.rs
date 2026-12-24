@@ -27,11 +27,12 @@ pub(crate) use scope::NAMES;
 use crate::arena::Arena;
 use crate::language::{Context, Halt, Line, Stopped};
 use crate::limits::Finished;
-use crate::{rules, scratch};
+use crate::rules;
+use crate::scratch::Scratch as CrateScratch;
 
 /// Julia's buffers in the highlighter's scratch.
 /// The first Julia line allocates them.
-fn buffers(scratch: &mut scratch::Scratch) -> &mut Scratch {
+fn buffers(scratch: &mut CrateScratch) -> &mut Scratch {
     scratch.julia.get_or_insert_with(Box::default)
 }
 

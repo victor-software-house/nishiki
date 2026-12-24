@@ -21,6 +21,8 @@ use engine::Css;
 pub(crate) use engine::Scratch;
 #[cfg(feature = "lang-scss")]
 pub(crate) use engine::{CssLike, Extra, unit_name_case};
+#[cfg(feature = "lang-vue")]
+use grammar::Rule;
 #[cfg(all(test, feature = "lang-scss"))]
 pub(crate) use grammar::UNITS;
 #[cfg(feature = "lang-scss")]
@@ -52,7 +54,7 @@ pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
 #[cfg(feature = "lang-vue")]
 pub(crate) fn start_vue_style_attribute(arena: &mut Arena, base: u32) -> u32 {
     use crate::arena::ROOT;
-    let code = grammar::Rule::VueStyleAttribute.code();
+    let code = Rule::VueStyleAttribute.code();
     arena.push(ROOT, code, 0, base).unwrap_or(ROOT)
 }
 

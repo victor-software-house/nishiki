@@ -3,7 +3,7 @@ mod dialects;
 mod embedding;
 
 use indoc::indoc;
-use nishiki_core::Limits;
+use nishiki_core::{Limits, Work};
 
 use crate::{Highlighter, Language, State};
 
@@ -230,9 +230,7 @@ fn nesting_past_the_limit_is_plain_text() {
 fn a_lookahead_is_bounded_by_the_work_limit() {
     // Every `(` checks whether an arrow function follows, and the answer needs
     // the rest of the line, so a small work limit ends the line early.
-    let limits = Limits::builder()
-        .work(Some(nishiki_core::Work::new(1, 0)))
-        .build();
+    let limits = Limits::builder().work(Some(Work::new(1, 0))).build();
     let mut h = Highlighter::new_with_limits(Language::TypeScript, limits);
     let line = format!("f = {}", "(a, ".repeat(2000));
     let mut state = State::default();
@@ -247,9 +245,7 @@ fn long_blanks_are_linear() {
     // Four steps a byte cover one pass over the blanks and the lexer's own
     // count of the line.
     // A scan that read them again at each blank would not fit.
-    let limits = Limits::builder()
-        .work(Some(nishiki_core::Work::new(4, 0)))
-        .build();
+    let limits = Limits::builder().work(Some(Work::new(4, 0))).build();
     let mut h = Highlighter::new_with_limits(Language::TypeScript, limits);
     let line = format!("{}x", " ".repeat(200_000));
     let (rows, _) = lex_with(&mut h, &line);

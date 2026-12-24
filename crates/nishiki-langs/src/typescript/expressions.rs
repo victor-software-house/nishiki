@@ -5,6 +5,7 @@ use super::bytes::{
     ARROW_START, BLANK, Bytes, CALL_START, COMMENT_START, DIGIT, LITERAL_START, OPERATOR_START,
     STRING_START,
 };
+use super::chars;
 use super::lexer::Lexer;
 use super::scope::S;
 use super::state::Rule;
@@ -367,7 +368,7 @@ impl<const D: u8> Lexer<'_, D> {
     /// `(?<=[]$)_[:alnum:]])\s*(?:(/=)|(/)(?![*/]))` starting at blanks.
     fn divide_after_name(&self, p: usize) -> bool {
         let before = self.prev_char(p);
-        if !before.is_some_and(|c| c == ']' || c == ')' || super::chars::is_alnum_char(c)) {
+        if !before.is_some_and(|c| c == ']' || c == ')' || chars::is_alnum_char(c)) {
             return false;
         }
         let j = self.ws(p);
