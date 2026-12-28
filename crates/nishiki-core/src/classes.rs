@@ -75,9 +75,32 @@ pub fn is_alnum(c: char) -> bool {
 /// every byte of a multibyte character.
 #[inline]
 #[must_use]
-pub const fn is_ascii_word(b: u8) -> bool {
-    b.is_ascii_alphanumeric() || b == b'_'
+pub fn is_ascii_word(b: u8) -> bool {
+    WORD_BYTES.get(usize::from(b)).copied().unwrap_or(false)
 }
+
+const WORD_BYTES: [bool; 256] = {
+    const F: bool = false;
+    const T: bool = true;
+    [
+        F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, // 0x00..=0x0f
+        F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, // 0x10..=0x1f
+        F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, // 0x20..=0x2f
+        T, T, T, T, T, T, T, T, T, T, F, F, F, F, F, F, // 0x30..=0x3f ('0'..='9')
+        F, T, T, T, T, T, T, T, T, T, T, T, T, T, T, T, // 0x40..=0x4f ('A'..='O')
+        T, T, T, T, T, T, T, T, T, T, T, F, F, F, F, T, // 0x50..=0x5f ('P'..='Z', '_')
+        F, T, T, T, T, T, T, T, T, T, T, T, T, T, T, T, // 0x60..=0x6f ('a'..='o')
+        T, T, T, T, T, T, T, T, T, T, T, F, F, F, F, F, // 0x70..=0x7f ('p'..='z')
+        F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, // 0x80..=0x8f
+        F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, // 0x90..=0x9f
+        F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, // 0xa0..=0xaf
+        F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, // 0xb0..=0xbf
+        F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, // 0xc0..=0xcf
+        F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, // 0xd0..=0xdf
+        F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, // 0xe0..=0xef
+        F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, // 0xf0..=0xff
+    ]
+};
 
 /// The regex `\p{L}` for a character: a letter.
 #[must_use]
