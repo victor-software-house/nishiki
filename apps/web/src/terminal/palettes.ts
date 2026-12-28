@@ -1,5 +1,5 @@
-import type { Rgb } from "@/stage/colour";
-import { ensureContrast, hexRgb, isLight, mix } from "@/stage/colour";
+import type { Rgb } from "@/terminal/colour";
+import { ensureContrast, hexRgb, isLight, mix } from "@/terminal/colour";
 
 export interface ThemePalette {
   readonly bg: string;
@@ -175,7 +175,7 @@ export function buildAnsi256Palette(palette: ThemePalette): Uint8Array {
   const black = light ? ensureContrast(mix(bg, fg, 0.96), white, 4.5) : mix(bg, fg, 0.14);
   const brightBlack = light
     ? ensureContrast(mix(bg, fg, 0.72), bg, 5.5)
-    : ensureContrast(mix(bg, fg, 0.26), bg, 2.4);
+    : ensureContrast(mix(bg, fg, 0.52), bg, 5.5);
   const brightWhite = light
     ? mix(bg, [255, 255, 255], 0.15)
     : ensureContrast(mix(fg, [255, 255, 255], 0.65), bg, 7.0);
@@ -217,7 +217,7 @@ export function buildAnsi256Palette(palette: ThemePalette): Uint8Array {
 
 export function getTermFont(): string {
   const raw = getComputedStyle(document.documentElement).getPropertyValue("--term-font").trim();
-  return raw || '"Geist Mono", ui-monospace, Menlo, monospace';
+  return raw || '"Fira Lines", "Fira Code", ui-monospace, Menlo, monospace';
 }
 
 export function measureCell(style: CellStyle = DEFAULT_CELL): CellMetrics {

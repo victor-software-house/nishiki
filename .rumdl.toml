@@ -11,7 +11,9 @@ exclude = [
   "bench/corpus/**",
   "tests/fixtures/**",
   "crates/*/tests/fixtures/**",
-  "apps/web/src/playground/fixtures/**",
+  "apps/web/public/samples/**",
+  "apps/web/src/samples/**",
+  "apps/web/src/linux/**",
   "apps/web/wasm/src/assets/**",
   "openspec/schemas/**",
 ]

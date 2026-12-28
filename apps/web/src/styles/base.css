@@ -1,0 +1,323 @@
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-weight: 200 800;
+  font-display: block;
+  src: url("/fonts/bricolage-grotesque-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Geist";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/geist.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Fira Code";
+  font-weight: 400 500;
+  font-display: swap;
+  src: url("/fonts/fira-code-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Fira Code";
+  font-weight: 600 700;
+  font-display: swap;
+  src: url("/fonts/fira-code-600.woff2") format("woff2");
+}
+/* Lines that join. They come first, and have an italic of their own, so that no slant takes them apart. */
+@font-face {
+  font-family: "Fira Lines";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/fira-code-400.woff2") format("woff2");
+  unicode-range: U+2500-259F;
+}
+@font-face {
+  font-family: "Fira Lines";
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/fira-code-400.woff2") format("woff2");
+  unicode-range: U+2500-259F;
+}
+@font-face {
+  font-family: "Kin Serif";
+  font-weight: 500;
+  font-display: block;
+  src: url("/fonts/noto-serif-jp-kin-500.woff2") format("woff2");
+}
+
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e3b341;
+}
+@property --ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f5f4f0;
+}
+@property --soft {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(245 244 240 / 0.8);
+}
+@property --dim {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(245 244 240 / 0.66);
+}
+@property --fill {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(255 255 255 / 0.07);
+}
+@property --fill-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(255 255 255 / 0.12);
+}
+@property --slab {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(255 255 255 / 0.1);
+}
+@property --slab-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(255 255 255 / 0.17);
+}
+@property --hair {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(255 255 255 / 0.1);
+}
+@property --edge {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(255 255 255 / 0.09);
+}
+
+:root {
+  --display: "Bricolage Grotesque", "Geist", system-ui, sans-serif;
+  --sans: "Geist", system-ui, sans-serif;
+  --mono: "Fira Lines", "Fira Code", ui-monospace, Menlo, monospace;
+
+  /* Three speeds, by the size of what moves. The scene has its own, in scenery.ts. */
+  --fast: 80ms ease-out;
+  --mid: 160ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  --slow: 240ms cubic-bezier(0.2, 0.9, 0.3, 1);
+
+  --ground: 13 17 23;
+  --tint: 0.42;
+  --menu-tint: 0.5;
+  --shade: 0 36px 80px -36px rgb(4 7 12 / 0.6);
+  --side: clamp(28px, 3.9vw, 96px);
+  --col: clamp(280px, min(27vw, 46vh), 680px);
+  --gap: clamp(28px, 3.4vw, 84px);
+  --head: 76px;
+  --foot: clamp(56px, 10.5vh, 120px);
+  --round: 18px;
+  color-scheme: dark;
+}
+:root[data-scheme="light"] {
+  --tint: 0.72;
+  --menu-tint: 0.8;
+  --shade: 0 36px 80px -36px rgb(40 56 78 / 0.42);
+  color-scheme: light;
+}
+
+/* The colours of everything on the page. A new hour reaches the window first and the sky after it, so
+   each keeps its own clock and text never crosses to the other side before what it stands on. */
+:root,
+.window,
+.hero {
+  --accent: var(--torch, #e3b341);
+  --ink: #f5f4f0;
+  --soft: rgb(245 244 240 / 0.8);
+  --dim: rgb(245 244 240 / 0.66);
+  --fill: rgb(255 255 255 / 0.07);
+  --fill-2: rgb(255 255 255 / 0.12);
+  --slab: rgb(255 255 255 / 0.1);
+  --slab-2: rgb(255 255 255 / 0.17);
+  --hair: rgb(255 255 255 / 0.1);
+  --edge: rgb(255 255 255 / 0.09);
+  transition:
+    --accent var(--turn),
+    --ink var(--turn),
+    --soft var(--turn),
+    --dim var(--turn),
+    --fill var(--turn),
+    --fill-2 var(--turn),
+    --slab var(--turn),
+    --slab-2 var(--turn),
+    --hair var(--turn),
+    --edge var(--turn);
+}
+:root[data-scheme="light"],
+[data-scheme="light"] :is(.window, .hero) {
+  --ink: #1b222c;
+  --soft: rgb(27 34 44 / 0.84);
+  --dim: rgb(27 34 44 / 0.74);
+  --fill: rgb(20 30 45 / 0.06);
+  --fill-2: rgb(20 30 45 / 0.11);
+  --slab: rgb(255 255 255 / 0.5);
+  --slab-2: rgb(255 255 255 / 0.72);
+  --hair: rgb(20 30 45 / 0.12);
+  --edge: rgb(255 255 255 / 0.55);
+}
+:root,
+.hero {
+  --turn: 240ms ease-in-out 330ms;
+}
+.window {
+  --turn: 200ms ease-in-out 70ms;
+}
+.window .hero {
+  --turn: 240ms ease-in-out 330ms;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+}
+html {
+  background: #3a4350;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+html[data-scheme="light"] {
+  background: #dbe2ea;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  color: var(--ink);
+  font: 15px/1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+code {
+  font-family: var(--mono);
+}
+h1,
+h2,
+p,
+dl,
+dd,
+dt,
+ol,
+pre {
+  margin: 0;
+  padding: 0;
+}
+i,
+b {
+  font-style: normal;
+  font-weight: inherit;
+}
+:focus-visible {
+  outline: 1.5px solid color-mix(in srgb, var(--accent) 80%, transparent);
+  outline-offset: 2px;
+}
+/* A control on the glass answers with its fill first; the line only confirms it. */
+:is(.pick, .icon, .row, .tries button, .find):focus-visible {
+  background: var(--fill);
+  outline-offset: -1.5px;
+}
+[inert] {
+  pointer-events: none;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.ic {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Two glyphs in one cell: the second shows while the control is on. */
+.swap {
+  display: grid;
+  place-items: center;
+}
+.swap > .ic {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--fast),
+    scale var(--fast),
+    filter var(--fast);
+}
+.swap > .ic + .ic,
+[data-on] > .swap > .ic:first-child {
+  opacity: 0;
+  scale: 0.6;
+  filter: blur(3px);
+}
+[data-on] > .swap > .ic + .ic {
+  opacity: 1;
+  scale: 1;
+  filter: none;
+}
+
+.glass {
+  background-color: rgb(var(--ground) / var(--tint));
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+  box-shadow:
+    0 0 0 0.5px var(--edge),
+    var(--shade);
+}
+
+.dots {
+  display: flex;
+  gap: 4px;
+}
+.dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-property: opacity, color, background-color !important;
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+  }
+}
+
+[hidden] {
+  display: none !important;
+}

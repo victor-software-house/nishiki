@@ -12,12 +12,12 @@ import {
   GhosttyRenderStateRowData,
   GhosttyResult,
 } from "@victor-software-house/ghostty-wasm/abi";
-import type { ColourLift } from "@/stage/look";
 import { drawBoxDrawing } from "@/terminal/box-drawing";
 import type { CellMetrics, CellStyle } from "@/terminal/palettes";
 import { rgbCss } from "@/terminal/palettes";
 import type { GridSpan } from "@/terminal/selection";
 import { SELECTION_FILL } from "@/terminal/selection";
+import type { ColourLift } from "@/terminal/types";
 
 const decoder = new TextDecoder();
 

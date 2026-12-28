@@ -15,12 +15,10 @@ import {
   GhosttyTerminalScrollViewportTag,
   parseHexRgb,
 } from "@victor-software-house/ghostty-wasm/abi";
-import { requestFrame } from "@/stage/frame-clock";
-import type { ColourLift } from "@/stage/look";
-import type { CaretSample } from "@/stage/sparks";
 import type { WasmPaintBuffers } from "@/terminal/canvas-painter";
 import { paintRowCells, paintRowSelection, readCellGlyph } from "@/terminal/canvas-painter";
 import { followScrollTop } from "@/terminal/follow";
+import { requestFrame } from "@/terminal/frame-clock";
 import { ensureGhosttyReady, getGhosttyExportsSync } from "@/terminal/ghostty-loader";
 import type { CellMetrics, CellStyle, GridSize, ThemePalette } from "@/terminal/palettes";
 import {
@@ -48,6 +46,7 @@ import {
   pointIndex,
   spacer,
 } from "@/terminal/selection";
+import type { CaretSample, ColourLift } from "@/terminal/types";
 import { keyEventToVt } from "@/terminal/vt-keys";
 
 export type { CellMetrics, CellStyle, GridSize, ThemePalette };
@@ -107,7 +106,7 @@ const ROW_WIDTH_WEIGHT = 0.2;
  */
 export class GhosttyViewport {
   private readonly api: LibGhosttyVtExports;
-  private readonly host: HTMLElement;
+  readonly host: HTMLElement;
   private readonly canvas: HTMLCanvasElement;
   private readonly ctx: CanvasRenderingContext2D;
   private readonly blitCanvas: HTMLCanvasElement;
@@ -228,7 +227,6 @@ export class GhosttyViewport {
     this.metrics = measureCell(this.cell);
     this.dpr = window.devicePixelRatio || 1;
 
-    host.style.position = "relative";
     this.measureGrid();
 
     this.term = allocOpaqueHandle(api, (slot) =>
@@ -288,8 +286,11 @@ export class GhosttyViewport {
     this.scroller = document.createElement("div");
     this.scroller.className = "nk-vt-scroll";
     this.scroller.tabIndex = 0;
-    this.scroller.setAttribute("role", opts.interactive ? "textbox" : "log");
-    this.scroller.setAttribute("aria-label", opts.interactive ? "Terminal" : "Streamed code");
+    this.scroller.setAttribute("role", opts.interactive === true ? "textbox" : "log");
+    this.scroller.setAttribute(
+      "aria-label",
+      opts.interactive === true ? "Terminal" : "Streamed code",
+    );
     this.spacer = document.createElement("div");
     this.spacer.className = "nk-vt-spacer";
     this.scroller.append(this.spacer);
@@ -513,7 +514,7 @@ export class GhosttyViewport {
       };
       const onPaste = (ev: ClipboardEvent) => {
         const text = ev.clipboardData?.getData("text");
-        if (text) {
+        if (text !== undefined && text !== "") {
           ev.preventDefault();
           sendData(text);
         }
