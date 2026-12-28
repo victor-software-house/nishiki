@@ -446,19 +446,149 @@ queue:
       - About 80 read fixed tables and 50 are in the grammar.rs files that one codegen writer produces. Those need a pattern of their own.
       - The update to templates v0.0.253 denies this lint, so it waits for this task.
   - id: NSK-070
-    title: Update the root template to v0.0.253
-    scope: template, crates, tests
+    title: Update root and apps/web templates to v0.0.263 and replace public bool setters
+    scope: template, crates, apps/web, tests
     outcome: >-
-      The root records templates v0.0.253 and passes its lints, with no lowered level.
+      Root and apps/web both record templates v0.0.263 (Rust 1.101.0, mise 2026.12.18,
+      Vite+ 1.12.0, cf 1.4.0), and the six public bool setters on AnsiOptionsBuilder
+      and HtmlOptionsBuilder are named enums with zero lowered lints.
     blocked_by: [NSK-069]
     acceptance:
-      - The Template check reports no change for the root.
-      - Clippy passes with fn_params_excessive_bools at 0 parameters, or the six public setters carry a stated reason.
+      - The Template check reports no change for root or apps/web.
+      - Clippy passes with fn_params_excessive_bools at 0 parameters and zero lowered lints.
       - Every action pin of the hand-written workflows matches the template's commit.
     notes:
-      - Only the rust-perf pin is taken early, because the older one fails before it measures.
-      - The six public setters are in AnsiOptionsBuilder and HtmlOptionsBuilder. Whether they take enums is a public API decision.
-      - Clippy 1.100.1 panics in literal_string_with_formatting_args on a string with a character of several bytes between braces.
+      - Only the rust-perf pin was taken early, because the older one failed before measuring.
+      - >-
+        Operator confirmed replacing all six public bool setters on AnsiOptionsBuilder
+        and HtmlOptionsBuilder with named enums before 0.2.0.
+      - Evaluate bok 0.0.4 (default-features = false) where builders and enums benefit cleanly.
+
+  - id: NSK-071
+    title: Port Claude /8/ demo, Vite+ 1.12.0, and Cloudflare Workers deploy into apps/web
+    scope: apps/web
+    outcome: >-
+      apps/web runs the /8/ shore demo (keeping music, audio, sparks, Fira Code, and
+      Linux sandbox intact) on Vite+ 1.12.0 and deploys to nishiki.vsh.dev via
+      Cloudflare Workers, verified against a Playwright golden harness captured on frozen /8/.
+    blocked_by: [NSK-070]
+    acceptance:
+      - >-
+        Playwright golden suite captured on frozen /8/ passes against the ported
+        apps/web build across desktop, phone, themes, sparks, sandbox, and audio.
+      - vp check, vp test --run, cf build --mode production, and cf deploy --dry-run pass.
+      - Obsolete web pull requests (245, 263, 284, and 286) are closed.
+
+  - id: NSK-072
+    title: Modernize codegen to bok/codegen pure-Rust quote! + prettyplease standard
+    scope: codegen
+    outcome: >-
+      codegen/ mirrors root strict lints, emits all Rust via syn 3 + quote! + prettyplease
+      without .rs.j2 Rust templates or raw text writers, uses thiserror errors and declarative
+      TOML/schemars schemas, and locks emitters with reviewed rstest + insta snapshots.
+    blocked_by: [NSK-070]
+    acceptance:
+      - Zero Askama .rs.j2 templates or raw string builders remain for Rust codegen.
+      - mise run codegen:check, codegen:lint, and codegen:test pass with zero warnings.
+      - Reviewed rstest + insta snapshots cover every codegen emitter on synthetic fixtures.
+
+  - id: NSK-073
+    title: Add first-class optimized lexers Wave 1 and daily nishiki-detect extensions
+    scope: crates/nishiki-langs, crates/nishiki-detect
+    outcome: >-
+      nushell, go-template, jq, dotenv, json5, and log run as compiled hand-written
+      lexers with 100.00% Shiki 4.8.2 parity and SIMD/slice-scan fast paths, and
+      nishiki-detect covers NSK-042 plus .nu, .tmpl, .envrc, .plist, .svg, .gitignore,
+      .editorconfig, and .rego.
+    blocked_by: [NSK-067, NSK-072]
+    acceptance:
+      - All six Wave 1 languages pass 100.00% Shiki 4.8.2 differential fuzzing and oracle coverage.
+      - Criterion and Callgrind record throughput and cold-start numbers with zero regressions.
+      - nishiki-detect tests cover every listed filename, extension, and shebang.
+
+  - id: NSK-074
+    title: Add first-class optimized lexers Wave 2 (config, ops, and git)
+    scope: crates/nishiki-langs, crates/nishiki-detect
+    outcome: >-
+      just, ssh-config, systemd, git-commit, git-rebase, and kdl run as compiled
+      hand-written lexers with 100.00% Shiki 4.8.2 parity and fast slice scans.
+    blocked_by: [NSK-073]
+    acceptance:
+      - All six Wave 2 languages pass 100.00% Shiki 4.8.2 differential fuzzing and oracle coverage.
+      - Criterion and Callgrind record throughput and cold-start numbers with zero regressions.
+
+  - id: NSK-075
+    title: Add first-class optimized lexers Wave 3 (templates, data, and policy)
+    scope: crates/nishiki-langs, crates/nishiki-detect
+    outcome: >-
+      liquid, mdx, csv, tsv, rego, and jinja-html run as compiled hand-written lexers
+      with 100.00% Shiki 4.8.2 parity (and permissive-grammar parity for rego).
+    blocked_by: [NSK-074]
+    acceptance:
+      - All six Wave 3 languages pass differential verification and oracle coverage.
+      - Criterion and Callgrind record throughput and cold-start numbers with zero regressions.
+
+  - id: NSK-076
+    title: Build crates/nishiki-diff SOTA low-level diff engine
+    scope: crates/nishiki-diff, bench
+    outcome: >-
+      Pure-Rust no_std-friendly nishiki-diff implements SIMD prefix/suffix trimming, u32
+      line interning, Hybrid/Histogram/Patience/Wu/Myers/Hyyro bit-parallel LCS/Anchored
+      line diffs, Haggerty indent heuristic, BDiff move/copy/split/merge detection,
+      nishiki token-aware intra-line diffs, patch parsing/hydration, hunk accept/reject,
+      and 3-way merge/conflict resolution.
+    blocked_by: [NSK-070]
+    acceptance:
+      - >-
+        Criterion benchmarks compare nishiki-diff against imara-diff, similar, git,
+        and @pierre/patches.
+      - >-
+        Property, unit, and insta snapshot tests verify every algorithm, slider, move,
+        token diff, patch, and merge mode.
+
+  - id: NSK-077
+    title: Build crates/nishiki-wasm zero-copy simd128 binary WASM core
+    scope: crates/nishiki-wasm, apps/web
+    outcome: >-
+      Modular wasm32-unknown-unknown core uses simd128, bulk-memory, reusable linear-memory
+      input arenas, packed Uint32Array UTF-16 span and diff-row outputs, StylePalette deltas,
+      direct UTF-8 HTML emission, lazy language/theme chunks, and single-pass diff+highlight;
+      apps/web migrates off its monolithic demo bridge.
+    blocked_by: [NSK-071, NSK-073, NSK-076]
+    acceptance:
+      - Zero serde_json calls exist on highlight or diff hot paths.
+      - Modular WASM core size and throughput benchmarks are recorded and verified.
+      - apps/web passes its full Playwright suite on top of crates/nishiki-wasm.
+
+  - id: NSK-078
+    title: Build standalone VSH npm core highlighter and Shiki v4 drop-in SDK
+    scope: packages
+    outcome: >-
+      Standalone VSH npm package under packages/ exposes the zero-copy WASM core,
+      windowed StaticRange CSS Custom Highlight API, full Shiki v4 drop-in API
+      (createHighlighter, codeToHtml, codeToTokens, codeToHast, codeToAnsi, dual themes,
+      light-dark(), transformers), zero-flicker streaming Document, and detect().
+    blocked_by: [NSK-077]
+    acceptance:
+      - Exact package and subpath names are approved by the operator before publishing.
+      - vp check, vp test --run, vp pack, publint, and attw pass cleanly.
+      - Differential tests verify Shiki v4 API parity and browser highlight performance.
+
+  - id: NSK-079
+    title: Build standalone VSH npm SOTA diffs and code viewer SDK replacing @pierre/diffs
+    scope: packages
+    outcome: >-
+      Standalone VSH npm package under packages/ replaces @pierre/diffs on top of
+      nishiki-diff and nishiki-wasm (FileDiff, File, CodeView, PatchDiff, MultiFileDiff,
+      UnresolvedFile, virtualizer, Shadow DOM + windowed StaticRange, annotations, BDiff
+      move badges, hunk accept/reject, React/SSR/Worker; edit mode in Phase 2).
+    blocked_by: [NSK-078]
+    acceptance:
+      - Exact package and subpath names are approved by the operator before publishing.
+      - vp check, vp test --run, vp pack, publint, attw, and Playwright browser tests pass.
+      - >-
+        Benchmarks verify 100k-line scroll, cold highlight+diff latency, and memory
+        against @pierre/diffs.
 archive:
   - id: NSK-063
     title: Upgrade root Copier template from v0.0.201 to v0.0.222+
