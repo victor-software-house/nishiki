@@ -347,9 +347,9 @@ dependencies = [
 
 [[package]]
 name = "irosashi"
-version = "0.4.0"
+version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "505d4e5d4496ddf47bd54aa4cd5ea14765d69aa9daff049ecdcdb689c47b92bd"
+checksum = "eb3f58ab88ed81c184a7c726aaa49c59129083a7ec6b150809a39023a0e724d5"
 dependencies = [
  "bitflags",
  "ferroni",
@@ -882,9 +882,9 @@ dependencies = [
 
 [[package]]
 name = "tree-sitter-c-sharp"
-version = "0.25.0"
+version = "0.25.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "21693507657ac083a43a7b00452521eef1760a54dbde80d9b1567367daa5257d"
+checksum = "08c32d24994e063f731000657d74dec6910ee6b1bcffa5db3c8f5deba97e3830"
 dependencies = [
  "cc",
  "tree-sitter-language",

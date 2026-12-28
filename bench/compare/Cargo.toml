@@ -47,7 +47,7 @@ tree-sitter-rust = "0.24.2"
 tree-sitter-typescript = "0.23.2"
 tree-sitter-yaml = "0.7.2"
 ferriki = "1.5.0"
-irosashi = "0.4.0"
+irosashi = "0.5.0"
 giallo = { version = "0.6.0", optional = true, features = ["dump"] }
 
 [lints.rust]
