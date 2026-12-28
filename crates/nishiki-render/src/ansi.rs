@@ -15,7 +15,10 @@ use nishiki_core::__internal::theme::theme_id;
 use nishiki_core::{
     Color, Document, FontStyle, Freshness, Highlighter, Stack, Style, Syntax, Theme, Token,
 };
-pub use options::{AnsiBackground, AnsiOptions, AnsiOptionsBuilder, ColorDepth};
+pub use options::{
+    AnsiBackground, AnsiOptions, AnsiOptionsBuilder, ColorDepth, LineEndReset, ProvisionalStyle,
+    SyncFrame,
+};
 
 use crate::{
     StyleKey, for_each_document_line, for_each_run, for_each_text_line, render_via_scratch,
@@ -213,7 +216,7 @@ impl AnsiRenderer {
     ) {
         self.prepare(highlighter_id(highlighter), theme);
         self.active_sgr = ActiveSgr::default();
-        if self.options.sync_frame {
+        if self.options.sync_frame == SyncFrame::Dec2026 {
             out.push_str(SYNC_START);
         }
         for_each_text_line(
@@ -249,8 +252,8 @@ impl AnsiRenderer {
     }
 
     /// Renders one lexed line with [`Freshness`], dimming unstable tail bytes
-    /// of [`Freshness::Provisional`] when [`AnsiOptions::dim_provisional`] is
-    /// enabled.
+    /// of [`Freshness::Provisional`] when [`AnsiOptions::provisional`] is
+    /// [`ProvisionalStyle::Dim`].
     ///
     /// Standalone line renders always start from default SGR state so reusing
     /// one renderer across independent buffers never drops attributes.
@@ -274,7 +277,7 @@ impl AnsiRenderer {
         let theme = document.theme();
         self.prepare(highlighter_id(document.highlighter()), theme);
         self.active_sgr = ActiveSgr::default();
-        if self.options.sync_frame {
+        if self.options.sync_frame == SyncFrame::Dec2026 {
             out.push_str(SYNC_START);
         }
         for_each_document_line(
@@ -289,11 +292,11 @@ impl AnsiRenderer {
     }
 
     fn finish_stream(&mut self, out: &mut String) {
-        if !self.options.reset_at_eol && self.active_sgr.is_active() {
+        if self.options.line_end_reset == LineEndReset::Keep && self.active_sgr.is_active() {
             out.push_str("\x1b[0m");
             self.active_sgr = ActiveSgr::default();
         }
-        if self.options.sync_frame {
+        if self.options.sync_frame == SyncFrame::Dec2026 {
             out.push_str(SYNC_END);
         }
     }
@@ -386,7 +389,9 @@ impl AnsiRenderer {
                 .then(|| TermColor::from_srgb(style.background, depth)),
             AnsiBackground::FillLine => Some(TermColor::from_srgb(style.background, depth)),
         };
-        let (fg_color, faint) = if state == TextState::Provisional && self.options.dim_provisional {
+        let (fg_color, faint) = if state == TextState::Provisional
+            && self.options.provisional == ProvisionalStyle::Dim
+        {
             match depth {
                 ColorDepth::TrueColor => {
                     (blend_toward_bg(style.foreground, style.background), false)
@@ -476,7 +481,7 @@ impl AnsiRenderer {
             }
             out.push_str("\x1b[K");
         }
-        if self.options.reset_at_eol && active.is_active() {
+        if self.options.line_end_reset == LineEndReset::Reset && active.is_active() {
             out.push_str("\x1b[0m");
             self.active_sgr = ActiveSgr::default();
         } else {

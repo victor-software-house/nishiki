@@ -8,7 +8,7 @@ use indoc::indoc;
 use insta::assert_snapshot;
 use nishiki::{
     AnsiBackground, AnsiOptions, AnsiRenderer, ColorDepth, Document, Highlighter, Language,
-    Stability, Theme, Until, grammars, themes,
+    LineEndReset, Stability, SyncFrame, Theme, Until, grammars, themes,
 };
 use rstest::rstest;
 
@@ -169,14 +169,14 @@ fn ansi_depths_fill_line_sync_frame_and_control_neutralization() {
             AnsiOptions::builder()
                 .color_depth(ColorDepth::Ansi256)
                 .background(AnsiBackground::FillLine)
-                .sync_frame(true)
+                .sync_frame(SyncFrame::Dec2026)
                 .build(),
         ),
         (
             "ansi16_no_eol_reset",
             AnsiOptions::builder()
                 .color_depth(ColorDepth::Ansi16)
-                .reset_at_eol(false)
+                .line_end_reset(LineEndReset::Keep)
                 .build(),
         ),
     ] {
@@ -217,7 +217,9 @@ const STREAMED: &str = indoc! {r"
 
 /// The renderer options of the streaming tests.
 fn synced_frames() -> AnsiOptions {
-    AnsiOptions::builder().sync_frame(true).build()
+    AnsiOptions::builder()
+        .sync_frame(SyncFrame::Dec2026)
+        .build()
 }
 
 /// The two frames that the streaming tests render from one document.

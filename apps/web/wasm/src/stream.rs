@@ -14,7 +14,10 @@ mod session;
 use std::collections::HashMap;
 use std::{hint, iter, mem};
 
-use nishiki::{AnsiBackground, AnsiOptions, ColorDepth, Language, Stability, Theme};
+use nishiki::{
+    AnsiBackground, AnsiOptions, ColorDepth, Language, LineEndReset, ProvisionalStyle, Stability,
+    Theme,
+};
 use serde::{Deserialize, Serialize};
 
 use crate::catalog::find_scenario;
@@ -83,8 +86,8 @@ pub(crate) fn build_ansi_options(depth: ColorDepth) -> AnsiOptions {
     AnsiOptions::builder()
         .color_depth(depth)
         .background(AnsiBackground::None)
-        .dim_provisional(false)
-        .reset_at_eol(true)
+        .provisional(ProvisionalStyle::Plain)
+        .line_end_reset(LineEndReset::Reset)
         .build()
 }
 

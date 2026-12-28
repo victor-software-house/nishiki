@@ -31,43 +31,85 @@ pub enum HtmlStyleMode {
     CssVariables,
 }
 
+/// How [`HtmlRenderer`](super::HtmlRenderer) wraps individual lines.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum LineWrapper {
+    /// Emit line tokens without a per-line wrapper element.
+    #[default]
+    None,
+    /// Wrap each line in `<span class="line">...</span>` and add
+    /// `class="shiki"` on `<pre>` when no custom `pre_class` is set.
+    Shiki,
+}
+
+/// Whether [`HtmlRenderer`](super::HtmlRenderer) emits line numbers.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum LineNumbers {
+    /// Omit line numbers.
+    #[default]
+    Hide,
+    /// Emit a `<span class="<prefix>line-number">N</span>` prefix on each line
+    /// (and `data-line="N"` when line wrappers are active).
+    Show,
+}
+
+/// Whether [`HtmlRenderer`](super::HtmlRenderer) paints a token's own theme
+/// background colour.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum TokenBackgrounds {
+    /// Omit token backgrounds so output matches Shiki.
+    #[default]
+    Omit,
+    /// Paint each token's own theme background colour when distinct from the
+    /// editor background.
+    Paint,
+}
+
 /// Configuration for [`HtmlRenderer`](super::HtmlRenderer).
 ///
-/// Construct with [`HtmlOptions::new`] or [`HtmlOptions::builder`].
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+/// Construct with [`HtmlOptions::new`], [`HtmlOptions::builder`], or consuming
+/// `with_*` methods.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, bok::Builder, bok::With)]
+#[bok(
+    builder(const, default, overwritable, exact, no_setter_prefix),
+    with(const, exact)
+)]
 #[non_exhaustive]
 pub struct HtmlOptions {
     /// Outer wrapper element (`<pre><code>`, `<code>`, or none).
+    #[bok(default = HtmlWrapper::Pre)]
     pub wrapper: HtmlWrapper,
     /// How token styles are emitted (`Inline`, `Classes`, or `CssVariables`).
+    #[bok(default = HtmlStyleMode::Inline)]
     pub style_mode: HtmlStyleMode,
     /// Prefix for generated CSS classes and custom properties (default
     /// `"nk-"`).
+    #[bok(default = "nk-")]
     pub class_prefix: &'static str,
-    /// Wrap each line in `<span class="line">...</span>` and add
-    /// `class="shiki"` on `<pre>` when no custom `pre_class` is set.
-    pub shiki_lines: bool,
-    /// Emit a `<span class="<prefix>line-number">N</span>` prefix on each line
-    /// (and `data-line="N"` when line wrappers are active).
-    pub line_numbers: bool,
+    /// Per-line wrapper markup (`None` or `Shiki`).
+    #[bok(default = LineWrapper::None)]
+    pub line_wrapper: LineWrapper,
+    /// Whether line numbers are emitted on each line.
+    #[bok(default = LineNumbers::Hide)]
+    pub line_numbers: LineNumbers,
     /// CSS class applied to unstable tail bytes of
     /// [`Freshness::Provisional`](nishiki_core::Freshness::Provisional).
+    #[bok(default = "nk-provisional")]
     pub provisional_class: &'static str,
     /// Optional class attribute placed on `<pre>`.
     pub pre_class: Option<&'static str>,
     /// Optional class attribute placed on `<code>`.
     pub code_class: Option<&'static str>,
-    /// Paint a token's own theme background (default `false`).
+    /// Whether to paint a token's own theme background (default
+    /// [`TokenBackgrounds::Omit`]).
     ///
     /// Shiki draws no token backgrounds, so the default matches its output.
     /// The editor background on `<pre>` is drawn either way.
-    pub token_backgrounds: bool,
-}
-
-impl Default for HtmlOptions {
-    fn default() -> Self {
-        Self::new()
-    }
+    #[bok(default = TokenBackgrounds::Omit)]
+    pub token_backgrounds: TokenBackgrounds,
 }
 
 impl HtmlOptions {
@@ -80,123 +122,22 @@ impl HtmlOptions {
             wrapper: HtmlWrapper::Pre,
             style_mode: HtmlStyleMode::Inline,
             class_prefix: "nk-",
-            shiki_lines: false,
-            line_numbers: false,
+            line_wrapper: LineWrapper::None,
+            line_numbers: LineNumbers::Hide,
             provisional_class: "nk-provisional",
             pre_class: None,
             code_class: None,
-            token_backgrounds: false,
+            token_backgrounds: TokenBackgrounds::Omit,
         }
-    }
-
-    /// Creates a [`HtmlOptionsBuilder`] initialized with [`HtmlOptions::new`].
-    #[inline]
-    #[must_use]
-    pub const fn builder() -> HtmlOptionsBuilder {
-        HtmlOptionsBuilder { inner: Self::new() }
     }
 
     /// Creates a [`HtmlOptionsBuilder`] pre-populated with Shiki-compatible
     /// defaults (`<pre class="shiki"><code><span
     /// class="line">...</span></code></pre>`).
     #[inline]
-    #[must_use]
-    pub const fn shiki() -> HtmlOptionsBuilder {
-        Self::builder().shiki_lines(true)
-    }
-
-    /// Converts these options back into a builder for incremental changes.
-    #[inline]
-    #[must_use]
-    pub const fn to_builder(self) -> HtmlOptionsBuilder {
-        HtmlOptionsBuilder { inner: self }
-    }
-}
-
-/// Builder for [`HtmlOptions`].
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-#[non_exhaustive]
-pub struct HtmlOptionsBuilder {
-    inner: HtmlOptions,
-}
-
-impl HtmlOptionsBuilder {
-    /// Sets [`HtmlOptions::wrapper`].
-    #[inline]
-    #[must_use]
-    pub const fn wrapper(mut self, wrapper: HtmlWrapper) -> Self {
-        self.inner.wrapper = wrapper;
-        self
-    }
-
-    /// Sets [`HtmlOptions::style_mode`].
-    #[inline]
-    #[must_use]
-    pub const fn style_mode(mut self, style_mode: HtmlStyleMode) -> Self {
-        self.inner.style_mode = style_mode;
-        self
-    }
-
-    /// Sets [`HtmlOptions::class_prefix`].
-    #[inline]
-    #[must_use]
-    pub const fn class_prefix(mut self, prefix: &'static str) -> Self {
-        self.inner.class_prefix = prefix;
-        self
-    }
-
-    /// Sets [`HtmlOptions::shiki_lines`].
-    #[inline]
-    #[must_use]
-    pub const fn shiki_lines(mut self, enabled: bool) -> Self {
-        self.inner.shiki_lines = enabled;
-        self
-    }
-
-    /// Sets [`HtmlOptions::line_numbers`].
-    #[inline]
-    #[must_use]
-    pub const fn line_numbers(mut self, enabled: bool) -> Self {
-        self.inner.line_numbers = enabled;
-        self
-    }
-
-    /// Sets [`HtmlOptions::provisional_class`].
-    #[inline]
-    #[must_use]
-    pub const fn provisional_class(mut self, class: &'static str) -> Self {
-        self.inner.provisional_class = class;
-        self
-    }
-
-    /// Sets [`HtmlOptions::pre_class`].
-    #[inline]
-    #[must_use]
-    pub const fn pre_class(mut self, class: &'static str) -> Self {
-        self.inner.pre_class = Some(class);
-        self
-    }
-
-    /// Sets [`HtmlOptions::code_class`].
-    #[inline]
-    #[must_use]
-    pub const fn code_class(mut self, class: &'static str) -> Self {
-        self.inner.code_class = Some(class);
-        self
-    }
-
-    /// Sets [`HtmlOptions::token_backgrounds`].
-    #[inline]
-    #[must_use]
-    pub const fn token_backgrounds(mut self, enabled: bool) -> Self {
-        self.inner.token_backgrounds = enabled;
-        self
-    }
-
-    /// Finalizes the [`HtmlOptions`].
-    #[inline]
-    #[must_use]
-    pub const fn build(self) -> HtmlOptions {
-        self.inner
+    pub const fn shiki() -> HtmlOptionsBuilder<html_options_builder::AllSet> {
+        Self::new()
+            .with_line_wrapper(LineWrapper::Shiki)
+            .to_builder()
     }
 }

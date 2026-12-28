@@ -22,12 +22,16 @@ resolver = "3"
 [workspace.package]
 version = "0.2.0-rc.5"
 edition = "2024"
-rust-version = "1.100.1"
+rust-version = "1.101.0"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/victor-software-house/nishiki"
 
 # The dependencies shared across workspace members.
 [workspace.dependencies]
+bok = { version = "0.0.4", default-features = false, features = [
+  "builder",
+  "with",
+] }
 clap = { version = "4.6.10", default-features = false, features = [
   "std",
   "derive",
@@ -122,6 +126,9 @@ rust_2018_idioms = { level = "deny", priority = -1 }
 # `coverage`; any other cfg is a typo.
 unexpected_cfgs = { level = "deny", check-cfg = ["cfg(coverage)", "cfg(nishiki_unstable)"] }
 ambiguous_negative_literals = "deny"
+deprecated = "deny"
+deprecated_in_future = "deny"
+deprecated_safe = "deny"
 redundant_imports = "deny"
 redundant_lifetimes = "deny"
 trivial_numeric_casts = "deny"

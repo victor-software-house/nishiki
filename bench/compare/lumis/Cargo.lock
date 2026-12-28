@@ -27,6 +27,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "bok"
+version = "0.0.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6dc29593e8acfe4a888344cc4942595810bc2c1ddbfea8716ac9aeb45e73ed6c"
+dependencies = [
+ "bok-macros",
+]
+
+[[package]]
+name = "bok-macros"
+version = "0.0.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "586060b52505d65b8944c844f29d35851db38a8d7414ad01e9d8b5109832da99"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
+ "thiserror",
+ "toml_edit",
+]
+
+[[package]]
 name = "borsh"
 version = "1.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -500,6 +522,7 @@ dependencies = [
 name = "nishiki-render"
 version = "0.2.0-rc.5"
 dependencies = [
+ "bok",
  "memchr",
  "nishiki-core",
 ]
@@ -811,6 +834,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "173f25c883cd2176a2d8212155638c0a60d484a9d84546d270866f40f56b6e49"
 dependencies = [
  "serde_core",
+]
+
+[[package]]
+name = "toml_edit"
+version = "0.25.22+spec-1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6b9e2f174230a9e221833335599d494f42b5888d57ba05bad4ea1eea52708a79"
+dependencies = [
+ "indexmap",
+ "toml_datetime",
+ "toml_parser",
+ "winnow",
 ]
 
 [[package]]
@@ -1277,6 +1312,9 @@ name = "winnow"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8c3b93199df0ab874cdf0c6a94f0a0dc3423fe41f1cafb62b8bd7b1deb277aef"
+dependencies = [
+ "memchr",
+]
 
 [[package]]
 name = "xz2"

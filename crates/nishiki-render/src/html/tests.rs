@@ -70,13 +70,13 @@ fn inline_html_escapes_entities_and_coalesces_adjacent_punctuation() {
 #[test]
 fn token_backgrounds_paint_only_when_enabled() {
     let theme = dark_theme();
-    let options = HtmlOptions::builder().wrapper(HtmlWrapper::Code);
-    let mut painted = HtmlRenderer::new(options.token_backgrounds(true).build());
+    let options = HtmlOptions::new().with_wrapper(HtmlWrapper::Code);
+    let mut painted = HtmlRenderer::new(options.with_token_backgrounds(TokenBackgrounds::Paint));
     assert_eq!(
         painted.highlight(r#""s""#, MiniSyntax, &theme),
         r#"<code><span style="color:#00CC88;background-color:#223322;font-style:italic">"s"</span></code>"#,
     );
-    let mut plain = HtmlRenderer::new(options.build());
+    let mut plain = HtmlRenderer::new(options);
     assert_eq!(
         plain.highlight(r#""s""#, MiniSyntax, &theme),
         r#"<code><span style="color:#00CC88;font-style:italic">"s"</span></code>"#,
@@ -312,7 +312,7 @@ impl HtmlHooks for TestHooks {
 fn numbered_renderer() -> HtmlRenderer {
     HtmlRenderer::new(
         HtmlOptions::shiki()
-            .line_numbers(true)
+            .line_numbers(LineNumbers::Show)
             .provisional_class("streaming-tail")
             .build(),
     )

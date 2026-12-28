@@ -19,7 +19,9 @@ use std::thread::Builder;
 use std::time::{Duration, Instant};
 use std::{env, thread};
 
-use nishiki::{AnsiOptions, AnsiRenderer, ColorDepth, Document, Stability, Theme, Until, themes};
+use nishiki::{
+    AnsiOptions, AnsiRenderer, ColorDepth, Document, Stability, SyncFrame, Theme, Until, themes,
+};
 use nishiki_bench::report::{Align, table_head};
 use nishiki_bench::sim_flicker::{
     FlickerEvent, SgrState, committed_cell_count, diff_flickers, styled_cells,
@@ -196,7 +198,7 @@ fn run_bench_pass(
 ) -> PassMetrics {
     let ansi_opts = AnsiOptions::builder()
         .color_depth(depth)
-        .sync_frame(true)
+        .sync_frame(SyncFrame::Dec2026)
         .build();
     let mut full_renderer = AnsiRenderer::new(ansi_opts);
     let expected_full = full_renderer.highlight(&scenario.text, scenario.language, theme);

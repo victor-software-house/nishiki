@@ -7,8 +7,9 @@ use std::collections::{HashMap, HashSet};
 
 use nishiki::{
     Color, DetectionSource, Detector, Document, FontStyle, Grammar, Grammars, Highlighter,
-    HtmlOptions, HtmlRenderer, HtmlWrapper, Language, Stability, Stack, Style, StyleMatch,
-    StylePalette, Syntax, Theme, ThemeSource, Until, coalesce_utf16_runs, grammars, themes,
+    HtmlOptions, HtmlRenderer, HtmlWrapper, Language, LineWrapper, Stability, Stack, Style,
+    StyleMatch, StylePalette, Syntax, Theme, ThemeSource, TokenBackgrounds, Until,
+    coalesce_utf16_runs, grammars, themes,
 };
 use serde::{Deserialize, Serialize};
 
@@ -249,8 +250,12 @@ fn inspect_document<S: Syntax>(
 
     let html_options = HtmlOptions::builder()
         .wrapper(HtmlWrapper::None)
-        .shiki_lines(true)
-        .token_backgrounds(backgrounds == Backgrounds::Drawn)
+        .line_wrapper(LineWrapper::Shiki)
+        .token_backgrounds(if backgrounds == Backgrounds::Drawn {
+            TokenBackgrounds::Paint
+        } else {
+            TokenBackgrounds::Omit
+        })
         .build();
     let mut html_renderer = HtmlRenderer::new(html_options);
     let mut html = String::with_capacity(code.len().saturating_mul(3));

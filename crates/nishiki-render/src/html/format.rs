@@ -5,7 +5,9 @@ use std::fmt::Write as _;
 
 use nishiki_core::{Color, FontStyle, Style, Theme};
 
-use super::{HtmlHooks, HtmlOptions, HtmlStyleMode, HtmlWrapper};
+use super::{
+    HtmlHooks, HtmlOptions, HtmlStyleMode, HtmlWrapper, LineNumbers, LineWrapper, TokenBackgrounds,
+};
 use crate::{escape_html_attr_into, escape_html_text_into};
 
 const HEX: &[u8; 16] = b"0123456789ABCDEF";
@@ -53,7 +55,7 @@ pub(super) fn push_bg_color(theme: &Theme, style: Style, out: &mut String) {
 /// [`HtmlOptions::token_backgrounds`].
 #[inline]
 pub(super) fn drawn_style(options: &HtmlOptions, theme: &Theme, style: Style) -> Style {
-    if options.token_backgrounds {
+    if options.token_backgrounds == TokenBackgrounds::Paint {
         style
     } else {
         style.with_background_of(theme.defaults())
@@ -305,7 +307,7 @@ fn write_pre_classes(options: &HtmlOptions, out: &mut String) {
     let classes_mode = options.style_mode == HtmlStyleMode::Classes;
     let custom = options
         .pre_class
-        .or_else(|| options.shiki_lines.then_some("shiki"));
+        .or_else(|| (options.line_wrapper == LineWrapper::Shiki).then_some("shiki"));
     if custom.is_some() || classes_mode {
         out.push_str(r#" class=""#);
         if let Some(class) = custom {
@@ -433,15 +435,15 @@ pub(super) fn open_line<H: HtmlHooks>(
     hooks: &mut H,
     out: &mut String,
 ) {
-    if options.shiki_lines {
+    if options.line_wrapper == LineWrapper::Shiki {
         out.push_str(r#"<span class="line""#);
-        if options.line_numbers {
+        if options.line_numbers == LineNumbers::Show {
             let _ = write!(out, r#" data-line="{}""#, line_index + 1);
         }
         hooks.line_attrs(line_index, out);
         out.push('>');
     }
-    if options.line_numbers {
+    if options.line_numbers == LineNumbers::Show {
         out.push_str(r#"<span class=""#);
         escape_html_attr_into(options.class_prefix, out);
         let _ = write!(out, r#"line-number">{}</span>"#, line_index + 1);
@@ -449,7 +451,7 @@ pub(super) fn open_line<H: HtmlHooks>(
 }
 
 pub(super) fn close_line(options: &HtmlOptions, out: &mut String) {
-    if options.shiki_lines {
+    if options.line_wrapper == LineWrapper::Shiki {
         out.push_str("</span>");
     }
 }
