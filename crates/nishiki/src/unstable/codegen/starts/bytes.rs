@@ -1,7 +1,5 @@
 //! Bit-set and analysis state used while computing pattern start sets.
 
-use std::array;
-
 /// A set of bytes, one bit each.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct Bytes(pub(super) [u64; 4]);
@@ -54,12 +52,16 @@ impl Bytes {
 
     /// The bytes in either set.
     pub(super) fn union(self, other: Self) -> Self {
-        Self(array::from_fn(|i| self.0[i] | other.0[i]))
+        let [a0, a1, a2, a3] = self.0;
+        let [b0, b1, b2, b3] = other.0;
+        Self([a0 | b0, a1 | b1, a2 | b2, a3 | b3])
     }
 
     /// The bytes in both sets.
     pub(super) fn intersect(self, other: Self) -> Self {
-        Self(array::from_fn(|i| self.0[i] & other.0[i]))
+        let [a0, a1, a2, a3] = self.0;
+        let [b0, b1, b2, b3] = other.0;
+        Self([a0 & b0, a1 & b1, a2 & b2, a3 & b3])
     }
 
     /// The bytes outside the set.

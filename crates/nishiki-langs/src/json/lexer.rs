@@ -327,9 +327,20 @@ impl<'a, H: Mode<'a>> Lexer<'a, H> {
 
     fn skip_space(&self, mut p: usize) -> usize {
         let from = p;
-        while let Some(&b) = self.s.get(p) {
-            let width =
-                if b < 0x80 { usize::from(is_ascii_space(b)) } else { space_width(self.s, p) };
+        loop {
+            let rest = self.s.get(p..).unwrap_or_default();
+            let ascii = rest
+                .iter()
+                .take_while(|&&b| b < 0x80 && is_ascii_space(b))
+                .count();
+            p += ascii;
+            let Some(&b) = rest.get(ascii) else {
+                break;
+            };
+            if b < 0x80 {
+                break;
+            }
+            let width = space_width(self.s, p);
             if width == 0 {
                 break;
             }

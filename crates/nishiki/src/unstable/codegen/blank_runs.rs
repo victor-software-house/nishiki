@@ -207,8 +207,12 @@ pub fn looks_behind_at_a_wide_space(regex: &str) -> bool {
     let bytes = start(regex, BackrefStart::Any).bytes;
     let starts_at_one = ALIKE.iter().filter(|&&c| c != ' ').any(|c| {
         let mut utf8 = [0; 4];
-        let lead = c.encode_utf8(&mut utf8).as_bytes()[0];
-        (bytes[usize::from(lead / 64)] >> (lead % 64)) & 1 == 1
+        let Some(&lead) = c.encode_utf8(&mut utf8).as_bytes().first() else {
+            return false;
+        };
+        bytes
+            .get(usize::from(lead / 64))
+            .is_some_and(|&word| (word >> (lead % 64)) & 1 == 1)
     });
     starts_at_one && looks_behind(&parsed.root, false)
 }

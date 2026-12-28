@@ -110,11 +110,12 @@ fn optional_tail_len(rest: &str) -> Option<usize> {
 
 /// Every `$d` single-digit reference (including `$0`) in `name`.
 fn digit_references(name: &str) -> Vec<usize> {
-    let bytes = name.as_bytes();
     let mut found = Vec::new();
-    for i in 0..bytes.len().saturating_sub(1) {
-        if bytes[i] == b'$' && bytes[i + 1].is_ascii_digit() {
-            found.push(usize::from(bytes[i + 1] - b'0'));
+    for pair in name.as_bytes().windows(2) {
+        if let &[b'$', digit] = pair
+            && digit.is_ascii_digit()
+        {
+            found.push(usize::from(digit - b'0'));
         }
     }
     found
@@ -131,8 +132,7 @@ fn group_body(regex: &str, number: usize) -> Option<(usize, usize)> {
     let mut stack: Vec<(usize, Option<usize>)> = Vec::new();
     let mut in_class = 0_usize;
     let mut i = 0;
-    while i < bytes.len() {
-        let b = bytes[i];
+    while let Some(&b) = bytes.get(i) {
         if b == b'\\' {
             i += 2;
             continue;
@@ -162,7 +162,7 @@ fn group_body(regex: &str, number: usize) -> Option<(usize, usize)> {
                 }
             }
             b'(' => {
-                let cap = is_capturing(&bytes[i..]);
+                let cap = bytes.get(i..).is_some_and(is_capturing);
                 let num = cap.then(|| {
                     count += 1;
                     count
@@ -271,8 +271,10 @@ fn expand_sequence(text: &str) -> Option<Vec<String>> {
                 expanded.extend(expand_sequence(alt)?);
             }
             expanded
-        } else if bytes[i].is_ascii_alphabetic() {
-            let ch = char::from(bytes[i]).to_string();
+        } else if let Some(&b) = bytes.get(i)
+            && b.is_ascii_alphabetic()
+        {
+            let ch = char::from(b).to_string();
             i += 1;
             vec![ch]
         } else {

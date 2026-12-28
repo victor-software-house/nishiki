@@ -66,7 +66,9 @@ impl<'a> Walk<'a> {
             let cap_rules: Vec<usize> = nested.iter().map(|&(_, rule)| rule).collect();
             self.pattern_captures.insert(index, cap_rules);
         }
-        let pattern = &mut self.tables.patterns[index];
+        let Some(pattern) = self.tables.patterns.get_mut(index) else {
+            return;
+        };
         if pattern.name.is_empty() {
             pattern.name = name;
         }
@@ -227,7 +229,11 @@ impl<'a> Walk<'a> {
             content,
             sentinel,
         } = input;
-        let object: &'a UnlinkedRule = &self.grammar.rules[rule];
+        let object: &'a UnlinkedRule = self
+            .grammar
+            .rules
+            .get(rule)
+            .ok_or_else(|| GenerateError::NoAct { id: id.to_owned() })?;
         let begin_captures = object
             .begin_captures
             .as_deref()
@@ -338,7 +344,11 @@ impl<'a> Walk<'a> {
         rule: RuleId,
         id: &str,
     ) -> Result<Vec<usize>, GenerateError> {
-        let object: &'a UnlinkedRule = &self.grammar.rules[rule];
+        let object: &'a UnlinkedRule = self
+            .grammar
+            .rules
+            .get(rule)
+            .ok_or_else(|| GenerateError::NoAct { id: id.to_owned() })?;
         let regex = object
             .matched
             .as_deref()
@@ -360,7 +370,8 @@ impl<'a> Walk<'a> {
                 applied
                     .unwrap_or_default()
                     .iter()
-                    .flat_map(|c| self.grammar.rules[c.rule].name.iter()),
+                    .filter_map(|c| self.grammar.rules.get(c.rule))
+                    .flat_map(|r| r.name.iter()),
             )
             .map(AsRef::as_ref)
             .collect();
@@ -376,11 +387,13 @@ impl<'a> Walk<'a> {
                 };
                 let sub = variant.word.as_deref().map(|w| (split.group, w));
                 let idx = self.register_match(rule, &pid, variant.regex, sub)?;
-                if variant.word.is_none() {
-                    csharp_split::drop_unexpanded_dollar_scopes(&mut self.tables.patterns[idx]);
+                if let Some(pat) = self.tables.patterns.get_mut(idx) {
+                    if variant.word.is_none() {
+                        csharp_split::drop_unexpanded_dollar_scopes(pat);
+                    }
+                    pat.split_word = variant.word;
+                    pat.split_source = Some(regex.to_owned());
                 }
-                self.tables.patterns[idx].split_word = variant.word;
-                self.tables.patterns[idx].split_source = Some(regex.to_owned());
                 out.push(idx);
             }
             return Ok(out);
@@ -398,7 +411,11 @@ impl<'a> Walk<'a> {
         source_regex: &str,
         split: csharp_split::WordSplit,
     ) -> Result<Vec<usize>, GenerateError> {
-        let object: &'a UnlinkedRule = &self.grammar.rules[rule];
+        let object: &'a UnlinkedRule = self
+            .grammar
+            .rules
+            .get(rule)
+            .ok_or_else(|| GenerateError::NoAct { id: id.to_owned() })?;
         let close = close_spec(object, None, id)?;
         let begin_captures = object
             .begin_captures
@@ -425,25 +442,27 @@ impl<'a> Walk<'a> {
                 caps,
                 hand,
             );
-            if variant.word.is_none() {
-                csharp_split::drop_unexpanded_dollar_scopes(&mut self.tables.patterns[opened]);
+            if let Some(pat) = self.tables.patterns.get_mut(opened) {
+                if variant.word.is_none() {
+                    csharp_split::drop_unexpanded_dollar_scopes(pat);
+                }
+                pat.split_word = variant.word;
+                pat.split_source = Some(source_regex.to_owned());
+                pat.begin_rule = Some(id.to_owned());
             }
-            self.tables.patterns[opened].split_word = variant.word;
-            self.tables.patterns[opened].split_source = Some(source_regex.to_owned());
-            self.tables.patterns[opened].begin_rule = Some(id.to_owned());
             out.push(opened);
         }
-        let same_origin = self
-            .tables
-            .rules
-            .iter()
-            .enumerate()
-            .find(|(_, known)| known.id == id)
-            .is_some_and(|(idx, _)| {
-                self.rule_origins[idx].is_some_and(|(grammar, origin)| {
-                    ptr::eq(grammar, self.grammar) && origin == rule
-                })
-            });
+        let same_origin =
+            self.tables
+                .rules
+                .iter()
+                .enumerate()
+                .find(|(_, known)| known.id == id)
+                .is_some_and(|(idx, _)| {
+                    self.rule_origins.get(idx).copied().flatten().is_some_and(
+                        |(grammar, origin)| ptr::eq(grammar, self.grammar) && origin == rule,
+                    )
+                });
         if !same_origin {
             let end_id = format!("{id}{}", close.suffix);
             let end_captures = close.captures.or(object.captures.as_deref());
@@ -462,7 +481,9 @@ impl<'a> Walk<'a> {
             let saved_dropped = mem::replace(&mut self.dropped_missing, false);
             let (patterns, trace) = self.with_trace(|walk| walk.rule_list(&object.patterns, id))?;
             self.dropped_missing = saved_dropped;
-            self.tables.rules[index].patterns = patterns;
+            if let Some(rule_entry) = self.tables.rules.get_mut(index) {
+                rule_entry.patterns = patterns;
+            }
             self.apply_trace(index, trace);
         }
         Ok(out)
@@ -490,7 +511,9 @@ impl<'a> Walk<'a> {
         rule: RuleId,
         seen: &mut HashSet<(usize, RuleId)>,
     ) -> bool {
-        let obj = &grammar.rules[rule];
+        let Some(obj) = grammar.rules.get(rule) else {
+            return false;
+        };
         if obj.matched.is_some() || obj.patterns.is_empty() {
             return false;
         }
@@ -534,7 +557,9 @@ impl<'a> Walk<'a> {
         rule: RuleId,
         seen: &mut HashSet<(usize, RuleId)>,
     ) -> bool {
-        let obj = &grammar.rules[rule];
+        let Some(obj) = grammar.rules.get(rule) else {
+            return false;
+        };
         let Some(include) = obj.include.as_deref() else {
             return self.lost_rule(grammar, repos, rule, seen);
         };

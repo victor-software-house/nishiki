@@ -353,7 +353,12 @@ impl Lexer<'_> {
     ) -> Option<(usize, Pattern, usize)> {
         let definition = rule_definition(self.top().rule);
         let full = self.at_depth_limit();
+        let line = self.s.get(..self.lim).unwrap_or(self.s);
         let mut p = self.pos;
+        let mut prev = p
+            .checked_sub(1)
+            .and_then(|i| line.get(i).copied())
+            .unwrap_or(0);
         let mut place = if p == 0 { SearchPlace::LineStart } else { SearchPlace::First };
         while p <= self.lim {
             *visited += 1;
@@ -361,8 +366,7 @@ impl Lexer<'_> {
                 self.halted = Some(p);
                 return None;
             }
-            let cur = if p < self.lim { self.s.get(p).copied() } else { None };
-            let prev = if p > 0 { self.s.get(p - 1).copied().unwrap_or(0) } else { 0 };
+            let cur = line.get(p).copied();
             let list: &[Pattern] = match cur {
                 Some(byte) => definition.candidates(place, prev, byte),
                 None if self.nl => definition.candidates(place, prev, b'\n'),
@@ -390,8 +394,21 @@ impl Lexer<'_> {
                 && matches!(prev, b' ' | b'\t')
             {
                 p = self.skip(p, |b| matches!(b, b' ' | b'\t'));
-            } else if cur.is_some_and(|b| b >= 0x80) {
-                p = self.char_end(p);
+                prev = p
+                    .checked_sub(1)
+                    .and_then(|i| line.get(i).copied())
+                    .unwrap_or(0);
+            } else if let Some(b) = cur {
+                if b >= 0x80 {
+                    p = self.char_end(p);
+                    prev = p
+                        .checked_sub(1)
+                        .and_then(|i| line.get(i).copied())
+                        .unwrap_or(0);
+                } else {
+                    prev = b;
+                    p += 1;
+                }
             } else {
                 p += 1;
             }

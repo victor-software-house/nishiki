@@ -61,7 +61,9 @@ impl<'a> Walk<'a> {
                     .unwrap_or_default()
                     .iter()
                     .filter_map(|capture| Some((capture.index?, capture.rule)))
-                    .filter(|&(_, rule)| self.grammar.rules[rule].has_patterns)
+                    .filter(|&(_, rule)| {
+                        self.grammar.rules.get(rule).is_some_and(|r| r.has_patterns)
+                    })
                     .collect::<Vec<_>>();
                 groups.sort_by_key(|&(group, _)| group);
                 let mut out = Vec::with_capacity(groups.len());
@@ -95,12 +97,13 @@ impl<'a> Walk<'a> {
             .iter()
             .filter_map(|capture| {
                 let group = u8::try_from(capture.index?).ok()?;
-                let list = &self.grammar.rules[capture.rule].patterns;
+                let list = &self.grammar.rules.get(capture.rule)?.patterns;
                 let &first_id = list.first()?;
-                let first = &self.grammar.rules[first_id];
+                let first = self.grammar.rules.get(first_id)?;
                 let child_scopes = list
                     .iter()
-                    .flat_map(|&child| scope_parts(&self.grammar.rules[child].name, None))
+                    .filter_map(|&child| self.grammar.rules.get(child))
+                    .flat_map(|child| scope_parts(&child.name, None))
                     .collect();
                 Some(HandCapture {
                     group,
@@ -123,7 +126,11 @@ impl<'a> Walk<'a> {
         owner: &str,
         group: usize,
     ) -> Result<usize, GenerateError> {
-        let list: &'a [RuleId] = &self.grammar.rules[capture].patterns;
+        let list: &'a [RuleId] = self
+            .grammar
+            .rules
+            .get(capture)
+            .map_or(&[], |rule| &rule.patterns);
         let ctx = format!("{owner}Capture{group}");
         let (patterns, trace) = self.with_trace(|walk| walk.rule_list(list, &ctx))?;
         let key = (
@@ -135,7 +142,9 @@ impl<'a> Walk<'a> {
         } else {
             let index = self.put_rule(&ctx, None, None, None)?;
             self.owner_contexts.insert(key, index);
-            self.tables.rules[index].patterns = patterns;
+            if let Some(rule) = self.tables.rules.get_mut(index) {
+                rule.patterns = patterns;
+            }
             self.apply_trace(index, trace);
             index
         };
@@ -171,17 +180,17 @@ impl<'a> Walk<'a> {
         let mut opened_idx = 0;
         let mut capture_idx = 0;
         while opened_idx < self.opened.len() || capture_idx < self.owner_captures.len() {
-            if opened_idx < self.opened.len() {
-                let rule_slot = self.opened[opened_idx].rule;
-                let list = self.opened[opened_idx].list;
-                let id = self.opened[opened_idx].id.clone();
-                let repos = self.opened[opened_idx].repositories.clone();
+            if let Some(opened) = self.opened.get(opened_idx) {
+                let rule_slot = opened.rule;
+                let list = opened.list;
+                let id = opened.id.clone();
+                let repos = opened.repositories.clone();
                 self.expanding.clear();
                 self.expanding_top_level.clear();
-                self.grammar = self.opened[opened_idx].grammar;
-                self.prefix = self.opened[opened_idx].prefix;
-                self.capture_lists_mode = self.opened[opened_idx].capture_lists_mode;
-                self.capture_names_mode = self.opened[opened_idx].capture_names_mode;
+                self.grammar = opened.grammar;
+                self.prefix = opened.prefix;
+                self.capture_lists_mode = opened.capture_lists_mode;
+                self.capture_names_mode = opened.capture_names_mode;
                 self.repositories = repos;
                 let res = self.with_trace(|w| w.list(list, &id));
                 self.grammar = root_grammar;
@@ -190,22 +199,27 @@ impl<'a> Walk<'a> {
                 self.capture_names_mode = language.capture_names;
                 self.repositories.clear();
                 let (patterns, trace) = res?;
-                self.tables.rules[rule_slot].patterns = patterns;
+                if let Some(rule) = self.tables.rules.get_mut(rule_slot) {
+                    rule.patterns = patterns;
+                }
                 self.apply_trace(rule_slot, trace);
                 opened_idx += 1;
                 continue;
             }
-            let pattern = self.owner_captures[capture_idx].pattern;
-            let group = self.owner_captures[capture_idx].group;
-            let list = self.owner_captures[capture_idx].list;
-            let name = self.owner_captures[capture_idx].name.clone();
-            let repos = self.owner_captures[capture_idx].repositories.clone();
+            let Some(capture) = self.owner_captures.get(capture_idx) else {
+                break;
+            };
+            let pattern = capture.pattern;
+            let group = capture.group;
+            let list = capture.list;
+            let name = capture.name.clone();
+            let repos = capture.repositories.clone();
             self.expanding.clear();
             self.expanding_top_level.clear();
-            self.grammar = self.owner_captures[capture_idx].grammar;
-            self.prefix = self.owner_captures[capture_idx].prefix;
-            self.capture_lists_mode = self.owner_captures[capture_idx].capture_lists_mode;
-            self.capture_names_mode = self.owner_captures[capture_idx].capture_names_mode;
+            self.grammar = capture.grammar;
+            self.prefix = capture.prefix;
+            self.capture_lists_mode = capture.capture_lists_mode;
+            self.capture_names_mode = capture.capture_names_mode;
             self.repositories = repos;
             let res = self.with_trace(|w| w.rule_list(list, &name));
             self.grammar = root_grammar;
@@ -221,11 +235,13 @@ impl<'a> Walk<'a> {
             let target_rule = if let Some(&existing) = full_contexts.get(&key) {
                 existing
             } else {
-                let cur_rule = self.tables.patterns[pattern]
-                    .nested
-                    .iter()
-                    .find_map(|&(g, r)| (g == group).then_some(r));
-                let cur_id = cur_rule.map(|r| self.tables.rules[r].id.clone());
+                let cur_rule = self.tables.patterns.get(pattern).and_then(|pat| {
+                    pat.nested
+                        .iter()
+                        .find_map(|&(g, r)| (g == group).then_some(r))
+                });
+                let cur_id =
+                    cur_rule.and_then(|r| self.tables.rules.get(r).map(|rule| rule.id.clone()));
                 let rule_idx = match (cur_rule, cur_id) {
                     (Some(r), Some(ref id)) if !claimed.contains(id) => {
                         claimed.insert(id.clone());
@@ -237,14 +253,18 @@ impl<'a> Walk<'a> {
                         self.put_rule(&fresh, None, None, None)?
                     }
                 };
-                self.tables.rules[rule_idx].patterns = patterns;
+                if let Some(rule) = self.tables.rules.get_mut(rule_idx) {
+                    rule.patterns = patterns;
+                }
                 self.apply_trace(rule_idx, trace);
                 full_contexts.insert(key, rule_idx);
                 rule_idx
             };
-            for &mut (g, ref mut rule_slot) in &mut self.tables.patterns[pattern].nested {
-                if g == group {
-                    *rule_slot = target_rule;
+            if let Some(pat) = self.tables.patterns.get_mut(pattern) {
+                for &mut (g, ref mut rule_slot) in &mut pat.nested {
+                    if g == group {
+                        *rule_slot = target_rule;
+                    }
                 }
             }
             capture_idx += 1;
@@ -257,8 +277,8 @@ impl<'a> Walk<'a> {
     fn include_named_id(&self, list: &[RuleId]) -> String {
         let parts: Vec<String> = list
             .iter()
-            .map(|&rule| {
-                let obj = &self.grammar.rules[rule];
+            .filter_map(|&rule| self.grammar.rules.get(rule))
+            .map(|obj| {
                 obj.include.as_deref().map_or_else(
                     || {
                         if obj.matched.is_some() {
@@ -294,9 +314,17 @@ impl<'a> Walk<'a> {
     /// Under [`CaptureLists::NamedRules`], a list of one include of a
     /// repository key takes the key's id.
     fn capture_list(&mut self, capture: RuleId) -> Result<usize, GenerateError> {
-        let list: &'a [RuleId] = &self.grammar.rules[capture].patterns;
+        let list: &'a [RuleId] = self
+            .grammar
+            .rules
+            .get(capture)
+            .map_or(&[], |rule| &rule.patterns);
         let lone = match *list {
-            [only] => self.grammar.rules[only].include.as_deref(),
+            [only] => self
+                .grammar
+                .rules
+                .get(only)
+                .and_then(|rule| rule.include.as_deref()),
             _ => None,
         };
         let key = lone.and_then(|include| include.strip_prefix('#'));
@@ -338,7 +366,9 @@ impl<'a> Walk<'a> {
             repositories: self.repositories.clone(),
         });
         let (patterns, trace) = self.with_trace(|walk| walk.rule_list(list, &id))?;
-        self.tables.rules[index].patterns = patterns;
+        if let Some(rule) = self.tables.rules.get_mut(index) {
+            rule.patterns = patterns;
+        }
         self.apply_trace(index, trace);
         Ok(index)
     }

@@ -66,7 +66,9 @@ impl Walk<'_> {
     /// Leaves direct [`super::super::tables::Rule::embed`] unchanged and skips
     /// `Root`.
     pub(super) fn apply_trace(&mut self, rule_idx: usize, trace: RuleTrace) {
-        let rule = &mut self.tables.rules[rule_idx];
+        let Some(rule) = self.tables.rules.get_mut(rule_idx) else {
+            return;
+        };
         if let Some((scope, first_pos)) = trace.embed
             && rule.id != "Root"
         {
@@ -108,22 +110,26 @@ impl Walk<'_> {
                 &format!("(?={end_regex})"),
                 embed_scope,
             )?;
-            self.tables.rules[index].patterns = vec![body];
+            if let Some(rule) = self.tables.rules.get_mut(index) {
+                rule.patterns = vec![body];
+            }
             self.opened.retain(|opened| opened.rule != index);
             return Ok(());
         }
-        if let Some(scope) = embed_scope {
-            let siblings: Vec<String> = object
-                .patterns
-                .iter()
-                .filter_map(|&pattern| self.grammar.rules[pattern].include.as_deref())
-                .filter(|&inc| inc != scope)
-                .map(str::to_owned)
-                .collect();
-            self.tables.rules[index].embed = Some(scope.to_owned());
-            self.tables.rules[index].sibling_includes = siblings;
+        if let Some(rule) = self.tables.rules.get_mut(index) {
+            if let Some(scope) = embed_scope {
+                let siblings: Vec<String> = object
+                    .patterns
+                    .iter()
+                    .filter_map(|&pattern| self.grammar.rules.get(pattern)?.include.as_deref())
+                    .filter(|&inc| inc != scope)
+                    .map(str::to_owned)
+                    .collect();
+                rule.embed = Some(scope.to_owned());
+                rule.sibling_includes = siblings;
+            }
+            rule.patterns = patterns;
         }
-        self.tables.rules[index].patterns = patterns;
         self.apply_trace(index, trace);
         Ok(())
     }
@@ -153,7 +159,9 @@ impl Walk<'_> {
                 .iter()
                 .find_map(|&(from, to)| (from == old).then_some(to))
         };
-        let pattern = &mut self.tables.patterns[pat];
+        let Some(pattern) = self.tables.patterns.get_mut(pat) else {
+            return;
+        };
         pattern.captures.retain_mut(|(group, _)| {
             let Some(new_group) = lookup(*group) else {
                 return false;

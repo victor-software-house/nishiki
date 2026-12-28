@@ -273,11 +273,11 @@ fn count_captures(regex: &str) -> usize {
     let bytes = regex.as_bytes();
     let mut count = 0_usize;
     let mut index = 0;
-    while index < bytes.len() {
-        match bytes[index] {
+    while let Some(&b) = bytes.get(index) {
+        match b {
             b'\\' => index += 1,
             b'[' => index = class_end(bytes, index),
-            b'(' if captures(&bytes[index + 1..]) => count += 1,
+            b'(' if bytes.get(index + 1..).is_some_and(captures) => count += 1,
             _ => {}
         }
         index += 1;
@@ -290,8 +290,8 @@ fn count_captures(regex: &str) -> usize {
 fn has_numbered_backref(regex: &str) -> bool {
     let bytes = regex.as_bytes();
     let mut index = 0;
-    while index < bytes.len() {
-        match bytes[index] {
+    while let Some(&b) = bytes.get(index) {
+        match b {
             b'\\' => {
                 if bytes
                     .get(index + 1)
@@ -330,7 +330,7 @@ pub(super) fn substitute_scope(scope: &str, group: usize, text: &str) -> String 
     let mut out = String::with_capacity(after_braced.len() + text.len());
     let mut i = 0;
     while i < bytes.len() {
-        if bytes[i..].starts_with(tbytes)
+        if bytes.get(i..).is_some_and(|rest| rest.starts_with(tbytes))
             && !bytes.get(i + tbytes.len()).is_some_and(u8::is_ascii_digit)
         {
             out.push_str(text);
@@ -353,8 +353,8 @@ fn spans(regex: &str) -> Vec<(usize, usize)> {
     let mut open = Vec::new();
     let mut out = Vec::new();
     let mut index = 0;
-    while index < bytes.len() {
-        match bytes[index] {
+    while let Some(&b) = bytes.get(index) {
+        match b {
             b'\\' => index += 1,
             b'[' => index = class_end(bytes, index),
             b'(' => open.push(index),
@@ -378,8 +378,8 @@ fn top_level(body: &str) -> Vec<&str> {
     let mut depth = 0_usize;
     let mut from = 0;
     let mut index = 0;
-    while index < bytes.len() {
-        match bytes[index] {
+    while let Some(&b) = bytes.get(index) {
+        match b {
             b'\\' => index += 1,
             b'[' => index = class_end(bytes, index),
             b'(' => depth += 1,
@@ -401,8 +401,8 @@ fn top_level(body: &str) -> Vec<&str> {
 fn has_inline_flags(body: &str) -> bool {
     let bytes = body.as_bytes();
     let mut index = 0;
-    while index < bytes.len() {
-        match bytes[index] {
+    while let Some(&b) = bytes.get(index) {
+        match b {
             b'\\' => index += 1,
             b'[' => index = class_end(bytes, index),
             b'(' if bytes.get(index + 1) == Some(&b'?') => {
@@ -474,11 +474,11 @@ fn group(regex: &str, number: usize) -> Option<(usize, usize)> {
     let bytes = regex.as_bytes();
     let mut count = 0;
     let mut index = 0;
-    while index < bytes.len() {
-        match bytes[index] {
+    while let Some(&b) = bytes.get(index) {
+        match b {
             b'\\' => index += 1,
             b'[' => index = class_end(bytes, index),
-            b'(' if captures(&bytes[index + 1..]) => {
+            b'(' if bytes.get(index + 1..).is_some_and(captures) => {
                 count += 1;
                 if count == number {
                     return spans(regex).into_iter().find(|&(open, _)| open == index);
@@ -506,8 +506,8 @@ fn class_end(bytes: &[u8], open: usize) -> usize {
         index += 1;
     }
     let mut depth = 0_usize;
-    while index < bytes.len() {
-        match bytes[index] {
+    while let Some(&b) = bytes.get(index) {
+        match b {
             b'\\' => index += 1,
             b'[' => depth += 1,
             b']' if depth == 0 => return index,

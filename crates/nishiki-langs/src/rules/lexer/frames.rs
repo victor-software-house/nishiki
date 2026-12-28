@@ -37,26 +37,25 @@ pub(crate) enum TextFrame {
 }
 
 impl<G: Grammar> Lexer<'_, G> {
+    const EMPTY_FRAME: Frame<G> = Frame {
+        rule: G::ROOT,
+        enter: None,
+        anchor: None,
+        name: 0,
+        content: 0,
+        state: 0,
+        carried: 0,
+        next_while: 0,
+    };
+
     #[inline]
     fn empty_frame() -> Frame<G> {
-        Frame {
-            rule: G::ROOT,
-            enter: None,
-            anchor: None,
-            name: 0,
-            content: 0,
-            state: 0,
-            carried: 0,
-            next_while: 0,
-        }
+        Self::EMPTY_FRAME
     }
 
     #[inline]
     pub(super) fn top(&self) -> Frame<G> {
-        self.frames
-            .last()
-            .copied()
-            .unwrap_or_else(Self::empty_frame)
+        self.frames.last().copied().unwrap_or(Self::EMPTY_FRAME)
     }
 
     /// The innermost rule.

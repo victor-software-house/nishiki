@@ -156,7 +156,7 @@ impl Arena {
         let scope_id = scope.id();
         let packed = (u64::from(parent) << 32) | u64::from(scope_id);
         let hash = parent.wrapping_mul(0x9e37_79b1) ^ scope_id.wrapping_mul(0x85eb_ca77);
-        let slot = usize::from(u8::try_from(hash >> 26).unwrap_or(0));
+        let slot = usize::try_from((hash >> 26) & 63).unwrap_or(0);
         if self.child_cache_keys.get(slot) == Some(&packed)
             && let Some(&val) = self.child_cache_vals.get(slot)
         {
