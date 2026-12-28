@@ -55,7 +55,10 @@ impl Lexer<'_> {
         }
         let run = |from: usize, class: fn(u8) -> bool| {
             let mut end = from;
-            while end < self.lim() && class(self.s[end]) {
+            for &b in self.s.get(from..self.lim()).unwrap_or_default() {
+                if !class(b) {
+                    break;
+                }
                 end += 1;
             }
             end

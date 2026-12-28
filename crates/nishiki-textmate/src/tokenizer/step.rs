@@ -101,12 +101,14 @@ impl Tokenizer<'_> {
                 let Some(&frame) = frames.get(i) else {
                     break;
                 };
-                let rule = &self.grammar.rules[frame.rule];
+                let Some(rule) = self.grammar.rules.get(frame.rule) else {
+                    break;
+                };
                 let pat = self.end_pat(rule.until, frame.end);
                 if self.search(pat, pos, end, anchor, allow_a) {
                     let mut caps = self.s.caps.pop().unwrap_or_default();
                     read_caps(&self.s.cur, &mut caps);
-                    let (s, e) = caps[0].unwrap_or((pos, pos));
+                    let (s, e) = caps.first().copied().flatten().unwrap_or((pos, pos));
                     self.produce(frame.content, s);
                     self.handle_captures(rule.end_captures, &caps, frames, i, end);
                     self.s.caps.push(caps);
@@ -177,7 +179,13 @@ impl Tokenizer<'_> {
             return Flow::Done;
         };
         let handing = if H::HANDS_OFF { self.region(*pos, frames) } else { None };
-        let rule: &'static Rule = &self.grammar.rules[handing.map_or(top.rule, |part| part.rule)];
+        let Some(rule): Option<&'static Rule> = self
+            .grammar
+            .rules
+            .get(handing.map_or(top.rule, |part| part.rule))
+        else {
+            return Flow::Done;
+        };
         let mut best: Option<Best> = None;
         let end_pat = (rule.matching == Matching::BeginEnd
             && handing.is_none_or(|part| part.with_end))
@@ -244,12 +252,15 @@ impl Tokenizer<'_> {
             }
             read_caps(&self.s.cur, &mut caps);
         }
-        let saved_root = (H::HANDS_OFF && handing.is_some_and(|part| part.root_slot)).then(|| {
-            let top_index = frames.len().saturating_sub(1);
-            let saved = frames[top_index].content;
-            frames[top_index].content = self.arena.frame(frames[top_index].end).stack;
-            (top_index, saved)
-        });
+        let saved_root = (H::HANDS_OFF && handing.is_some_and(|part| part.root_slot))
+            .then(|| {
+                let top_index = frames.len().checked_sub(1)?;
+                let frame = frames.get_mut(top_index)?;
+                let saved = frame.content;
+                frame.content = self.arena.frame(frame.end).stack;
+                Some((top_index, saved))
+            })
+            .flatten();
         let finished = self.apply(best.rule, &caps, rule, end, (pos, anchor, allow_a), frames);
         if let Some((top_index, saved)) = saved_root
             && let Some(frame) = frames.get_mut(top_index)
@@ -278,7 +289,7 @@ impl Tokenizer<'_> {
         (pos, anchor, allow_a): (&mut usize, &mut usize, &mut DocStart),
         frames: &mut Vec<Frame>,
     ) -> bool {
-        let (s, e) = caps[0].unwrap_or((*pos, *pos));
+        let (s, e) = caps.first().copied().flatten().unwrap_or((*pos, *pos));
         let advanced = e > *pos;
         let depth = frames.len();
         if let Some(id) = matched {
@@ -286,10 +297,17 @@ impl Tokenizer<'_> {
                 return true;
             }
         } else {
-            self.produce(frames[depth - 1].content, s);
-            frames[depth - 1].content = frames[depth - 1].name;
-            let name = frames[depth - 1].name;
-            self.handle_captures(rule.end_captures, caps, frames, depth - 1, end);
+            let Some(top_index) = depth.checked_sub(1) else {
+                return true;
+            };
+            let Some(top_frame) = frames.get_mut(top_index) else {
+                return true;
+            };
+            let content = top_frame.content;
+            let name = top_frame.name;
+            top_frame.content = name;
+            self.produce(content, s);
+            self.handle_captures(rule.end_captures, caps, frames, top_index, end);
             self.produce(name, e);
             let Some(popped) = frames.pop() else {
                 return true;
@@ -335,7 +353,9 @@ impl Tokenizer<'_> {
         (s, e): (usize, usize),
         end: usize,
     ) -> bool {
-        let child: &'static Rule = &self.grammar.rules[id];
+        let Some(child): Option<&'static Rule> = self.grammar.rules.get(id) else {
+            return true;
+        };
         let outer = frames.last().map_or(ROOT, |f| f.content);
         self.produce(outer, s);
         let name = self.push_names(outer, child.name, caps);
@@ -370,7 +390,9 @@ impl Tokenizer<'_> {
                 *anchor = e;
                 if !child.content_name.is_empty() {
                     let content = self.push_names(name, child.content_name, caps);
-                    frames[before].content = content;
+                    if let Some(frame) = frames.get_mut(before) {
+                        frame.content = content;
+                    }
                 }
                 if !advanced && same_rule_as_before(frames, before) {
                     frames.pop();

@@ -78,8 +78,11 @@ impl Lexer<'_> {
         }
         let mut chains = self.x.chains.get();
         let slot = directive.slot();
-        let kept = chains[slot];
-        if kept.text == self.lim() && kept.tilde < p && p < kept.fail {
+        if let Some(&kept) = chains.get(slot)
+            && kept.text == self.lim()
+            && kept.tilde < p
+            && p < kept.fail
+        {
             return None;
         }
         let mut q = p + 1;
@@ -92,11 +95,13 @@ impl Lexer<'_> {
                 return Some(end);
             }
             let Some(next) = self.parameter(q) else {
-                chains[slot] = Chain {
-                    tilde: p,
-                    fail: q,
-                    text: self.lim(),
-                };
+                if let Some(entry) = chains.get_mut(slot) {
+                    *entry = Chain {
+                        tilde: p,
+                        fail: q,
+                        text: self.lim(),
+                    };
+                }
                 self.x.chains.set(chains);
                 return None;
             };

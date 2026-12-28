@@ -95,8 +95,9 @@ impl Lexer<'_> {
     /// `[_[:alnum:]]*` from `p`: the end of the run.
     pub(in crate::csharp) fn alnum_run(&self, mut p: usize) -> usize {
         let from = p;
-        while p < self.lim() {
-            let b = self.s[p];
+        while p < self.lim()
+            && let Some(&b) = self.s.get(p)
+        {
             if b < 0x80 {
                 if b.is_ascii_alphanumeric() || b == b'_' {
                     p += 1;
@@ -148,7 +149,7 @@ impl Lexer<'_> {
 
     /// Whether the byte at `p` is one of `set`.
     pub(in crate::csharp) fn byte_in(&self, p: usize, set: &[u8]) -> bool {
-        p < self.lim() && set.contains(&self.s[p])
+        p < self.lim() && self.s.get(p).is_some_and(|b| set.contains(b))
     }
 
     /// The regex `(?=[set])` at `p`.
@@ -182,7 +183,10 @@ impl Lexer<'_> {
         let mut i = open_at + 1;
         let lim = self.lim();
         loop {
-            let Some(found) = self.s[i.min(lim)..lim]
+            let Some(found) = self
+                .s
+                .get(i.min(lim)..lim)
+                .unwrap_or_default()
                 .iter()
                 .position(|&b| b == open || b == close)
             else {
@@ -193,7 +197,7 @@ impl Lexer<'_> {
             if at > i {
                 items |= 1 << depth;
             }
-            if self.s[at] == open {
+            if self.s.get(at) == Some(&open) {
                 items |= 1 << depth;
                 depth += 1;
                 if self.type_depth_reached(usize::try_from(depth).unwrap_or(usize::MAX)) {
@@ -228,7 +232,10 @@ impl Lexer<'_> {
         let mut i = open_at + 1;
         let lim = self.lim();
         loop {
-            let Some(found) = self.s[i.min(lim)..lim]
+            let Some(found) = self
+                .s
+                .get(i.min(lim)..lim)
+                .unwrap_or_default()
                 .iter()
                 .position(|&b| b == open || b == close)
             else {
@@ -241,7 +248,7 @@ impl Lexer<'_> {
             {
                 *slot = true;
             }
-            if self.s[at] == open {
+            if self.s.get(at) == Some(&open) {
                 if let Some(slot) = items.last_mut() {
                     *slot = true;
                 }

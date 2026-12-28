@@ -126,11 +126,9 @@ impl<G: Grammar> Chars for Lexer<'_, G> {
     #[inline]
     fn word_end(&self, i: usize) -> usize {
         let bytes = self.s;
-        let lim = bytes.len();
-        if i >= lim {
+        let Some(&first) = bytes.get(i) else {
             return i;
-        }
-        let first = bytes[i];
+        };
         if first < 0x80 && !is_ascii_word(first) {
             return i;
         }
@@ -141,8 +139,7 @@ impl<G: Grammar> Chars for Lexer<'_, G> {
         }
         let end = if first < 0x80 {
             let mut end = i + 1;
-            while end < lim {
-                let b = bytes[end];
+            while let Some(&b) = bytes.get(end) {
                 if b < 0x80 {
                     if is_ascii_word(b) {
                         end += 1;
@@ -167,8 +164,7 @@ impl<G: Grammar> Chars for Lexer<'_, G> {
     fn space_end(&self, mut i: usize) -> usize {
         let bytes = self.s;
         let lim = bytes.len();
-        while i < lim {
-            let b = bytes[i];
+        while let Some(&b) = bytes.get(i) {
             if b < 0x80 {
                 if matches!(b, b' ' | b'\t' | b'\n' | 0x0b | 0x0c | b'\r') {
                     i += 1;
@@ -207,7 +203,7 @@ impl<G: Grammar> Chars for Lexer<'_, G> {
             return self.lim();
         }
         let mut start = i - 1;
-        while start > 0 && self.s[start] & 0xc0 == 0x80 {
+        while start > 0 && self.s.get(start).is_some_and(|&b| b & 0xc0 == 0x80) {
             start -= 1;
         }
         start
@@ -268,13 +264,13 @@ impl<G: Grammar> Chars for Lexer<'_, G> {
         let word = self.text(i, end);
         let len = word.len();
         let &first = word.first()?;
-        let last = word[len - 1];
+        let &last = word.last()?;
         words
             .iter()
             .any(|&cand| {
                 cand.len() == len
-                    && cand[0] == first
-                    && cand[len - 1] == last
+                    && cand.first() == Some(&first)
+                    && cand.last() == Some(&last)
                     && bytes::same(cand, word)
             })
             .then_some(end)

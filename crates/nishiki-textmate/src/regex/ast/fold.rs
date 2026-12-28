@@ -314,10 +314,13 @@ fn prune_class_folds(node: &mut Node, looks: &[Node]) {
     let redundant = |fold: &[u32]| {
         fold.iter().all(|&code| {
             char::from_u32(code).is_some_and(|c| {
-                orbit(c)
-                    .members()
-                    .iter()
-                    .all(|&m| class.matches(m) && !starts[usize::from(lead_byte(m))])
+                orbit(c).members().iter().all(|&m| {
+                    class.matches(m)
+                        && !starts
+                            .get(usize::from(lead_byte(m)))
+                            .copied()
+                            .unwrap_or(false)
+                })
             })
         })
     };

@@ -46,7 +46,9 @@ impl Hit {
     }
 
     fn with(mut self, index: usize, from: usize, to: usize, scope: S) -> Self {
-        self.captures[index] = Some(Capture { from, to, scope });
+        if let Some(slot) = self.captures.get_mut(index) {
+            *slot = Some(Capture { from, to, scope });
+        }
         self
     }
 }
@@ -136,7 +138,7 @@ impl<'a> Line<'a> {
     /// `^((\*{15})|(={67})|(-{3}))$`
     fn separator(&self) -> Option<Hit> {
         let len = self.len();
-        let (byte, count) = match self.s[0] {
+        let (byte, count) = match self.s.first().copied().unwrap_or(0) {
             b'*' => (b'*', 15),
             b'=' => (b'=', 67),
             _ => (b'-', 3),
@@ -194,7 +196,12 @@ impl<'a> Line<'a> {
         self.steps.spend(self.len() - start);
         let (from, to, close) = if let Some(close) = found {
             (start, self.spaces_back(close, floor), close)
-        } else if start > 2 && self.s[start..].starts_with(b"@@") {
+        } else if start > 2
+            && self
+                .s
+                .get(start..)
+                .is_some_and(|rest| rest.starts_with(b"@@"))
+        {
             (char_start(self.s, start - 1), start, start)
         } else {
             return None;
@@ -239,7 +246,10 @@ impl<'a> Line<'a> {
         if self.s.get(5) != Some(&b'-') {
             let mut i = 5;
             while i < len && space_width(self.s, i) == 0 {
-                i += char_len(self.s[i]);
+                let Some(&b) = self.s.get(i) else {
+                    break;
+                };
+                i += char_len(b);
             }
             self.steps.spend(i - 5);
             if i == 5 {
@@ -283,7 +293,7 @@ impl<'a> Line<'a> {
         if !self.s.ends_with(b" ====") || len < from + 8 {
             return None;
         }
-        let at = memmem::find(&self.s[from..len - 5], b" - ")? + from;
+        let at = memmem::find(self.s.get(from..len - 5)?, b" - ")? + from;
         Some(Hit {
             start: at,
             end: len,
@@ -307,9 +317,9 @@ impl<'a> Line<'a> {
     /// `^(((>)( .*)?)|((\+).*))$`
     fn inserted(&self) -> Option<Hit> {
         let len = self.len();
-        let ok = match self.s[0] {
+        let ok = match self.s.first().copied().unwrap_or(0) {
             b'+' => true,
-            b'>' => len == 1 || self.s[1] == b' ',
+            b'>' => len == 1 || self.s.get(1) == Some(&b' '),
             _ => false,
         };
         ok.then(|| Hit::whole(len, S::Inserted).with(0, 0, 1, S::PunctInserted))
@@ -318,9 +328,9 @@ impl<'a> Line<'a> {
     /// `^(((<)( .*)?)|((-).*))$`
     fn deleted(&self) -> Option<Hit> {
         let len = self.len();
-        let ok = match self.s[0] {
+        let ok = match self.s.first().copied().unwrap_or(0) {
             b'-' => true,
-            b'<' => len == 1 || self.s[1] == b' ',
+            b'<' => len == 1 || self.s.get(1) == Some(&b' '),
             _ => false,
         };
         ok.then(|| Hit::whole(len, S::Deleted).with(0, 0, 1, S::PunctDeleted))
@@ -332,7 +342,12 @@ impl<'a> Line<'a> {
             return None;
         }
         let first = self.hex_run(6);
-        if !(7..=40).contains(&(first - 6)) || !self.s[first..].starts_with(b"..") {
+        if !(7..=40).contains(&(first - 6))
+            || !self
+                .s
+                .get(first..)
+                .is_some_and(|rest| rest.starts_with(b".."))
+        {
             return None;
         }
         let second = self.hex_run(first + 2);
@@ -341,7 +356,10 @@ impl<'a> Line<'a> {
 
     /// The end of the run of `[0-9a-f]` from `i`.
     fn hex_run(&self, i: usize) -> usize {
-        let run = self.s[i..]
+        let run = self
+            .s
+            .get(i..)
+            .unwrap_or_default()
             .iter()
             .take_while(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
             .count();
@@ -365,6 +383,6 @@ impl<'a> Line<'a> {
             return None;
         }
         self.steps.spend(self.len());
-        memmem::find(&self.s[8..], b": ").map(|_| Hit::whole(self.len(), S::MetaOnlyIn))
+        memmem::find(self.s.get(8..)?, b": ").map(|_| Hit::whole(self.len(), S::MetaOnlyIn))
     }
 }

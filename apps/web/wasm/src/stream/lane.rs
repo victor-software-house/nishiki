@@ -66,7 +66,9 @@ impl LatencyRing {
 
     #[inline]
     pub(crate) fn push(&mut self, value: f64) {
-        self.buf[self.head] = value;
+        if let Some(slot) = self.buf.get_mut(self.head) {
+            *slot = value;
+        }
         self.head = (self.head + 1) % SAMPLE_CAP;
         if self.len < SAMPLE_CAP {
             self.len += 1;
@@ -78,8 +80,11 @@ impl LatencyRing {
             return 0.0;
         }
         let mut scratch = [0.0_f64; SAMPLE_CAP];
-        let slice = &mut scratch[..self.len];
-        slice.copy_from_slice(&self.buf[..self.len]);
+        let (Some(slice), Some(src)) = (scratch.get_mut(..self.len), self.buf.get(..self.len))
+        else {
+            return 0.0;
+        };
+        slice.copy_from_slice(src);
         let idx = (self.len.saturating_sub(1) * 99) / 100;
         let (_, nth, _) = slice.select_nth_unstable_by(idx, f64::total_cmp);
         (*nth * 10.0).round() / 10.0
@@ -295,12 +300,13 @@ impl LaneState {
             if let Some(old) = self.prev_styles.get(line_idx)
                 && !old.is_empty()
             {
-                let shared = old.len().min(self.scratch_styles.len());
                 let mut changed_cells = 0_usize;
                 let mut first_byte = None;
                 let mut last_byte = 0_usize;
-                for byte_idx in 0..shared {
-                    if old[byte_idx] != self.scratch_styles[byte_idx] {
+                for (byte_idx, (old_style, new_style)) in
+                    old.iter().zip(self.scratch_styles.iter()).enumerate()
+                {
+                    if old_style != new_style {
                         changed_cells = changed_cells.saturating_add(1);
                         if first_byte.is_none() {
                             first_byte = Some(byte_idx);

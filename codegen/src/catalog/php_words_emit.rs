@@ -22,6 +22,7 @@ struct PhpTableMeta<'a> {
 #[template(path = "php_pattern_lists.rs.j2", escape = "none")]
 struct PhpPatternListsTemplate<'a> {
     pattern_ids: &'a [&'a str],
+    first_pattern: &'a str,
     tables: &'a [PhpTableMeta<'a>],
 }
 
@@ -76,10 +77,15 @@ pub(super) fn extra_after_patterns(tables: &Tables, plan: &PhpWordPlan) -> Resul
             }
         })
         .collect();
+    let first_pattern = pattern_ids
+        .first()
+        .copied()
+        .ok_or_else(|| Error::Shape("php_pattern_lists: no word patterns".to_owned()))?;
     render_template(
         &mut out,
         &PhpPatternListsTemplate {
             pattern_ids: &pattern_ids,
+            first_pattern,
             tables: &table_meta,
         },
         "php_pattern_lists",

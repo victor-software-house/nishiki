@@ -149,11 +149,16 @@ impl Lexer<'_> {
     /// Scans the text outside a string from `pos` for its next quote or
     /// escape, and returns where scanning goes on.
     fn top(&mut self, pos: usize) -> usize {
-        let Some(found) = memchr3(b'"', b'\'', b'\\', &self.bytes[pos..]) else {
+        let Some(found) = memchr3(
+            b'"',
+            b'\'',
+            b'\\',
+            self.bytes.get(pos..).unwrap_or_default(),
+        ) else {
             return self.bytes.len();
         };
         let at = pos + found;
-        match self.bytes[at] {
+        match self.bytes.get(at).copied().unwrap_or(0) {
             b'\\' => self.escape(at),
             quote => self.open(at, quote),
         }
@@ -161,11 +166,11 @@ impl Lexer<'_> {
 
     /// Scans a string's text from `pos`.
     fn string(&mut self, pos: usize, quote: u8) -> usize {
-        let Some(found) = memchr2(quote, b'\\', &self.bytes[pos..]) else {
+        let Some(found) = memchr2(quote, b'\\', self.bytes.get(pos..).unwrap_or_default()) else {
             return self.bytes.len();
         };
         let at = pos + found;
-        if self.bytes[at] == b'\\' {
+        if self.bytes.get(at).copied() == Some(b'\\') {
             return self.escape(at);
         }
         self.tok(at + 1, &[]);

@@ -181,7 +181,7 @@ impl Lexer<'_> {
             }
         }
         if p < self.lim()
-            && OPERATOR_CHARS.contains(&self.s[p])
+            && OPERATOR_CHARS.contains(&self.at(p))
             && let Some(found) = rest(self, Named::Operator(p + 1), p + 1)
         {
             return Some(found);

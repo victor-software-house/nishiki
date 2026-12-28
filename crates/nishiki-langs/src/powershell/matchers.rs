@@ -185,7 +185,9 @@ impl Lexer<'_> {
         }
         let mut lower = [0; LONGEST_WORD];
         let len = case_fold::lower_into(self.text(i, end), &mut lower)?;
-        words.contains(&lower[..len]).then_some(end)
+        words
+            .contains(lower.get(..len).unwrap_or_default())
+            .then_some(end)
     }
 
     /// The end of the run from `i` whose characters `class` accepts.

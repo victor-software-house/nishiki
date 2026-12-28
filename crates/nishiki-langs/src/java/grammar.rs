@@ -2242,6 +2242,78 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::RootAt0 => &table[0],
+            Self::CommentsInlineAt0 => &table[1],
+            Self::CommentsInlineAt1 => &table[2],
+            Self::CommentsInlineAt1At0 => &table[3],
+            Self::RootAt1 => &table[4],
+            Self::CommentsJavadocAt0 => &table[5],
+            Self::AnnotationsAt0 => &table[6],
+            Self::Enums => &table[7],
+            Self::EnumsAt0 => &table[8],
+            Self::Generics => &table[9],
+            Self::PrimitiveArraysAt0 => &table[10],
+            Self::ParensAt0 => &table[11],
+            Self::Class => &table[12],
+            Self::ClassAt4 => &table[13],
+            Self::ClassAt5 => &table[14],
+            Self::ClassAt6 => &table[15],
+            Self::ClassAt7 => &table[16],
+            Self::AnonymousBlockAndInstanceInitializer => &table[17],
+            Self::Record => &table[18],
+            Self::RecordAt3 => &table[19],
+            Self::TryCatchFinallyAt0 => &table[20],
+            Self::TryCatchFinallyAt0At0 => &table[21],
+            Self::TryCatchFinallyAt1 => &table[22],
+            Self::TryCatchFinallyAt1At1 => &table[23],
+            Self::TryCatchFinallyAt1At1At2 => &table[24],
+            Self::TryCatchFinallyAt1At2 => &table[25],
+            Self::TryCatchFinallyAt2 => &table[26],
+            Self::TryCatchFinallyAt2At0 => &table[27],
+            Self::AssertionsAt0 => &table[28],
+            Self::ParensAt1 => &table[29],
+            Self::ParensAt2 => &table[30],
+            Self::AnonymousClassesAndNew => &table[31],
+            Self::FunctionCall => &table[32],
+            Self::MethodCall => &table[33],
+            Self::Variables => &table[34],
+            Self::ObjectTypesAt1 => &table[35],
+            Self::VariablesLocal => &table[36],
+            Self::StringsAt0 => &table[37],
+            Self::StringsAt1 => &table[38],
+            Self::StringsAt2 => &table[39],
+            Self::AnonymousClassesAndNewAt3 => &table[40],
+            Self::AnonymousClassesAndNewAt3At1 => &table[41],
+            Self::ClassFieldsAndMethodsAt0 => &table[42],
+            Self::Methods => &table[43],
+            Self::MethodsAt1 => &table[44],
+            Self::MethodsAt3 => &table[45],
+            Self::Throws => &table[46],
+            Self::MethodsAt5 => &table[47],
+            Self::MemberVariables => &table[48],
+            Self::AnonymousClassesAndNewAt4 => &table[49],
+            Self::AnonymousClassesAndNewAt4At1 => &table[50],
+            Self::TryCatchFinallyAt0At1 => &table[51],
+            Self::RecordAt4 => &table[52],
+            Self::RecordBody => &table[53],
+            Self::RecordConstructor => &table[54],
+            Self::RecordConstructorAt1 => &table[55],
+            Self::RecordConstructorAt3 => &table[56],
+            Self::EnumsAt1 => &table[57],
+            Self::EnumsAt2 => &table[58],
+            Self::EnumsAt2At0 => &table[59],
+            Self::EnumsAt2At0At2 => &table[60],
+            Self::EnumsAt2At0At2At2 => &table[61],
+            Self::EnumsAt2At0At2At3 => &table[62],
+            Self::Module => &table[63],
+            Self::ModuleAt0 => &table[64],
+            Self::Root => &table[65],
+        }
+    }
 }
 
 impl rules::Tabled for Java {
@@ -2257,11 +2329,7 @@ impl rules::Tabled for Java {
 
         static TABLES: [OnceLock<rules::Tables<Java>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

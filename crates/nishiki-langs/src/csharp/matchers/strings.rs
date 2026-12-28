@@ -131,7 +131,10 @@ impl Lexer<'_> {
             return Some(p + 1);
         }
         let (c, end) = self.cp(p)?;
-        if c == '\n' || (c.is_ascii() && excluded.contains(&self.s[p])) || !self.at_eol(end) {
+        if c == '\n'
+            || (c.is_ascii() && self.s.get(p).is_some_and(|b| excluded.contains(b)))
+            || !self.at_eol(end)
+        {
             return None;
         }
         self.capture(2, p, end);
@@ -143,11 +146,13 @@ impl Lexer<'_> {
     pub(in crate::csharp) fn character_escape(&self, p: usize, literal: Literal) -> Option<usize> {
         let slash = self.lit(p, b"\\")?;
         let hex = |from: usize, most: usize| -> usize {
-            let mut at = from;
-            while at < from + most && at < self.lim() && self.s[at].is_ascii_hexdigit() {
-                at += 1;
-            }
-            at
+            from + self
+                .s
+                .get(from..self.lim().min(from + most))
+                .unwrap_or_default()
+                .iter()
+                .take_while(|b| b.is_ascii_hexdigit())
+                .count()
         };
         match self.at(slash) {
             b'x' if slash < self.lim() => {

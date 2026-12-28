@@ -27,15 +27,24 @@ const fn bucket(byte: u8) -> usize {
 /// A lookup searches only them.
 const STARTS: [usize; 129] = {
     let mut starts = [0; 129];
-    let mut i = 0;
-    while i < WORDS.len() {
-        starts[bucket(WORDS[i].0.as_bytes()[0]) + 1] += 1;
-        i += 1;
+    let mut rest = WORDS;
+    while let Some((&(word, _), tail)) = rest.split_first() {
+        if let Some(&first) = word.as_bytes().first() {
+            let idx = bucket(first) + 1;
+            if idx < starts.len()
+                && let Some((slot, _)) = starts.split_at_mut(idx).1.split_first_mut()
+            {
+                *slot += 1;
+            }
+        }
+        rest = tail;
     }
-    let mut b = 1;
-    while b < starts.len() {
-        starts[b] += starts[b - 1];
-        b += 1;
+    let mut prev = 0;
+    let mut tail = starts.as_mut_slice();
+    while let Some((slot, rest)) = tail.split_first_mut() {
+        *slot += prev;
+        prev = *slot;
+        tail = rest;
     }
     starts
 };
@@ -184,11 +193,15 @@ impl<G: CssLike> Lexer<'_, G> {
         if self.s.get(p) != Some(&b'\\') {
             return None;
         }
-        let mut end = p + 1;
-        while end < self.lim() && end < p + 7 && self.s[end].is_ascii_hexdigit() {
-            end += 1;
-        }
-        (end > p + 1).then_some(end)
+        let lim = self.lim().min(p + 7);
+        let digits = self
+            .s
+            .get(p + 1..lim)
+            .unwrap_or_default()
+            .iter()
+            .take_while(|b| b.is_ascii_hexdigit())
+            .count();
+        (digits > 0).then_some(p + 1 + digits)
     }
 
     /// The end of `\\(?:\h{1,6}|.)` at `p`.
@@ -243,9 +256,10 @@ impl<G: CssLike> Lexer<'_, G> {
                 self.s
                     .get(from..to)
                     .and_then(|text| case_fold::lower_into(text, &mut buf))
-                    .is_some_and(|n| {
+                    .and_then(|n| buf.get(..n))
+                    .is_some_and(|folded| {
                         words
-                            .binary_search_by(|word| word.as_bytes().cmp(&buf[..n]))
+                            .binary_search_by(|word| word.as_bytes().cmp(folded))
                             .is_ok()
                     })
             }
@@ -293,7 +307,8 @@ impl<G: CssLike> Lexer<'_, G> {
         self.s
             .get(from..to)
             .and_then(|text| case_fold::lower_into(text, &mut buf))
-            .is_some_and(|n| &buf[..n] == word.as_bytes())
+            .and_then(|n| buf.get(..n))
+            .is_some_and(|folded| folded == word.as_bytes())
     }
 
     /// `word` at `p` without regard to case, a character above ASCII standing

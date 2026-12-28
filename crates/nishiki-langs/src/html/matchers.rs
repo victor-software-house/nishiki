@@ -30,7 +30,7 @@ impl Lexer<'_> {
         if i >= self.lim {
             return usize::from(i == self.lim && self.lf);
         }
-        let b = self.s[i];
+        let b = self.s.get(i).copied().unwrap_or(0);
         if b < 0x80 {
             return usize::from(is_ascii_space(b));
         }
@@ -44,13 +44,16 @@ impl Lexer<'_> {
     /// attribute pattern starts at.
     /// An unrecognized attribute's name may begin with any other character,
     /// U+00A0 included.
-    pub(super) fn skip_ascii_ws(&self, mut i: usize) -> usize {
-        let from = i;
-        while i < self.lim && is_ascii_space(self.s[i]) {
-            i += 1;
-        }
-        self.spend((i - from) / 8 + 1);
-        i
+    pub(super) fn skip_ascii_ws(&self, i: usize) -> usize {
+        let len = self
+            .s
+            .get(i..self.lim)
+            .unwrap_or_default()
+            .iter()
+            .take_while(|&&b| is_ascii_space(b))
+            .count();
+        self.spend(len / 8 + 1);
+        i + len
     }
 
     /// The end of the white space that starts at `i`.
@@ -199,10 +202,11 @@ impl Lexer<'_> {
                     TagClass::from_bits(state::carried_bits(self.top().carried)).rule,
                     TagRule::Unrecognized | TagRule::Derivative
                 ) {
-                    while q < self.lim
-                        && is_ascii_space(self.s[q])
-                        && !(self.s[q] == b' ' && self.starts(q + 1, b"/>"))
-                    {
+                    while q < self.lim {
+                        let b = self.at(q);
+                        if !is_ascii_space(b) || (b == b' ' && self.starts(q + 1, b"/>")) {
+                            break;
+                        }
                         q += 1;
                     }
                     return (q <= self.end_pos()).then_some(q);

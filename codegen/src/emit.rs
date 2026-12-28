@@ -16,8 +16,8 @@ pub(crate) mod template;
 use std::fmt::Write as _;
 
 pub(crate) use footer::{
-    After, BaseSlots, OneBlank, write_groups_assert_const, write_rule_codes, write_rule_codes_bits,
-    write_start, write_start_impl,
+    After, BaseSlots, OneBlank, ordered_rule_ids, write_groups_assert_const, write_rule_codes,
+    write_rule_codes_bits, write_start, write_start_impl,
 };
 use indoc::indoc;
 use nishiki::unstable::codegen::GenerateError;
@@ -179,7 +179,7 @@ pub(crate) fn grammar_file_with(
         extras.extra_header,
         if has_dynamic_group { GroupScope::Present } else { GroupScope::Absent },
     )?;
-    sections::write_rules(
+    let order = sections::write_rules(
         &mut out,
         tables,
         &scopes,
@@ -192,7 +192,8 @@ pub(crate) fn grammar_file_with(
     out.push_str(extras.extra_after_patterns);
     footer::write_starts(&mut out, tables, spec, extras.start_regex_overrides)?;
     footer::write_groups_assert(&mut out, tables, &backrefs, spec)?;
-    write_rule_codes(&mut out, spec.engine, spec.table)?;
+    let rule_ids = ordered_rule_ids(tables, &order);
+    write_rule_codes(&mut out, spec.engine, spec.table, &rule_ids)?;
     Ok(out)
 }
 

@@ -134,14 +134,14 @@ impl Tokenizer<'_> {
             });
             (top, hand_off)
         };
-        let apply_end_last = self.grammar.rules[embedding.rule].apply_end_last;
+        let apply_end_last = self.grammar.rules.get(embedding.rule)?.apply_end_last;
         let part = mem::take(&mut self.s.part);
         let root_slot = part == Part::Root;
         let after = part == Part::After;
         Some(HandPart {
             rule: embedding.rule,
             list: if root_slot {
-                self.grammar.rules[self.grammar.root].list
+                self.grammar.rules.get(self.grammar.root)?.list
             } else if after {
                 hand_off.after
             } else {
@@ -172,7 +172,9 @@ impl Tokenizer<'_> {
         content: u32,
         frames: &mut Vec<Frame>,
     ) -> Flow {
-        let rule: &'static Rule = &self.grammar.rules[part.rule];
+        let Some(rule): Option<&'static Rule> = self.grammar.rules.get(part.rule) else {
+            return Flow::Done;
+        };
         let end_pat =
             (rule.matching == Matching::BeginEnd).then(|| self.end_pat(rule.end, part.end));
         let before_end = end_pat.filter(|_| !rule.apply_end_last);
@@ -331,7 +333,7 @@ impl Tokenizer<'_> {
             embedded: from.anchor == from.at && from.anchor != self.root_anchor,
             anchored_at_root: from.anchor == from.at && from.anchor == self.root_anchor,
         };
-        let state = frames[top].end;
+        let state = frames.get(top)?.end;
         let (finished, halted, resume_kind) = if has_base_slots(target.identity.grammar_scope) {
             let (finished, halted, hits) = self.call_with_root(
                 target,
@@ -373,8 +375,11 @@ impl Tokenizer<'_> {
             None => (None, None),
         };
         let counter = Steps::new(&lent, text.len());
-        frames[top].end = counter.take_back(finished);
-        frames[top].state = NEW;
+        let next_end = counter.take_back(finished);
+        if let Some(frame) = frames.get_mut(top) {
+            frame.end = next_end;
+            frame.state = NEW;
+        }
         self.steps = self
             .steps
             .saturating_sub(counter.into_spent().saturating_mul(STEP));

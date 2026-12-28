@@ -117,12 +117,15 @@ const STYLE_LANGS: &[&[u8]] = &[b"scss", b"stylus", b"less", b"postcss"];
 impl Lexer<'_> {
     /// The end of the run of `[-0-:A-Za-z]` from `p`.
     pub(super) fn name_run(&self, p: usize) -> usize {
-        let mut q = p;
-        while q < self.lim && is_name_byte(self.s[q]) {
-            q += 1;
-        }
-        self.spend((q - p) / 8);
-        q
+        let len = self
+            .s
+            .get(p..self.lim)
+            .unwrap_or_default()
+            .iter()
+            .take_while(|&&b| is_name_byte(b))
+            .count();
+        self.spend(len / 8);
+        p + len
     }
 
     /// The patterns of a component's root: a comment, a tag that its line
@@ -161,7 +164,7 @@ impl Lexer<'_> {
         if run_end > p + 1 {
             let window = self.s.get(run_end..self.lim).unwrap_or_default();
             if let Some(gt) = memchr(b'>', window).map(|at| at + run_end)
-                && self.s[gt - 1] == b'/'
+                && self.s.get(gt - 1) == Some(&b'/')
             {
                 let name_end = run_end.min(gt - 2);
                 if name_end > p + 1 {
@@ -183,7 +186,7 @@ impl Lexer<'_> {
         if run == p {
             return None;
         }
-        let text = &self.s[..self.lim];
+        let text = self.s.get(..self.lim).unwrap_or(self.s);
         let element = |block: Block, end: usize| {
             Hit::new(Pattern::Vue(VuePattern::Element), p, end)
                 .with([p, end, 0, 0, 0], block.bits())
@@ -286,7 +289,7 @@ impl Lexer<'_> {
 
     /// `(?=[^\n]*</script[>\s])` at `p`: the line closes the script.
     fn script_end_ahead(&self, p: usize) -> bool {
-        let text = &self.s[..self.lim];
+        let text = self.s.get(..self.lim).unwrap_or(self.s);
         let mut at = p;
         while let Some(found) = memchr(b'<', text.get(at..).unwrap_or_default()) {
             if script_end(text, at + found) {
@@ -305,7 +308,7 @@ impl Lexer<'_> {
     /// - the default body.
     #[inline(never)]
     pub(super) fn vue_stuff_patterns(&self, p: usize, element: Element) -> Option<Hit> {
-        let text = &self.s[..self.lim];
+        let text = self.s.get(..self.lim).unwrap_or(self.s);
         let langs = match element {
             Element::Script => SCRIPT_LANGS,
             Element::Style => STYLE_LANGS,
@@ -354,7 +357,7 @@ impl Lexer<'_> {
             Element::Script => SCRIPT_LANGS,
             Element::Style => STYLE_LANGS,
         };
-        if lang_at(&self.s[..self.lim], p, langs) {
+        if lang_at(self.s.get(..self.lim).unwrap_or(self.s), p, langs) {
             return Some(Hit::new(Pattern::End, p, p));
         }
         (self.at(p) == b'>').then(|| Hit::new(Pattern::End, p, p + 1))

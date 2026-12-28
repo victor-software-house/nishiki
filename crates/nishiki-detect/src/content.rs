@@ -73,15 +73,14 @@ fn score_and_pick(text: &str, allowed_mask: Option<[u64; 2]>) -> Option<Detectio
     let mut top1 = i32::MIN;
     let mut top2 = i32::MIN;
 
-    for idx in 0..NUM_LANGS {
+    for (idx, (&raw, &bias_raw)) in scores.iter().zip(BIASES.iter()).enumerate() {
         if let Some(mask) = allowed_mask {
             let word = mask.get(idx / 64).copied().unwrap_or(0);
             if (word & (1_u64 << (idx % 64))) == 0 {
                 continue;
             }
         }
-        let raw = scores[idx];
-        let bias = i32::from(BIASES[idx]);
+        let bias = i32::from(bias_raw);
         let score = (raw.saturating_mul(16) / norm).saturating_add(bias.saturating_mul(16));
         if score > top1 {
             top2 = top1;
@@ -100,7 +99,7 @@ fn score_and_pick(text: &str, allowed_mask: Option<[u64; 2]>) -> Option<Detectio
     let diff_f = diff_to_f32(diff);
     let margin = (diff_f / 800.0).clamp(0.0, 1.0);
     let confidence = (1.0 / (1.0 + (-diff_f / 220.0).exp())).clamp(0.0, 1.0);
-    let lang = LANGUAGES[top1_idx];
+    let lang = *LANGUAGES.get(top1_idx)?;
     Some(Detection::scored(
         lang,
         scope_of(lang),
@@ -142,7 +141,7 @@ pub(crate) fn skip_leading_comments(text: &str) -> Option<&str> {
             return None;
         }
         let mut line_end = pos;
-        while line_end < len && bytes[line_end] != b'\n' {
+        while bytes.get(line_end).is_some_and(|&b| b != b'\n') {
             line_end += 1;
         }
         let next_pos = if line_end < len { line_end + 1 } else { len };
@@ -211,8 +210,9 @@ fn is_css_custom_property(trimmed: &str) -> bool {
     };
     let bytes = rest.as_bytes();
     let mut i = 0;
-    while i < bytes.len()
-        && (bytes[i].is_ascii_alphanumeric() || bytes[i] == b'_' || bytes[i] == b'-')
+    while bytes
+        .get(i)
+        .is_some_and(|&b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
     {
         i += 1;
     }
@@ -275,15 +275,24 @@ impl<'a> Accumulator<'a> {
         let slot = usize::try_from(hash).unwrap_or(0) & BITSET_MASK;
         let word = slot / 64;
         let bit = 1_u64 << (slot % 64);
-        if (self.seen[word] & bit) != 0 {
+        let Some(seen_word) = self.seen.get_mut(word) else {
+            return;
+        };
+        if (*seen_word & bit) != 0 {
             return;
         }
-        self.seen[word] |= bit;
+        *seen_word |= bit;
 
         if let Ok(idx) = FEATURE_HASHES.binary_search(&hash) {
             self.matched = self.matched.saturating_add(1);
-            let start = usize::try_from(FEATURE_OFFSETS[idx]).unwrap_or(0);
-            let end = usize::try_from(FEATURE_OFFSETS[idx + 1]).unwrap_or(start);
+            let start = FEATURE_OFFSETS
+                .get(idx)
+                .and_then(|&v| usize::try_from(v).ok())
+                .unwrap_or(0);
+            let end = FEATURE_OFFSETS
+                .get(idx + 1)
+                .and_then(|&v| usize::try_from(v).ok())
+                .unwrap_or(start);
             if let Some(entries) = WEIGHTS.get(start..end) {
                 for &(lang, weight) in entries {
                     let li = usize::from(lang);

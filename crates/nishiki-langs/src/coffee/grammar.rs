@@ -1647,6 +1647,45 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::JsxTag => &table[0],
+            Self::DoubleString => &table[1],
+            Self::Interpolation => &table[2],
+            Self::JsxEndTag => &table[3],
+            Self::SingleHeredoc => &table[4],
+            Self::DoubleHeredoc => &table[5],
+            Self::Javascript => &table[6],
+            Self::BlockComment => &table[7],
+            Self::LineComment => &table[8],
+            Self::Heregex => &table[9],
+            Self::Assertion => &table[10],
+            Self::Group => &table[11],
+            Self::CharacterSet => &table[12],
+            Self::FunctionAssignment => &table[13],
+            Self::Params => &table[14],
+            Self::QuotedFunctionAssignment => &table[15],
+            Self::InlineFunction => &table[16],
+            Self::DestructuredObject => &table[17],
+            Self::DestructuredArray => &table[18],
+            Self::MethodNames => &table[19],
+            Self::MethodCall => &table[20],
+            Self::ParenArguments => &table[21],
+            Self::BareMethodCall => &table[22],
+            Self::BareArguments => &table[23],
+            Self::FunctionNames => &table[24],
+            Self::FunctionCall => &table[25],
+            Self::BareFunctionCall => &table[26],
+            Self::Brace => &table[27],
+            Self::Bracket => &table[28],
+            Self::Paren => &table[29],
+            Self::SingleString => &table[30],
+            Self::JsxExpression => &table[31],
+            Self::Root => &table[32],
+        }
+    }
 }
 
 impl rules::Tabled for Coffee {
@@ -1662,11 +1701,7 @@ impl rules::Tabled for Coffee {
 
         static TABLES: [OnceLock<rules::Tables<Coffee>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

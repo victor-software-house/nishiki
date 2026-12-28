@@ -147,7 +147,11 @@ impl LiveStreamSession {
 
         let total_chunks = self.schedule.len();
         let mut target_cursor = self.cursor;
-        while target_cursor < total_chunks && self.schedule[target_cursor].arrive_ms <= target_ms {
+        while self
+            .schedule
+            .get(target_cursor)
+            .is_some_and(|chunk| chunk.arrive_ms <= target_ms)
+        {
             target_cursor += 1;
         }
 
@@ -227,8 +231,9 @@ impl LiveStreamSession {
         let mut pushed_any = false;
         while self.cursor < target_cursor {
             let slice = self
-                .text
-                .get(self.schedule[self.cursor].range.clone())
+                .schedule
+                .get(self.cursor)
+                .and_then(|chunk| self.text.get(chunk.range.clone()))
                 .unwrap_or("");
             self.fast.push_str(slice);
             self.zero.push_str(slice);
@@ -257,8 +262,9 @@ impl LiveStreamSession {
 
         while self.cursor < target_cursor {
             let slice = self
-                .text
-                .get(self.schedule[self.cursor].range.clone())
+                .schedule
+                .get(self.cursor)
+                .and_then(|chunk| self.text.get(chunk.range.clone()))
                 .unwrap_or("");
             self.fast.push_str(slice);
             self.zero.push_str(slice);

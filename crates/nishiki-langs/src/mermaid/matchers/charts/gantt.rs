@@ -172,7 +172,13 @@ impl Lexer<'_> {
             return None;
         }
         let text = p + space;
-        let colon = text + self.s[text..self.lim()].iter().rposition(|&b| b == b':')?;
+        let colon = text
+            + self
+                .s
+                .get(text..self.lim())
+                .unwrap_or_default()
+                .iter()
+                .rposition(|&b| b == b':')?;
         self.spend(self.lim() - text);
         self.capture(1, text, colon);
         self.capture(2, colon, colon + 1);

@@ -45,7 +45,7 @@ impl<const D: u8> Lexer<'_, D> {
     /// The `type` rule group.
     pub(crate) fn type_(&mut self, p: usize) -> Option<usize> {
         let b = self.byte(p);
-        let mask = TYPE_MASK[usize::from(b)];
+        let mask = TYPE_MASK.get(usize::from(b)).copied().unwrap_or(0);
         if !cfg!(debug_assertions) && mask == 0 {
             return None;
         }

@@ -420,8 +420,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
                     _ => break,
                 };
             }
-        } else {
-            let space = &self.s[i..end];
+        } else if let Some(space) = self.s.get(i..end) {
             while self.s.get(run_end..run_end + space.len()) == Some(space) {
                 run_end += space.len();
             }
@@ -471,15 +470,17 @@ impl<'a, G: Grammar> Lexer<'a, G> {
     /// Records capture group `group` of the match being tried.
     #[cfg(any(test, feature = "_rule-tables"))]
     pub(crate) fn capture(&mut self, group: usize, start: usize, end: usize) {
-        self.captures[group] = Some((start, end));
-        self.dirty = true;
+        if let Some(slot) = self.captures.get_mut(group) {
+            *slot = Some((start, end));
+            self.dirty = true;
+        }
     }
 
     /// The span of capture group `group` of the last match, for a test that
     /// compares the matchers with another regex engine.
     #[cfg(test)]
     pub(crate) fn capture_span(&self, group: usize) -> Option<(usize, usize)> {
-        self.captures[group]
+        self.captures.get(group).copied().flatten()
     }
 
     /// The bytes `start..end` of the line, empty where they lie outside it.
@@ -491,9 +492,11 @@ impl<'a, G: Grammar> Lexer<'a, G> {
     /// The text of capture group `group` of the last match, cut at the end of
     /// the line, and empty where the group starts past it.
     pub(crate) fn capture_text(&self, group: usize) -> &'a [u8] {
-        self.captures[group].map_or(&[][..], |(start, end)| {
-            self.text(start, end.min(self.s.len()))
-        })
+        self.captures
+            .get(group)
+            .copied()
+            .flatten()
+            .map_or(&[], |(start, end)| self.text(start, end.min(self.s.len())))
     }
 
     // Spans.

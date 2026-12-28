@@ -1,15 +1,15 @@
 //! Matchers for MATLAB command-dual syntax (`hold on`, `clear all`, etc.).
 
 use super::super::engine::Lexer;
-use super::table;
+use super::{ByteSet, table};
 use crate::rules::Chars;
 
 /// The bytes, besides `\s`, that are no one-character first token of a
 /// command's arguments: the quotes and the operators.
-const NOT_ARGUMENT: [bool; 256] = table(b"\"%&'()*+,-./:;<=>@\\^{|~");
+const NOT_ARGUMENT: ByteSet = table(b"\"%&'()*+,-./:;<=>@\\^{|~");
 /// The bytes of `[]\&)*,/:->@\\^|}]`, which may follow an operator's blanks
 /// in the arguments' first shape.
-const CLOSERS: [bool; 256] = table(b"]&)*,/:;<=>@\\^|}");
+const CLOSERS: ByteSet = table(b"]&)*,/:;<=>@\\^|}");
 
 /// How a command's arguments end.
 #[derive(Clone, Copy, Debug)]
@@ -108,7 +108,7 @@ impl Lexer<'_> {
         if b == b'\'' || b == b'"' {
             return Some(a);
         }
-        if self.space_at(a) == 0 && !NOT_ARGUMENT[usize::from(b)] {
+        if self.space_at(a) == 0 && !NOT_ARGUMENT.contains(b) {
             return Some(self.char_end(a));
         }
         if let Some(end) = self.operator_argument(a) {
@@ -167,7 +167,7 @@ impl Lexer<'_> {
         if self.at_eol(blanks) {
             return Some(blanks);
         }
-        if blanks < self.lim() && CLOSERS[usize::from(self.at(blanks))] {
+        if blanks < self.lim() && CLOSERS.contains(self.at(blanks)) {
             return Some(blanks + 1);
         }
         if self.at(blanks) == b'.' && blanks < self.lim() {
@@ -292,7 +292,7 @@ fn command_name(word: &[u8]) -> bool {
     }
     let mut k = 1;
     loop {
-        let prefix = &word[..k];
+        let prefix = word.get(..k).unwrap_or_default();
         let Some(&(_, continues, next)) = SPELLED.iter().find(|(spelled, ..)| *spelled == prefix)
         else {
             return true;

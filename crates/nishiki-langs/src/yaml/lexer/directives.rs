@@ -18,8 +18,7 @@ enum Directive {
 fn uri_text(text: &[u8], extra: &[u8]) -> bool {
     const URI_CHARS: [bool; 256] = byte_table(b"-_.~*'():@&=+$/?#;");
     let mut i = 0;
-    while i < text.len() {
-        let b = text[i];
+    while let Some(&b) = text.get(i) {
         if b == b'%' {
             let hex = text.get(i + 1..i + 3);
             if !hex.is_some_and(|h| h.iter().all(u8::is_ascii_hexdigit)) {
@@ -28,7 +27,10 @@ fn uri_text(text: &[u8], extra: &[u8]) -> bool {
             i += 3;
             continue;
         }
-        if !(b.is_ascii_alphanumeric() || URI_CHARS[usize::from(b)] || extra.contains(&b)) {
+        if !(b.is_ascii_alphanumeric()
+            || URI_CHARS.get(usize::from(b)).copied().unwrap_or(false)
+            || extra.contains(&b))
+        {
             return false;
         }
         i += 1;
@@ -45,7 +47,9 @@ fn tag_valid(tag: &[u8]) -> bool {
         [b'!', rest @ ..] => rest.iter().position(|&b| b == b'!').map_or_else(
             || uri_text(rest, b""),
             |bang| {
-                let (handle, suffix) = (&rest[..bang], &rest[bang + 1..]);
+                let (Some(handle), Some(suffix)) = (rest.get(..bang), rest.get(bang + 1..)) else {
+                    return false;
+                };
                 handle
                     .iter()
                     .all(|&b| b.is_ascii_alphanumeric() || b == b'-')
@@ -64,10 +68,10 @@ impl Lexer<'_> {
     /// indicator or a `/`.
     fn name_end(&self, from: usize) -> usize {
         let mut i = from;
-        while i < self.s.len()
+        while let Some(&b) = self.s.get(i)
             && self.blank_at(i) == 0
-            && !is_flow_indicator(self.s[i])
-            && self.s[i] != b'/'
+            && !is_flow_indicator(b)
+            && b != b'/'
         {
             i += 1;
         }
@@ -100,7 +104,9 @@ impl Lexer<'_> {
     /// It is valid only before a space, a tab or the line's end.
     pub(super) fn tag(&mut self, p: usize) -> usize {
         let end = self.word_end(p);
-        let leaf = if tag_valid(&self.s[p..end]) && self.s.get(end).is_none_or(|&b| is_blank(b)) {
+        let leaf = if tag_valid(self.s.get(p..end).unwrap_or_default())
+            && self.s.get(end).is_none_or(|&b| is_blank(b))
+        {
             S::TagHandle
         } else {
             S::InvalidTagHandle
@@ -149,7 +155,7 @@ impl Lexer<'_> {
         let mut at = self.token(0, 1, &meta(S::PunctDirective));
         let word_chars = |b: u8| b.is_ascii_alphanumeric() || b == b'_' || b >= 0x80;
         let name_end = self.run_end(at, word_chars);
-        let name = &self.s[at..name_end];
+        let name = self.s.get(at..name_end).unwrap_or_default();
         let version = self.version_len(self.skip_ascii_blanks_unspent(name_end));
         let directive = match name {
             b"YAML" if version > 0 => Directive::Yaml,
@@ -172,7 +178,7 @@ impl Lexer<'_> {
         let mut index = 0;
         loop {
             let start = self.skip_blanks(at);
-            if start >= len || (self.s[start] == b'#' && self.comment_at(start)) {
+            if start >= len || (self.s.get(start) == Some(&b'#') && self.comment_at(start)) {
                 break;
             }
             if self.skip_ascii_blanks_unspent(at) != start {
@@ -230,17 +236,24 @@ impl Lexer<'_> {
     /// Where the run of spaces and tabs that ends at `to` starts, no earlier
     /// than `from`.
     fn ascii_blanks_start(&self, from: usize, to: usize) -> usize {
-        let mut i = to;
-        while i > from && is_blank(self.s[i - 1]) {
-            i -= 1;
-        }
-        i
+        let trailing = self
+            .s
+            .get(from..to)
+            .unwrap_or_default()
+            .iter()
+            .rev()
+            .take_while(|&&b| is_blank(b))
+            .count();
+        to - trailing
     }
 
     /// The end of the run from `from` whose bytes `class` accepts.
     fn run_end(&self, from: usize, class: fn(u8) -> bool) -> usize {
         let mut i = from;
-        while i < self.s.len() && class(self.s[i]) && self.blank_at(i) == 0 {
+        while let Some(&b) = self.s.get(i)
+            && class(b)
+            && self.blank_at(i) == 0
+        {
             i += 1;
         }
         self.steps.spend(i - from);
@@ -252,8 +265,9 @@ impl Lexer<'_> {
     fn prefix_len(&self, from: usize, word: usize) -> usize {
         const PREFIX_CHARS: [bool; 256] = byte_table(b"-_.~*'():@&=+$/?#;,[]!");
         let mut i = from;
-        while i < word {
-            let b = self.s[i];
+        while i < word
+            && let Some(&b) = self.s.get(i)
+        {
             let escape = b == b'%'
                 && self
                     .s
@@ -261,7 +275,9 @@ impl Lexer<'_> {
                     .is_some_and(|h| h.iter().all(u8::is_ascii_hexdigit));
             if escape {
                 i += 3;
-            } else if b.is_ascii_alphanumeric() || PREFIX_CHARS[usize::from(b)] {
+            } else if b.is_ascii_alphanumeric()
+                || PREFIX_CHARS.get(usize::from(b)).copied().unwrap_or(false)
+            {
                 i += 1;
             } else {
                 break;

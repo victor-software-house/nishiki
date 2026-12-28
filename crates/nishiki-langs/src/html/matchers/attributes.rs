@@ -22,7 +22,11 @@ impl Lexer<'_> {
     /// at `p`, as the lookahead after the name requires.
     /// Any other name is `[^>\s]+`.
     pub(super) fn attribute_patterns(&self, p: usize, which: Attributes) -> Option<Hit> {
-        if p >= self.lim || is_ascii_space(self.s[p]) || self.s[p] == b'>' {
+        if p >= self.lim {
+            return None;
+        }
+        let first = self.at(p);
+        if is_ascii_space(first) || first == b'>' {
             return None;
         }
         let mut run = p;
@@ -83,8 +87,12 @@ impl Lexer<'_> {
             );
         }
         let mut q = p;
-        while q < self.lim && self.ws_len(q) == 0 && self.s[q] != b'>' {
-            q += utf8::char_len(self.s[q]);
+        while q < self.lim && self.ws_len(q) == 0 {
+            let b = self.at(q);
+            if b == b'>' {
+                break;
+            }
+            q += utf8::char_len(b);
         }
         self.spend((q - p) / 8);
         Some(Hit::new(Pattern::AttributeIllegal, p, q.min(self.lim)))

@@ -25,10 +25,14 @@ impl rules::Tabled for Coffee<SVELTE> {
     }
 
     fn tables(rule: Rule) -> &'static Tables<Self> {
+        static FALLBACK: OnceLock<Tables<Coffee<SVELTE>>> = OnceLock::new();
         static TABLES: [OnceLock<Tables<Coffee<SVELTE>>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
         let index = usize::from(rule.code() & 0xff);
-        TABLES[index].get_or_init(move || Tables::build(injected(rule)))
+        TABLES
+            .get(index)
+            .unwrap_or(&FALLBACK)
+            .get_or_init(move || Tables::build(injected(rule)))
     }
 }
 

@@ -2822,6 +2822,61 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::ClassdefAt0 => &table[0],
+            Self::ClassdefAt0Capture3At0Capture1At1 => &table[1],
+            Self::StringAt1 => &table[2],
+            Self::StringAt2 => &table[3],
+            Self::CommentsAt0 => &table[4],
+            Self::CommentsAt0At0 => &table[5],
+            Self::CommentsAt0At0At0 => &table[6],
+            Self::CommentBlock => &table[7],
+            Self::CommentsAt2 => &table[8],
+            Self::CommentsAt2At0 => &table[9],
+            Self::ClassdefAt0At0 => &table[10],
+            Self::ClassdefAt0At0Capture3At1 => &table[11],
+            Self::Validators => &table[12],
+            Self::BracedValidatorList => &table[13],
+            Self::ValidatorStringsAt0At0 => &table[14],
+            Self::ValidatorStringsAt0At1 => &table[15],
+            Self::ClassdefAt0At1 => &table[16],
+            Self::ClassdefAt0At1Capture3At1 => &table[17],
+            Self::ClassdefAt0At2 => &table[18],
+            Self::ClassdefAt0At2Capture3At1 => &table[19],
+            Self::ClassdefAt0At3 => &table[20],
+            Self::FunctionAt0 => &table[21],
+            Self::FunctionAt0At0 => &table[22],
+            Self::FunctionAt0At1 => &table[23],
+            Self::BlocksAt0 => &table[24],
+            Self::BlocksAt1 => &table[25],
+            Self::BlocksAt2 => &table[26],
+            Self::BlocksAt2At0 => &table[27],
+            Self::BlocksAt3 => &table[28],
+            Self::BlocksAt3At0 => &table[29],
+            Self::BlocksAt4 => &table[30],
+            Self::BlocksAt5 => &table[31],
+            Self::BlocksAt6 => &table[32],
+            Self::Parens => &table[33],
+            Self::SquareBrackets => &table[34],
+            Self::IndexingCurlyBrackets => &table[35],
+            Self::CurlyBrackets => &table[36],
+            Self::Root => &table[37],
+            Self::ClassdefAt0Capture3At0Capture1 => &table[38],
+            Self::ClassdefAt0Capture3At0Capture5 => &table[39],
+            Self::ClassdefAt0Capture3At0Capture6 => &table[40],
+            Self::ClassdefAt0Capture3 => &table[41],
+            Self::ClassdefAt0At0Capture3 => &table[42],
+            Self::ValidatorsEndCapture1At2Capture1 => &table[43],
+            Self::ValidatorsEndCapture1 => &table[44],
+            Self::ClassdefAt0At1Capture3 => &table[45],
+            Self::ClassdefAt0At2Capture3 => &table[46],
+            Self::FunctionAt0Capture4 => &table[47],
+            Self::FunctionAt0At1Capture3 => &table[48],
+        }
+    }
 }
 
 impl rules::Tabled for Matlab {
@@ -2837,12 +2892,8 @@ impl rules::Tabled for Matlab {
 
         static TABLES: [OnceLock<rules::Tables<Matlab>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }
 

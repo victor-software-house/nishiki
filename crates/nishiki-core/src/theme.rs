@@ -521,18 +521,22 @@ impl Theme {
             ThemeRepr::Owned(owned) => {
                 let mut style = owned.defaults;
                 for depth in 1..=path.len() {
-                    apply_path(&path[..depth], |scope, outer| {
-                        owned.rules.apply_scope(scope, &outer, &mut style);
-                    });
+                    if let Some(prefix) = path.get(..depth) {
+                        apply_path(prefix, |scope, outer| {
+                            owned.rules.apply_scope(scope, &outer, &mut style);
+                        });
+                    }
                 }
                 style
             }
             ThemeRepr::Static(baked) => {
                 let mut style = baked.defaults;
                 for depth in 1..=path.len() {
-                    apply_path(&path[..depth], |scope, outer| {
-                        baked.apply_scope(scope, &outer, &mut style);
-                    });
+                    if let Some(prefix) = path.get(..depth) {
+                        apply_path(prefix, |scope, outer| {
+                            baked.apply_scope(scope, &outer, &mut style);
+                        });
+                    }
                 }
                 style
             }
@@ -551,12 +555,16 @@ impl Theme {
         match &self.repr {
             ThemeRepr::Owned(owned) => {
                 for depth in 1..=path.len() {
-                    owned.rules.explain(&path[..depth], &mut out);
+                    if let Some(prefix) = path.get(..depth) {
+                        owned.rules.explain(prefix, &mut out);
+                    }
                 }
             }
             ThemeRepr::Static(baked) => {
                 for depth in 1..=path.len() {
-                    baked.explain(&path[..depth], &mut out);
+                    if let Some(prefix) = path.get(..depth) {
+                        baked.explain(prefix, &mut out);
+                    }
                 }
             }
         }

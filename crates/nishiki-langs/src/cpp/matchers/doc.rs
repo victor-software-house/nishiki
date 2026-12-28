@@ -225,7 +225,10 @@ impl Lexer<'_> {
             }
             if self.at(end) == b'{'
                 && end < self.lim()
-                && let Some(close) = self.s[end + 1..].iter().position(|&b| b == b'}')
+                && let Some(close) = self
+                    .s
+                    .get(end + 1..)
+                    .and_then(|rest| rest.iter().position(|&b| b == b'}'))
             {
                 return Some(end + 1 + close + 1);
             }

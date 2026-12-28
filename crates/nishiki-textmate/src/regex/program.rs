@@ -6,7 +6,7 @@
 //! counted.
 
 use std::collections::HashMap;
-use std::{array, mem, slice};
+use std::{mem, slice};
 
 use super::PATTERN_TOO_LARGE;
 use super::analysis::{first_bytes, second_bytes};
@@ -113,7 +113,9 @@ impl Lead {
 
     /// The bytes either branch can start with.
     fn union(&self, other: &Self) -> Self {
-        let or = |a: &[u64; 4], b: &[u64; 4]| array::from_fn(|i| a[i] | b[i]);
+        let or = |[a0, a1, a2, a3]: &[u64; 4], [b0, b1, b2, b3]: &[u64; 4]| {
+            [a0 | b0, a1 | b1, a2 | b2, a3 | b3]
+        };
         Self {
             first: or(&self.first, &other.first),
             empty: self.empty || other.empty,

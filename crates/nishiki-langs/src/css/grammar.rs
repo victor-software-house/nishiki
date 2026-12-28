@@ -2778,6 +2778,100 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::CommentBlock => &table[0],
+            Self::EscapesAt1 => &table[1],
+            Self::Selector => &table[2],
+            Self::SelectorInnardsAt11 => &table[3],
+            Self::StringAt0 => &table[4],
+            Self::StringAt0At0 => &table[5],
+            Self::StringAt1 => &table[6],
+            Self::StringAt1At0 => &table[7],
+            Self::FunctionalPseudoClassesAt0 => &table[8],
+            Self::PropertyValuesAt0 => &table[9],
+            Self::FunctionsAt0 => &table[10],
+            Self::FunctionsAt1 => &table[11],
+            Self::FunctionsAt2 => &table[12],
+            Self::FunctionsAt3 => &table[13],
+            Self::FunctionsAt3At0 => &table[14],
+            Self::FunctionsAt4 => &table[15],
+            Self::FunctionsAt5 => &table[16],
+            Self::FunctionsAt6 => &table[17],
+            Self::FunctionsAt7 => &table[18],
+            Self::Url => &table[19],
+            Self::FunctionsAt9 => &table[20],
+            Self::FunctionsAt10 => &table[21],
+            Self::FunctionNesting => &table[22],
+            Self::FunctionalPseudoClassesAt1 => &table[23],
+            Self::FunctionalPseudoClassesAt1At1 => &table[24],
+            Self::FunctionalPseudoClassesAt1At2 => &table[25],
+            Self::FunctionalPseudoClassesAt2 => &table[26],
+            Self::FunctionalPseudoClassesAt3 => &table[27],
+            Self::AtRulesAt0 => &table[28],
+            Self::AtRulesAt0At2 => &table[29],
+            Self::AtRulesAt0At2At0 => &table[30],
+            Self::AtRulesAt1 => &table[31],
+            Self::AtRulesAt1At0 => &table[32],
+            Self::LayerImportAt0 => &table[33],
+            Self::MediaQueryList => &table[34],
+            Self::MediaQuery => &table[35],
+            Self::MediaQueryAt8 => &table[36],
+            Self::AtRulesAt2 => &table[37],
+            Self::RuleList => &table[38],
+            Self::FontFeaturesAt0 => &table[39],
+            Self::FontFeaturesAt0At0 => &table[40],
+            Self::FontFeaturesAt1 => &table[41],
+            Self::FontFeaturesAt1At0 => &table[42],
+            Self::FontFeaturesAt2 => &table[43],
+            Self::FontFeaturesAt2At0 => &table[44],
+            Self::FontFeaturesAt3 => &table[45],
+            Self::FontFeaturesAt3At0 => &table[46],
+            Self::FontFeaturesAt4 => &table[47],
+            Self::FontFeaturesAt4At0 => &table[48],
+            Self::FontFeaturesAt5 => &table[49],
+            Self::FontFeaturesAt5At0 => &table[50],
+            Self::SharedNamesAt0 => &table[51],
+            Self::SharedNamesAt1 => &table[52],
+            Self::RuleListInnardsAt7 => &table[53],
+            Self::RuleListInnardsAt8 => &table[54],
+            Self::AtRulesAt3 => &table[55],
+            Self::AtRulesAt4 => &table[56],
+            Self::AtRulesAt4At0 => &table[57],
+            Self::AtRulesAt4At1 => &table[58],
+            Self::AtRulesAt5 => &table[59],
+            Self::AtRulesAt5At0 => &table[60],
+            Self::AtRulesAt5At1 => &table[61],
+            Self::AtRulesAt6 => &table[62],
+            Self::AtRulesAt6At0 => &table[63],
+            Self::AtRulesAt6At0At0 => &table[64],
+            Self::AtRulesAt6At1 => &table[65],
+            Self::AtRulesAt7 => &table[66],
+            Self::AtRulesAt7At0 => &table[67],
+            Self::AtRulesAt7At1 => &table[68],
+            Self::AtRulesAt8 => &table[69],
+            Self::AtRulesAt8At0 => &table[70],
+            Self::FeatureQuery => &table[71],
+            Self::AtRulesAt8At1 => &table[72],
+            Self::AtRulesAt9 => &table[73],
+            Self::AtRulesAt9At0 => &table[74],
+            Self::AtRulesAt9At1 => &table[75],
+            Self::AtRulesAt10 => &table[76],
+            Self::AtRulesAt11 => &table[77],
+            Self::AtRulesAt13 => &table[78],
+            Self::AtRulesAt14 => &table[79],
+            Self::AtRulesAt14At0 => &table[80],
+            Self::AtRulesAt15 => &table[81],
+            Self::AtRulesAt15At0 => &table[82],
+            Self::AtRulesAt15At1 => &table[83],
+            Self::VueStyleAttribute => &table[84],
+            Self::VueStyleAttributeAt4 => &table[85],
+            Self::VueStyleAttributeAt5 => &table[86],
+            Self::Root => &table[87],
+        }
+    }
 }
 
 impl rules::Tabled for Css {
@@ -2793,11 +2887,7 @@ impl rules::Tabled for Css {
 
         static TABLES: [OnceLock<rules::Tables<Css>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

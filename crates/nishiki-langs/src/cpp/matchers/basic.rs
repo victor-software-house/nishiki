@@ -12,7 +12,7 @@ use crate::word_set::WordSet;
 impl Lexer<'_> {
     /// One of the bytes of `set`, a character class such as `[&^|~]`.
     pub(super) fn one_of(&self, p: usize, set: &[u8]) -> Option<usize> {
-        (p < self.lim() && set.contains(&self.s[p])).then_some(p + 1)
+        (p < self.lim() && set.contains(&self.at(p))).then_some(p + 1)
     }
 
     /// Whether the byte `b` stands at `p`.
@@ -46,7 +46,7 @@ impl Lexer<'_> {
     /// `(?<=\n)(?<!\\\n)`: after the line feed, unless a backslash ends the
     /// line.
     pub(super) fn after_line(&self, p: usize) -> bool {
-        self.nl && p == self.lim() + 1 && !(self.lim() > 0 && self.s[self.lim() - 1] == b'\\')
+        self.nl && p == self.lim() + 1 && !(self.lim() > 0 && self.at(self.lim() - 1) == b'\\')
     }
 
     /// `(?<!:):(?!:)`.
@@ -61,7 +61,7 @@ impl Lexer<'_> {
     /// `\G ?`.
     pub(super) fn anchor_space(&self, p: usize) -> Option<usize> {
         self.at_g(p)
-            .then(|| p + usize::from(p < self.lim() && self.s[p] == b' '))
+            .then(|| p + usize::from(p < self.lim() && self.at(p) == b' '))
     }
 
     /// `\\.`: a backslash and a character that is not the line feed.
@@ -74,7 +74,7 @@ impl Lexer<'_> {
 
     /// `\\\n`: a backslash that ends the line.
     pub(super) fn line_continuation(&self, p: usize) -> Option<usize> {
-        (self.nl && p + 1 == self.lim() && self.s[p] == b'\\').then_some(p + 2)
+        (self.nl && p + 1 == self.lim() && self.at(p) == b'\\').then_some(p + 2)
     }
 
     /// `\\[0-7]{1,3}`.
@@ -83,7 +83,11 @@ impl Lexer<'_> {
             return None;
         }
         let mut end = p + 1;
-        while end < p + 4 && end < self.lim() && (b'0'..=b'7').contains(&self.s[end]) {
+        let stop = (p + 4).min(self.lim());
+        for &b in self.s.get(p + 1..stop).unwrap_or_default() {
+            if !(b'0'..=b'7').contains(&b) {
+                break;
+            }
             end += 1;
         }
         (end > p + 1).then_some(end)
@@ -106,7 +110,7 @@ impl Lexer<'_> {
 
     /// `[^*]*\n`: the rest of the line, when it has no `*`.
     pub(super) fn rest_without_star(&self, p: usize) -> Option<usize> {
-        let ok = self.nl && p <= self.lim() && !self.s[p..].contains(&b'*');
+        let ok = self.nl && p <= self.lim() && !self.s.get(p..).unwrap_or_default().contains(&b'*');
         ok.then(|| self.lim() + 1)
     }
 
@@ -137,7 +141,7 @@ impl Lexer<'_> {
     /// `[!*]*\*/`: the end of a documentation comment.
     pub(super) fn doc_end(&self, p: usize) -> Option<usize> {
         let end = self.span_of(p, |c| c == '!' || c == '*');
-        (end > p && self.s[end - 1] == b'*' && self.at(end) == b'/' && end < self.lim())
+        (end > p && self.at(end - 1) == b'*' && self.at(end) == b'/' && end < self.lim())
             .then_some(end + 1)
     }
 
@@ -364,7 +368,7 @@ impl Lexer<'_> {
         if !self.starts(p, b"/*") {
             return None;
         }
-        let at = memmem::find(&self.s[p + 2..], b"*/")?;
+        let at = memmem::find(self.s.get(p + 2..)?, b"*/")?;
         let close = p + 2 + at;
         self.capture(1, p, p + 2);
         self.capture(2, p + 2, close + 2);
@@ -443,7 +447,7 @@ impl Lexer<'_> {
             }
             last -= c.len_utf8();
         }
-        if last <= open + 1 || self.s[last - 1] != b'>' {
+        if last <= open + 1 || self.at(last - 1) != b'>' {
             return None;
         }
         self.capture(1, p, word);
@@ -485,7 +489,7 @@ impl Lexer<'_> {
             self.capture(2, p, p + 1);
             return Some(p + 1);
         }
-        (p < self.lim() && b"];=>[".contains(&self.s[p])).then_some(p)
+        (p < self.lim() && b"];=>[".contains(&self.at(p))).then_some(p)
     }
 
     /// `((?:[-%*+]|(?<!\()/)=)|((?:[\&^]|<<|>>|\|)=)|(=)`.

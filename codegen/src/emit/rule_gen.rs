@@ -18,7 +18,7 @@ use super::scopes::write_formatted_scopes;
 use super::simple::{ScopeRow, ScopeTemplate, render_scope_file};
 use super::template::{GrammarHeaderTemplate, ScImplTemplate, render_template};
 use super::{EmbedSpec, ScopeRef, end_backref, match_embed_scope, parse_scope_ref, resolve_embed};
-use crate::emit::{BaseSlots, GroupScope};
+use crate::emit::{BaseSlots, GroupScope, ordered_rule_ids};
 use crate::error::Error;
 use crate::format::{DocCharset, scope_ident_split, short_doc};
 
@@ -178,11 +178,13 @@ pub(crate) fn rule_gen_grammar_file(
     write_rx_section(&mut out, tables, spec, shared_tables)?;
     write_rg_starts(&mut out, tables, spec)?;
     let max_group = max_rg_group(tables, &backrefs, spec);
+    let rule_ids = ordered_rule_ids(tables, &order);
     write_rg_codes_and_groups(
         &mut out,
         spec,
         if has_base_slots { BaseSlots::Used } else { BaseSlots::Unused },
         max_group,
+        &rule_ids,
     )?;
     Ok(out)
 }

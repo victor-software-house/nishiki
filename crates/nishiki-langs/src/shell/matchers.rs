@@ -23,25 +23,20 @@ pub(super) fn is_blank(b: u8) -> bool {
 /// The class `[-0-9A-Z_a-z]` the grammar spells out for names.
 #[inline]
 pub(super) fn is_name(b: u8) -> bool {
-    NAME_BYTES[usize::from(b)]
+    b < 128 && (NAME_MASK & (1_u128 << b)) != 0
 }
 
-/// [`is_name`] for every byte.
-/// A scan is then one load a byte.
-#[expect(
-    clippy::as_conversions,
-    reason = "b < 256 and the table is built in a const"
-)]
-static NAME_BYTES: [bool; 256] = {
-    let mut table = [false; 256];
+/// Bitmask of [`is_name`] over ASCII bytes `0..128`.
+const NAME_MASK: u128 = {
+    let mut mask = 0_u128;
     let mut b = 0_u8;
-    loop {
-        table[b as usize] = b.is_ascii_alphanumeric() || b == b'_' || b == b'-';
-        if b == u8::MAX {
-            break table;
+    while b < 128 {
+        if b.is_ascii_alphanumeric() || b == b'_' || b == b'-' {
+            mask |= 1_u128 << b;
         }
         b += 1;
     }
+    mask
 };
 
 /// The class `` [^\t\n\r "\&');->`{|] `` of a command name, as a byte test.
@@ -312,7 +307,7 @@ impl Lexer<'_> {
             return None;
         }
         let mut k = p - 1;
-        while k > 0 && k < self.lim && self.s[k] & 0xc0 == 0x80 {
+        while k > 0 && k < self.lim && self.s.get(k).is_some_and(|&b| b & 0xc0 == 0x80) {
             k -= 1;
         }
         self.char_at(k)
@@ -422,7 +417,8 @@ impl Lexer<'_> {
     /// The run then gives back characters until a `-` follows, which is no
     /// word character.
     fn scan_name_run(&self, p: usize) -> Option<usize> {
-        if p >= self.lim || !is_name(self.s[p]) {
+        let rest = self.s.get(p..self.lim)?;
+        if !rest.first().copied().is_some_and(is_name) {
             return None;
         }
         if let Some(&before) = p.checked_sub(1).and_then(|k| self.s.get(k)) {
@@ -433,14 +429,14 @@ impl Lexer<'_> {
                 return None;
             }
         }
-        let mut e = p + 1;
-        while e < self.lim && is_name(self.s[e]) {
-            e += 1;
-        }
-        self.spend(e - p);
-        if e == p {
-            return None;
-        }
+        let run = 1 + rest
+            .get(1..)
+            .unwrap_or_default()
+            .iter()
+            .take_while(|&&b| is_name(b))
+            .count();
+        self.spend(run);
+        let mut e = p + run;
         while self.word_at(e) {
             e -= 1;
             if e == p {

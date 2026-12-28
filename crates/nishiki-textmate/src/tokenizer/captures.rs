@@ -259,8 +259,10 @@ impl Tokenizer<'_> {
         if captures.is_empty() {
             return;
         }
-        let base = frames[index].content;
-        let max_end = caps[0].map_or(0, |c| c.1);
+        let Some(base) = frames.get(index).map(|frame| frame.content) else {
+            return;
+        };
+        let max_end = caps.first().copied().flatten().map_or(0, |c| c.1);
         let mut local = self.s.locals.pop().unwrap_or_default();
         local.clear();
         for capture in captures {

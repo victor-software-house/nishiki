@@ -69,7 +69,7 @@ impl Parser {
                     return Ok(None);
                 }
                 Some('<') if matches!(self.chars.get(self.at + 1), Some('=' | '!')) => {
-                    let negative = self.chars[self.at + 1] == '!';
+                    let negative = self.chars.get(self.at + 1) == Some(&'!');
                     self.at += 2;
                     let outer_folds = mem::replace(&mut self.folds, Folds::Simple);
                     let inner = self.alternation();

@@ -219,8 +219,8 @@ fn halt_after_block(
         return None;
     }
     let last = cx.out.len() - 1;
-    let rest = cx.out[last];
-    let from = cx.out[last - 1].end();
+    let rest = *cx.out.get(last)?;
+    let from = cx.out.get(last - 1)?.end();
     if rest.stack().raw() != root.stack {
         return None;
     }
@@ -229,7 +229,9 @@ fn halt_after_block(
         return None;
     }
     if halt > from {
-        cx.out[last].set_end(halt);
+        if let Some(token) = cx.out.get_mut(last) {
+            token.set_end(halt);
+        }
     } else {
         cx.out.truncate(last);
     }

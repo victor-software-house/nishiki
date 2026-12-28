@@ -18,7 +18,8 @@ use crate::emit::simple::{
 };
 use crate::emit::template::{close_block, write_indented};
 use crate::emit::{
-    After, OneBlank, build_arms, write_groups_assert_const, write_match_method, write_rule_codes,
+    After, OneBlank, build_arms, ordered_rule_ids, write_groups_assert_const, write_match_method,
+    write_rule_codes,
 };
 use crate::error::Error;
 use crate::format::{DocCharset, Segment, push_scope_segment, short_doc};
@@ -183,7 +184,7 @@ fn emit_grammar_file(
 
         "
     ));
-    write_rules_section(&mut out, tables, scopes);
+    let order = write_rules_section(&mut out, tables, scopes);
     write_patterns_section(&mut out, tables, scopes);
     write_rx_probe(&mut out, tables, merged_pats);
     let takes_one = tables
@@ -198,11 +199,16 @@ fn emit_grammar_file(
     )?;
     let max_group = max_capture_group(tables, CaptureScan::OwnOnly);
     write_groups_assert_const(&mut out, max_group + 1, "Asm", After::BlankLine)?;
-    write_rule_codes(&mut out, "Asm", "ASM")?;
+    let rule_ids = ordered_rule_ids(tables, &order);
+    write_rule_codes(&mut out, "Asm", "ASM", &rule_ids)?;
     Ok(out)
 }
 
-fn write_rules_section(out: &mut String, tables: &Tables, scopes: &HashMap<&str, String>) {
+fn write_rules_section(
+    out: &mut String,
+    tables: &Tables,
+    scopes: &HashMap<&str, String>,
+) -> Vec<usize> {
     let order = root_first_order(tables);
     out.push_str(indoc!(
         r"
@@ -230,6 +236,7 @@ fn write_rules_section(out: &mut String, tables: &Tables, scopes: &HashMap<&str,
         write_simple_rule_def(buf, rule, tables, scopes);
     });
     close_block(out);
+    order
 }
 
 fn write_patterns_section(out: &mut String, tables: &Tables, scopes: &HashMap<&str, String>) {

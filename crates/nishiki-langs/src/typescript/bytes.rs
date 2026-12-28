@@ -3,18 +3,21 @@
 
 /// A set of byte values, built in `const` context.
 #[derive(Clone, Copy, Debug)]
-pub(crate) struct Bytes([u64; 4]);
+pub(crate) struct Bytes {
+    lo: u128,
+    hi: u128,
+}
 
 impl Bytes {
-    pub(crate) const NONE: Self = Self([0; 4]);
+    pub(crate) const NONE: Self = Self { lo: 0, hi: 0 };
 
     /// The set with every byte of `list`.
     pub(crate) const fn of(list: &[u8]) -> Self {
         let mut set = Self::NONE;
-        let mut i = 0;
-        while i < list.len() {
-            set = set.with(list[i]);
-            i += 1;
+        let mut rest = list;
+        while let Some((&b, tail)) = rest.split_first() {
+            set = set.with(b);
+            rest = tail;
         }
         set
     }
@@ -30,48 +33,70 @@ impl Bytes {
         set.with(high)
     }
 
-    #[expect(
-        clippy::as_conversions,
-        reason = "`usize::from` is not const; the shifted byte is at most 3"
-    )]
-    pub(crate) const fn with(self, byte: u8) -> Self {
-        let mut words = self.0;
-        words[(byte >> 6) as usize] |= 1 << (byte & 63);
-        Self(words)
+    pub(crate) const fn with(mut self, byte: u8) -> Self {
+        if byte < 128 {
+            self.lo |= 1_u128 << byte;
+        } else {
+            self.hi |= 1_u128 << (byte - 128);
+        }
+        self
     }
 
     pub(crate) const fn or(self, other: Self) -> Self {
-        let mut words = self.0;
-        let mut i = 0;
-        while i < 4 {
-            words[i] |= other.0[i];
-            i += 1;
+        Self {
+            lo: self.lo | other.lo,
+            hi: self.hi | other.hi,
         }
-        Self(words)
     }
 
     #[inline]
-    pub(crate) fn has(self, byte: u8) -> bool {
-        (self.0[usize::from(byte >> 6)] >> (byte & 63)) & 1 != 0
+    pub(crate) const fn has(self, byte: u8) -> bool {
+        if byte < 128 {
+            (self.lo >> byte) & 1 != 0
+        } else {
+            (self.hi >> (byte - 128)) & 1 != 0
+        }
     }
 
     /// Builds a 256-entry bitmask table mapping each byte to the OR of bit
     /// flags for every `(bit, starts)` entry whose set contains that byte.
     pub(crate) const fn mask_table(entries: &[(u32, Self)]) -> [u32; 256] {
-        let mut table = [0_u32; 256];
-        let mut i = 0;
-        while i < entries.len() {
-            let (bit, set) = entries[i];
-            let mut b = 0;
-            while b < 256 {
-                if (set.0[b >> 6] >> (b & 63)) & 1 != 0 {
-                    table[b] |= bit;
+        const fn mask_at(entries: &[(u32, Bytes)], byte: u8) -> u32 {
+            let mut mask = 0_u32;
+            let mut rest = entries;
+            while let Some((&(bit, set), tail)) = rest.split_first() {
+                if set.has(byte) {
+                    mask |= bit;
                 }
-                b += 1;
+                rest = tail;
             }
-            i += 1;
+            mask
         }
-        table
+
+        macro_rules! rows {
+            ($($hi:expr),* $(,)?) => {
+                [$(
+                    mask_at(entries, $hi * 16),
+                    mask_at(entries, $hi * 16 + 1),
+                    mask_at(entries, $hi * 16 + 2),
+                    mask_at(entries, $hi * 16 + 3),
+                    mask_at(entries, $hi * 16 + 4),
+                    mask_at(entries, $hi * 16 + 5),
+                    mask_at(entries, $hi * 16 + 6),
+                    mask_at(entries, $hi * 16 + 7),
+                    mask_at(entries, $hi * 16 + 8),
+                    mask_at(entries, $hi * 16 + 9),
+                    mask_at(entries, $hi * 16 + 10),
+                    mask_at(entries, $hi * 16 + 11),
+                    mask_at(entries, $hi * 16 + 12),
+                    mask_at(entries, $hi * 16 + 13),
+                    mask_at(entries, $hi * 16 + 14),
+                    mask_at(entries, $hi * 16 + 15),
+                )*]
+            };
+        }
+
+        rows!(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)
     }
 }
 

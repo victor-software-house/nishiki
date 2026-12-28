@@ -7,7 +7,7 @@ use crate::word_set::byte_table;
 impl Lexer<'_> {
     /// One of `set` at `p`.
     pub(super) fn one_of(&self, p: usize, set: &[u8]) -> Option<usize> {
-        (p < self.lim() && set.contains(&self.s[p])).then_some(p + 1)
+        (p < self.lim() && self.s.get(p).is_some_and(|b| set.contains(b))).then_some(p + 1)
     }
 
     /// `\b(return|yield|break|case|continue|default|do|while|for|switch|if|else)\b`.
@@ -209,7 +209,7 @@ impl Lexer<'_> {
     pub(super) fn new_expression_end(&self, p: usize) -> Option<usize> {
         const STOPS: [bool; 256] = byte_table(b"])*+,-.:;?}!%&=^|");
         let b = self.at(p);
-        if p < self.lim() && STOPS[usize::from(b)] {
+        if p < self.lim() && STOPS.get(usize::from(b)).copied().unwrap_or(false) {
             return Some(p);
         }
         (b == b'/' && p < self.lim() && !matches!(self.at(p + 1), b'*' | b'/')).then_some(p)

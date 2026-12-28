@@ -42,8 +42,9 @@ impl Lexer<'_> {
     /// `java.util.List`.
     fn type_chain(&mut self, from: usize, to: usize, base: u32) {
         let mut i = from;
-        while i < to {
-            let b = self.s[i];
+        while i < to
+            && let Some(&b) = self.s.get(i)
+        {
             if b.is_ascii_alphabetic() || b == b'_' {
                 let end = self.word_run_end(i, to);
                 self.emit(i, base);

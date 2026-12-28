@@ -13,6 +13,17 @@ use crate::Token;
 use crate::limits::Limit;
 use crate::scope::{Scopes, path_slot};
 
+/// Fallback frame for empty-stack lookups; `frames` always contains the root.
+const EMPTY_FRAME: Frame = Frame {
+    rule: Rule::Root,
+    enter: None,
+    anchor: None,
+    name: 0,
+    content: 0,
+    state: 0,
+    carried: 0,
+};
+
 /// Whether no pattern that lexes an argument's word again can match in `word`:
 /// those match `*`, variables (`$`), numbers (digits, `-`) and `true` or
 /// `false`.
@@ -79,7 +90,7 @@ impl Lexer<'_> {
     // Frames.
 
     pub(super) fn top(&self) -> &Frame {
-        &self.frames[self.frames.len() - 1]
+        self.frames.last().unwrap_or(&EMPTY_FRAME)
     }
 
     /// The rules open above the root.
@@ -102,7 +113,7 @@ impl Lexer<'_> {
             return base;
         }
         let slot = path_slot(base, scopes.key);
-        if let Some(entry) = self.paths[slot]
+        if let Some(Some(entry)) = self.paths.get(slot)
             && entry.base == base
             && ptr::eq(entry.key, &raw const scopes.key)
         {
@@ -119,8 +130,8 @@ impl Lexer<'_> {
             };
             stack = child;
         }
-        if whole {
-            self.paths[slot] = Some(PathEntry {
+        if whole && let Some(cell) = self.paths.get_mut(slot) {
+            *cell = Some(PathEntry {
                 base,
                 node: stack,
                 key: &scopes.key,
@@ -183,7 +194,7 @@ impl Lexer<'_> {
             ^ usize::from(code).wrapping_mul(MIX_CODE)
             ^ usize::try_from(carried).unwrap_or(0))
             % PUSH_ENTRIES;
-        if let Some(entry) = self.pushes[slot]
+        if let Some(Some(entry)) = self.pushes.get(slot)
             && entry.parent == parent_state
             && entry.scopes == parent_scopes
             && entry.code == code
@@ -223,8 +234,10 @@ impl Lexer<'_> {
                 self.flags.shared = true;
                 parent_state
             });
-        if !self.flags.failed {
-            self.pushes[slot] = Some(PushEntry {
+        if !self.flags.failed
+            && let Some(cell) = self.pushes.get_mut(slot)
+        {
+            *cell = Some(PushEntry {
                 parent: parent_state,
                 scopes: parent_scopes,
                 code,
@@ -246,9 +259,7 @@ impl Lexer<'_> {
     }
 
     pub(super) fn pop_frame(&mut self) -> Frame {
-        let frame = self.frames[self.frames.len() - 1];
-        self.frames.pop();
-        frame
+        self.frames.pop().unwrap_or(EMPTY_FRAME)
     }
 
     // Tokens.
@@ -267,7 +278,9 @@ impl Lexer<'_> {
     /// No pattern of the argument's list can match in it.
     pub(super) fn emit_spans(&mut self, base: u32) {
         for i in self.span_base..self.spans.len() {
-            let span = self.spans[i];
+            let Some(&span) = self.spans.get(i) else {
+                break;
+            };
             if span.start == span.end {
                 continue;
             }
@@ -276,13 +289,17 @@ impl Lexer<'_> {
             let node = match span.dynamic {
                 Some(dynamic) => {
                     let s = self.s;
-                    let text = String::from_utf8_lossy(&s[dynamic.start..dynamic.end]);
+                    let text = String::from_utf8_lossy(
+                        s.get(dynamic.start..dynamic.end).unwrap_or_default(),
+                    );
                     self.dynamic_path(named, dynamic.prefix, &text, dynamic.suffix)
                 }
                 None => named,
             };
             match span.retok {
-                Some(Rule::RetokenisedArgument) if is_plain_word(&self.s[span.start..span.end]) => {
+                Some(Rule::RetokenisedArgument)
+                    if is_plain_word(self.s.get(span.start..span.end).unwrap_or_default()) =>
+                {
                     self.emit(span.end, node);
                 }
                 Some(rule) => self.retokenise(rule, span.start, span.end, node),

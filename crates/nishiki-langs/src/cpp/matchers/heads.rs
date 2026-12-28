@@ -118,7 +118,7 @@ impl Lexer<'_> {
         if lead >= self.lim() {
             return false;
         }
-        let first = self.s[lead];
+        let first = self.at(lead);
         if matches!(first, b'[' | b':' | b'\\') || self.starts(lead, b"/*") {
             return true;
         }
@@ -133,7 +133,7 @@ impl Lexer<'_> {
         if next >= self.lim() {
             return false;
         }
-        let c = self.s[next];
+        let c = self.at(next);
         c.is_ascii_alphanumeric()
             || matches!(c, b'_' | b'<' | b':' | b'\\' | b'[')
             || self.starts(next, b"/*")

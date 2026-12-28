@@ -341,13 +341,13 @@ impl<G: PhpFamily> Lexer<'_, G> {
         let len = case_fold::lower_into(self.text(p, end), &mut buf)?;
         let word = buf.get(..len)?;
         let &first = word.first()?;
-        let last = word[len - 1];
+        let &last = word.last()?;
         words
             .iter()
             .any(|&cand| {
                 cand.len() == len
-                    && cand[0] == first
-                    && cand[len - 1] == last
+                    && cand.first() == Some(&first)
+                    && cand.last() == Some(&last)
                     && bytes::same(cand, word)
             })
             .then_some(end)

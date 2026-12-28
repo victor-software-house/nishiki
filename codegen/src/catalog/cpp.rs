@@ -20,7 +20,7 @@ use crate::emit::template::{
     ScImplTemplate, close_block, push_field, render_template, write_indented,
 };
 use crate::emit::{
-    After, OneBlank, build_arms, write_groups_assert_const, write_match_method,
+    After, OneBlank, build_arms, ordered_rule_ids, write_groups_assert_const, write_match_method,
     write_rule_codes_bits,
 };
 use crate::error::Error;
@@ -234,13 +234,17 @@ fn emit_grammar_file(
 
         "
     ));
-    write_rules_section(&mut out, tables, scopes);
+    let order = write_rules_section(&mut out, tables, scopes);
     write_patterns_and_rx(&mut out, tables, scopes, rx_list)?;
-    write_starts_and_footer(&mut out, tables)?;
+    write_starts_and_footer(&mut out, tables, &order)?;
     Ok(out)
 }
 
-fn write_rules_section(out: &mut String, tables: &Tables, scopes: &HashMap<&str, String>) {
+fn write_rules_section(
+    out: &mut String,
+    tables: &Tables,
+    scopes: &HashMap<&str, String>,
+) -> Vec<usize> {
     // Rules that can be open across lines (those with an end) come first so
     // their indices fit the low 9 bits of a frame's rule code.
     let mut order: Vec<usize> = (0..tables.rules.len()).collect();
@@ -273,6 +277,7 @@ fn write_rules_section(out: &mut String, tables: &Tables, scopes: &HashMap<&str,
         write_rule_def(buf, rule, tables, scopes);
     });
     close_block(out);
+    order
 }
 
 fn write_rule_def(buf: &mut String, rule: &Rule, tables: &Tables, scopes: &HashMap<&str, String>) {
@@ -414,9 +419,14 @@ fn write_pattern_def(
     buf.push_str("            }");
 }
 
-fn write_starts_and_footer(out: &mut String, tables: &Tables) -> Result<(), Error> {
+fn write_starts_and_footer(
+    out: &mut String,
+    tables: &Tables,
+    order: &[usize],
+) -> Result<(), Error> {
     write_simple_starts(out, tables, BackrefStart::Quote, OneBlank::Omitted)?;
-    write_rule_codes_bits(out, "Cpp", "CPP", 9)?;
+    let rule_ids = ordered_rule_ids(tables, order);
+    write_rule_codes_bits(out, "Cpp", "CPP", 9, &rule_ids)?;
     out.push('\n');
     let max_group = max_capture_group(tables, CaptureScan::WithNested);
     write_groups_assert_const(out, max_group + 1, "Cpp", After::Nothing)

@@ -249,8 +249,7 @@ impl<'a> Iterator for ShellTokens<'a> {
         let bytes = self.rest.as_bytes();
         let mut i = 0;
         let mut quote: u8 = 0;
-        while i < bytes.len() {
-            let b = bytes[i];
+        while let Some(&b) = bytes.get(i) {
             if quote != 0 {
                 if b == quote {
                     quote = 0;

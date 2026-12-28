@@ -29,7 +29,7 @@ impl Lexer<'_> {
             return end;
         }
         let mut e = i;
-        while e < self.lim() && self.s[e] != b'(' && self.space_at(e) == 0 {
+        while e < self.lim() && self.s.get(e) != Some(&b'(') && self.space_at(e) == 0 {
             e = self.char_end(e);
         }
         self.spend(e - i);

@@ -80,8 +80,7 @@ pub(super) fn extract_and_accumulate(raw: &[u8], scores: &mut [i32; NUM_LANGS]) 
     let mut place = WordPlace::LineStart;
     let mut i = 0;
 
-    while i < win_len {
-        let b = bytes[i];
+    while let Some(&b) = bytes.get(i) {
         if b == b'\n' || b == b'\r' {
             place = WordPlace::LineStart;
             i += 1;
@@ -109,13 +108,16 @@ pub(super) fn extract_and_accumulate(raw: &[u8], scores: &mut [i32; NUM_LANGS]) 
 
 fn scan_line_start(bytes: &[u8], i: usize, acc: &mut Accumulator<'_>, c: &mut ScanCounters) {
     let win_len = bytes.len();
-    match bytes[i] {
+    let Some(&first) = bytes.get(i) else {
+        return;
+    };
+    match first {
         b'[' => {
             let mut j = i + 1;
-            while j < win_len && bytes[j] != b'\n' && bytes[j] != b']' {
+            while bytes.get(j).is_some_and(|&b| b != b'\n' && b != b']') {
                 j += 1;
             }
-            if j < win_len && bytes[j] == b']' && j > i + 1 && j - i <= 40 {
+            if bytes.get(j) == Some(&b']') && j > i + 1 && j - i <= 40 {
                 acc.push_marker(b"line_bracket_header");
                 c.toml_keys += 1;
             }
@@ -146,12 +148,12 @@ fn scan_line_start(bytes: &[u8], i: usize, acc: &mut Accumulator<'_>, c: &mut Sc
         }
         b'"' => {
             let mut j = i + 1;
-            while j < win_len && bytes[j] != b'\n' && bytes[j] != b'"' {
+            while bytes.get(j).is_some_and(|&b| b != b'\n' && b != b'"') {
                 j += 1;
             }
-            if j + 1 < win_len && bytes[j] == b'"' {
+            if bytes.get(j) == Some(&b'"') && j + 1 < win_len {
                 let mut k = j + 1;
-                while k < win_len && bytes[k] == b' ' {
+                while bytes.get(k) == Some(&b' ') {
                     k += 1;
                 }
                 if bytes.get(k) == Some(&b':') {
@@ -180,9 +182,8 @@ fn scan_ident(
     acc: &mut Accumulator<'_>,
     c: &mut ScanCounters,
 ) -> usize {
-    let win_len = bytes.len();
     let mut i = start + 1;
-    while i < win_len && is_ident_cont(bytes[i]) {
+    while bytes.get(i).is_some_and(|&b| is_ident_cont(b)) {
         i += 1;
     }
     let tok = bytes.get(start..i).unwrap_or(&[]);
@@ -227,7 +228,6 @@ fn scan_post_ident_colon(
     acc: &mut Accumulator<'_>,
     c: &mut ScanCounters,
 ) {
-    let win_len = bytes.len();
     if bytes.get(i + 1) == Some(&b':') {
         acc.push_marker(b"ident_double_colon");
         return;
@@ -237,11 +237,11 @@ fn scan_post_ident_colon(
         return;
     }
     let mut k = i + 1;
-    while k < win_len && bytes[k] == b' ' {
+    while bytes.get(k) == Some(&b' ') {
         k += 1;
     }
     let t_start = k;
-    while k < win_len && is_ident_cont(bytes[k]) {
+    while bytes.get(k).is_some_and(|&b| is_ident_cont(b)) {
         k += 1;
     }
     if let Some(tw) = bytes.get(t_start..k)
@@ -259,8 +259,9 @@ fn scan_post_ident_colon(
         acc.push_marker(b"line_key_colon");
         let mut le = i + 1;
         let mut last_non_ws = 0_u8;
-        while le < win_len && bytes[le] != b'\n' {
-            let ch = bytes[le];
+        while let Some(&ch) = bytes.get(le)
+            && ch != b'\n'
+        {
             if ch != b' ' && ch != b'\t' && ch != b'\r' {
                 last_non_ws = ch;
             }
@@ -278,7 +279,9 @@ fn scan_post_ident_colon(
 
 fn scan_punct(bytes: &[u8], i: usize, acc: &mut Accumulator<'_>, c: &mut ScanCounters) -> usize {
     let win_len = bytes.len();
-    let b = bytes[i];
+    let Some(&b) = bytes.get(i) else {
+        return i + 1;
+    };
     if b == b'{' || b == b'}' {
         c.braces += 1;
     }
@@ -318,7 +321,7 @@ fn scan_punct(bytes: &[u8], i: usize, acc: &mut Accumulator<'_>, c: &mut ScanCou
             c.angle_tags += 1;
             let end = win_len.min(i + 8);
             let mut j = i + 2;
-            while j < end && bytes[j].is_ascii_alphabetic() {
+            while j < end && bytes.get(j).is_some_and(u8::is_ascii_alphabetic) {
                 j += 1;
             }
             if let Some(tag) = bytes.get(i..j) {
@@ -331,7 +334,11 @@ fn scan_punct(bytes: &[u8], i: usize, acc: &mut Accumulator<'_>, c: &mut ScanCou
             c.angle_tags += 1;
             let end = win_len.min(i + 12);
             let mut j = i + 1;
-            while j < end && (bytes[j].is_ascii_alphabetic() || bytes[j] == b'-') {
+            while j < end
+                && bytes
+                    .get(j)
+                    .is_some_and(|&ch| ch.is_ascii_alphabetic() || ch == b'-')
+            {
                 j += 1;
             }
             if let Some(tag) = bytes.get(i..j) {
@@ -347,7 +354,7 @@ fn scan_punct(bytes: &[u8], i: usize, acc: &mut Accumulator<'_>, c: &mut ScanCou
         }
         let end = win_len.min(i + 20);
         let mut j = i + 1;
-        while j < end && is_ident_cont(bytes[j]) {
+        while j < end && bytes.get(j).is_some_and(|&ch| is_ident_cont(ch)) {
             j += 1;
         }
         if b == b'@'

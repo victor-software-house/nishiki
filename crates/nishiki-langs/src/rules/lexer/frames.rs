@@ -37,8 +37,26 @@ pub(crate) enum TextFrame {
 }
 
 impl<G: Grammar> Lexer<'_, G> {
-    pub(super) fn top(&self) -> &Frame<G> {
-        &self.frames[self.frames.len() - 1]
+    #[inline]
+    fn empty_frame() -> Frame<G> {
+        Frame {
+            rule: G::ROOT,
+            enter: None,
+            anchor: None,
+            name: 0,
+            content: 0,
+            state: 0,
+            carried: 0,
+            next_while: 0,
+        }
+    }
+
+    #[inline]
+    pub(super) fn top(&self) -> Frame<G> {
+        self.frames
+            .last()
+            .copied()
+            .unwrap_or_else(Self::empty_frame)
     }
 
     /// The innermost rule.
@@ -103,7 +121,9 @@ impl<G: Grammar> Lexer<'_, G> {
     /// is a begin capture.
     #[cfg(any(feature = "lang-svelte", feature = "lang-astro"))]
     pub(crate) fn begin_text_of(&self, index: usize) -> &str {
-        self.arena.string(self.frames[index].carried)
+        self.frames
+            .get(index)
+            .map_or("", |frame| self.arena.string(frame.carried))
     }
 
     /// The begin text of the rule around the innermost one.
@@ -114,7 +134,8 @@ impl<G: Grammar> Lexer<'_, G> {
         self.frames
             .len()
             .checked_sub(2)
-            .map_or("", |parent| self.arena.string(self.frames[parent].carried))
+            .and_then(|parent| self.frames.get(parent))
+            .map_or("", |frame| self.arena.string(frame.carried))
     }
 
     /// Opens synthetic frames carrying `text` as begin text for matcher
@@ -177,7 +198,7 @@ impl<G: Grammar> Lexer<'_, G> {
             return base;
         }
         let slot = path_slot(base, scopes.key);
-        if let Some(entry) = &self.scratch.paths[slot]
+        if let Some(Some(entry)) = self.scratch.paths.get(slot)
             && entry.base == base
             && ptr::eq(entry.key, &raw const scopes.key)
         {
@@ -234,8 +255,11 @@ impl<G: Grammar> Lexer<'_, G> {
             };
             stack = child;
         }
-        if whole && fixed {
-            self.scratch.paths[slot] = Some(PathEntry {
+        if whole
+            && fixed
+            && let Some(entry) = self.scratch.paths.get_mut(slot)
+        {
+            *entry = Some(PathEntry {
                 base,
                 node: stack,
                 key: &scopes.key,
@@ -367,7 +391,7 @@ impl<G: Grammar> Lexer<'_, G> {
             ^ usize::from(code).wrapping_mul(31)
             ^ usize::try_from(carried).unwrap_or(0))
             % PUSH_ENTRIES;
-        if let Some(entry) = self.scratch.pushes[slot]
+        if let Some(Some(entry)) = self.scratch.pushes.get(slot).copied()
             && entry.parent == parent_state
             && entry.scopes == parent_scopes
             && entry.code == code
@@ -403,8 +427,10 @@ impl<G: Grammar> Lexer<'_, G> {
                 self.flags.shared = true;
                 parent_state
             });
-        if !self.flags.failed {
-            self.scratch.pushes[slot] = Some(PushEntry {
+        if !self.flags.failed
+            && let Some(entry) = self.scratch.pushes.get_mut(slot)
+        {
+            *entry = Some(PushEntry {
                 parent: parent_state,
                 scopes: parent_scopes,
                 code,
@@ -430,8 +456,7 @@ impl<G: Grammar> Lexer<'_, G> {
     }
 
     pub(super) fn pop_frame(&mut self) -> Frame<G> {
-        let frame = self.frames[self.frames.len() - 1];
-        self.frames.pop();
+        let frame = self.frames.pop().unwrap_or_else(Self::empty_frame);
         if G::DEPTH_HALTS {
             G::frames_popped(self);
         }

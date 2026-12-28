@@ -231,8 +231,15 @@ impl Scanner {
     /// The positions in the list of the automaton's patterns, from number
     /// `first` on, that can start with `byte`.
     pub(crate) fn starting_with(&self, byte: u8, first: usize) -> impl Iterator<Item = usize> {
-        let numbers = &self.starts[usize::from(byte)];
+        let numbers: &[usize] = self
+            .starts
+            .get(usize::from(byte))
+            .map_or(&[], AsRef::as_ref);
         let skip = numbers.partition_point(|&number| number < first);
-        numbers[skip..].iter().map(|&number| self.set[number])
+        numbers
+            .get(skip..)
+            .unwrap_or_default()
+            .iter()
+            .filter_map(|&number| self.set.get(number).copied())
     }
 }

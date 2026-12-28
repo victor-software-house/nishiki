@@ -184,7 +184,8 @@ fn interpolation(s: &[u8], p: usize) -> bool {
         },
         Some(b'{') => {
             next == Some(b'$')
-                && s[p + 2..]
+                && s.get(p + 2..)
+                    .unwrap_or_default()
                     .iter()
                     .take_while(|&&b| b != b'\n')
                     .any(|&b| b == b'}')

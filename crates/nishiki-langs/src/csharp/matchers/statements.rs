@@ -459,14 +459,21 @@ impl Lexer<'_> {
                 {
                     at = after;
                     count += 1;
-                    ends[count] = at;
+                    if let Some(slot) = ends.get_mut(count) {
+                        *slot = at;
+                    }
                     continue 'iterations;
                 }
             }
             break;
         }
-        for used in (0..=count).rev() {
-            let start = ends[used];
+        for (used, &start) in ends
+            .get(..=count)
+            .unwrap_or_default()
+            .iter()
+            .enumerate()
+            .rev()
+        {
             let found = self.type_name(start, Shape::LOCAL_FUNCTION, &mut |lx, ty: Ty| {
                 let (name_start, ty_end) = lx.plus_blanks(ty)?;
                 let name_end = lx.ident(name_start)?;

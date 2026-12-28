@@ -36,7 +36,7 @@ impl CaptureList {
     }
 
     fn as_slice(&self) -> &[(usize, usize, S)] {
-        &self.entries[..self.len]
+        self.entries.get(..self.len).unwrap_or(&self.entries)
     }
 }
 

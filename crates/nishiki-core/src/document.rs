@@ -528,7 +528,10 @@ impl<S: Syntax> Document<S> {
     #[doc(hidden)]
     #[must_use]
     pub fn dirty_region_len(&self) -> usize {
-        self.body.lines[self.body.lexed..]
+        self.body
+            .lines
+            .get(self.body.lexed..)
+            .unwrap_or_default()
             .iter()
             .take_while(|line| line.is_unlexed())
             .count()

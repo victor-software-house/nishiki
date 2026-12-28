@@ -45,10 +45,8 @@ impl Lexer<'_> {
 
     /// The character at `i` and its width, where one starts in the text.
     fn char_width(&self, i: usize) -> Option<(char, usize)> {
-        if i >= self.lim() {
-            return None;
-        }
-        let width = char_len(self.s[i]);
+        let &lead = self.s.get(i)?;
+        let width = char_len(lead);
         let text = str::from_utf8(self.s.get(i..i + width)?).ok()?;
         Some((text.chars().next()?, width))
     }
@@ -56,8 +54,7 @@ impl Lexer<'_> {
     /// The width of the white space character at `i`, 0 when there is none.
     /// The line feed at the end of a line is white space.
     fn space_w(&self, i: usize) -> usize {
-        if i < self.lim() {
-            let b = self.s[i];
+        if let Some(&b) = self.s.get(i) {
             if b < 0x80 {
                 return usize::from(is_ascii_space(b));
             }
@@ -71,21 +68,20 @@ impl Lexer<'_> {
 
     /// The width of the character at `i` that `\S` matches, 0 when none.
     fn nonspace_w(&self, i: usize) -> usize {
-        if i >= self.lim() {
+        let Some(&b) = self.s.get(i) else {
             return 0;
-        }
+        };
         match self.space_w(i) {
-            0 => char_len(self.s[i]),
+            0 => char_len(b),
             _ => 0,
         }
     }
 
     /// Whether the character at `i` is a word character, as `\w` reads it.
     fn word_at(&self, i: usize) -> bool {
-        if i >= self.lim() {
+        let Some(&b) = self.s.get(i) else {
             return false;
-        }
-        let b = self.s[i];
+        };
         if b < 0x80 {
             return b.is_ascii_alphanumeric() || b == b'_';
         }
@@ -103,13 +99,16 @@ impl Lexer<'_> {
     }
 
     /// The end of the run of `[ ]` from `i`.
-    fn blanks(&self, mut i: usize) -> usize {
-        let from = i;
-        while i < self.lim() && self.s[i] == b' ' {
-            i += 1;
-        }
-        self.spend(i - from);
-        i
+    fn blanks(&self, i: usize) -> usize {
+        let run = self
+            .s
+            .get(i..)
+            .unwrap_or_default()
+            .iter()
+            .take_while(|&&b| b == b' ')
+            .count();
+        self.spend(run);
+        i + run
     }
 
     /// The end of the run of characters that `\S` matches from `i`.
@@ -175,26 +174,26 @@ impl Lexer<'_> {
                 if !self.avail(p) || self.at(p) == b'\\' {
                     return None;
                 }
-                let width = if p < self.lim() { char_len(self.s[p]) } else { 1 };
+                let width = self.s.get(p).map_or(1, |&b| char_len(b));
                 self.at_eol(p + width).then(|| Hit::new(p, p + width))
             }
             Rule::TargetName => (self.space_w(p) > 0 || self.at_eol(p)).then(zero),
             Rule::Assignment => (p == self.lim() && self.nl).then(|| Hit::new(p, p + 1)),
             Rule::VariableParen | Rule::VariableBrace => {
                 let close = if rule == Rule::VariableParen { b')' } else { b'}' };
-                ((p < self.lim() && self.s[p] == close) || self.plain_newline(p))
+                (self.s.get(p) == Some(&close) || self.plain_newline(p))
                     .then(|| Hit::new(p, p + 1).capture(0, p, p + 1, S::PunctVar))
             }
             Rule::FunctionParen | Rule::VariableNameParen => {
-                ((p < self.lim() && self.s[p] == b')') || self.plain_newline(p)).then(zero)
+                (self.s.get(p) == Some(&b')') || self.plain_newline(p)).then(zero)
             }
             Rule::FunctionBrace | Rule::VariableNameBrace => {
-                ((p < self.lim() && self.s[p] == b'}') || self.plain_newline(p)).then(zero)
+                (self.s.get(p) == Some(&b'}') || self.plain_newline(p)).then(zero)
             }
-            Rule::FlavorParen => (p < self.lim() && self.s[p] == b')').then(zero),
-            Rule::FlavorBrace => (p < self.lim() && self.s[p] == b'}').then(zero),
-            Rule::NestedParen => (p < self.lim() && self.s[p] == b')').then(|| Hit::new(p, p + 1)),
-            Rule::NestedBrace => (p < self.lim() && self.s[p] == b'}').then(|| Hit::new(p, p + 1)),
+            Rule::FlavorParen => (self.s.get(p) == Some(&b')')).then(zero),
+            Rule::FlavorBrace => (self.s.get(p) == Some(&b'}')).then(zero),
+            Rule::NestedParen => (self.s.get(p) == Some(&b')')).then(|| Hit::new(p, p + 1)),
+            Rule::NestedBrace => (self.s.get(p) == Some(&b'}')).then(|| Hit::new(p, p + 1)),
         }
     }
 
@@ -227,7 +226,8 @@ impl Lexer<'_> {
             Pattern::Percent => self.single(p, b'%'),
             Pattern::PercentStar => self.single(p, b'%').or_else(|| self.single(p, b'*')),
             Pattern::Continuation => {
-                (p + 1 == self.lim() && self.nl && self.s[p] == b'\\').then(|| Hit::new(p, p + 2))
+                (p + 1 == self.lim() && self.nl && self.s.get(p) == Some(&b'\\'))
+                    .then(|| Hit::new(p, p + 2))
             }
             Pattern::AnyWord => {
                 let end = self.word_end(p);
@@ -237,7 +237,7 @@ impl Lexer<'_> {
             Pattern::BuiltinBrace => self.builtin(p, b'{'),
             Pattern::SpecialTarget => self.special_target(p),
             Pattern::Comment => self.comment(p),
-            Pattern::CommentHash => (p < self.lim() && self.s[p] == b'#')
+            Pattern::CommentHash => (self.s.get(p) == Some(&b'#'))
                 .then(|| Hit::new(p, p + 1).capture(0, p, p + 1, S::PunctComment)),
             Pattern::VariableParen => self.dollar(p, b'('),
             Pattern::VariableBrace => self.dollar(p, b'{'),
@@ -276,21 +276,22 @@ impl Lexer<'_> {
 
     /// A match of the one byte `b`.
     fn single(&self, p: usize, b: u8) -> Option<Hit> {
-        (p < self.lim() && self.s[p] == b).then(|| Hit::new(p, p + 1))
+        (self.s.get(p) == Some(&b)).then(|| Hit::new(p, p + 1))
     }
 
     /// `\$[^(){}]`
     fn simple_var(&self, p: usize) -> Option<Hit> {
-        if p >= self.lim() || self.s[p] != b'$' || !self.avail(p + 1) {
+        if self.s.get(p) != Some(&b'$') || !self.avail(p + 1) {
             return None;
         }
-        let width = if p + 1 < self.lim() {
-            if matches!(self.s[p + 1], b'(' | b')' | b'{' | b'}') {
-                return None;
+        let width = match self.s.get(p + 1) {
+            Some(&b) => {
+                if matches!(b, b'(' | b')' | b'{' | b'}') {
+                    return None;
+                }
+                char_len(b)
             }
-            char_len(self.s[p + 1])
-        } else {
-            1
+            None => 1,
         };
         Some(Hit::new(p, p + 1 + width))
     }
@@ -298,7 +299,7 @@ impl Lexer<'_> {
     /// `\$\(` and `\${`: the rule's begin is a group that adds the scope of
     /// the variable's punctuation.
     fn dollar(&self, p: usize, open: u8) -> Option<Hit> {
-        (p + 1 < self.lim() && self.s[p] == b'$' && self.s[p + 1] == open)
+        (self.s.get(p) == Some(&b'$') && self.s.get(p + 1) == Some(&open))
             .then(|| Hit::new(p, p + 2).capture(0, p, p + 2, S::PunctVar))
     }
 
@@ -319,12 +320,13 @@ impl Lexer<'_> {
         if self.prev(p) != Some(open) {
             return None;
         }
-        let run = self.s[p.min(self.lim())..self.lim()]
+        let rest = self.s.get(p..).unwrap_or_default();
+        let run = rest
             .iter()
             .take_while(|b| b.is_ascii_lowercase() || **b == b'-')
             .count();
         self.spend(run);
-        let word = &self.s[p..p + run];
+        let word = rest.get(..run).unwrap_or_default();
         let &(_, scope) = FUNCTIONS.iter().find(|(name, _)| name.as_bytes() == word)?;
         let end = p + run;
         let blank = self.space_w(end);
@@ -351,8 +353,11 @@ impl Lexer<'_> {
         let close = closer(open);
         let mut i = end + blank;
         let from = i;
-        while i < self.lim() && self.nonspace_w(i) > 0 && self.s[i] != close {
-            i += char_len(self.s[i]);
+        while let Some(&b) = self.s.get(i)
+            && self.nonspace_w(i) > 0
+            && b != close
+        {
+            i += char_len(b);
         }
         self.spend(i - from);
         (i > from && self.at(self.spaces(i)) == close)
@@ -381,12 +386,10 @@ impl Lexer<'_> {
     /// The end of the backslashes at `from` when they are an even number and a
     /// `#` follows.
     fn even_backslashes(&self, from: usize) -> Option<usize> {
-        let mut i = from;
-        while i < self.lim() && self.s[i] == b'\\' {
-            i += 1;
-        }
-        self.spend(i - from);
-        ((i - from).is_multiple_of(2) && i < self.lim() && self.s[i] == b'#').then_some(i)
+        let rest = self.s.get(from..).unwrap_or_default();
+        let run = rest.iter().take_while(|&&b| b == b'\\').count();
+        self.spend(run);
+        (run.is_multiple_of(2) && rest.get(run) == Some(&b'#')).then_some(from + run)
     }
 
     /// `^[ ]*([s\-]?include)\b` and `^[ ]*(vpath)\b`.
@@ -484,9 +487,8 @@ impl Lexer<'_> {
             if self.at(i) == b'=' && !matches!(self.prev(i), Some(b'?' | b':' | b'+' | b'!')) {
                 return 1;
             }
-            if i + 1 < self.lim()
-                && self.s[i + 1] == b'='
-                && matches!(self.s[i], b'?' | b':' | b'+' | b'!')
+            if self.s.get(i + 1) == Some(&b'=')
+                && matches!(self.s.get(i), Some(b'?' | b':' | b'+' | b'!'))
             {
                 return 2;
             }
@@ -495,7 +497,7 @@ impl Lexer<'_> {
         if self.at(i) == b'=' {
             return 1;
         }
-        if i + 1 < self.lim() && self.s[i + 1] == b'=' && matches!(self.s[i], b'?' | b':' | b'+') {
+        if self.s.get(i + 1) == Some(&b'=') && matches!(self.s.get(i), Some(b'?' | b':' | b'+')) {
             return 2;
         }
         0
@@ -566,7 +568,7 @@ impl Lexer<'_> {
             return None;
         }
         self.spend(self.lim());
-        let colon = memchr(b':', &self.s[..self.lim()])?;
+        let colon = memchr(b':', self.s)?;
         if self.at(colon + 1) == b'=' {
             return None;
         }
@@ -599,10 +601,14 @@ impl Lexer<'_> {
         if p != 0 || self.at(0) != b'\t' {
             return None;
         }
-        let mut end = 1;
-        while end < self.lim() && matches!(self.s[end], b'+' | b'-' | b'@') {
-            end += 1;
-        }
+        let run = self
+            .s
+            .get(1..)
+            .unwrap_or_default()
+            .iter()
+            .take_while(|&&b| matches!(b, b'+' | b'-' | b'@'))
+            .count();
+        let end = 1 + run;
         self.spend(end);
         Some(Hit::new(0, end).group(0, 1, end, CaptureName::Flags, None))
     }
@@ -626,9 +632,9 @@ impl Lexer<'_> {
     /// an operator follow it.
     fn assign_from(&self, p: usize, from: usize) -> Option<Hit> {
         let mut run = from;
-        while run < self.lim() {
+        while let Some(&b) = self.s.get(run) {
             let width = self.nonspace_w(run);
-            if width == 0 || matches!(self.s[run], b':' | b'#' | b'=') {
+            if width == 0 || matches!(b, b':' | b'#' | b'=') {
                 break;
             }
             run += width;
@@ -655,7 +661,7 @@ impl Lexer<'_> {
                 );
             }
             end -= 1;
-            while end > from && self.s[end] & 0xc0 == 0x80 {
+            while end > from && self.s.get(end).is_some_and(|&b| b & 0xc0 == 0x80) {
                 end -= 1;
             }
             if end == from {

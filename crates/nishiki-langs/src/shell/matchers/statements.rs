@@ -172,7 +172,7 @@ impl Lexer<'_> {
             p > l
                 && self.s.get(p - 1..p) == Some(b" ")
                 && self.s.get(p - 1 - l..p - 1) == Some(*keyword)
-                && (p - 1 - l == 0 || matches!(self.s[p - 2 - l], b' ' | b'\t'))
+                && (p - 1 - l == 0 || matches!(self.s.get(p - 2 - l), Some(b' ' | b'\t')))
         });
         let after_mark = self
             .prev(p)
@@ -245,7 +245,7 @@ impl Lexer<'_> {
         }
         if self.avail(e) && self.at(e) == b'>' {
             let mut k = e - 1;
-            while k > w && self.s[k] & 0xc0 == 0x80 {
+            while k > w && self.s.get(k).is_some_and(|&b| b & 0xc0 == 0x80) {
                 k -= 1;
             }
             if k == w {
@@ -323,7 +323,7 @@ impl Lexer<'_> {
         if self.word_at(e) {
             return None;
         }
-        let scopes: Scopes<S> = match &self.s[p..e] {
+        let scopes: Scopes<S> = match self.s.get(p..e).unwrap_or_default() {
             b"continue" => scopes![
                 S::EntityNameFunctionCall,
                 S::EntityNameCommand,
@@ -354,7 +354,7 @@ impl Lexer<'_> {
             p + 1
         } else {
             let e = self.skip(p, |b| b.is_ascii_alphabetic());
-            if !BUILTINS.contains(&&self.s[p..e]) {
+            if !BUILTINS.contains(&self.s.get(p..e).unwrap_or_default()) {
                 return None;
             }
             e
@@ -700,7 +700,10 @@ impl Lexer<'_> {
             return None;
         }
         let e = self.find_from(Lazy::ArrayIndex, self.char_end(p + 1), |lexer, e| {
-            e < lexer.lim && lexer.s[e] == b']' && lexer.at(e + 1) == b'=' && lexer.avail(e + 1)
+            e < lexer.lim
+                && lexer.s.get(e) == Some(&b']')
+                && lexer.at(e + 1) == b'='
+                && lexer.avail(e + 1)
         })?;
         self.span(p, p + 1, scopes![S::PunctuationDefinitionBracketNamedArray]);
         self.span(

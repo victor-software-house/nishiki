@@ -96,7 +96,7 @@ impl Run {
 fn comment_close(s: &[u8], open: usize) -> Option<usize> {
     let rest = s.get(open + 2..)?;
     let mut offset = 0;
-    while let Some(i) = memchr(b'*', &rest[offset..]) {
+    while let Some(i) = rest.get(offset..).and_then(|s| memchr(b'*', s)) {
         let at = offset + i;
         if rest.get(at + 1) == Some(&b'/') {
             return Some(open + 2 + at);
@@ -170,29 +170,30 @@ impl<'a> Lexer<'a> {
     /// `\n?$`.
     /// `\n?$` takes the line feed when one follows.
     pub(crate) fn gaps(&self, p: usize) -> Gaps<'a> {
-        if p < self.s.len() {
-            let b = self.s[p];
-            if b > b' ' && b < 0x80 && b != b'/' {
-                let mut plain = Few::new();
-                let boundary = !is_ascii_word(b)
-                    || p == 0
-                    || match self.s[p - 1] {
-                        prev if prev < 0x80 => !is_ascii_word(prev),
-                        _ => self.ch_before(p).is_some_and(|c| !is_word(c)),
-                    };
-                if boundary {
-                    plain.push(p);
-                }
-                return Gaps {
-                    s: self.s,
-                    nl: self.nl,
-                    first: p,
-                    kept: 0,
-                    taken: 0,
-                    plain,
-                    plain_taken: 0,
+        if let Some(&b) = self.s.get(p)
+            && b > b' '
+            && b < 0x80
+            && b != b'/'
+        {
+            let mut plain = Few::new();
+            let boundary = !is_ascii_word(b)
+                || p == 0
+                || match self.at(p - 1) {
+                    prev if prev < 0x80 => !is_ascii_word(prev),
+                    _ => self.ch_before(p).is_some_and(|c| !is_word(c)),
                 };
+            if boundary {
+                plain.push(p);
             }
+            return Gaps {
+                s: self.s,
+                nl: self.nl,
+                first: p,
+                kept: 0,
+                taken: 0,
+                plain,
+                plain_taken: 0,
+            };
         }
         let spaces = self.skip_space(p);
         let (first, kept) = self.comment_runs(spaces);
@@ -247,14 +248,19 @@ impl<'a> Lexer<'a> {
         while self.starts(q, b"/*")
             && let Some(close) = comment_close(self.s, q)
         {
-            opens[found % cap] = q;
+            if let Some(slot) = opens.get_mut(found % cap) {
+                *slot = q;
+            }
             found += 1;
             q = self.skip_space(self.skip_space(close + 2));
         }
         if found > cap && configured.is_some_and(|max| max <= MAX_COMMENT_RUNS) {
             self.record_limit(Limit::QualifiedSegments);
         }
-        (opens[found % cap], found.min(cap))
+        (
+            opens.get(found % cap).copied().unwrap_or(spaces),
+            found.min(cap),
+        )
     }
 
     /// Records a way the block matched, as the groups from `base`, in the form

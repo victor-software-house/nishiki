@@ -103,8 +103,10 @@ pub(super) fn rebuild<H: Halting>(
         let rule = usize::try_from(f.carried & 0xffff).unwrap_or(0);
         let rule = if rule < grammar.rules.len() { rule } else { grammar.root };
         let mut name = f.stack;
-        for _ in 0..grammar.rules[rule].content_name.len() {
-            name = arena.parent(name);
+        if let Some(entry) = grammar.rules.get(rule) {
+            for _ in 0..entry.content_name.len() {
+                name = arena.parent(name);
+            }
         }
         frames.push(Frame {
             rule,
@@ -158,11 +160,10 @@ fn opens_while(grammar: &Grammar, frame: &Frame) -> bool {
 /// vscode-textmate's check that a rule pushed without advancing is not the
 /// same rule that is already open at the same position.
 pub(super) fn same_rule_as_before(frames: &[Frame], pushed: usize) -> bool {
-    let new = frames[pushed];
-    let mut at = pushed;
-    while at > 0 {
-        at -= 1;
-        let frame = frames[at];
+    let Some(&new) = frames.get(pushed) else {
+        return false;
+    };
+    for &frame in frames.get(..pushed).unwrap_or_default().iter().rev() {
         if frame.enter != new.enter {
             return false;
         }

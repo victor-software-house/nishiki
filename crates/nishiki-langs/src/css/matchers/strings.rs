@@ -63,7 +63,7 @@ impl<G: CssLike> Lexer<'_, G> {
         let lim = self.lim();
         let mut i = p;
         while i < lim {
-            let b = self.s[i];
+            let b = self.at(i);
             if b == quote {
                 return None;
             }

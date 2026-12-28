@@ -19,7 +19,10 @@ impl Lexer<'_> {
     /// rule 13).
     #[inline]
     pub(in super::super) fn skip_to(&self, rule: Rule, p: usize) -> usize {
-        let text = &self.s[p.min(self.lim())..self.lim()];
+        let text = self
+            .s
+            .get(p.min(self.lim())..self.lim())
+            .unwrap_or_default();
         let found = match rule {
             Rule::LineComment => None,
             Rule::StringSingle => memchr2(b'\'', b'\\', text),
@@ -54,7 +57,7 @@ impl Lexer<'_> {
                 && (halts.0.holds(self.s, p)
                     || halts.1.is_some_and(|after| after.holds(self.s, p))))
         {
-            p += char_len(self.s[p]);
+            p += char_len(self.s.get(p).copied().unwrap_or(0));
         }
         self.spend(p - from);
         p.min(self.lim() + usize::from(self.nl)).max(from)
@@ -73,7 +76,9 @@ impl Lexer<'_> {
     )]
     #[inline(always)]
     fn root_start(&self, p: usize) -> bool {
-        let b = self.s[p];
+        let Some(&b) = self.s.get(p) else {
+            return false;
+        };
         if b >= 0x80 || b.is_ascii_alphanumeric() || b == b'_' {
             return match b {
                 b'd' | b'D' | b'N' => true,

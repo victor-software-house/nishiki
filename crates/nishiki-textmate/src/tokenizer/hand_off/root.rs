@@ -79,7 +79,7 @@ impl RootQuery<'_> {
         } else {
             DocStart::Passed
         };
-        let root_list = self.grammar.rules[self.grammar.root].list;
+        let root_list = self.grammar.rules.get(self.grammar.root)?.list;
         let anchor_pos = anchor.unwrap_or(usize::MAX);
         self.scan_root_list(root_list, from, text_end, anchor_pos, allow_a)
     }
@@ -100,7 +100,9 @@ impl RootQuery<'_> {
                 if self.stopped || best == Some(pos) {
                     break;
                 }
-                let pat = self.grammar.rules[id].begin;
+                let Some(pat) = self.grammar.rules.get(id).map(|rule| rule.begin) else {
+                    continue;
+                };
                 if let Some(start) = self.probe_root(pat, pos, end, anchor, allow_a) {
                     best = Some(best.map_or(start, |prev| prev.min(start)));
                 }
@@ -112,7 +114,14 @@ impl RootQuery<'_> {
             if self.stopped || best == Some(pos) {
                 break;
             }
-            let pat = self.grammar.rules[scanner.rules[index]].begin;
+            let Some(pat) = scanner
+                .rules
+                .get(index)
+                .and_then(|&id| self.grammar.rules.get(id))
+                .map(|rule| rule.begin)
+            else {
+                continue;
+            };
             if let Some(start) = self.probe_root(pat, pos, end, anchor, allow_a) {
                 best = Some(best.map_or(start, |prev| prev.min(start)));
             }
@@ -244,7 +253,14 @@ impl RootQuery<'_> {
                 break;
             };
             for index in scanner.starting_with(byte, first) {
-                let pat = self.grammar.rules[scanner.rules[index]].begin;
+                let Some(pat) = scanner
+                    .rules
+                    .get(index)
+                    .and_then(|&id| self.grammar.rules.get(id))
+                    .map(|rule| rule.begin)
+                else {
+                    continue;
+                };
                 let Some(regex) = self.cells.regex(pat) else {
                     continue;
                 };

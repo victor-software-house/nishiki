@@ -98,23 +98,22 @@ impl Lexer<'_> {
             self.spend(1);
             return Some(to);
         }
-        let mut j = i + 1;
-        while j < self.lim() && is_name_byte(self.s[j]) {
-            j += 1;
-        }
+        let tail = self.s.get(i + 1..self.lim()).unwrap_or_default();
+        let j = i + 1 + tail.iter().take_while(|&&b| is_name_byte(b)).count();
         self.spend(j - i);
         self.x.word_run.set((i, j));
         Some(j)
     }
 
     /// The end of the run of ASCII letters and `_` from `i`: `[A-Z_a-z]*`.
-    fn letters_end(&self, mut i: usize) -> usize {
-        let from = i;
-        while i < self.lim() && (self.s[i].is_ascii_alphabetic() || self.s[i] == b'_') {
-            i += 1;
-        }
-        self.spend(i - from + 1);
-        i
+    fn letters_end(&self, i: usize) -> usize {
+        let tail = self.s.get(i..self.lim()).unwrap_or_default();
+        let n = tail
+            .iter()
+            .take_while(|&&b| b.is_ascii_alphabetic() || b == b'_')
+            .count();
+        self.spend(n + 1);
+        i + n
     }
 
     /// Whether the text at `i` is `word`.

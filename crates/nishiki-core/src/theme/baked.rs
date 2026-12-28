@@ -184,15 +184,17 @@ impl StaticTheme {
         for probe in 0..MAX_PROBE {
             let at = (home_slot + probe) & mask;
             let base = at.checked_mul(SLOT_BYTES)?;
-            let slot = slots.get(base..base + SLOT_BYTES)?;
-            let child = u16::from_le_bytes([slot[10], slot[11]]);
+            let &[h0, h1, h2, h3, h4, h5, h6, h7, p0, p1, c0, c1] =
+                slots.get(base..base + SLOT_BYTES)?
+            else {
+                return None;
+            };
+            let child = u16::from_le_bytes([c0, c1]);
             if child == EMPTY_SLOT_U16 {
                 return None;
             }
-            let slot_hash = u64::from_le_bytes([
-                slot[0], slot[1], slot[2], slot[3], slot[4], slot[5], slot[6], slot[7],
-            ]);
-            let slot_parent = u16::from_le_bytes([slot[8], slot[9]]);
+            let slot_hash = u64::from_le_bytes([h0, h1, h2, h3, h4, h5, h6, h7]);
+            let slot_parent = u16::from_le_bytes([p0, p1]);
             if slot_hash == hash && slot_parent == parent_u16 {
                 let child_idx = usize::from(child);
                 if self
@@ -213,36 +215,56 @@ impl StaticTheme {
     }
 
     fn node_part(&self, index: usize) -> Option<&'static str> {
-        let rec = self.node_slice(index)?;
-        self.string_ref(rec[0], rec[1], rec[2], rec[3])
+        let &[b0, b1, b2, len, ..] = self.node_slice(index)? else {
+            return None;
+        };
+        self.string_ref(b0, b1, b2, len)
     }
 
     fn node_rules(&self, index: usize) -> Option<(usize, usize)> {
-        let rec = self.node_slice(index)?;
-        let start = usize::from(u16::from_le_bytes([rec[4], rec[5]]));
-        let len = usize::from(u16::from_le_bytes([rec[6], rec[7]]));
+        let &[_, _, _, _, s0, s1, l0, l1] = self.node_slice(index)? else {
+            return None;
+        };
+        let start = usize::from(u16::from_le_bytes([s0, s1]));
+        let len = usize::from(u16::from_le_bytes([l0, l1]));
         Some((start, len))
     }
 
     fn rule(&self, index: usize) -> Option<PackedRule> {
         let rules = self.bytes.get(self.nodes_end..self.rules_end)?;
         let start = index.checked_mul(RULE_BYTES)?;
-        let rec = rules.get(start..start + RULE_BYTES)?;
+        let &[
+            ps0,
+            ps1,
+            parent_len,
+            flags,
+            fr,
+            fg,
+            fb,
+            fa,
+            bg_r,
+            bg_g,
+            bg_b,
+            bg_a,
+        ] = rules.get(start..start + RULE_BYTES)?
+        else {
+            return None;
+        };
         Some(PackedRule {
-            parent_start: usize::from(u16::from_le_bytes([rec[0], rec[1]])),
-            parent_len: usize::from(rec[2]),
-            flags: rec[3],
+            parent_start: usize::from(u16::from_le_bytes([ps0, ps1])),
+            parent_len: usize::from(parent_len),
+            flags,
             fg: Color {
-                r: rec[4],
-                g: rec[5],
-                b: rec[6],
-                a: rec[7],
+                r: fr,
+                g: fg,
+                b: fb,
+                a: fa,
             },
             bg: Color {
-                r: rec[8],
-                g: rec[9],
-                b: rec[10],
-                a: rec[11],
+                r: bg_r,
+                g: bg_g,
+                b: bg_b,
+                a: bg_a,
             },
         })
     }
@@ -250,8 +272,10 @@ impl StaticTheme {
     fn parent_str(&self, index: usize) -> Option<&'static str> {
         let parents = self.bytes.get(self.rules_end..self.parents_end)?;
         let start = index.checked_mul(PARENT_BYTES)?;
-        let rec = parents.get(start..start + PARENT_BYTES)?;
-        self.string_ref(rec[0], rec[1], rec[2], rec[3])
+        let &[b0, b1, b2, len] = parents.get(start..start + PARENT_BYTES)? else {
+            return None;
+        };
+        self.string_ref(b0, b1, b2, len)
     }
 
     fn string_ref(&self, b0: u8, b1: u8, b2: u8, len: u8) -> Option<&'static str> {

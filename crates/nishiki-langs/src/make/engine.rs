@@ -71,12 +71,14 @@ impl Hit {
 
     /// The match with a group `from..to` that adds `scope`, in slot `slot`.
     pub(super) fn capture(mut self, slot: usize, from: usize, to: usize, scope: S) -> Self {
-        self.captures[slot] = Some(Capture {
-            from,
-            to,
-            name: CaptureName::One(scope),
-            again: None,
-        });
+        if let Some(cell) = self.captures.get_mut(slot) {
+            *cell = Some(Capture {
+                from,
+                to,
+                name: CaptureName::One(scope),
+                again: None,
+            });
+        }
         self
     }
 
@@ -90,12 +92,14 @@ impl Hit {
         name: CaptureName,
         again: Option<Rule>,
     ) -> Self {
-        self.captures[slot] = Some(Capture {
-            from,
-            to,
-            name,
-            again,
-        });
+        if let Some(cell) = self.captures.get_mut(slot) {
+            *cell = Some(Capture {
+                from,
+                to,
+                name,
+                again,
+            });
+        }
         self
     }
 }
@@ -231,7 +235,7 @@ fn scan<const HALTING: bool>(
         if lexer.over_budget() {
             return None;
         }
-        if p >= lexer.lim() || lexer.s[p] & 0xc0 != 0x80 {
+        if lexer.s.get(p).is_none_or(|&b| b & 0xc0 != 0x80) {
             if let Some(end) = lexer.hit(Pattern::End, p) {
                 return Some((lexer.x.start, Pattern::End, end));
             }

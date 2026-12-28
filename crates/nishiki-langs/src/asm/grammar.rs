@@ -1733,6 +1733,22 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::Root => &table[0],
+            Self::CommentsAt1 => &table[1],
+            Self::CommentsAt2 => &table[2],
+            Self::PreprocessorAt0 => &table[3],
+            Self::PreprocessorAt1 => &table[4],
+            Self::PreprocessorAt1At1 => &table[5],
+            Self::PreprocessorAt1At2 => &table[6],
+            Self::PreprocessorAt2 => &table[7],
+            Self::PreprocessorFunctionsAt0 => &table[8],
+            Self::PreprocessorAt3 => &table[9],
+        }
+    }
 }
 
 impl rules::Tabled for Asm {
@@ -1748,11 +1764,7 @@ impl rules::Tabled for Asm {
 
         static TABLES: [OnceLock<rules::Tables<Asm>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

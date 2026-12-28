@@ -138,7 +138,7 @@ impl<G: CssLike> Lexer<'_, G> {
     /// `class` sees every byte of a character.
     fn skip_chars(&self, p: usize, class: impl Fn(u8) -> bool) -> usize {
         let mut i = p;
-        while i < self.lim() && class(self.s[i]) && self.space_at(i) == 0 {
+        while i < self.lim() && class(self.at(i)) && self.space_at(i) == 0 {
             i = self.char_end(i);
         }
         self.spend(i - p + 1);
@@ -315,15 +315,24 @@ impl<G: CssLike> Lexer<'_, G> {
         if self.wordish_before(p) || !matches!(self.at(p), b'U' | b'u') || self.at(p + 1) != b'+' {
             return None;
         }
+        let lim = self.lim();
         let first = p + 2;
-        let max = (first..first + 6)
-            .take_while(|&i| i < self.lim() && (self.s[i] == b'?' || self.s[i].is_ascii_hexdigit()))
+        let max = self
+            .s
+            .get(first..(first + 6).min(lim))
+            .unwrap_or_default()
+            .iter()
+            .take_while(|&&b| b == b'?' || b.is_ascii_hexdigit())
             .count();
         for n in (1..=max).rev() {
             let at = first + n;
-            if self.at(at) == b'-' && at < self.lim() {
-                let hex = (at + 1..at + 7)
-                    .take_while(|&i| i < self.lim() && self.s[i].is_ascii_hexdigit())
+            if self.at(at) == b'-' && at < lim {
+                let hex = self
+                    .s
+                    .get(at + 1..(at + 7).min(lim))
+                    .unwrap_or_default()
+                    .iter()
+                    .take_while(|b| b.is_ascii_hexdigit())
                     .count();
                 for k in (1..=hex).rev() {
                     let end = at + 1 + k;
@@ -386,7 +395,11 @@ impl<G: CssLike> Lexer<'_, G> {
         } else {
             return None;
         }
-        if matches!(self.at(end), b'E' | b'e') && self.s[end - 1].is_ascii_digit() {
+        if matches!(self.at(end), b'E' | b'e')
+            && end
+                .checked_sub(1)
+                .is_some_and(|i| self.at(i).is_ascii_digit())
+        {
             let exponent = end + 1 + usize::from(matches!(self.at(end + 1), b'+' | b'-'));
             if self.at(exponent).is_ascii_digit() {
                 end = digits(exponent);

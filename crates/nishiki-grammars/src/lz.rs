@@ -22,11 +22,10 @@ const MAX_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
 /// [`MAX_OUTPUT_BYTES`].
 #[must_use]
 pub(crate) fn decompress(src: &[u8]) -> Option<Vec<u8>> {
-    let header = src.get(..4)?;
-    let expected = usize::try_from(u32::from_le_bytes([
-        header[0], header[1], header[2], header[3],
-    ]))
-    .ok()?;
+    let &[h0, h1, h2, h3] = src.get(..4)? else {
+        return None;
+    };
+    let expected = usize::try_from(u32::from_le_bytes([h0, h1, h2, h3])).ok()?;
     if expected > MAX_OUTPUT_BYTES {
         return None;
     }
@@ -50,9 +49,11 @@ pub(crate) fn decompress(src: &[u8]) -> Option<Vec<u8>> {
         if pos == src.len() {
             break;
         }
-        let off_bytes = src.get(pos..pos.checked_add(2)?)?;
+        let &[o0, o1] = src.get(pos..pos.checked_add(2)?)? else {
+            return None;
+        };
         pos += 2;
-        let offset = usize::from(u16::from_le_bytes([off_bytes[0], off_bytes[1]]));
+        let offset = usize::from(u16::from_le_bytes([o0, o1]));
         if offset == 0 || offset > out.len() {
             return None;
         }

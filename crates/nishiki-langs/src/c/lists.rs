@@ -251,7 +251,9 @@ impl Table {
             }
             for b in 0..=u8::MAX {
                 if starts(p, b)
-                    && let Some(slot) = byte_sigs[usize::from(b)].get_mut(word)
+                    && let Some(slot) = byte_sigs
+                        .get_mut(usize::from(b))
+                        .and_then(|mask| mask.get_mut(word))
                 {
                     *slot |= bit;
                 }
@@ -260,8 +262,7 @@ impl Table {
         let mut signatures: Vec<Mask> = Vec::new();
         let mut sig_ids: IdMap<Mask, u8> = IdMap::default();
         let mut class_of = [0_u8; EOT + 1];
-        for (byte, class) in class_of.iter_mut().enumerate() {
-            let signature = byte_sigs[byte];
+        for (&signature, class) in byte_sigs.iter().zip(class_of.iter_mut()) {
             *class = if let Some(&id) = sig_ids.get(&signature) {
                 id
             } else {
@@ -284,7 +285,10 @@ impl Table {
                 }
             }
             for &signature in &signatures {
-                let key = array::from_fn(|word| signature[word] & allows[word]);
+                let key = array::from_fn(|word| {
+                    signature.get(word).copied().unwrap_or(0)
+                        & allows.get(word).copied().unwrap_or(0)
+                });
                 let id = if let Some(&id) = seen.get(&key) {
                     id
                 } else {

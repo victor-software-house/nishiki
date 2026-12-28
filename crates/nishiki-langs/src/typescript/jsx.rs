@@ -89,8 +89,11 @@ impl<const D: u8> Lexer<'_, D> {
     /// its start, its end and whether it is a component.
     fn tag_at(&self, i: usize) -> Option<(usize, usize, bool)> {
         let e = self.tag_run(i)?;
-        let html = self.bytes[i].is_ascii_lowercase()
-            && self.bytes[i..e]
+        let html = self.bytes.get(i).is_some_and(u8::is_ascii_lowercase)
+            && self
+                .bytes
+                .get(i..e)
+                .unwrap_or_default()
                 .iter()
                 .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit());
         Some((i, e, !html))

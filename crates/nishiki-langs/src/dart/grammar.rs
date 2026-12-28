@@ -818,6 +818,35 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::Root => &table[0],
+            Self::Directive => &table[1],
+            Self::StringsAt0 => &table[2],
+            Self::StringInterpAt1 => &table[3],
+            Self::ClassIdentifierWithOptionalFactoryMethodAt2 => &table[4],
+            Self::TypeArgs => &table[5],
+            Self::ClassIdentifierAt2 => &table[6],
+            Self::CommentsDocOldschool => &table[7],
+            Self::CommentsBlock => &table[8],
+            Self::DartdocAt1 => &table[9],
+            Self::DartdocCodeblockTriple => &table[10],
+            Self::DartdocAt2 => &table[11],
+            Self::DartdocCodeblockBlock => &table[12],
+            Self::CommentsDoc => &table[13],
+            Self::Nested0 => &table[14],
+            Self::StringsAt1 => &table[15],
+            Self::StringsAt2 => &table[16],
+            Self::StringsAt3 => &table[17],
+            Self::StringsAt4 => &table[18],
+            Self::StringsAt5 => &table[19],
+            Self::StringsAt6 => &table[20],
+            Self::StringsAt7 => &table[21],
+            Self::ExpressionAt5 => &table[22],
+        }
+    }
 }
 
 impl rules::Tabled for Dart {
@@ -833,11 +862,7 @@ impl rules::Tabled for Dart {
 
         static TABLES: [OnceLock<rules::Tables<Dart>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

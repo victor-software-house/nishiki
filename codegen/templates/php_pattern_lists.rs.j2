@@ -20,7 +20,10 @@ impl Pattern {
             super::words::Table::{{ table.name }} => &{{ table.upper }}_LISTS,
 {%- endfor %}
         };
-        lists[usize::from(list)]
+        lists
+            .get(usize::from(list))
+            .copied()
+            .unwrap_or(Self::{{ first_pattern }})
     }
 }
 {% for table in tables %}

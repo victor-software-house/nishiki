@@ -59,7 +59,7 @@ impl<const D: u8> Lexer<'_, D> {
 
     pub(crate) fn expression_without_identifiers(&mut self, p: usize) -> Option<usize> {
         let b = self.byte(p);
-        let mask = EXPR_MASK[usize::from(b)];
+        let mask = EXPR_MASK.get(usize::from(b)).copied().unwrap_or(0);
         let string_ready = b == b'\'' || b == b'"' || self.has_backtick_after(p);
         let string_mask = if string_ready { mask } else { mask & !E_STRING };
         let call_mask = if self.has_open_after(p) { mask } else { mask & !E_CALL };

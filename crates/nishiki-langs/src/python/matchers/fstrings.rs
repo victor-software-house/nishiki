@@ -55,7 +55,10 @@ impl Lexer<'_> {
             | FstringPattern::FstringTerminatorSingleTailAt2 => {
                 const SPEC_END: [bool; 256] = byte_table(b"%EFGXbcdefgnosx");
                 (p < self.lim()
-                    && SPEC_END[usize::from(self.at(p))]
+                    && SPEC_END
+                        .get(usize::from(self.at(p)))
+                        .copied()
+                        .unwrap_or(false)
                     && self.at(p + 1) == b'}'
                     && p + 1 < self.lim())
                 .then_some(p + 1)

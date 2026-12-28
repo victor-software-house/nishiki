@@ -615,6 +615,28 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::CommentsAt0 => &table[0],
+            Self::CommentsAt1 => &table[1],
+            Self::OptionStmt => &table[2],
+            Self::SubMsgOption => &table[3],
+            Self::Kv => &table[4],
+            Self::Message => &table[5],
+            Self::Reserved => &table[6],
+            Self::Enum => &table[7],
+            Self::EnumAt3 => &table[8],
+            Self::FieldOptions => &table[9],
+            Self::Service => &table[10],
+            Self::Method => &table[11],
+            Self::Oneof => &table[12],
+            Self::Field => &table[13],
+            Self::Mapfield => &table[14],
+            Self::Root => &table[15],
+        }
+    }
 }
 
 impl rules::Tabled for Proto {
@@ -630,11 +652,7 @@ impl rules::Tabled for Proto {
 
         static TABLES: [OnceLock<rules::Tables<Proto>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

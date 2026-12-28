@@ -232,11 +232,14 @@ impl Lexer<'_> {
 
     fn ahead_qualifier_end(&self, pos: usize) -> bool {
         let end = self.skip_space(pos);
-        let breaks = self.s[pos.min(self.lim())..end.min(self.lim())]
+        let breaks = self
+            .s
+            .get(pos.min(self.lim())..end.min(self.lim()))
+            .unwrap_or_default()
             .iter()
             .any(|&b| b == b'\n' || b == b'\r');
         let virtual_break = self.nl && end > self.lim() && pos <= self.lim();
-        breaks || virtual_break || (end < self.lim() && matches!(self.s[end], b';' | b'=' | b'{'))
+        breaks || virtual_break || (end < self.lim() && matches!(self.at(end), b';' | b'=' | b'{'))
     }
 
     /// `(?:[\&*]GAP)*[\&*]` from `pos`, with at least `min` repetitions before

@@ -37,12 +37,12 @@ impl Lexer<'_> {
         let word = self.text(i, end);
         let len = word.len();
         let &first = word.first()?;
-        let tail = word[len - 1];
+        let &tail = word.last()?;
         list.iter()
             .any(|&cand| {
                 cand.len() == len
-                    && cand[0] == first
-                    && cand[len - 1] == tail
+                    && cand.first() == Some(&first)
+                    && cand.last() == Some(&tail)
                     && bytes::same(cand, word)
             })
             .then_some(end)

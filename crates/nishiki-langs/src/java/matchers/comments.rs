@@ -111,7 +111,12 @@ impl Lexer<'_> {
             if let Some(h) = found
                 && let Some(end) = self.link_member(h + 1)
             {
-                let close = self.s[end..self.lim()].iter().position(|&b| b == b'}')?;
+                let close = self
+                    .s
+                    .get(end..self.lim())
+                    .unwrap_or_default()
+                    .iter()
+                    .position(|&b| b == b'}')?;
                 self.capture(1, p + 1, tag_end);
                 if h > first {
                     self.capture(2, first, h);
@@ -135,10 +140,13 @@ impl Lexer<'_> {
         if self.at(open) != b'(' {
             return None;
         }
-        let close = self.s[open + 1..self.lim()]
+        let close = self
+            .s
+            .get(open + 1..self.lim())
+            .unwrap_or_default()
             .iter()
             .position(|&b| b == b'(' || b == b')')?;
         let at = open + 1 + close;
-        (self.s[at] == b')').then_some(at + 1)
+        (self.s.get(at) == Some(&b')')).then_some(at + 1)
     }
 }

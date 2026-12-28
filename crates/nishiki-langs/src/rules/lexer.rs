@@ -453,7 +453,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
             }
             let low = self.low.min(self.frames.len());
             let handed_over = self.embedding && self.yielded.is_some();
-            for frame in &mut self.frames[low..] {
+            for frame in self.frames.get_mut(low..).unwrap_or_default() {
                 frame.anchor = None;
                 if !handed_over {
                     frame.enter = None;
@@ -467,8 +467,10 @@ impl<'a, G: Grammar> Lexer<'a, G> {
             }
             mem::swap(&mut self.frames, &mut self.scratch.resume_frames);
         }
-        if self.dirty {
-            self.captures[..G::GROUPS].fill(None);
+        if self.dirty
+            && let Some(captures) = self.captures.get_mut(..G::GROUPS)
+        {
+            captures.fill(None);
         }
         self.scratch.frames = self.frames;
         self.scratch.spans = self.spans;

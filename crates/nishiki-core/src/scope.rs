@@ -138,12 +138,12 @@ impl<S, const N: usize> Keyed<[S; N]> {
     #[must_use]
     pub const fn new(list: [S; N], codes: [u16; N]) -> Self {
         let mut key: u16 = 0;
-        let mut i = 0;
-        while i < N {
+        let mut rest = codes.as_slice();
+        while let Some((&code, tail)) = rest.split_first() {
             key = key
                 .wrapping_mul(KEY_STEP)
-                .wrapping_add(codes[i].wrapping_add(1));
-            i += 1;
+                .wrapping_add(code.wrapping_add(1));
+            rest = tail;
         }
         Self { key, list }
     }

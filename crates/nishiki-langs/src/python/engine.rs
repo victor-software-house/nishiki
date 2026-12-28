@@ -114,7 +114,7 @@ impl Lexer<'_> {
     /// A lookahead for it then asks one question, however many positions it
     /// is tried at.
     pub(crate) fn last(&self, what: Ahead) -> Option<usize> {
-        let slot = &self.x.ahead[what.slot()];
+        let slot = self.x.ahead.get(what.slot())?;
         match slot.get() {
             Seen::At(place) => return Some(place),
             Seen::Absent => return None,
@@ -138,7 +138,9 @@ impl Lexer<'_> {
     /// The first position from `from` where one of `stops` stands.
     /// It is the end of the line when none does.
     pub(crate) fn next_stop(&self, from: usize, stops: Stops) -> usize {
-        let slot = &self.x.stops[stops.slot()];
+        let Some(slot) = self.x.stops.get(stops.slot()) else {
+            return self.s.len();
+        };
         let (start, answer) = slot.get();
         if start <= from && from <= answer {
             return answer;

@@ -103,13 +103,13 @@ impl Lexer<'_> {
 
     /// `D(?:D|SEP)*`, and where the last separator in it is.
     fn digit_run_sep(&self, start: usize, digits: Digits) -> Option<(usize, Option<usize>)> {
-        if start >= self.lim() || !digits.takes(self.s[start]) {
+        if start >= self.lim() || !digits.takes(self.at(start)) {
             return None;
         }
         let mut end = start + 1;
         let mut last = None;
-        while end < self.lim() {
-            if digits.takes(self.s[end]) {
+        for &b in self.s.get(start + 1..self.lim()).unwrap_or_default() {
+            if digits.takes(b) {
                 end += 1;
             } else if self.separator(end) {
                 last = Some(end);
@@ -130,7 +130,7 @@ impl Lexer<'_> {
     fn suffix_ends(&self, pos: usize, suffix: Suffix) -> Few<usize, 4> {
         let mut tried = Few::<usize, 4>::new();
         if pos < self.lim() {
-            let b = self.s[pos];
+            let b = self.at(pos);
             match suffix {
                 Suffix::Float => {
                     if matches!(b, b'F' | b'L' | b'f' | b'l') {
@@ -177,7 +177,7 @@ impl Lexer<'_> {
     /// `(?<!')([Ee])(\+?)(-?)([0-9](?:[0-9]|(?<=\h)'(?=\h))*)`: where the
     /// exponent at `pos` ends, and its groups' extents.
     fn exponent_at(&self, pos: usize, letters: &[u8]) -> Option<(usize, [(usize, usize); 4])> {
-        if pos >= self.lim() || self.prev(pos) == Some(b'\'') || !letters.contains(&self.s[pos]) {
+        if pos >= self.lim() || self.prev(pos) == Some(b'\'') || !letters.contains(&self.at(pos)) {
             return None;
         }
         let mut at = pos + 1;
@@ -224,8 +224,8 @@ impl Lexer<'_> {
         let int = if shape.digits == Digits::Octal {
             let mut end = pos;
             let mut last = None;
-            while end < self.lim() {
-                if Digits::Octal.takes(self.s[end]) {
+            for &b in self.s.get(pos..self.lim()).unwrap_or_default() {
+                if Digits::Octal.takes(b) {
                     end += 1;
                 } else if self.separator(end) {
                     last = Some(end);

@@ -123,9 +123,10 @@ impl Lexer<'_> {
         let mut ends = mem::take(&mut self.ends);
         ends.clear();
         let mut e = w;
-        while e < self.lim {
+        while e < self.lim
+            && let Some(&b) = self.s.get(e)
+        {
             self.spend(1);
-            let b = self.s[e];
             if b == b'\\' {
                 if e + 1 >= self.lim {
                     break;
@@ -251,8 +252,8 @@ impl Lexer<'_> {
         if self.at(p) != b'(' || !self.avail(p) {
             return None;
         }
-        let after_in = p >= 3 && matches!(&self.s[p - 3..p], b" in" | b"\tin");
-        let after_pair = p >= 2 && &self.s[p - 2..p] == b";;";
+        let after_in = p >= 3 && matches!(self.s.get(p - 3..p), Some(b" in" | b"\tin"));
+        let after_pair = p >= 2 && self.s.get(p - 2..p) == Some(b";;");
         if !(self.prev(p).is_some_and(is_blank) || after_in || after_pair) {
             return None;
         }
@@ -264,8 +265,8 @@ impl Lexer<'_> {
     pub(in crate::shell) fn match_case_char(&mut self, p: usize) -> Option<usize> {
         if p >= self.lim
             || matches!(
-                self.s[p],
-                b'\t' | b' ' | b')' | b'*' | b'?' | b'@' | b'[' | b'|'
+                self.s.get(p),
+                None | Some(b'\t' | b' ' | b')' | b'*' | b'?' | b'@' | b'[' | b'|')
             )
         {
             return None;
@@ -466,12 +467,14 @@ impl Lexer<'_> {
             return None;
         }
         let d0 = self.blanks(b + 1);
-        let mut e = d0;
-        while e < self.lim && !matches!(self.s[e], b'"' | b'\'') {
-            self.spend(1);
-            e += 1;
-        }
-        if e == d0 || e >= self.lim || self.s[e] != quote {
+        let rest = self.s.get(d0..self.lim).unwrap_or_default();
+        let run = rest
+            .iter()
+            .take_while(|&&ch| !matches!(ch, b'"' | b'\''))
+            .count();
+        self.spend(run);
+        let e = d0 + run;
+        if e == d0 || rest.get(run) != Some(&quote) {
             return None;
         }
         self.set_delimiter(d0, e)?;
@@ -512,9 +515,13 @@ impl Lexer<'_> {
         }
         if !self.avail(e) {
             self.spend(e - d0);
-            e = (d0 + 1..e)
-                .rev()
-                .find(|&k| matches!(self.s[k], b'&' | b';' | b'<'))?;
+            let rel = self
+                .s
+                .get(d0 + 1..e)
+                .unwrap_or_default()
+                .iter()
+                .rposition(|&b| matches!(b, b'&' | b';' | b'<'))?;
+            e = d0 + 1 + rel;
         }
         self.set_delimiter(d0, e)?;
         self.span(p, a, scopes![S::KeywordOperatorHeredoc]);

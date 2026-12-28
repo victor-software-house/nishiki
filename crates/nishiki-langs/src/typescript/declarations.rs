@@ -104,7 +104,7 @@ const DECL_MASK: [u32; 256] = Bytes::mask_table(&[
 impl<const D: u8> Lexer<'_, D> {
     pub(crate) fn statements(&mut self, p: usize) -> Option<usize> {
         let b = self.byte(p);
-        let mask = STMT_MASK[usize::from(b)];
+        let mask = STMT_MASK.get(usize::from(b)).copied().unwrap_or(0);
         let string_ready = b == b'\'' || b == b'"' || self.has_backtick_after(p);
         let string_mask = if string_ready { mask } else { mask & !S_STRING };
         self.when(mask, S_DECL, "s.declaration", p, Self::declaration)
@@ -127,7 +127,10 @@ impl<const D: u8> Lexer<'_, D> {
     }
 
     pub(crate) fn declaration(&mut self, p: usize) -> Option<usize> {
-        let mask = DECL_MASK[usize::from(self.byte(p))];
+        let mask = DECL_MASK
+            .get(usize::from(self.byte(p)))
+            .copied()
+            .unwrap_or(0);
         if !cfg!(debug_assertions) && mask == 0 {
             return None;
         }

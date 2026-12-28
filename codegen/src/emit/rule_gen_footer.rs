@@ -145,15 +145,16 @@ pub(super) fn write_rg_starts(
     )
 }
 
-/// Writes `Rule::code`, `Rule::from_code`, `impl rules::Tabled` (including
-/// `BASE_SLOTS` for `BaseSlots::Used`), and the `GROUPS` assertion.
+/// Writes `Rule::code`, `Rule::from_code`, `Rule::slot`, `impl rules::Tabled`
+/// (including `BASE_SLOTS` for `BaseSlots::Used`), and the `GROUPS` assertion.
 pub(super) fn write_rg_codes_and_groups(
     out: &mut String,
     spec: &RuleGenSpec,
     base_slots: BaseSlots,
     max_group: usize,
+    rule_ids: &[&str],
 ) -> Result<(), Error> {
-    write_rule_codes_impl(out, spec.engine, spec.table, base_slots)?;
+    write_rule_codes_impl(out, spec.engine, spec.table, base_slots, rule_ids)?;
     out.push('\n');
     write_groups_assert_const(out, max_group + 1, spec.engine, After::Nothing)
 }

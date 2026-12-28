@@ -159,7 +159,7 @@ impl Lexer<'_> {
         let offset = rest.iter().position(|&b| matches!(b, b'(' | b')'));
         self.spend(offset.unwrap_or(rest.len()) + 1);
         let close = open + 1 + offset?;
-        if self.s[close] != b')' {
+        if self.s.get(close) != Some(&b')') {
             return None;
         }
         let brace = self

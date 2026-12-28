@@ -69,6 +69,18 @@ impl Scratch {
     }
 }
 
+const EMPTY_FRAME: Frame = Frame {
+    rule: Rule::Root,
+    enter: None,
+    anchor: None,
+    name: 0,
+    content: 0,
+    state: arena::ROOT,
+    carried: 0,
+    no_inject: false,
+    injection: Injection::ShutOut,
+};
+
 impl Lexer<'_> {
     /// Gives the frames' buffer back to the scratch for the next line.
     /// Where an HTML lexer that ran inside this one gave its own back first,
@@ -84,7 +96,7 @@ impl Lexer<'_> {
     }
 
     pub(in crate::html) fn top(&self) -> &Frame {
-        &self.frames[self.frames.len() - 1]
+        self.frames.last().unwrap_or(&EMPTY_FRAME)
     }
 
     /// Pushes `rule` on the stack, with the scopes of its name and content.
@@ -161,7 +173,10 @@ impl Lexer<'_> {
             self.blade_base(top_rule, state, content)
         };
         let injection = if parent == Injection::ShutOut
-            && self.frames[0].carried == state::ROOT_BLADE_HEREDOC_SEALED
+            && self
+                .frames
+                .first()
+                .is_some_and(|root| root.carried == state::ROOT_BLADE_HEREDOC_SEALED)
         {
             Injection::ShutOut
         } else {
@@ -189,20 +204,23 @@ impl Lexer<'_> {
     /// Whether `rule`, opened last above frame `before`, repeats a rule that
     /// opened at the same position without advancing.
     pub(super) fn loops_below(&self, before: usize, rule: Rule) -> bool {
-        let mut i = before;
-        loop {
-            let frame = &self.frames[i];
+        let last = self.frames.len().saturating_sub(1);
+        for (i, frame) in self
+            .frames
+            .get(..=before)
+            .unwrap_or_default()
+            .iter()
+            .enumerate()
+            .rev()
+        {
             if frame.enter != Some(self.pos) {
                 return false;
             }
-            if frame.rule == rule && i != self.frames.len() - 1 {
+            if frame.rule == rule && i != last {
                 return true;
             }
-            if i == 0 {
-                return false;
-            }
-            i -= 1;
         }
+        false
     }
 
     /// Keeps `inner` as the innermost rule's carried value.
@@ -210,7 +228,12 @@ impl Lexer<'_> {
     /// It lasts for the rest of the line or the next one.
     pub(super) fn keep_inner(&mut self, inner: u32) {
         let top = *self.top();
-        let parent = self.frames[self.frames.len() - 2].state;
+        let parent = self
+            .frames
+            .len()
+            .checked_sub(2)
+            .and_then(|i| self.frames.get(i))
+            .map_or(arena::ROOT, |frame| frame.state);
         let state = self
             .arena
             .push(parent, top.rule.code(), inner, top.content)
@@ -218,8 +241,9 @@ impl Lexer<'_> {
                 self.report.record(Limit::Nodes);
                 top.state
             });
-        let last = self.frames.len() - 1;
-        self.frames[last].state = state;
+        if let Some(last) = self.frames.last_mut() {
+            last.state = state;
+        }
     }
 }
 

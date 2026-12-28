@@ -74,18 +74,24 @@ pub(super) fn stable_boundary(
     }
 
     let mut idx = tokens.len() - 1;
-    let last_text = text.get(last_start..tokens[idx].end()).unwrap_or_default();
+    let last_text = tokens
+        .get(idx)
+        .and_then(|tok| text.get(last_start..tok.end()))
+        .unwrap_or_default();
     let mut can_take_ident = !is_identifier_like(last_text);
     while idx > 0 {
         let prev_idx = idx - 1;
+        let Some(&prev_tok) = tokens.get(prev_idx) else {
+            break;
+        };
         let prev_start = token_start(tokens, prev_idx);
-        let prev_end = tokens[prev_idx].end();
+        let prev_end = prev_tok.end();
         let prev_text = text.get(prev_start..prev_end).unwrap_or_default();
         if prev_text.is_empty() {
             idx = prev_idx;
             continue;
         }
-        if is_string_or_comment_body(tokens[prev_idx], prev_text, store) {
+        if is_string_or_comment_body(prev_tok, prev_text, store) {
             break;
         }
         if is_horizontal_blank(prev_text) {
@@ -335,8 +341,7 @@ fn unclosed_markdown_inline(text: &str) -> Option<usize> {
         .take_while(|&&byte| byte == b' ')
         .count();
     let mut i = 0;
-    while i < bytes.len() {
-        let byte = bytes[i];
+    while let Some(&byte) = bytes.get(i) {
         if byte == b'\\' && code_open.is_none() {
             i += 2;
             continue;

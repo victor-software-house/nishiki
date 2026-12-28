@@ -20,7 +20,7 @@ impl Lexer<'_> {
         if p >= self.lim() {
             return None;
         }
-        match self.s[p] {
+        match self.s.get(p).copied().unwrap_or(0) {
             b',' => {
                 self.capture(1, p, p + 1);
                 Some(p + 1)
@@ -35,7 +35,7 @@ impl Lexer<'_> {
         if p >= self.lim() {
             return None;
         }
-        match self.s[p] {
+        match self.s.get(p).copied().unwrap_or(0) {
             b'}' => {
                 self.capture(1, p, p + 1);
                 Some(p + 1)
@@ -76,7 +76,7 @@ impl Lexer<'_> {
         if p >= self.lim() {
             return None;
         }
-        match self.s[p] {
+        match self.s.get(p).copied().unwrap_or(0) {
             b'|' => {
                 self.capture(1, p, p + 1);
                 Some(p + 1)

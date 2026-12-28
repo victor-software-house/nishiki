@@ -47,24 +47,38 @@ impl Captures {
             u32::try_from(end).unwrap_or(u32::MAX),
         );
         let mut at = self.len;
-        while at > 0 && self.groups[at - 1].0 > group {
-            self.groups[at] = self.groups[at - 1];
-            at -= 1;
+        while let Some(prev_idx) = at.checked_sub(1) {
+            let Some(&prev) = self.groups.get(prev_idx) else {
+                break;
+            };
+            if prev.0 <= group {
+                break;
+            }
+            if let Some(slot) = self.groups.get_mut(at) {
+                *slot = prev;
+            }
+            at = prev_idx;
         }
-        self.groups[at] = (group, start, end);
+        if let Some(slot) = self.groups.get_mut(at) {
+            *slot = (group, start, end);
+        }
         self.len += 1;
     }
 
     /// The numbered groups that took part, in order.
     pub(crate) fn iter(&self) -> impl Iterator<Item = (usize, (usize, usize))> + '_ {
-        self.groups[..self.len].iter().map(|&(index, start, end)| {
-            (
-                usize::from(index),
+        self.groups
+            .get(..self.len)
+            .unwrap_or_default()
+            .iter()
+            .map(|&(index, start, end)| {
                 (
-                    usize::try_from(start).unwrap_or(usize::MAX),
-                    usize::try_from(end).unwrap_or(usize::MAX),
-                ),
-            )
-        })
+                    usize::from(index),
+                    (
+                        usize::try_from(start).unwrap_or(usize::MAX),
+                        usize::try_from(end).unwrap_or(usize::MAX),
+                    ),
+                )
+            })
     }
 }

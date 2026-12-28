@@ -247,7 +247,7 @@ impl Lexer<'_> {
             Rx::CommentsAt0At2 => self.doc_tag(p, &[b"a", b"em", b"e"]),
             Rx::GccAttributes => self.gcc_attribute(p),
             Rx::ConstructorInlineEnd => (self.after_close(p)
-                || (p < self.lim() && b"];=>[".contains(&self.s[p])))
+                || (p < self.lim() && b"];=>[".contains(&self.at(p))))
             .then_some(p),
             Rx::TemplateDefinition => self.template_angle(p),
             Rx::CommentsAt1 => self.doc_block_one(p),

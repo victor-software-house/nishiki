@@ -180,7 +180,7 @@ impl<'a> Lexer<'a> {
     fn blank_at(&self, i: usize) -> usize {
         match self.s.get(i) {
             Some(&b) if b < 0xc2 => usize::from(b == b' ' || b == b'\t'),
-            Some(_) => space::len(&self.s[i..]),
+            Some(_) => space::len(self.s.get(i..).unwrap_or_default()),
             None => 0,
         }
     }
@@ -296,11 +296,11 @@ impl<'a> Lexer<'a> {
     /// Whether a `#` at `p` starts a comment.
     /// The grammar does not take a comment whose text contains a tab.
     fn comment_at(&self, p: usize) -> bool {
-        self.s[p] == b'#'
+        self.at(p) == b'#'
             && if p == 0 {
                 self.text_start == TextStart::Line
             } else {
-                is_blank(self.s[p - 1])
+                self.s.get(p - 1).is_some_and(|&b| is_blank(b))
             }
             && self.last_tab.is_none_or(|tab| tab < p)
     }
@@ -334,7 +334,7 @@ impl<'a> Lexer<'a> {
     /// Whether the block step at `p` emits text with no scope of its own: a
     /// byte no rule of the grammar takes there.
     fn bare_at(&self, p: usize) -> bool {
-        match self.s[p] {
+        match self.at(p) {
             b'#' => !self.comment_at(p),
             b'%' => !(p == 0 && self.text_start == TextStart::Line),
             b',' | b']' | b'}' | b'@' | b'`' => true,
@@ -355,7 +355,7 @@ impl<'a> Lexer<'a> {
     )]
     #[inline(always)]
     fn block_step(&mut self, p: usize) -> usize {
-        let b = self.s[p];
+        let b = self.at(p);
         if self.blank_at(p) > 0 {
             return self.skip_blanks(p);
         }

@@ -369,7 +369,7 @@ impl Lexer<'_> {
 
     /// `` [^\t\n "$\&-);<>\\`|] ``: one character of unquoted text.
     pub(in crate::shell) fn match_unquoted(&mut self, p: usize) -> Option<usize> {
-        if p >= self.lim || !is_unquoted(self.s[p]) {
+        if p >= self.lim || !self.s.get(p).copied().is_some_and(is_unquoted) {
             return None;
         }
         let e = self.char_end(p);
@@ -735,9 +735,10 @@ impl Lexer<'_> {
         }
         let w = self.skip_space(p + 3);
         let mut e = w;
-        while e < self.lim {
+        while e < self.lim
+            && let Some(&b) = self.s.get(e)
+        {
             self.spend(1);
-            let b = self.s[e];
             if b == b'\\' {
                 if e + 1 >= self.lim {
                     break;

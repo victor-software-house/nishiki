@@ -656,6 +656,24 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::Import => &table[0],
+            Self::CommentLine => &table[1],
+            Self::CommentBlock => &table[2],
+            Self::CommentJavadocAt0 => &table[3],
+            Self::Package => &table[4],
+            Self::AnnotationSiteList => &table[5],
+            Self::AnnotationSite => &table[6],
+            Self::String => &table[7],
+            Self::StringEscapeBracketed => &table[8],
+            Self::StringMultiline => &table[9],
+            Self::Character => &table[10],
+            Self::Root => &table[11],
+        }
+    }
 }
 
 impl rules::Tabled for Kotlin {
@@ -671,11 +689,7 @@ impl rules::Tabled for Kotlin {
 
         static TABLES: [OnceLock<rules::Tables<Kotlin>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

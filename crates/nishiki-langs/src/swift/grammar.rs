@@ -5352,6 +5352,154 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    #[expect(clippy::too_many_lines, reason = "a generated table")]
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::CompilerControlAt0 => &table[0],
+            Self::CompilerControlAt1 => &table[1],
+            Self::CompilerControlAt1At5 => &table[2],
+            Self::CompilerControlAt1At6 => &table[3],
+            Self::Nested0 => &table[4],
+            Self::Nested1 => &table[5],
+            Self::Nested1At0 => &table[6],
+            Self::LiteralsStringAt0 => &table[7],
+            Self::LiteralsStringStringGutsAt2 => &table[8],
+            Self::DeclarationsFunction => &table[9],
+            Self::CommentsAt1 => &table[10],
+            Self::CommentsNested => &table[11],
+            Self::CommentsAt2 => &table[12],
+            Self::CommentsAt3 => &table[13],
+            Self::CommentsAt5 => &table[14],
+            Self::CommentsAt5At0 => &table[15],
+            Self::CommentsAt5At1 => &table[16],
+            Self::CommentsAt5At2 => &table[17],
+            Self::DeclarationsGenericParameterClause => &table[18],
+            Self::DeclarationsGenericWhereClause => &table[19],
+            Self::DeclarationsGenericWhereClauseRequirementList => &table[20],
+            Self::AttributesAt0 => &table[21],
+            Self::AttributesAt0At1 => &table[22],
+            Self::AttributesAt0At2 => &table[23],
+            Self::LiteralsStringAt1 => &table[24],
+            Self::LiteralsStringRawStringGutsAt2 => &table[25],
+            Self::Nested2 => &table[26],
+            Self::DeclarationsFunctionInitializer => &table[27],
+            Self::DeclarationsParameterClause => &table[28],
+            Self::DeclarationsParameterListAt2 => &table[29],
+            Self::AttributesAt1 => &table[30],
+            Self::AttributesAt2 => &table[31],
+            Self::AttributesAt2At0 => &table[32],
+            Self::CodeBlock => &table[33],
+            Self::DeclarationsFunctionSubscript => &table[34],
+            Self::DeclarationsFunctionResult => &table[35],
+            Self::DeclarationsAvailableTypesTupleType => &table[36],
+            Self::DeclarationsAvailableTypesCollectionType => &table[37],
+            Self::DeclarationsGenericArgumentClause => &table[38],
+            Self::DeclarationsAvailableTypesCollectionTypeAt4 => &table[39],
+            Self::DeclarationsFunctionSubscriptAt6 => &table[40],
+            Self::DeclarationsTypedVariableDeclaration => &table[41],
+            Self::DeclarationsImport => &table[42],
+            Self::DeclarationsImportAt0 => &table[43],
+            Self::Nested3 => &table[44],
+            Self::DeclarationsImportAt0At4 => &table[45],
+            Self::DeclarationsOperator => &table[46],
+            Self::DeclarationsOperatorSwift2 => &table[47],
+            Self::Nested4 => &table[48],
+            Self::DeclarationsPrecedencegroup => &table[49],
+            Self::DeclarationsPrecedencegroupAt0 => &table[50],
+            Self::DeclarationsProtocolProtocol => &table[51],
+            Self::DeclarationsInheritanceClause => &table[52],
+            Self::DeclarationsInheritanceClauseAt0 => &table[53],
+            Self::DeclarationsInheritanceClauseMoreTypes => &table[54],
+            Self::DeclarationsInheritanceClauseInheritedType => &table[55],
+            Self::Nested5 => &table[56],
+            Self::DeclarationsTypeIdentifier => &table[57],
+            Self::DeclarationsTypeIdentifierAt0 => &table[58],
+            Self::DeclarationsInheritanceClauseAt1 => &table[59],
+            Self::DeclarationsProtocolProtocolAt3 => &table[60],
+            Self::DeclarationsProtocolProtocolMethod => &table[61],
+            Self::DeclarationsProtocolProtocolMethodAt6 => &table[62],
+            Self::DeclarationsTypeAt0Class => &table[63],
+            Self::DeclarationsTypeAt0ClassAt4 => &table[64],
+            Self::DeclarationsTypeAt0Struct => &table[65],
+            Self::DeclarationsTypeAt0StructAt4 => &table[66],
+            Self::DeclarationsTypeAt0Actor => &table[67],
+            Self::DeclarationsTypeAt0ActorAt4 => &table[68],
+            Self::DeclarationsTypeEnumEnum => &table[69],
+            Self::DeclarationsTypeEnumEnumAt4 => &table[70],
+            Self::DeclarationsTypeEnumEnumCaseClause => &table[71],
+            Self::DeclarationsTypeEnumEnumCase => &table[72],
+            Self::DeclarationsTypeEnumAssociatedValues => &table[73],
+            Self::DeclarationsTypeEnumAssociatedValuesAt1 => &table[74],
+            Self::DeclarationsTypeEnumAssociatedValuesAt2 => &table[75],
+            Self::DeclarationsTypeEnumAssociatedValuesAt3 => &table[76],
+            Self::DeclarationsTypeEnumRawValueAssignment => &table[77],
+            Self::LiteralsStringAt2 => &table[78],
+            Self::LiteralsStringAt3 => &table[79],
+            Self::LiteralsStringAt4 => &table[80],
+            Self::LiteralsStringAt5 => &table[81],
+            Self::LiteralsAt7 => &table[82],
+            Self::LiteralsRegularExpressionLiteralAt0 => &table[83],
+            Self::LiteralsRegularExpressionLiteralQuote => &table[84],
+            Self::LiteralsRegularExpressionLiteralRegexGutsAt1 => &table[85],
+            Self::LiteralsRegularExpressionLiteralRegexGutsAt2 => &table[86],
+            Self::LiteralsRegularExpressionLiteralCustomCharClassAt0 => &table[87],
+            Self::LiteralsRegularExpressionLiteralGroupOrConditionalAt0 => &table[88],
+            Self::LiteralsRegularExpressionLiteralGroupOrConditionalAt1 => &table[89],
+            Self::LiteralsRegularExpressionLiteralGroupOrConditionalAt2 => &table[90],
+            Self::Nested6 => &table[91],
+            Self::OperatorsAt1 => &table[92],
+            Self::Nested7 => &table[93],
+            Self::Nested8 => &table[94],
+            Self::Nested9 => &table[95],
+            Self::Nested10 => &table[96],
+            Self::Nested11 => &table[97],
+            Self::Nested12 => &table[98],
+            Self::BuiltinGlobalFunctionsAt0 => &table[99],
+            Self::Nested13 => &table[100],
+            Self::Nested14 => &table[101],
+            Self::ConditionalsAt0 => &table[102],
+            Self::ConditionalsAt1 => &table[103],
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityCondition =>
+                &table[104],
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt0 =>
+                &table[105],
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt1 =>
+                &table[106],
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt1 =>
+                &table[107],
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt2 =>
+                &table[108],
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesSubscriptExpression =>
+                &table[109],
+            Self::Nested15 => &table[110],
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesParenthesizedExpression =>
+                &table[111],
+            Self::DeclarationsTypeEnumMoreCases => &table[112],
+            Self::DeclarationsExtensionExtension => &table[113],
+            Self::DeclarationsExtensionExtensionAt0 => &table[114],
+            Self::DeclarationsExtensionExtensionAt4 => &table[115],
+            Self::DeclarationsTypealias => &table[116],
+            Self::DeclarationsTypealiasAt0 => &table[117],
+            Self::DeclarationsTypealiasAssignment => &table[118],
+            Self::DeclarationsMacro => &table[119],
+            Self::DeclarationsProtocolProtocolInitializer => &table[120],
+            Self::DeclarationsProtocolProtocolInitializerAt5 => &table[121],
+            Self::DeclarationsProtocolAssociatedType => &table[122],
+            Self::DeclarationsParameterListAt2At3 => &table[123],
+            Self::DeclarationsFunctionInitializerAt5 => &table[124],
+            Self::LiteralsStringRawStringGutsAt2At1 => &table[125],
+            Self::DeclarationsGenericWhereClauseRequirementListAt3 => &table[126],
+            Self::DeclarationsGenericWhereClauseRequirementListAt4 => &table[127],
+            Self::DeclarationsGenericWhereClauseRequirementListAt4At0 => &table[128],
+            Self::DeclarationsGenericParameterClauseAt6 => &table[129],
+            Self::DeclarationsGenericParameterClauseAt6At0 => &table[130],
+            Self::DeclarationsFunctionAt6 => &table[131],
+            Self::LiteralsStringStringGutsAt2At1 => &table[132],
+            Self::Root => &table[133],
+        }
+    }
 }
 
 impl rules::Tabled for Swift {
@@ -5367,11 +5515,7 @@ impl rules::Tabled for Swift {
 
         static TABLES: [OnceLock<rules::Tables<Swift>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

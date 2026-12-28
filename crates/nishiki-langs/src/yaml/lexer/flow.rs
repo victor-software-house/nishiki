@@ -6,7 +6,7 @@ use super::{Lexer, is_flow_indicator};
 
 impl Lexer<'_> {
     pub(super) fn open_flow(&mut self, p: usize) -> usize {
-        let seq = self.s[p] == b'[';
+        let seq = self.at(p) == b'[';
         self.gap(p);
         let rule = if seq { Rule::FlowSequence } else { Rule::FlowMapping };
         if !self.push(rule, 0) {
@@ -18,7 +18,7 @@ impl Lexer<'_> {
     }
 
     pub(super) fn flow_step(&mut self, p: usize) -> usize {
-        let b = self.s[p];
+        let b = self.at(p);
         if self.blank_at(p) > 0 {
             return self.skip_blanks(p);
         }
@@ -85,7 +85,7 @@ impl Lexer<'_> {
 
     /// `]` or `}`: the end of the flow collection it matches.
     fn close_flow(&mut self, p: usize) -> usize {
-        let want = if self.s[p] == b']' { Rule::FlowSequence } else { Rule::FlowMapping };
+        let want = if self.at(p) == b']' { Rule::FlowSequence } else { Rule::FlowMapping };
         self.gap(p);
         self.pop_pair_and_explicit();
         if self.top() != want {

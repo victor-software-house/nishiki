@@ -170,8 +170,14 @@ impl<'a> Line<'a> {
         let rest = self.s.get(from..)?;
         let at = from + memchr(mark.byte(), rest)?;
         self.steps.spend(at - from);
-        let leading =
-            from == 0 && at > 0 && self.s[..at].iter().all(|&b| matches!(b, b'\t' | b' '));
+        let leading = from == 0
+            && at > 0
+            && self
+                .s
+                .get(..at)
+                .unwrap_or_default()
+                .iter()
+                .all(|&b| matches!(b, b'\t' | b' '));
         Some(Hit::Comment {
             start: if leading { 0 } else { at },
             at,
@@ -196,19 +202,29 @@ impl<'a> Line<'a> {
         let mut i = from;
         loop {
             let gap = i;
-            while i < len && !is_key_byte(self.s[i]) {
-                i += 1;
-            }
+            let skipped = self
+                .s
+                .get(i..)
+                .unwrap_or_default()
+                .iter()
+                .take_while(|&&b| !is_key_byte(b))
+                .count();
+            i += skipped;
             self.steps.spend(i - gap);
             if i >= len {
                 return None;
             }
             let run = i;
-            while i < len && is_key_byte(self.s[i]) {
-                i += 1;
-            }
+            let run_len = self
+                .s
+                .get(i..)
+                .unwrap_or_default()
+                .iter()
+                .take_while(|&&b| is_key_byte(b))
+                .count();
+            i += run_len;
             self.steps.spend(i - run);
-            let last = self.s[i - 1];
+            let last = self.s.get(i - 1).copied().unwrap_or(0);
             if last.is_ascii_alphanumeric() || last == b'_' {
                 let equals = self.spaces(i);
                 if self.s.get(equals) == Some(&b'=')
@@ -229,7 +245,7 @@ impl<'a> Line<'a> {
         if self.s.first() != Some(&b'[') {
             return None;
         }
-        let close = 1 + memchr(b']', &self.s[1..])?;
+        let close = 1 + memchr(b']', self.s.get(1..)?)?;
         self.steps.spend(close);
         Some(Hit::Section { close })
     }

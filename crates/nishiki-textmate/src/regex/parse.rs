@@ -261,7 +261,9 @@ impl Parser {
             };
             let greediness = if self.eat('?') {
                 Greediness::Lazy
-            } else if self.peek() == Some('+') && self.chars[self.at - 1] != '}' {
+            } else if self.peek() == Some('+')
+                && self.at.checked_sub(1).and_then(|i| self.chars.get(i)) != Some(&'}')
+            {
                 self.at += 1;
                 Greediness::Possessive
             } else {
@@ -286,7 +288,9 @@ impl Parser {
             while p.peek().is_some_and(|c| c.is_ascii_digit()) {
                 p.at += 1;
             }
-            p.chars[start..p.at]
+            p.chars
+                .get(start..p.at)
+                .unwrap_or_default()
                 .iter()
                 .collect::<String>()
                 .parse::<u32>()
@@ -376,7 +380,12 @@ impl Parser {
         if self.peek() != Some(close) {
             return err("unterminated group name");
         }
-        let name: String = self.chars[start..self.at].iter().collect();
+        let name: String = self
+            .chars
+            .get(start..self.at)
+            .unwrap_or_default()
+            .iter()
+            .collect();
         self.at += 1;
         Ok(name)
     }

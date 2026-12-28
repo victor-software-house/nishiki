@@ -38,7 +38,12 @@ impl Lexer<'_> {
             _ => return None,
         };
         let end = p + 2 + count;
-        (end <= self.lim() && self.s[p + 2..end].iter().all(u8::is_ascii_hexdigit)).then_some(end)
+        (end <= self.lim()
+            && self
+                .s
+                .get(p + 2..end)
+                .is_some_and(|slice| slice.iter().all(u8::is_ascii_hexdigit)))
+        .then_some(end)
     }
 
     /// `(?<!\.)\.\.\.(?!\.)`.
@@ -95,11 +100,17 @@ impl Lexer<'_> {
             return None;
         }
         let body = open + 1;
-        let stop = self.s[body.min(self.lim())..]
+        let stop = self
+            .s
+            .get(body.min(self.lim())..)
+            .unwrap_or_default()
             .iter()
             .position(|&b| b == b'(')
             .map_or_else(|| self.lim(), |i| body + i);
-        let close = self.s[body.min(stop)..stop]
+        let close = self
+            .s
+            .get(body.min(stop)..stop)
+            .unwrap_or_default()
             .iter()
             .rposition(|&b| b == b')')?
             + body;
@@ -127,12 +138,20 @@ impl Lexer<'_> {
         }
         let digits = p + 2;
         let end = digits
-            + self.s[digits..]
+            + self
+                .s
+                .get(digits..)
+                .unwrap_or_default()
                 .iter()
                 .take_while(|b| b.is_ascii_hexdigit())
                 .count();
         let n = end - digits;
-        if n >= 2 && self.s[digits..end - 2].iter().all(|&b| b == b'0') {
+        if n >= 2
+            && self
+                .s
+                .get(digits..end - 2)
+                .is_some_and(|slice| slice.iter().all(|&b| b == b'0'))
+        {
             self.capture(1, p, end);
         } else {
             self.capture(2, p, end);
@@ -267,7 +286,10 @@ impl Lexer<'_> {
             return None;
         }
         let mut end = p + 1;
-        while end < self.lim() && (self.s[end].is_ascii_alphanumeric() || self.s[end] == b'_') {
+        for &b in self.s.get(p + 1..self.lim()).unwrap_or_default() {
+            if !(b.is_ascii_alphanumeric() || b == b'_') {
+                break;
+            }
             end += 1;
         }
         Some(end)
@@ -312,7 +334,11 @@ impl Lexer<'_> {
         let after = p + 2;
         let hex = |max: usize| {
             let mut end = after;
-            while end < after + max && end < self.lim() && self.s[end].is_ascii_hexdigit() {
+            let stop = (after + max).min(self.lim());
+            for &b in self.s.get(after..stop).unwrap_or_default() {
+                if !b.is_ascii_hexdigit() {
+                    break;
+                }
                 end += 1;
             }
             end
@@ -322,7 +348,11 @@ impl Lexer<'_> {
         }
         if (b'0'..=b'3').contains(&lead) {
             let mut end = after;
-            while end < after + 2 && end < self.lim() && (b'0'..=b'7').contains(&self.s[end]) {
+            let stop = (after + 2).min(self.lim());
+            for &b in self.s.get(after..stop).unwrap_or_default() {
+                if !(b'0'..=b'7').contains(&b) {
+                    break;
+                }
                 end += 1;
             }
             return Some(end);
@@ -393,15 +423,14 @@ impl Lexer<'_> {
     /// `(?:['.0-9A-Z_a-z]|(?<=[EPep])[-+])+`.
     pub(super) fn number_tail(&self, p: usize) -> Option<usize> {
         let mut end = p;
-        while end < self.lim() {
-            let b = self.s[end];
+        for &b in self.s.get(p..self.lim()).unwrap_or_default() {
             let ok = b == b'\''
                 || b == b'.'
                 || b.is_ascii_alphanumeric()
                 || b == b'_'
                 || ((b == b'-' || b == b'+')
                     && end > 0
-                    && matches!(self.s[end - 1], b'E' | b'P' | b'e' | b'p'));
+                    && matches!(self.at(end - 1), b'E' | b'P' | b'e' | b'p'));
             if !ok {
                 break;
             }
@@ -433,6 +462,6 @@ impl Lexer<'_> {
         }
         let lim = self.lim();
         (p == lim && self.prev(p) != Some(b'\\'))
-            || (p == lim + 1 && (lim == 0 || self.s[lim - 1] != b'\\'))
+            || (p == lim + 1 && (lim == 0 || self.at(lim - 1) != b'\\'))
     }
 }

@@ -349,11 +349,15 @@ const EMBEDDED: &[(Language, &[S])] = &[
 /// A language without a row gets none.
 const BY_LANGUAGE: [&[S]; Language::ALL.len()] = {
     let mut table: [&[S]; Language::ALL.len()] = [&[]; Language::ALL.len()];
-    let mut row = 0;
-    while row < EMBEDDED.len() {
-        let (language, scopes) = EMBEDDED[row];
-        table[language.index()] = scopes;
-        row += 1;
+    let mut rows = EMBEDDED;
+    while let Some((&(language, scopes), rest)) = rows.split_first() {
+        let idx = language.index();
+        if idx < table.len()
+            && let Some((slot, _)) = table.split_at_mut(idx).1.split_first_mut()
+        {
+            *slot = scopes;
+        }
+        rows = rest;
     }
     table
 };
@@ -361,7 +365,7 @@ const BY_LANGUAGE: [&[S]; Language::ALL.len()] = {
 /// The scopes a container adds to the text between its opening and closing.
 pub(crate) fn content_name(container: Container) -> &'static [S] {
     match container {
-        Container::Body(language) => BY_LANGUAGE[language.index()],
+        Container::Body(language) => BY_LANGUAGE.get(language.index()).copied().unwrap_or(&[]),
         #[cfg(feature = "lang-html")]
         Container::BodyPhp => &[S::EmbeddedPhp],
         #[cfg(feature = "lang-html")]

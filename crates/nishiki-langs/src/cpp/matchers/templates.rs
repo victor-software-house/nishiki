@@ -46,7 +46,7 @@ impl Lexer<'_> {
                 return None;
             }
             if self.starts(pos, b"/*") {
-                let at = memmem::find(&self.s[pos + 2..], b"*/")?;
+                let at = memmem::find(self.s.get(pos + 2..)?, b"*/")?;
                 let close = pos + 2 + at;
                 *last = Some([(pos, pos + 2), (pos + 2, close + 2), (close, close + 2)]);
                 pos = close + 2;
@@ -54,7 +54,7 @@ impl Lexer<'_> {
             }
             match b {
                 b'"' | b'\'' if pos < self.lim() => {
-                    let at = self.s[pos + 1..].iter().position(|&c| c == b)?;
+                    let at = self.s.get(pos + 1..)?.iter().position(|&c| c == b)?;
                     pos = pos + 1 + at + 1;
                 }
                 b'<' if pos < self.lim() => {

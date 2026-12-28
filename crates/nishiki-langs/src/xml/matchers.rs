@@ -143,7 +143,8 @@ impl Lexer<'_> {
             return to;
         }
         let i = i.min(self.lim);
-        let end = memchr(b'>', &self.s[i..]).map_or(self.lim, |offset| i + offset);
+        let end =
+            memchr(b'>', self.s.get(i..).unwrap_or_default()).map_or(self.lim, |offset| i + offset);
         self.spend(end - i + 1);
         self.angle_run.set((i, end));
         end
@@ -155,7 +156,7 @@ impl Lexer<'_> {
     /// name: `(?:(name):)?local` with both parts at least one character.
     /// It is the first colon unless it starts or ends the name.
     fn colon(&self, i: usize, r: usize) -> Option<usize> {
-        let at = i + memchr(b':', &self.s[i..r])?;
+        let at = i + memchr(b':', self.s.get(i..r)?)?;
         (at > i && at + 1 < r).then_some(at)
     }
 
@@ -360,7 +361,7 @@ impl Lexer<'_> {
             }
             self.before_angle(r + width)
         };
-        let name = &self.s[i..r];
+        let name = self.s.get(i..r)?;
         let closes = self.at(j) == b'>'
             && self.lit(j + 1, b"</")
             && self.lit(j + 3, name)

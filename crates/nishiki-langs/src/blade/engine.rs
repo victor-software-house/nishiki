@@ -282,7 +282,7 @@ fn closes(s: &[u8], p: usize, label: &[u8]) -> bool {
         return false;
     }
     let at = blanks_end(s);
-    s[at..].starts_with(label) && !word_at(s, at + label.len())
+    s.get(at..).is_some_and(|rest| rest.starts_with(label)) && !word_at(s, at + label.len())
 }
 
 /// Whether a word character, `\w`, stands at `i` of `s`.
@@ -314,7 +314,8 @@ fn interpolation(s: &[u8], p: usize) -> bool {
         },
         Some(b'{') => {
             next == Some(b'$')
-                && s[p + 2..]
+                && s.get(p + 2..)
+                    .unwrap_or_default()
                     .iter()
                     .take_while(|&&b| b != b'\n')
                     .any(|&b| b == b'}')

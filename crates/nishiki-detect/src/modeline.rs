@@ -108,7 +108,10 @@ fn find_vim_body(line: &str) -> Option<&str> {
     let bytes = line.as_bytes();
     let mut i = 0;
     while i < bytes.len() {
-        let at_boundary = i == 0 || bytes[i - 1].is_ascii_whitespace();
+        let at_boundary = i == 0
+            || i.checked_sub(1)
+                .and_then(|prev| bytes.get(prev))
+                .is_some_and(u8::is_ascii_whitespace);
         if at_boundary && let Some(rest) = line.get(i..) {
             for prefix in ["vim:", "Vim:", "vi:", "ex:"] {
                 if let Some(after) = rest.strip_prefix(prefix) {
@@ -138,7 +141,12 @@ fn strip_vim_set(body: &str) -> Option<&str> {
 /// Parses Kate modelines (`kate: hl Rust;`, `kate: syntax Python;`).
 fn parse_kate(line: &str) -> Option<&'static str> {
     let pos = line.find("kate:")?;
-    if pos > 0 && !line.as_bytes()[pos - 1].is_ascii_whitespace() {
+    if pos > 0
+        && !pos
+            .checked_sub(1)
+            .and_then(|prev| line.as_bytes().get(prev))
+            .is_some_and(u8::is_ascii_whitespace)
+    {
         return None;
     }
     let body = line.get(pos + 5..)?;

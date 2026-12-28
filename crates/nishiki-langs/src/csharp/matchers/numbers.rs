@@ -42,7 +42,9 @@ impl Lexer<'_> {
             return p;
         }
         let mut i = p + 1;
-        while i < self.lim() && (self.s[i].is_ascii_digit() || self.separator_at(i)) {
+        while i < self.lim()
+            && (self.s.get(i).is_some_and(u8::is_ascii_digit) || self.separator_at(i))
+        {
             i += 1;
         }
         self.spend(i - p);
@@ -51,7 +53,14 @@ impl Lexer<'_> {
 
     /// The last separator of `from..to`, recorded as capture group `group`.
     fn last_separator(&mut self, group: usize, from: usize, to: usize) {
-        if let Some(i) = (from..to).rev().find(|&i| self.s[i] == b'_') {
+        if let Some(offset) = self
+            .s
+            .get(from..to)
+            .unwrap_or_default()
+            .iter()
+            .rposition(|&b| b == b'_')
+        {
+            let i = from + offset;
             self.capture(group, i, i + 1);
         }
     }
@@ -203,7 +212,9 @@ impl Lexer<'_> {
             return None;
         }
         let mut i = p + 3;
-        while i < self.lim() && (self.s[i].is_ascii_hexdigit() || self.separator_at(i)) {
+        while i < self.lim()
+            && (self.s.get(i).is_some_and(u8::is_ascii_hexdigit) || self.separator_at(i))
+        {
             i += 1;
         }
         self.spend(i - p);
@@ -241,8 +252,9 @@ impl Lexer<'_> {
     /// which may be empty.
     fn number_word_run(&self, mut i: usize) -> usize {
         let from = i;
-        while i < self.lim() {
-            let b = self.s[i];
+        while i < self.lim()
+            && let Some(&b) = self.s.get(i)
+        {
             if b.is_ascii_alphanumeric()
                 || b == b'_'
                 || (matches!(b, b'+' | b'-') && matches!(self.prev(i), Some(b'E' | b'e')))

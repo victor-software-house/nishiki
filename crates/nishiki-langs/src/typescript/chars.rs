@@ -183,10 +183,8 @@ impl<'a, const D: u8> Lexer<'a, D> {
     #[inline]
     pub(crate) fn alnum_end(&self, from: usize) -> usize {
         let bytes = self.bytes;
-        let len = bytes.len();
         let mut i = from;
-        while i < len {
-            let b = bytes[i];
+        while let Some(&b) = bytes.get(i) {
             if b < 0x80 {
                 if !ASCII_NAME_CHAR.has(b) {
                     break;
@@ -282,7 +280,11 @@ impl<'a, const D: u8> Lexer<'a, D> {
     #[inline]
     pub(crate) fn keyword_before(&self, i: usize) -> bool {
         !self.alnum_before(i)
-            && (!self.after_dot(i) || self.bytes[..i.min(self.len)].ends_with(b"..."))
+            && (!self.after_dot(i)
+                || self
+                    .bytes
+                    .get(..i.min(self.len))
+                    .is_some_and(|head| head.ends_with(b"...")))
     }
 
     /// `(?![$_[:alnum:]])(?:(?=\.\.\.)|(?!\.))`, the guard after a keyword.
@@ -305,8 +307,10 @@ impl<'a, const D: u8> Lexer<'a, D> {
         let word = word.as_bytes();
         let e = p + word.len();
         if self.bytes.get(p) != word.first()
-            || e > self.len
-            || !bytes::same(&self.bytes[p..e], word)
+            || !self
+                .bytes
+                .get(p..e)
+                .is_some_and(|slice| bytes::same(slice, word))
         {
             return None;
         }

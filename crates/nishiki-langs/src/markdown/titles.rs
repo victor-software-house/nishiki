@@ -24,16 +24,6 @@ pub(crate) enum Shut {
     Single,
 }
 
-impl Shut {
-    const fn index(self) -> usize {
-        match self {
-            Self::Paren => 0,
-            Self::Double => 1,
-            Self::Single => 2,
-        }
-    }
-}
-
 /// The memo of where title scans stop.
 ///
 /// It lives in the box of [`Runs`](super::runs::Runs).
@@ -69,7 +59,12 @@ impl Titles {
             self.text = Some(text);
             self.spans = [None; 3];
         }
-        let slot = &mut self.spans[shut.index()];
+        let [paren, double, single] = &mut self.spans;
+        let slot = match shut {
+            Shut::Paren => paren,
+            Shut::Double => double,
+            Shut::Single => single,
+        };
         let mut i = from;
         let (start, stop) = loop {
             if let Some((start, stop)) = *slot

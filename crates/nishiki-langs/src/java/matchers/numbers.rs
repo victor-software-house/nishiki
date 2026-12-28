@@ -36,10 +36,14 @@ impl Lexer<'_> {
         }
         let mut end = i + 1;
         let mut last = end;
-        while end < self.lim() && (class(self.s[end]) || self.s[end] == b'_') {
-            end += 1;
-            if class(self.s[end - 1]) {
+        for &b in self.s.get(i + 1..self.lim()).unwrap_or_default() {
+            if class(b) {
+                end += 1;
                 last = end;
+            } else if b == b'_' {
+                end += 1;
+            } else {
+                break;
             }
         }
         self.spend(end - i);

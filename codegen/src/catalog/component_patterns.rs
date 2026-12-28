@@ -209,7 +209,8 @@ pub(super) fn write_starts_and_footer(
         .max()
         .unwrap_or(0);
     write_groups_assert_const(out, max_group + 1, opts.engine, After::BlankLine)?;
-    write_rule_codes(out, opts.engine, opts.table)
+    let rule_ids: Vec<&str> = walker.rules.iter().map(|r| r.id.as_str()).collect();
+    write_rule_codes(out, opts.engine, opts.table, &rule_ids)
 }
 
 /// The type of a generated scope list.

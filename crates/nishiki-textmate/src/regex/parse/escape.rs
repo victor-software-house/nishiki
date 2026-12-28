@@ -125,7 +125,12 @@ impl Parser {
         while self.at - start < limit && self.peek().is_some_and(|c| c.is_ascii_hexdigit()) {
             self.at += 1;
         }
-        let text: String = self.chars[start..self.at].iter().collect();
+        let text: String = self
+            .chars
+            .get(start..self.at)
+            .unwrap_or_default()
+            .iter()
+            .collect();
         if braced && !self.eat('}') {
             return err("unterminated \\x{");
         }

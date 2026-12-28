@@ -286,7 +286,7 @@ impl Lexer<'_> {
             VueRule::TemplateTagEnd => self.vue_template_tag_end(p),
             VueRule::Directive => self.vue_directive_end(p),
             VueRule::ExprString => (b == string_quote(self.top().carried)).then(|| one(1)),
-            VueRule::ExprBare => bare_end(&self.s[..self.lim], p).then(zero),
+            VueRule::ExprBare => bare_end(self.s.get(..self.lim).unwrap_or(self.s), p).then(zero),
             VueRule::Component => self.starts(p, b"</").then(zero),
             VueRule::Body | VueRule::BodyWhile | VueRule::Expr => None,
         }

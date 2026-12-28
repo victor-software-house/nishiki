@@ -53,7 +53,8 @@ impl Lexer<'_> {
     /// A text that lowers to more bytes than the longest command fails.
     fn lowered_is(&self, from: usize, to: usize, test: impl Fn(&[u8]) -> bool) -> bool {
         let mut buf = [0; LONGEST_COMMAND];
-        case_fold::lower_into(self.text(from, to), &mut buf).is_some_and(|len| test(&buf[..len]))
+        case_fold::lower_into(self.text(from, to), &mut buf)
+            .is_some_and(|len| test(buf.get(..len).unwrap_or_default()))
     }
 
     /// `(?i)(?<=^|[@\s])(echo)(?:(?=$|[.:])|\s+(?:(o(?:n|ff))(?=\s*$))?)`,

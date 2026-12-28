@@ -284,7 +284,10 @@ fn pod_html_ends(s: &[u8]) -> bool {
         return false;
     };
     let blanks = rest.iter().take_while(|&&b| is_space(b)).count();
-    blanks > 0 && rest[blanks..].starts_with(b"html")
+    blanks > 0
+        && rest
+            .get(blanks..)
+            .is_some_and(|tail| tail.starts_with(b"html"))
 }
 
 impl rules::Embeds for Perl {

@@ -64,11 +64,12 @@ pub(crate) fn match_bytes<G: Grammar>(
     if lexer.s.get(pos..end) == Some(bytes) {
         return Some(end);
     }
-    if lexer.nl && end == lexer.s.len() + 1 && bytes.last() == Some(&b'\n') {
-        let prefix = &bytes[..bytes.len() - 1];
-        if lexer.s.get(pos..lexer.s.len()) == Some(prefix) {
-            return Some(end);
-        }
+    if lexer.nl
+        && end == lexer.s.len() + 1
+        && let Some((&b'\n', prefix)) = bytes.split_last()
+        && lexer.s.get(pos..lexer.s.len()) == Some(prefix)
+    {
+        return Some(end);
     }
     None
 }
@@ -111,8 +112,13 @@ pub(crate) fn record<G: Grammar, const W: usize>(
     found: Found<W>,
 ) -> Option<usize> {
     let (end, groups) = found?;
-    for group in 1..(W / 2).min(G::GROUPS) {
-        let (start, stop) = (groups[2 * group], groups[2 * group + 1]);
+    let (pairs, _) = groups.as_chunks::<2>();
+    for (group, &[start, stop]) in pairs
+        .iter()
+        .enumerate()
+        .skip(1)
+        .take(G::GROUPS.saturating_sub(1))
+    {
         if start != usize::MAX {
             lexer.capture(group, start, stop);
         }

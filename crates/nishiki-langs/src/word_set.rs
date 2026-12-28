@@ -14,19 +14,44 @@ use nishiki_core::__internal::bytes;
     feature = "lang-python",
     feature = "lang-yaml"
 ))]
-#[expect(
-    clippy::as_conversions,
-    reason = "u8 to usize is lossless and usize::from is not const"
-)]
 #[must_use]
 pub(crate) const fn byte_table(bytes: &[u8]) -> [bool; 256] {
-    let mut table = [false; 256];
-    let mut i = 0;
-    while i < bytes.len() {
-        table[bytes[i] as usize] = true;
-        i += 1;
+    const fn has(mut bytes: &[u8], target: u8) -> bool {
+        while let [byte, rest @ ..] = bytes {
+            if *byte == target {
+                return true;
+            }
+            bytes = rest;
+        }
+        false
     }
-    table
+
+    macro_rules! rows {
+        ($($hi:expr),* $(,)?) => {
+            [$(
+                has(bytes, $hi),
+                has(bytes, $hi + 1),
+                has(bytes, $hi + 2),
+                has(bytes, $hi + 3),
+                has(bytes, $hi + 4),
+                has(bytes, $hi + 5),
+                has(bytes, $hi + 6),
+                has(bytes, $hi + 7),
+                has(bytes, $hi + 8),
+                has(bytes, $hi + 9),
+                has(bytes, $hi + 10),
+                has(bytes, $hi + 11),
+                has(bytes, $hi + 12),
+                has(bytes, $hi + 13),
+                has(bytes, $hi + 14),
+                has(bytes, $hi + 15),
+            )*]
+        };
+    }
+
+    rows!(
+        0, 16, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240,
+    )
 }
 
 /// Compile-time indexed set of static byte words.
@@ -54,14 +79,12 @@ impl WordSet {
         let mut last_mask = [0_u64; 2];
         let mut has_non_ascii_first = false;
         let mut has_non_ascii_last = false;
-        let mut i = 0;
-        while i < words.len() {
-            let word = words[i];
+        let mut rest_words = words;
+        while let [word, rest @ ..] = rest_words {
             let len = word.len();
             let bit = if len < 63 { len } else { 63 };
             len_mask |= 1_u64 << bit;
-            if len > 0 {
-                let first = word[0];
+            if let &[first, ..] = *word {
                 if first < 64 {
                     first_mask[0] |= 1_u64 << first;
                 } else if first < 128 {
@@ -69,7 +92,8 @@ impl WordSet {
                 } else {
                     has_non_ascii_first = true;
                 }
-                let last = word[len - 1];
+            }
+            if let &[.., last] = *word {
                 if last < 64 {
                     last_mask[0] |= 1_u64 << last;
                 } else if last < 128 {
@@ -78,7 +102,7 @@ impl WordSet {
                     has_non_ascii_last = true;
                 }
             }
-            i += 1;
+            rest_words = rest;
         }
         Self {
             len_mask,
@@ -95,7 +119,9 @@ impl WordSet {
     #[must_use]
     pub(crate) fn accepts_first(&self, byte: u8) -> bool {
         if byte < 128 {
-            (self.first_mask[usize::from(byte >> 6)] >> (byte & 63)) & 1 != 0
+            let [lo, hi] = self.first_mask;
+            let mask = if byte < 64 { lo } else { hi };
+            (mask >> (byte & 63)) & 1 != 0
         } else {
             self.has_non_ascii_first
         }
@@ -106,19 +132,19 @@ impl WordSet {
     #[must_use]
     pub(crate) fn contains(&self, word: &[u8]) -> bool {
         let len = word.len();
-        if len == 0 {
+        let (Some(&first), Some(&last)) = (word.first(), word.last()) else {
             return (self.len_mask & 1) != 0;
-        }
+        };
         if (self.len_mask >> len.min(63)) & 1 == 0 {
             return false;
         }
-        let first = word[0];
         if !self.accepts_first(first) {
             return false;
         }
-        let last = word[len - 1];
         if last < 128 {
-            if (self.last_mask[usize::from(last >> 6)] >> (last & 63)) & 1 == 0 {
+            let [lo, hi] = self.last_mask;
+            let mask = if last < 64 { lo } else { hi };
+            if (mask >> (last & 63)) & 1 == 0 {
                 return false;
             }
         } else if !self.has_non_ascii_last {
@@ -133,8 +159,8 @@ impl WordSet {
         let len = word.len();
         for &cand in self.words {
             if cand.len() == len
-                && cand[0] == first
-                && cand[len - 1] == last
+                && cand.first() == Some(&first)
+                && cand.last() == Some(&last)
                 && bytes::same(cand, word)
             {
                 return true;

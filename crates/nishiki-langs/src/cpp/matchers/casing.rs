@@ -8,7 +8,10 @@ impl Lexer<'_> {
     /// The end of the run from `p` of bytes that `class` takes.
     fn byte_run(&self, p: usize, class: impl Fn(u8) -> bool) -> usize {
         let mut end = p;
-        while end < self.lim() && class(self.s[end]) {
+        for &b in self.s.get(p..self.lim()).unwrap_or_default() {
+            if !class(b) {
+                break;
+            }
             end += 1;
         }
         self.spend(end - p + 1);

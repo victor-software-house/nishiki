@@ -45,14 +45,17 @@ impl<G: CssLike> Lexer<'_, G> {
         }
         for digits in 1..=6 {
             if p > digits
-                && self.s[p - digits - 1] == b'\\'
-                && self.s[p - digits..p].iter().all(u8::is_ascii_hexdigit)
+                && self.s.get(p - digits - 1) == Some(&b'\\')
+                && self
+                    .s
+                    .get(p - digits..p)
+                    .is_some_and(|hex| hex.iter().all(u8::is_ascii_hexdigit))
             {
                 return true;
             }
         }
         match self.char_before(p) {
-            Some(c) if p > c.len_utf8() => self.s[p - c.len_utf8() - 1] == b'\\',
+            Some(c) if p > c.len_utf8() => self.s.get(p - c.len_utf8() - 1) == Some(&b'\\'),
             _ => false,
         }
     }
@@ -165,7 +168,7 @@ impl<G: CssLike> Lexer<'_, G> {
             return None;
         }
         let mut run = p;
-        while run < self.lim() && (self.s[run] == b'*' || self.wordish_at(run)) {
+        while run < self.lim() && (self.at(run) == b'*' || self.wordish_at(run)) {
             run = self.char_end(run);
         }
         if run > p && self.s.get(run) == Some(&b'|') {
@@ -378,7 +381,7 @@ impl<G: CssLike> Lexer<'_, G> {
         }
         let mut end = from;
         while end < self.lim() {
-            let b = self.s[end];
+            let b = self.at(end);
             if b == b'\\' {
                 if end + 1 >= self.lim() {
                     break;
@@ -429,7 +432,7 @@ impl<G: CssLike> Lexer<'_, G> {
         let after = end + 1;
         let ok = bar
             && after < self.lim()
-            && !matches!(self.s[after], b'=' | b']')
+            && !matches!(self.at(after), b'=' | b']')
             && self.space_at(after) == 0;
         ok.then(|| {
             self.capture(1, p, end);
@@ -471,7 +474,7 @@ impl<G: CssLike> Lexer<'_, G> {
             return None;
         }
         let mut end = p;
-        while end < self.lim() && self.wordish_at(end) && !self.s[end].is_ascii_uppercase() {
+        while end < self.lim() && self.wordish_at(end) && !self.at(end).is_ascii_uppercase() {
             end = self.char_end(end);
         }
         let next_ok = !(self.wordish_at(end) || self.at(end) == b'(' && end < self.lim());

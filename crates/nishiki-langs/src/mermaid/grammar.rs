@@ -2320,6 +2320,58 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::Root => &table[0],
+            Self::MermaidCodeBlock => &table[1],
+            Self::Architecture => &table[2],
+            Self::C4Component => &table[3],
+            Self::C4Container => &table[4],
+            Self::C4Deployment => &table[5],
+            Self::C4Dynamic => &table[6],
+            Self::ClassDiagram => &table[7],
+            Self::ClassDiagramAt2 => &table[8],
+            Self::ClassDiagramAt2At1 => &table[9],
+            Self::ClassDiagramAt2At1At1 => &table[10],
+            Self::ClassDiagramAt7 => &table[11],
+            Self::ErDiagram => &table[12],
+            Self::ErDiagramAt2 => &table[13],
+            Self::Gantt => &table[14],
+            Self::GanttAt8 => &table[15],
+            Self::GitGraph => &table[16],
+            Self::GitGraphAt1 => &table[17],
+            Self::Flowchart => &table[18],
+            Self::FlowchartAt5 => &table[19],
+            Self::FlowchartAt5At0 => &table[20],
+            Self::FlowchartAt5At0At0 => &table[21],
+            Self::FlowchartAt6 => &table[22],
+            Self::FlowchartAt13 => &table[23],
+            Self::Mindmap => &table[24],
+            Self::Pie => &table[25],
+            Self::PieAt2 => &table[26],
+            Self::QuadrantChart => &table[27],
+            Self::QuadrantChartAt2 => &table[28],
+            Self::RequirementDiagram => &table[29],
+            Self::RequirementDiagramAt1 => &table[30],
+            Self::RequirementDiagramAt2 => &table[31],
+            Self::SequenceDiagram => &table[32],
+            Self::StateDiagram => &table[33],
+            Self::StateDiagramAt6 => &table[34],
+            Self::StateDiagramAt7 => &table[35],
+            Self::StateDiagramAt10 => &table[36],
+            Self::Journey => &table[37],
+            Self::JourneyAt2 => &table[38],
+            Self::XyChart => &table[39],
+            Self::XyChartAt2 => &table[40],
+            Self::XyChartAt2At3 => &table[41],
+            Self::XyChartAt3 => &table[42],
+            Self::XyChartAt4 => &table[43],
+            Self::MermaidCodeBlockWithAttributes => &table[44],
+            Self::MermaidAdoCodeBlock => &table[45],
+        }
+    }
 }
 
 impl rules::Tabled for Mermaid {
@@ -2335,11 +2387,7 @@ impl rules::Tabled for Mermaid {
 
         static TABLES: [OnceLock<rules::Tables<Mermaid>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

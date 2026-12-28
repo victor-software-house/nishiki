@@ -262,17 +262,17 @@ tags! {
 /// Two ranges overlap when some code lies in both: when their values match on
 /// every bit that both masks look at.
 const fn all_distinct() -> bool {
-    let mut i = 0;
-    while i < CLAIMED.len() {
-        let mut j = i + 1;
-        while j < CLAIMED.len() {
-            let both = CLAIMED[i].mask & CLAIMED[j].mask;
-            if (CLAIMED[i].code ^ CLAIMED[j].code) & both == 0 {
+    let mut outer = CLAIMED;
+    while let [first, rest @ ..] = outer {
+        let mut inner = rest;
+        while let [second, tail @ ..] = inner {
+            let both = first.mask & second.mask;
+            if (first.code ^ second.code) & both == 0 {
                 return false;
             }
-            j += 1;
+            inner = tail;
         }
-        i += 1;
+        outer = rest;
     }
     true
 }

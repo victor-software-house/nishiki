@@ -35,7 +35,7 @@ impl Lexer<'_> {
     fn operator_pairs(&mut self, from: usize, to: usize, base: u32) {
         let mut i = from;
         while i < to {
-            let pair = &self.s[i..to.min(i + 2)];
+            let pair = self.s.get(i..to.min(i + 2)).unwrap_or_default();
             let scopes = match pair {
                 b"||" | b"&&" => scopes![S::KwOperatorLogical],
                 [b'!' | b'<' | b'=' | b'>', b'='] => scopes![S::KwOperatorComparison],
@@ -57,7 +57,7 @@ impl Lexer<'_> {
         if from >= to {
             return;
         }
-        let scopes = match self.s[from] {
+        let scopes = match self.s.get(from).copied().unwrap_or(0) {
             b'!' => scopes![S::KwOperatorLogical],
             b'-' | b'%' | b'*' | b'+' | b'/' | b'~' => scopes![S::KwOperatorArithmetic],
             b'<' | b'=' | b'>' => scopes![S::KwOperatorComparison],
@@ -78,7 +78,7 @@ impl Lexer<'_> {
     fn using_name(&mut self, from: usize, to: usize, base: u32) {
         let mut i = from;
         while i < to {
-            if self.s[i] == b'.' {
+            if self.s.get(i) == Some(&b'.') {
                 self.emit_under(i, i + 1, base, scopes![S::PDefinitionImport]);
                 i += 1;
                 continue;

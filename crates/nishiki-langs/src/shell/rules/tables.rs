@@ -62,19 +62,25 @@ fn build_start_masks(
         match pattern.start() {
             Start::Bytes(set) => {
                 for &b in set {
-                    set_bit(&mut out.by_byte[usize::from(b)], index);
+                    if let Some(mask) = out.by_byte.get_mut(usize::from(b)) {
+                        set_bit(mask, index);
+                    }
                 }
             }
             Start::Class(test) => {
                 for b in 0..=u8::MAX {
-                    if test(b) {
-                        set_bit(&mut out.by_byte[usize::from(b)], index);
+                    if test(b)
+                        && let Some(mask) = out.by_byte.get_mut(usize::from(b))
+                    {
+                        set_bit(mask, index);
                     }
                 }
             }
             Start::After(_) => {
-                if let Some(slot) = zero_width.iter().position(|&(p, _)| p == pattern) {
-                    set_bit(&mut out.zero[slot.min(7)], index);
+                if let Some(slot) = zero_width.iter().position(|&(p, _)| p == pattern)
+                    && let Some(mask) = out.zero.get_mut(slot.min(7))
+                {
+                    set_bit(mask, index);
                 }
             }
             Start::Any => {
@@ -85,8 +91,9 @@ fn build_start_masks(
                 if let Some(&b) = end_literal
                     .first()
                     .filter(|_| pattern == Pattern::EndLiteral)
+                    && let Some(mask) = out.by_byte.get_mut(usize::from(b))
                 {
-                    set_bit(&mut out.by_byte[usize::from(b)], index);
+                    set_bit(mask, index);
                 }
             }
         }
@@ -153,7 +160,9 @@ fn with_tables(mut definition: RuleDefinition) -> RuleDefinition {
             masks.push(mask);
             masks.len() - 1
         });
-        definition.after[usize::from(b)] = u8::try_from(slot).unwrap_or_default();
+        if let Some(cell) = definition.after.get_mut(usize::from(b)) {
+            *cell = u8::try_from(slot).unwrap_or_default();
+        }
     }
     let start_masks = build_start_masks(&order, &zero_width, definition.end_literal);
     let mut known: IdMap<Mask, (usize, usize)> = IdMap::default();
@@ -171,7 +180,9 @@ fn with_tables(mut definition: RuleDefinition) -> RuleDefinition {
             let mut bits = mask;
             while bits != 0 {
                 let slot = usize::try_from(bits.trailing_zeros()).unwrap_or(0);
-                base = mask_or(base, start_masks.zero[slot]);
+                if let Some(&zero) = start_masks.zero.get(slot) {
+                    base = mask_or(base, zero);
+                }
                 bits &= bits - 1;
             }
             for &byte_mask in &start_masks.by_byte {
@@ -194,5 +205,9 @@ static TABLE: [OnceLock<RuleDefinition>; Rule::ALL.len()] =
 
 /// The definition of `rule`.
 pub(crate) fn rule_definition(rule: Rule) -> &'static RuleDefinition {
-    TABLE[rule.index()].get_or_init(move || with_tables(build(rule)))
+    let [first, ..] = &TABLE;
+    TABLE
+        .get(rule.index())
+        .unwrap_or(first)
+        .get_or_init(move || with_tables(build(rule)))
 }

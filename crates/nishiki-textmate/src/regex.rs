@@ -142,8 +142,10 @@ impl Programs {
             .and_then(<[u8]>::split_first)
         {
             rest = after;
-            let Some(group) = folds::WIDE_LEAD[usize::from(lead)]
-                .checked_sub(1)
+            let Some(group) = folds::WIDE_LEAD
+                .get(usize::from(lead))
+                .copied()
+                .and_then(|g| g.checked_sub(1))
                 .map(usize::from)
             else {
                 continue;
@@ -264,7 +266,7 @@ impl Sketch {
     pub fn can_start_with(&self, byte: u8) -> bool {
         self.first
             .as_ref()
-            .is_none_or(|first| first[usize::from(byte)])
+            .is_none_or(|first| first.get(usize::from(byte)).copied().unwrap_or(false))
     }
 
     /// The relaxed expression, or `None` for a pattern no automaton can take.
@@ -391,7 +393,10 @@ impl Regex {
         let prefix = literal_prefix(&parsed.root);
         let mut set = [false; 256];
         let nullable = first_bytes(&parsed.root, &mut set);
-        let members: Vec<u8> = (0..=255_u8).filter(|&b| set[usize::from(b)]).collect();
+        let members: Vec<u8> = (0..=255_u8)
+            .zip(set)
+            .filter_map(|(b, present)| present.then_some(b))
+            .collect();
         let prefilter = if prefix.len() >= 2 {
             Prefilter::Literal(Box::new(Finder::new(&prefix).into_owned()))
         } else if nullable || members.len() == 256 {
@@ -508,7 +513,9 @@ impl Regex {
                 if at < from || at > len || tried.contains(&at) {
                     continue;
                 }
-                tried[index] = at;
+                if let Some(slot) = tried.get_mut(index) {
+                    *slot = at;
+                }
                 if try_at(&mut machine, at) {
                     return true;
                 }
@@ -531,7 +538,7 @@ impl Regex {
                 return false;
             }
             pos += 1;
-            while pos < len && text[pos] & 0xc0 == 0x80 {
+            while text.get(pos).is_some_and(|&b| b & 0xc0 == 0x80) {
                 pos += 1;
             }
         }
@@ -546,7 +553,9 @@ impl Regex {
             Prefilter::Byte(a) => memchr(*a, rest)?,
             Prefilter::Two(a, b) => memchr2(*a, *b, rest)?,
             Prefilter::Three(a, b, c) => memchr3(*a, *b, *c, rest)?,
-            Prefilter::Set(set) => rest.iter().position(|&b| set[usize::from(b)])?,
+            Prefilter::Set(set) => rest
+                .iter()
+                .position(|&b| set.get(usize::from(b)).copied().unwrap_or(false))?,
             Prefilter::Literal(finder) => finder.find(rest)?,
         };
         Some(pos + skip)

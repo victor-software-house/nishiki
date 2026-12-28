@@ -185,7 +185,7 @@ impl Lexer<'_> {
         let (next, halt) = Self::lex_erb_ruby(&mut cx, line, inner);
         let next = self.steps.take_back(next);
         self.advance_to(pos, halt);
-        let text = &self.s[..self.lim];
+        let text = self.s.get(..self.lim).unwrap_or(self.s);
         let Some(at) = halt else {
             self.keep_inner(next);
             return None;
@@ -252,7 +252,7 @@ impl Lexer<'_> {
             self.keep_inner(next);
             return None;
         };
-        let text = &self.s[..self.lim];
+        let text = self.s.get(..self.lim).unwrap_or(self.s);
         if top.injection != Injection::ShutOut
             && let Some((blade, end)) = blade::at(text, at)
         {

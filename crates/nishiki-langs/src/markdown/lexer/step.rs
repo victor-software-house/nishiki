@@ -22,7 +22,7 @@ impl Lexer<'_> {
     pub(super) fn check_whiles(&mut self, captures: &mut Captures) {
         let mut index = 0;
         while index < self.frames.len() {
-            let Rule::Open(container) = self.frames[index].rule else {
+            let Some(Rule::Open(container)) = self.frames.get(index).map(|frame| frame.rule) else {
                 break;
             };
             captures.clear();
@@ -100,7 +100,9 @@ impl Lexer<'_> {
                 self.frames.truncate(index);
                 break;
             };
-            let node = self.frames[index].content;
+            let Some(node) = self.frames.get(index).map(|frame| frame.content) else {
+                break;
+            };
             self.emit(pos, node);
             self.captures(node, end, captures, |group| {
                 rules::capture(Pattern::Quote, group)
@@ -169,7 +171,7 @@ impl Lexer<'_> {
         capture: impl Fn(usize) -> Capture,
     ) {
         let mut open = [(0_u32, 0_usize); NESTING];
-        let mut depth = 0;
+        let mut depth: usize = 0;
         for (group, (start, end)) in captures.iter() {
             let capture = capture(group);
             if capture.is_none() || start == end {
@@ -178,27 +180,31 @@ impl Lexer<'_> {
             if start > match_end {
                 break;
             }
-            while depth > 0 && open[depth - 1].1 <= start {
-                self.emit(open[depth - 1].1, open[depth - 1].0);
+            while let Some(&(node, end)) = depth.checked_sub(1).and_then(|i| open.get(i))
+                && end <= start
+            {
+                self.emit(end, node);
                 depth -= 1;
             }
-            let outer = if depth > 0 { open[depth - 1].0 } else { base };
+            let outer = depth
+                .checked_sub(1)
+                .and_then(|i| open.get(i))
+                .map_or(base, |&(node, _)| node);
             self.emit(start, outer);
             if let Some(list) = capture.list {
                 let node = capture.scope.map_or(base, |scope| self.child(base, scope));
                 self.subrun(list, start, end, node);
             } else if let Some(scope) = capture.scope {
                 debug_assert!(depth < NESTING, "group {group} nests past {NESTING}");
-                if depth < NESTING {
+                if let Some(slot) = open.get_mut(depth) {
                     let node = self.child(outer, scope);
-                    open[depth] = (node, end);
+                    *slot = (node, end);
                     depth += 1;
                 }
             }
         }
-        while depth > 0 {
-            self.emit(open[depth - 1].1, open[depth - 1].0);
-            depth -= 1;
+        for &(node, end) in open.get(..depth).unwrap_or_default().iter().rev() {
+            self.emit(end, node);
         }
     }
 

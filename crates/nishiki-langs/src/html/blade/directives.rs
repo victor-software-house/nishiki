@@ -182,11 +182,12 @@ pub(super) fn directive(s: &[u8], p: usize) -> Option<(Blade, usize)> {
     }
     let name = p + 1;
     let letters = name
-        + s[name..]
+        + s.get(name..)
+            .unwrap_or_default()
             .iter()
             .take_while(|b| b.is_ascii_alphabetic())
             .count();
-    let word = &s[name..letters];
+    let word = s.get(name..letters).unwrap_or_default();
     let paren = blanks_end(s, letters);
     let opens = s.get(paren) == Some(&b'(');
     if opens && listed(&ARGS_PHP, word, LetterCase::Folded) {
@@ -234,7 +235,13 @@ pub(super) fn directive(s: &[u8], p: usize) -> Option<(Blade, usize)> {
         return None;
     }
     if s.get(end..end + 3) == Some(b"::w") {
-        end = end + 2 + s[end + 2..].iter().take_while(|&&b| b == b'w').count();
+        end = end
+            + 2
+            + s.get(end + 2..)
+                .unwrap_or_default()
+                .iter()
+                .take_while(|&&b| b == b'w')
+                .count();
     }
     let paren = blanks_end(s, end);
     if s.get(paren) == Some(&b'(') {
@@ -255,11 +262,12 @@ pub(super) fn ends_section(s: &[u8], p: usize) -> bool {
     }
     let name = p + 1;
     let letters = name
-        + s[name..]
+        + s.get(name..)
+            .unwrap_or_default()
             .iter()
             .take_while(|b| b.is_ascii_alphabetic())
             .count();
-    let word = &s[name..letters];
+    let word = s.get(name..letters).unwrap_or_default();
     (word.eq_ignore_ascii_case(b"endphp") || word.eq_ignore_ascii_case(b"endsetup"))
         && !word_at(s, letters)
 }

@@ -566,6 +566,29 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::RootAt0 => &table[0],
+            Self::CommentTag => &table[1],
+            Self::DoubleSlash => &table[2],
+            Self::DoubleQuoted => &table[3],
+            Self::QuotedInterpolation => &table[4],
+            Self::SingleQuoted => &table[5],
+            Self::Interpolation => &table[6],
+            Self::PlaceholderSelector => &table[7],
+            Self::RootAt12 => &table[8],
+            Self::RootAt13 => &table[9],
+            Self::RootAt15 => &table[10],
+            Self::RootAt16 => &table[11],
+            Self::RootAt17 => &table[12],
+            Self::RootAt18 => &table[13],
+            Self::RootAt20 => &table[14],
+            Self::RootAt24 => &table[15],
+            Self::Root => &table[16],
+        }
+    }
 }
 
 impl rules::Tabled for PostCss {
@@ -581,11 +604,7 @@ impl rules::Tabled for PostCss {
 
         static TABLES: [OnceLock<rules::Tables<PostCss>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

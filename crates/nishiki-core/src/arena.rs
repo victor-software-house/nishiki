@@ -157,8 +157,10 @@ impl Arena {
         let packed = (u64::from(parent) << 32) | u64::from(scope_id);
         let hash = parent.wrapping_mul(0x9e37_79b1) ^ scope_id.wrapping_mul(0x85eb_ca77);
         let slot = usize::from(u8::try_from(hash >> 26).unwrap_or(0));
-        if self.child_cache_keys[slot] == packed {
-            return Some(self.child_cache_vals[slot]);
+        if self.child_cache_keys.get(slot) == Some(&packed)
+            && let Some(&val) = self.child_cache_vals.get(slot)
+        {
+            return Some(val);
         }
         self.child_miss(parent, scope, packed, slot)
     }
@@ -173,8 +175,12 @@ impl Arena {
         } else {
             self.new_child(key, scope)?
         };
-        self.child_cache_keys[slot] = packed;
-        self.child_cache_vals[slot] = id;
+        if let Some(key_slot) = self.child_cache_keys.get_mut(slot) {
+            *key_slot = packed;
+        }
+        if let Some(val_slot) = self.child_cache_vals.get_mut(slot) {
+            *val_slot = id;
+        }
         Some(id)
     }
 
@@ -327,8 +333,15 @@ impl Arena {
         usize::try_from(state)
             .ok()
             .and_then(|index| self.frames.get(index))
+            .or_else(|| self.frames.first())
             .copied()
-            .unwrap_or(self.frames[0])
+            .unwrap_or(Frame {
+                parent: ROOT,
+                rule: 0,
+                carried: 0,
+                stack: ROOT,
+                depth: 0,
+            })
     }
 
     /// The state `parent` with the context of `rule` opened on it, or `None`
@@ -409,7 +422,7 @@ impl<'a> Iterator for Scopes<'a> {
         if self.node == ROOT {
             return None;
         }
-        let node = self.arena.scopes[usize::try_from(self.node).ok()?];
+        let node = *self.arena.scopes.get(usize::try_from(self.node).ok()?)?;
         self.node = node.parent;
         Some(match node.scope.dynamic_index() {
             Some(index) => self.arena.strings.get(index).map_or("", |text| text),

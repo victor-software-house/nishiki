@@ -134,8 +134,9 @@ impl Lexer<'_> {
         } else {
             let mut e = name;
             let mut last_dollar = None;
-            while e < self.lim() {
-                let b = self.s[e];
+            while e < self.lim()
+                && let Some(&b) = self.s.get(e)
+            {
                 if b == b'$' {
                     last_dollar = Some(e);
                     e += 1;
