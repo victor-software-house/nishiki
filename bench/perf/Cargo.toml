@@ -17,7 +17,7 @@ bench = false
 nishiki = { path = "../../crates/nishiki", features = ["textmate", "json"] }
 
 [dev-dependencies]
-gungraun = "=0.20.1"
+gungraun = "=0.20.2"
 
 [[bench]]
 name = "oracle_callgrind"

@@ -331,9 +331,9 @@ checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
 
 [[package]]
 name = "lumis"
-version = "0.19.9"
+version = "0.19.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "163b71a88394194e0c91222286081e7e8335e468160adf921f03f640ea685fc5"
+checksum = "522dff08e02c866d694a7c471f8639b7734352ace05c6a90ce8f719ba9e74a29"
 dependencies = [
  "cc",
  "codebook-tree-sitter-latex",
@@ -395,9 +395,9 @@ dependencies = [
 
 [[package]]
 name = "lumis-core"
-version = "6.6.0"
+version = "6.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0a36656b3077959e90e850d0a10264786044f59ed02f890963a5165b54bee27c"
+checksum = "cb07adc4d98cf6848cc376f640cc11e6abdeb524fedeebf4980b4869a4487cad"
 dependencies = [
  "derive_builder",
  "glob",
@@ -412,9 +412,9 @@ dependencies = [
 
 [[package]]
 name = "lumis-wasm-runtime"
-version = "0.6.8"
+version = "0.6.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4e9cb57ae4df5f06a5f9026091fb85cd4ae6cef3185ed2fecc7a41e0aefe4ea4"
+checksum = "349a2724df09794c0b2dc6cd2112cf82f3390b3dc02107f35e1b964ad898416f"
 dependencies = [
  "etcetera",
  "lumis-core",
@@ -862,9 +862,9 @@ dependencies = [
 
 [[package]]
 name = "tree-sitter-c-sharp"
-version = "0.24.0"
+version = "0.25.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "54b3cdb7aeae9018e60908aa18937708de29338c83ecf3701de534b23d365c30"
+checksum = "08c32d24994e063f731000657d74dec6910ee6b1bcffa5db3c8f5deba97e3830"
 dependencies = [
  "cc",
  "tree-sitter-language",
