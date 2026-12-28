@@ -1,10 +1,10 @@
 use indoc::indoc;
 
-use super::{impl_parts, looks_behind_at_a_wide_space, treats_wide_spaces_as_spaces};
+use super::{BeginBackref, impl_parts, looks_behind_at_a_wide_space, treats_wide_spaces_as_spaces};
 
 /// Whether `regex`, as a match or a begin, treats a wide space as a space.
 fn alike(regex: &str) -> bool {
-    treats_wide_spaces_as_spaces(regex, false)
+    treats_wide_spaces_as_spaces(regex, BeginBackref::Own)
 }
 
 /// A pattern that takes any blank treats a wide space as a space.
@@ -77,7 +77,10 @@ fn a_call_passes_once_the_match_has_left_the_run() {
 /// and fails.
 #[test]
 fn a_back_reference_that_repeats_the_begin_fails() {
-    assert!(!treats_wide_spaces_as_spaces(r"(a)x\1", true));
+    assert!(!treats_wide_spaces_as_spaces(
+        r"(a)x\1",
+        BeginBackref::RepeatsBegin
+    ));
 }
 
 /// A call inside the run fails the pattern, and so does a pattern the parser

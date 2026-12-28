@@ -12,6 +12,14 @@ use super::{BackrefStart, repeats_or_calls, single};
 /// [`super::folded`] adds their lead bytes.
 const ORBIT_PARTNERS: [char; 2] = ['\u{17f}', '\u{212a}'];
 
+#[derive(Clone, Copy, Debug)]
+enum Lookaround {
+    PositiveAhead,
+    NegativeAhead,
+    PositiveBehind,
+    NegativeBehind,
+}
+
 /// One reading of a pattern's tree.
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Reader {
@@ -185,7 +193,15 @@ impl Reader {
                 ahead,
                 negative,
                 node,
-            } => self.lookaround(*ahead, *negative, node),
+            } => {
+                let kind = match (*ahead, *negative) {
+                    (true, false) => Lookaround::PositiveAhead,
+                    (true, true) => Lookaround::NegativeAhead,
+                    (false, true) => Lookaround::NegativeBehind,
+                    (false, false) => Lookaround::PositiveBehind,
+                };
+                self.lookaround(kind, node)
+            }
             Node::BackReference(..) => Analysis {
                 empty: self.ref_empty(),
                 ..Analysis::taking(match self.backref {
@@ -227,21 +243,21 @@ impl Reader {
     /// which the line's start lacks.
     /// Inside a word, a lookbehind of one character with no ASCII word
     /// character also fails.
-    fn lookaround(self, ahead: bool, negative: bool, node: &Node) -> Analysis {
-        match (ahead, negative) {
-            (true, false) => {
+    fn lookaround(self, kind: Lookaround, node: &Node) -> Analysis {
+        match kind {
+            Lookaround::PositiveAhead => {
                 let body = self.alternation(node);
                 Analysis {
                     empty: Some(if body.empty.is_none() { body.set } else { Bytes::ALL }),
                     ..Analysis::zero_width(Kept::NONE)
                 }
             }
-            (true, true) => Analysis::zero_width(Kept::NONE),
-            (false, true) => Analysis::zero_width(Kept {
+            Lookaround::NegativeAhead => Analysis::zero_width(Kept::NONE),
+            Lookaround::NegativeBehind => Analysis::zero_width(Kept {
                 out_of_words: holds_word_class(node),
                 ..Kept::NONE
             }),
-            (false, false) => {
+            Lookaround::PositiveBehind => {
                 let body = self.alternation(node);
                 let word = !body.set.intersect(Bytes::ascii_word()).is_none();
                 Analysis::zero_width(Kept {
