@@ -34,7 +34,6 @@ ignore:
       - "bench/compare/results/**"
     reason: A record of finished work or of a measurement, kept as written.
   - paths:
-      - "apps/web/public/samples/**"
       - "apps/web/src/samples/**"
       - "apps/web/src/linux/**"
       - "apps/web/wasm/src/assets/**"

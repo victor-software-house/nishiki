@@ -1,3 +1,8 @@
+import honoWorkersSample from "@wasm/src/assets/hono-cloudflare-workers.md?raw";
+import polyglotSample from "@wasm/src/assets/polyglot.md?raw";
+import recolorStressSample from "@wasm/src/assets/recolor-stress.rs?raw";
+import rustDeepSample from "@wasm/src/assets/rust-deep.rs?raw";
+import uvDockerSample from "@wasm/src/assets/uv-docker.md?raw";
 import type { FromOpener, ToOpener } from "@/engine/protocol";
 import { chaptersOf, weave } from "@/engine/rows";
 import type { Part } from "@/engine/rows";
@@ -21,29 +26,17 @@ const post = (message: FromOpener) => {
 		scope.postMessage(message);
 	}
 };
-const samples = new Map<string, Promise<string>>();
+
+const SAMPLE_TEXTS: Readonly<Record<string, string>> = {
+	"hono-cloudflare-workers.md": honoWorkersSample,
+	"polyglot.md": polyglotSample,
+	"recolor-stress.rs": recolorStressSample,
+	"rust-deep.rs": rustDeepSample,
+	"uv-docker.md": uvDockerSample,
+};
+
 let engine: Promise<Nishiki> | null = null;
 let base = "";
-
-const text = (file: string): Promise<string> => {
-	const cached = samples.get(file);
-	if (cached !== undefined) {
-		return cached;
-	}
-	const pending = fetch(new URL(`samples/${file}`, base))
-		.then((r) => {
-			if (!r.ok) {
-				throw new Error(`Failed to fetch sample "${file}" (${r.status})`);
-			}
-			return r.text();
-		})
-		.catch((error: unknown) => {
-			samples.delete(file);
-			throw error;
-		});
-	samples.set(file, pending);
-	return pending;
-};
 
 async function start(): Promise<Nishiki> {
 	const module = await Nishiki.compile(base);
@@ -69,14 +62,13 @@ async function open({
 	}
 	const matched = SAMPLES.filter((s) => scenario === "all" || s.scenario === scenario);
 	const wanted = matched.length > 0 ? matched : SAMPLES;
-	const texts = await Promise.all(wanted.map(({ file }) => text(file)));
 	const encoder = new TextEncoder();
-	const parts = wanted.map(({ scenario: known, file }, i): Part => {
+	const parts = wanted.map(({ scenario: known, file }): Part => {
 		const entry = scenarios.find((s) => s.id === known);
 		if (!entry) {
 			throw new Error(`Unknown scenario "${known}"`);
 		}
-		const code = texts[i] ?? "";
+		const code = SAMPLE_TEXTS[file] ?? "";
 		const { themeFg, styles, lines } = nishiki.highlight({
 			code,
 			language: entry.language,
