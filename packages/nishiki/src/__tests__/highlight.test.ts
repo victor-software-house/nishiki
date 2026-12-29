@@ -77,11 +77,49 @@ function makeFakeElement(sharedDoc?: {
       getElementById(id: string) {
         return stylesById.get(id) ?? null;
       },
+      createTextNode(data: string) {
+        const node = {
+          nodeType: 3,
+          data,
+          parentNode: null as Element | null,
+        };
+        return node as unknown as Text;
+      },
       createElement(tag: string) {
+        const children: Array<{ data: string; parentNode: Element | null }> = [];
         const el = {
           tagName: tag.toUpperCase(),
           id: "",
-          textContent: "",
+          get textContent() {
+            return children.map((c) => c.data).join("");
+          },
+          set textContent(v: string) {
+            for (const c of children) {
+              c.parentNode = null;
+            }
+            children.length = 0;
+            if (v.length > 0) {
+              children.push({ data: v, parentNode: el as unknown as Element });
+            }
+          },
+          appendChild(child: { data: string; parentNode: Element | null }) {
+            if (child.parentNode !== null && child.parentNode !== (el as unknown as Element)) {
+              child.parentNode.removeChild(child as unknown as Node);
+            }
+            if (!children.includes(child)) {
+              children.push(child);
+            }
+            child.parentNode = el as unknown as Element;
+            return child;
+          },
+          removeChild(child: { data: string; parentNode: Element | null }) {
+            const idx = children.indexOf(child);
+            if (idx >= 0) {
+              children.splice(idx, 1);
+            }
+            child.parentNode = null;
+            return child;
+          },
           remove() {
             stylesById.delete(el.id);
             const idx = headChildren.indexOf(el as unknown as Element);
@@ -221,6 +259,81 @@ describe("@victor-software-house/nishiki/highlight", () => {
     const cleared = clearHighlights();
     expect(cleared).toBe(2);
     expect(registry.has("nk-diff-0-bb9af7ff-2")).toBe(true);
+  });
+
+  test("shared custom prefix and styleElementId stay isolated and dispose uses recorded doc", () => {
+    const registry = new Map<string, FakeHighlight>();
+    Object.assign(globalThis, {
+      CSS: { highlights: registry },
+      Highlight: FakeHighlight,
+      StaticRange: FakeStaticRange,
+    });
+
+    const mock = createMockWasm();
+    const hl = new NishikiHighlighter(new NishikiWasmBridge(mock.exports));
+    const first = makeFakeElement();
+    const second = makeFakeElement({ doc: first.doc, headChildren: first.headChildren });
+    const other = makeFakeElement();
+
+    const r1 = highlightElement(first.element, "fn main", {
+      lang: "rust",
+      theme: "tokyo-night",
+      highlighter: hl,
+      prefix: "custom",
+      styleElementId: "shared-style",
+      document: first.doc,
+    });
+    const r2 = highlightElement(second.element, "let value", {
+      lang: "rust",
+      theme: "tokyo-night",
+      highlighter: hl,
+      prefix: "custom",
+      styleElementId: "shared-style",
+      document: first.doc,
+    });
+
+    expect(r1.highlightNames[0]).not.toBe(r2.highlightNames[0]);
+    expect(first.headChildren).toHaveLength(1);
+    const styleEl = first.headChildren[0];
+    expect(styleEl?.textContent).toContain(r1.highlightNames[0] ?? "");
+    expect(styleEl?.textContent).toContain(r2.highlightNames[0] ?? "");
+
+    // Re-highlighting with identical CSS skips style mutations; external removal restores all owners.
+    const before = styleEl?.textContent;
+    highlightElement(first.element, "fn main", {
+      lang: "rust",
+      theme: "tokyo-night",
+      highlighter: hl,
+      prefix: "custom",
+      styleElementId: "shared-style",
+      document: first.doc,
+    });
+    expect(styleEl?.textContent).toBe(before);
+
+    styleEl?.remove();
+    expect(first.headChildren).toHaveLength(0);
+    highlightElement(first.element, "fn main", {
+      lang: "rust",
+      theme: "tokyo-night",
+      highlighter: hl,
+      prefix: "custom",
+      styleElementId: "shared-style",
+      document: first.doc,
+    });
+    expect(first.headChildren).toHaveLength(1);
+    const restored = first.headChildren[0];
+    expect(restored?.textContent).toContain(r1.highlightNames[0] ?? "");
+    expect(restored?.textContent).toContain(r2.highlightNames[0] ?? "");
+
+    // Disposing first with a mismatched doc still cleans up rules in first.doc.
+    disposeHighlightedElement(first.element, other.doc);
+    expect(first.headChildren).toHaveLength(1);
+    expect(restored?.textContent).not.toContain(r1.highlightNames[0] ?? "");
+    expect(restored?.textContent).toContain(r2.highlightNames[0] ?? "");
+
+    disposeHighlightedElement(second.element);
+    expect(first.headChildren).toHaveLength(0);
+    expect(registry.size).toBe(0);
   });
 
   test("highlightElement falls back to codeToHtml when CSS.highlights is unavailable", () => {

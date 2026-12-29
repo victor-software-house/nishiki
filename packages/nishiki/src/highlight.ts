@@ -82,11 +82,15 @@ type StaticRangeConstructorLike = new (init: {
 const DEFAULT_PREFIX = "nk-hl";
 const DEFAULT_STYLE_ELEMENT_ID = "nishiki-highlight-styles";
 
+interface ElementNamespace {
+  readonly id: number;
+  readonly prefix: string;
+  readonly styleElementId: string;
+  readonly doc: Document | null;
+}
+
 let nextElementId = 0;
-const elementNamespaces = new WeakMap<
-  Element,
-  { readonly prefix: string; readonly styleElementId: string; readonly doc: Document | null }
->();
+const elementNamespaces = new WeakMap<Element, ElementNamespace>();
 
 function getHighlightRegistry(): HighlightRegistryLike | undefined {
   const cssObj = (globalThis as { CSS?: { highlights?: HighlightRegistryLike } }).CSS;
@@ -261,7 +265,18 @@ export function clearHighlights(prefix = `${DEFAULT_PREFIX}-`): number {
   return toDelete.length;
 }
 
-function upsertStyleElement(doc: Document, id: string, cssText: string): void {
+interface OwnerStyleEntry {
+  css: string;
+  node: Text;
+}
+
+const styleSheetsByDoc = new WeakMap<Document, Map<string, Map<string, OwnerStyleEntry>>>();
+
+function ensureStyleElement(
+  doc: Document,
+  id: string,
+  owners: Map<string, OwnerStyleEntry>,
+): Element {
   let styleEl = doc.getElementById(id);
   if (styleEl === null) {
     styleEl = doc.createElement("style");
@@ -269,11 +284,12 @@ function upsertStyleElement(doc: Document, id: string, cssText: string): void {
     if (doc.head !== null) {
       doc.head.appendChild(styleEl);
     }
+    for (const entry of owners.values()) {
+      styleEl.appendChild(entry.node);
+    }
   }
-  styleEl.textContent = cssText;
+  return styleEl;
 }
-
-const styleSheetsByDoc = new WeakMap<Document, Map<string, Map<string, string>>>();
 
 function setOwnerStylesheet(
   doc: Document,
@@ -281,19 +297,37 @@ function setOwnerStylesheet(
   ownerKey: string,
   cssText: string,
 ): void {
+  if (cssText.length === 0) {
+    removeOwnerStylesheet(doc, styleElementId, ownerKey);
+    return;
+  }
   let byId = styleSheetsByDoc.get(doc);
   if (byId === undefined) {
-    byId = new Map<string, Map<string, string>>();
+    byId = new Map<string, Map<string, OwnerStyleEntry>>();
     styleSheetsByDoc.set(doc, byId);
   }
   let owners = byId.get(styleElementId);
   if (owners === undefined) {
-    owners = new Map<string, string>();
+    owners = new Map<string, OwnerStyleEntry>();
     byId.set(styleElementId, owners);
   }
-  owners.set(ownerKey, cssText);
-  const combined = [...owners.values()].filter((s) => s.length > 0).join("\n");
-  upsertStyleElement(doc, styleElementId, combined);
+  const styleEl = ensureStyleElement(doc, styleElementId, owners);
+  const existing = owners.get(ownerKey);
+  const formatted = `${cssText}\n`;
+  if (existing !== undefined) {
+    if (existing.css === cssText && existing.node.parentNode === styleEl) {
+      return;
+    }
+    existing.css = cssText;
+    existing.node.data = formatted;
+    if (existing.node.parentNode !== styleEl) {
+      styleEl.appendChild(existing.node);
+    }
+    return;
+  }
+  const node = doc.createTextNode(formatted);
+  owners.set(ownerKey, { css: cssText, node });
+  styleEl.appendChild(node);
 }
 
 function removeOwnerStylesheet(
@@ -309,10 +343,12 @@ function removeOwnerStylesheet(
   if (owners === undefined) {
     return;
   }
-  owners.delete(ownerKey);
+  const entry = owners.get(ownerKey);
+  if (entry !== undefined) {
+    entry.node.parentNode?.removeChild(entry.node);
+    owners.delete(ownerKey);
+  }
   if (owners.size > 0) {
-    const combined = [...owners.values()].filter((s) => s.length > 0).join("\n");
-    upsertStyleElement(doc, styleElementId, combined);
     return;
   }
   byId?.delete(styleElementId);
@@ -325,7 +361,7 @@ function removeOwnerStylesheet(
 function resolveElementNamespace(
   element: Element,
   options: HighlightElementOptions,
-): { readonly prefix: string; readonly styleElementId: string; readonly doc: Document | null } {
+): ElementNamespace {
   const doc = options.document ?? element.ownerDocument;
   const existing = elementNamespaces.get(element);
   if (
@@ -336,12 +372,14 @@ function resolveElementNamespace(
   ) {
     return existing;
   }
-  const needsFreshId =
-    (options.prefix === undefined && existing?.prefix === undefined) ||
-    (options.styleElementId === undefined && existing?.styleElementId === undefined);
-  const id = needsFreshId ? nextElementId++ : 0;
-  const ns = {
-    prefix: options.prefix ?? existing?.prefix ?? `${DEFAULT_PREFIX}-${id}`,
+  const id = existing?.id ?? nextElementId++;
+  const prefix =
+    options.prefix !== undefined
+      ? `${options.prefix}-${id}`
+      : (existing?.prefix ?? `${DEFAULT_PREFIX}-${id}`);
+  const ns: ElementNamespace = {
+    id,
+    prefix,
     styleElementId:
       options.styleElementId ?? existing?.styleElementId ?? `${DEFAULT_STYLE_ELEMENT_ID}-${id}`,
     doc,
@@ -371,7 +409,7 @@ export function disposeHighlightedElement(element: Element, doc: Document | null
     return;
   }
   clearHighlights(`${ns.prefix}-`);
-  removeOwnerStylesheet(doc ?? ns.doc ?? element.ownerDocument, ns.styleElementId, ns.prefix);
+  removeOwnerStylesheet(ns.doc ?? doc ?? element.ownerDocument, ns.styleElementId, ns.prefix);
   elementNamespaces.delete(element);
 }
 
