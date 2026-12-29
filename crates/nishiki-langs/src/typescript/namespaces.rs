@@ -6,9 +6,9 @@ impl<const D: u8> Lexer<'_, D> {
     pub(crate) fn namespace_declaration(&mut self, p: usize) -> Option<usize> {
         let pre = self.declaration_start(p)?;
         let k = pre.at;
-        let e = (!self.full())
-            .then(|| self.keyword_of_boundary(k, &["namespace", "module"]))
-            .flatten()?;
+        let e = self
+            .keyword_of_boundary(k, &["namespace", "module"])
+            .filter(|_| !self.full())?;
         let j = self.ws(e);
         let ok = j > e && (matches!(self.byte(j), b'"' | b'\'' | b'`') || self.id_start(j));
         ok.then(|| {

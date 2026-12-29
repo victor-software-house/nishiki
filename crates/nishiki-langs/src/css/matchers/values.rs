@@ -598,12 +598,13 @@ impl<G: CssLike> Lexer<'_, G> {
     /// Whether `(?!.*;|[^{]*}|-|:\s+)` (or the longer lookahead of the second
     /// list) fails at `end`, that is, one of its alternatives matches.
     fn shared_name_follows(&self, end: usize, list: SharedList) -> bool {
-        let brace = self.find(Find::Open, end).unwrap_or_else(|| self.lim());
-        let closed_before_open = self
-            .find(Find::Close, end)
-            .is_some_and(|close| close < brace);
+        let closed_before_open = || {
+            let brace = self.find(Find::Open, end).unwrap_or_else(|| self.lim());
+            self.find(Find::Close, end)
+                .is_some_and(|close| close < brace)
+        };
         self.find(Find::Semicolon, end).is_some()
-            || closed_before_open
+            || closed_before_open()
             || (end < self.lim()
                 && match self.at(end) {
                     b'-' => true,
