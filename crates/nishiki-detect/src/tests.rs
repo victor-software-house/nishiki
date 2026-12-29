@@ -125,6 +125,148 @@ fn detects_exact_filenames_compound_extensions_and_paths(
     assert_eq!(allocs.bytes, 0);
 }
 
+#[rstest]
+#[case("schema.cue", "cue", DetectionSource::Extension)]
+#[case("script.nu", "nushell", DetectionSource::Extension)]
+#[case("layout.gotmpl", "go-template", DetectionSource::Extension)]
+#[case("page.gohtml", "go-template", DetectionSource::Extension)]
+#[case("config.tmpl", "go-template", DetectionSource::Extension)]
+#[case("filter.jq", "jq", DetectionSource::Extension)]
+#[case(".env", "dotenv", DetectionSource::Filename)]
+#[case(".env.local", "dotenv", DetectionSource::Filename)]
+#[case(".env.example", "dotenv", DetectionSource::Filename)]
+#[case(".env.development", "dotenv", DetectionSource::Filename)]
+#[case(".env.production", "dotenv", DetectionSource::Filename)]
+#[case(".env.test", "dotenv", DetectionSource::Filename)]
+#[case(".dotenv", "dotenv", DetectionSource::Filename)]
+#[case("settings.json5", "json5", DetectionSource::Extension)]
+#[case("server.log", "log", DetectionSource::Extension)]
+#[case("justfile", "just", DetectionSource::Filename)]
+#[case("Justfile", "just", DetectionSource::Filename)]
+#[case(".justfile", "just", DetectionSource::Filename)]
+#[case("tasks.just", "just", DetectionSource::Extension)]
+#[case("ssh/config", "ssh-config", DetectionSource::Filename)]
+#[case(".ssh/config", "ssh-config", DetectionSource::Filename)]
+#[case("ssh_config", "ssh-config", DetectionSource::Filename)]
+#[case("/etc/ssh/sshd_config", "ssh-config", DetectionSource::Filename)]
+#[case("app.service", "systemd", DetectionSource::Extension)]
+#[case("app.socket", "systemd", DetectionSource::Extension)]
+#[case("backup.timer", "systemd", DetectionSource::Extension)]
+#[case("multi-user.target", "systemd", DetectionSource::Extension)]
+#[case("mnt-data.mount", "systemd", DetectionSource::Extension)]
+#[case("mnt-data.automount", "systemd", DetectionSource::Extension)]
+#[case("dev-sda2.swap", "systemd", DetectionSource::Extension)]
+#[case("watch.path", "systemd", DetectionSource::Extension)]
+#[case("user.slice", "systemd", DetectionSource::Extension)]
+#[case("session.scope", "systemd", DetectionSource::Extension)]
+#[case("10-eth0.network", "systemd", DetectionSource::Extension)]
+#[case("10-br0.netdev", "systemd", DetectionSource::Extension)]
+#[case("10-eth0.link", "systemd", DetectionSource::Extension)]
+#[case(".git/COMMIT_EDITMSG", "git-commit", DetectionSource::Filename)]
+#[case("MERGE_MSG", "git-commit", DetectionSource::Filename)]
+#[case("SQUASH_MSG", "git-commit", DetectionSource::Filename)]
+#[case("TAG_EDITMSG", "git-commit", DetectionSource::Filename)]
+#[case(
+    ".git/rebase-merge/git-rebase-todo",
+    "git-rebase",
+    DetectionSource::Filename
+)]
+#[case("config.kdl", "kdl", DetectionSource::Extension)]
+#[case("layout.liquid", "liquid", DetectionSource::Extension)]
+#[case("post.mdx", "mdx", DetectionSource::Extension)]
+#[case("data.csv", "csv", DetectionSource::Extension)]
+#[case("data.tsv", "tsv", DetectionSource::Extension)]
+#[case("data.tab", "tsv", DetectionSource::Extension)]
+#[case("policy.rego", "rego", DetectionSource::Extension)]
+#[case("index.html.j2", "jinja", DetectionSource::CompoundExtension)]
+#[case("index.html.jinja", "jinja", DetectionSource::CompoundExtension)]
+#[case("index.html.jinja2", "jinja", DetectionSource::CompoundExtension)]
+fn detects_daily_and_weekly_language_filenames(
+    #[case] path: &str,
+    #[case] expected_lang: &str,
+    #[case] expected_src: DetectionSource,
+) {
+    let detector = Detector::new();
+    let allocs = nishiki_alloc_count::measure(|| {
+        let hit = detector.detect_filename(path).expect(path);
+        assert_eq!(hit.language(), expected_lang, "path {path}");
+        assert_eq!(hit.source(), expected_src, "path {path}");
+        let from_detect = detector.detect(Some(path), "").expect(path);
+        assert_eq!(from_detect.language(), expected_lang, "detect {path}");
+        assert_eq!(from_detect.source(), expected_src, "detect {path}");
+    });
+    assert_eq!(allocs.allocations, 0);
+    assert_eq!(allocs.bytes, 0);
+}
+
+#[rstest]
+#[case("cue", "cue")]
+#[case("nushell", "nushell")]
+#[case("nu", "nushell")]
+#[case("go-template", "go-template")]
+#[case("gotmpl", "go-template")]
+#[case("gohtml", "go-template")]
+#[case("jq", "jq")]
+#[case("dotenv", "dotenv")]
+#[case("json5", "json5")]
+#[case("log", "log")]
+#[case("just", "just")]
+#[case("ssh-config", "ssh-config")]
+#[case("systemd", "systemd")]
+#[case("git-commit", "git-commit")]
+#[case("git-rebase", "git-rebase")]
+#[case("kdl", "kdl")]
+#[case("liquid", "liquid")]
+#[case("mdx", "mdx")]
+#[case("csv", "csv")]
+#[case("tsv", "tsv")]
+#[case("rego", "rego")]
+#[case("jinja", "jinja")]
+#[case("jinja-html", "jinja")]
+fn resolves_daily_and_weekly_language_aliases(#[case] input: &str, #[case] expected: &str) {
+    let detector = Detector::new();
+    let allocs = nishiki_alloc_count::measure(|| {
+        assert_eq!(detector.canonical_id(input), Some(expected), "id {input}");
+        let hit = detector.detect_alias(input).expect(input);
+        assert_eq!(hit.language(), expected, "alias {input}");
+        assert_eq!(hit.source(), DetectionSource::Alias, "alias {input}");
+    });
+    assert_eq!(allocs.allocations, 0);
+    assert_eq!(allocs.bytes, 0);
+}
+
+const ENV_NU: &str = indoc! {"
+    #!/usr/bin/env nu
+    print hi"};
+const ENV_NUSHELL: &str = indoc! {"
+    #!/usr/bin/env nushell
+    print hi"};
+const ENV_JQ: &str = indoc! {"
+    #!/usr/bin/env jq -f
+    .items[]"};
+const BIN_JQ: &str = indoc! {"
+    #!/usr/bin/jq -f
+    .items[]"};
+
+#[rstest]
+#[case(ENV_NU, "nushell")]
+#[case(ENV_NUSHELL, "nushell")]
+#[case(ENV_JQ, "jq")]
+#[case(BIN_JQ, "jq")]
+fn detects_daily_and_weekly_language_shebangs(#[case] text: &str, #[case] expected: &str) {
+    let detector = Detector::new();
+    let allocs = nishiki_alloc_count::measure(|| {
+        let hit = detector.detect_shebang(text).expect(text);
+        assert_eq!(hit.language(), expected, "shebang {text:?}");
+        assert_eq!(hit.source(), DetectionSource::Shebang);
+        let from_detect = detector.detect(None, text).expect(text);
+        assert_eq!(from_detect.language(), expected, "detect {text:?}");
+        assert_eq!(from_detect.source(), DetectionSource::Shebang);
+    });
+    assert_eq!(allocs.allocations, 0);
+    assert_eq!(allocs.bytes, 0);
+}
+
 const ENV_BASH: &str = indoc! {"
     #!/usr/bin/env bash
     echo hi"};
