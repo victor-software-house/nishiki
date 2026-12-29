@@ -13,7 +13,10 @@ use std::fmt;
 use nishiki_core::__internal::highlighter::{DirectSyntax, highlighter_id};
 use nishiki_core::__internal::theme::theme_id;
 use nishiki_core::{Document, Freshness, Highlighter, Stack, Style, Syntax, Theme, Token};
-pub use options::{HtmlOptions, HtmlOptionsBuilder, HtmlStyleMode, HtmlWrapper};
+pub use options::{
+    HtmlOptions, HtmlOptionsBuilder, HtmlStyleMode, HtmlWrapper, LineNumbers, LineWrapper,
+    TokenBackgrounds,
+};
 
 use crate::{
     DualStyleKey, StackCache, StyleKey, for_each_document_line, for_each_run_with_payload,

@@ -20,7 +20,7 @@ use std::path::Path;
 
 use askama::Template;
 use nishiki::unstable::codegen::blank_runs::{
-    looks_behind_at_a_wide_space, treats_wide_spaces_as_spaces,
+    BeginBackref, looks_behind_at_a_wide_space, treats_wide_spaces_as_spaces,
 };
 use nishiki::unstable::codegen::tables::Act;
 use syn::{Item, Type};
@@ -58,8 +58,12 @@ pub(crate) fn file(root: &Path) -> Result<File, Error> {
         let mut mixed = true;
         let mut looks_behind = false;
         for pattern in &tables.patterns {
-            let repeats_begin = matches!(pattern.act, Act::End | Act::While);
-            mixed &= treats_wide_spaces_as_spaces(&pattern.regex, repeats_begin);
+            let begin_backref = if matches!(pattern.act, Act::End | Act::While) {
+                BeginBackref::RepeatsBegin
+            } else {
+                BeginBackref::Own
+            };
+            mixed &= treats_wide_spaces_as_spaces(&pattern.regex, begin_backref);
             looks_behind |= looks_behind_at_a_wide_space(&pattern.regex);
         }
         let (generics, import_path, ty) = grammar_ident(root, language)?;

@@ -238,11 +238,8 @@ pub(crate) enum DocCharset {
 /// backticks, and eliding long expressions.
 pub(crate) fn short_doc(regex: &str, charset: DocCharset) -> String {
     let one = regex.replace('\n', "\\n");
-    let non_printable = if charset == DocCharset::Ascii {
-        !one.bytes().all(|b| (0x20..=0x7e).contains(&b))
-    } else {
-        false
-    };
+    let non_printable =
+        charset == DocCharset::Ascii && !one.bytes().all(|b| (0x20..=0x7e).contains(&b));
     if one.len() > 56 || non_printable {
         "…".to_owned()
     } else {

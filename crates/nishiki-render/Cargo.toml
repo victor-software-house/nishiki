@@ -25,11 +25,12 @@ rustdoc-args = ["--cap-lints", "warn"]
 [features]
 default = ["html", "ansi"]
 # Sans-IO HTML renderer (HtmlRenderer, HtmlOptions, dual light-dark themes).
-html = []
+html = ["dep:bok"]
 # Sans-IO ANSI terminal renderer (AnsiRenderer, AnsiOptions, 16/256/truecolor).
-ansi = []
+ansi = ["dep:bok"]
 
 [dependencies]
+bok = { workspace = true, optional = true }
 memchr = { workspace = true }
 nishiki-core = { workspace = true }
 

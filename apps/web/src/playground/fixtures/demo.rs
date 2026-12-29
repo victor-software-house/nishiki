@@ -1,6 +1,6 @@
 use nishiki::{
     AnsiOptions, AnsiRenderer, ColorDepth, Document, Highlighter,
-    Language, Stability, State, Until, themes,
+    Language, Stability, State, SyncFrame, Until, themes,
 };
 
 /// Highlights a streamed source buffer with zero intermediate allocations.
@@ -17,7 +17,10 @@ pub fn stream_highlight(chunks: &[&str], depth: ColorDepth) -> String {
     doc.lex(Until::End);
 
     let mut renderer = AnsiRenderer::new(
-        AnsiOptions::builder().color_depth(depth).sync_frame(true).build(),
+        AnsiOptions::builder()
+            .color_depth(depth)
+            .sync_frame(SyncFrame::Dec2026)
+            .build(),
     );
     let mut out = String::with_capacity(4096);
     renderer.render_document_into(&doc, &mut out);

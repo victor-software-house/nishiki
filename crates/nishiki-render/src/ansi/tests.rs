@@ -57,7 +57,11 @@ fn reused_ansi_renderer_invalidates_cache_across_highlighters() {
 #[test]
 fn reset_at_eol_false_tracks_sgr_state_across_lines() {
     let theme = sample_theme();
-    let mut renderer = AnsiRenderer::new(AnsiOptions::builder().reset_at_eol(false).build());
+    let mut renderer = AnsiRenderer::new(
+        AnsiOptions::builder()
+            .line_end_reset(LineEndReset::Keep)
+            .build(),
+    );
     let source = indoc! {r#"
         "hi"
 
@@ -145,7 +149,7 @@ fn fill_background_and_dec_2026_sync_frame_wrap_output() {
     let mut renderer = AnsiRenderer::new(
         AnsiOptions::builder()
             .background(AnsiBackground::FillLine)
-            .sync_frame(true)
+            .sync_frame(SyncFrame::Dec2026)
             .build(),
     );
     let out = renderer.highlight("let", MiniSyntax, &theme);

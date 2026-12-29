@@ -46,7 +46,7 @@ mr-boxington = "packslip:victor-software-house/mr-boxington"
 [tools]
 rust = [
   # Pinned stable: build, lint, test, and wasm32 check on nishiki-core.
-  { version = "1.100.1", profile = "minimal", components = "clippy", targets = [
+  { version = "1.101.0", profile = "minimal", components = "clippy", targets = [
     "wasm32-unknown-unknown",
   ], mr_boxington = true },
   # rustfmt's unstable options, rustdoc as docs.rs builds it, and Miri.

@@ -434,8 +434,8 @@ pub use nishiki_langs::{Document, Highlighter, Language, ParseLanguageError};
 #[cfg_attr(docsrs, doc(cfg(feature = "ansi")))]
 #[doc(inline)]
 pub use nishiki_render::{
-    AnsiBackground, AnsiOptions, AnsiOptionsBuilder, AnsiRenderer, ColorDepth, SYNC_END,
-    SYNC_START, write_sync_frame_into,
+    AnsiBackground, AnsiOptions, AnsiOptionsBuilder, AnsiRenderer, ColorDepth, LineEndReset,
+    ProvisionalStyle, SYNC_END, SYNC_START, SyncFrame, write_sync_frame_into,
 };
 #[cfg(any(feature = "html", feature = "ansi"))]
 #[cfg_attr(docsrs, doc(cfg(any(feature = "html", feature = "ansi"))))]
@@ -448,7 +448,8 @@ pub use nishiki_render::{
 #[cfg_attr(docsrs, doc(cfg(feature = "html")))]
 #[doc(inline)]
 pub use nishiki_render::{
-    HtmlHooks, HtmlOptions, HtmlOptionsBuilder, HtmlRenderer, HtmlStyleMode, HtmlWrapper, NoHooks,
+    HtmlHooks, HtmlOptions, HtmlOptionsBuilder, HtmlRenderer, HtmlStyleMode, HtmlWrapper,
+    LineNumbers, LineWrapper, NoHooks, TokenBackgrounds,
 };
 /// The names that the tokens of `Grammar`'s `ToTokens` write.
 #[cfg(feature = "textmate")]

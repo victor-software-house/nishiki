@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use nishiki::{
     AnsiBackground, AnsiOptions, AnsiRenderer, ColorDepth, Grammar, Grammars, Highlighter,
-    Language, Theme, grammars,
+    Language, LineEndReset, Theme, grammars,
 };
 use serde::{Deserialize, Serialize};
 
@@ -43,7 +43,7 @@ pub(crate) fn render_ansi(
         AnsiOptions::builder()
             .color_depth(depth)
             .background(AnsiBackground::None)
-            .reset_at_eol(true)
+            .line_end_reset(LineEndReset::Reset)
             .build(),
     );
 

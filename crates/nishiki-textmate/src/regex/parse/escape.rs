@@ -72,10 +72,10 @@ impl Parser {
                 };
                 self.at += 1;
                 let name = self.name_until(close)?;
-                name.parse::<usize>().map_or_else(
-                    |_| Node::NamedBackReference(name, case),
-                    |n| Node::BackReference(n, case),
-                )
+                name.parse::<usize>()
+                    .map_or(Node::NamedBackReference(name, case), |n| {
+                        Node::BackReference(n, case)
+                    })
             }
             'g' => {
                 let close = match self.peek() {
@@ -86,7 +86,7 @@ impl Parser {
                 self.at += 1;
                 let name = self.name_until(close)?;
                 name.parse::<usize>()
-                    .map_or_else(|_| Node::NamedSubroutine(name), Node::Subroutine)
+                    .map_or(Node::NamedSubroutine(name), Node::Subroutine)
             }
             '1'..='9' => Node::BackReference(
                 c.to_digit(10)

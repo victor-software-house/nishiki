@@ -33,8 +33,8 @@ use std::{fmt, mem};
 #[cfg(feature = "ansi")]
 #[cfg_attr(docsrs, doc(cfg(feature = "ansi")))]
 pub use ansi::{
-    AnsiBackground, AnsiOptions, AnsiOptionsBuilder, AnsiRenderer, ColorDepth, SYNC_END,
-    SYNC_START, write_sync_frame_into,
+    AnsiBackground, AnsiOptions, AnsiOptionsBuilder, AnsiRenderer, ColorDepth, LineEndReset,
+    ProvisionalStyle, SYNC_END, SYNC_START, SyncFrame, write_sync_frame_into,
 };
 pub use cache::{DualStyleKey, StackCache, StyleKey};
 pub(crate) use coalesce::for_each_run_with_payload;
@@ -43,7 +43,8 @@ pub use escape::{escape_html_attr_into, escape_html_text_into};
 #[cfg(feature = "html")]
 #[cfg_attr(docsrs, doc(cfg(feature = "html")))]
 pub use html::{
-    HtmlHooks, HtmlOptions, HtmlOptionsBuilder, HtmlRenderer, HtmlStyleMode, HtmlWrapper, NoHooks,
+    HtmlHooks, HtmlOptions, HtmlOptionsBuilder, HtmlRenderer, HtmlStyleMode, HtmlWrapper,
+    LineNumbers, LineWrapper, NoHooks, TokenBackgrounds,
 };
 #[cfg(any(feature = "html", feature = "ansi"))]
 use memchr::memchr;

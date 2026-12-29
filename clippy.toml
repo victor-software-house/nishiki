@@ -2,6 +2,7 @@ avoid-breaking-exported-api = false
 # Language names that clippy would take for identifiers in docs; ".." keeps
 # clippy's own list.
 doc-valid-idents = ["CMake", "GDScript", "MathML", "PostCSS", "QoS", "ShaderLab", ".."]
+max-fn-params-bools = 0
 allow-unwrap-in-tests = true
 allow-expect-in-tests = true
 allow-indexing-slicing-in-tests = true
