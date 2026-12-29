@@ -155,6 +155,15 @@ pub extern "C" fn nk_lang_id(len: usize) -> u32 {
     })
 }
 
+/// Writes the canonical language name for `lang_id` into `nk_output_ptr()`
+/// and returns its UTF-8 byte length (`0` when `lang_id` is invalid).
+#[expect(unsafe_code, reason = "C ABI WebAssembly export")]
+#[must_use]
+#[unsafe(no_mangle)]
+pub extern "C" fn nk_lang_name(lang_id: u32) -> usize {
+    STATE.with(|cell| cell.borrow_mut().engine.lang_name(lang_id))
+}
+
 /// Resolves the theme name in `input_a[..len]` to a `u32` ID (`NOT_FOUND` when
 /// unknown).
 #[expect(unsafe_code, reason = "C ABI WebAssembly export")]

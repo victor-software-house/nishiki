@@ -3,11 +3,7 @@
  * zero-copy `nishiki-sdk-wasm` linear memory.
  */
 
-import {
-  COMPILED_LANGUAGES,
-  type CustomGrammarRegistration,
-  normalizeGrammarJson,
-} from "./grammars.ts";
+import { type CustomGrammarRegistration, normalizeGrammarJson } from "./grammars.ts";
 import { type CustomThemeRegistration, normalizeThemeJson } from "./themes.ts";
 import {
   buildUtf8ToUtf16Map,
@@ -70,7 +66,6 @@ export interface CreateHighlighterOptions {
 export class NishikiHighlighter {
   readonly #bridge: NishikiWasmBridge;
   readonly #langNameById = new Map<number, string>();
-  #indexedBuiltins = false;
 
   constructor(bridge: NishikiWasmBridge) {
     this.#bridge = bridge;
@@ -121,8 +116,11 @@ export class NishikiHighlighter {
     if (existing !== undefined) {
       return existing;
     }
-    this.#ensureBuiltinIndex();
-    return this.#langNameById.get(id);
+    const resolved = this.#bridge.langName(id);
+    if (resolved !== undefined) {
+      this.#langNameById.set(id, resolved);
+    }
+    return resolved;
   }
 
   /**
@@ -210,19 +208,6 @@ export class NishikiHighlighter {
     const langId = this.resolveLangId(options.lang);
     const themeId = this.resolveThemeId(options.theme);
     return this.#bridge.highlightHtml(langId, themeId, code);
-  }
-
-  #ensureBuiltinIndex(): void {
-    if (this.#indexedBuiltins) {
-      return;
-    }
-    this.#indexedBuiltins = true;
-    for (const lang of COMPILED_LANGUAGES) {
-      const id = this.#bridge.langId(lang);
-      if (id !== undefined && !this.#langNameById.has(id)) {
-        this.#langNameById.set(id, lang);
-      }
-    }
   }
 }
 

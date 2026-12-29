@@ -55,6 +55,8 @@ describe("@victor-software-house/nishiki core API", () => {
 
     expect(detectLanguage("main.rs", "fn main() {}")).toBe("rust");
     expect(detectLanguage("app.ts", "const x = 1;")).toBe("typescript");
+    expect(detectLanguage("schema.cue", "package demo")).toBe("cue");
+    expect(detectLanguage("script.nu", "def main [] {}")).toBe("nushell");
     expect(detectLanguage(undefined, "#!/usr/bin/env python3")).toBe("python");
     expect(detectLanguage("unknown.bin", "???")).toBeUndefined();
 
@@ -82,8 +84,9 @@ describe("@victor-software-house/nishiki core API", () => {
     expect(getThemeInfo("nonexistent")).toBeUndefined();
     expect(() => normalizeThemeJson("   ")).toThrow();
 
-    expect(COMPILED_LANGUAGES.length).toBe(71);
+    expect(COMPILED_LANGUAGES.length).toBe(72);
     expect(isCompiledLanguage("Rust")).toBe(true);
+    expect(isCompiledLanguage("cue")).toBe(true);
     expect(getLanguageInfo("typescript")).toEqual({ id: "typescript", tier: "compiled" });
     expect(() => normalizeGrammarJson({ patterns: [] })).toThrow(/scopeName/);
   });

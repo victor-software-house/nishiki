@@ -362,6 +362,8 @@ fn abi_exports_round_trip() {
     let rust_id = abi::nk_lang_id(lang_len);
     assert_ne!(rust_id, NOT_FOUND);
     assert_eq!(abi::nk_lang_id(usize::MAX), NOT_FOUND);
+    assert_eq!(abi::nk_lang_name(rust_id), 4);
+    assert_eq!(abi::nk_lang_name(NOT_FOUND), 0);
 
     let theme_len = write_abi_a(b"github-dark");
     let theme_id = abi::nk_theme_id(theme_len);
@@ -425,6 +427,38 @@ fn abi_exports_round_trip() {
     let new_len = write_abi_b(diff_new.as_bytes());
     assert!(abi::nk_diff_unified(old_len, new_len, 0, 3) > 0);
     assert_eq!(abi::nk_diff_unified(usize::MAX, 0, 0, 3), 0);
+}
+
+#[test]
+fn lang_name_resolves_compiled_textmate_and_custom_ids() {
+    let mut engine = SdkEngine::new();
+    let rust_id = engine.lang_id("rust");
+    let cue_id = engine.lang_id("cue");
+    let nushell_id = engine.lang_id("nushell");
+    let dotenv_id = engine.lang_id("dotenv");
+
+    assert!(engine.lang_name(rust_id) > 0);
+    assert_eq!(engine.output_str(), Some("rust"));
+
+    assert!(engine.lang_name(cue_id) > 0);
+    assert_eq!(engine.output_str(), Some("cue"));
+
+    assert!(engine.lang_name(nushell_id) > 0);
+    assert_eq!(engine.output_str(), Some("nushell"));
+
+    assert!(engine.lang_name(dotenv_id) > 0);
+    assert_eq!(engine.output_str(), Some("dotenv"));
+
+    let custom_id = engine.register_grammar_json(
+        "custom-dsl",
+        r#"{"scopeName":"source.custom-dsl","patterns":[]}"#,
+    );
+    assert!(engine.lang_name(custom_id) > 0);
+    assert_eq!(engine.output_str(), Some("custom-dsl"));
+
+    assert_eq!(engine.lang_name(NOT_FOUND), 0);
+    assert_eq!(engine.lang_name(999_999), 0);
+    assert_eq!(engine.output_str(), Some(""));
 }
 
 #[test]
