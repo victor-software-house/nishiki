@@ -84,7 +84,7 @@ export function createMockWasm(abiVersion = ABI_VERSION): MockWasmState {
     highlightTokensCalls: 0,
     registeredThemes,
     registeredGrammars,
-    exports: null as unknown as WasmExports,
+    exports: null as unknown as FullWasmExports,
   };
 
   const readInput = (offset: number, len: number): string =>
@@ -96,7 +96,7 @@ export function createMockWasm(abiVersion = ABI_VERSION): MockWasmState {
     return encoded.length;
   };
 
-  const exports: WasmExports = {
+  const exports: FullWasmExports = {
     memory,
     nk_abi_version: () => abiVersion,
     nk_input_a_ptr: () => INPUT_A_OFFSET,
