@@ -814,6 +814,7 @@ The fixtures are test data: `Cargo.toml` leaves `tests/` out of the published cr
 | `swift/swift-test-parse-trailing-comma` | [`test/Parse/trailing-comma.swift`][swift-test-parse-trailing-comma] in swiftlang/swift | [Apache-2.0 with the Runtime Library Exception][swift-licence] |
 | `swift/swift-test-parse-type-expr` | [`test/Parse/type_expr.swift`][swift-test-parse-type-expr] in swiftlang/swift | [Apache-2.0 with the Runtime Library Exception][swift-licence] |
 | `swift/testing-runner-tests` | [`RunnerTests.swift`][testing-runner-tests] in swiftlang/swift-testing | [Apache-2.0][swift-testing-licence] |
+| `systemd/coverage` | `oracle/inputs/systemd-coverage.service`, written for nishiki | MIT or Apache-2.0, as nishiki |
 | `tex/coverage` | `oracle/inputs/tex-coverage.tex`, written for nishiki | MIT or Apache-2.0, as nishiki |
 | `tex/latex-basics-iffalse` | [`test/colorize-fixtures/iffalse.tex`][latex-basics-iffalse] in jlelong/vscode-latex-basics | [MIT][latex-basics-licence] |
 | `tex/latex-basics-math-envs` | [`test/colorize-fixtures/math-envs.tex`][latex-basics-math-envs] in jlelong/vscode-latex-basics | [MIT][latex-basics-licence] |

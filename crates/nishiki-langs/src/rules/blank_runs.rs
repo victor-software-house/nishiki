@@ -527,6 +527,16 @@ impl super::WideSpaceLookbehind for Swift {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
 }
 
+#[cfg(feature = "lang-systemd")]
+pub(crate) const SYSTEMD: bool = true;
+
+#[cfg(feature = "lang-systemd")]
+use crate::systemd::engine::Systemd;
+#[cfg(feature = "lang-systemd")]
+impl super::WideSpaceLookbehind for Systemd {
+    const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
+}
+
 #[cfg(feature = "lang-tex")]
 pub(crate) const TEX: bool = false;
 

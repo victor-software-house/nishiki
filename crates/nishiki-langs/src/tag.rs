@@ -253,6 +253,9 @@ tags! {
     /// Swift.
     #[cfg(feature = "lang-swift")]
     SWIFT = 0x2b00,
+    /// Systemd.
+    #[cfg(feature = "lang-systemd")]
+    SYSTEMD = 0x5e00,
     /// TeX.
     #[cfg(feature = "lang-tex")]
     TEX = 0x4c00,

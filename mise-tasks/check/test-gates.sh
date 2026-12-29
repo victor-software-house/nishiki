@@ -123,6 +123,8 @@ run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features json,lang-swift
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
+  --features json,lang-systemd
+run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features json,lang-tex
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features json,lang-tsv

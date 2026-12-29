@@ -466,6 +466,12 @@ export const allowed: Record<string, Allowed> = {
     licence: "MIT",
     file: "LICENSE.md",
   },
+  systemd: {
+    bundled: "hangxingliu/vscode-systemd@62ace1156b5afa0ec9932e3a55cfc00c0123c457",
+    origin: "hangxingliu/vscode-systemd",
+    licence: "MIT",
+    file: "LICENSE",
+  },
   tex: {
     bundled: "microsoft/vscode@609f17a76734f092792a33c891af40bbcaea0c64",
     origin: "jlelong/vscode-latex-basics",

@@ -68,6 +68,7 @@ mod shell;
 mod sql;
 mod svelte;
 mod swift;
+mod systemd;
 mod tex;
 mod toml;
 mod tsv;

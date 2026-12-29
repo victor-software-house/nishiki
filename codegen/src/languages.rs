@@ -51,6 +51,7 @@ pub(crate) mod scala;
 pub(crate) mod scss;
 pub(crate) mod shaderlab;
 pub(crate) mod swift;
+pub(crate) mod systemd;
 pub(crate) mod tex;
 pub(crate) mod tsv;
 pub(crate) mod vb;

@@ -50,6 +50,8 @@ lod = "lod"
 # The log grammar's `[eror]` and `i(?:nformation|...)` patterns.
 eror = "eror"
 nformation = "nformation"
+# The systemd grammar's deprecated `InaccessableDirectories` spelling.
+Inaccessable = "Inaccessable"
 
 [files]
 # src/html/words.rs and src/html_words.rs are generated from the html

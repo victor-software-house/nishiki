@@ -96,6 +96,7 @@ all = [
   "lang-sql",
   "lang-svelte",
   "lang-swift",
+  "lang-systemd",
   "lang-tex",
   "lang-toml",
   "lang-tsv",
@@ -309,6 +310,7 @@ lang-svelte = [
   "_embedding",
 ]
 lang-swift = ["nishiki-langs/lang-swift", "_rule-engine"]
+lang-systemd = ["nishiki-langs/lang-systemd", "_rule-engine"]
 lang-tex = ["nishiki-langs/lang-tex", "_embedding"]
 lang-toml = ["nishiki-langs/lang-toml"]
 lang-tsv = ["nishiki-langs/lang-tsv", "_rule-engine"]

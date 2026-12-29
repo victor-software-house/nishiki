@@ -107,6 +107,7 @@ import svelteInvalidTags from "./inputs/svelte-invalid-tags.svelte" with { type:
 import svelteLessPop from "./inputs/svelte-less-pop.svelte" with { type: "text" };
 import svelteScriptClose from "./inputs/svelte-script-close.svelte" with { type: "text" };
 import swiftCoverage from "./inputs/swift-coverage.swift" with { type: "text" };
+import systemdCoverage from "./inputs/systemd-coverage.service" with { type: "text" };
 import texCoverage from "./inputs/tex-coverage.tex" with { type: "text" };
 import tomlCoverage from "./inputs/toml-coverage.toml" with { type: "text" };
 import tsvCoverage from "./inputs/tsv-coverage.tsv" with { type: "text" };
@@ -2919,6 +2920,7 @@ export const inputs: Input[] = [
     url: `${swiftTesting}/Tests/TestingTests/RunnerTests.swift`,
   },
   // Shiki's Markdown grammar has no fence of its own for TeX: its `tex` fence embeds LaTeX.
+  { lang: "systemd", name: "coverage", text: systemdCoverage },
   { lang: "tex", name: "coverage", text: texCoverage },
   {
     lang: "tex",

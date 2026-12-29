@@ -2739,6 +2739,7 @@ export const complete: string[] = [
   "sql",
   "svelte",
   "swift",
+  "systemd",
   "tex",
   "toml",
   "tsv",

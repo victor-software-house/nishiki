@@ -96,6 +96,7 @@ The [oracle-coverage design](../../openspec/changes/archive/2026-11-10-oracle-co
 | SQL | `sql` | 72 of 75 | 96.0% | 75 of 79 | 94.9% | 7 | 0 | yes |
 | Svelte | `svelte` | 162 of 166 | 97.6% | 70 of 70 | 100.0% | 4 | 0 | yes |
 | Swift | `swift` | 425 of 448 | 94.9% | 441 of 448 | 98.4% | 30 | 0 | yes |
+| Systemd | `systemd` | 40 of 40 | 100.0% | 23 of 23 | 100.0% | 0 | 0 | yes |
 | TeX | `tex` | 40 of 42 | 95.2% | 32 of 34 | 94.1% | 4 | 0 | yes |
 | TOML | `toml` | 54 of 54 | 100.0% | 39 of 53 | 73.6% | 14 | 0 | yes |
 | TSV | `tsv` | 1 of 1 | 100.0% | 10 of 10 | 100.0% | 0 | 0 | yes |

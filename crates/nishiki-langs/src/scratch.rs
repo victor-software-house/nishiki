@@ -137,6 +137,8 @@ use crate::sql;
 use crate::svelte;
 #[cfg(feature = "lang-swift")]
 use crate::swift;
+#[cfg(feature = "lang-systemd")]
+use crate::systemd;
 #[cfg(feature = "lang-tex")]
 use crate::tex;
 #[cfg(feature = "lang-tsv")]
@@ -426,6 +428,10 @@ pub struct Scratches {
         )
     ))]
     pub(crate) test_grammar: Option<Box<dyn Any + Send>>,
+    /// The Systemd lexer's, for Systemd unit files.
+    /// It is boxed and allocated by the first Systemd line.
+    #[cfg(feature = "lang-systemd")]
+    pub(crate) systemd: Option<Box<systemd::Scratch>>,
     /// The TeX lexer's, for TeX documents.
     /// It is boxed and allocated by the first TeX line, as MATLAB's is.
     #[cfg(feature = "lang-tex")]

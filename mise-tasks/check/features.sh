@@ -211,6 +211,8 @@ run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-sql
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-svelte
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-swift
+run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
+  --features lang-systemd
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-tex
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-toml
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-tsv

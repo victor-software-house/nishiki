@@ -84,7 +84,7 @@ describe("@victor-software-house/nishiki core API", () => {
     expect(getThemeInfo("nonexistent")).toBeUndefined();
     expect(() => normalizeThemeJson("   ")).toThrow();
 
-    expect(COMPILED_LANGUAGES.length).toBe(81);
+    expect(COMPILED_LANGUAGES.length).toBe(82);
     expect(isCompiledLanguage("Rust")).toBe(true);
     expect(isCompiledLanguage("csv")).toBe(true);
     expect(isCompiledLanguage("cue")).toBe(true);
@@ -97,6 +97,7 @@ describe("@victor-software-house/nishiki core API", () => {
     expect(isCompiledLanguage("tsv")).toBe(true);
     expect(getLanguageInfo("tsv")).toEqual({ id: "tsv", tier: "compiled" });
     expect(isCompiledLanguage("nushell")).toBe(true);
+    expect(isCompiledLanguage("systemd")).toBe(true);
     expect(isCompiledLanguage("docker")).toBe(true);
     expect(isCompiledLanguage("dockerfile")).toBe(true);
     expect(getLanguageInfo("dockerfile")).toEqual({ id: "docker", tier: "compiled" });
