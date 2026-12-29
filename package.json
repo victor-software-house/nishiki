@@ -3,9 +3,9 @@
   "private": true,
   "dependencies": {
     "@pierre/highlights": "0.7.0",
-    "@shikijs/engine-oniguruma": "4.8.2",
-    "@shikijs/langs": "4.8.2",
-    "@shikijs/stream": "4.8.2",
-    "shiki": "4.8.2"
+    "@shikijs/engine-oniguruma": "4.6.2",
+    "@shikijs/langs": "4.6.2",
+    "@shikijs/stream": "4.6.2",
+    "shiki": "4.6.2"
   }
 }

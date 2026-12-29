@@ -20,7 +20,7 @@
 // It records those five sets and the points it probed in oracle/facts/classes.json.
 // codegen/src/classes.rs writes src/classes/table.rs from them, and from the
 // Unicode categories that oracle/unicode-tables.ts records, limited to the same points.
-import { createHighlighter } from "shiki@4.8.2";
+import { createHighlighter } from "shiki@4.6.2";
 import { type ClassesFacts, rangeNotation, shikiGrammars, writeFacts } from "./facts.ts";
 
 const highlighter = await createHighlighter({
