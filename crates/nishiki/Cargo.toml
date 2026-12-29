@@ -38,6 +38,7 @@ all = [
   "lang-cpp",
   "lang-csharp",
   "lang-css",
+  "lang-cue",
   "lang-dart",
   "lang-diff",
   "lang-dockerfile",
@@ -242,6 +243,7 @@ lang-make = ["nishiki-langs/lang-make", "_rule-engine"]
 lang-markdown = ["nishiki-langs/lang-markdown"]
 lang-matlab = ["nishiki-langs/lang-matlab", "_rule-engine"]
 lang-mermaid = ["nishiki-langs/lang-mermaid", "_rule-engine"]
+lang-cue = ["nishiki-langs/lang-cue", "_rule-engine"]
 lang-nix = ["nishiki-langs/lang-nix", "_rule-engine"]
 lang-objective-c = ["nishiki-langs/lang-objective-c", "_rule-engine"]
 lang-objective-cpp = [

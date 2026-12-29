@@ -10,6 +10,7 @@ pub(crate) mod common_lisp;
 pub(crate) mod cpp;
 pub(crate) mod csharp;
 pub(crate) mod css;
+pub(crate) mod cue;
 pub(crate) mod dart;
 pub(crate) mod elixir;
 pub(crate) mod gdscript;

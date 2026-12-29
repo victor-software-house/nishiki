@@ -21,6 +21,7 @@ The grammars are test data: `Cargo.toml` leaves `tests/` out of the published cr
 | `cpp-macro` | [microsoft/vscode at 8623a79836fba2e7e058e3493345ee068d28ce4f][cpp-macro-source] | [MIT][cpp-macro-licence] |
 | `csharp` | [microsoft/vscode at af600487b1e94374d9f48f57cbf2cad24656b07f][csharp-source] | [MIT][csharp-licence] |
 | `css` | [microsoft/vscode at af600487b1e94374d9f48f57cbf2cad24656b07f][css-source] | [MIT][css-licence] |
+| `cue` | [cue-lang/vscode-cue at a9ee96a7e61fb8acd39f7403144d0b6f45652987][cue-source] | [MIT][cue-licence] |
 | `dart` | [microsoft/vscode at af600487b1e94374d9f48f57cbf2cad24656b07f][dart-source] | [BSD-3-Clause][dart-licence] |
 | `diff` | [microsoft/vscode at 4549bd26c7b799284e0ebd8dc1e0310e6a8707a1][diff-source] | [TextMate bundle licence][diff-licence] |
 | `docker` | [microsoft/vscode at 8270a86019db7551da42b71d15c6080a414d8c81][docker-source] | [Apache-2.0][docker-licence] |
@@ -128,6 +129,8 @@ The grammars are test data: `Cargo.toml` leaves `tests/` out of the published cr
 [csharp-licence]: https://github.com/dotnet/csharp-tmLanguage/blob/HEAD/LICENSE
 [css-source]: https://github.com/microsoft/vscode/tree/af600487b1e94374d9f48f57cbf2cad24656b07f
 [css-licence]: https://github.com/microsoft/vscode-css/blob/HEAD/LICENSE.txt
+[cue-source]: https://github.com/cue-lang/vscode-cue/tree/a9ee96a7e61fb8acd39f7403144d0b6f45652987
+[cue-licence]: https://github.com/cue-lang/vscode-cue/blob/a9ee96a7e61fb8acd39f7403144d0b6f45652987/LICENSE
 [dart-source]: https://github.com/microsoft/vscode/tree/af600487b1e94374d9f48f57cbf2cad24656b07f
 [dart-licence]: https://github.com/dart-lang/dart-syntax-highlight/blob/HEAD/LICENSE
 [diff-source]: https://github.com/microsoft/vscode/tree/4549bd26c7b799284e0ebd8dc1e0310e6a8707a1

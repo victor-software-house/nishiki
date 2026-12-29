@@ -22,6 +22,7 @@ import cssCharsetUnclosed from "./inputs/css-charset-unclosed.css" with { type: 
 import commonLispCoverage from "./inputs/common-lisp-coverage.lisp" with { type: "text" };
 import cssCharsetUnquoted from "./inputs/css-charset-unquoted.css" with { type: "text" };
 import cssCoverage from "./inputs/css-coverage.css" with { type: "text" };
+import cueCoverage from "./inputs/cue-coverage.cue" with { type: "text" };
 import dartCoverage from "./inputs/dart-coverage.dart" with { type: "text" };
 import diffCoverage from "./inputs/diff-coverage.diff" with { type: "text" };
 import dockerCoverage from "./inputs/docker-coverage.dockerfile" with { type: "text" };
@@ -952,6 +953,7 @@ export const inputs: Input[] = [
     name: "tailwind-preflight",
     url: `${tailwind}/packages/tailwindcss/preflight.css`,
   },
+  { lang: "cue", name: "coverage", text: cueCoverage },
   {
     lang: "dart",
     name: "collection-algorithms",

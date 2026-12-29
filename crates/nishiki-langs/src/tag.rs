@@ -91,6 +91,9 @@ tags! {
     /// CSS.
     #[cfg(feature = "lang-css")]
     CSS = 0x2600,
+    /// CUE.
+    #[cfg(feature = "lang-cue")]
+    CUE = 0x5500,
     /// Dart.
     #[cfg(feature = "lang-dart")]
     DART = 0x3000,
