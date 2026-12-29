@@ -87,7 +87,7 @@ jobs:
         if: steps.scope.outputs.build != 'false'
         continue-on-error: true
         timeout-minutes: 3
-        uses: victor-software-house/actions/mbx-cache@d28604022bd5671838ffd0357064e195b5d8b658 # main, 2026-12-21
+        uses: victor-software-house/actions/mbx-cache@9ba015b38d940ed2341c1432d01bb101b305e87e # main, 2026-12-29
         with:
           endpoint: ${{ secrets.RELEASE_MIRROR_URL }}
           key: ${{ secrets.RELEASE_MIRROR_CI_KEY }}
