@@ -5,284 +5,15 @@
 
 use memchr::memchr;
 
-use super::{engine::Lexer, grammar::Pattern};
+use super::{
+    engine::Lexer,
+    grammar::Pattern,
+    tables::{
+        BOOLEANS, CALENDAR_SHORTHANDS, CAPABILITIES, CAPABILITY_KEYS, DEPRECATED_KEYS, EXEC_KEYS,
+        KNOWN_SECTIONS, RESTART_OPTIONS, TYPE_OPTIONS,
+    },
+};
 use crate::classes;
-
-/// Deprecated directive keys (`RootAt1`), longest prefix first where needed.
-const DEPRECATED_KEYS: &[&[u8]] = &[
-    b"InaccessableDirectories",
-    b"InaccessibleDirectories",
-    b"ReadOnlyDirectories",
-    b"ReadWriteDirectories",
-    b"Capabilities",
-    b"TableId",
-    b"UseDomainName",
-    b"IPv6AcceptRouterAdvertisements",
-    b"SysVStartPriority",
-    b"StartLimitInterval",
-    b"RequiresOverridable",
-    b"RequisiteOverridable",
-    b"PropagateReloadTo",
-    b"PropagateReloadFrom",
-    b"OnFailureIsolate",
-    b"BindTo",
-];
-
-/// Capability directive keys (`RootAt4`).
-const CAPABILITY_KEYS: &[&[u8]] = &[
-    b"CapabilityBoundingSet",
-    b"AmbientCapabilities",
-    b"AddCapability",
-    b"DropCapability",
-];
-
-/// Exec directive keys (`RootAt7`), longer prefixes first.
-const EXEC_KEYS: &[&[u8]] = &[
-    b"ExecStartPre",
-    b"ExecStartPost",
-    b"ExecStart",
-    b"ExecReload",
-    b"ExecStopPost",
-    b"ExecStop",
-];
-
-/// Boolean keywords (`BooleansAt0`).
-const BOOLEANS: &[&[u8]] = &[b"true", b"false", b"on", b"off", b"yes", b"no"];
-
-/// Calendar shorthands (`CalendarShorthandsAt0`).
-const CALENDAR_SHORTHANDS: &[&[u8]] = &[
-    b"minutely",
-    b"hourly",
-    b"daily",
-    b"monthly",
-    b"weekly",
-    b"quarterly",
-    b"semiannually",
-];
-
-/// Restart option keywords (`RestartOptionsAt0`).
-const RESTART_OPTIONS: &[&[u8]] = &[
-    b"no",
-    b"always",
-    b"on-success",
-    b"on-failure",
-    b"on-abnormal",
-    b"on-abort",
-    b"on-watchdog",
-];
-
-/// Type option keywords (`TypeOptionsAt0`), longer prefixes before shorter.
-const TYPE_OPTIONS: &[&[u8]] = &[
-    b"simple",
-    b"exec",
-    b"forking",
-    b"oneshot",
-    b"dbus",
-    b"notify-reload",
-    b"notify",
-    b"idle",
-    b"unicast",
-    b"local",
-    b"broadcast",
-    b"anycast",
-    b"multicast",
-    b"blackhole",
-    b"unreachable",
-    b"prohibit",
-    b"throw",
-    b"nat",
-    b"xresolve",
-    b"ad-hoc",
-    b"station",
-    b"ap-vlan",
-    b"ap",
-    b"wds",
-    b"monitor",
-    b"mesh-point",
-    b"p2p-client",
-    b"p2p-go",
-    b"p2p-device",
-    b"ocb",
-    b"nan",
-];
-
-/// Linux capability names after `CAP_`, sorted for binary search.
-pub(super) const CAPABILITIES: &[&[u8]] = &[
-    b"AUDIT_CONTROL",
-    b"AUDIT_READ",
-    b"AUDIT_WRITE",
-    b"BLOCK_SUSPEND",
-    b"BPF",
-    b"CHECKPOINT_RESTORE",
-    b"CHOWN",
-    b"DAC_OVERRIDE",
-    b"DAC_READ_SEARCH",
-    b"FOWNER",
-    b"FSETID",
-    b"IPC_LOCK",
-    b"IPC_OWNER",
-    b"KILL",
-    b"LEASE",
-    b"LINUX_IMMUTABLE",
-    b"MAC_ADMIN",
-    b"MAC_OVERRIDE",
-    b"MKNOD",
-    b"NET_ADMIN",
-    b"NET_BIND_SERVICE",
-    b"NET_BROADCAST",
-    b"NET_RAW",
-    b"PERFMON",
-    b"SETFCAP",
-    b"SETGID",
-    b"SETPCAP",
-    b"SETUID",
-    b"SYSLOG",
-    b"SYS_ADMIN",
-    b"SYS_BOOT",
-    b"SYS_CHROOT",
-    b"SYS_MODULE",
-    b"SYS_NICE",
-    b"SYS_PACCT",
-    b"SYS_PTRACE",
-    b"SYS_RAWIO",
-    b"SYS_RESOURCE",
-    b"SYS_TIME",
-    b"SYS_TTY_CONFIG",
-    b"WAKE_ALARM",
-];
-
-/// Known section names (`SectionsAt0`), sorted for binary search.
-/// Includes both `Time` and `Timer` to match the grammar's `Timer??`.
-pub(super) const KNOWN_SECTIONS: &[&[u8]] = &[
-    b"Address",
-    b"Automount",
-    b"BFIFO",
-    b"BandMultiQueueing",
-    b"BareUDP",
-    b"BatmanAdvanced",
-    b"Bond",
-    b"Bridge",
-    b"BridgeFDB",
-    b"BridgeMDB",
-    b"BridgeVLAN",
-    b"CAKE",
-    b"CAN",
-    b"ClassfulMultiQueueing",
-    b"Container",
-    b"Content",
-    b"ControlledDelay",
-    b"Coredump",
-    b"D-BUS Service",
-    b"DHCP",
-    b"DHCPPrefixDelegation",
-    b"DHCPServer",
-    b"DHCPServerStaticLease",
-    b"DHCPv4",
-    b"DHCPv6",
-    b"DHCPv6PrefixDelegation",
-    b"DeficitRoundRobinScheduler",
-    b"DeficitRoundRobinSchedulerClass",
-    b"Distribution",
-    b"EnhancedTransmissionSelection",
-    b"Exec",
-    b"FairQueueing",
-    b"FairQueueingControlledDelay",
-    b"Feature",
-    b"Files",
-    b"FlowQueuePIE",
-    b"FooOverUDP",
-    b"GENEVE",
-    b"GenericRandomEarlyDetection",
-    b"HeavyHitterFilter",
-    b"HierarchyTokenBucket",
-    b"HierarchyTokenBucketClass",
-    b"Home",
-    b"IOCost",
-    b"IPVLAN",
-    b"IPVTAP",
-    b"IPoIB",
-    b"IPv6AcceptRA",
-    b"IPv6AddressLabel",
-    b"IPv6PREF64Prefix",
-    b"IPv6Prefix",
-    b"IPv6PrefixDelegation",
-    b"IPv6RoutePrefix",
-    b"IPv6SendRA",
-    b"Image",
-    b"Install",
-    b"Journal",
-    b"Kube",
-    b"L2TP",
-    b"L2TPSession",
-    b"LLDP",
-    b"Link",
-    b"Login",
-    b"MACVLAN",
-    b"MACVTAP",
-    b"MACsec",
-    b"MACsecReceiveAssociation",
-    b"MACsecReceiveChannel",
-    b"MACsecTransmitAssociation",
-    b"Manager",
-    b"Match",
-    b"Mount",
-    b"Neighbor",
-    b"NetDev",
-    b"Network",
-    b"NetworkEmulator",
-    b"NextHop",
-    b"OOM",
-    b"Output",
-    b"PFIFO",
-    b"PFIFOFast",
-    b"PFIFOHeadDrop",
-    b"PIE",
-    b"PStore",
-    b"Packages",
-    b"Partition",
-    b"Path",
-    b"Peer",
-    b"Pod",
-    b"QDisc",
-    b"Quadlet",
-    b"QuickFairQueueing",
-    b"QuickFairQueueingClass",
-    b"Remote",
-    b"Resolve",
-    b"Route",
-    b"RoutingPolicyRule",
-    b"SR-IOV",
-    b"Scope",
-    b"Service",
-    b"Sleep",
-    b"Socket",
-    b"Source",
-    b"StochasticFairBlue",
-    b"StochasticFairnessQueueing",
-    b"Swap",
-    b"Tap",
-    b"Target",
-    b"Time",
-    b"Timer",
-    b"TokenBucketFilter",
-    b"TrafficControlQueueingDiscipline",
-    b"Transfer",
-    b"TrivialLinkEqualizer",
-    b"Tun",
-    b"Tunnel",
-    b"UKI",
-    b"Unit",
-    b"Upload",
-    b"VLAN",
-    b"VRF",
-    b"VXCAN",
-    b"VXLAN",
-    b"Volume",
-    b"WLAN",
-    b"WireGuard",
-    b"WireGuardPeer",
-    b"Xfrm",
-];
 
 impl Lexer<'_> {
     /// Whether `pattern` matches at `p`, and where its match ends.
@@ -515,12 +246,12 @@ impl Lexer<'_> {
 
     /// Matches `\b(?:\d+(?:[uμ]s(?:ec)?|ms(?:ec)?|...))+\b`.
     fn match_time_span(&self, p: usize) -> Option<usize> {
-        if self.word_before(p) || !self.s.get(p).is_some_and(u8::is_ascii_digit) {
+        if self.word_before(p) || !self.char_at(p).is_some_and(|(c, _)| classes::is_digit(c)) {
             return None;
         }
         let mut i = p;
         loop {
-            let digits_end = self.skip(i, |b| b.is_ascii_digit());
+            let digits_end = self.skip_digits(i);
             if digits_end == i {
                 break;
             }
@@ -687,17 +418,30 @@ impl Lexer<'_> {
 
     /// Scans `\d+(?:\.\d+)?` starting at `p`.
     fn scan_decimal(&self, p: usize) -> Option<usize> {
-        let int_end = self.skip(p, |b| b.is_ascii_digit());
+        let int_end = self.skip_digits(p);
         if int_end == p {
             return None;
         }
         if self.s.get(int_end) == Some(&b'.') {
-            let frac_end = self.skip(int_end + 1, |b| b.is_ascii_digit());
+            let frac_end = self.skip_digits(int_end + 1);
             if frac_end > int_end + 1 {
                 return Some(frac_end);
             }
         }
         Some(int_end)
+    }
+
+    /// Skips `\d*` (Unicode decimal digits) starting at `p`.
+    fn skip_digits(&self, p: usize) -> usize {
+        let mut i = p;
+        while let Some((c, next)) = self.char_at(i) {
+            if !classes::is_digit(c) {
+                break;
+            }
+            i = next;
+        }
+        self.spend(i - p);
+        i
     }
 
     /// Skips `\s*` (Unicode whitespace on the current line) starting at `p`.

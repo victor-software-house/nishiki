@@ -11,6 +11,7 @@ pub(crate) mod engine;
 mod grammar;
 mod matchers;
 mod scope;
+mod tables;
 
 pub(crate) use engine::Scratch;
 use engine::Systemd;

@@ -2,7 +2,7 @@
 
 use indoc::indoc;
 
-use super::matchers::{CAPABILITIES, KNOWN_SECTIONS};
+use super::tables::{CAPABILITIES, KNOWN_SECTIONS};
 use crate::{
     Language,
     test_support::{
@@ -34,15 +34,16 @@ fn sorted_tables_are_strictly_ascending() {
 
 #[test]
 fn lexes_sections_directives_and_values() {
-    let lines = lex_lines(indoc! {r#"
+    let lines = lex_lines(indoc! {r"
         # comment
         [Service]
         Type=notify-reload
         ExecStart=-@/usr/bin/app --port 8080 %i $ARGS
         TimeoutStartSec=1h30min
         MemoryMax=infinity
+        Nice=١٢
         [X-Custom]
-    "#});
+    "});
     assert_eq!(
         leaf_in(lines.first().expect("comment"), "# comment"),
         "comment.line.number-sign"
@@ -75,7 +76,11 @@ fn lexes_sections_directives_and_values() {
         "constant.numeric"
     );
     assert_eq!(
-        leaf_in(lines.get(6).expect("unknown section"), "[X-Custom]"),
+        leaf_in(lines.get(6).expect("unicode digits"), "١٢"),
+        "constant.numeric"
+    );
+    assert_eq!(
+        leaf_in(lines.get(7).expect("unknown section"), "[X-Custom]"),
         "entity.name.unknown-section"
     );
 }
