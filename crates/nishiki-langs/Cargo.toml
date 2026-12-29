@@ -246,6 +246,13 @@ lang-css = [
   "_classes",
   "_test-leaves",
 ]
+lang-cue = [
+  "_hand-lexers",
+  "_scope-table",
+  "_rule-tables",
+  "_classes",
+  "_test-leaves",
+]
 lang-dart = [
   "_hand-lexers",
   "_scope-table",
@@ -498,13 +505,6 @@ lang-mermaid = [
   "_classes",
   "_blank-runs-to-last",
   "_test-rows",
-]
-lang-cue = [
-  "_hand-lexers",
-  "_scope-table",
-  "_rule-tables",
-  "_classes",
-  "_test-leaves",
 ]
 lang-nix = [
   "_hand-lexers",

@@ -284,7 +284,9 @@ function ensureStyleElement(
     if (doc.head !== null) {
       doc.head.appendChild(styleEl);
     }
-    for (const entry of owners.values()) {
+  }
+  for (const entry of owners.values()) {
+    if (entry.node.parentNode !== styleEl) {
       styleEl.appendChild(entry.node);
     }
   }
@@ -375,7 +377,7 @@ function resolveElementNamespace(
   const id = existing?.id ?? nextElementId++;
   const prefix =
     options.prefix !== undefined
-      ? `${options.prefix}-${id}`
+      ? `${DEFAULT_PREFIX}-${id}-${options.prefix}`
       : (existing?.prefix ?? `${DEFAULT_PREFIX}-${id}`);
   const ns: ElementNamespace = {
     id,
