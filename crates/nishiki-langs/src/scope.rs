@@ -92,6 +92,8 @@ tables! {
     DIFF = diff;
     #[cfg(feature = "lang-dockerfile")]
     DOCKERFILE = dockerfile;
+    #[cfg(feature = "lang-dotenv")]
+    DOTENV = dotenv;
     #[cfg(feature = "lang-elixir")]
     ELIXIR = elixir;
     #[cfg(feature = "lang-gdscript")]

@@ -75,6 +75,7 @@ const handLexed = new Map([
   ["dart", "Dart"],
   ["diff", "diff"],
   ["docker", "Dockerfile"],
+  ["dotenv", "Dotenv"],
   ["elixir", "Elixir"],
   ["erb", "ERB"],
   ["gdscript", "GDScript"],

@@ -12,6 +12,7 @@ pub(crate) mod csharp;
 pub(crate) mod css;
 pub(crate) mod cue;
 pub(crate) mod dart;
+pub(crate) mod dotenv;
 pub(crate) mod elixir;
 pub(crate) mod gdscript;
 pub(crate) mod go;

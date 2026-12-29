@@ -1,0 +1,180 @@
+L # Dotenv coverage fixture exercising every rule and pattern of Shiki's dotenv grammar.
+T 86 source.dotenv comment.line.dotenv
+L  # Comment with a single leading space.
+T 1 source.dotenv
+T 39 source.dotenv comment.line.dotenv
+L   # Comment with two leading spaces.
+T 36 source.dotenv
+L 
+L # Numeric assignments (RootAt1)
+T 31 source.dotenv comment.line.dotenv
+L PORT=8080
+T 4 source.dotenv variable.key.dotenv
+T 5 source.dotenv keyword.operator.assignment.dotenv
+T 9 source.dotenv constant.numeric.dotenv
+L export TIMEOUT = +30 # inline comment after number
+T 7 source.dotenv keyword.key.export.dotenv
+T 14 source.dotenv variable.key.dotenv
+T 15 source.dotenv variable.key.dotenv
+T 16 source.dotenv keyword.operator.assignment.dotenv
+T 17 source.dotenv
+T 20 source.dotenv constant.numeric.dotenv
+T 21 source.dotenv
+T 50 source.dotenv comment.line.dotenv
+L   INDENTED_NUM = -1_000.25_5
+T 2 source.dotenv variable.key.dotenv
+T 14 source.dotenv variable.key.dotenv
+T 15 source.dotenv variable.key.dotenv
+T 16 source.dotenv keyword.operator.assignment.dotenv
+T 17 source.dotenv
+T 28 source.dotenv constant.numeric.dotenv
+L app.rate-limit=0 # zero with comment
+T 3 source.dotenv variable.key.dotenv
+T 4 source.dotenv variable.key.dotenv
+T 8 source.dotenv variable.key.dotenv
+T 9 source.dotenv variable.key.dotenv
+T 14 source.dotenv variable.key.dotenv
+T 15 source.dotenv keyword.operator.assignment.dotenv
+T 16 source.dotenv constant.numeric.dotenv
+T 17 source.dotenv
+T 36 source.dotenv comment.line.dotenv
+L export = 42
+T 7 source.dotenv keyword.key.export.dotenv
+T 8 source.dotenv keyword.operator.assignment.dotenv
+T 9 source.dotenv
+T 11 source.dotenv constant.numeric.dotenv
+L export_num=99
+T 10 source.dotenv variable.key.dotenv
+T 11 source.dotenv keyword.operator.assignment.dotenv
+T 13 source.dotenv constant.numeric.dotenv
+L 
+L # General assignments (RootAt2)
+T 31 source.dotenv comment.line.dotenv
+L HOST=localhost
+T 4 source.dotenv variable.key.dotenv
+T 5 source.dotenv keyword.operator.assignment.dotenv
+T 14 source.dotenv property.value.dotenv
+L export APP_NAME=my-app # trailing comment
+T 7 source.dotenv keyword.key.export.dotenv
+T 15 source.dotenv variable.key.dotenv
+T 16 source.dotenv keyword.operator.assignment.dotenv
+T 23 source.dotenv property.value.dotenv
+T 41 source.dotenv property.value.dotenv comment.line.dotenv
+L  SPACED_KEY = plain value
+T 1 source.dotenv
+T 11 source.dotenv variable.key.dotenv
+T 12 source.dotenv
+T 13 source.dotenv keyword.operator.assignment.dotenv
+T 25 source.dotenv property.value.dotenv
+L EMPTY=
+T 5 source.dotenv variable.key.dotenv
+T 6 source.dotenv keyword.operator.assignment.dotenv
+L =no_key
+T 1 source.dotenv keyword.operator.assignment.dotenv
+T 7 source.dotenv property.value.dotenv
+L MULTI=a=b=c
+T 5 source.dotenv variable.key.dotenv
+T 6 source.dotenv keyword.operator.assignment.dotenv
+T 11 source.dotenv property.value.dotenv
+L 
+L # Double-quoted strings, escapes, and interpolation
+T 51 source.dotenv comment.line.dotenv
+L ESCAPES="\" \' \\ \b \f \n \r \t \u0041 \uFFFF \u00ff \z"
+T 7 source.dotenv variable.key.dotenv
+T 8 source.dotenv keyword.operator.assignment.dotenv
+T 9 source.dotenv property.value.dotenv string.quoted.double.dotenv
+T 11 source.dotenv property.value.dotenv string.quoted.double.dotenv constant.character.escape.dotenv
+T 12 source.dotenv property.value.dotenv string.quoted.double.dotenv
+T 14 source.dotenv property.value.dotenv string.quoted.double.dotenv constant.character.escape.dotenv
+T 15 source.dotenv property.value.dotenv string.quoted.double.dotenv
+T 17 source.dotenv property.value.dotenv string.quoted.double.dotenv constant.character.escape.dotenv
+T 18 source.dotenv property.value.dotenv string.quoted.double.dotenv
+T 20 source.dotenv property.value.dotenv string.quoted.double.dotenv constant.character.escape.dotenv
+T 21 source.dotenv property.value.dotenv string.quoted.double.dotenv
+T 23 source.dotenv property.value.dotenv string.quoted.double.dotenv constant.character.escape.dotenv
+T 24 source.dotenv property.value.dotenv string.quoted.double.dotenv
+T 26 source.dotenv property.value.dotenv string.quoted.double.dotenv constant.character.escape.dotenv
+T 27 source.dotenv property.value.dotenv string.quoted.double.dotenv
+T 29 source.dotenv property.value.dotenv string.quoted.double.dotenv constant.character.escape.dotenv
+T 30 source.dotenv property.value.dotenv string.quoted.double.dotenv
+T 32 source.dotenv property.value.dotenv string.quoted.double.dotenv constant.character.escape.dotenv
+T 33 source.dotenv property.value.dotenv string.quoted.double.dotenv
+T 39 source.dotenv property.value.dotenv string.quoted.double.dotenv constant.character.escape.dotenv
+T 40 source.dotenv property.value.dotenv string.quoted.double.dotenv
+T 46 source.dotenv property.value.dotenv string.quoted.double.dotenv constant.character.escape.dotenv
+T 56 source.dotenv property.value.dotenv string.quoted.double.dotenv
+T 57 source.dotenv property.value.dotenv string.quoted.double.dotenv
+L INTERP_IN_STR="hello ${USER} from ${HOST}"
+T 13 source.dotenv variable.key.dotenv
+T 14 source.dotenv keyword.operator.assignment.dotenv
+T 15 source.dotenv property.value.dotenv string.quoted.double.dotenv
+T 21 source.dotenv property.value.dotenv string.quoted.double.dotenv
+T 23 source.dotenv property.value.dotenv string.quoted.double.dotenv keyword.interpolation.begin.dotenv
+T 40 source.dotenv property.value.dotenv string.quoted.double.dotenv variable.interpolation.dotenv
+T 41 source.dotenv property.value.dotenv string.quoted.double.dotenv keyword.interpolation.end.dotenv
+T 42 source.dotenv property.value.dotenv string.quoted.double.dotenv
+L GREEDY_DOUBLE="first" "second"
+T 13 source.dotenv variable.key.dotenv
+T 14 source.dotenv keyword.operator.assignment.dotenv
+T 15 source.dotenv property.value.dotenv string.quoted.double.dotenv
+T 29 source.dotenv property.value.dotenv string.quoted.double.dotenv
+T 30 source.dotenv property.value.dotenv string.quoted.double.dotenv
+L UNCLOSED_DOUBLE="no closing quote
+T 15 source.dotenv variable.key.dotenv
+T 16 source.dotenv keyword.operator.assignment.dotenv
+T 33 source.dotenv property.value.dotenv
+L 
+L # Single-quoted strings
+T 23 source.dotenv comment.line.dotenv
+L SINGLE='literal ${NOT_INTERP} \n'
+T 6 source.dotenv variable.key.dotenv
+T 7 source.dotenv keyword.operator.assignment.dotenv
+T 33 source.dotenv property.value.dotenv string.quoted.single.dotenv
+L GREEDY_SINGLE='first' 'second'
+T 13 source.dotenv variable.key.dotenv
+T 14 source.dotenv keyword.operator.assignment.dotenv
+T 30 source.dotenv property.value.dotenv string.quoted.single.dotenv
+L 
+L # Unquoted interpolation and comments in values
+T 47 source.dotenv comment.line.dotenv
+L URL=https://${HOST}:${PORT}/api
+T 3 source.dotenv variable.key.dotenv
+T 4 source.dotenv keyword.operator.assignment.dotenv
+T 12 source.dotenv property.value.dotenv
+T 14 source.dotenv property.value.dotenv keyword.interpolation.begin.dotenv
+T 26 source.dotenv property.value.dotenv variable.interpolation.dotenv
+T 27 source.dotenv property.value.dotenv keyword.interpolation.end.dotenv
+T 31 source.dotenv property.value.dotenv
+L BARE_INTERP=${HOME}/bin
+T 11 source.dotenv variable.key.dotenv
+T 12 source.dotenv keyword.operator.assignment.dotenv
+T 14 source.dotenv property.value.dotenv keyword.interpolation.begin.dotenv
+T 18 source.dotenv property.value.dotenv variable.interpolation.dotenv
+T 19 source.dotenv property.value.dotenv keyword.interpolation.end.dotenv
+T 23 source.dotenv property.value.dotenv
+L INLINE_COMMENT=value # comment in value
+T 14 source.dotenv variable.key.dotenv
+T 15 source.dotenv keyword.operator.assignment.dotenv
+T 21 source.dotenv property.value.dotenv
+T 39 source.dotenv property.value.dotenv comment.line.dotenv
+L 
+L # Key forms
+T 11 source.dotenv comment.line.dotenv
+L export EXPORTED_VAR=ok
+T 7 source.dotenv keyword.key.export.dotenv
+T 19 source.dotenv variable.key.dotenv
+T 20 source.dotenv keyword.operator.assignment.dotenv
+T 22 source.dotenv property.value.dotenv
+L PLAIN_123=ok
+T 9 source.dotenv variable.key.dotenv
+T 10 source.dotenv keyword.operator.assignment.dotenv
+T 12 source.dotenv property.value.dotenv
+L dashed-key.name=ok
+T 6 source.dotenv variable.key.dotenv
+T 7 source.dotenv variable.key.dotenv
+T 10 source.dotenv variable.key.dotenv
+T 11 source.dotenv variable.key.dotenv
+T 15 source.dotenv variable.key.dotenv
+T 16 source.dotenv keyword.operator.assignment.dotenv
+T 18 source.dotenv property.value.dotenv
+L 

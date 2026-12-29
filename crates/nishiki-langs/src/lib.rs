@@ -99,6 +99,8 @@ mod dockerfile;
 #[cfg(test)]
 #[cfg(feature = "all")]
 mod document_tests;
+#[cfg(feature = "lang-dotenv")]
+mod dotenv;
 #[cfg(feature = "lang-elixir")]
 mod elixir;
 #[cfg(feature = "lang-erb")]

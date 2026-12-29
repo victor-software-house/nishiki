@@ -16,6 +16,7 @@ mod cue;
 mod dart;
 mod diff;
 mod dockerfile;
+mod dotenv;
 mod elixir;
 mod erb;
 mod gdscript;

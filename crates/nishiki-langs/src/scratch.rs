@@ -45,6 +45,8 @@ use crate::css;
 use crate::cue;
 #[cfg(feature = "lang-dart")]
 use crate::dart;
+#[cfg(feature = "lang-dotenv")]
+use crate::dotenv;
 #[cfg(feature = "lang-elixir")]
 use crate::elixir;
 #[cfg(feature = "lang-gdscript")]
@@ -210,6 +212,10 @@ pub struct Scratches {
     /// It is boxed and allocated by the first Dart line, as GraphQL's is.
     #[cfg(feature = "lang-dart")]
     pub(crate) dart: Option<Box<dart::Scratch>>,
+    /// The Dotenv lexer's, for Dotenv documents.
+    /// It is boxed and allocated by the first Dotenv line, as CUE's is.
+    #[cfg(feature = "lang-dotenv")]
+    pub(crate) dotenv: Option<Box<dotenv::Scratch>>,
     /// The Elixir lexer's, for Elixir documents and Markdown Elixir fences.
     /// It is boxed and allocated by the first Elixir line, as Haskell's is.
     #[cfg(feature = "lang-elixir")]

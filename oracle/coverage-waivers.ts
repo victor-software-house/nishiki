@@ -2684,6 +2684,7 @@ export const complete: string[] = [
   "dart",
   "diff",
   "docker",
+  "dotenv",
   "elixir",
   "erb",
   "gdscript",

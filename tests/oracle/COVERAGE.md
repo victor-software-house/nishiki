@@ -39,6 +39,7 @@ The [oracle-coverage design](../../openspec/changes/archive/2026-11-10-oracle-co
 | Dart | `dart` | 92 of 93 | 98.9% | 18 of 18 | 100.0% | 1 | 0 | yes |
 | diff | `diff` | 16 of 16 | 100.0% | 22 of 23 | 95.7% | 1 | 0 | yes |
 | Dockerfile | `docker` | 8 of 9 | 88.9% | 6 of 13 | 46.2% | 8 | 0 | yes |
+| Dotenv | `dotenv` | 10 of 10 | 100.0% | 14 of 14 | 100.0% | 0 | 0 | yes |
 | Elixir | `elixir` | 130 of 130 | 100.0% | 80 of 84 | 95.2% | 4 | 0 | yes |
 | ERB | `erb` | 12 of 12 | 100.0% | 10 of 14 | 71.4% | 4 | 0 | yes |
 | GDScript | `gdscript` | 102 of 105 | 97.1% | 94 of 99 | 94.9% | 8 | 0 | yes |

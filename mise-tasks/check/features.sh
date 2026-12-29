@@ -5,7 +5,7 @@
 # verify depends on check:features, and CI shards it with --shard / SHARD.
 # Clippy runs on empty sets, tiers, json, textmate, codegen, and format.
 #
-# Each of the 73 individual languages compiles with cargo check (full clippy
+# Each of the 74 individual languages compiles with cargo check (full clippy
 # runs in lint with --all-features --all-targets).
 # Dead code stays allowed on single languages: a language built without the
 # ones that embed it leaves some of their helpers unused.
@@ -143,6 +143,8 @@ run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-diff
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features lang-dockerfile
+run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
+  --features lang-dotenv
 # Elixir alone, with HTML off: its `~H` and `~L` sigils embed nothing.
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-elixir
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-erb

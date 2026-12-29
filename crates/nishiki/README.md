@@ -133,6 +133,7 @@ The crate bundles no grammar for this; the caller brings each one.
 | Dart | `Language::Dart` | `lang-dart` | `all` | `dart` |
 | Diff | `Language::Diff` | `lang-diff` | `all` | `diff` |
 | Dockerfile | `Language::Dockerfile` | `lang-dockerfile` | `all` | `docker`, `dockerfile` |
+| Dotenv | `Language::Dotenv` | `lang-dotenv` | `all` | `dotenv`, `env` |
 | Elixir | `Language::Elixir` | `lang-elixir` | `all` | `elixir` |
 | ERB | `Language::Erb` | `lang-erb` | `all` | `erb` |
 | GDScript | `Language::GdScript` | `lang-gdscript` | `all` | `gdscript`, `gd` |

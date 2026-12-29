@@ -120,6 +120,12 @@ export const allowed: Record<string, Allowed> = {
     licence: "Apache-2.0",
     file: "LICENSE",
   },
+  dotenv: {
+    bundled: "dotenv-org/dotenv-vscode@3b4caf3398b3958b5fef8ef723c332eb1f30dfbb",
+    origin: "dotenv-org/dotenv-vscode",
+    licence: "MIT",
+    file: "LICENSE",
+  },
   elixir: {
     bundled: "elixir-editors/elixir-tmbundle@43c8cd957d5ac6e1abbd8730fc7a08c81a6e76c9",
     origin: "elixir-editors/elixir-tmbundle",
