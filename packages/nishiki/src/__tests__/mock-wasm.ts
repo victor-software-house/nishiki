@@ -18,6 +18,7 @@ export interface MockWasmState {
   readonly exports: WasmExports;
   lastDiffFlags: number;
   lastDiffContext: number;
+  highlightTokensCalls: number;
   registeredThemes: Map<string, { readonly id: number; readonly json: string }>;
   registeredGrammars: Map<string, { readonly id: number; readonly json: string }>;
 }
@@ -69,6 +70,7 @@ export function createMockWasm(abiVersion = ABI_VERSION): MockWasmState {
     memory,
     lastDiffFlags: 0,
     lastDiffContext: 0,
+    highlightTokensCalls: 0,
     registeredThemes,
     registeredGrammars,
     exports: null as unknown as WasmExports,
@@ -170,6 +172,7 @@ export function createMockWasm(abiVersion = ABI_VERSION): MockWasmState {
     },
 
     nk_highlight_tokens(langId: number, themeId: number, len: number): number {
+      state.highlightTokensCalls += 1;
       if (langId === NOT_FOUND || themeId === NOT_FOUND || len === 0) {
         lineCount = 0;
         return 0;

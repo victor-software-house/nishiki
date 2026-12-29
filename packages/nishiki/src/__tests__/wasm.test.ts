@@ -15,6 +15,7 @@ import { createMockWasm } from "./mock-wasm.ts";
 
 describe("NishikiWasmBridge", () => {
   test("rejects mismatched ABI version", () => {
+    expect(ABI_VERSION).toBe(2);
     const mock = createMockWasm(ABI_VERSION + 1);
     expect(() => new NishikiWasmBridge(mock.exports)).toThrow(/ABI version/);
   });

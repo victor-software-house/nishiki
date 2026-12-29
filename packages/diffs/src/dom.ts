@@ -453,12 +453,40 @@ function collectCodeTextSlices(root: Node): TextSlice[] {
   return slices;
 }
 
-function applySyntaxHighlightsToDiffDom(
-  container: Element,
+interface CachedDiffTokenMaps {
+  readonly oldTokensByLine: Map<number, LineStyleToken[]>;
+  readonly newTokensByLine: Map<number, LineStyleToken[]>;
+}
+
+function buildDiffTokenMaps(
   result: DiffResult,
   highlighter: NishikiHighlighter,
   lang: string,
   theme: string,
+): CachedDiffTokenMaps {
+  const langId = highlighter.resolveLangId(lang);
+  const themeId = highlighter.resolveThemeId(theme);
+
+  const oldSideLines: { readonly lineNum: number; readonly text: string }[] = [];
+  const newSideLines: { readonly lineNum: number; readonly text: string }[] = [];
+  for (const line of result.lines) {
+    if ((line.op === "delete" || line.op === "equal") && line.oldLine !== undefined) {
+      oldSideLines.push({ lineNum: line.oldLine, text: line.oldText ?? line.text });
+    }
+    if ((line.op === "insert" || line.op === "equal") && line.newLine !== undefined) {
+      newSideLines.push({ lineNum: line.newLine, text: line.text });
+    }
+  }
+
+  return {
+    oldTokensByLine: tokenizeDocumentByLine(highlighter, langId, themeId, oldSideLines),
+    newTokensByLine: tokenizeDocumentByLine(highlighter, langId, themeId, newSideLines),
+  };
+}
+
+function applySyntaxHighlightsToDiffDom(
+  container: Element,
+  tokenMaps: CachedDiffTokenMaps,
   prefix: string,
   styleElementId: string,
   doc: Document | null,
@@ -475,22 +503,7 @@ function applySyntaxHighlightsToDiffDom(
     return "none";
   }
 
-  const langId = highlighter.resolveLangId(lang);
-  const themeId = highlighter.resolveThemeId(theme);
-
-  const oldSideLines: { readonly lineNum: number; readonly text: string }[] = [];
-  const newSideLines: { readonly lineNum: number; readonly text: string }[] = [];
-  for (const line of result.lines) {
-    if ((line.op === "delete" || line.op === "equal") && line.oldLine !== undefined) {
-      oldSideLines.push({ lineNum: line.oldLine, text: line.oldText ?? line.text });
-    }
-    if ((line.op === "insert" || line.op === "equal") && line.newLine !== undefined) {
-      newSideLines.push({ lineNum: line.newLine, text: line.text });
-    }
-  }
-
-  const oldTokensByLine = tokenizeDocumentByLine(highlighter, langId, themeId, oldSideLines);
-  const newTokensByLine = tokenizeDocumentByLine(highlighter, langId, themeId, newSideLines);
+  const { oldTokensByLine, newTokensByLine } = tokenMaps;
 
   const codeCells = container.querySelectorAll('[data-diff-code="1"]');
   const rangesByName = new Map<string, unknown[]>();
@@ -591,6 +604,24 @@ export function mountDiff(
   const doc = options.document ?? container.ownerDocument;
   const { visibleRange: _initialRange, ...baseOptions } = options;
   let currentHighlightMode: "css-highlight" | "none" = "none";
+  let cachedTokenMaps: CachedDiffTokenMaps | undefined;
+
+  const getTokenMaps = (): CachedDiffTokenMaps | undefined => {
+    if (
+      options.highlighter === undefined ||
+      options.lang === undefined ||
+      options.theme === undefined
+    ) {
+      return undefined;
+    }
+    cachedTokenMaps ??= buildDiffTokenMaps(
+      result,
+      options.highlighter,
+      options.lang,
+      options.theme,
+    );
+    return cachedTokenMaps;
+  };
 
   const renderWindow = (visibleRange: VisibleRange | undefined): void => {
     clearHighlights(`${highlightPrefix}-`);
@@ -600,24 +631,20 @@ export function mountDiff(
     };
     container.innerHTML = renderDiffToHtml(result, renderOptions);
 
-    if (
-      options.highlighter !== undefined &&
-      options.lang !== undefined &&
-      options.theme !== undefined
-    ) {
-      currentHighlightMode = applySyntaxHighlightsToDiffDom(
-        container,
-        result,
-        options.highlighter,
-        options.lang,
-        options.theme,
-        highlightPrefix,
-        styleElementId,
-        doc,
-      );
-    } else {
-      currentHighlightMode = "none";
+    if (isCssHighlightApiSupported()) {
+      const tokenMaps = getTokenMaps();
+      if (tokenMaps !== undefined) {
+        currentHighlightMode = applySyntaxHighlightsToDiffDom(
+          container,
+          tokenMaps,
+          highlightPrefix,
+          styleElementId,
+          doc,
+        );
+        return;
+      }
     }
+    currentHighlightMode = "none";
   };
 
   renderWindow(options.visibleRange);

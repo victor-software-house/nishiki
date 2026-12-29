@@ -12,7 +12,7 @@ use nishiki_sdk_wasm::{
 use rstest::rstest;
 
 #[test]
-fn abi_version_is_one() {
+fn abi_version_matches_constant() {
     assert_eq!(
         nk_abi_version(),
         ABI_VERSION,
@@ -356,7 +356,7 @@ fn write_abi_b(bytes: &[u8]) -> usize {
 
 #[test]
 fn abi_exports_round_trip() {
-    assert_eq!(abi::nk_abi_version(), ABI_VERSION);
+    assert_eq!(nk_abi_version(), ABI_VERSION);
 
     let lang_len = write_abi_a(b"rust");
     let rust_id = abi::nk_lang_id(lang_len);

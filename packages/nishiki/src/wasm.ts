@@ -3,7 +3,7 @@
  */
 
 /** Binary ABI version expected from `nk_abi_version()`. */
-export const ABI_VERSION = 1;
+export const ABI_VERSION = 2;
 
 /** Sentinel ID returned when a language, theme, or registration fails. */
 export const NOT_FOUND = 0xffff_ffff;

@@ -307,7 +307,7 @@ export function diffLines(oldText: string, newText: string, options?: DiffOption
         : sliceLineText(newText, newMap, byteStart, byteLen);
 
     let rawOldText: string | undefined;
-    if (op === "equal" && oldByteLen > 0) {
+    if (op === "equal") {
       const candidate = sliceLineText(oldText, oldMap, oldByteStart, oldByteLen);
       if (candidate !== text) {
         rawOldText = candidate;

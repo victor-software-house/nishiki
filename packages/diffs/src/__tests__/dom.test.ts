@@ -208,9 +208,11 @@ l4`;
     expect(registry.size).toBe(4);
     expect(stylesById.size).toBe(2);
 
-    // Passing undefined clears the initial visibleRange window.
+    // Passing undefined clears the initial visibleRange window without re-tokenizing.
+    const callsBeforeScroll = mock.highlightTokensCalls;
     expect(containerA.innerHTML).not.toContain('data-row-index="1"');
     mountA.updateVisibleRange(undefined);
+    expect(mock.highlightTokensCalls).toBe(callsBeforeScroll);
     expect(containerA.innerHTML).toContain('data-row-index="0"');
     expect(containerA.innerHTML).toContain('data-row-index="1"');
 

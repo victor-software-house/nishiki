@@ -122,6 +122,17 @@ gamma`;
     expect(wsResult.splitRows[0]?.left?.text).toBe("alpha   ");
     expect(wsResult.splitRows[0]?.right?.text).toBe("alpha");
 
+    // Empty old line vs whitespace-only new line under ignore-trailing still sets oldText: "".
+    const emptyWs = diffLines("\n", "   \n", {
+      bridge,
+      whitespace: "ignore-trailing",
+    });
+    expect(emptyWs.lines[0]?.op).toBe("equal");
+    expect(emptyWs.lines[0]?.text).toBe("   ");
+    expect(emptyWs.lines[0]?.oldText).toBe("");
+    expect(emptyWs.splitRows[0]?.left?.text).toBe("");
+    expect(emptyWs.splitRows[0]?.right?.text).toBe("   ");
+
     setDefaultDiffBridge(undefined);
   });
 });

@@ -285,14 +285,42 @@ function resolveElementNamespace(
   ) {
     return existing;
   }
-  const id = nextElementId;
-  nextElementId += 1;
+  const needsFreshId =
+    (options.prefix === undefined && existing?.prefix === undefined) ||
+    (options.styleElementId === undefined && existing?.styleElementId === undefined);
+  const id = needsFreshId ? nextElementId++ : 0;
   const ns = {
-    prefix: options.prefix ?? `${DEFAULT_PREFIX}-${id}`,
-    styleElementId: options.styleElementId ?? `${DEFAULT_STYLE_ELEMENT_ID}-${id}`,
+    prefix: options.prefix ?? existing?.prefix ?? `${DEFAULT_PREFIX}-${id}`,
+    styleElementId:
+      options.styleElementId ?? existing?.styleElementId ?? `${DEFAULT_STYLE_ELEMENT_ID}-${id}`,
   };
+  if (existing !== undefined && existing.prefix !== ns.prefix) {
+    clearHighlights(`${existing.prefix}-`);
+  }
   elementNamespaces.set(element, ns);
   return ns;
+}
+
+/**
+ * Releases the `CSS.highlights` entries, `<style>` element, and cached
+ * namespace owned by `element`.
+ */
+export function disposeHighlightedElement(
+  element: Element,
+  doc: Document | null = element.ownerDocument,
+): void {
+  const ns = elementNamespaces.get(element);
+  if (ns === undefined) {
+    return;
+  }
+  clearHighlights(`${ns.prefix}-`);
+  if (doc !== null) {
+    const styleEl = doc.getElementById(ns.styleElementId);
+    if (styleEl !== null && typeof styleEl.remove === "function") {
+      styleEl.remove();
+    }
+  }
+  elementNamespaces.delete(element);
 }
 
 /**

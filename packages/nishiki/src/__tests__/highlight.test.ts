@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import {
   buildHighlightStylesheet,
   clearHighlights,
+  disposeHighlightedElement,
   groupTokensForHighlights,
   highlightElement,
   highlightGroupName,
@@ -77,7 +78,19 @@ function makeFakeElement(sharedDoc?: {
         return stylesById.get(id) ?? null;
       },
       createElement(tag: string) {
-        return { tagName: tag.toUpperCase(), id: "", textContent: "" } as unknown as Element;
+        const el = {
+          tagName: tag.toUpperCase(),
+          id: "",
+          textContent: "",
+          remove() {
+            stylesById.delete(el.id);
+            const idx = headChildren.indexOf(el as unknown as Element);
+            if (idx >= 0) {
+              headChildren.splice(idx, 1);
+            }
+          },
+        };
+        return el as unknown as Element;
       },
     } as unknown as Document;
   }
@@ -190,8 +203,23 @@ describe("@victor-software-house/nishiki/highlight", () => {
     expect(first.headChildren).toHaveLength(2);
     expect(registry.size).toBe(5);
 
+    // Re-highlighting with only prefix preserves existing styleElementId without orphaning.
+    highlightElement(first.element, "fn main", {
+      lang: "rust",
+      theme: "tokyo-night",
+      highlighter: hl,
+      prefix: "nk-hl-custom",
+      document: first.doc,
+    });
+    expect(first.headChildren).toHaveLength(2);
+
+    // disposeHighlightedElement removes only that element's highlights and <style>.
+    disposeHighlightedElement(first.element, first.doc);
+    expect(first.headChildren).toHaveLength(1);
+    expect(registry.has("nk-diff-0-bb9af7ff-2")).toBe(true);
+
     const cleared = clearHighlights();
-    expect(cleared).toBe(4);
+    expect(cleared).toBe(2);
     expect(registry.has("nk-diff-0-bb9af7ff-2")).toBe(true);
   });
 

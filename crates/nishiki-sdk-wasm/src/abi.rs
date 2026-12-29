@@ -299,12 +299,11 @@ pub extern "C" fn nk_diff_lines(
             input_b,
             engine,
         } = &mut *state;
-        match (input_str(input_a, old_len), input_str(input_b, new_len)) {
-            (Some(old), Some(new)) => engine.diff_lines(old, new, flags, context_lines),
-            _ => {
-                engine.clear_diff();
-                0
-            }
+        if let (Some(old), Some(new)) = (input_str(input_a, old_len), input_str(input_b, new_len)) {
+            engine.diff_lines(old, new, flags, context_lines)
+        } else {
+            engine.clear_diff();
+            0
         }
     })
 }
@@ -327,12 +326,11 @@ pub extern "C" fn nk_diff_unified(
             input_b,
             engine,
         } = &mut *state;
-        match (input_str(input_a, old_len), input_str(input_b, new_len)) {
-            (Some(old), Some(new)) => engine.diff_unified(old, new, flags, context_lines),
-            _ => {
-                engine.clear_output();
-                0
-            }
+        if let (Some(old), Some(new)) = (input_str(input_a, old_len), input_str(input_b, new_len)) {
+            engine.diff_unified(old, new, flags, context_lines)
+        } else {
+            engine.clear_output();
+            0
         }
     })
 }
