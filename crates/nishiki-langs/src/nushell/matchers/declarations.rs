@@ -103,8 +103,9 @@ impl Lexer<'_> {
     /// 3, 4, and 5.
     fn define_variable_typed(&mut self, colon: usize) -> Option<usize> {
         let rest = self.s.get(colon + 1..)?;
-        self.spend(rest.len());
-        let rel_eq = rest.iter().position(|&b| b == b'=')?;
+        let found = rest.iter().position(|&b| b == b'=');
+        self.spend(found.map_or(rest.len(), |rel| rel + 1));
+        let rel_eq = found?;
         let eq_pos = colon + 1 + rel_eq;
 
         // Walk back over `\s+` immediately before `=`.
@@ -663,9 +664,13 @@ impl Lexer<'_> {
             let mut path_end = bracket;
             while path_end > start && self.space_before(path_end) {
                 path_end = self.char_start_before(path_end);
-            }
-            if path_end < bracket && self.is_valid_use_path(start, path_end) {
-                return Some((path_end, bracket));
+                self.spend(path_end - start);
+                if self.over_budget() {
+                    return None;
+                }
+                if self.is_valid_use_path(start, path_end) {
+                    return Some((path_end, bracket));
+                }
             }
         }
         None
