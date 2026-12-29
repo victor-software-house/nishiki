@@ -8,10 +8,7 @@ use std::{collections::HashMap, ffi::OsString, fmt::Write as _};
 
 use clap::{CommandFactory, FromArgMatches, Parser, ValueEnum, error::ErrorKind};
 use ctl_core::{
-    color::ColorMode,
-    document::{Column, Document, Notice, NoticeLevel, Table},
-    help, indoc, parser,
-    render::RenderOptions,
+    color::ColorMode, doc, document::Document, help, indoc, parser, render::RenderOptions,
 };
 use nishiki::{Grammar, Theme};
 use serde::{Deserialize, Serialize};
@@ -153,17 +150,16 @@ fn color_mode_from_raw(args: &[String]) -> ColorMode {
     let mut mode = ColorMode::Always;
     let mut iter = args.iter();
     while let Some(arg) = iter.next() {
-        if arg == "--" {
-            break;
-        }
-        if arg == "--no-color" || arg == "--color=never" {
-            mode = ColorMode::Never;
-        } else if arg == "--color=always" || arg == "--color=auto" {
-            mode = ColorMode::Always;
-        } else if arg == "--color"
-            && let Some(next) = iter.next()
-        {
-            mode = if next == "never" { ColorMode::Never } else { ColorMode::Always };
+        match arg.as_str() {
+            "--" => break,
+            "--no-color" | "--color=never" => mode = ColorMode::Never,
+            "--color=always" | "--color=auto" => mode = ColorMode::Always,
+            "--color" => {
+                if let Some(next) = iter.next() {
+                    mode = if next == "never" { ColorMode::Never } else { ColorMode::Always };
+                }
+            }
+            _ => {}
         }
     }
     mode
@@ -242,16 +238,15 @@ fn colorize_hex_cells(rendered: &str) -> String {
 
 fn render_themes(custom_themes: &HashMap<String, Theme>, color: ColorMode, cols: u16) -> String {
     let meta = build_meta(custom_themes, &[]);
-    let mut table = Table::new([
-        Column::id("theme"),
-        Column::text("scheme"),
-        Column::text("bg"),
-        Column::text("fg"),
-    ]);
-    for entry in meta.themes {
-        table = table.row([entry.name, entry.scheme.to_owned(), entry.bg, entry.fg]);
-    }
-    let document = Document::new().heading("Bundled themes").table(table);
+    let document = doc! {
+        h { "Bundled themes" }
+        table {
+            head { id("theme"), "scheme", "bg", "fg" }
+            @for entry in meta.themes {
+                row { entry.name, entry.scheme, entry.bg, entry.fg }
+            }
+        }
+    };
     let rendered = render_doc(&document, color, cols);
     if color == ColorMode::Always {
         colorize_hex_cells(&rendered)
@@ -268,21 +263,28 @@ fn render_langs(
 ) -> String {
     let grammar_names: Vec<String> = custom_grammars.keys().cloned().collect();
     let meta = build_meta(custom_themes, &grammar_names);
-    let mut table = Table::new([
-        Column::id("language"),
-        Column::text("tier"),
-        Column::text("aliases"),
-    ]);
-    for entry in meta.languages {
-        let aliases = entry
-            .aliases
-            .into_iter()
-            .filter(|alias| alias != &entry.id)
-            .collect::<Vec<_>>()
-            .join(", ");
-        table = table.row([entry.id, entry.tier.to_owned(), aliases]);
-    }
-    let document = Document::new().heading("Supported languages").table(table);
+    let rows: Vec<(String, &'static str, String)> = meta
+        .languages
+        .into_iter()
+        .map(|entry| {
+            let aliases = entry
+                .aliases
+                .into_iter()
+                .filter(|alias| alias != &entry.id)
+                .collect::<Vec<_>>()
+                .join(", ");
+            (entry.id, entry.tier, aliases)
+        })
+        .collect();
+    let document = doc! {
+        h { "Supported languages" }
+        table {
+            head { id("language"), "tier", "aliases" }
+            @for (lang_id, tier, aliases) in rows {
+                row { lang_id, tier, aliases }
+            }
+        }
+    };
     render_doc(&document, color, cols)
 }
 
@@ -334,48 +336,54 @@ pub(crate) fn run_cli(
     let command = parser::apply_defaults(NishikiCli::command());
     let matches = match command.try_get_matches_from(&argv) {
         Ok(matches) => matches,
-        Err(err) => {
-            if err.kind() == ErrorKind::DisplayHelp {
-                return ok_output(render_help(raw_color, cols));
-            }
-            if err.kind() == ErrorKind::DisplayVersion {
+        Err(err) => match (
+            err.kind() == ErrorKind::DisplayHelp,
+            err.kind() == ErrorKind::DisplayVersion,
+        ) {
+            (true, _) => return ok_output(render_help(raw_color, cols)),
+            (false, true) => {
                 return ok_output(format!("nishiki {}\n", env!("CARGO_PKG_VERSION")));
             }
-            let message = err
-                .to_string()
-                .trim_start_matches("error: ")
-                .trim()
-                .to_owned();
-            let document = Document::new()
-                .notice(Notice::new(NoticeLevel::Error, message))
-                .paragraph("Run `nishiki --help` for usage.");
-            return err_output(render_doc(&document, raw_color, cols), 2);
-        }
+            (false, false) => {
+                let message = err
+                    .to_string()
+                    .trim_start_matches("error: ")
+                    .trim()
+                    .to_owned();
+                let document = doc! {
+                    notice(error) { (message) }
+                    p { "Run `nishiki --help` for usage." }
+                };
+                return err_output(render_doc(&document, raw_color, cols), 2);
+            }
+        },
     };
 
     let cli = match NishikiCli::from_arg_matches(&matches) {
         Ok(cli) => cli,
         Err(err) => {
-            let document = Document::new().notice(Notice::new(NoticeLevel::Error, err.to_string()));
+            let document = doc! { notice(error) { (err.to_string()) } };
             return err_output(render_doc(&document, raw_color, cols), 2);
         }
     };
 
     let color = if cli.no_color { ColorMode::Never } else { cli.color.render_mode() };
 
-    if cli.themes {
-        return ok_output(render_themes(custom_themes, color, cols));
-    }
-    if cli.langs {
-        return ok_output(render_langs(custom_themes, custom_grammars, color, cols));
+    match (cli.themes, cli.langs) {
+        (true, _) => return ok_output(render_themes(custom_themes, color, cols)),
+        (false, true) => {
+            return ok_output(render_langs(custom_themes, custom_grammars, color, cols));
+        }
+        (false, false) => {}
     }
 
     let (source, filename) = if let Some(file) = cli.file.as_deref() {
         let Some(content) = resolve_work_path(&req.cwd, file, &req.files) else {
-            let document = Document::new().notice(Notice::new(
-                NoticeLevel::Error,
-                format!("{file}: readable sample files live under /work/ (try: ls /work)"),
-            ));
+            let document = doc! {
+                notice(error) {
+                    #(file) ": readable sample files live under /work/ (try: ls /work)"
+                }
+            };
             return err_output(render_doc(&document, color, cols), 1);
         };
         (content.to_owned(), Some(file.to_owned()))
