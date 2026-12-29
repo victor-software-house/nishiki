@@ -1,0 +1,53 @@
+{
+  "name": "@victor-software-house/nishiki",
+  "version": "0.2.0-rc.5",
+  "description": "Zero-copy WebAssembly syntax highlighter and CSS Custom Highlight API engine",
+  "private": false,
+  "type": "module",
+  "license": "Apache-2.0 OR MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/victor-software-house/nishiki.git",
+    "directory": "packages/nishiki"
+  },
+  "files": ["dist", "README.md"],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./highlight": {
+      "types": "./dist/highlight.d.ts",
+      "import": "./dist/highlight.js"
+    },
+    "./wasm": {
+      "types": "./dist/wasm.d.ts",
+      "import": "./dist/wasm.js"
+    },
+    "./themes": {
+      "types": "./dist/themes.d.ts",
+      "import": "./dist/themes.js"
+    },
+    "./grammars": {
+      "types": "./dist/grammars.d.ts",
+      "import": "./dist/grammars.js"
+    }
+  },
+  "scripts": {
+    "build": "vp build",
+    "check": "vp check",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/oxlint-config": "0.4.0",
+    "@types/node": "26.6.12",
+    "@voidzero-dev/vite-plus-core": "8.4.5000",
+    "happy-dom": "21.0.4",
+    "typescript": "7.1.2",
+    "vite-plus": "1.12.0"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}
