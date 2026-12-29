@@ -104,6 +104,7 @@ const COMPILED_LANGUAGE_SET = new Set<string>(COMPILED_LANGUAGES);
 
 const LEGACY_LANGUAGE_ALIASES = new Map<string, CompiledLanguageName>([
   ["dockerfile", "docker"],
+  ["env", "dotenv"],
   ["shell", "shellscript"],
 ]);
 

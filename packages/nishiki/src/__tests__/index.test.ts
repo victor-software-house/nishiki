@@ -88,6 +88,8 @@ describe("@victor-software-house/nishiki core API", () => {
     expect(isCompiledLanguage("Rust")).toBe(true);
     expect(isCompiledLanguage("cue")).toBe(true);
     expect(isCompiledLanguage("dotenv")).toBe(true);
+    expect(isCompiledLanguage("env")).toBe(true);
+    expect(getLanguageInfo("env")).toEqual({ id: "dotenv", tier: "compiled" });
     expect(isCompiledLanguage("nushell")).toBe(true);
     expect(isCompiledLanguage("docker")).toBe(true);
     expect(isCompiledLanguage("dockerfile")).toBe(true);
