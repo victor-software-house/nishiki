@@ -150,6 +150,8 @@ mod latex;
 #[cfg(feature = "lang-less")]
 mod less;
 mod limits;
+#[cfg(feature = "lang-log")]
+mod log;
 #[cfg(feature = "lang-lua")]
 mod lua;
 #[cfg(feature = "lang-make")]

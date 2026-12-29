@@ -163,6 +163,9 @@ tags! {
     /// Less.
     #[cfg(feature = "lang-less")]
     LESS = 0x2f00,
+    /// Log.
+    #[cfg(feature = "lang-log")]
+    LOG = 0x5900,
     /// Lua.
     #[cfg(feature = "lang-lua")]
     LUA = 0x2d00,

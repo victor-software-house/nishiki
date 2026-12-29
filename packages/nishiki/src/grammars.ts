@@ -17,7 +17,7 @@ export interface CustomGrammarRegistration {
   readonly grammar: string | Record<string, unknown>;
 }
 
-/** All 77 compiled built-in language IDs in alphabetical order. */
+/** All 78 compiled built-in language IDs in alphabetical order. */
 export const COMPILED_LANGUAGES = [
   "asm",
   "astro",
@@ -60,6 +60,7 @@ export const COMPILED_LANGUAGES = [
   "kotlin",
   "latex",
   "less",
+  "log",
   "lua",
   "make",
   "markdown",

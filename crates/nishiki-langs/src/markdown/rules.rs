@@ -301,6 +301,8 @@ const EMBEDDED: &[(Language, &[S])] = &[
     (Language::Latex, &[S::EmbeddedLatex]),
     #[cfg(feature = "lang-less")]
     (Language::Less, &[S::EmbeddedLess]),
+    #[cfg(feature = "lang-log")]
+    (Language::Log, &[S::EmbeddedLog]),
     #[cfg(feature = "lang-lua")]
     (Language::Lua, &[S::EmbeddedLua]),
     #[cfg(feature = "lang-make")]

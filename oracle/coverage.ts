@@ -101,6 +101,7 @@ const handLexed = new Map([
   ["kotlin", "Kotlin"],
   ["latex", "LaTeX"],
   ["less", "Less"],
+  ["log", "Log"],
   ["lua", "Lua"],
   ["make", "Make"],
   ["markdown", "Markdown"],

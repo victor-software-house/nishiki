@@ -66,6 +66,7 @@ all = [
   "lang-kotlin",
   "lang-latex",
   "lang-less",
+  "lang-log",
   "lang-lua",
   "lang-make",
   "lang-markdown",
@@ -244,6 +245,7 @@ lang-julia = [
 lang-kotlin = ["nishiki-langs/lang-kotlin", "_rule-engine"]
 lang-latex = ["nishiki-langs/lang-latex", "lang-tex", "_embedding"]
 lang-less = ["nishiki-langs/lang-less", "_rule-engine"]
+lang-log = ["nishiki-langs/lang-log", "_rule-engine"]
 lang-lua = ["nishiki-langs/lang-lua", "_embedding"]
 lang-make = ["nishiki-langs/lang-make", "_rule-engine"]
 lang-markdown = ["nishiki-langs/lang-markdown"]

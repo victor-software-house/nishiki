@@ -174,6 +174,7 @@ run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-kotlin
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-latex
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-less
+run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-log
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-lua
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-make
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \

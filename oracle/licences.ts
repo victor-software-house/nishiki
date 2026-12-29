@@ -273,6 +273,12 @@ export const allowed: Record<string, Allowed> = {
     licence: "MIT",
     file: "LICENSE",
   },
+  log: {
+    bundled: "emilast/vscode-logfile-highlighter@396c8552ff99d0e07142fdd940d75dae212dd28c",
+    origin: "emilast/vscode-logfile-highlighter",
+    licence: "MIT",
+    file: "LICENSE",
+  },
   lua: {
     bundled: "microsoft/vscode@c8fdd1650c06321d687ddfd1eff06aae4b616256",
     origin: "sumneko/lua.tmbundle",
@@ -575,12 +581,6 @@ export const testData: Record<string, Allowed> = {
   handlebars: {
     bundled: "microsoft/vscode@af600487b1e94374d9f48f57cbf2cad24656b07f",
     origin: "daaain/Handlebars",
-    licence: "MIT",
-    file: "LICENSE",
-  },
-  log: {
-    bundled: "emilast/vscode-logfile-highlighter@396c8552ff99d0e07142fdd940d75dae212dd28c",
-    origin: "emilast/vscode-logfile-highlighter",
     licence: "MIT",
     file: "LICENSE",
   },

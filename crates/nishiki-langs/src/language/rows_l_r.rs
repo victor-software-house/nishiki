@@ -22,6 +22,21 @@ macro_rules! rows_l_r {
         module: less,
         halts: true,
     }
+    /// Log, with the scopes of Shiki's `log` grammar.
+    ///
+    /// # Behaviour kept from Shiki
+    ///
+    /// - Error and exception scopes keep the trailing comma from the grammar's
+    ///   `string.regexp,` and `string.key,` names, as vscode-textmate splits on
+    ///   spaces.
+    /// - A Markdown fence names the language `log`.
+    Log {
+        feature: "lang-log",
+        names: ["log"],
+        scope: "text.log",
+        module: log,
+        halts: true,
+    }
     /// Lua, with the scopes of Shiki's `lua` grammar.
     ///
     /// # Behaviour kept from Shiki

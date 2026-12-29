@@ -1,0 +1,47 @@
+# Log coverage fixture exercising every rule and pattern of Shiki's log grammar.
+
+trace Trace TRACE trace:
+[verbose] [VERB] [vrb] [vb] [v]
+V verbose leading letter
+p 123 V verbose with prefix
+
+DEBUG Debug debug: DEBUG:
+[debug] [dbug] [dbg] [de] [d]
+D debug leading letter
+456 D debug with prefix
+
+HINT INFO INFORMATION Info NOTICE II info: information:
+[information] [info] [inf] [in] [i]
+I info leading letter
+p 78 I info with prefix
+
+WARNING WARN Warn WW warning:
+[warning] [warn] [wrn] [wn] [w]
+W warning leading letter
+90 W warning with prefix
+
+ALERT CRITICAL EMERGENCY ERROR FAILURE FAIL Fatal FATAL Error EE error:
+[error] [eror] [err] [er] [e] [fatal] [fatl] [ftl] [fa] [f]
+E error leading letter
+p 1 E error with prefix
+
+2026-12-29 2026-12-29T12:34:56Z
+29/12/2026 29.12.2026 29-12-2026
+12:34 T12:34:56.789Z 9:05:01,123 +02:00 12:34-05:00 12:34 +01:00foo
+T1234 T123456 T123456.789Z T123456,123 -0500 T1234 +0100
+
+deadbee deadbeef01 0123456789abcdef0123456789abcdef01234567
+550e8400-e29b-41d4-a716-446655440000 550e8400e29b41d4a716446655440000
+aa:bb:cc:dd:ee:ff dead-beef-cafe aa-bb-c
+0 12345 true false null
+0xdeadbeef 0x1A2b
+
+"double quoted string" ""
+'single quoted string' don't match
+
+NullPointerException java.lang.IllegalArgumentException foo.Exception
+    at com.example.Main.run(Main.java:42)
+	at com.example.Helper.call(Helper.java:10)
+
+https://example.com/path/to/file http://localhost:8080/ ftp://host/a/
+com.example.service-name a.b.c/d a.b-c/d

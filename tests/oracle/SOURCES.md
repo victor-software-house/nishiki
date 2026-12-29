@@ -477,6 +477,7 @@ The fixtures are test data: `Cargo.toml` leaves `tests/` out of the published cr
 | `less/lessjs-sourcemaps-comprehensive` | [`comprehensive.less`][less-lessjs-sourcemaps-comprehensive] in less/less.js | [Apache-2.0][lessjs-licence] |
 | `less/lessjs-urls` | [`urls.less`][less-lessjs-urls] in less/less.js | [Apache-2.0][lessjs-licence] |
 | `less/sample` | [`samples/less.sample`][less-sample] in shikijs/textmate-grammars-themes | [MIT][shiki-samples-licence] |
+| `log/coverage` | `oracle/inputs/log-coverage.log`, written for nishiki | MIT or Apache-2.0, as nishiki |
 | `lua/coverage` | `oracle/inputs/lua-coverage.lua`, written for nishiki | MIT or Apache-2.0, as nishiki |
 | `lua/inspect` | [`inspect.lua`][inspect-lua] in kikito/inspect.lua | [MIT][inspect-lua-licence] |
 | `lua/json` | [`json.lua`][json-lua] in rxi/json.lua | [MIT][json-lua-licence] |

@@ -277,6 +277,16 @@ impl super::WideSpaceLookbehind for Less {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
+#[cfg(feature = "lang-log")]
+pub(crate) const LOG: bool = false;
+
+#[cfg(feature = "lang-log")]
+use crate::log::engine::Log;
+#[cfg(feature = "lang-log")]
+impl super::WideSpaceLookbehind for Log {
+    const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
+}
+
 #[cfg(feature = "lang-lua")]
 pub(crate) const LUA: bool = false;
 

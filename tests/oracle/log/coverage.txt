@@ -1,0 +1,278 @@
+L # Log coverage fixture exercising every rule and pattern of Shiki's log grammar.
+T 80 text.log
+L 
+L trace Trace TRACE trace:
+T 5 text.log comment log.verbose
+T 6 text.log
+T 11 text.log comment log.verbose
+T 12 text.log
+T 17 text.log comment log.verbose
+T 18 text.log
+T 24 text.log comment log.verbose
+L [verbose] [VERB] [vrb] [vb] [v]
+T 9 text.log comment log.verbose
+T 10 text.log
+T 16 text.log comment log.verbose
+T 17 text.log
+T 22 text.log comment log.verbose
+T 23 text.log
+T 27 text.log comment log.verbose
+T 28 text.log
+T 31 text.log comment log.verbose
+L V verbose leading letter
+T 1 text.log comment log.verbose
+T 24 text.log
+L p 123 V verbose with prefix
+T 2 text.log
+T 5 text.log constant.language log.constant
+T 6 text.log
+T 7 text.log comment log.verbose
+T 27 text.log
+L 
+L DEBUG Debug debug: DEBUG:
+T 5 text.log markup.changed log.debug
+T 6 text.log
+T 11 text.log markup.changed log.debug
+T 12 text.log
+T 18 text.log markup.changed log.debug
+T 19 text.log
+T 24 text.log markup.changed log.debug
+T 25 text.log
+L [debug] [dbug] [dbg] [de] [d]
+T 7 text.log markup.changed log.debug
+T 8 text.log
+T 14 text.log markup.changed log.debug
+T 15 text.log
+T 20 text.log markup.changed log.debug
+T 21 text.log
+T 25 text.log markup.changed log.debug
+T 26 text.log
+T 29 text.log markup.changed log.debug
+L D debug leading letter
+T 1 text.log markup.changed log.debug
+T 22 text.log
+L 456 D debug with prefix
+T 3 text.log constant.language log.constant
+T 4 text.log
+T 5 text.log markup.changed log.debug
+T 23 text.log
+L 
+L HINT INFO INFORMATION Info NOTICE II info: information:
+T 4 text.log markup.inserted log.info
+T 5 text.log
+T 9 text.log markup.inserted log.info
+T 10 text.log
+T 21 text.log markup.inserted log.info
+T 22 text.log
+T 26 text.log markup.inserted log.info
+T 27 text.log
+T 33 text.log markup.inserted log.info
+T 34 text.log
+T 36 text.log markup.inserted log.info
+T 37 text.log
+T 42 text.log markup.inserted log.info
+T 43 text.log
+T 55 text.log markup.inserted log.info
+L [information] [info] [inf] [in] [i]
+T 13 text.log markup.inserted log.info
+T 14 text.log
+T 20 text.log markup.inserted log.info
+T 21 text.log
+T 26 text.log markup.inserted log.info
+T 27 text.log
+T 31 text.log markup.inserted log.info
+T 32 text.log
+T 35 text.log markup.inserted log.info
+L I info leading letter
+T 1 text.log markup.inserted log.info
+T 21 text.log
+L p 78 I info with prefix
+T 2 text.log
+T 4 text.log constant.language log.constant
+T 5 text.log
+T 6 text.log markup.inserted log.info
+T 23 text.log
+L 
+L WARNING WARN Warn WW warning:
+T 7 text.log markup.deleted log.warning
+T 8 text.log
+T 12 text.log markup.deleted log.warning
+T 13 text.log
+T 17 text.log markup.deleted log.warning
+T 18 text.log
+T 20 text.log markup.deleted log.warning
+T 21 text.log
+T 29 text.log markup.deleted log.warning
+L [warning] [warn] [wrn] [wn] [w]
+T 9 text.log markup.deleted log.warning
+T 10 text.log
+T 16 text.log markup.deleted log.warning
+T 17 text.log
+T 22 text.log markup.deleted log.warning
+T 23 text.log
+T 27 text.log markup.deleted log.warning
+T 28 text.log
+T 31 text.log markup.deleted log.warning
+L W warning leading letter
+T 1 text.log markup.deleted log.warning
+T 24 text.log
+L 90 W warning with prefix
+T 2 text.log constant.language log.constant
+T 3 text.log
+T 4 text.log markup.deleted log.warning
+T 24 text.log
+L 
+L ALERT CRITICAL EMERGENCY ERROR FAILURE FAIL Fatal FATAL Error EE error:
+T 5 text.log string.regexp, strong log.error
+T 6 text.log
+T 14 text.log string.regexp, strong log.error
+T 15 text.log
+T 24 text.log string.regexp, strong log.error
+T 25 text.log
+T 30 text.log string.regexp, strong log.error
+T 31 text.log
+T 38 text.log string.regexp, strong log.error
+T 39 text.log
+T 43 text.log string.regexp, strong log.error
+T 44 text.log
+T 49 text.log string.regexp, strong log.error
+T 50 text.log
+T 55 text.log string.regexp, strong log.error
+T 56 text.log
+T 61 text.log string.regexp, strong log.error
+T 62 text.log
+T 64 text.log string.regexp, strong log.error
+T 65 text.log
+T 71 text.log string.regexp, strong log.error
+L [error] [eror] [err] [er] [e] [fatal] [fatl] [ftl] [fa] [f]
+T 7 text.log string.regexp, strong log.error
+T 8 text.log
+T 14 text.log string.regexp, strong log.error
+T 15 text.log
+T 20 text.log string.regexp, strong log.error
+T 21 text.log
+T 25 text.log string.regexp, strong log.error
+T 26 text.log
+T 29 text.log string.regexp, strong log.error
+T 30 text.log
+T 37 text.log string.regexp, strong log.error
+T 38 text.log
+T 44 text.log string.regexp, strong log.error
+T 45 text.log
+T 50 text.log string.regexp, strong log.error
+T 51 text.log
+T 55 text.log string.regexp, strong log.error
+T 56 text.log
+T 59 text.log string.regexp, strong log.error
+L E error leading letter
+T 1 text.log string.regexp, strong log.error
+T 22 text.log
+L p 1 E error with prefix
+T 2 text.log
+T 3 text.log constant.language log.constant
+T 4 text.log
+T 5 text.log string.regexp, strong log.error
+T 23 text.log
+L 
+L 2026-12-29 2026-12-29T12:34:56Z
+T 10 text.log comment log.date
+T 11 text.log
+T 21 text.log comment log.date
+T 31 text.log comment log.date
+L 29/12/2026 29.12.2026 29-12-2026
+T 10 text.log comment log.date
+T 11 text.log
+T 21 text.log comment log.date
+T 22 text.log
+T 32 text.log comment log.date
+L 12:34 T12:34:56.789Z 9:05:01,123 +02:00 12:34-05:00 12:34 +01:00foo
+T 5 text.log comment log.date
+T 6 text.log
+T 20 text.log comment log.date
+T 21 text.log
+T 39 text.log comment log.date
+T 40 text.log
+T 51 text.log comment log.date
+T 52 text.log
+T 57 text.log comment log.date
+T 59 text.log
+T 61 text.log constant.language log.constant
+T 67 text.log
+L T1234 T123456 T123456.789Z T123456,123 -0500 T1234 +0100
+T 5 text.log comment log.date
+T 6 text.log
+T 13 text.log comment log.date
+T 14 text.log
+T 26 text.log comment log.date
+T 27 text.log
+T 44 text.log comment log.date
+T 45 text.log
+T 56 text.log comment log.date
+L 
+L deadbee deadbeef01 0123456789abcdef0123456789abcdef01234567
+T 7 text.log constant.language
+T 8 text.log
+T 18 text.log constant.language
+T 19 text.log
+T 59 text.log constant.language
+L 550e8400-e29b-41d4-a716-446655440000 550e8400e29b41d4a716446655440000
+T 36 text.log constant.language log.constant
+T 37 text.log
+T 69 text.log constant.language log.constant
+L aa:bb:cc:dd:ee:ff dead-beef-cafe aa-bb-c
+T 17 text.log constant.language log.constant
+T 18 text.log
+T 32 text.log constant.language log.constant
+T 33 text.log
+T 38 text.log constant.language log.constant
+T 40 text.log
+L 0 12345 true false null
+T 1 text.log constant.language log.constant
+T 2 text.log
+T 7 text.log constant.language log.constant
+T 8 text.log
+T 12 text.log constant.language log.constant
+T 13 text.log
+T 18 text.log constant.language log.constant
+T 19 text.log
+T 23 text.log constant.language log.constant
+L 0xdeadbeef 0x1A2b
+T 10 text.log constant.language log.constant
+T 11 text.log
+T 17 text.log constant.language log.constant
+L 
+L "double quoted string" ""
+T 22 text.log string log.string
+T 23 text.log
+T 25 text.log string log.string
+L 'single quoted string' don't match
+T 22 text.log string log.string
+T 34 text.log
+L 
+L NullPointerException java.lang.IllegalArgumentException foo.Exception
+T 20 text.log string.regexp, emphasis log.exceptiontype
+T 21 text.log
+T 55 text.log string.regexp, emphasis log.exceptiontype
+T 56 text.log
+T 69 text.log string.regexp, emphasis log.exceptiontype
+L     at com.example.Main.run(Main.java:42)
+T 7 text.log string.key, emphasis log.exception
+T 41 text.log string.key, emphasis log.exception
+L 	at com.example.Helper.call(Helper.java:10)
+T 4 text.log string.key, emphasis log.exception
+T 43 text.log string.key, emphasis log.exception
+L 
+L https://example.com/path/to/file http://localhost:8080/ ftp://host/a/
+T 32 text.log constant.language log.constant
+T 33 text.log
+T 55 text.log constant.language log.constant
+T 56 text.log
+T 69 text.log constant.language log.constant
+L com.example.service-name a.b.c/d a.b-c/d
+T 24 text.log constant.language log.constant
+T 25 text.log
+T 28 text.log constant.language log.constant
+T 33 text.log
+T 36 text.log constant.language log.constant
+T 40 text.log
+L 

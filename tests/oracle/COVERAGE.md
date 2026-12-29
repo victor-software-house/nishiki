@@ -65,9 +65,10 @@ The [oracle-coverage design](../../openspec/changes/archive/2026-11-10-oracle-co
 | Kotlin | `kotlin` | 63 of 65 | 96.9% | 35 of 35 | 100.0% | 2 | 0 | yes |
 | LaTeX | `latex` | 419 of 453 | 92.5% | 464 of 495 | 93.7% | 65 | 0 | yes |
 | Less | `less` | 581 of 590 | 98.5% | 417 of 437 | 95.4% | 29 | 0 | yes |
+| Log | `log` | 31 of 31 | 100.0% | 0 of 0 | - | 0 | 0 | yes |
 | Lua | `lua` | 147 of 152 | 96.7% | 72 of 74 | 97.3% | 7 | 0 | yes |
 | Make | `make` | 75 of 75 | 100.0% | 28 of 32 | 87.5% | 4 | 0 | yes |
-| Markdown | `markdown` | 233 of 311 | 74.9% | 294 of 373 | 78.8% | 157 | 0 | yes |
+| Markdown | `markdown` | 237 of 311 | 76.2% | 298 of 373 | 79.9% | 149 | 0 | yes |
 | Markdown | `markdown-vue` | 2 of 2 | 100.0% | 4 of 4 | 100.0% | 0 | 0 | yes |
 | MATLAB | `matlab` | 127 of 132 | 96.2% | 77 of 91 | 84.6% | 19 | 0 | yes |
 | Mermaid | `mermaid` | 282 of 287 | 98.3% | 699 of 715 | 97.8% | 21 | 0 | yes |
@@ -1833,18 +1834,6 @@ patterns[17].match  \b(function)\b(?![,:])
     vscode-textmate drops the rule
 #fenced_code_block_js_regexp.patterns[0].while  (^|\G)(?!\s*([`~]{3,})\s*$)
   waived: the fence's only pattern includes `source.js.regexp`, which the oracle does not load, so
-    vscode-textmate drops the rule
-#fenced_code_block_log.begin  (^|\G)(\s*)(`{3,}|~{3,})\s*(?i:(log)((\s+|[,:?{])[^`]*)?$)
-  waived: the fence's only pattern includes `text.log`, which the oracle does not load, so
-    vscode-textmate drops the rule
-#fenced_code_block_log.end  (^|\G)(\2|\s{0,3})(\3)\s*$
-  waived: the fence's only pattern includes `text.log`, which the oracle does not load, so
-    vscode-textmate drops the rule
-#fenced_code_block_log.patterns[0].begin  (^|\G)(\s*)(.*)
-  waived: the fence's only pattern includes `text.log`, which the oracle does not load, so
-    vscode-textmate drops the rule
-#fenced_code_block_log.patterns[0].while  (^|\G)(?!\s*([`~]{3,})\s*$)
-  waived: the fence's only pattern includes `text.log`, which the oracle does not load, so
     vscode-textmate drops the rule
 #fenced_code_block_perl6.begin  (^|\G)(\s*)(`{3,}|~{3,})\s*(?i:(perl6|p6|pl6|pm6|nqp)((\s+|…
   waived: the fence's only pattern includes `source.perl.6`, which the oracle does not load, so

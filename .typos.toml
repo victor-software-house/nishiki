@@ -47,6 +47,9 @@ initilizer = "initilizer"
 # HLSL's level-of-detail state keys, such as `MaxLOD`, which the hlsl grammar
 # lists and oracle/inputs/hlsl-coverage.hlsl uses.
 lod = "lod"
+# The log grammar's `[eror]` and `i(?:nformation|...)` patterns.
+eror = "eror"
+nformation = "nformation"
 
 [files]
 # src/html/words.rs and src/html_words.rs are generated from the html

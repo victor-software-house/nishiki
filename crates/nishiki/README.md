@@ -159,6 +159,7 @@ The crate bundles no grammar for this; the caller brings each one.
 | Kotlin | `Language::Kotlin` | `lang-kotlin` | `all` | `kotlin`, `kt`, `kts` |
 | LaTeX | `Language::Latex` | `lang-latex` | `all` | `latex` |
 | Less | `Language::Less` | `lang-less` | `all` | `less` |
+| Log | `Language::Log` | `lang-log` | `all` | `log` |
 | Lua | `Language::Lua` | `lang-lua` | `all` | `lua` |
 | Makefile | `Language::Make` | `lang-make` | `all` | `make`, `makefile` |
 | Markdown | `Language::Markdown` | `lang-markdown` | `all` | `markdown`, `md` |
