@@ -305,14 +305,14 @@ all = { features = "nishiki/all", text = 7375139, data = 2328348 }
 [workspace.metadata.size.tiers.build-script-bytes]
 package = "nishiki-build-script"
 bin = "nishiki-build-script"
-text = 8186659
+text = 8413539
 data = 2549244
 
 # This one includes the grammar as Rust.
 [workspace.metadata.size.tiers.build-script-rust]
 package = "nishiki-build-script"
 bin = "nishiki-build-script-rust"
-text = 8162339
+text = 8386451
 data = 2550644
 
 # Line tables keep backtraces readable at a fraction of full debug info.
