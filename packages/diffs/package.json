@@ -29,6 +29,7 @@
     "@victor-software-house/nishiki": "0.2.0-rc.5"
   },
   "scripts": {
+    "prebuild": "bun --cwd ../nishiki run build",
     "build": "vp build && tsc -p tsconfig.build.json",
     "check": "vp check",
     "test": "bun test",

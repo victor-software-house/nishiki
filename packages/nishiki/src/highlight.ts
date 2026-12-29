@@ -273,6 +273,27 @@ function upsertStyleElement(doc: Document, id: string, cssText: string): void {
   styleEl.textContent = cssText;
 }
 
+const styleElementRefs = new Map<string, number>();
+
+function retainStyleElementId(styleElementId: string): void {
+  styleElementRefs.set(styleElementId, (styleElementRefs.get(styleElementId) ?? 0) + 1);
+}
+
+function releaseStyleElementId(styleElementId: string, doc: Document | null): void {
+  const next = (styleElementRefs.get(styleElementId) ?? 0) - 1;
+  if (next > 0) {
+    styleElementRefs.set(styleElementId, next);
+    return;
+  }
+  styleElementRefs.delete(styleElementId);
+  if (doc !== null) {
+    const styleEl = doc.getElementById(styleElementId);
+    if (styleEl !== null && typeof styleEl.remove === "function") {
+      styleEl.remove();
+    }
+  }
+}
+
 function resolveElementNamespace(
   element: Element,
   options: HighlightElementOptions,
@@ -297,11 +318,11 @@ function resolveElementNamespace(
   if (existing !== undefined && existing.prefix !== ns.prefix) {
     clearHighlights(`${existing.prefix}-`);
   }
-  if (existing !== undefined && existing.styleElementId !== ns.styleElementId) {
-    const doc = options.document ?? element.ownerDocument;
-    if (doc !== null) {
-      doc.getElementById(existing.styleElementId)?.remove();
-    }
+  if (existing === undefined) {
+    retainStyleElementId(ns.styleElementId);
+  } else if (existing.styleElementId !== ns.styleElementId) {
+    retainStyleElementId(ns.styleElementId);
+    releaseStyleElementId(existing.styleElementId, options.document ?? element.ownerDocument);
   }
   elementNamespaces.set(element, ns);
   return ns;
@@ -320,12 +341,7 @@ export function disposeHighlightedElement(
     return;
   }
   clearHighlights(`${ns.prefix}-`);
-  if (doc !== null) {
-    const styleEl = doc.getElementById(ns.styleElementId);
-    if (styleEl !== null && typeof styleEl.remove === "function") {
-      styleEl.remove();
-    }
-  }
+  releaseStyleElementId(ns.styleElementId, doc);
   elementNamespaces.delete(element);
 }
 

@@ -426,3 +426,19 @@ fn abi_exports_round_trip() {
     assert!(abi::nk_diff_unified(old_len, new_len, 0, 3) > 0);
     assert_eq!(abi::nk_diff_unified(usize::MAX, 0, 0, 3), 0);
 }
+
+#[test]
+fn highlight_html_escapes_custom_css_theme_colors() {
+    let mut engine = SdkEngine::new();
+    let rust_id = engine.lang_id("rust");
+    let theme_json = r##"{"name":"css-vars","fg":"var(--fg-\"a\"&<b>)","bg":"var(--bg)"}"##;
+    let theme_id = engine.register_theme_json("css-vars", theme_json);
+    assert!(theme_id >= CUSTOM_ID_BASE);
+    let len = engine.highlight_html(rust_id, theme_id, "let x = 1;\n");
+    assert!(len > 0);
+    let html = engine.output_str().unwrap_or_default();
+    assert!(
+        html.contains("background-color:var(--bg);color:var(--fg-&quot;a&quot;&amp;&lt;b&gt;)"),
+        "expected escaped CSS custom properties in HTML output: {html}"
+    );
+}
