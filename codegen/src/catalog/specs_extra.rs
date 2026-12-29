@@ -12,8 +12,7 @@ use crate::{
     languages::{
         cmake::CMAKE, css::CSS, cue::CUE, dotenv::DOTENV, haml::HAML, haskell::HASKELL, hlsl::HLSL,
         kotlin::KOTLIN, mermaid::MERMAID, nix::NIX, nushell::NUSHELL, pascal::PASCAL, perl::PERL,
-        postcss::POSTCSS,
-        scss::SCSS, shaderlab::SHADERLAB, swift::SWIFT, zig::ZIG,
+        postcss::POSTCSS, scss::SCSS, shaderlab::SHADERLAB, swift::SWIFT, zig::ZIG,
     },
 };
 
