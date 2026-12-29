@@ -1,0 +1,45 @@
+[package]
+name = "nishiki-diff"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Line and intraline diff engine and unified patch parser for nishiki"
+license.workspace = true
+repository.workspace = true
+keywords = ["diff", "patch", "histogram", "patience", "myers"]
+categories = ["text-processing", "algorithms"]
+autotests = false
+autoexamples = false
+include = [
+  "src/**",
+  "/Cargo.toml",
+  "/LICENSE-APACHE",
+  "/LICENSE-MIT",
+  "/README.md",
+]
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cap-lints", "warn"]
+
+[features]
+# Opt-in serde::Serialize and serde::Deserialize on public data types.
+serde = ["dep:serde"]
+
+[dependencies]
+bok = { workspace = true }
+memchr = { workspace = true }
+serde = { workspace = true, features = ["derive"], optional = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+indoc = { workspace = true }
+insta = { workspace = true }
+rstest = { workspace = true }
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"
+
+[lints]
+workspace = true

@@ -415,6 +415,10 @@ pub use nishiki_detect::{
     Detection, DetectionSource, Detector, FenceDecision, FenceLockConfig, FenceLockConfigBuilder,
     UntaggedFenceTracker,
 };
+#[cfg(feature = "diff")]
+#[cfg_attr(docsrs, doc(cfg(feature = "diff")))]
+#[doc(inline)]
+pub use nishiki_diff as diff;
 #[cfg(feature = "grammars")]
 #[cfg_attr(docsrs, doc(cfg(feature = "grammars")))]
 #[doc(inline)]

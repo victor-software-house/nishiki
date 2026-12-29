@@ -33,7 +33,14 @@
 /// - its fence names in `src/markdown/fence.rs`;
 /// - its field in `src/scratch.rs` when it keeps buffers;
 /// - its `lang-*` feature in `Cargo.toml`, with a `cfg` on each of these.
-#[allow(unused_macro_rules)]
+#[expect(
+    clippy::allow_attributes,
+    reason = "unused_macro_rules fires only under partial feature subsets"
+)]
+#[allow(
+    unused_macro_rules,
+    reason = "some macro arms are only invoked when languages of both dispatch kinds are enabled"
+)]
 macro_rules! languages {
     (@start [$module:ident] [$($dialect:expr)?] $arena:ident $base:ident) => {
         crate::$module::start($arena, $base $(, $dialect)?)

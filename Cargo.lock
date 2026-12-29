@@ -279,6 +279,7 @@ dependencies = [
  "nishiki-alloc-count",
  "nishiki-core",
  "nishiki-detect",
+ "nishiki-diff",
  "nishiki-grammars",
  "nishiki-langs",
  "nishiki-render",
@@ -322,6 +323,19 @@ dependencies = [
  "nishiki-alloc-count",
  "nishiki-core",
  "rstest",
+]
+
+[[package]]
+name = "nishiki-diff"
+version = "0.2.0-rc.5"
+dependencies = [
+ "bok",
+ "indoc",
+ "insta",
+ "memchr",
+ "rstest",
+ "serde",
+ "thiserror",
 ]
 
 [[package]]
