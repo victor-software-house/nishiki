@@ -194,6 +194,8 @@ tables! {
     TEX = tex;
     #[cfg(feature = "lang-toml")]
     TOML = toml;
+    #[cfg(feature = "lang-tsv")]
+    TSV = tsv;
     #[cfg(any(
         feature = "lang-typescript",
         feature = "lang-javascript",

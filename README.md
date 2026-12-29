@@ -190,6 +190,7 @@ The crate bundles no grammar for this; the caller brings each one.
 | Swift | `Language::Swift` | `lang-swift` | `all` | `swift` |
 | TeX | `Language::Tex` | `lang-tex` | `all` | `tex` |
 | TOML | `Language::Toml` | `lang-toml` | `all` | `toml` |
+| TSV | `Language::Tsv` | `lang-tsv` | `all` | `tsv` |
 | TSX | `Language::Tsx` | `lang-tsx` | `all` | `tsx` |
 | TypeScript | `Language::TypeScript` | `lang-typescript` | `all` | `typescript`, `ts`, `cts`, `mts` |
 | Visual Basic | `Language::Vb` | `lang-vb` | `all` | `vb` |

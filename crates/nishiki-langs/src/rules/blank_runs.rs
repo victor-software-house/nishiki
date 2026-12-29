@@ -527,6 +527,16 @@ impl super::WideSpaceLookbehind for Tex {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
+#[cfg(feature = "lang-tsv")]
+pub(crate) const TSV: bool = true;
+
+#[cfg(feature = "lang-tsv")]
+use crate::tsv::engine::Tsv;
+#[cfg(feature = "lang-tsv")]
+impl super::WideSpaceLookbehind for Tsv {
+    const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
+}
+
 #[cfg(feature = "lang-vb")]
 pub(crate) const VB: bool = false;
 

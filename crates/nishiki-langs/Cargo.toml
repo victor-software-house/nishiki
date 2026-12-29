@@ -96,6 +96,7 @@ all = [
   "lang-swift",
   "lang-tex",
   "lang-toml",
+  "lang-tsv",
   "lang-tsx",
   "lang-typescript",
   "lang-vb",
@@ -744,6 +745,12 @@ lang-toml = [
   "_utf8",
   "_frame-rules",
   "_test-rows",
+]
+lang-tsv = [
+  "_hand-lexers",
+  "_scope-table",
+  "_rule-tables",
+  "_test-leaves",
 ]
 lang-tsx = [
   "_hand-lexers",

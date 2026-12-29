@@ -97,6 +97,7 @@ all = [
   "lang-swift",
   "lang-tex",
   "lang-toml",
+  "lang-tsv",
   "lang-tsx",
   "lang-typescript",
   "lang-vb",
@@ -308,6 +309,7 @@ lang-svelte = [
 lang-swift = ["nishiki-langs/lang-swift", "_rule-engine"]
 lang-tex = ["nishiki-langs/lang-tex", "_embedding"]
 lang-toml = ["nishiki-langs/lang-toml"]
+lang-tsv = ["nishiki-langs/lang-tsv", "_rule-engine"]
 lang-tsx = ["nishiki-langs/lang-tsx"]
 lang-typescript = ["nishiki-langs/lang-typescript"]
 lang-vb = ["nishiki-langs/lang-vb", "_rule-engine"]

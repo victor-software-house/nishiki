@@ -69,6 +69,7 @@ mod svelte;
 mod swift;
 mod tex;
 mod toml;
+mod tsv;
 mod typescript;
 mod vb;
 mod vue;

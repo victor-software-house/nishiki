@@ -221,6 +221,19 @@ macro_rules! rows_s_z {
         module: toml,
         inlined: true,
     }
+    /// TSV, with the scopes of Shiki's `tsv` grammar.
+    ///
+    /// # Behaviour kept from Shiki
+    ///
+    /// - Columns cycle through ten rainbow column scopes per group match,
+    ///   including the trailing tab in each column token.
+    /// - Empty lines produce no tokens.
+    Tsv {
+        feature: "lang-tsv",
+        names: ["tsv"],
+        scope: "text.tsv",
+        module: tsv,
+    }
     /// `TSX`, with the scopes of Shiki's `tsx` grammar.
     ///
     /// [`Language::TypeScript`] lists the behaviour it keeps from Shiki.

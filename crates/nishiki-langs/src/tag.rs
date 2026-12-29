@@ -259,6 +259,9 @@ tags! {
     /// TOML.
     #[cfg(feature = "lang-toml")]
     TOML = 0x0900,
+    /// TSV.
+    #[cfg(feature = "lang-tsv")]
+    TSV = 0x5b00,
     /// TypeScript, JavaScript, JSX and TSX.
     #[cfg(any(
     feature = "lang-typescript",

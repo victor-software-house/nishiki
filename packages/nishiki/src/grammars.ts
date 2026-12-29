@@ -91,6 +91,7 @@ export const COMPILED_LANGUAGES = [
   "swift",
   "tex",
   "toml",
+  "tsv",
   "tsx",
   "typescript",
   "vb",

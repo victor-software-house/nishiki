@@ -91,6 +91,7 @@ The grammars are test data: `Cargo.toml` leaves `tests/` out of the published cr
 | `swift` | [jtbandes/swift-tmlanguage at 2be007b6bc88e54a0edfd3c313ff31276edc923d][swift-source] | [MIT][swift-licence] |
 | `tex` | [microsoft/vscode at 609f17a76734f092792a33c891af40bbcaea0c64][tex-source] | [MIT][tex-licence] |
 | `toml` | [textmate/toml.tmbundle at e82b64c1e86396220786846201e9aa3f0a2d9ca2][toml-source] | [TextMate bundle licence][toml-licence] |
+| `tsv` | [mechatroner/vscode_rainbow_csv at 00d4c947f1bbe6a4a73599bd97fb31bdfbe262f3][tsv-source] | [MIT][tsv-licence] |
 | `tsx` | [microsoft/vscode at 210541906e5a96ab39f9c753f921b1bd35f4138b][tsx-source] | [MIT][tsx-licence] |
 | `typescript` | [microsoft/vscode at 210541906e5a96ab39f9c753f921b1bd35f4138b][typescript-source] | [MIT][typescript-licence] |
 | `vb` | [microsoft/vscode at 35d97bc7e439fce0f50f42074041ab2d8571b20a][vb-source] | [TextMate bundle licence][vb-licence] |
@@ -273,6 +274,8 @@ The grammars are test data: `Cargo.toml` leaves `tests/` out of the published cr
 [tex-licence]: https://github.com/jlelong/vscode-latex-basics/blob/HEAD/LICENSE.txt
 [toml-source]: https://github.com/textmate/toml.tmbundle/tree/e82b64c1e86396220786846201e9aa3f0a2d9ca2
 [toml-licence]: https://github.com/textmate/toml.tmbundle/blob/e82b64c1e86396220786846201e9aa3f0a2d9ca2/README.mdown
+[tsv-source]: https://github.com/mechatroner/vscode_rainbow_csv/tree/00d4c947f1bbe6a4a73599bd97fb31bdfbe262f3
+[tsv-licence]: https://github.com/mechatroner/vscode_rainbow_csv/blob/00d4c947f1bbe6a4a73599bd97fb31bdfbe262f3/LICENSE
 [tsx-source]: https://github.com/microsoft/vscode/tree/210541906e5a96ab39f9c753f921b1bd35f4138b
 [tsx-licence]: https://github.com/microsoft/TypeScript-TmLanguage/blob/HEAD/LICENSE.txt
 [typescript-source]: https://github.com/microsoft/vscode/tree/210541906e5a96ab39f9c753f921b1bd35f4138b
