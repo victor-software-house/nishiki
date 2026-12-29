@@ -38,6 +38,7 @@ mod julia;
 mod kotlin;
 mod latex;
 mod less;
+mod log;
 mod lua;
 mod make;
 mod markdown;

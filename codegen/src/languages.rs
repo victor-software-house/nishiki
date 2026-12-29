@@ -27,6 +27,7 @@ pub(crate) mod julia;
 pub(crate) mod kotlin;
 pub(crate) mod latex;
 pub(crate) mod less;
+pub(crate) mod log;
 pub(crate) mod lua;
 pub(crate) mod matlab;
 pub(crate) mod mermaid;

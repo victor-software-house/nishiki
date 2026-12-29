@@ -73,6 +73,8 @@ scope_table! {
     EmbeddedLatex "meta.embedded.block.latex"
     #[cfg(feature = "lang-less")]
     EmbeddedLess "meta.embedded.block.less"
+    #[cfg(feature = "lang-log")]
+    EmbeddedLog "meta.embedded.block.log"
     #[cfg(feature = "lang-lua")]
     EmbeddedLua "meta.embedded.block.lua"
     #[cfg(feature = "lang-make")]

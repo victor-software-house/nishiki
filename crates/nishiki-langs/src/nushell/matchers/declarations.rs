@@ -103,6 +103,7 @@ impl Lexer<'_> {
     /// 3, 4, and 5.
     fn define_variable_typed(&mut self, colon: usize) -> Option<usize> {
         let rest = self.s.get(colon + 1..)?;
+        self.spend(rest.len());
         let rel_eq = rest.iter().position(|&b| b == b'=')?;
         let eq_pos = colon + 1 + rel_eq;
 
@@ -181,14 +182,26 @@ impl Lexer<'_> {
             return None;
         }
 
-        // Try with leading flags first, backtracking if no function name
-        // follows.
-        let (flags1, name_start, name_end) = if let Some(f1_end) = self.def_flags(after_kw)
-            && let after_f1 = self.space_end(f1_end)
-            && after_f1 > f1_end
-            && let Some(n_end) = self.def_name(after_f1)
-        {
-            (Some((after_kw, f1_end)), after_f1, n_end)
+        // Try with leading flags first, keeping the longest flag run that
+        // still leaves a function name after whitespace.
+        let mut leading = None;
+        if let Some(mut flags_end) = self.one_def_flag(after_kw) {
+            loop {
+                let next = self.space_end(flags_end);
+                if next == flags_end {
+                    break;
+                }
+                if let Some(n_end) = self.def_name(next) {
+                    leading = Some((flags_end, next, n_end));
+                }
+                let Some(next_end) = self.one_def_flag(next) else {
+                    break;
+                };
+                flags_end = next_end;
+            }
+        }
+        let (flags1, name_start, name_end) = if let Some((f1_end, n_start, n_end)) = leading {
+            (Some((after_kw, f1_end)), n_start, n_end)
         } else {
             (None, after_kw, self.def_name(after_kw)?)
         };
@@ -554,7 +567,7 @@ impl Lexer<'_> {
         let seg = self.text(i, end);
         if let Some(last_sep) = seg.iter().rposition(|&b| matches!(b, b'/' | b'\\')) {
             // No empty segment (`//`) allowed by `[^/\\]+[/\\]`.
-            if seg.get(..last_sep).is_some_and(|before| {
+            if seg.get(..=last_sep).is_some_and(|before| {
                 before.starts_with(b"/")
                     || before.starts_with(b"\\")
                     || before
@@ -612,20 +625,27 @@ impl Lexer<'_> {
         while trimmed > start && self.space_before(trimmed) {
             trimmed = self.char_start_before(trimmed);
         }
-        if self.is_valid_use_path(start, trimmed)
-            && let Some((item, end)) = self.use_path_tail(trimmed)
-        {
-            return Some((trimmed, item, end));
+        for path_end in [end_limit, trimmed] {
+            if self.is_valid_use_path(start, path_end)
+                && let Some((item, end)) = self.use_path_tail(path_end)
+            {
+                return Some((path_end, item, end));
+            }
         }
         // Try splitting at the last whitespace before an optional import item.
         let mut pos = trimmed;
         while pos > start {
             pos = self.char_start_before(pos);
-            if self.space_at(pos) > 0
-                && self.is_valid_use_path(start, pos)
-                && let Some((item, end)) = self.use_path_tail(pos)
-            {
-                return Some((pos, item, end));
+            if self.space_at(pos) > 0 {
+                self.spend(pos - start);
+                if self.over_budget() {
+                    return None;
+                }
+                if self.is_valid_use_path(start, pos)
+                    && let Some((item, end)) = self.use_path_tail(pos)
+                {
+                    return Some((pos, item, end));
+                }
             }
         }
         None
@@ -634,14 +654,21 @@ impl Lexer<'_> {
     /// Matches unquoted `\g<path>` followed by `\s+\[`.
     fn unquoted_use_path_before_bracket(&self, start: usize) -> Option<(usize, usize)> {
         let rest = self.s.get(start..)?;
-        let rel_b = rest.iter().rposition(|&b| b == b'[')?;
-        let bracket = start + rel_b;
-        let mut path_end = bracket;
-        while path_end > start && self.space_before(path_end) {
-            path_end = self.char_start_before(path_end);
+        for (rel_b, _) in rest.iter().enumerate().rev().filter(|&(_, &b)| b == b'[') {
+            self.spend(rel_b);
+            if self.over_budget() {
+                return None;
+            }
+            let bracket = start + rel_b;
+            let mut path_end = bracket;
+            while path_end > start && self.space_before(path_end) {
+                path_end = self.char_start_before(path_end);
+            }
+            if path_end < bracket && self.is_valid_use_path(start, path_end) {
+                return Some((path_end, bracket));
+            }
         }
-        (path_end < bracket && self.is_valid_use_path(start, path_end))
-            .then_some((path_end, bracket))
+        None
     }
 
     /// `(for)\s+(\$?\w+)\s+(in)\s+(.+)\s*(\{)`.
@@ -653,9 +680,9 @@ impl Lexer<'_> {
         let in_start = self.space_plus(var_end)?;
         let in_end = self.lit(in_start, b"in")?;
         let iter_start = self.space_plus(in_end)?;
-        let rel_brace = self
-            .s
-            .get(iter_start..)?
+        let rest = self.s.get(iter_start..)?;
+        self.spend(rest.len());
+        let rel_brace = rest
             .iter()
             .rposition(|&b| b == b'{')
             .filter(|&rel| rel > 0)?;

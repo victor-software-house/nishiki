@@ -61,6 +61,17 @@ struct Name {
     embed: Embed,
 }
 
+impl Name {
+    /// A fence name with no `{.word}` attribute form.
+    const fn lang(words: &'static [&'static str], lang: Language) -> Self {
+        Self {
+            words,
+            brace: None,
+            embed: Embed::Lang(lang),
+        }
+    }
+}
+
 const NAMES: &[Name] = &[
     #[cfg(feature = "lang-rust")]
     Name {
@@ -305,17 +316,9 @@ const NAMES: &[Name] = &[
         embed: Embed::Lang(Language::Html),
     },
     #[cfg(feature = "lang-lua")]
-    Name {
-        words: &["lua"],
-        brace: None,
-        embed: Embed::Lang(Language::Lua),
-    },
+    Name::lang(&["lua"], Language::Lua),
     #[cfg(feature = "lang-dart")]
-    Name {
-        words: &["dart"],
-        brace: None,
-        embed: Embed::Lang(Language::Dart),
-    },
+    Name::lang(&["dart"], Language::Dart),
     #[cfg(feature = "lang-julia")]
     Name {
         words: &["julia"],
@@ -323,17 +326,11 @@ const NAMES: &[Name] = &[
         embed: Embed::Lang(Language::Julia),
     },
     #[cfg(feature = "lang-scss")]
-    Name {
-        words: &["scss"],
-        brace: None,
-        embed: Embed::Lang(Language::Scss),
-    },
+    Name::lang(&["scss"], Language::Scss),
     #[cfg(feature = "lang-less")]
-    Name {
-        words: &["less"],
-        brace: None,
-        embed: Embed::Lang(Language::Less),
-    },
+    Name::lang(&["less"], Language::Less),
+    #[cfg(feature = "lang-log")]
+    Name::lang(&["log"], Language::Log),
     // The grammar's `bat(?:|ch)`.
     #[cfg(feature = "lang-bat")]
     Name {

@@ -190,6 +190,7 @@ pub(super) const fn halts_at_vue_fence(lang: Language) -> bool {
         || opt!("lang-java", Java)
         || opt!("lang-julia", Julia)
         || opt!("lang-latex", Latex)
+        || opt!("lang-log", Log)
         || opt!("lang-lua", Lua)
         || opt!("lang-make", Make)
         || opt!("lang-perl", Perl)

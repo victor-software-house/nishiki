@@ -56,6 +56,7 @@ mod tables;
     feature = "lang-lua",
     feature = "lang-nix",
     feature = "lang-less",
+    feature = "lang-log",
     feature = "lang-postcss",
     feature = "lang-powershell",
     feature = "lang-julia",

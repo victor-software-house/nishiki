@@ -79,6 +79,8 @@ use crate::kotlin;
 use crate::latex;
 #[cfg(feature = "lang-less")]
 use crate::less;
+#[cfg(feature = "lang-log")]
+use crate::log;
 #[cfg(feature = "lang-lua")]
 use crate::lua;
 #[cfg(feature = "lang-make")]
@@ -286,6 +288,10 @@ pub struct Scratches {
     /// It is boxed and allocated by the first Less line, as Dart's is.
     #[cfg(feature = "lang-less")]
     pub(crate) less: Option<Box<less::Scratch>>,
+    /// The Log lexer's, for Log documents and Markdown Log fences.
+    /// It is boxed and allocated by the first Log line, as Dotenv's is.
+    #[cfg(feature = "lang-log")]
+    pub(crate) log: Option<Box<log::Scratch>>,
     /// The Lua lexer's, for Lua documents and Markdown Lua fences.
     /// It is boxed and allocated by the first Lua line, as Dart's is.
     #[cfg(feature = "lang-lua")]

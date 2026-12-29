@@ -132,6 +132,8 @@ tables! {
     LATEX = latex;
     #[cfg(feature = "lang-less")]
     LESS = less;
+    #[cfg(feature = "lang-log")]
+    LOG = log;
     #[cfg(feature = "lang-lua")]
     LUA = lua;
     #[cfg(feature = "lang-make")]

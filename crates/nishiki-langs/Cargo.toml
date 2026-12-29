@@ -65,6 +65,7 @@ all = [
   "lang-kotlin",
   "lang-latex",
   "lang-less",
+  "lang-log",
   "lang-lua",
   "lang-make",
   "lang-markdown",
@@ -481,6 +482,13 @@ lang-less = [
   "_rule-tables",
   "_classes",
   "_test-scopes",
+  "_test-leaves",
+]
+lang-log = [
+  "_hand-lexers",
+  "_scope-table",
+  "_rule-tables",
+  "_classes",
   "_test-leaves",
 ]
 lang-lua = [

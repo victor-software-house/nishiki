@@ -446,7 +446,7 @@ impl Lexer<'_> {
             return None;
         }
         while self.at(i) == b'-' {
-            let next = self.cmd_tail_end(i + 1);
+            let next = self.cmd_head_end(i + 1);
             if next == i + 1 {
                 break;
             }

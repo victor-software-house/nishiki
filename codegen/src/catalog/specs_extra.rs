@@ -11,8 +11,9 @@ use crate::{
     },
     languages::{
         cmake::CMAKE, css::CSS, cue::CUE, dotenv::DOTENV, haml::HAML, haskell::HASKELL, hlsl::HLSL,
-        json5::JSON5, kotlin::KOTLIN, mermaid::MERMAID, nix::NIX, nushell::NUSHELL, pascal::PASCAL,
-        perl::PERL, postcss::POSTCSS, scss::SCSS, shaderlab::SHADERLAB, swift::SWIFT, zig::ZIG,
+        json5::JSON5, kotlin::KOTLIN, log::LOG, mermaid::MERMAID, nix::NIX, nushell::NUSHELL,
+        pascal::PASCAL, perl::PERL, postcss::POSTCSS, scss::SCSS, shaderlab::SHADERLAB,
+        swift::SWIFT, zig::ZIG,
     },
 };
 
@@ -320,6 +321,21 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
             engine: "Json5",
             table: "JSON5",
             suffix: "json5",
+            carried_state: true,
+            pattern_all: Some(JSON_PROBE_CFG),
+            ..BASE_EMIT
+        },
+    },
+    Shipped {
+        tables: LOG,
+        emit: EmitSpec {
+            language: "log",
+            grammar: "log",
+            engine: "Log",
+            table: "LOG",
+            suffix: "log",
+            root_scope: "Text",
+            scope_naming: ScopeNaming::TrimComma,
             carried_state: true,
             pattern_all: Some(JSON_PROBE_CFG),
             ..BASE_EMIT

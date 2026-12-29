@@ -55,6 +55,7 @@ import juliaCoverage from "./inputs/julia-coverage.jl" with { type: "text" };
 import kotlinCoverage from "./inputs/kotlin-coverage.kt" with { type: "text" };
 import latexCoverage from "./inputs/latex-coverage.tex" with { type: "text" };
 import lessCoverage from "./inputs/less-coverage.less" with { type: "text" };
+import logCoverage from "./inputs/log-coverage.log" with { type: "text" };
 import luaCoverage from "./inputs/lua-coverage.lua" with { type: "text" };
 import makeCoverage from "./inputs/make-coverage.mk" with { type: "text" };
 import markdownCoverage from "./inputs/markdown-coverage.md" with { type: "text" };
@@ -2027,6 +2028,7 @@ export const inputs: Input[] = [
     url: `${lessjs}/packages/test-data/tests-unit/urls/urls.less`,
   },
   { lang: "less", name: "sample", url: `${samples}/less.sample` },
+  { lang: "log", name: "coverage", text: logCoverage },
   { lang: "lua", name: "coverage", text: luaCoverage },
   { lang: "lua", name: "inspect", url: `${inspectLua}/inspect.lua` },
   { lang: "lua", name: "json", url: `${jsonLua}/json.lua` },
