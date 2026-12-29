@@ -10,3 +10,5 @@ cargo check --locked -p nishiki-themes --target wasm32-unknown-unknown --no-defa
 cargo check --locked -p nishiki-render --target wasm32-unknown-unknown --all-features
 cargo check --locked -p nishiki --target wasm32-unknown-unknown --features all,ansi,detect,grammars,html,textmate,themes
 cargo check --locked -p nishiki-sdk-wasm --target wasm32-unknown-unknown
+cargo check --locked -p nishiki-sdk-wasm --target wasm32-unknown-unknown --no-default-features --features diff
+cargo check --locked -p nishiki-sdk-wasm --target wasm32-unknown-unknown --no-default-features --features highlight

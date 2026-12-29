@@ -1,14 +1,22 @@
 //! Tests for `SdkEngine` in `nishiki-sdk-wasm`.
 
+#[cfg(feature = "diff")]
 use std::ptr;
 
+#[cfg(any(feature = "highlight", feature = "diff"))]
 use indoc::indoc;
+#[cfg(any(feature = "highlight", feature = "diff"))]
+use nishiki_sdk_wasm::SdkEngine;
+use nishiki_sdk_wasm::{ABI_VERSION, abi::nk_abi_version};
+#[cfg(feature = "highlight")]
+use nishiki_sdk_wasm::{CUSTOM_ID_BASE, NOT_FOUND, STYLE_FLAG_HAS_BG, TOKEN_STRIDE};
+#[cfg(feature = "diff")]
 use nishiki_sdk_wasm::{
-    ABI_VERSION, CUSTOM_ID_BASE, DIFF_FLAG_ALGORITHM_MYERS, DIFF_FLAG_ALGORITHM_PATIENCE,
-    DIFF_FLAG_ENABLE_MOVES, DIFF_FLAG_WHITESPACE_TRAILING, DIFF_HUNK_STRIDE, DIFF_LINE_STRIDE,
-    DIFF_MOVE_STRIDE, DIFF_SPAN_STRIDE, NOT_FOUND, STYLE_FLAG_HAS_BG, SdkEngine, TOKEN_STRIDE,
-    abi::{self, nk_abi_version},
+    DIFF_FLAG_ALGORITHM_MYERS, DIFF_FLAG_ALGORITHM_PATIENCE, DIFF_FLAG_ENABLE_MOVES,
+    DIFF_FLAG_WHITESPACE_TRAILING, DIFF_HUNK_STRIDE, DIFF_LINE_STRIDE, DIFF_MOVE_STRIDE,
+    DIFF_SPAN_STRIDE, abi,
 };
+#[cfg(any(feature = "highlight", feature = "diff"))]
 use rstest::rstest;
 
 #[test]
@@ -20,6 +28,7 @@ fn abi_version_matches_constant() {
     );
 }
 
+#[cfg(feature = "highlight")]
 #[rstest]
 #[case::rust("rust", true)]
 #[case::typescript("typescript", true)]
@@ -37,6 +46,7 @@ fn language_lookup(#[case] name: &str, #[case] expected_found: bool) {
     );
 }
 
+#[cfg(feature = "highlight")]
 #[rstest]
 #[case::github_dark("github-dark", true)]
 #[case::tokyo_night("tokyo-night", true)]
@@ -57,6 +67,7 @@ fn theme_lookup_and_colors(#[case] name: &str, #[case] expected_found: bool) {
     );
 }
 
+#[cfg(feature = "highlight")]
 #[test]
 fn highlight_tokens_packs_offsets_colors_and_lines() {
     let mut engine = SdkEngine::new();
@@ -102,6 +113,7 @@ fn highlight_tokens_packs_offsets_colors_and_lines() {
     );
 }
 
+#[cfg(feature = "highlight")]
 #[test]
 fn highlight_html_renders_markup() {
     let mut engine = SdkEngine::new();
@@ -120,6 +132,7 @@ fn highlight_html_renders_markup() {
     );
 }
 
+#[cfg(feature = "highlight")]
 #[test]
 fn detect_lang_from_filename_and_shebang() {
     let engine = SdkEngine::new();
@@ -153,6 +166,7 @@ fn detect_lang_from_filename_and_shebang() {
     );
 }
 
+#[cfg(feature = "highlight")]
 #[test]
 fn custom_theme_and_grammar_registration() {
     let mut engine = SdkEngine::new();
@@ -224,6 +238,7 @@ fn custom_theme_and_grammar_registration() {
     );
 }
 
+#[cfg(feature = "diff")]
 #[rstest]
 #[case::histogram(0)]
 #[case::patience(DIFF_FLAG_ALGORITHM_PATIENCE)]
@@ -285,6 +300,7 @@ fn diff_lines_packs_lines_hunks_spans_moves_and_stats(#[case] algo_flag: u32) {
     );
 }
 
+#[cfg(feature = "diff")]
 #[test]
 fn diff_unified_writes_patch_text() {
     let mut engine = SdkEngine::new();
@@ -313,6 +329,7 @@ fn diff_unified_writes_patch_text() {
     );
 }
 
+#[cfg(feature = "diff")]
 #[test]
 fn diff_lines_preserves_old_range_on_equal_under_ignore_trailing() {
     let mut engine = SdkEngine::new();
@@ -328,6 +345,7 @@ fn diff_lines_preserves_old_range_on_equal_under_ignore_trailing() {
     );
 }
 
+#[cfg(feature = "diff")]
 #[expect(
     unsafe_code,
     reason = "writes into C ABI linear-memory scratch buffers in integration test"
@@ -341,6 +359,7 @@ fn write_abi_a(bytes: &[u8]) -> usize {
     bytes.len()
 }
 
+#[cfg(feature = "diff")]
 #[expect(
     unsafe_code,
     reason = "writes into C ABI linear-memory scratch buffers in integration test"
@@ -354,6 +373,31 @@ fn write_abi_b(bytes: &[u8]) -> usize {
     bytes.len()
 }
 
+#[cfg(feature = "diff")]
+#[test]
+fn abi_diff_exports_round_trip() {
+    let diff_old = indoc! {"
+        a
+        b
+    "};
+    let diff_new = indoc! {"
+        a
+        c
+    "};
+    let old_len = write_abi_a(diff_old.as_bytes());
+    let new_len = write_abi_b(diff_new.as_bytes());
+    assert!(abi::nk_diff_lines(old_len, new_len, 0, 3) >= 3);
+    assert!(!abi::nk_diff_lines_ptr().is_null());
+    assert!(!abi::nk_diff_hunks_ptr().is_null());
+    assert_eq!(abi::nk_diff_hunk_count(), 1);
+    assert!(!abi::nk_diff_spans_ptr().is_null());
+    assert!(!abi::nk_diff_moves_ptr().is_null());
+    assert_eq!(abi::nk_diff_move_count(), 0);
+    assert!(!abi::nk_diff_stats_ptr().is_null());
+    assert!(abi::nk_diff_unified(old_len, new_len, 0, 3) > 0);
+}
+
+#[cfg(all(feature = "highlight", feature = "diff"))]
 #[test]
 fn abi_exports_round_trip() {
     assert_eq!(nk_abi_version(), ABI_VERSION);
@@ -429,6 +473,7 @@ fn abi_exports_round_trip() {
     assert_eq!(abi::nk_diff_unified(usize::MAX, 0, 0, 3), 0);
 }
 
+#[cfg(feature = "highlight")]
 #[test]
 fn lang_name_resolves_compiled_textmate_and_custom_ids() {
     let mut engine = SdkEngine::new();
@@ -461,6 +506,7 @@ fn lang_name_resolves_compiled_textmate_and_custom_ids() {
     assert_eq!(engine.output_str(), Some(""));
 }
 
+#[cfg(feature = "highlight")]
 #[test]
 fn highlight_html_escapes_custom_css_theme_colors() {
     let mut engine = SdkEngine::new();

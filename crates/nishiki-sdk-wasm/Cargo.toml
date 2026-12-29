@@ -3,7 +3,7 @@ name = "nishiki-sdk-wasm"
 version = "0.0.0"
 edition.workspace = true
 rust-version.workspace = true
-description = "Lean zero-copy WebAssembly SDK bridge for nishiki highlighting, detection, and diffing"
+description = "Zero-copy WebAssembly SDK bridge for nishiki highlighting and diffing"
 license.workspace = true
 repository.workspace = true
 publish = false
@@ -13,16 +13,20 @@ autoexamples = false
 [lib]
 crate-type = ["cdylib", "rlib"]
 
+[features]
+default = ["highlight", "diff"]
+highlight = [
+  "nishiki/all",
+  "nishiki/detect",
+  "nishiki/grammars",
+  "nishiki/html",
+  "nishiki/textmate",
+  "nishiki/themes",
+]
+diff = ["nishiki/diff"]
+
 [dependencies]
-nishiki = { workspace = true, features = [
-  "all",
-  "detect",
-  "diff",
-  "grammars",
-  "html",
-  "textmate",
-  "themes",
-] }
+nishiki = { workspace = true, default-features = false }
 
 [dev-dependencies]
 indoc = { workspace = true }
