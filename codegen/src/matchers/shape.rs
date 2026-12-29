@@ -32,7 +32,13 @@ fn edge_chars(node: &Node, set: &mut Chars, edge: Edge) -> bool {
             set.add(&inner);
             false
         }
-        Node::Empty | Node::Anchor(_) | Node::Lookaround { .. } => true,
+        Node::Empty
+        | Node::Anchor(_)
+        | Node::Lookaround {
+            ahead: _,
+            negative: _,
+            node: _,
+        } => true,
         Node::Char(c) => {
             set.add(&Chars::one(*c));
             false
@@ -41,7 +47,7 @@ fn edge_chars(node: &Node, set: &mut Chars, edge: Edge) -> bool {
             set.add(&Chars::of_class(class));
             false
         }
-        Node::Any { .. } => {
+        Node::Any { newline: _ } => {
             set.add(&Chars::all());
             false
         }
@@ -62,8 +68,13 @@ fn edge_chars(node: &Node, set: &mut Chars, edge: Edge) -> bool {
         Node::Alternation(alts) | Node::Folds(alts) => alts
             .iter()
             .fold(false, |empty, alt| edge_chars(alt, set, edge) | empty),
-        Node::Repeat { node, min, .. } => edge_chars(node, set, edge) || *min == 0,
-        Node::Group { node, .. } | Node::Atomic(node) => edge_chars(node, set, edge),
+        Node::Repeat {
+            node,
+            min,
+            max: _,
+            greediness: _,
+        } => edge_chars(node, set, edge) || *min == 0,
+        Node::Group { node, index: _ } | Node::Atomic(node) => edge_chars(node, set, edge),
     }
 }
 
@@ -106,7 +117,7 @@ pub(super) enum Turn {
 impl Follow {
     /// The end of the pattern.
     pub(super) fn always() -> Self {
-        Follow {
+        Self {
             always: true,
             first: Chars::all(),
             empty: true,
@@ -116,14 +127,14 @@ impl Follow {
     /// What follows `rest`, then `self`.
     /// A rest that can match empty reads nothing of its own, so it succeeds
     /// without reading only where `self` can.
-    pub(super) fn after(&self, rest: &[Node]) -> Follow {
+    pub(super) fn after(&self, rest: &[Node]) -> Self {
         if self.always && rest.iter().all(unconditional) {
-            return Follow::always();
+            return Self::always();
         }
         let mut first = Chars::default();
         for node in rest {
             if !first_chars(node, &mut first) {
-                return Follow {
+                return Self {
                     always: false,
                     first,
                     empty: false,
@@ -131,7 +142,7 @@ impl Follow {
             }
         }
         first.add(&self.first);
-        Follow {
+        Self {
             always: false,
             first,
             empty: self.empty || self.always,
@@ -144,10 +155,10 @@ impl Follow {
     }
 
     /// What follows a turn of a repeat whose body starts with `set`.
-    pub(super) fn after_turn(&self, set: &Chars, turn: Turn) -> Follow {
+    pub(super) fn after_turn(&self, set: &Chars, turn: Turn) -> Self {
         let mut first = set.clone();
         first.add(&self.first);
-        Follow {
+        Self {
             always: false,
             first,
             empty: self.empty || self.always || turn == Turn::MayBeEmpty,
@@ -166,15 +177,30 @@ pub(super) fn first_of(node: &Node) -> (Chars, bool) {
 /// Whether `node` succeeds at every position without reading.
 fn unconditional(node: &Node) -> bool {
     match node {
-        Node::Empty | Node::Repeat { min: 0, .. } => true,
-        Node::Group { node, .. } | Node::Atomic(node) => unconditional(node),
+        Node::Empty
+        | Node::Repeat {
+            min: 0,
+            node: _,
+            max: _,
+            greediness: _,
+        } => true,
+        Node::Group { node, index: _ } | Node::Atomic(node) => unconditional(node),
         Node::Sequence(nodes) => nodes.iter().all(unconditional),
         Node::Alternation(nodes) | Node::Folds(nodes) => nodes.iter().any(unconditional),
         Node::Char(_)
-        | Node::Any { .. }
+        | Node::Any { newline: _ }
         | Node::Class(_)
-        | Node::Repeat { .. }
-        | Node::Lookaround { .. }
+        | Node::Repeat {
+            node: _,
+            min: _,
+            max: _,
+            greediness: _,
+        }
+        | Node::Lookaround {
+            ahead: _,
+            negative: _,
+            node: _,
+        }
         | Node::BackReference(..)
         | Node::NamedBackReference(..)
         | Node::Subroutine(_)
@@ -207,20 +233,26 @@ pub(super) fn unique(node: &Node, follow: &Follow) -> bool {
     match node {
         Node::Empty
         | Node::Char(_)
-        | Node::Any { .. }
+        | Node::Any { newline: _ }
         | Node::Class(_)
         | Node::Anchor(_)
-        | Node::Lookaround { .. }
+        | Node::Lookaround {
+            ahead: _,
+            negative: _,
+            node: _,
+        }
         | Node::Atomic(_)
         | Node::Repeat {
             greediness: Greediness::Possessive,
-            ..
+            node: _,
+            min: _,
+            max: _,
         } => true,
         Node::BackReference(..)
         | Node::NamedBackReference(..)
         | Node::Subroutine(_)
         | Node::NamedSubroutine(_) => false,
-        Node::Group { node, .. } => unique(node, follow),
+        Node::Group { node, index: _ } => unique(node, follow),
         Node::Sequence(nodes) => nodes
             .iter()
             .enumerate()
@@ -274,12 +306,23 @@ pub(super) fn keep_read_groups(node: &mut Node, reads: &[usize]) {
                 keep_read_groups(node, reads);
             }
         }
-        Node::Repeat { node, .. } | Node::Lookaround { node, .. } | Node::Atomic(node) => {
+        Node::Repeat {
+            node,
+            min: _,
+            max: _,
+            greediness: _,
+        }
+        | Node::Lookaround {
+            node,
+            ahead: _,
+            negative: _,
+        }
+        | Node::Atomic(node) => {
             keep_read_groups(node, reads);
         }
         Node::Empty
         | Node::Char(_)
-        | Node::Any { .. }
+        | Node::Any { newline: _ }
         | Node::Class(_)
         | Node::BackReference(..)
         | Node::NamedBackReference(..)
@@ -298,13 +341,22 @@ fn visit_children<'a>(node: &'a Node, f: &mut impl FnMut(&'a Node)) {
                 f(child);
             }
         }
-        Node::Group { node, .. }
-        | Node::Repeat { node, .. }
-        | Node::Lookaround { node, .. }
+        Node::Group { node, index: _ }
+        | Node::Repeat {
+            node,
+            min: _,
+            max: _,
+            greediness: _,
+        }
+        | Node::Lookaround {
+            node,
+            ahead: _,
+            negative: _,
+        }
         | Node::Atomic(node) => f(node),
         Node::Empty
         | Node::Char(_)
-        | Node::Any { .. }
+        | Node::Any { newline: _ }
         | Node::Class(_)
         | Node::BackReference(..)
         | Node::NamedBackReference(..)
@@ -350,14 +402,23 @@ pub(super) fn first_byte(node: &Node) -> Option<u8> {
     match node {
         Node::Char(c) => c.to_string().bytes().next(),
         Node::Sequence(nodes) => nodes.first().and_then(first_byte),
-        Node::Group { node, .. } => first_byte(node),
+        Node::Group { node, index: _ } => first_byte(node),
         Node::Empty
-        | Node::Any { .. }
+        | Node::Any { newline: _ }
         | Node::Class(_)
         | Node::Alternation(_)
         | Node::Folds(_)
-        | Node::Repeat { .. }
-        | Node::Lookaround { .. }
+        | Node::Repeat {
+            node: _,
+            min: _,
+            max: _,
+            greediness: _,
+        }
+        | Node::Lookaround {
+            ahead: _,
+            negative: _,
+            node: _,
+        }
         | Node::Atomic(_)
         | Node::BackReference(..)
         | Node::NamedBackReference(..)
@@ -385,16 +446,25 @@ pub(super) fn leading_anchor(node: &Node) -> Option<Anchor> {
             | Anchor::LastMatchEnd),
         ) => Some(*anchor),
         Node::Sequence(nodes) => nodes.first().and_then(leading_anchor),
-        Node::Group { node, .. } => leading_anchor(node),
+        Node::Group { node, index: _ } => leading_anchor(node),
         Node::Anchor(Anchor::WordBoundary | Anchor::NotWordBoundary)
         | Node::Empty
         | Node::Char(_)
-        | Node::Any { .. }
+        | Node::Any { newline: _ }
         | Node::Class(_)
         | Node::Alternation(_)
         | Node::Folds(_)
-        | Node::Repeat { .. }
-        | Node::Lookaround { .. }
+        | Node::Repeat {
+            node: _,
+            min: _,
+            max: _,
+            greediness: _,
+        }
+        | Node::Lookaround {
+            ahead: _,
+            negative: _,
+            node: _,
+        }
         | Node::Atomic(_)
         | Node::BackReference(..)
         | Node::NamedBackReference(..)
@@ -411,13 +481,22 @@ pub(super) fn one_character_set(node: &Node) -> Option<Chars> {
         Node::Char(c) => Some(Chars::one(*c)),
         Node::Class(class) => Some(Chars::of_class(class)),
         Node::Empty
-        | Node::Any { .. }
+        | Node::Any { newline: _ }
         | Node::Sequence(_)
         | Node::Alternation(_)
         | Node::Folds(_)
-        | Node::Repeat { .. }
-        | Node::Group { .. }
-        | Node::Lookaround { .. }
+        | Node::Repeat {
+            node: _,
+            min: _,
+            max: _,
+            greediness: _,
+        }
+        | Node::Group { index: _, node: _ }
+        | Node::Lookaround {
+            ahead: _,
+            negative: _,
+            node: _,
+        }
         | Node::Atomic(_)
         | Node::BackReference(..)
         | Node::NamedBackReference(..)
@@ -454,7 +533,7 @@ fn covered_arm(optional: &Node, run: &Node) -> bool {
         node: repeated,
         max: None,
         greediness: run_greediness,
-        ..
+        min: _,
     } = run
     else {
         return false;
@@ -493,16 +572,27 @@ pub(super) fn drop_covered_arms(node: &mut Node) -> usize {
         Node::Alternation(nodes) | Node::Folds(nodes) => {
             nodes.iter_mut().map(drop_covered_arms).sum()
         }
-        Node::Repeat { node, .. }
-        | Node::Group { node, .. }
+        Node::Repeat {
+            node,
+            min: _,
+            max: _,
+            greediness: _,
+        }
+        | Node::Group { node, index: _ }
         | Node::Lookaround {
-            ahead: true, node, ..
+            ahead: true,
+            node,
+            negative: _,
         }
         | Node::Atomic(node) => drop_covered_arms(node),
-        Node::Lookaround { ahead: false, .. }
+        Node::Lookaround {
+            ahead: false,
+            negative: _,
+            node: _,
+        }
         | Node::Empty
         | Node::Char(_)
-        | Node::Any { .. }
+        | Node::Any { newline: _ }
         | Node::Class(_)
         | Node::BackReference(..)
         | Node::NamedBackReference(..)
@@ -536,14 +626,14 @@ struct Reach {
 
 impl Reach {
     /// The reach of a node that matches only empty.
-    const EMPTY: Reach = Reach {
+    const EMPTY: Self = Self {
         empty: true,
         whole: Some(0),
         begins: 0,
     };
 
     /// The reach of an alternation with no arm yet.
-    const NONE: Reach = Reach {
+    const NONE: Self = Self {
         empty: false,
         whole: None,
         begins: 0,
@@ -552,8 +642,8 @@ impl Reach {
     /// The reach of a node that reads one character.
     /// `width` is the UTF-8 length of the widest run character it can read,
     /// or 0 when it reads none.
-    fn one(width: usize) -> Reach {
-        Reach {
+    fn one(width: usize) -> Self {
+        Self {
             empty: false,
             whole: (width > 0).then_some(width),
             begins: width,
@@ -561,8 +651,8 @@ impl Reach {
     }
 
     /// The reach of this node followed by `next`.
-    fn then(self, next: Reach) -> Reach {
-        Reach {
+    fn then(self, next: Self) -> Self {
+        Self {
             empty: self.empty && next.empty,
             whole: self.whole.zip(next.whole).map(|(a, b)| a + b),
             begins: self
@@ -572,8 +662,8 @@ impl Reach {
     }
 
     /// The reach of this node or `other`.
-    fn or(self, other: Reach) -> Reach {
-        Reach {
+    fn or(self, other: Self) -> Self {
+        Self {
             empty: self.empty || other.empty,
             whole: self.whole.max(other.whole),
             begins: self.begins.max(other.begins),
@@ -581,13 +671,13 @@ impl Reach {
     }
 
     /// The reach of a greedy or lazy repeat of `turn`.
-    fn repeat(turn: Reach, min: u32, max: Option<u32>) -> Option<Reach> {
+    fn repeat(turn: Self, min: u32, max: Option<u32>) -> Option<Self> {
         let empty = min == 0 || turn.empty;
         match (turn.whole, max) {
             (Some(whole), None) if whole > 0 => None,
             (Some(whole), Some(max)) => {
                 let max = usize::try_from(max).ok()?;
-                Some(Reach {
+                Some(Self {
                     empty,
                     whole: Some(whole.checked_mul(max)?),
                     begins: match max.checked_sub(1) {
@@ -596,12 +686,12 @@ impl Reach {
                     },
                 })
             }
-            (Some(_), None) => Some(Reach {
+            (Some(_), None) => Some(Self {
                 empty,
                 whole: Some(0),
                 begins: turn.begins,
             }),
-            (None, _) => Some(Reach {
+            (None, _) => Some(Self {
                 empty,
                 whole: (min == 0).then_some(0),
                 begins: turn.begins,
@@ -624,7 +714,7 @@ fn reach(node: &Node, set: &Chars) -> Option<Reach> {
         Node::Empty => Some(Reach::EMPTY),
         Node::Char(c) => Some(Reach::one(Chars::one(*c).widest_shared(set))),
         Node::Class(class) => Some(Reach::one(Chars::of_class(class).widest_shared(set))),
-        Node::Any { .. } => Some(Reach::one(Chars::all().widest_shared(set))),
+        Node::Any { newline: _ } => Some(Reach::one(Chars::all().widest_shared(set))),
         Node::Sequence(nodes) => nodes.iter().try_fold(Reach::EMPTY, |sofar, node| {
             Some(sofar.then(reach(node, set)?))
         }),
@@ -637,12 +727,18 @@ fn reach(node: &Node, set: &Chars) -> Option<Reach> {
             max,
             greediness: Greediness::Greedy | Greediness::Lazy,
         } => Reach::repeat(reach(node, set)?, *min, *max),
-        Node::Group { node, .. } => reach(node, set),
+        Node::Group { node, index: _ } => reach(node, set),
         Node::Repeat {
             greediness: Greediness::Possessive,
-            ..
+            node: _,
+            min: _,
+            max: _,
         }
-        | Node::Lookaround { .. }
+        | Node::Lookaround {
+            ahead: _,
+            negative: _,
+            node: _,
+        }
         | Node::Atomic(_)
         | Node::BackReference(..)
         | Node::NamedBackReference(..)
@@ -664,18 +760,27 @@ fn leading_run(node: &Node) -> Option<&Node> {
             node,
             max: None,
             greediness: Greediness::Greedy | Greediness::Lazy,
-            ..
+            min: _,
         } => one_character_set(node).map(|_| &**node),
-        Node::Group { node, .. } => leading_run(node),
+        Node::Group { node, index: _ } => leading_run(node),
         Node::Sequence(nodes) => nodes.first().and_then(leading_run),
-        Node::Repeat { .. }
+        Node::Repeat {
+            node: _,
+            min: _,
+            max: _,
+            greediness: _,
+        }
         | Node::Empty
         | Node::Char(_)
-        | Node::Any { .. }
+        | Node::Any { newline: _ }
         | Node::Class(_)
         | Node::Alternation(_)
         | Node::Folds(_)
-        | Node::Lookaround { .. }
+        | Node::Lookaround {
+            ahead: _,
+            negative: _,
+            node: _,
+        }
         | Node::Atomic(_)
         | Node::BackReference(..)
         | Node::NamedBackReference(..)

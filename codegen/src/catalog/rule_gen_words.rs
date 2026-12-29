@@ -123,18 +123,17 @@ fn extract<'a>(tables: &'a Tables, pattern_id: &str, slice: &Slice) -> Result<&'
                 detail: "regex does not match expected head/tail",
             }),
         Slice::Between(open, close) => {
-            let from = regex.find(open).ok_or_else(|| Error::GrammarShape {
+            let (_, after) = regex.split_once(open).ok_or_else(|| Error::GrammarShape {
                 language: pattern_id.to_owned(),
                 subject: open.to_owned(),
                 detail: "missing opening delimiter",
             })?;
-            let after = &regex[from + open.len()..];
-            let to = after.find(close).ok_or_else(|| Error::GrammarShape {
+            let (body, _) = after.split_once(close).ok_or_else(|| Error::GrammarShape {
                 language: pattern_id.to_owned(),
                 subject: close.to_owned(),
                 detail: "missing closing delimiter",
             })?;
-            Ok(&after[..to])
+            Ok(body)
         }
     }
 }
@@ -216,13 +215,11 @@ fn write_wrapped_entries(out: &mut String, entries: impl IntoIterator<Item = Str
             out.push('\n');
             line.clear();
             line.push_str("    ");
-            line.push_str(&entry);
-            line.push(',');
         } else {
             line.push_str(sep);
-            line.push_str(&entry);
-            line.push(',');
         }
+        line.push_str(&entry);
+        line.push(',');
     }
     if line.len() > 4 {
         out.push_str(&line);

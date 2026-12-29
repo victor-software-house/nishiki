@@ -68,11 +68,11 @@ enum Cfg {
     /// `feature`, such as `target_os`.
     Flag(String),
     /// `all(…)`.
-    All(Vec<Cfg>),
+    All(Vec<Self>),
     /// `any(…)`.
-    Any(Vec<Cfg>),
+    Any(Vec<Self>),
     /// `not(…)`.
-    Not(Box<Cfg>),
+    Not(Box<Self>),
 }
 
 /// One way to meet a gate: the features and flags it needs on, and those it
@@ -89,7 +89,7 @@ struct Term {
 
 impl Term {
     /// The term that needs what `self` and `other` both need.
-    fn and(&self, other: &Term) -> Term {
+    fn and(&self, other: &Self) -> Self {
         let mut both = self.clone();
         both.features.extend(other.features.iter().cloned());
         both.flags.extend(other.flags.iter().cloned());
@@ -145,7 +145,7 @@ pub(crate) struct Features {
 
 impl Features {
     /// The features from each feature's list, as `cargo metadata` gives them.
-    fn new(lists: &BTreeMap<String, Vec<String>>) -> Features {
+    fn new(lists: &BTreeMap<String, Vec<String>>) -> Self {
         let turned_on = lists
             .keys()
             .map(|feature| {
@@ -165,11 +165,11 @@ impl Features {
                 (feature.clone(), on)
             })
             .collect();
-        Features { turned_on }
+        Self { turned_on }
     }
 
     /// Reads a workspace package's features with `cargo metadata`.
-    fn read(root: &Path, package_name: &str) -> Result<Features, Error> {
+    fn read(root: &Path, package_name: &str) -> Result<Self, Error> {
         let cargo = env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
         let manifest = root.join("Cargo.toml");
         let output = Command::new(cargo)
@@ -198,14 +198,16 @@ impl Features {
                 path: manifest.clone(),
                 source,
             })?;
-        let features = metadata["packages"]
-            .as_array()
+        let features = metadata
+            .get("packages")
+            .and_then(Value::as_array)
             .and_then(|packages| {
-                packages
-                    .iter()
-                    .find(|package| package["name"] == package_name)
+                packages.iter().find(|package| {
+                    package.get("name").and_then(Value::as_str) == Some(package_name)
+                })
             })
-            .and_then(|package| package["features"].as_object())
+            .and_then(|package| package.get("features"))
+            .and_then(Value::as_object)
             .ok_or_else(|| Error::FactEntry {
                 path: "cargo metadata".to_owned(),
                 key: package_name.to_owned(),
@@ -224,7 +226,7 @@ impl Features {
                 (name.clone(), list)
             })
             .collect();
-        Ok(Features::new(&lists))
+        Ok(Self::new(&lists))
     }
 
     /// `features` without each one that another of them turns on.
@@ -386,8 +388,10 @@ impl Walk<'_> {
                 self.record();
             }
             let start = at;
-            while at < trees.len() && attribute_at(&trees, at).is_none() {
-                let ends = match &trees[at] {
+            while let Some(tree) = trees.get(at)
+                && attribute_at(&trees, at).is_none()
+            {
+                let ends = match tree {
                     TokenTree::Punct(punct) => punct.as_char() == ';',
                     TokenTree::Group(group) => group.delimiter() == Delimiter::Brace,
                     TokenTree::Ident(_) | TokenTree::Literal(_) => false,
@@ -397,7 +401,7 @@ impl Walk<'_> {
                     break;
                 }
             }
-            let piece = &trees[start..at];
+            let piece = trees.get(start..at).unwrap_or_default();
             if let Some((name, body)) = module(piece) {
                 let child = dir.join(name);
                 match body {
@@ -464,7 +468,7 @@ fn gate(contents: &Group) -> Option<Cfg> {
     if !list.path.is_ident("cfg") {
         return None;
     }
-    cfg(&syn::parse2::<Meta>(list.tokens.clone()).ok()?)
+    cfg(&syn::parse2::<Meta>(list.tokens).ok()?)
 }
 
 /// The name of the module `piece` declares, with its inline body if it has

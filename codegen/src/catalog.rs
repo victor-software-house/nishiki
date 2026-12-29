@@ -196,13 +196,13 @@ fn flatten_shipped(root: &Path, language: &RuleTables) -> Result<(String, Tables
         .externals
         .iter()
         .filter_map(|&(_, external)| match external {
-            External::Pattern { grammar, .. } => Some(grammar),
+            External::Pattern { grammar, key: _ } => Some(grammar),
             External::AddsNothing
-            | External::Begin { .. }
+            | External::Begin { begin: _, end: _ }
             | External::Embeds
             | External::Missing
             | External::DropsItsEntry
-            | External::CaptureRule { .. } => None,
+            | External::CaptureRule { id: _ } => None,
         })
         .chain(language.injected.map(|injection| injection.grammar))
         .chain(language.added_rules.iter().map(|added| added.grammar))

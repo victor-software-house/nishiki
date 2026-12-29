@@ -200,7 +200,10 @@ impl Writer {
         next: &Ident,
     ) -> TokenStream {
         let OneCharacter {
-            arm, read, width, ..
+            arm,
+            read,
+            width,
+            ascii: _,
         } = one;
         let least = Literal::u32_unsuffixed(min);
         let tried = quote! {

@@ -23,19 +23,19 @@ pub(crate) struct Source {
 
 impl Source {
     /// Reads `tests/engine/grammars/<name>.json` under `root`.
-    pub(crate) fn load(root: &Path, name: &'static str) -> Result<Source, Error> {
-        let path = root.join(Source::path_of(name));
+    pub(crate) fn load(root: &Path, name: &'static str) -> Result<Self, Error> {
+        let path = root.join(Self::path_of(name));
         let text = fs::read_to_string(&path).map_err(|source| Error::Io {
             path: path.clone(),
             source,
         })?;
-        Source::parse(name, &text).map_err(|source| Error::Grammar { path, source })
+        Self::parse(name, &text).map_err(|source| Error::Grammar { path, source })
     }
 
     /// Reads the grammar named `name` from its JSON `text`.
-    pub(crate) fn parse(name: &'static str, text: &str) -> Result<Source, GrammarError> {
+    pub(crate) fn parse(name: &'static str, text: &str) -> Result<Self, GrammarError> {
         let grammar = Grammar::from_json(text)?;
-        Ok(Source {
+        Ok(Self {
             name,
             grammar: unlinked(grammar),
         })
@@ -44,7 +44,7 @@ impl Source {
     /// Reads every grammar of `tests/engine/grammars/` under `root`, sorted by
     /// name.
     /// It skips `tables.json` there, which lists the engine's test tables.
-    pub(crate) fn all(root: &Path) -> Result<Vec<Source>, Error> {
+    pub(crate) fn all(root: &Path) -> Result<Vec<Self>, Error> {
         let dir = root.join(DIR);
         let entries = fs::read_dir(&dir).map_err(|source| Error::Io {
             path: dir.clone(),
@@ -66,7 +66,7 @@ impl Source {
         names.sort();
         names
             .into_iter()
-            .map(|name| Source::load(root, name.leak()))
+            .map(|name| Self::load(root, name.leak()))
             .collect()
     }
 
@@ -98,7 +98,7 @@ impl Source {
 
     /// The grammar file's path from the repository root.
     pub(crate) fn path(self) -> String {
-        Source::path_of(self.name)
+        Self::path_of(self.name)
     }
 
     /// The path of the grammar file named `name`, from the repository root.

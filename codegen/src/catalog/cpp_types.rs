@@ -108,7 +108,9 @@ pub(super) fn write_rx_section(
         |p| p.id.as_str(),
         |_| None,
         |_, pattern, buf| {
-            let _ = write!(buf, "Rx::{}", rx_by_regex[pattern.regex.as_str()]);
+            if let Some(rx_id) = rx_by_regex.get(pattern.regex.as_str()) {
+                let _ = write!(buf, "Rx::{rx_id}");
+            }
         },
     );
     write_match_method(out, &[], &[], "rx(self) -> Rx", None, &rx_arms);
@@ -188,7 +190,11 @@ pub(super) fn emit_types_file(rx_list: &[(&str, &str)]) -> Result<String, Error>
     let mut predefined = Vec::new();
     for word in predefined_body.split('|') {
         if let Some(base) = word.strip_suffix("??") {
-            let trimmed = &base[..base.len() - 1];
+            let trimmed = base
+                .len()
+                .checked_sub(1)
+                .and_then(|n| base.get(..n))
+                .unwrap_or(base);
             predefined.push(trimmed.to_owned());
             predefined.push(base.to_owned());
         } else {
@@ -244,38 +250,40 @@ fn extract_after_until<'a>(
     start_pat: &str,
     end_pat: &str,
 ) -> Result<&'a str, Error> {
-    let pos = text.find(start_pat).ok_or_else(|| Error::GrammarShape {
-        language: "cpp".to_owned(),
-        subject: start_pat.to_owned(),
-        detail: "missing start pattern",
-    })?;
-    let rest = &text[pos + start_pat.len()..];
-    let end = rest.find(end_pat).ok_or_else(|| Error::GrammarShape {
-        language: "cpp".to_owned(),
-        subject: end_pat.to_owned(),
-        detail: "missing end pattern",
-    })?;
-    Ok(&rest[..end])
+    let (_, rest) = text
+        .split_once(start_pat)
+        .ok_or_else(|| Error::GrammarShape {
+            language: "cpp".to_owned(),
+            subject: start_pat.to_owned(),
+            detail: "missing start pattern",
+        })?;
+    let (body, _) = rest
+        .split_once(end_pat)
+        .ok_or_else(|| Error::GrammarShape {
+            language: "cpp".to_owned(),
+            subject: end_pat.to_owned(),
+            detail: "missing end pattern",
+        })?;
+    Ok(body)
 }
 
 /// Finds every `start_pat + ([A-Za-z_0-9|]{200,}) + end_pat` match in `regex`.
 fn find_long_alternations<'a>(regex: &'a str, start_pat: &str, end_pat: &str) -> Vec<&'a str> {
     let mut found = Vec::new();
-    let mut from = 0;
-    while let Some(rel) = regex[from..].find(start_pat) {
-        let body_start = from + rel + start_pat.len();
-        let bytes = regex.as_bytes();
-        let mut end = body_start;
-        while end < bytes.len()
-            && (bytes[end].is_ascii_alphanumeric() || matches!(bytes[end], b'_' | b'|'))
+    let mut rest = regex;
+    while let Some((_, after_start)) = rest.split_once(start_pat) {
+        let body_len = after_start
+            .bytes()
+            .take_while(|&b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'|'))
+            .count();
+        if body_len >= 200
+            && let Some((body, tail)) = after_start.split_at_checked(body_len)
+            && let Some(after_end) = tail.strip_prefix(end_pat)
         {
-            end += 1;
-        }
-        if end - body_start >= 200 && regex[end..].starts_with(end_pat) {
-            found.push(&regex[body_start..end]);
-            from = end + end_pat.len();
+            found.push(body);
+            rest = after_end;
         } else {
-            from = body_start;
+            rest = after_start;
         }
     }
     found
@@ -394,7 +402,7 @@ fn md5_compress(chunk: &[u8; 64], state: &mut [u32; 4]) {
         *slot = u32::from_le_bytes(*word);
     }
     let [mut ra, mut rb, mut rc, mut rd] = *state;
-    for round in 0..64 {
+    for (round, (&k, &shift)) in MD5_K.iter().zip(&MD5_SHIFTS).enumerate() {
         let (mixed, idx) = match round {
             0..=15 => ((rb & rc) | (!rb & rd), round),
             16..=31 => ((rd & rb) | (!rd & rc), (5 * round + 1) % 16),
@@ -404,11 +412,9 @@ fn md5_compress(chunk: &[u8; 64], state: &mut [u32; 4]) {
         let prev = rd;
         rd = rc;
         rc = rb;
-        let sum = ra
-            .wrapping_add(mixed)
-            .wrapping_add(MD5_K[round])
-            .wrapping_add(block[idx]);
-        rb = rb.wrapping_add(sum.rotate_left(MD5_SHIFTS[round]));
+        let word = block.get(idx).copied().unwrap_or(0);
+        let sum = ra.wrapping_add(mixed).wrapping_add(k).wrapping_add(word);
+        rb = rb.wrapping_add(sum.rotate_left(shift));
         ra = prev;
     }
     state[0] = state[0].wrapping_add(ra);

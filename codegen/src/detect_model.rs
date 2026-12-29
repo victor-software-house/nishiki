@@ -135,41 +135,39 @@ fn parse_features(feat_vals: &[serde_json::Value]) -> Result<ParsedFeatures, Err
     offsets.push(0);
 
     for row in feat_vals {
-        let pair = row
-            .as_array()
-            .filter(|a| a.len() == 2)
-            .ok_or_else(|| Error::FactShape {
+        let Some([hash_val, entries_val]) = row.as_array().map(Vec::as_slice) else {
+            return Err(Error::FactShape {
                 path: INPUT.to_owned(),
                 detail: "feature row must be [hash, weights]",
-            })?;
-        let hash = pair[0]
+            });
+        };
+        let hash = hash_val
             .as_u64()
             .and_then(|x| u32::try_from(x).ok())
             .ok_or_else(|| Error::FactShape {
                 path: INPUT.to_owned(),
                 detail: "invalid u32 hash",
             })?;
-        let entries = pair[1].as_array().ok_or_else(|| Error::FactShape {
+        let entries = entries_val.as_array().ok_or_else(|| Error::FactShape {
             path: INPUT.to_owned(),
             detail: "feature weights must be array",
         })?;
         hashes.push(hash);
         for entry in entries {
-            let kv = entry
-                .as_array()
-                .filter(|a| a.len() == 2)
-                .ok_or_else(|| Error::FactShape {
+            let Some([lang_val, weight_val]) = entry.as_array().map(Vec::as_slice) else {
+                return Err(Error::FactShape {
                     path: INPUT.to_owned(),
                     detail: "weight entry must be [lang, w]",
-                })?;
-            let lang = kv[0]
+                });
+            };
+            let lang = lang_val
                 .as_u64()
                 .and_then(|x| u8::try_from(x).ok())
                 .ok_or_else(|| Error::FactShape {
                     path: INPUT.to_owned(),
                     detail: "invalid u8 lang index",
                 })?;
-            let weight = kv[1]
+            let weight = weight_val
                 .as_i64()
                 .and_then(|x| i8::try_from(x).ok())
                 .ok_or_else(|| Error::FactShape {

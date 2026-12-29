@@ -193,10 +193,11 @@ fn write_nested_enum(out: &mut String, nested: &[(&str, &str)]) {
 
 fn write_rules_section(out: &mut String, tables: &Tables, scopes: &HashMap<&str, String>) {
     let order = root_first_order(tables);
-    let has_while = tables
-        .rules
-        .iter()
-        .any(|r| r.end.is_some_and(|i| tables.patterns[i].act == Act::While));
+    let has_while = tables.rules.iter().any(|r| {
+        r.end
+            .and_then(|i| tables.patterns.get(i))
+            .is_some_and(|p| p.act == Act::While)
+    });
     out.push_str(indoc!(
         r"
             /// A rule of the grammar that can be open at the end of a line.
@@ -205,8 +206,8 @@ fn write_rules_section(out: &mut String, tables: &Tables, scopes: &HashMap<&str,
             pub(crate) enum Rule {
         "
     ));
-    for &idx in &order {
-        let _ = writeln!(out, "    {},", tables.rules[idx].id);
+    for rule in order.iter().filter_map(|&idx| tables.rules.get(idx)) {
+        let _ = writeln!(out, "    {},", rule.id);
     }
     out.push_str(indoc! {"
         }
@@ -224,8 +225,8 @@ fn write_rules_section(out: &mut String, tables: &Tables, scopes: &HashMap<&str,
         "},
     );
     let _ = writeln!(out, "    pub(crate) const ALL: [Self; {}] = [", order.len());
-    for &idx in &order {
-        let _ = writeln!(out, "        Self::{},", tables.rules[idx].id);
+    for rule in order.iter().filter_map(|&idx| tables.rules.get(idx)) {
+        let _ = writeln!(out, "        Self::{},", rule.id);
     }
     let _ = writeln!(out, "    ];\n");
     write_rule_definition_method(out, &order, tables, |buf, rule| {
@@ -243,7 +244,9 @@ fn write_rule_def(buf: &mut String, rule: &Rule, tables: &Tables, scopes: &HashM
     push_field(buf, "content");
     write_simple_scopes(buf, &rule.content, scopes);
     buf.push_str(",\n");
-    let end = rule.end.filter(|&idx| tables.patterns[idx].act == Act::End);
+    let end = rule
+        .end
+        .filter(|&idx| tables.patterns.get(idx).is_some_and(|p| p.act == Act::End));
     write_end_and_backref(buf, end, None, tables);
     write_pattern_slice_field(buf, &rule.patterns, tables, ListLayout::OnePerLine);
     buf.push_str("            }");
@@ -332,7 +335,11 @@ fn write_patterns_section(
         &tables.patterns,
         |p| p.id.as_str(),
         |_| None,
-        |idx, pattern, buf| format_how(buf, &hows[idx], pattern, hand_by_source),
+        |idx, pattern, buf| {
+            if let Some(how) = hows.get(idx) {
+                format_how(buf, how, pattern, hand_by_source);
+            }
+        },
     );
     write_match_method(
         out,
@@ -373,10 +380,10 @@ fn write_pattern_def(
     } else {
         buf.push_str("                nested: &[\n");
         for &(group, rule_idx) in &pattern.nested {
-            let variant = tables.rules[rule_idx]
-                .id
-                .strip_prefix("Nested")
-                .unwrap_or(&tables.rules[rule_idx].id);
+            let Some(rule) = tables.rules.get(rule_idx) else {
+                continue;
+            };
+            let variant = rule.id.strip_prefix("Nested").unwrap_or(&rule.id);
             let _ = writeln!(buf, "                    ({group}, Nested::{variant}),");
         }
         buf.push_str("                ],\n");

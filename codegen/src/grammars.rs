@@ -102,10 +102,11 @@ pub(crate) fn files(root: &Path) -> Result<(Vec<File>, Vec<BinaryFile>), Error> 
                 detail: "LZ roundtrip mismatch",
             });
         }
-        let bucket = match users[idx].len() {
-            1 => users[idx].iter().next().copied().unwrap_or("shared"),
-            _ => "shared",
-        };
+        let bucket = users
+            .get(idx)
+            .filter(|set| set.len() == 1)
+            .and_then(|set| set.iter().next().copied())
+            .unwrap_or("shared");
         let buf = bundles.get_mut(bucket).ok_or_else(|| Error::FactEntry {
             path: INPUT.to_owned(),
             key: bucket.to_owned(),
@@ -352,7 +353,13 @@ impl FactReader<'_> {
                 detail: "unexpected EOF reading u32",
             })?;
         self.pos = end;
-        Ok(u32::from_le_bytes([slice[0], slice[1], slice[2], slice[3]]))
+        let bytes = <[u8; 4]>::try_from(slice)
+            .ok()
+            .ok_or_else(|| Error::FactShape {
+                path: INPUT.to_owned(),
+                detail: "unexpected EOF reading u32",
+            })?;
+        Ok(u32::from_le_bytes(bytes))
     }
 
     fn usize(&mut self) -> Result<usize, Error> {

@@ -205,7 +205,10 @@ fn stateful_first_order(tables: &Tables) -> Vec<usize> {
         }
     }
     if let Some(root_idx) = tables.rules.iter().position(|rule| rule.id == "Root")
-        && tables.rules[root_idx].end.is_none()
+        && tables
+            .rules
+            .get(root_idx)
+            .is_some_and(|rule| rule.end.is_none())
     {
         order.push(root_idx);
     }
@@ -263,10 +266,13 @@ fn collect_rg_backrefs(
         .rules
         .iter()
         .map(|rule| {
-            let Some(end_idx) = rule.end else {
+            let Some(regex) = rule
+                .end
+                .and_then(|end_idx| tables.patterns.get(end_idx))
+                .map(|pattern| pattern.regex.as_str())
+            else {
                 return Ok(None);
             };
-            let regex = tables.patterns[end_idx].regex.as_str();
             if let Some((raw_end, group)) = spec.raw_delimiter
                 && regex == raw_end
             {

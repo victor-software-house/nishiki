@@ -174,6 +174,6 @@ fn an_impl_takes_const_parameters_and_refuses_the_others() {
             "T<D>".to_owned()
         ))
     );
-    assert!(parts("struct T<U>(U);").is_err());
-    assert!(parts("struct T<'a>(&'a str);").is_err());
+    let _ = parts("struct T<U>(U);").unwrap_err();
+    let _ = parts("struct T<'a>(&'a str);").unwrap_err();
 }

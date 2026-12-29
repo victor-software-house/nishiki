@@ -139,13 +139,11 @@ fn write_byte_slice(out: &mut String, words: &[String], col: usize, indent: &str
             out.push('\n');
             line.clear();
             line.push_str(&item_indent);
-            line.push_str(&lit);
-            line.push(',');
         } else {
             line.push_str(sep);
-            line.push_str(&lit);
-            line.push(',');
         }
+        line.push_str(&lit);
+        line.push(',');
     }
     if line.len() > item_indent.len() {
         out.push_str(&line);
@@ -232,7 +230,10 @@ fn bat_words(tables: &Tables) -> Result<String, Error> {
 fn elixir_words(tables: &Tables) -> Result<String, Error> {
     for rule in &tables.rules {
         if rule.embed.as_deref() == Some("text.html.basic") {
-            let end_regex = rule.end.map(|idx| tables.patterns[idx].regex.as_str());
+            let end_regex = rule
+                .end
+                .and_then(|idx| tables.patterns.get(idx))
+                .map(|p| p.regex.as_str());
             if end_regex != Some(r#"\s*""""#) {
                 return Err(Error::GrammarShape {
                     language: "elixir".to_owned(),
@@ -327,36 +328,37 @@ fn gdscript_words(tables: &Tables) -> Result<String, Error> {
     Ok(out)
 }
 
+const VB_WORD_LISTS: &[(&str, &str, &str)] = &[
+    ("CONTROL", "Control", "Control keywords of `Control`."),
+    ("OPERATORS", "Operators", "Word operators of `Operators`."),
+    ("STORAGE", "Storage", "Storage words of `Storage`."),
+    ("MODIFIERS", "Modifiers", "Modifiers of `Modifiers`."),
+    ("CONSTANTS", "Constants", "Constants of `Constants`."),
+    ("ASP_CLASSES", "AspClasses", "ASP objects of `AspClasses`."),
+    (
+        "ASP_COLLECTIONS",
+        "AspCollections",
+        "ASP collections of `AspCollections`.",
+    ),
+    (
+        "ASP_CONSTANTS",
+        "AspConstants",
+        "ASP properties of `AspConstants`.",
+    ),
+    (
+        "ASP_FUNCTIONS",
+        "AspFunctions",
+        "ASP methods of `AspFunctions`.",
+    ),
+    ("ASP_EVENTS", "AspEvents", "ASP events of `AspEvents`."),
+    ("FUNCTIONS", "Functions", "Functions of `Functions`."),
+    ("VB_CONSTANTS", "VbConstants", "Constants of `VbConstants`."),
+];
+
 /// Visual Basic's `Buckets` alias and 12 first-letter word tables.
 fn vb_words(tables: &Tables) -> Result<String, Error> {
-    const LISTS: &[(&str, &str, &str)] = &[
-        ("CONTROL", "Control", "Control keywords of `Control`."),
-        ("OPERATORS", "Operators", "Word operators of `Operators`."),
-        ("STORAGE", "Storage", "Storage words of `Storage`."),
-        ("MODIFIERS", "Modifiers", "Modifiers of `Modifiers`."),
-        ("CONSTANTS", "Constants", "Constants of `Constants`."),
-        ("ASP_CLASSES", "AspClasses", "ASP objects of `AspClasses`."),
-        (
-            "ASP_COLLECTIONS",
-            "AspCollections",
-            "ASP collections of `AspCollections`.",
-        ),
-        (
-            "ASP_CONSTANTS",
-            "AspConstants",
-            "ASP properties of `AspConstants`.",
-        ),
-        (
-            "ASP_FUNCTIONS",
-            "AspFunctions",
-            "ASP methods of `AspFunctions`.",
-        ),
-        ("ASP_EVENTS", "AspEvents", "ASP events of `AspEvents`."),
-        ("FUNCTIONS", "Functions", "Functions of `Functions`."),
-        ("VB_CONSTANTS", "VbConstants", "Constants of `VbConstants`."),
-    ];
     let mut out = String::from(VB_BUCKETS_HEADER);
-    for &(const_name, id, doc) in LISTS {
+    for &(const_name, id, doc) in VB_WORD_LISTS {
         let regex = pattern_regex(tables, id)?;
         let body = regex
             .strip_prefix(r"(?i:\s*\b(")
@@ -384,7 +386,12 @@ fn vb_words(tables: &Tables) -> Result<String, Error> {
                         detail: "empty ?? stem",
                     });
                 };
-                vec![stem[..head].to_ascii_lowercase(), stem.to_ascii_lowercase()]
+                let short = stem.get(..head).ok_or_else(|| Error::GrammarShape {
+                    language: "vb".to_owned(),
+                    subject: id.to_owned(),
+                    detail: "invalid ?? stem boundary",
+                })?;
+                vec![short.to_ascii_lowercase(), stem.to_ascii_lowercase()]
             } else {
                 vec![piece.to_ascii_lowercase()]
             };
@@ -413,7 +420,9 @@ fn vb_words(tables: &Tables) -> Result<String, Error> {
                     detail: "starts with no letter",
                 });
             }
-            buckets[usize::from(first - b'a')].push(word);
+            if let Some(bucket) = buckets.get_mut(usize::from(first - b'a')) {
+                bucket.push(word);
+            }
         }
         let _ = writeln!(out, "/// {doc}");
         let _ = writeln!(out, "pub(crate) const {const_name}: Buckets = [");

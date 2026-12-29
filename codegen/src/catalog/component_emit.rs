@@ -383,9 +383,13 @@ fn write_rule_def(buf: &mut String, rule: &CompRule, scope_source: ScopeSource) 
     let (end_opt, patterns): (Option<&str>, Vec<&str>) = match (&rule.end, rule.injected) {
         (Some(end_id), inj) if inj > 0 => {
             let mut combined = Vec::with_capacity(rule.patterns.len() + 1);
-            combined.extend(rule.patterns[..inj].iter().map(String::as_str));
+            let (before, after) = rule
+                .patterns
+                .split_at_checked(inj)
+                .unwrap_or((rule.patterns.as_slice(), &[]));
+            combined.extend(before.iter().map(String::as_str));
             combined.push(end_id.as_str());
-            combined.extend(rule.patterns[inj..].iter().map(String::as_str));
+            combined.extend(after.iter().map(String::as_str));
             (None, combined)
         }
         (end, _) => (

@@ -218,8 +218,11 @@ pub(crate) fn build_arms<'a, T>(
         render(index, entry, &mut scratch);
         let id = id_of(entry);
         let cfg = cfg_of(entry);
-        if let Some(&slot) = by_key.get(&(cfg, scratch.clone())) {
-            groups[slot].2.push(id);
+        if let Some(group) = by_key
+            .get(&(cfg, scratch.clone()))
+            .and_then(|&slot| groups.get_mut(slot))
+        {
+            group.2.push(id);
         } else {
             let slot = groups.len();
             let owned = scratch.clone();
@@ -272,13 +275,10 @@ pub(crate) fn build_arms<'a, T>(
                     out.push('\n');
                     row.clear();
                     row.push_str("            ");
-                    row.push_str(&piece);
-                } else {
-                    if i > 0 {
-                        row.push(' ');
-                    }
-                    row.push_str(&piece);
+                } else if i > 0 {
+                    row.push(' ');
                 }
+                row.push_str(&piece);
             }
             if is_single_line && row.len() + 4 + body.len() + 1 > 100 {
                 let _ = writeln!(out, "{row} =>");

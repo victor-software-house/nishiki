@@ -162,7 +162,7 @@ pub(crate) fn file(root: &Path) -> Result<File, Error> {
 
 impl Folds {
     /// The orbits and folds of `case-folds.json` under `root`.
-    fn read(root: &Path) -> Result<Folds, Error> {
+    fn read(root: &Path) -> Result<Self, Error> {
         let value = read(root, FACTS)?;
         let orbits = array(FACTS, &value, "orbits")?
             .iter()
@@ -199,7 +199,7 @@ impl Folds {
                 Ok((c, points(FACTS, array(FACTS, fold, "fold")?)?))
             })
             .collect::<Result<_, _>>()?;
-        Ok(Folds { orbits, folds })
+        Ok(Self { orbits, folds })
     }
 }
 
@@ -262,10 +262,36 @@ fn tables(folds: &Folds) -> Result<Tables, Error> {
     let mut wide = BTreeSet::new();
     for (c, fold) in &multi {
         for each in iter::once(c).chain(fold) {
-            let members = orbit_of.get(each).copied().unwrap_or(slice::from_ref(each));
+            let members = orbit_of
+                .get(each)
+                .copied()
+                .unwrap_or_else(|| slice::from_ref(each));
             wide.extend(members.iter().copied().filter(|&member| member > 0x7f));
         }
     }
+    let WideTables {
+        lead: wide_lead,
+        second: wide_second,
+        tails: wide_tails,
+    } = build_wide_tables(wide)?;
+    Ok(Tables {
+        largest,
+        next,
+        multi,
+        unfold,
+        wide_lead,
+        wide_second,
+        wide_tails,
+    })
+}
+
+struct WideTables {
+    lead: Vec<u8>,
+    second: Vec<u64>,
+    tails: Vec<Vec<u16>>,
+}
+
+fn build_wide_tables(wide: BTreeSet<u32>) -> Result<WideTables, Error> {
     let mut tails_of: BTreeMap<u8, Vec<u16>> = BTreeMap::new();
     for c in wide {
         let (lead, tail) = utf8_split(c)?;
@@ -294,14 +320,10 @@ fn tables(folds: &Folds) -> Result<Tables, Error> {
         wide_second.push(mask);
         wide_tails.push(tails);
     }
-    Ok(Tables {
-        largest,
-        next,
-        multi,
-        unfold,
-        wide_lead,
-        wide_second,
-        wide_tails,
+    Ok(WideTables {
+        lead: wide_lead,
+        second: wide_second,
+        tails: wide_tails,
     })
 }
 

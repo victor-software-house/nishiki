@@ -66,13 +66,13 @@ impl Predicate {
     /// `width` names the bound width, or `_` for none.
     fn arm(&self, width: &TokenStream) -> TokenStream {
         match self {
-            Predicate::Is(c) => {
+            Self::Is(c) => {
                 let c = Literal::character(*c);
                 quote!(Some((#c, #width)))
             }
-            Predicate::Any => quote!(Some((_, #width))),
-            Predicate::NotNewline => quote!(Some((character, #width)) if character != '\n'),
-            Predicate::Class(name) => quote!(Some((character, #width)) if #name(character)),
+            Self::Any => quote!(Some((_, #width))),
+            Self::NotNewline => quote!(Some((character, #width)) if character != '\n'),
+            Self::Class(name) => quote!(Some((character, #width)) if #name(character)),
         }
     }
 }
@@ -102,8 +102,8 @@ impl Next {
     /// The code that runs the rest of the match from `pos` and `caps`.
     fn code(&self) -> TokenStream {
         match self {
-            Next::Inline(code) => code.clone(),
-            Next::Call(name) => quote!(#name(pos, caps)),
+            Self::Inline(code) => code.clone(),
+            Self::Call(name) => quote!(#name(pos, caps)),
         }
     }
 }
@@ -121,11 +121,11 @@ enum Path {
 
 impl Path {
     /// The costlier of this path and `other`.
-    fn max_with(self, other: Path) -> Path {
+    fn max_with(self, other: Self) -> Self {
         match (self, other) {
-            (Path::Stack, _) | (_, Path::Stack) => Path::Stack,
-            (Path::Loop, _) | (_, Path::Loop) => Path::Loop,
-            (Path::Exact, Path::Exact) => Path::Exact,
+            (Self::Stack, _) | (_, Self::Stack) => Self::Stack,
+            (Self::Loop, _) | (_, Self::Loop) => Self::Loop,
+            (Self::Exact, Self::Exact) => Self::Exact,
         }
     }
 }

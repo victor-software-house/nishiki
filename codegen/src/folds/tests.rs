@@ -14,7 +14,7 @@ fn a_mask_groups_its_digits_by_four() {
 fn a_wide_character_splits_into_its_lead_and_tail() {
     assert!(matches!(utf8_split(0xdf), Ok((0xc3, 0x9f))));
     assert!(matches!(utf8_split(0x1e9e), Ok((0xe1, 0xba9e))));
-    assert!(utf8_split(0x1_f600).is_err());
+    let _ = utf8_split(0x1_f600).unwrap_err();
 }
 
 /// ß and ẞ fold to `ss`.

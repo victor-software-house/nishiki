@@ -82,9 +82,18 @@ impl Writer {
             | Node::Sequence(_)
             | Node::Alternation(_)
             | Node::Folds(_)
-            | Node::Repeat { .. }
-            | Node::Group { .. }
-            | Node::Lookaround { .. }
+            | Node::Repeat {
+                node: _,
+                min: _,
+                max: _,
+                greediness: _,
+            }
+            | Node::Group { index: _, node: _ }
+            | Node::Lookaround {
+                ahead: _,
+                negative: _,
+                node: _,
+            }
             | Node::Atomic(_)
             | Node::BackReference(..)
             | Node::NamedBackReference(..)
@@ -108,13 +117,22 @@ impl Writer {
             Node::Group { index: None, node } => Self::ascii_only(node),
             Node::Empty
             | Node::Char(_)
-            | Node::Any { .. }
+            | Node::Any { newline: _ }
             | Node::Sequence(_)
             | Node::Alternation(_)
             | Node::Folds(_)
-            | Node::Repeat { .. }
-            | Node::Group { .. }
-            | Node::Lookaround { .. }
+            | Node::Repeat {
+                node: _,
+                min: _,
+                max: _,
+                greediness: _,
+            }
+            | Node::Group { index: _, node: _ }
+            | Node::Lookaround {
+                ahead: _,
+                negative: _,
+                node: _,
+            }
             | Node::Atomic(_)
             | Node::BackReference(..)
             | Node::NamedBackReference(..)
@@ -170,7 +188,10 @@ impl Writer {
         follow: &Follow,
     ) -> Result<TokenStream, Refusal> {
         if let Some(OneCharacter {
-            arm, read, width, ..
+            arm,
+            read,
+            width,
+            ascii: _,
         }) = self.one(node)
         {
             let (code, fail) = (next.code(), fail());
@@ -261,7 +282,7 @@ impl Writer {
             Node::Subroutine(_) | Node::NamedSubroutine(_) => {
                 Err(Refusal("a subexpression call".to_owned()))
             }
-            Node::Char(_) | Node::Any { .. } | Node::Class(_) => {
+            Node::Char(_) | Node::Any { newline: _ } | Node::Class(_) => {
                 Err(Refusal("a one-character node with no read".to_owned()))
             }
         }
@@ -335,14 +356,23 @@ impl Writer {
                 Node::Anchor(_)
                 | Node::Empty
                 | Node::Char(_)
-                | Node::Any { .. }
+                | Node::Any { newline: _ }
                 | Node::Class(_)
                 | Node::Sequence(_)
                 | Node::Alternation(_)
                 | Node::Folds(_)
-                | Node::Repeat { .. }
-                | Node::Group { .. }
-                | Node::Lookaround { .. }
+                | Node::Repeat {
+                    node: _,
+                    min: _,
+                    max: _,
+                    greediness: _,
+                }
+                | Node::Group { index: _, node: _ }
+                | Node::Lookaround {
+                    ahead: _,
+                    negative: _,
+                    node: _,
+                }
                 | Node::Atomic(_)
                 | Node::BackReference(..)
                 | Node::NamedBackReference(..)

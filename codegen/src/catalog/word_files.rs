@@ -160,8 +160,7 @@ pub(super) fn pascal_words_file(tables: &Tables) -> Result<File, Error> {
             .and_then(|r| r.strip_suffix(r"))\b"))
             .or_else(|| {
                 let rest = regex.strip_prefix(r"\b(?i:(")?;
-                let end = rest.find(r"))\b")?;
-                let body = &rest[..end];
+                let (body, _) = rest.split_once(r"))\b")?;
                 body.bytes()
                     .all(|b| b.is_ascii_lowercase() || b == b'|')
                     .then_some(body)
@@ -170,12 +169,11 @@ pub(super) fn pascal_words_file(tables: &Tables) -> Result<File, Error> {
             lists.push((pattern.id.clone(), expand_sorted_words(&pattern.id, body)?));
         }
         if pattern.id == "Prototype" {
-            let Some(pos) = regex.rfind("(?=(?i:") else {
+            let Some((_, rest)) = regex.rsplit_once("(?=(?i:") else {
                 return Err(Error::Shape(
                     "pascal Prototype lookahead changed".to_owned(),
                 ));
             };
-            let rest = &regex[pos + 7..];
             let Some(body) = rest.strip_suffix("))") else {
                 return Err(Error::Shape(
                     "pascal Prototype lookahead changed".to_owned(),

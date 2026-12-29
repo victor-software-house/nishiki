@@ -15,7 +15,7 @@ fn the_repository_passes_its_check() {
 #[test]
 fn compare_fails_on_a_different_list() {
     let named = ["less".to_owned()];
-    assert!(compare(&["less"], &named).is_ok());
+    compare(&["less"], &named).unwrap();
     assert!(compare(&["less", "pug"], &named).is_err());
     assert!(compare(&[], &named).is_err());
 }

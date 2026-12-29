@@ -1,7 +1,10 @@
 //! Rust codegen for Svelte
 //! (`crates/nishiki-langs/src/svelte/{scope,grammar}.rs`).
 
-use std::{collections::HashSet, path::Path};
+use std::{
+    collections::{BTreeSet, HashSet},
+    path::Path,
+};
 
 use nishiki::unstable::codegen::tables::Tables;
 use serde_json::{Value, json};
@@ -157,8 +160,8 @@ const SVELTE_DEFERRED: &[(&str, &str)] = &[
 
 /// Generates `svelte/scope.rs` and `svelte/grammar.rs`.
 pub(super) fn files(root: &Path) -> Result<Vec<File>, Error> {
-    let mut grammar = prepare_svelte_json(root)?;
-    let (walker, hides) = build_svelte(&mut grammar)?;
+    let grammar = prepare_svelte_json(root)?;
+    let (walker, hides) = build_svelte(&grammar)?;
     let opts = CompEmitOpts {
         generator: "codegen/src/catalog/svelte.rs",
         grammar: "svelte",
@@ -189,8 +192,8 @@ pub(super) fn files(root: &Path) -> Result<Vec<File>, Error> {
 
 /// Flattened Svelte pattern tables for `blank_runs` and `starts` checks.
 pub(super) fn tables(root: &Path) -> Result<Tables, Error> {
-    let mut grammar = prepare_svelte_json(root)?;
-    let (walker, _) = build_svelte(&mut grammar)?;
+    let grammar = prepare_svelte_json(root)?;
+    let (walker, _) = build_svelte(&grammar)?;
     Ok(walker.to_pattern_tables())
 }
 
@@ -287,7 +290,7 @@ fn register_svelte_bodies(
     Ok(bodies)
 }
 
-fn build_svelte(grammar: &mut Value) -> Result<(CompWalker<'_>, HashSet<String>), Error> {
+fn build_svelte(grammar: &Value) -> Result<(CompWalker<'_>, HashSet<String>), Error> {
     let scope_name = grammar
         .get("scopeName")
         .and_then(Value::as_str)
@@ -331,7 +334,9 @@ fn build_svelte(grammar: &mut Value) -> Result<(CompWalker<'_>, HashSet<String>)
         }
     }
     let root_slot = walker.push_bare_rule("Root");
-    walker.rules[root_slot].patterns = root_ids;
+    if let Some(root_rule) = walker.rules.get_mut(root_slot) {
+        root_rule.patterns = root_ids;
+    }
 
     let deferred_ids: HashSet<&str> = SVELTE_DEFERRED.iter().map(|&(_, v)| v).collect();
     let tag_rules = collect_svelte_tag_rules(&walker, &bodies, &deferred_ids)?;
@@ -343,9 +348,12 @@ fn build_svelte(grammar: &mut Value) -> Result<(CompWalker<'_>, HashSet<String>)
         nested: Vec::new(),
     });
     for id in &tag_rules {
-        let slot = walker.rule_index[id];
-        walker.rules[slot].patterns.insert(0, "Body".to_owned());
-        walker.rules[slot].injected += 1;
+        if let Some(&slot) = walker.rule_index.get(id)
+            && let Some(rule) = walker.rules.get_mut(slot)
+        {
+            rule.patterns.insert(0, "Body".to_owned());
+            rule.injected += 1;
+        }
     }
     let hides_template_set: HashSet<String> = walker
         .rules
@@ -373,8 +381,8 @@ fn collect_svelte_tag_rules(
     walker: &CompWalker<'_>,
     bodies: &HashSet<String>,
     deferred_ids: &HashSet<&str>,
-) -> Result<HashSet<String>, Error> {
-    let mut tag_rules: HashSet<String> = HashSet::new();
+) -> Result<BTreeSet<String>, Error> {
+    let mut tag_rules: BTreeSet<String> = BTreeSet::new();
     let mut queue = vec!["TagsLang".to_owned()];
     while let Some(id) = queue.pop() {
         if tag_rules.contains(&id) || bodies.contains(&id) || deferred_ids.contains(id.as_str()) {
@@ -388,7 +396,15 @@ fn collect_svelte_tag_rules(
                 subject: id.clone(),
                 detail: "missing rule",
             })?;
-        let rule = &walker.rules[slot];
+        let rule = walker
+            .rules
+            .get(slot)
+            .ok_or_else(|| Error::BoundsExceeded {
+                context: "svelte".to_owned(),
+                what: "rule slot out of bounds",
+                actual: slot,
+                limit: walker.rules.len(),
+            })?;
         if rule.embed.is_some() || hides_bodies(walker, rule) {
             continue;
         }

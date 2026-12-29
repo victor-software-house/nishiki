@@ -51,17 +51,17 @@ impl Cut {
     /// The list's text in `pattern`.
     fn apply(self, pattern: &str) -> Result<&str, Error> {
         let found = match self {
-            Cut::Inside(prefix, suffix) => pattern
+            Self::Inside(prefix, suffix) => pattern
                 .strip_prefix(prefix)
                 .and_then(|rest| rest.strip_suffix(suffix)),
-            Cut::After(prefix, suffix) => {
+            Self::After(prefix, suffix) => {
                 let start = pattern.find(prefix).map(|at| at + prefix.len());
                 let end = pattern.rfind(suffix);
                 start
                     .zip(end)
                     .and_then(|(start, end)| pattern.get(start..end))
             }
-            Cut::Until(prefix, suffix) => pattern
+            Self::Until(prefix, suffix) => pattern
                 .strip_prefix(prefix)
                 .and_then(|rest| rest.find(suffix).and_then(|end| rest.get(..end))),
         };
@@ -214,16 +214,25 @@ fn spell(node: &Node) -> Option<Vec<Spelling>> {
             Some(lists.concat())
         }
         Node::Folds(items) => spell(items.first()?),
-        Node::Group { node, .. } => spell(node),
+        Node::Group { node, index: _ } => spell(node),
         Node::Repeat {
             node,
             min,
             max: Some(max),
             greediness,
         } => repeat(&spell(node)?, *min, *max, *greediness),
-        Node::Repeat { max: None, .. }
-        | Node::Any { .. }
-        | Node::Lookaround { .. }
+        Node::Repeat {
+            max: None,
+            node: _,
+            min: _,
+            greediness: _,
+        }
+        | Node::Any { newline: _ }
+        | Node::Lookaround {
+            ahead: _,
+            negative: _,
+            node: _,
+        }
         | Node::Atomic(_)
         | Node::BackReference(..)
         | Node::NamedBackReference(..)

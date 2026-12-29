@@ -28,7 +28,7 @@ impl BeginBackref {
     /// The group number of the begin pattern that the end pattern repeats.
     pub(super) fn group(self) -> usize {
         match self {
-            BeginBackref::Own(group) | BeginBackref::Parent(group) => group,
+            Self::Own(group) | Self::Parent(group) => group,
         }
     }
 }

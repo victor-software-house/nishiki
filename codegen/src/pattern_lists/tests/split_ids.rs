@@ -120,7 +120,7 @@ fn colliding_split_words_are_an_error(#[case] regex: &str) {
     assert!(
         matches!(
             ids(&json.to_string(), &splits),
-            Err(Failure::Generate(GenerateError::IdTaken { .. }))
+            Err(Failure::Generate(GenerateError::IdTaken { id: _ }))
         ),
         "{regex}"
     );

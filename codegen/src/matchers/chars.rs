@@ -31,7 +31,7 @@ thread_local! {
 impl Chars {
     /// Every character.
     pub(super) fn all() -> Self {
-        Chars {
+        Self {
             ascii: u128::MAX,
             wide: vec![(0x80, MAX_CHAR)],
         }
@@ -41,12 +41,12 @@ impl Chars {
     pub(super) fn one(c: char) -> Self {
         let code = u32::from(c);
         if code < 0x80 {
-            Chars {
+            Self {
                 ascii: 1 << code,
                 wide: Vec::new(),
             }
         } else {
-            Chars {
+            Self {
                 ascii: 0,
                 wide: vec![(code, code)],
             }
@@ -58,27 +58,27 @@ impl Chars {
         CLASSES.with_borrow_mut(|cache| {
             cache
                 .entry(format!("{class:?}"))
-                .or_insert_with(|| Chars::of_test_ascii(class.ascii(), |c| class.matches(c)))
+                .or_insert_with(|| Self::of_test_ascii(class.ascii(), |c| class.matches(c)))
                 .clone()
         })
     }
 
     /// The characters of `\s`.
     pub(super) fn space() -> Self {
-        SPACE.with(Chars::clone)
+        SPACE.with(Self::clone)
     }
 
     /// The characters of `\w`.
     pub(super) fn word() -> Self {
-        WORD.with(Chars::clone)
+        WORD.with(Self::clone)
     }
 
     /// The characters `test` takes.
     fn of_test(test: fn(char) -> bool) -> Self {
         let ascii = (0..0x80_u32)
             .filter(|&code| char::from_u32(code).is_some_and(test))
-            .fold(0, |mask, code| mask | 1 << code);
-        Chars::of_test_ascii(ascii, test)
+            .fold(0, |mask, code| mask | (1 << code));
+        Self::of_test_ascii(ascii, test)
     }
 
     /// The set with the ASCII mask `ascii`, and the characters from 0x80 up
@@ -94,11 +94,11 @@ impl Chars {
                 _ => wide.push((code, code)),
             }
         }
-        Chars { ascii, wide }
+        Self { ascii, wide }
     }
 
     /// Adds the characters of `other`.
-    pub(super) fn add(&mut self, other: &Chars) {
+    pub(super) fn add(&mut self, other: &Self) {
         self.ascii |= other.ascii;
         let mut all = self.wide.clone();
         all.extend_from_slice(&other.wide);
@@ -114,12 +114,12 @@ impl Chars {
     }
 
     /// Whether the two sets hold the same characters.
-    pub(super) fn same(&self, other: &Chars) -> bool {
+    pub(super) fn same(&self, other: &Self) -> bool {
         self.within(other) && other.within(self)
     }
 
     /// Whether every character of this set is in `other`.
-    pub(super) fn within(&self, other: &Chars) -> bool {
+    pub(super) fn within(&self, other: &Self) -> bool {
         self.ascii & !other.ascii == 0
             && self.wide.iter().all(|&(first, last)| {
                 other
@@ -130,7 +130,7 @@ impl Chars {
     }
 
     /// Whether the two sets share a character.
-    pub(super) fn meets(&self, other: &Chars) -> bool {
+    pub(super) fn meets(&self, other: &Self) -> bool {
         if self.ascii & other.ascii != 0 {
             return true;
         }
@@ -149,7 +149,7 @@ impl Chars {
 
     /// The UTF-8 length of the widest character the two sets share.
     /// It is 0 when they share none.
-    pub(super) fn widest_shared(&self, other: &Chars) -> usize {
+    pub(super) fn widest_shared(&self, other: &Self) -> usize {
         let mut widest = 0;
         let (mut i, mut j) = (0, 0);
         while let (Some(a), Some(b)) = (self.wide.get(i), other.wide.get(j)) {

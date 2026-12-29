@@ -56,7 +56,9 @@ pub(super) fn format_how(
         }
         How::Hand => {
             let source = pattern.split_source.as_deref().unwrap_or(&pattern.regex);
-            let _ = write!(buf, "How::Hand(Fn::{})", hand_by_source[source]);
+            if let Some(id) = hand_by_source.get(source) {
+                let _ = write!(buf, "How::Hand(Fn::{id})");
+            }
         }
     }
 }
@@ -122,24 +124,19 @@ fn decode_literal(regex: &str) -> Option<Vec<u8>> {
 
 /// Parses `(?<!\.)?\b(?:([a-z]+)|[a-z]+)\b`.
 fn parse_word_how(regex: &str) -> Option<How> {
-    let (dot, rest) = match regex.strip_prefix(r"(?<!\.)") {
-        Some(rest) => (true, rest),
-        None => (false, regex),
-    };
+    let (dot, rest) = regex
+        .strip_prefix(r"(?<!\.)")
+        .map_or((false, regex), |rest| (true, rest));
     let inner = rest.strip_prefix(r"\b")?.strip_suffix(r"\b")?;
-    let (group, word) = match inner.strip_prefix('(').and_then(|r| r.strip_suffix(')')) {
-        Some(w) => (true, w),
-        None => (false, inner),
-    };
-    if !word.is_empty() && word.bytes().all(|b| b.is_ascii_lowercase()) {
-        Some(How::Word {
-            word: word.to_owned(),
-            dot,
-            group,
-        })
-    } else {
-        None
-    }
+    let (group, word) = inner
+        .strip_prefix('(')
+        .and_then(|r| r.strip_suffix(')'))
+        .map_or((false, inner), |w| (true, w));
+    (!word.is_empty() && word.bytes().all(|b| b.is_ascii_lowercase())).then(|| How::Word {
+        word: word.to_owned(),
+        dot,
+        group,
+    })
 }
 
 /// Splits top-level `|` alternatives outside character classes and parentheses.
@@ -150,23 +147,27 @@ fn split_alternatives(regex: &str) -> Vec<&str> {
     let mut in_class = false;
     let mut from = 0;
     let mut i = 0;
-    while i < bytes.len() {
-        match bytes[i] {
+    while let Some(&b) = bytes.get(i) {
+        match b {
             b'\\' => i += 1,
-            b']' if in_class && (i == 0 || bytes[i - 1] != b'[') => in_class = false,
+            b']' if in_class && (i == 0 || bytes.get(i - 1) != Some(&b'[')) => in_class = false,
             _ if in_class => {}
             b'[' => in_class = true,
             b'(' => depth += 1,
             b')' => depth = depth.saturating_sub(1),
             b'|' if depth == 0 => {
-                out.push(&regex[from..i]);
+                if let Some(piece) = regex.get(from..i) {
+                    out.push(piece);
+                }
                 from = i + 1;
             }
             _ => {}
         }
         i += 1;
     }
-    out.push(&regex[from..]);
+    if let Some(tail) = regex.get(from..) {
+        out.push(tail);
+    }
     out
 }
 
@@ -197,8 +198,7 @@ fn parse_simple_class(source: &str) -> Option<Vec<u8>> {
     let bytes = body.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;
-    while i < bytes.len() {
-        let b = bytes[i];
+    while let Some(&b) = bytes.get(i) {
         if b == b'\\' {
             i += 1;
             let next = *bytes.get(i)?;

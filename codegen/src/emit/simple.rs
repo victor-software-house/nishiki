@@ -176,12 +176,16 @@ pub(crate) fn write_rule_definition_method(
     tables: &Tables,
     mut write_def: impl FnMut(&mut String, &Rule),
 ) {
+    let rules: Vec<&Rule> = order
+        .iter()
+        .filter_map(|&idx| tables.rules.get(idx))
+        .collect();
     let def_arms = build_arms(
         "Self",
-        order,
-        |&idx| tables.rules[idx].id.as_str(),
+        &rules,
+        |rule| rule.id.as_str(),
         |_| None,
-        |_, &idx, buf| write_def(buf, &tables.rules[idx]),
+        |_, rule, buf| write_def(buf, rule),
     );
     template::write_match_method(
         out,
@@ -200,13 +204,9 @@ pub(crate) fn write_end_and_backref(
     backref: Option<u8>,
     tables: &Tables,
 ) {
-    match end {
-        Some(idx) => {
-            let _ = writeln!(
-                buf,
-                "                end: Some(Pattern::{}),",
-                tables.patterns[idx].id
-            );
+    match end.and_then(|idx| tables.patterns.get(idx)) {
+        Some(pattern) => {
+            let _ = writeln!(buf, "                end: Some(Pattern::{}),", pattern.id);
         }
         None => buf.push_str("                end: None,\n"),
     }
@@ -222,7 +222,7 @@ pub(crate) fn write_end_and_backref(
 pub(crate) fn pattern_inline_len(indices: &[usize], tables: &Tables) -> usize {
     indices
         .iter()
-        .map(|&idx| 9 + tables.patterns[idx].id.len())
+        .filter_map(|&idx| tables.patterns.get(idx).map(|p| 9 + p.id.len()))
         .sum::<usize>()
         + indices.len().saturating_sub(1) * 2
 }
@@ -248,11 +248,15 @@ pub(crate) fn write_pattern_slice_field(
     let count = indices.len();
     let inline_len = pattern_inline_len(indices, tables);
     if count == 0 || 28 + inline_len + 2 <= 100 {
-        for (i, &idx) in indices.iter().enumerate() {
+        for (i, pattern) in indices
+            .iter()
+            .filter_map(|&idx| tables.patterns.get(idx))
+            .enumerate()
+        {
             if i > 0 {
                 buf.push_str(", ");
             }
-            let _ = write!(buf, "Pattern::{}", tables.patterns[idx].id);
+            let _ = write!(buf, "Pattern::{}", pattern.id);
         }
         buf.push_str("],\n");
     } else if layout == ListLayout::Packed {
@@ -261,17 +265,15 @@ pub(crate) fn write_pattern_slice_field(
             buf,
             "                    ",
             "Pattern",
-            indices.iter().map(|&idx| tables.patterns[idx].id.as_str()),
+            indices
+                .iter()
+                .filter_map(|&idx| tables.patterns.get(idx).map(|p| p.id.as_str())),
         );
         buf.push_str("                ],\n");
     } else {
         buf.push('\n');
-        for &idx in indices {
-            let _ = writeln!(
-                buf,
-                "                    Pattern::{},",
-                tables.patterns[idx].id
-            );
+        for pattern in indices.iter().filter_map(|&idx| tables.patterns.get(idx)) {
+            let _ = writeln!(buf, "                    Pattern::{},", pattern.id);
         }
         buf.push_str("                ],\n");
     }

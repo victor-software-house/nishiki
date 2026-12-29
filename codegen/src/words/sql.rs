@@ -58,10 +58,9 @@ pub(super) fn file(root: &Path) -> Result<File, Error> {
         };
         let category = category.split('.').next().unwrap_or_default();
         let pattern = source.text(rule)?;
-        let (global, pattern) = match pattern.strip_prefix(GLOBAL) {
-            Some(rest) => (true, rest),
-            None => (false, pattern),
-        };
+        let (global, pattern) = pattern
+            .strip_prefix(GLOBAL)
+            .map_or((false, pattern), |rest| (true, rest));
         let words = sorted(FUNCTIONS.apply(pattern)?)?;
         plain(&words)?;
         for word in words {
@@ -125,19 +124,21 @@ fn capture_scope(source: Source, rule: &UnlinkedRule) -> Result<Option<&'static 
 
 /// Fails unless each of `words` is lower-case letters, digits and `_`.
 fn plain(words: &[String]) -> Result<(), Error> {
-    match words.iter().find(|word| {
-        word.is_empty()
-            || !word
-                .bytes()
-                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
-    }) {
-        Some(word) => Err(Error::GrammarShape {
-            language: "sql".to_owned(),
-            subject: word.clone(),
-            detail: "unhandled alternative",
-        }),
-        None => Ok(()),
-    }
+    words
+        .iter()
+        .find(|word| {
+            word.is_empty()
+                || !word
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
+        })
+        .map_or(Ok(()), |word| {
+            Err(Error::GrammarShape {
+                language: "sql".to_owned(),
+                subject: word.clone(),
+                detail: "unhandled alternative",
+            })
+        })
 }
 
 /// The variant suffix of a function category, such as `Datetime` for

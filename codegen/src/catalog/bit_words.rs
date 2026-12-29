@@ -256,10 +256,9 @@ fn collect_bit_words<'a>(
         else {
             continue;
         };
-        let (is_folded, body) = match rest.strip_prefix("?i:") {
-            Some(inner) => (true, inner),
-            None => (false, rest),
-        };
+        let (is_folded, body) = rest
+            .strip_prefix("?i:")
+            .map_or((false, rest), |inner| (true, inner));
         let bit_index = patterns.len();
         if bit_index >= 64 {
             return Err(Error::BoundsExceeded {

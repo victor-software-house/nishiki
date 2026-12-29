@@ -172,23 +172,26 @@ pub(super) fn write_end_halt(
         return Ok(());
     };
     let mut missing: Option<String> = None;
+    let entries: Vec<(_, Option<u8>)> = order
+        .iter()
+        .filter_map(|&idx| Some((tables.rules.get(idx)?, backrefs.get(idx).copied().flatten())))
+        .collect();
     let arms = build_arms(
         "Self",
-        order,
-        |&idx| tables.rules[idx].id.as_str(),
+        &entries,
+        |(rule, _)| rule.id.as_str(),
         |_| None,
-        |_, &idx, buf| {
-            let rule = &tables.rules[idx];
+        |_, &(rule, backref), buf| {
             if rule.end.is_none()
-                || resolve_rule_gen_embed(rule, spec.embeds, Includes::after(backrefs[idx]))
-                    .is_none()
+                || resolve_rule_gen_embed(rule, spec.embeds, Includes::after(backref)).is_none()
             {
                 buf.push_str(halts.otherwise);
                 return;
             }
             let end_regex = rule
                 .end
-                .map_or("", |end_idx| tables.patterns[end_idx].regex.as_str());
+                .and_then(|end_idx| tables.patterns.get(end_idx))
+                .map_or("", |pattern| pattern.regex.as_str());
             if let Some(&(_, path)) = halts
                 .by
                 .iter()

@@ -19,7 +19,7 @@ fn the_names_drop_the_posix_prefix_and_sort() {
 /// Two sets with one name are refused.
 #[test]
 fn two_sets_with_one_name_are_refused() {
-    assert!(names(["alpha", "posix_alpha"].into_iter()).is_err());
+    let _ = names(["alpha", "posix_alpha"].into_iter()).unwrap_err();
 }
 
 /// A table is named for its set's key, in upper case.

@@ -406,14 +406,29 @@ fn preprocess_blade(grammar: &mut Value) -> Result<(), Error> {
         .iter()
         .position(|node| node.get("begin").is_some() && node.get("end").is_none())
         .ok_or_else(|| Error::Shape("blade: missing end-less begin in support".to_owned()))?;
-    let mut construct_node = support_list[construct].clone();
+    let (head_slice, after_head) =
+        support_list
+            .split_at_checked(construct)
+            .ok_or_else(|| Error::BoundsExceeded {
+                context: "blade".to_owned(),
+                what: "support construct index out of bounds",
+                actual: construct,
+                limit: support_list.len(),
+            })?;
+    let (construct_ref, after_construct) = after_head
+        .split_first()
+        .ok_or_else(|| Error::Shape("blade: missing end-less begin in support".to_owned()))?;
+    let (output_ref, tail_slice) = after_construct
+        .split_first()
+        .ok_or_else(|| Error::Shape("blade: missing support output after construct".to_owned()))?;
+    let mut construct_node = construct_ref.clone();
     construct_node
         .as_object_mut()
         .ok_or_else(|| Error::Shape("blade: support construct is not an object".to_owned()))?
         .insert("end".to_owned(), Value::String("\u{FFFF}".to_owned()));
-    let head = support_list[..construct].to_vec();
-    let output = support_list[construct + 1..construct + 2].to_vec();
-    let tail = support_list[construct + 2..].to_vec();
+    let head = head_slice.to_vec();
+    let output = vec![output_ref.clone()];
+    let tail = tail_slice.to_vec();
     repo.insert(
         "support".to_owned(),
         json!({
@@ -511,7 +526,8 @@ fn build_end_halts(
         } else {
             let end_regex = rule
                 .end
-                .map_or("", |idx| tables.patterns[idx].regex.as_str());
+                .and_then(|idx| tables.patterns.get(idx))
+                .map_or("", |p| p.regex.as_str());
             let label = heredoc_end_label(end_regex).ok_or_else(|| Error::GrammarShape {
                 language: spec.tables.language.to_owned(),
                 subject: rule.id.clone(),

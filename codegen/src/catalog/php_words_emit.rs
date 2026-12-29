@@ -46,7 +46,7 @@ pub(super) fn extra_after_patterns(tables: &Tables, plan: &PhpWordPlan) -> Resul
         .flat_map(|t| {
             t.pattern_indices
                 .iter()
-                .map(|&idx| tables.patterns[idx].id.as_str())
+                .filter_map(|&idx| tables.patterns.get(idx).map(|p| p.id.as_str()))
         })
         .collect();
     let table_meta: Vec<PhpTableMeta<'_>> = plan
@@ -59,7 +59,7 @@ pub(super) fn extra_after_patterns(tables: &Tables, plan: &PhpWordPlan) -> Resul
             let ids: Vec<&str> = table
                 .pattern_indices
                 .iter()
-                .map(|&idx| tables.patterns[idx].id.as_str())
+                .filter_map(|&idx| tables.patterns.get(idx).map(|p| p.id.as_str()))
                 .collect();
             let inline_len: usize =
                 ids.iter().map(|id| 9 + id.len()).sum::<usize>() + count.saturating_sub(1) * 2;
@@ -97,19 +97,21 @@ pub(super) fn extra_after_patterns(tables: &Tables, plan: &PhpWordPlan) -> Resul
 
 /// Appends `impl Pattern { pub(crate) fn words(self) -> Option<...> }`.
 fn write_pattern_words_fn(out: &mut String, tables: &Tables, plan: &PhpWordPlan) {
-    let arms = build_arms(
-        "Self",
-        &tables.patterns,
-        |p| p.id.as_str(),
-        |_| None,
-        |idx, _, buf| match plan.by_pattern.get(&idx) {
-            Some(&(table_idx, slot)) => {
-                let name = plan.tables[table_idx].spec.name;
-                let _ = write!(buf, "Some((super::words::Table::{name}, {slot}))");
-            }
-            None => buf.push_str("None"),
-        },
-    );
+    let arms =
+        build_arms(
+            "Self",
+            &tables.patterns,
+            |p| p.id.as_str(),
+            |_| None,
+            |idx, _, buf| match plan.by_pattern.get(&idx).and_then(|&(table_idx, slot)| {
+                plan.tables.get(table_idx).map(|t| (t.spec.name, slot))
+            }) {
+                Some((name, slot)) => {
+                    let _ = write!(buf, "Some((super::words::Table::{name}, {slot}))");
+                }
+                None => buf.push_str("None"),
+            },
+        );
     out.push_str("impl Pattern {\n");
     write_match_method(
         out,

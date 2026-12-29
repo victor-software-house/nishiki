@@ -195,12 +195,11 @@ pub(super) fn write_one_blank(out: &mut String, tables: &Tables, backref: Backre
                     out.push('\n');
                     line.clear();
                     line.push_str("                | Self::");
-                    line.push_str(id);
                 } else {
                     line.push_str(sep);
                     line.push_str("Self::");
-                    line.push_str(id);
                 }
+                line.push_str(id);
             }
             out.push_str(&line);
             write_indented(
@@ -272,11 +271,22 @@ pub(super) fn write_groups_assert(
 ) -> Result<(), Error> {
     let include_nested = matches!(
         spec.nested,
-        NestedCaptures::Rule | NestedCaptures::RuleAlias | NestedCaptures::RuleOrIncluded { .. }
+        NestedCaptures::Rule
+            | NestedCaptures::RuleAlias
+            | NestedCaptures::RuleOrIncluded {
+                nested_enum: _,
+                included_variants: _
+            }
     );
     let include_hand = matches!(
         spec.nested,
-        NestedCaptures::Hand { .. } | NestedCaptures::RuleOrIncluded { .. }
+        NestedCaptures::Hand {
+            variants: _,
+            collect_child_scopes: _
+        } | NestedCaptures::RuleOrIncluded {
+            nested_enum: _,
+            included_variants: _
+        }
     );
     let pattern_max = tables
         .patterns
