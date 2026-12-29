@@ -93,6 +93,7 @@ const handLexed = new Map([
   ["javascript", "TypeScript"],
   ["jinja", "Jinja"],
   ["json", "JSON"],
+  ["json5", "JSON5"],
   ["jsonc", "JSON"],
   ["jsonl", "JSON"],
   ["jsx", "TypeScript"],

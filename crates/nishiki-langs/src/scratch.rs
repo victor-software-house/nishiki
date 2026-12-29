@@ -69,6 +69,8 @@ use crate::html;
 use crate::java;
 #[cfg(feature = "lang-jinja")]
 use crate::jinja;
+#[cfg(feature = "lang-json5")]
+use crate::json5;
 #[cfg(feature = "lang-julia")]
 use crate::julia;
 #[cfg(feature = "lang-kotlin")]
@@ -262,6 +264,11 @@ pub struct Scratches {
     /// It is boxed and allocated by the first Jinja line, as Haskell's is.
     #[cfg(feature = "lang-jinja")]
     pub(crate) jinja: Option<Box<jinja::Scratch>>,
+    /// The JSON5 lexer's, for JSON5 documents and Vue `<i18n lang="json5">`
+    /// blocks.
+    /// It is boxed and allocated by the first JSON5 line, as Julia's is.
+    #[cfg(feature = "lang-json5")]
+    pub(crate) json5: Option<Box<json5::Scratch>>,
     /// The Julia lexer's, for Julia documents and Markdown Julia fences.
     /// It is boxed and allocated by the first Julia line, as GraphQL's is.
     #[cfg(feature = "lang-julia")]

@@ -547,7 +547,22 @@ T 12 text.html.vue meta.tag-stuff meta.attribute.lang.html string.quoted.double.
 T 17 text.html.vue meta.tag-stuff meta.attribute.lang.html string.quoted.double.html
 T 18 text.html.vue meta.tag-stuff meta.attribute.lang.html string.quoted.double.html punctuation.definition.string.end.html
 T 19 text.html.vue meta.tag-stuff punctuation.definition.tag.end.html.vue
-T 35 text.html.vue
+T 20 text.html.vue source.json5 meta.structure.dictionary.json5 punctuation.definition.dictionary.begin.json5
+T 21 text.html.vue source.json5 meta.structure.dictionary.json5
+T 22 text.html.vue source.json5 meta.structure.dictionary.json5 string.key.json5
+T 23 text.html.vue source.json5 meta.structure.dictionary.json5 string.key.json5
+T 24 text.html.vue source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.key-value.json5
+T 25 text.html.vue source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 26 text.html.vue source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.dictionary.json5 punctuation.definition.dictionary.begin.json5
+T 27 text.html.vue source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.dictionary.json5
+T 28 text.html.vue source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.dictionary.json5 string.key.json5
+T 29 text.html.vue source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.key-value.json5
+T 30 text.html.vue source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 31 text.html.vue source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 constant.dec.numeric.json5
+T 32 text.html.vue source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 33 text.html.vue source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.dictionary.json5 punctuation.definition.dictionary.end.json5
+T 34 text.html.vue source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 35 text.html.vue source.json5 meta.structure.dictionary.json5 punctuation.definition.dictionary.end.json5
 T 37 text.html.vue punctuation.definition.tag.begin.html.vue
 T 41 text.html.vue entity.name.tag.i18n.html.vue
 T 42 text.html.vue punctuation.definition.tag.end.html.vue

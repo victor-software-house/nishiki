@@ -168,6 +168,7 @@ run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features lang-javascript
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-jinja
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-json
+run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-json5
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-jsx
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-julia
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-kotlin

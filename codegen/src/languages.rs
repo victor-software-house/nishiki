@@ -22,6 +22,7 @@ pub(crate) mod haskell;
 pub(crate) mod hlsl;
 pub(crate) mod java;
 pub(crate) mod jinja;
+pub(crate) mod json5;
 pub(crate) mod julia;
 pub(crate) mod kotlin;
 pub(crate) mod latex;

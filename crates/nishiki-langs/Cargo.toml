@@ -59,6 +59,7 @@ all = [
   "lang-javascript",
   "lang-jinja",
   "lang-json",
+  "lang-json5",
   "lang-jsx",
   "lang-julia",
   "lang-kotlin",
@@ -428,6 +429,14 @@ lang-json = [
   "_frame-rules",
   "_test-scopes",
   "_stopped-halt",
+]
+lang-json5 = [
+  "_hand-lexers",
+  "_scope-table",
+  "_rule-tables",
+  "_classes",
+  "_stopped-halt",
+  "_test-leaves",
 ]
 lang-jsx = [
   "_hand-lexers",

@@ -1,0 +1,58 @@
+// Single-line comment
+/**
+ * Documentation block comment
+ */
+/* Regular block comment
+   spanning multiple lines */
+/**/
+{
+  // Unquoted, single-quoted, and double-quoted keys
+  unquoted_key-1: true,
+  'single-key': false,
+  "double-key": null,
+
+  // Constants and signed infinities
+  posInf: Infinity,
+  negInf: -Infinity,
+  doubleNegInf: --Infinity,
+  notANumber: NaN,
+  negNaN: -NaN,
+
+  // Hexadecimal and decimal numbers (including grammar quirks)
+  hexBasic: 0xdecaf,
+  hexUpperAndBracket: 0x09AF_a,
+  hexEmpty: 0x,
+  decZero: 0,
+  decInt: 42,
+  decPlus: +12,
+  decMinus: -3.14,
+  decLeadingDot: .5,
+  decExpLower: 1.25e+10,
+  decExpUpper: 2E-4,
+
+  // Single-quoted and double-quoted strings with valid and invalid escapes
+  singleValid: 'escapes: \" \/ \\ \b \f \n \r \t \u0041',
+  singleInvalid: 'bad: \x \q',
+  doubleValid: "escapes: \" \/ \\ \b \f \n \r \t \u00ff",
+  doubleInvalid: "bad: \x \z",
+
+  // Arrays with comments, trailing commas, nested values, and stray tokens
+  array: [
+    // item comment
+    /** doc */
+    /* block */
+    1,
+    [true, false],
+    { nested: 'ok' },
+    1 @ 2,
+  ],
+
+  // Stray token inside an object value before comma
+  badValue: 1 @,
+
+  // Stray token inside an object before closing brace
+  @
+
+  // Last property ending right before closing brace (zero-width end)
+  last: 'done'
+}

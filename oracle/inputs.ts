@@ -48,6 +48,7 @@ import iniCoverage from "./inputs/ini-coverage.ini" with { type: "text" };
 import javaCoverage from "./inputs/java-coverage.java" with { type: "text" };
 import jinjaCoverage from "./inputs/jinja-coverage.jinja" with { type: "text" };
 import jsonCoverage from "./inputs/json-coverage.json" with { type: "text" };
+import json5Coverage from "./inputs/json5-coverage.json5" with { type: "text" };
 import jsoncCoverage from "./inputs/jsonc-coverage.jsonc" with { type: "text" };
 import jsonlCoverage from "./inputs/jsonl-coverage.jsonl" with { type: "text" };
 import juliaCoverage from "./inputs/julia-coverage.jl" with { type: "text" };
@@ -1633,6 +1634,7 @@ export const inputs: Input[] = [
   },
   { lang: "json", name: "vue-package", url: `${vue}/package.json` },
   { lang: "json", name: "zod-package", url: `${zod}/packages/zod/package.json` },
+  { lang: "json5", name: "coverage", text: json5Coverage },
   { lang: "jsonc", name: "coverage", text: jsoncCoverage },
   { lang: "jsonc", name: "sample", url: `${samples}/jsonc.sample` },
   { lang: "jsonc", name: "vscode-launch", url: `${vscode}/.vscode/launch.json` },

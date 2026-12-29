@@ -148,6 +148,9 @@ tags! {
     /// JSON.
     #[cfg(feature = "lang-json")]
     JSON = 0x0500,
+    /// JSON5.
+    #[cfg(feature = "lang-json5")]
+    JSON5 = 0x5800,
     /// Julia.
     #[cfg(feature = "lang-julia")]
     JULIA = 0x3400,

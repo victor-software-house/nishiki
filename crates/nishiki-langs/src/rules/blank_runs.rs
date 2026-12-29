@@ -227,6 +227,16 @@ impl super::WideSpaceLookbehind for Jinja {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
+#[cfg(feature = "lang-json5")]
+pub(crate) const JSON5: bool = true;
+
+#[cfg(feature = "lang-json5")]
+use crate::json5::engine::Json5;
+#[cfg(feature = "lang-json5")]
+impl super::WideSpaceLookbehind for Json5 {
+    const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
+}
+
 #[cfg(feature = "lang-julia")]
 pub(crate) const JULIA: bool = true;
 

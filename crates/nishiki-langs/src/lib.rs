@@ -138,6 +138,8 @@ mod java;
 mod jinja;
 #[cfg(feature = "lang-json")]
 mod json;
+#[cfg(feature = "lang-json5")]
+mod json5;
 #[cfg(feature = "lang-julia")]
 mod julia;
 #[cfg(feature = "lang-kotlin")]

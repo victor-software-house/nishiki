@@ -122,6 +122,8 @@ tables! {
     JINJA = jinja;
     #[cfg(feature = "lang-json")]
     JSON = json;
+    #[cfg(feature = "lang-json5")]
+    JSON5 = json5;
     #[cfg(feature = "lang-julia")]
     JULIA = julia;
     #[cfg(feature = "lang-kotlin")]

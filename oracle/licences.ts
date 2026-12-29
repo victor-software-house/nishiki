@@ -225,6 +225,12 @@ export const allowed: Record<string, Allowed> = {
     licence: "MIT",
     file: "LICENSE",
   },
+  json5: {
+    bundled: "mrmlnc/vscode-json5@e884b89929103ff009322c393080ff45a4544e88",
+    origin: "mrmlnc/vscode-json5",
+    licence: "MIT",
+    file: "LICENSE",
+  },
   jsonc: {
     bundled: "microsoft/vscode@0adddd82816db666c52038e8277312dc55da2756",
     origin: "microsoft/vscode-JSON.tmLanguage",
