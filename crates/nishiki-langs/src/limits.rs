@@ -5,7 +5,15 @@
 pub(crate) use nishiki_core::__internal::limits::Steps;
 #[cfg(feature = "_language")]
 pub(crate) use nishiki_core::Limit;
-#[cfg(any(feature = "_rule-engine", all(test, feature = "lang-markdown"),))]
+#[cfg(any(
+    feature = "_rule-engine",
+    feature = "lang-javascript",
+    feature = "lang-jsx",
+    feature = "lang-rust",
+    feature = "lang-tsx",
+    feature = "lang-typescript",
+    all(test, feature = "lang-markdown"),
+))]
 pub(crate) use nishiki_core::Limits;
 pub(crate) use nishiki_core::{__internal::limits::Finished, LineReport};
 
