@@ -85,7 +85,7 @@ const DEFAULT_STYLE_ELEMENT_ID = "nishiki-highlight-styles";
 let nextElementId = 0;
 const elementNamespaces = new WeakMap<
   Element,
-  { readonly prefix: string; readonly styleElementId: string }
+  { readonly prefix: string; readonly styleElementId: string; readonly doc: Document | null }
 >();
 
 function getHighlightRegistry(): HighlightRegistryLike | undefined {
@@ -273,36 +273,66 @@ function upsertStyleElement(doc: Document, id: string, cssText: string): void {
   styleEl.textContent = cssText;
 }
 
-const styleElementRefs = new Map<string, number>();
+const styleSheetsByDoc = new WeakMap<Document, Map<string, Map<string, string>>>();
 
-function retainStyleElementId(styleElementId: string): void {
-  styleElementRefs.set(styleElementId, (styleElementRefs.get(styleElementId) ?? 0) + 1);
+function setOwnerStylesheet(
+  doc: Document,
+  styleElementId: string,
+  ownerKey: string,
+  cssText: string,
+): void {
+  let byId = styleSheetsByDoc.get(doc);
+  if (byId === undefined) {
+    byId = new Map<string, Map<string, string>>();
+    styleSheetsByDoc.set(doc, byId);
+  }
+  let owners = byId.get(styleElementId);
+  if (owners === undefined) {
+    owners = new Map<string, string>();
+    byId.set(styleElementId, owners);
+  }
+  owners.set(ownerKey, cssText);
+  const combined = [...owners.values()].filter((s) => s.length > 0).join("\n");
+  upsertStyleElement(doc, styleElementId, combined);
 }
 
-function releaseStyleElementId(styleElementId: string, doc: Document | null): void {
-  const next = (styleElementRefs.get(styleElementId) ?? 0) - 1;
-  if (next > 0) {
-    styleElementRefs.set(styleElementId, next);
+function removeOwnerStylesheet(
+  doc: Document | null,
+  styleElementId: string,
+  ownerKey: string,
+): void {
+  if (doc === null) {
     return;
   }
-  styleElementRefs.delete(styleElementId);
-  if (doc !== null) {
-    const styleEl = doc.getElementById(styleElementId);
-    if (styleEl !== null && typeof styleEl.remove === "function") {
-      styleEl.remove();
-    }
+  const byId = styleSheetsByDoc.get(doc);
+  const owners = byId?.get(styleElementId);
+  if (owners === undefined) {
+    return;
+  }
+  owners.delete(ownerKey);
+  if (owners.size > 0) {
+    const combined = [...owners.values()].filter((s) => s.length > 0).join("\n");
+    upsertStyleElement(doc, styleElementId, combined);
+    return;
+  }
+  byId?.delete(styleElementId);
+  const styleEl = doc.getElementById(styleElementId);
+  if (styleEl !== null && typeof styleEl.remove === "function") {
+    styleEl.remove();
   }
 }
 
 function resolveElementNamespace(
   element: Element,
   options: HighlightElementOptions,
-): { readonly prefix: string; readonly styleElementId: string } {
+): { readonly prefix: string; readonly styleElementId: string; readonly doc: Document | null } {
+  const doc = options.document ?? element.ownerDocument;
   const existing = elementNamespaces.get(element);
   if (
     existing !== undefined &&
     options.prefix === undefined &&
-    options.styleElementId === undefined
+    options.styleElementId === undefined &&
+    existing.doc === doc
   ) {
     return existing;
   }
@@ -314,34 +344,34 @@ function resolveElementNamespace(
     prefix: options.prefix ?? existing?.prefix ?? `${DEFAULT_PREFIX}-${id}`,
     styleElementId:
       options.styleElementId ?? existing?.styleElementId ?? `${DEFAULT_STYLE_ELEMENT_ID}-${id}`,
+    doc,
   };
   if (existing !== undefined && existing.prefix !== ns.prefix) {
     clearHighlights(`${existing.prefix}-`);
   }
-  if (existing === undefined) {
-    retainStyleElementId(ns.styleElementId);
-  } else if (existing.styleElementId !== ns.styleElementId) {
-    retainStyleElementId(ns.styleElementId);
-    releaseStyleElementId(existing.styleElementId, options.document ?? element.ownerDocument);
+  if (
+    existing !== undefined &&
+    (existing.styleElementId !== ns.styleElementId ||
+      existing.prefix !== ns.prefix ||
+      existing.doc !== ns.doc)
+  ) {
+    removeOwnerStylesheet(existing.doc, existing.styleElementId, existing.prefix);
   }
   elementNamespaces.set(element, ns);
   return ns;
 }
 
 /**
- * Releases the `CSS.highlights` entries, `<style>` element, and cached
+ * Releases the `CSS.highlights` entries, `<style>` rules, and cached
  * namespace owned by `element`.
  */
-export function disposeHighlightedElement(
-  element: Element,
-  doc: Document | null = element.ownerDocument,
-): void {
+export function disposeHighlightedElement(element: Element, doc: Document | null = null): void {
   const ns = elementNamespaces.get(element);
   if (ns === undefined) {
     return;
   }
   clearHighlights(`${ns.prefix}-`);
-  releaseStyleElementId(ns.styleElementId, doc);
+  removeOwnerStylesheet(doc ?? ns.doc ?? element.ownerDocument, ns.styleElementId, ns.prefix);
   elementNamespaces.delete(element);
 }
 
@@ -373,7 +403,7 @@ export function highlightElement(
     };
   }
 
-  const { prefix, styleElementId } = resolveElementNamespace(element, options);
+  const { prefix, styleElementId, doc } = resolveElementNamespace(element, options);
   clearHighlights(`${prefix}-`);
 
   const langId = options.highlighter.resolveLangId(options.lang);
@@ -422,9 +452,8 @@ export function highlightElement(
     highlightNames.push(group.name);
   }
 
-  const doc = options.document ?? element.ownerDocument;
   if (doc !== null) {
-    upsertStyleElement(doc, styleElementId, stylesheet);
+    setOwnerStylesheet(doc, styleElementId, prefix, stylesheet);
   }
 
   return {
