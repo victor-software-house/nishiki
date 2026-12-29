@@ -10,7 +10,7 @@ const EXPECTED_FONTS = [
 ] as const;
 
 test.describe("nishiki shore web workbench", () => {
-	test.use({ reducedMotion: "reduce" });
+	test.use({ contextOptions: { reducedMotion: "reduce" } });
 
 	test("preserves the /8/ visual, font, audio, scene, and tab baseline on desktop", async ({
 		page,

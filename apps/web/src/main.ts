@@ -406,10 +406,14 @@ install.addEventListener("click", () => {
 		try {
 			await navigator.clipboard.writeText("cargo add nishiki");
 		} catch {
+			install.dataset["error"] = "";
+			install.title = "Copy failed";
 			write($(".sr", install), "Copy failed");
 			clearTimeout(copied);
 			copied = window.setTimeout(() => {
 				delete install.dataset["on"];
+				delete install.dataset["error"];
+				install.removeAttribute("title");
 				write($(".sr", install), "");
 			}, 1600);
 			return;
