@@ -282,7 +282,7 @@ function showTab(tab: Tab, before?: Tab): void {
 		playground.open();
 	}
 	if (before === "stream") {
-		playingBefore = stream.reading?.playing === true || stream.reading?.done === true;
+		playingBefore = stream.reading?.playing === true;
 		stream.pause();
 	}
 	if (tab === "stream" && before && playingBefore) {
@@ -407,6 +407,11 @@ install.addEventListener("click", () => {
 			await navigator.clipboard.writeText("cargo add nishiki");
 		} catch {
 			write($(".sr", install), "Copy failed");
+			clearTimeout(copied);
+			copied = window.setTimeout(() => {
+				delete install.dataset["on"];
+				write($(".sr", install), "");
+			}, 1600);
 			return;
 		}
 		install.dataset["on"] = "";

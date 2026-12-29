@@ -80,7 +80,12 @@ class Sound {
 			}
 		});
 		// After a reload some browsers let a page that was already heard go on by itself. Others wait for a gesture again.
-		const heard = sessionStorage.getItem(HEARD);
+		let heard: string | null = null;
+		try {
+			heard = sessionStorage.getItem(HEARD);
+		} catch {
+			// Ignore blocked storage.
+		}
 		if (heard !== null && heard !== "") {
 			this.wake();
 		}

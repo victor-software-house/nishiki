@@ -273,8 +273,14 @@ export function menu(trigger: HTMLElement, spec: MenuSpec): { readonly toggle: (
 						'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
 					),
 				];
-				const edge = event.shiftKey ? focusables[0] : focusables.at(-1);
-				if (focusables.length === 0 || document.activeElement === edge) {
+				const current = document.activeElement;
+				const side = event.shiftKey
+					? Node.DOCUMENT_POSITION_PRECEDING
+					: Node.DOCUMENT_POSITION_FOLLOWING;
+				const hasNext =
+					current !== null &&
+					focusables.some((el) => (current.compareDocumentPosition(el) & side) !== 0);
+				if (!hasNext) {
 					close(false);
 				}
 				return;

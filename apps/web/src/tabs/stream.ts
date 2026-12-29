@@ -253,10 +253,13 @@ export function streamTab(stream: Stream): void {
 		const share = r.ms / r.totalMs;
 		timeline.style.setProperty("--played", share.toFixed(5));
 		const running = r.playing && !r.done;
+		const lit = running || (dragging && resume);
+		if (play.hasAttribute("data-on") !== lit) {
+			play.toggleAttribute("data-on", lit);
+		}
 		if (running !== playing || play.dataset["set"] === undefined) {
 			playing = running;
 			play.dataset["set"] = "1";
-			play.toggleAttribute("data-on", running || (dragging && resume));
 			play.setAttribute("aria-label", running ? "Pause" : "Play");
 			play.title = running ? "Pause (Space)" : "Play (Space)";
 			document.documentElement.toggleAttribute("data-running", running);

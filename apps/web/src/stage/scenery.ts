@@ -310,6 +310,9 @@ export class Scenery {
 				}))
 				.catch((error: unknown) => {
 					this.pictures.delete(key);
+					if (this.asked === key) {
+						this.asked = "";
+					}
 					throw error;
 				});
 			this.pictures.set(key, loading);
