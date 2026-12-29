@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "paths": {
+      "@victor-software-house/nishiki": ["../nishiki/dist/index.d.ts"],
+      "@victor-software-house/nishiki/*": ["../nishiki/dist/*.d.ts"]
+    }
+  },
+  "include": ["src"],
+  "exclude": ["src/__tests__", "dist"]
+}

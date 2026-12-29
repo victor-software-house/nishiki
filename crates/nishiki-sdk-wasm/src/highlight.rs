@@ -1,8 +1,11 @@
 //! Language and theme registries, packed token highlighting, HTML rendering,
 //! and language detection.
 
+use std::fmt::Write as _;
+
 use nishiki::{
-    Color, Detector, Highlighter, Language, State, Syntax, Theme, Token, grammars, themes,
+    Color, Detector, Highlighter, HtmlRenderer, Language, Limit, State, Syntax, Theme, Token,
+    grammars, themes,
 };
 
 use crate::{
@@ -50,6 +53,30 @@ fn builtin_lang_id(name: &str) -> Option<u32> {
         })
 }
 
+fn next_line_bounds(bytes: &[u8], line_start: usize) -> (usize, usize) {
+    let rest = bytes.get(line_start..).unwrap_or_default();
+    rest.iter().position(|&b| b == b'\n').map_or_else(
+        || {
+            let abs_end = bytes.len();
+            let end = if abs_end > line_start && bytes.get(abs_end - 1) == Some(&b'\r') {
+                abs_end - 1
+            } else {
+                abs_end
+            };
+            (end, abs_end)
+        },
+        |rel_nl| {
+            let abs_nl = line_start + rel_nl;
+            let end = if abs_nl > line_start && bytes.get(abs_nl - 1) == Some(&b'\r') {
+                abs_nl - 1
+            } else {
+                abs_nl
+            };
+            (end, abs_nl + 1)
+        },
+    )
+}
+
 fn lex_into_packed<S: Syntax>(
     highlighter: &mut Highlighter<S>,
     theme: &Theme,
@@ -70,34 +97,15 @@ fn lex_into_packed<S: Syntax>(
     let bytes = text.as_bytes();
     let mut state = State::default();
     let mut line_start = 0_usize;
+    let mut arena_exhausted = false;
 
     while line_start < bytes.len() {
-        let rest = bytes.get(line_start..).unwrap_or_default();
-        let (line_end, next_start) = rest.iter().position(|&b| b == b'\n').map_or_else(
-            || {
-                let abs_end = bytes.len();
-                let end = if abs_end > line_start && bytes.get(abs_end - 1) == Some(&b'\r') {
-                    abs_end - 1
-                } else {
-                    abs_end
-                };
-                (end, abs_end)
-            },
-            |rel_nl| {
-                let abs_nl = line_start + rel_nl;
-                let end = if abs_nl > line_start && bytes.get(abs_nl - 1) == Some(&b'\r') {
-                    abs_nl - 1
-                } else {
-                    abs_nl
-                };
-                (end, abs_nl + 1)
-            },
-        );
-
+        let (line_end, next_start) = next_line_bounds(bytes, line_start);
         line_offsets_u32.push(to_u32(line_start));
         let line_text = text.get(line_start..line_end).unwrap_or_default();
         line_tokens.clear();
-        let _ = highlighter.line(line_text, &mut state, line_tokens);
+        let report = highlighter.line(line_text, &mut state, line_tokens);
+        arena_exhausted |= report.reached(Limit::Nodes) || report.reached(Limit::EndPatterns);
 
         let mut tok_start = 0_usize;
         for token in line_tokens.iter() {
@@ -110,12 +118,14 @@ fn lex_into_packed<S: Syntax>(
             } else {
                 0
             };
+            let bg_rgba = if has_bg != 0 { pack_color(style.background) } else { 0 };
             let style_flags = u32::from(style.font.bits()) | has_bg;
             tokens_u32.extend([
                 to_u32(line_start.saturating_add(tok_start)),
                 to_u32(line_start.saturating_add(tok_end)),
                 fg_rgba,
                 style_flags,
+                bg_rgba,
             ]);
             tok_start = tok_end;
         }
@@ -123,7 +133,71 @@ fn lex_into_packed<S: Syntax>(
         line_start = next_start;
     }
 
+    if arena_exhausted {
+        *highlighter = Highlighter::with_lexer(highlighter.lexer(), highlighter.limits());
+    }
+
     tokens_u32.len() / TOKEN_STRIDE
+}
+
+fn render_html_checked<S: Syntax>(
+    renderer: &mut HtmlRenderer,
+    highlighter: &mut Highlighter<S>,
+    theme: &Theme,
+    text: &str,
+    line_tokens: &mut Vec<Token>,
+    out: &mut String,
+) {
+    out.clear();
+    let defaults = theme.defaults();
+    out.push_str(r#"<pre class="shiki" style="background-color:"#);
+    if let Some(css) = theme.background_css(defaults) {
+        escape_attr_into(css, out);
+    } else {
+        let _ = write!(out, "{}", defaults.background);
+    }
+    out.push_str(";color:");
+    if let Some(css) = theme.foreground_css(defaults) {
+        escape_attr_into(css, out);
+    } else {
+        let _ = write!(out, "{}", defaults.foreground);
+    }
+    out.push_str(r#""><code>"#);
+    let bytes = text.as_bytes();
+    let trailing_nl = text.ends_with('\n');
+    let mut state = State::default();
+    let mut line_start = 0_usize;
+    let mut arena_exhausted = false;
+
+    while line_start < bytes.len() {
+        let (line_end, next_start) = next_line_bounds(bytes, line_start);
+        let line_text = text.get(line_start..line_end).unwrap_or_default();
+        line_tokens.clear();
+        let report = highlighter.line(line_text, &mut state, line_tokens);
+        arena_exhausted |= report.reached(Limit::Nodes) || report.reached(Limit::EndPatterns);
+        renderer.render_line_into(line_text, line_tokens, highlighter, theme, out);
+        if next_start < bytes.len() || trailing_nl {
+            out.push('\n');
+        }
+        line_start = next_start;
+    }
+
+    out.push_str("</code></pre>");
+    if arena_exhausted {
+        *highlighter = Highlighter::with_lexer(highlighter.lexer(), highlighter.limits());
+    }
+}
+
+fn escape_attr_into(value: &str, out: &mut String) {
+    for ch in value.chars() {
+        match ch {
+            '&' => out.push_str("&amp;"),
+            '"' => out.push_str("&quot;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            _ => out.push(ch),
+        }
+    }
 }
 
 impl SdkEngine {
@@ -163,19 +237,31 @@ impl SdkEngine {
 
     /// Detects the language of `filename` and `content`, returning its `u32`
     /// ID or [`NOT_FOUND`].
+    ///
+    /// When `filename` maps to a language ID not registered in this engine,
+    /// falls back to content-only detection (shebang, modeline, and content
+    /// classifier).
     #[must_use]
     pub fn detect_lang(&self, filename: Option<&str>, content: &str) -> u32 {
-        let Some(hit) = Detector::new().detect(filename, content) else {
-            return NOT_FOUND;
-        };
-        self.lang_id(hit.language)
+        let detector = Detector::new();
+        detector
+            .detect(filename, content)
+            .map(|hit| self.lang_id(hit.language))
+            .filter(|&id| id != NOT_FOUND)
+            .or_else(|| {
+                filename
+                    .and_then(|_| detector.detect(None, content))
+                    .map(|hit| self.lang_id(hit.language))
+                    .filter(|&id| id != NOT_FOUND)
+            })
+            .unwrap_or(NOT_FOUND)
     }
 
     /// Highlights `text` into packed `u32` token records and line offsets.
     ///
-    /// Each token writes `4` `u32` words:
-    /// `[byte_start, byte_end, fg_rgba, style_flags]`, where byte offsets are
-    /// document-relative UTF-8 offsets.
+    /// Each token writes `5` `u32` words:
+    /// `[byte_start, byte_end, fg_rgba, style_flags, bg_rgba]`, where byte
+    /// offsets are document-relative UTF-8 offsets.
     /// Returns the token count (`0` when `lang_id` or `theme_id` is invalid).
     pub fn highlight_tokens(&mut self, lang_id: u32, theme_id: u32, text: &str) -> usize {
         let ready = self
@@ -216,11 +302,12 @@ impl SdkEngine {
             .filter(|_| self.ensure_highlighter(lang_id));
         match (ready, self.highlighters.get_mut(&lang_id)) {
             (Some(theme), Some(CachedHighlighter::Compiled(hl))) => {
-                self.html_scratch.clear();
-                self.html_renderer.highlight_with_highlighter_into(
-                    text,
+                render_html_checked(
+                    &mut self.html_renderer,
                     hl,
                     &theme,
+                    text,
+                    &mut self.line_tokens,
                     &mut self.html_scratch,
                 );
                 self.output_bytes.clear();
@@ -229,11 +316,12 @@ impl SdkEngine {
                 self.output_bytes.len()
             }
             (Some(theme), Some(CachedHighlighter::Grammar(hl))) => {
-                self.html_scratch.clear();
-                self.html_renderer.highlight_with_highlighter_into(
-                    text,
+                render_html_checked(
+                    &mut self.html_renderer,
                     hl,
                     &theme,
+                    text,
+                    &mut self.line_tokens,
                     &mut self.html_scratch,
                 );
                 self.output_bytes.clear();

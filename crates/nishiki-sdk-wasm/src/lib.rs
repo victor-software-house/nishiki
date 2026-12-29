@@ -26,7 +26,7 @@ pub use highlight::{
 pub use state::SdkEngine;
 
 /// Current binary ABI version returned by [`abi::nk_abi_version`].
-pub const ABI_VERSION: u32 = 1;
+pub const ABI_VERSION: u32 = 2;
 
 /// Sentinel ID returned when a language, theme, or registration fails.
 pub const NOT_FOUND: u32 = u32::MAX;
@@ -35,13 +35,13 @@ pub const NOT_FOUND: u32 = u32::MAX;
 pub const CUSTOM_ID_BASE: u32 = 0x8000_0000;
 
 /// Number of `u32` words per token record:
-/// `[byte_start, byte_end, fg_rgba, style_flags]`.
-pub const TOKEN_STRIDE: usize = 4;
+/// `[byte_start, byte_end, fg_rgba, style_flags, bg_rgba]`.
+pub const TOKEN_STRIDE: usize = 5;
 
 /// Number of `u32` words per diff line record:
 /// `[op, old_line, new_line, byte_start, byte_len, span_start_idx,
-/// span_count]`.
-pub const DIFF_LINE_STRIDE: usize = 7;
+/// span_count, old_byte_start, old_byte_len]`.
+pub const DIFF_LINE_STRIDE: usize = 9;
 
 /// Number of `u32` words per diff hunk record:
 /// `[old_start, old_count, new_start, new_count, line_start_idx, line_count]`.

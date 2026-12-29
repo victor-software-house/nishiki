@@ -177,8 +177,10 @@ fn materialize_lines(
                 old_idx += 1;
                 new_idx += 1;
                 stats.unchanged += 1;
-                let missing_newline = (!old_eof.is_present() && old_idx == old_lines.len())
-                    || (!new_eof.is_present() && new_idx == new_lines.len());
+                let missing_newline = !old_eof.is_present()
+                    && old_idx == old_lines.len()
+                    && !new_eof.is_present()
+                    && new_idx == new_lines.len();
                 lines.push(DiffLine {
                     op,
                     old_line: Some(old_idx),

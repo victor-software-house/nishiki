@@ -20,7 +20,7 @@ both=(
   oracle
   tests
 )
-readme_only=(apps crates mise-tasks)
+readme_only=(apps crates mise-tasks packages packages/nishiki packages/diffs)
 
 missing=()
 for dir in "${both[@]}" "${readme_only[@]}"; do

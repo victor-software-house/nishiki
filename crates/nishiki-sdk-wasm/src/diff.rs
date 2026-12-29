@@ -84,7 +84,7 @@ fn decode_options(flags: u32, context_lines: u32) -> DiffOptions {
 }
 
 /// Collects `(byte_start, byte_len)` for each line of `text`, matching
-/// `nishiki-diff`'s line splitting (stripping trailing `\n` and optional `\r`).
+/// `nishiki-diff`'s line splitting (stripping only `\n` and preserving `\r`).
 fn collect_line_spans(text: &str) -> Vec<(u32, u32)> {
     if text.is_empty() {
         return Vec::new();
@@ -95,21 +95,13 @@ fn collect_line_spans(text: &str) -> Vec<(u32, u32)> {
 
     for (idx, &byte) in bytes.iter().enumerate() {
         if byte == b'\n' {
-            let mut end = idx;
-            if end > start && bytes.get(end - 1) == Some(&b'\r') {
-                end -= 1;
-            }
-            spans.push((to_u32(start), to_u32(end.saturating_sub(start))));
+            spans.push((to_u32(start), to_u32(idx.saturating_sub(start))));
             start = idx + 1;
         }
     }
 
     if start < bytes.len() {
-        let mut end = bytes.len();
-        if end > start && bytes.get(end - 1) == Some(&b'\r') {
-            end -= 1;
-        }
-        spans.push((to_u32(start), to_u32(end.saturating_sub(start))));
+        spans.push((to_u32(start), to_u32(bytes.len().saturating_sub(start))));
     }
 
     spans
@@ -146,17 +138,36 @@ impl SdkEngine {
             let op_code = encode_op(line.op);
             let old_line = line.old_line.map_or(0, to_u32);
             let new_line = line.new_line.map_or(0, to_u32);
-            let (byte_start, byte_len) = match line.op {
-                EditOp::Delete => line
-                    .old_line
-                    .and_then(|n| n.checked_sub(1))
-                    .and_then(|idx| old_spans.get(idx).copied())
-                    .unwrap_or_else(|| (0, to_u32(line.text.len()))),
-                EditOp::Equal | EditOp::Insert | _ => line
-                    .new_line
-                    .and_then(|n| n.checked_sub(1))
-                    .and_then(|idx| new_spans.get(idx).copied())
-                    .unwrap_or_else(|| (0, to_u32(line.text.len()))),
+            let (byte_start, byte_len, old_byte_start, old_byte_len) = match line.op {
+                EditOp::Delete => {
+                    let (start, len) = line
+                        .old_line
+                        .and_then(|n| n.checked_sub(1))
+                        .and_then(|idx| old_spans.get(idx).copied())
+                        .unwrap_or_else(|| (0, to_u32(line.text.len())));
+                    (start, len, 0, 0)
+                }
+                EditOp::Equal => {
+                    let (new_start, new_len) = line
+                        .new_line
+                        .and_then(|n| n.checked_sub(1))
+                        .and_then(|idx| new_spans.get(idx).copied())
+                        .unwrap_or_else(|| (0, to_u32(line.text.len())));
+                    let (old_start, old_len) = line
+                        .old_line
+                        .and_then(|n| n.checked_sub(1))
+                        .and_then(|idx| old_spans.get(idx).copied())
+                        .unwrap_or((new_start, new_len));
+                    (new_start, new_len, old_start, old_len)
+                }
+                EditOp::Insert | _ => {
+                    let (start, len) = line
+                        .new_line
+                        .and_then(|n| n.checked_sub(1))
+                        .and_then(|idx| new_spans.get(idx).copied())
+                        .unwrap_or_else(|| (0, to_u32(line.text.len())));
+                    (start, len, 0, 0)
+                }
             };
             let span_start_idx = to_u32(self.diff_spans_u32.len() / 2);
             let span_count = to_u32(line.highlights.len());
@@ -172,6 +183,8 @@ impl SdkEngine {
                 byte_len,
                 span_start_idx,
                 span_count,
+                old_byte_start,
+                old_byte_len,
             ]);
         }
 

@@ -1,15 +1,18 @@
 //! Tests for `SdkEngine` in `nishiki-sdk-wasm`.
 
+use std::ptr;
+
 use indoc::indoc;
 use nishiki_sdk_wasm::{
     ABI_VERSION, CUSTOM_ID_BASE, DIFF_FLAG_ALGORITHM_MYERS, DIFF_FLAG_ALGORITHM_PATIENCE,
-    DIFF_FLAG_ENABLE_MOVES, DIFF_HUNK_STRIDE, DIFF_LINE_STRIDE, DIFF_MOVE_STRIDE, DIFF_SPAN_STRIDE,
-    NOT_FOUND, SdkEngine, TOKEN_STRIDE, abi::nk_abi_version,
+    DIFF_FLAG_ENABLE_MOVES, DIFF_FLAG_WHITESPACE_TRAILING, DIFF_HUNK_STRIDE, DIFF_LINE_STRIDE,
+    DIFF_MOVE_STRIDE, DIFF_SPAN_STRIDE, NOT_FOUND, STYLE_FLAG_HAS_BG, SdkEngine, TOKEN_STRIDE,
+    abi::{self, nk_abi_version},
 };
 use rstest::rstest;
 
 #[test]
-fn abi_version_is_one() {
+fn abi_version_matches_constant() {
     assert_eq!(
         nk_abi_version(),
         ABI_VERSION,
@@ -81,7 +84,7 @@ fn highlight_tokens_packs_offsets_colors_and_lines() {
     );
 
     let mut has_colored = false;
-    for &[start_u32, end_u32, fg, _flags] in engine.tokens().as_chunks::<TOKEN_STRIDE>().0 {
+    for &[start_u32, end_u32, fg, _flags, _bg] in engine.tokens().as_chunks::<TOKEN_STRIDE>().0 {
         let start = usize::try_from(start_u32).unwrap_or(usize::MAX);
         let end = usize::try_from(end_u32).unwrap_or(usize::MAX);
         assert!(start <= end, "token start must not exceed token end");
@@ -137,6 +140,17 @@ fn detect_lang_from_filename_and_shebang() {
         engine.lang_id("python"),
         "shebang detection should resolve python3 to python"
     );
+
+    let tmpl_shell = indoc! {"
+        #!/bin/bash
+        echo hi
+    "};
+    let by_fallback = engine.detect_lang(Some("install.sh.tmpl"), tmpl_shell);
+    assert_eq!(
+        by_fallback,
+        engine.lang_id("shellscript"),
+        "unsupported filename language should fall back to content shebang detection"
+    );
 }
 
 #[test]
@@ -152,7 +166,11 @@ fn custom_theme_and_grammar_registration() {
             "tokenColors": [
                 {
                     "scope": "keyword.demo",
-                    "settings": { "foreground": "#ff0000", "fontStyle": "bold" }
+                    "settings": {
+                        "foreground": "#ff0000",
+                        "background": "#00ff00",
+                        "fontStyle": "bold"
+                    }
                 }
             ]
         }
@@ -193,6 +211,16 @@ fn custom_theme_and_grammar_registration() {
         engine.tokens().get(2).copied(),
         Some(0xff00_00ff),
         "first token should receive custom theme foreground #ff0000ff"
+    );
+    assert_ne!(
+        engine.tokens().get(3).copied().unwrap_or(0) & STYLE_FLAG_HAS_BG,
+        0,
+        "first token should set STYLE_FLAG_HAS_BG"
+    );
+    assert_eq!(
+        engine.tokens().get(4).copied(),
+        Some(0x00ff_00ff),
+        "first token should receive custom theme background #00ff00ff"
     );
 }
 
@@ -282,5 +310,143 @@ fn diff_unified_writes_patch_text() {
         engine.output_str(),
         Some(expected),
         "unified diff output should match standard patch format"
+    );
+}
+
+#[test]
+fn diff_lines_preserves_old_range_on_equal_under_ignore_trailing() {
+    let mut engine = SdkEngine::new();
+    let old = "hello   \n";
+    let new = "hello\n";
+    let count = engine.diff_lines(old, new, DIFF_FLAG_WHITESPACE_TRAILING, 3);
+    assert_eq!(count, 1, "trailing-whitespace-only change should be Equal");
+    let expected = [0, 1, 1, 0, 5, 0, 0, 0, 8];
+    assert_eq!(
+        engine.diff_lines_buf(),
+        &expected,
+        "Equal row should carry new range (0, 5) and old range (0, 8)"
+    );
+}
+
+#[expect(
+    unsafe_code,
+    reason = "writes into C ABI linear-memory scratch buffers in integration test"
+)]
+fn write_abi_a(bytes: &[u8]) -> usize {
+    let ptr = abi::nk_input_a_ptr(bytes.len());
+    // SAFETY: `nk_input_a_ptr` allocates at least `bytes.len()` writable bytes.
+    unsafe {
+        ptr::copy_nonoverlapping(bytes.as_ptr(), ptr, bytes.len());
+    }
+    bytes.len()
+}
+
+#[expect(
+    unsafe_code,
+    reason = "writes into C ABI linear-memory scratch buffers in integration test"
+)]
+fn write_abi_b(bytes: &[u8]) -> usize {
+    let ptr = abi::nk_input_b_ptr(bytes.len());
+    // SAFETY: `nk_input_b_ptr` allocates at least `bytes.len()` writable bytes.
+    unsafe {
+        ptr::copy_nonoverlapping(bytes.as_ptr(), ptr, bytes.len());
+    }
+    bytes.len()
+}
+
+#[test]
+fn abi_exports_round_trip() {
+    assert_eq!(nk_abi_version(), ABI_VERSION);
+
+    let lang_len = write_abi_a(b"rust");
+    let rust_id = abi::nk_lang_id(lang_len);
+    assert_ne!(rust_id, NOT_FOUND);
+    assert_eq!(abi::nk_lang_id(usize::MAX), NOT_FOUND);
+
+    let theme_len = write_abi_a(b"github-dark");
+    let theme_id = abi::nk_theme_id(theme_len);
+    assert_ne!(theme_id, NOT_FOUND);
+    assert_eq!(abi::nk_theme_id(usize::MAX), NOT_FOUND);
+    assert_ne!(abi::nk_theme_colors(theme_id), 0);
+
+    let fn_len = write_abi_a(b"main.rs");
+    let body_len = write_abi_b(b"fn main() {}\n");
+    assert_eq!(abi::nk_detect_lang(fn_len, body_len), rust_id);
+    assert_eq!(abi::nk_detect_lang(usize::MAX, 0), NOT_FOUND);
+
+    let code_len = write_abi_a(b"fn main() {}\n");
+    let tok_count = abi::nk_highlight_tokens(rust_id, theme_id, code_len);
+    assert!(tok_count > 0);
+    assert!(!abi::nk_tokens_ptr().is_null());
+    assert!(!abi::nk_line_offsets_ptr().is_null());
+    assert_eq!(abi::nk_line_count(), 1);
+    assert_eq!(abi::nk_highlight_tokens(rust_id, theme_id, usize::MAX), 0);
+    assert_eq!(abi::nk_line_count(), 0);
+
+    let code_len = write_abi_a(b"let x = 1;\n");
+    assert!(abi::nk_highlight_html(rust_id, theme_id, code_len) > 0);
+    assert!(!abi::nk_output_ptr().is_null());
+    assert_eq!(abi::nk_highlight_html(rust_id, theme_id, usize::MAX), 0);
+
+    let name_len = write_abi_a(b"abi-custom-theme");
+    let json_len = write_abi_b(br##"{"name":"abi-custom-theme","fg":"#ffffff","bg":"#000000"}"##);
+    assert!(abi::nk_register_theme(name_len, json_len) >= CUSTOM_ID_BASE);
+    assert_eq!(abi::nk_register_theme(usize::MAX, 0), NOT_FOUND);
+
+    let g_name = write_abi_a(b"abi-custom-grammar");
+    let g_json = write_abi_b(
+        br#"{"scopeName":"source.abi","patterns":[{"match":"\\bfoo\\b","name":"keyword.abi"}]}"#,
+    );
+    assert!(abi::nk_register_grammar(g_name, g_json) >= CUSTOM_ID_BASE);
+    assert_eq!(abi::nk_register_grammar(usize::MAX, 0), NOT_FOUND);
+
+    let diff_old = indoc! {"
+        a
+        b
+    "};
+    let diff_new = indoc! {"
+        a
+        c
+    "};
+    let old_len = write_abi_a(diff_old.as_bytes());
+    let new_len = write_abi_b(diff_new.as_bytes());
+    assert!(abi::nk_diff_lines(old_len, new_len, 0, 3) >= 3);
+    assert!(!abi::nk_diff_lines_ptr().is_null());
+    assert!(!abi::nk_diff_hunks_ptr().is_null());
+    assert_eq!(abi::nk_diff_hunk_count(), 1);
+    assert!(!abi::nk_diff_spans_ptr().is_null());
+    assert!(!abi::nk_diff_moves_ptr().is_null());
+    assert_eq!(abi::nk_diff_move_count(), 0);
+    assert!(!abi::nk_diff_stats_ptr().is_null());
+    assert_eq!(abi::nk_diff_lines(usize::MAX, 0, 0, 3), 0);
+    assert_eq!(abi::nk_diff_hunk_count(), 0);
+
+    let old_len = write_abi_a(diff_old.as_bytes());
+    let new_len = write_abi_b(diff_new.as_bytes());
+    assert!(abi::nk_diff_unified(old_len, new_len, 0, 3) > 0);
+    assert_eq!(abi::nk_diff_unified(usize::MAX, 0, 0, 3), 0);
+}
+
+#[test]
+fn highlight_html_escapes_custom_css_theme_colors() {
+    let mut engine = SdkEngine::new();
+    let rust_id = engine.lang_id("rust");
+    let theme_json = indoc! {r#"
+        {
+            "name": "css-vars",
+            "colors": {
+                "editor.foreground": "var(--shiki-foreground)",
+                "editor.background": "var(--shiki-background)"
+            }
+        }
+    "#};
+    let theme_id = engine.register_theme_json("css-vars", theme_json);
+    assert!(theme_id >= CUSTOM_ID_BASE);
+    let len = engine.highlight_html(rust_id, theme_id, "let x = 1;\n");
+    assert!(len > 0);
+    let html = engine.output_str().unwrap_or_default();
+    assert!(
+        html.contains("background-color:var(--shiki-background);color:var(--shiki-foreground)"),
+        "expected CSS custom properties in HTML output: {html}"
     );
 }
