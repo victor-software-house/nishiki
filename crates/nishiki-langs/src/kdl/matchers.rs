@@ -155,7 +155,12 @@ impl Lexer<'_> {
         }
         let end = self.skip_digits_or_underscore(p + 1);
         self.spend(end - p);
-        self.at_word_boundary(end).then_some(end)
+        if self.at_word_boundary(end) {
+            return Some(end);
+        }
+        // `[0-9_]*` can backtrack to empty: `\b` applies between a sign and a
+        // digit.
+        (matches!(first, b'+' | b'-') && end > p + 1).then_some(p + 1)
     }
 
     /// Matches `\b0x\h[_\h]*\b`.

@@ -7,7 +7,7 @@ use super::{
     scope::S,
 };
 use crate::{
-    rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan},
+    rules::{self, Act, BlankRuns, Captures, CarriedState, Grammar, ScopeName, table_scan},
     scope::{Scope, Scopes},
 };
 
@@ -40,6 +40,10 @@ impl Grammar for Kdl {
     const ROOT: Rule = Rule::Root;
 
     const GROUPS: usize = 3;
+
+    // `(?<!^)\s*/-\s*` can match at a later blank of a run and not at its
+    // first.
+    const BLANK_RUNS: BlankRuns = BlankRuns::Visit;
 
     const SOURCE: Scope = S::Source.scope();
 

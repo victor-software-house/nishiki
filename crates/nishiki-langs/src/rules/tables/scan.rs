@@ -286,9 +286,9 @@ fn scan<G: Tabled + WideSpaceLookbehind, const HALTING: bool>(
                             p + 1
                         }
                     }
-                    #[cfg(any(nishiki_unstable, feature = "lang-objective-c"))]
+                    #[cfg(any(nishiki_unstable, feature = "lang-kdl", feature = "lang-objective-c"))]
                     BlankRuns::Visit if G::SKIPS_PLACES => G::next_place(lexer, p),
-                    #[cfg(any(nishiki_unstable, feature = "lang-objective-c"))]
+                    #[cfg(any(nishiki_unstable, feature = "lang-kdl", feature = "lang-objective-c"))]
                     BlankRuns::Visit => lexer.char_end(p),
                 },
                 Some(&byte @ (0x0b | 0x0c | b'\r'))
