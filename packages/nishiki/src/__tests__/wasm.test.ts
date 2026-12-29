@@ -15,7 +15,7 @@ import { createMockWasm } from "./mock-wasm.ts";
 
 describe("NishikiWasmBridge", () => {
   test("rejects mismatched ABI version", () => {
-    expect(ABI_VERSION).toBe(2);
+    expect(ABI_VERSION).toBe(3);
     const mock = createMockWasm(ABI_VERSION + 1);
     expect(() => new NishikiWasmBridge(mock.exports)).toThrow(/ABI version/);
   });
@@ -82,6 +82,8 @@ describe("NishikiWasmBridge", () => {
     const langId = bridge.registerGrammar("vsh-lang", '{"scopeName":"source.vsh"}');
     expect(langId).toBe(CUSTOM_ID_BASE);
     expect(bridge.langId("vsh-lang")).toBe(CUSTOM_ID_BASE);
+    expect(bridge.langName(langId)).toBe("vsh-lang");
+    expect(bridge.langName(999_999)).toBeUndefined();
   });
 
   test("formats rgba hex and maps multibyte UTF-8 offsets to UTF-16", () => {

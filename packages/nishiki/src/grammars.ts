@@ -17,7 +17,7 @@ export interface CustomGrammarRegistration {
   readonly grammar: string | Record<string, unknown>;
 }
 
-/** All 71 compiled built-in language IDs in alphabetical order. */
+/** All 74 compiled built-in language IDs in alphabetical order. */
 export const COMPILED_LANGUAGES = [
   "asm",
   "astro",
@@ -30,9 +30,10 @@ export const COMPILED_LANGUAGES = [
   "cpp",
   "csharp",
   "css",
+  "cue",
   "dart",
   "diff",
-  "dockerfile",
+  "docker",
   "elixir",
   "erb",
   "gdscript",
@@ -50,6 +51,8 @@ export const COMPILED_LANGUAGES = [
   "javascript",
   "jinja",
   "json",
+  "jsonc",
+  "jsonl",
   "jsx",
   "julia",
   "kotlin",
@@ -77,7 +80,7 @@ export const COMPILED_LANGUAGES = [
   "scala",
   "scss",
   "shaderlab",
-  "shell",
+  "shellscript",
   "sql",
   "svelte",
   "swift",
@@ -97,19 +100,29 @@ export type CompiledLanguageName = (typeof COMPILED_LANGUAGES)[number];
 
 const COMPILED_LANGUAGE_SET = new Set<string>(COMPILED_LANGUAGES);
 
-/** Returns `true` when `name` matches a compiled built-in language ID. */
+const LEGACY_LANGUAGE_ALIASES = new Map<string, CompiledLanguageName>([
+  ["dockerfile", "docker"],
+  ["shell", "shellscript"],
+]);
+
+function canonicalLanguageName(name: string): string {
+  const normalized = name.toLowerCase();
+  return LEGACY_LANGUAGE_ALIASES.get(normalized) ?? normalized;
+}
+
+/** Returns `true` when `name` matches a compiled built-in language ID or alias. */
 export function isCompiledLanguage(name: string): boolean {
-  return COMPILED_LANGUAGE_SET.has(name.toLowerCase());
+  return COMPILED_LANGUAGE_SET.has(canonicalLanguageName(name));
 }
 
 /** Returns metadata for a compiled language, or `undefined` if not compiled. */
 export function getLanguageInfo(name: string): LanguageInfo | undefined {
-  const normalized = name.toLowerCase();
-  if (!COMPILED_LANGUAGE_SET.has(normalized)) {
+  const id = canonicalLanguageName(name);
+  if (!COMPILED_LANGUAGE_SET.has(id)) {
     return undefined;
   }
   return {
-    id: normalized,
+    id,
     tier: "compiled",
   };
 }

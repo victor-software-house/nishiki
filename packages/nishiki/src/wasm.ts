@@ -3,7 +3,7 @@
  */
 
 /** Binary ABI version expected from `nk_abi_version()`. */
-export const ABI_VERSION = 2;
+export const ABI_VERSION = 3;
 
 /** Sentinel ID returned when a language, theme, or registration fails. */
 export const NOT_FOUND = 0xffff_ffff;
@@ -55,7 +55,7 @@ export const STYLE_FLAG_STRIKETHROUGH = 1 << 3;
 export const STYLE_FLAG_HAS_BG = 1 << 4;
 
 /**
- * Raw WebAssembly exports matching all 24 C-ABI functions in
+ * Raw WebAssembly exports matching all 25 C-ABI functions in
  * `crates/nishiki-sdk-wasm/src/abi.rs` plus linear memory.
  */
 export interface WasmExports {
@@ -75,6 +75,7 @@ export interface WasmExports {
   nk_diff_move_count(): number;
   nk_diff_stats_ptr(): number;
   nk_lang_id(len: number): number;
+  nk_lang_name(langId: number): number;
   nk_theme_id(len: number): number;
   nk_theme_colors(themeId: number): bigint;
   nk_detect_lang(filenameLen: number, contentLen: number): number;
@@ -379,6 +380,12 @@ export class NishikiWasmBridge {
     const len = this.writeInputA(name);
     const id = this.exports.nk_lang_id(len) >>> 0;
     return id === NOT_FOUND ? undefined : id;
+  }
+
+  /** Resolves a language `u32` ID back to its canonical name, or `undefined` when invalid. */
+  langName(langId: number): string | undefined {
+    const len = this.exports.nk_lang_name(langId >>> 0) >>> 0;
+    return len === 0 ? undefined : this.readOutputString(len);
   }
 
   /** Resolves a theme name to its `u32` ID, or `undefined` when unknown. */

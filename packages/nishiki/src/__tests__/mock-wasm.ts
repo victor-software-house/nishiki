@@ -49,6 +49,17 @@ export function createMockWasm(abiVersion = ABI_VERSION): MockWasmState {
     ["ts", 1],
     ["python", 2],
     ["javascript", 3],
+    ["cue", 4],
+    ["nushell", 100],
+  ]);
+
+  const builtinLangNames = new Map<number, string>([
+    [0, "rust"],
+    [1, "typescript"],
+    [2, "python"],
+    [3, "javascript"],
+    [4, "cue"],
+    [100, "nushell"],
   ]);
 
   const builtinThemes = new Map<
@@ -111,6 +122,19 @@ export function createMockWasm(abiVersion = ABI_VERSION): MockWasmState {
       return builtinLangs.get(name) ?? NOT_FOUND;
     },
 
+    nk_lang_name(langId: number): number {
+      const builtin = builtinLangNames.get(langId >>> 0);
+      if (builtin !== undefined) {
+        return writeOutput(builtin);
+      }
+      for (const [name, entry] of registeredGrammars.entries()) {
+        if (entry.id === langId >>> 0) {
+          return writeOutput(name);
+        }
+      }
+      return 0;
+    },
+
     nk_theme_id(len: number): number {
       const name = readInput(INPUT_A_OFFSET, len).toLowerCase();
       const custom = registeredThemes.get(name);
@@ -145,6 +169,12 @@ export function createMockWasm(abiVersion = ABI_VERSION): MockWasmState {
       }
       if (filename.endsWith(".py") || content.startsWith("#!/usr/bin/env python")) {
         return 2;
+      }
+      if (filename.endsWith(".cue")) {
+        return 4;
+      }
+      if (filename.endsWith(".nu")) {
+        return 100;
       }
       return NOT_FOUND;
     },

@@ -55,6 +55,8 @@ describe("@victor-software-house/nishiki core API", () => {
 
     expect(detectLanguage("main.rs", "fn main() {}")).toBe("rust");
     expect(detectLanguage("app.ts", "const x = 1;")).toBe("typescript");
+    expect(detectLanguage("schema.cue", "package demo")).toBe("cue");
+    expect(detectLanguage("script.nu", "def main [] {}")).toBe("nushell");
     expect(detectLanguage(undefined, "#!/usr/bin/env python3")).toBe("python");
     expect(detectLanguage("unknown.bin", "???")).toBeUndefined();
 
@@ -82,8 +84,17 @@ describe("@victor-software-house/nishiki core API", () => {
     expect(getThemeInfo("nonexistent")).toBeUndefined();
     expect(() => normalizeThemeJson("   ")).toThrow();
 
-    expect(COMPILED_LANGUAGES.length).toBe(71);
+    expect(COMPILED_LANGUAGES.length).toBe(74);
     expect(isCompiledLanguage("Rust")).toBe(true);
+    expect(isCompiledLanguage("cue")).toBe(true);
+    expect(isCompiledLanguage("docker")).toBe(true);
+    expect(isCompiledLanguage("dockerfile")).toBe(true);
+    expect(getLanguageInfo("dockerfile")).toEqual({ id: "docker", tier: "compiled" });
+    expect(isCompiledLanguage("shellscript")).toBe(true);
+    expect(isCompiledLanguage("shell")).toBe(true);
+    expect(getLanguageInfo("shell")).toEqual({ id: "shellscript", tier: "compiled" });
+    expect(isCompiledLanguage("jsonc")).toBe(true);
+    expect(isCompiledLanguage("jsonl")).toBe(true);
     expect(getLanguageInfo("typescript")).toEqual({ id: "typescript", tier: "compiled" });
     expect(() => normalizeGrammarJson({ patterns: [] })).toThrow(/scopeName/);
   });

@@ -26,7 +26,7 @@ pub use highlight::{
 pub use state::SdkEngine;
 
 /// Current binary ABI version returned by [`abi::nk_abi_version`].
-pub const ABI_VERSION: u32 = 2;
+pub const ABI_VERSION: u32 = 3;
 
 /// Sentinel ID returned when a language, theme, or registration fails.
 pub const NOT_FOUND: u32 = u32::MAX;

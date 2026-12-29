@@ -214,6 +214,40 @@ impl SdkEngine {
             .unwrap_or(NOT_FOUND)
     }
 
+    /// Resolves a language ID back to its canonical name in
+    /// [`Self::output_bytes`], returning its UTF-8 byte length (`0` when
+    /// `lang_id` is invalid).
+    #[must_use]
+    pub fn lang_name(&mut self, lang_id: u32) -> usize {
+        self.output_bytes.clear();
+        if lang_id == NOT_FOUND {
+            return 0;
+        }
+        let name = lang_id.checked_sub(CUSTOM_ID_BASE).map_or_else(
+            || {
+                usize::try_from(lang_id).ok().and_then(|idx| {
+                    Language::ALL
+                        .get(idx)
+                        .map(|language| language.id())
+                        .or_else(|| {
+                            idx.checked_sub(Language::ALL.len())
+                                .and_then(|grammar_idx| grammars::NAMES.get(grammar_idx).copied())
+                        })
+                })
+            },
+            |custom_offset| {
+                usize::try_from(custom_offset)
+                    .ok()
+                    .and_then(|idx| self.custom_grammar_names.get(idx))
+                    .map(String::as_str)
+            },
+        );
+        if let Some(canonical) = name {
+            self.output_bytes.extend_from_slice(canonical.as_bytes());
+        }
+        self.output_bytes.len()
+    }
+
     /// Resolves a bundled or custom theme name to a dense `u32` ID, or
     /// [`NOT_FOUND`].
     #[must_use]
