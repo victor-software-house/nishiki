@@ -6,7 +6,10 @@
     "emitDeclarationOnly": true,
     "outDir": "./dist",
     "rootDir": "./src",
-    "paths": {}
+    "paths": {
+      "@victor-software-house/nishiki": ["../nishiki/dist/index.d.ts"],
+      "@victor-software-house/nishiki/*": ["../nishiki/dist/*.d.ts"]
+    }
   },
   "include": ["src"],
   "exclude": ["src/__tests__", "dist"]

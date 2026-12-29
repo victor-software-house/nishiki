@@ -297,6 +297,12 @@ function resolveElementNamespace(
   if (existing !== undefined && existing.prefix !== ns.prefix) {
     clearHighlights(`${existing.prefix}-`);
   }
+  if (existing !== undefined && existing.styleElementId !== ns.styleElementId) {
+    const doc = options.document ?? element.ownerDocument;
+    if (doc !== null) {
+      doc.getElementById(existing.styleElementId)?.remove();
+    }
+  }
   elementNamespaces.set(element, ns);
   return ns;
 }
