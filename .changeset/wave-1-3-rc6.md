@@ -1,5 +1,5 @@
 ---
-nishiki: patch!
+nishiki: patch
 ---
 
 Add the diff engine, zero-copy WebAssembly SDK, and CUE lexer:
