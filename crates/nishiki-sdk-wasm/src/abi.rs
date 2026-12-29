@@ -250,13 +250,12 @@ pub extern "C" fn nk_highlight_tokens(lang_id: u32, theme_id: u32, len: usize) -
             input_b: _,
             engine,
         } = &mut *state;
-        input_str(input_a, len).map_or_else(
-            || {
-                engine.clear_tokens();
-                0
-            },
-            |text| engine.highlight_tokens(lang_id, theme_id, text),
-        )
+        if let Some(text) = input_str(input_a, len) {
+            engine.highlight_tokens(lang_id, theme_id, text)
+        } else {
+            engine.clear_tokens();
+            0
+        }
     })
 }
 
@@ -273,13 +272,12 @@ pub extern "C" fn nk_highlight_html(lang_id: u32, theme_id: u32, len: usize) -> 
             input_b: _,
             engine,
         } = &mut *state;
-        input_str(input_a, len).map_or_else(
-            || {
-                engine.clear_output();
-                0
-            },
-            |text| engine.highlight_html(lang_id, theme_id, text),
-        )
+        if let Some(text) = input_str(input_a, len) {
+            engine.highlight_html(lang_id, theme_id, text)
+        } else {
+            engine.clear_output();
+            0
+        }
     })
 }
 

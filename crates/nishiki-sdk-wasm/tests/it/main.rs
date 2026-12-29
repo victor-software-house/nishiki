@@ -1,11 +1,13 @@
 //! Tests for `SdkEngine` in `nishiki-sdk-wasm`.
 
+use std::ptr;
+
 use indoc::indoc;
 use nishiki_sdk_wasm::{
     ABI_VERSION, CUSTOM_ID_BASE, DIFF_FLAG_ALGORITHM_MYERS, DIFF_FLAG_ALGORITHM_PATIENCE,
     DIFF_FLAG_ENABLE_MOVES, DIFF_FLAG_WHITESPACE_TRAILING, DIFF_HUNK_STRIDE, DIFF_LINE_STRIDE,
     DIFF_MOVE_STRIDE, DIFF_SPAN_STRIDE, NOT_FOUND, STYLE_FLAG_HAS_BG, SdkEngine, TOKEN_STRIDE,
-    abi::nk_abi_version,
+    abi::{self, nk_abi_version},
 };
 use rstest::rstest;
 
@@ -324,4 +326,103 @@ fn diff_lines_preserves_old_range_on_equal_under_ignore_trailing() {
         &expected,
         "Equal row should carry new range (0, 5) and old range (0, 8)"
     );
+}
+
+#[expect(
+    unsafe_code,
+    reason = "writes into C ABI linear-memory scratch buffers in integration test"
+)]
+fn write_abi_a(bytes: &[u8]) -> usize {
+    let ptr = abi::nk_input_a_ptr(bytes.len());
+    // SAFETY: `nk_input_a_ptr` allocates at least `bytes.len()` writable bytes.
+    unsafe {
+        ptr::copy_nonoverlapping(bytes.as_ptr(), ptr, bytes.len());
+    }
+    bytes.len()
+}
+
+#[expect(
+    unsafe_code,
+    reason = "writes into C ABI linear-memory scratch buffers in integration test"
+)]
+fn write_abi_b(bytes: &[u8]) -> usize {
+    let ptr = abi::nk_input_b_ptr(bytes.len());
+    // SAFETY: `nk_input_b_ptr` allocates at least `bytes.len()` writable bytes.
+    unsafe {
+        ptr::copy_nonoverlapping(bytes.as_ptr(), ptr, bytes.len());
+    }
+    bytes.len()
+}
+
+#[test]
+fn abi_exports_round_trip() {
+    assert_eq!(abi::nk_abi_version(), ABI_VERSION);
+
+    let lang_len = write_abi_a(b"rust");
+    let rust_id = abi::nk_lang_id(lang_len);
+    assert_ne!(rust_id, NOT_FOUND);
+    assert_eq!(abi::nk_lang_id(usize::MAX), NOT_FOUND);
+
+    let theme_len = write_abi_a(b"github-dark");
+    let theme_id = abi::nk_theme_id(theme_len);
+    assert_ne!(theme_id, NOT_FOUND);
+    assert_eq!(abi::nk_theme_id(usize::MAX), NOT_FOUND);
+    assert_ne!(abi::nk_theme_colors(theme_id), 0);
+
+    let fn_len = write_abi_a(b"main.rs");
+    let body_len = write_abi_b(b"fn main() {}\n");
+    assert_eq!(abi::nk_detect_lang(fn_len, body_len), rust_id);
+    assert_eq!(abi::nk_detect_lang(usize::MAX, 0), NOT_FOUND);
+
+    let code_len = write_abi_a(b"fn main() {}\n");
+    let tok_count = abi::nk_highlight_tokens(rust_id, theme_id, code_len);
+    assert!(tok_count > 0);
+    assert!(!abi::nk_tokens_ptr().is_null());
+    assert!(!abi::nk_line_offsets_ptr().is_null());
+    assert_eq!(abi::nk_line_count(), 1);
+    assert_eq!(abi::nk_highlight_tokens(rust_id, theme_id, usize::MAX), 0);
+    assert_eq!(abi::nk_line_count(), 0);
+
+    let code_len = write_abi_a(b"let x = 1;\n");
+    assert!(abi::nk_highlight_html(rust_id, theme_id, code_len) > 0);
+    assert!(!abi::nk_output_ptr().is_null());
+    assert_eq!(abi::nk_highlight_html(rust_id, theme_id, usize::MAX), 0);
+
+    let name_len = write_abi_a(b"abi-custom-theme");
+    let json_len = write_abi_b(br##"{"name":"abi-custom-theme","fg":"#ffffff","bg":"#000000"}"##);
+    assert!(abi::nk_register_theme(name_len, json_len) >= CUSTOM_ID_BASE);
+    assert_eq!(abi::nk_register_theme(usize::MAX, 0), NOT_FOUND);
+
+    let g_name = write_abi_a(b"abi-custom-grammar");
+    let g_json = write_abi_b(
+        br#"{"scopeName":"source.abi","patterns":[{"match":"\\bfoo\\b","name":"keyword.abi"}]}"#,
+    );
+    assert!(abi::nk_register_grammar(g_name, g_json) >= CUSTOM_ID_BASE);
+    assert_eq!(abi::nk_register_grammar(usize::MAX, 0), NOT_FOUND);
+
+    let diff_old = indoc! {"
+        a
+        b
+    "};
+    let diff_new = indoc! {"
+        a
+        c
+    "};
+    let old_len = write_abi_a(diff_old.as_bytes());
+    let new_len = write_abi_b(diff_new.as_bytes());
+    assert!(abi::nk_diff_lines(old_len, new_len, 0, 3) >= 3);
+    assert!(!abi::nk_diff_lines_ptr().is_null());
+    assert!(!abi::nk_diff_hunks_ptr().is_null());
+    assert_eq!(abi::nk_diff_hunk_count(), 1);
+    assert!(!abi::nk_diff_spans_ptr().is_null());
+    assert!(!abi::nk_diff_moves_ptr().is_null());
+    assert_eq!(abi::nk_diff_move_count(), 0);
+    assert!(!abi::nk_diff_stats_ptr().is_null());
+    assert_eq!(abi::nk_diff_lines(usize::MAX, 0, 0, 3), 0);
+    assert_eq!(abi::nk_diff_hunk_count(), 0);
+
+    let old_len = write_abi_a(diff_old.as_bytes());
+    let new_len = write_abi_b(diff_new.as_bytes());
+    assert!(abi::nk_diff_unified(old_len, new_len, 0, 3) > 0);
+    assert_eq!(abi::nk_diff_unified(usize::MAX, 0, 0, 3), 0);
 }
