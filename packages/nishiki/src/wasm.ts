@@ -54,26 +54,20 @@ export const STYLE_FLAG_STRIKETHROUGH = 1 << 3;
 /** Style flag bit indicating a non-default background colour (`1 << 4`). */
 export const STYLE_FLAG_HAS_BG = 1 << 4;
 
-/**
- * Raw WebAssembly exports matching all 25 C-ABI functions in
- * `crates/nishiki-sdk-wasm/src/abi.rs` plus linear memory.
- */
-export interface WasmExports {
+/** Core WebAssembly exports present in every `nishiki-sdk-wasm` build. */
+export interface CoreWasmExports {
   readonly memory: WebAssembly.Memory;
   nk_abi_version(): number;
   nk_input_a_ptr(cap: number): number;
   nk_input_b_ptr(cap: number): number;
   nk_output_ptr(): number;
+}
+
+/** Highlighting and language-detection exports (feature `highlight`). */
+export interface HighlightWasmExports {
   nk_tokens_ptr(): number;
   nk_line_offsets_ptr(): number;
   nk_line_count(): number;
-  nk_diff_lines_ptr(): number;
-  nk_diff_hunks_ptr(): number;
-  nk_diff_hunk_count(): number;
-  nk_diff_spans_ptr(): number;
-  nk_diff_moves_ptr(): number;
-  nk_diff_move_count(): number;
-  nk_diff_stats_ptr(): number;
   nk_lang_id(len: number): number;
   nk_lang_name(langId: number): number;
   nk_theme_id(len: number): number;
@@ -83,9 +77,28 @@ export interface WasmExports {
   nk_register_grammar(nameLen: number, jsonLen: number): number;
   nk_highlight_tokens(langId: number, themeId: number, len: number): number;
   nk_highlight_html(langId: number, themeId: number, len: number): number;
+}
+
+/** Line-diff exports (feature `diff`). */
+export interface DiffWasmExports {
+  nk_diff_lines_ptr(): number;
+  nk_diff_hunks_ptr(): number;
+  nk_diff_hunk_count(): number;
+  nk_diff_spans_ptr(): number;
+  nk_diff_moves_ptr(): number;
+  nk_diff_move_count(): number;
+  nk_diff_stats_ptr(): number;
   nk_diff_lines(oldLen: number, newLen: number, flags: number, contextLines: number): number;
   nk_diff_unified(oldLen: number, newLen: number, flags: number, contextLines: number): number;
 }
+
+/**
+ * Raw WebAssembly exports for a full, highlight-only, or diff-only
+ * `nishiki-sdk-wasm` binary.
+ */
+export type WasmExports = CoreWasmExports &
+  Partial<HighlightWasmExports> &
+  Partial<DiffWasmExports>;
 
 /** Supported sources for loading a `nishiki-sdk-wasm` binary. */
 export type WasmSource = WebAssembly.Module | ArrayBuffer | Uint8Array | Response | URL;
@@ -191,17 +204,72 @@ export function byteOffsetToUtf16(
   return textLength;
 }
 
+const CORE_EXPORT_NAMES = [
+  "nk_abi_version",
+  "nk_input_a_ptr",
+  "nk_input_b_ptr",
+  "nk_output_ptr",
+] as const;
+
+const HIGHLIGHT_EXPORT_NAMES = [
+  "nk_tokens_ptr",
+  "nk_line_offsets_ptr",
+  "nk_line_count",
+  "nk_lang_id",
+  "nk_lang_name",
+  "nk_theme_id",
+  "nk_theme_colors",
+  "nk_detect_lang",
+  "nk_register_theme",
+  "nk_register_grammar",
+  "nk_highlight_tokens",
+  "nk_highlight_html",
+] as const;
+
+const DIFF_EXPORT_NAMES = [
+  "nk_diff_lines_ptr",
+  "nk_diff_hunks_ptr",
+  "nk_diff_hunk_count",
+  "nk_diff_spans_ptr",
+  "nk_diff_moves_ptr",
+  "nk_diff_move_count",
+  "nk_diff_stats_ptr",
+  "nk_diff_lines",
+  "nk_diff_unified",
+] as const;
+
+function hasAllFunctions(candidate: Record<string, unknown>, names: readonly string[]): boolean {
+  for (const name of names) {
+    if (typeof candidate[name] !== "function") {
+      return false;
+    }
+  }
+  return true;
+}
+
+function hasCoreExports(candidate: WebAssembly.Exports): boolean {
+  return (
+    candidate["memory"] instanceof WebAssembly.Memory &&
+    hasAllFunctions(candidate, CORE_EXPORT_NAMES)
+  );
+}
+
+function hasHighlightExports(
+  candidate: Record<string, unknown>,
+): candidate is Record<string, unknown> & HighlightWasmExports {
+  return hasAllFunctions(candidate, HIGHLIGHT_EXPORT_NAMES);
+}
+
+function hasDiffExports(
+  candidate: Record<string, unknown>,
+): candidate is Record<string, unknown> & DiffWasmExports {
+  return hasAllFunctions(candidate, DIFF_EXPORT_NAMES);
+}
+
 function isWasmExports(
   candidate: WebAssembly.Exports,
 ): candidate is WebAssembly.Exports & WasmExports {
-  return (
-    candidate["memory"] instanceof WebAssembly.Memory &&
-    typeof candidate["nk_abi_version"] === "function" &&
-    typeof candidate["nk_input_a_ptr"] === "function" &&
-    typeof candidate["nk_input_b_ptr"] === "function" &&
-    (typeof candidate["nk_tokens_ptr"] === "function" ||
-      typeof candidate["nk_diff_lines_ptr"] === "function")
-  );
+  return hasCoreExports(candidate) && (hasHighlightExports(candidate) || hasDiffExports(candidate));
 }
 
 async function instantiateFromResponse(
@@ -315,89 +383,129 @@ export class NishikiWasmBridge {
     return this.#decoder.decode(bytes);
   }
 
+  /** Returns whether the loaded WASM binary includes highlight exports. */
+  hasHighlight(): boolean {
+    return hasHighlightExports(this.exports as unknown as Record<string, unknown>);
+  }
+
+  /** Returns whether the loaded WASM binary includes diff exports. */
+  hasDiff(): boolean {
+    return hasDiffExports(this.exports as unknown as Record<string, unknown>);
+  }
+
+  #requireHighlight(): HighlightWasmExports {
+    const raw = this.exports as unknown as Record<string, unknown>;
+    if (!hasHighlightExports(raw)) {
+      throw new Error("Loaded nishiki-sdk-wasm binary does not include highlight exports");
+    }
+    return raw;
+  }
+
+  #requireDiff(): DiffWasmExports {
+    const raw = this.exports as unknown as Record<string, unknown>;
+    if (!hasDiffExports(raw)) {
+      throw new Error("Loaded nishiki-sdk-wasm binary does not include diff exports");
+    }
+    return raw;
+  }
+
   /** Returns a zero-copy `Uint32Array` view over `nk_tokens_ptr()`. */
   tokensView(tokenCount: number): Uint32Array {
+    const hl = this.#requireHighlight();
     if (tokenCount === 0) {
       return new Uint32Array(0);
     }
-    const ptr = this.exports.nk_tokens_ptr() >>> 0;
+    const ptr = hl.nk_tokens_ptr() >>> 0;
     return new Uint32Array(this.exports.memory.buffer, ptr, tokenCount * TOKEN_STRIDE);
   }
 
   /** Returns a zero-copy `Uint32Array` view over `nk_line_offsets_ptr()`. */
-  lineOffsetsView(lineCount = this.exports.nk_line_count() >>> 0): Uint32Array {
-    if (lineCount === 0) {
+  lineOffsetsView(lineCount?: number): Uint32Array {
+    const hl = this.#requireHighlight();
+    const count = lineCount ?? hl.nk_line_count() >>> 0;
+    if (count === 0) {
       return new Uint32Array(0);
     }
-    const ptr = this.exports.nk_line_offsets_ptr() >>> 0;
-    return new Uint32Array(this.exports.memory.buffer, ptr, lineCount);
+    const ptr = hl.nk_line_offsets_ptr() >>> 0;
+    return new Uint32Array(this.exports.memory.buffer, ptr, count);
   }
 
   /** Returns a zero-copy `Uint32Array` view over `nk_diff_lines_ptr()`. */
   diffLinesView(lineCount: number): Uint32Array {
+    const diff = this.#requireDiff();
     if (lineCount === 0) {
       return new Uint32Array(0);
     }
-    const ptr = this.exports.nk_diff_lines_ptr() >>> 0;
+    const ptr = diff.nk_diff_lines_ptr() >>> 0;
     return new Uint32Array(this.exports.memory.buffer, ptr, lineCount * DIFF_LINE_STRIDE);
   }
 
   /** Returns a zero-copy `Uint32Array` view over `nk_diff_hunks_ptr()`. */
-  diffHunksView(hunkCount = this.exports.nk_diff_hunk_count() >>> 0): Uint32Array {
-    if (hunkCount === 0) {
+  diffHunksView(hunkCount?: number): Uint32Array {
+    const diff = this.#requireDiff();
+    const count = hunkCount ?? diff.nk_diff_hunk_count() >>> 0;
+    if (count === 0) {
       return new Uint32Array(0);
     }
-    const ptr = this.exports.nk_diff_hunks_ptr() >>> 0;
-    return new Uint32Array(this.exports.memory.buffer, ptr, hunkCount * DIFF_HUNK_STRIDE);
+    const ptr = diff.nk_diff_hunks_ptr() >>> 0;
+    return new Uint32Array(this.exports.memory.buffer, ptr, count * DIFF_HUNK_STRIDE);
   }
 
   /** Returns a zero-copy `Uint32Array` view over `nk_diff_spans_ptr()`. */
   diffSpansView(spanCount: number): Uint32Array {
+    const diff = this.#requireDiff();
     if (spanCount === 0) {
       return new Uint32Array(0);
     }
-    const ptr = this.exports.nk_diff_spans_ptr() >>> 0;
+    const ptr = diff.nk_diff_spans_ptr() >>> 0;
     return new Uint32Array(this.exports.memory.buffer, ptr, spanCount * DIFF_SPAN_STRIDE);
   }
 
   /** Returns a zero-copy `Uint32Array` view over `nk_diff_moves_ptr()`. */
-  diffMovesView(moveCount = this.exports.nk_diff_move_count() >>> 0): Uint32Array {
-    if (moveCount === 0) {
+  diffMovesView(moveCount?: number): Uint32Array {
+    const diff = this.#requireDiff();
+    const count = moveCount ?? diff.nk_diff_move_count() >>> 0;
+    if (count === 0) {
       return new Uint32Array(0);
     }
-    const ptr = this.exports.nk_diff_moves_ptr() >>> 0;
-    return new Uint32Array(this.exports.memory.buffer, ptr, moveCount * DIFF_MOVE_STRIDE);
+    const ptr = diff.nk_diff_moves_ptr() >>> 0;
+    return new Uint32Array(this.exports.memory.buffer, ptr, count * DIFF_MOVE_STRIDE);
   }
 
   /** Returns a zero-copy `Uint32Array` view over `nk_diff_stats_ptr()`. */
   diffStatsView(): Uint32Array {
-    const ptr = this.exports.nk_diff_stats_ptr() >>> 0;
+    const diff = this.#requireDiff();
+    const ptr = diff.nk_diff_stats_ptr() >>> 0;
     return new Uint32Array(this.exports.memory.buffer, ptr, DIFF_STATS_LEN);
   }
 
   /** Resolves a language name or alias to its `u32` ID, or `undefined` when unknown. */
   langId(name: string): number | undefined {
+    const hl = this.#requireHighlight();
     const len = this.writeInputA(name);
-    const id = this.exports.nk_lang_id(len) >>> 0;
+    const id = hl.nk_lang_id(len) >>> 0;
     return id === NOT_FOUND ? undefined : id;
   }
 
   /** Resolves a language `u32` ID back to its canonical name, or `undefined` when invalid. */
   langName(langId: number): string | undefined {
-    const len = this.exports.nk_lang_name(langId >>> 0) >>> 0;
+    const hl = this.#requireHighlight();
+    const len = hl.nk_lang_name(langId >>> 0) >>> 0;
     return len === 0 ? undefined : this.readOutputString(len);
   }
 
   /** Resolves a theme name to its `u32` ID, or `undefined` when unknown. */
   themeId(name: string): number | undefined {
+    const hl = this.#requireHighlight();
     const len = this.writeInputA(name);
-    const id = this.exports.nk_theme_id(len) >>> 0;
+    const id = hl.nk_theme_id(len) >>> 0;
     return id === NOT_FOUND ? undefined : id;
   }
 
   /** Returns the default foreground and background colours for `themeId`. */
   themeColors(themeId: number): ThemeColors | undefined {
-    const packed = this.exports.nk_theme_colors(themeId >>> 0);
+    const hl = this.#requireHighlight();
+    const packed = hl.nk_theme_colors(themeId >>> 0);
     if (packed === 0n) {
       return undefined;
     }
@@ -413,18 +521,20 @@ export class NishikiWasmBridge {
 
   /** Detects the language ID from optional `filename` and `content`. */
   detectLangId(filename: string | undefined, content: string): number | undefined {
+    const hl = this.#requireHighlight();
     const filenameLen =
       filename !== undefined && filename.length > 0 ? this.writeInputA(filename) : 0;
     const contentLen = this.writeInputB(content);
-    const id = this.exports.nk_detect_lang(filenameLen, contentLen) >>> 0;
+    const id = hl.nk_detect_lang(filenameLen, contentLen) >>> 0;
     return id === NOT_FOUND ? undefined : id;
   }
 
   /** Registers a custom TextMate JSON theme and returns its custom `u32` ID. */
   registerTheme(name: string, json: string): number {
+    const hl = this.#requireHighlight();
     const nameLen = this.writeInputA(name);
     const jsonLen = this.writeInputB(json);
-    const id = this.exports.nk_register_theme(nameLen, jsonLen) >>> 0;
+    const id = hl.nk_register_theme(nameLen, jsonLen) >>> 0;
     if (id === NOT_FOUND) {
       throw new Error(`Failed to register custom theme "${name}"`);
     }
@@ -433,9 +543,10 @@ export class NishikiWasmBridge {
 
   /** Registers a custom TextMate JSON grammar and returns its custom `u32` ID. */
   registerGrammar(name: string, json: string): number {
+    const hl = this.#requireHighlight();
     const nameLen = this.writeInputA(name);
     const jsonLen = this.writeInputB(json);
-    const id = this.exports.nk_register_grammar(nameLen, jsonLen) >>> 0;
+    const id = hl.nk_register_grammar(nameLen, jsonLen) >>> 0;
     if (id === NOT_FOUND) {
       throw new Error(`Failed to register custom grammar "${name}"`);
     }
@@ -444,9 +555,10 @@ export class NishikiWasmBridge {
 
   /** Highlights `code` into packed `u32` token and line-offset views. */
   highlightTokensRaw(langId: number, themeId: number, code: string): RawTokensResult {
+    const hl = this.#requireHighlight();
     const len = this.writeInputA(code);
-    const tokenCount = this.exports.nk_highlight_tokens(langId >>> 0, themeId >>> 0, len) >>> 0;
-    const lineCount = this.exports.nk_line_count() >>> 0;
+    const tokenCount = hl.nk_highlight_tokens(langId >>> 0, themeId >>> 0, len) >>> 0;
+    const lineCount = hl.nk_line_count() >>> 0;
     return {
       tokens: this.tokensView(tokenCount),
       lineOffsets: this.lineOffsetsView(lineCount),
@@ -457,8 +569,9 @@ export class NishikiWasmBridge {
 
   /** Highlights `code` into Shiki-compatible HTML. */
   highlightHtml(langId: number, themeId: number, code: string): string {
+    const hl = this.#requireHighlight();
     const len = this.writeInputA(code);
-    const outLen = this.exports.nk_highlight_html(langId >>> 0, themeId >>> 0, len) >>> 0;
+    const outLen = hl.nk_highlight_html(langId >>> 0, themeId >>> 0, len) >>> 0;
     return this.readOutputString(outLen);
   }
 
@@ -469,10 +582,10 @@ export class NishikiWasmBridge {
     flags: number,
     contextLines: number,
   ): RawDiffResult {
+    const diff = this.#requireDiff();
     const oldLen = this.writeInputA(oldText);
     const newLen = this.writeInputB(newText);
-    const lineCount =
-      this.exports.nk_diff_lines(oldLen, newLen, flags >>> 0, contextLines >>> 0) >>> 0;
+    const lineCount = diff.nk_diff_lines(oldLen, newLen, flags >>> 0, contextLines >>> 0) >>> 0;
     const lines = this.diffLinesView(lineCount);
     let maxSpanEnd = 0;
     for (let i = 0; i < lineCount; i += 1) {
@@ -496,10 +609,10 @@ export class NishikiWasmBridge {
 
   /** Computes a unified diff string between `oldText` and `newText`. */
   diffUnified(oldText: string, newText: string, flags: number, contextLines: number): string {
+    const diff = this.#requireDiff();
     const oldLen = this.writeInputA(oldText);
     const newLen = this.writeInputB(newText);
-    const outLen =
-      this.exports.nk_diff_unified(oldLen, newLen, flags >>> 0, contextLines >>> 0) >>> 0;
+    const outLen = diff.nk_diff_unified(oldLen, newLen, flags >>> 0, contextLines >>> 0) >>> 0;
     return this.readOutputString(outLen);
   }
 }

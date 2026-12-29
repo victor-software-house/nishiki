@@ -99,4 +99,30 @@ describe("NishikiWasmBridge", () => {
     expect(byteOffsetToUtf16(5, map, text.length)).toBe(3);
     expect(byteOffsetToUtf16(6, map, text.length)).toBe(4);
   });
+
+  test("guards missing highlight or diff exports cleanly", () => {
+    const full = createMockWasm().exports;
+    const diffOnly = {
+      memory: full.memory,
+      nk_abi_version: full.nk_abi_version,
+      nk_input_a_ptr: full.nk_input_a_ptr,
+      nk_input_b_ptr: full.nk_input_b_ptr,
+      nk_output_ptr: full.nk_output_ptr,
+      nk_diff_lines_ptr: full.nk_diff_lines_ptr,
+      nk_diff_hunks_ptr: full.nk_diff_hunks_ptr,
+      nk_diff_hunk_count: full.nk_diff_hunk_count,
+      nk_diff_spans_ptr: full.nk_diff_spans_ptr,
+      nk_diff_moves_ptr: full.nk_diff_moves_ptr,
+      nk_diff_move_count: full.nk_diff_move_count,
+      nk_diff_stats_ptr: full.nk_diff_stats_ptr,
+      nk_diff_lines: full.nk_diff_lines,
+      nk_diff_unified: full.nk_diff_unified,
+    };
+    const bridge = new NishikiWasmBridge(diffOnly);
+    expect(bridge.hasDiff()).toBe(true);
+    expect(bridge.hasHighlight()).toBe(false);
+    expect(() => bridge.langId("rust")).toThrow(
+      "Loaded nishiki-sdk-wasm binary does not include highlight exports",
+    );
+  });
 });

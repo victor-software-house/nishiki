@@ -67,7 +67,7 @@ pub extern "C" fn nk_output_ptr() -> *const u8 {
 #[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn nk_tokens_ptr() -> *const u32 {
-    STATE.with(|cell| cell.borrow().engine.tokens_u32.as_ptr())
+    STATE.with(|cell| cell.borrow().engine.highlight.tokens_u32.as_ptr())
 }
 
 /// Returns the pointer to the latest `u32` line-offset buffer.
@@ -76,7 +76,7 @@ pub extern "C" fn nk_tokens_ptr() -> *const u32 {
 #[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn nk_line_offsets_ptr() -> *const u32 {
-    STATE.with(|cell| cell.borrow().engine.line_offsets_u32.as_ptr())
+    STATE.with(|cell| cell.borrow().engine.highlight.line_offsets_u32.as_ptr())
 }
 
 /// Returns the number of lines in the latest highlight result.
@@ -94,7 +94,7 @@ pub extern "C" fn nk_line_count() -> usize {
 #[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn nk_diff_lines_ptr() -> *const u32 {
-    STATE.with(|cell| cell.borrow().engine.diff_lines_u32.as_ptr())
+    STATE.with(|cell| cell.borrow().engine.diff.lines.as_ptr())
 }
 
 /// Returns the pointer to the latest packed `u32` diff hunks buffer.
@@ -103,7 +103,7 @@ pub extern "C" fn nk_diff_lines_ptr() -> *const u32 {
 #[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn nk_diff_hunks_ptr() -> *const u32 {
-    STATE.with(|cell| cell.borrow().engine.diff_hunks_u32.as_ptr())
+    STATE.with(|cell| cell.borrow().engine.diff.hunks.as_ptr())
 }
 
 /// Returns the number of hunks in the latest diff result.
@@ -121,7 +121,7 @@ pub extern "C" fn nk_diff_hunk_count() -> usize {
 #[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn nk_diff_spans_ptr() -> *const u32 {
-    STATE.with(|cell| cell.borrow().engine.diff_spans_u32.as_ptr())
+    STATE.with(|cell| cell.borrow().engine.diff.spans.as_ptr())
 }
 
 /// Returns the pointer to the latest packed `u32` moved blocks buffer.
@@ -130,7 +130,7 @@ pub extern "C" fn nk_diff_spans_ptr() -> *const u32 {
 #[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn nk_diff_moves_ptr() -> *const u32 {
-    STATE.with(|cell| cell.borrow().engine.diff_moves_u32.as_ptr())
+    STATE.with(|cell| cell.borrow().engine.diff.moves.as_ptr())
 }
 
 /// Returns the number of moved blocks in the latest diff result.
@@ -148,7 +148,7 @@ pub extern "C" fn nk_diff_move_count() -> usize {
 #[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn nk_diff_stats_ptr() -> *const u32 {
-    STATE.with(|cell| cell.borrow().engine.diff_stats_u32.as_ptr())
+    STATE.with(|cell| cell.borrow().engine.diff.stats.as_ptr())
 }
 
 #[cfg(any(feature = "highlight", feature = "diff"))]

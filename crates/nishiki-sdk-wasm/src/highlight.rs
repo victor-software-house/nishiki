@@ -204,7 +204,8 @@ impl SdkEngine {
     /// Resolves a language name or alias to a dense `u32` ID, or [`NOT_FOUND`].
     #[must_use]
     pub fn lang_id(&self, name: &str) -> u32 {
-        self.custom_grammar_names
+        self.highlight
+            .custom_grammar_names
             .iter()
             .position(|known| known.eq_ignore_ascii_case(name))
             .and_then(|pos| u32::try_from(pos).ok())
@@ -238,7 +239,7 @@ impl SdkEngine {
             |custom_offset| {
                 usize::try_from(custom_offset)
                     .ok()
-                    .and_then(|idx| self.custom_grammar_names.get(idx))
+                    .and_then(|idx| self.highlight.custom_grammar_names.get(idx))
                     .map(String::as_str)
             },
         );
@@ -253,6 +254,7 @@ impl SdkEngine {
     #[must_use]
     pub fn theme_id(&self, name: &str) -> u32 {
         if let Some(pos) = self
+            .highlight
             .custom_themes
             .iter()
             .position(|entry| entry.name.eq_ignore_ascii_case(name))
@@ -301,26 +303,26 @@ impl SdkEngine {
         let ready = self
             .resolve_theme(theme_id)
             .filter(|_| self.ensure_highlighter(lang_id));
-        match (ready, self.highlighters.get_mut(&lang_id)) {
+        match (ready, self.highlight.highlighters.get_mut(&lang_id)) {
             (Some(theme), Some(CachedHighlighter::Compiled(hl))) => lex_into_packed(
                 hl,
                 &theme,
                 text,
-                &mut self.line_tokens,
-                &mut self.tokens_u32,
-                &mut self.line_offsets_u32,
+                &mut self.highlight.line_tokens,
+                &mut self.highlight.tokens_u32,
+                &mut self.highlight.line_offsets_u32,
             ),
             (Some(theme), Some(CachedHighlighter::Grammar(hl))) => lex_into_packed(
                 hl,
                 &theme,
                 text,
-                &mut self.line_tokens,
-                &mut self.tokens_u32,
-                &mut self.line_offsets_u32,
+                &mut self.highlight.line_tokens,
+                &mut self.highlight.tokens_u32,
+                &mut self.highlight.line_offsets_u32,
             ),
             _ => {
-                self.tokens_u32.clear();
-                self.line_offsets_u32.clear();
+                self.highlight.tokens_u32.clear();
+                self.highlight.line_offsets_u32.clear();
                 0
             }
         }
@@ -334,33 +336,33 @@ impl SdkEngine {
         let ready = self
             .resolve_theme(theme_id)
             .filter(|_| self.ensure_highlighter(lang_id));
-        match (ready, self.highlighters.get_mut(&lang_id)) {
+        match (ready, self.highlight.highlighters.get_mut(&lang_id)) {
             (Some(theme), Some(CachedHighlighter::Compiled(hl))) => {
                 render_html_checked(
-                    &mut self.html_renderer,
+                    &mut self.highlight.html_renderer,
                     hl,
                     &theme,
                     text,
-                    &mut self.line_tokens,
-                    &mut self.html_scratch,
+                    &mut self.highlight.line_tokens,
+                    &mut self.highlight.html_scratch,
                 );
                 self.output_bytes.clear();
                 self.output_bytes
-                    .extend_from_slice(self.html_scratch.as_bytes());
+                    .extend_from_slice(self.highlight.html_scratch.as_bytes());
                 self.output_bytes.len()
             }
             (Some(theme), Some(CachedHighlighter::Grammar(hl))) => {
                 render_html_checked(
-                    &mut self.html_renderer,
+                    &mut self.highlight.html_renderer,
                     hl,
                     &theme,
                     text,
-                    &mut self.line_tokens,
-                    &mut self.html_scratch,
+                    &mut self.highlight.line_tokens,
+                    &mut self.highlight.html_scratch,
                 );
                 self.output_bytes.clear();
                 self.output_bytes
-                    .extend_from_slice(self.html_scratch.as_bytes());
+                    .extend_from_slice(self.highlight.html_scratch.as_bytes());
                 self.output_bytes.len()
             }
             _ => {
