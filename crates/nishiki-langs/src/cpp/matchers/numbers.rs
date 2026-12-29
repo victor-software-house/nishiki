@@ -8,9 +8,10 @@
 //!
 //! A group the expression repeats keeps its last match.
 
-use super::super::engine::Lexer;
-use super::super::few::Few;
-use crate::rules::Chars;
+use crate::{
+    cpp::{engine::Lexer, few::Few},
+    rules::Chars,
+};
 
 /// How a number's digits are written.
 #[derive(Clone, Copy, PartialEq, Eq)]

@@ -1,7 +1,6 @@
 //! A highlighter's scope stacks against Shiki's, byte by byte.
 
-use std::collections::HashMap;
-use std::fmt::Write as _;
+use std::{collections::HashMap, fmt::Write as _};
 
 use super::Line;
 use crate::{Highlighter, Limit, Stack, State, Syntax};

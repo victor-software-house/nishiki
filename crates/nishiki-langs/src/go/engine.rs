@@ -5,12 +5,14 @@
 
 use std::cell::Cell;
 
-use super::grammar::{Pattern, Rule};
-use super::scope::S;
-use crate::rules::{
-    self, Act, Captures, CarriedState, Grammar, HasRuns, Runs, ScopeName, table_scan,
+use super::{
+    grammar::{Pattern, Rule},
+    scope::S,
 };
-use crate::scope::{Scope, Scopes};
+use crate::{
+    rules::{self, Act, Captures, CarriedState, Grammar, HasRuns, Runs, ScopeName, table_scan},
+    scope::{Scope, Scopes},
+};
 
 /// The Go lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Go>;

@@ -1,8 +1,6 @@
 //! Svelte directives, attribute key-value pairs, values and attachments.
 
-use crate::classes::is_alnum;
-use crate::rules::Chars;
-use crate::svelte::engine::Lexer;
+use crate::{classes::is_alnum, rules::Chars, svelte::engine::Lexer};
 
 /// The directive keywords of `attributes-directives`, in the grammar's order.
 const DIRECTIVES: &[&[u8]] = &[

@@ -1,8 +1,9 @@
 //! Declarations: namespaces, `use` and arrays.
 
-use super::super::PhpFamily;
-use crate::php_family::matchers::Spaces;
-use crate::rules::{Chars, Lexer};
+use crate::{
+    php_family::{PhpFamily, matchers::Spaces},
+    rules::{Chars, Lexer},
+};
 
 /// What a `namespace` keyword takes with it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -23,26 +24,25 @@ impl<G: PhpFamily> Lexer<'_, G> {
     /// `(?i)(?:^|(?<=<\?php))\s*(namespace)\s+`.
     pub(crate) fn namespace_statement(&mut self, p: usize, name: NamespaceName) -> Option<usize> {
         let after_tag = p >= 5 && self.text(p - 5, p).eq_ignore_ascii_case(b"<?php");
-        if p != 0 && !after_tag {
-            return None;
-        }
+        (p == 0 || after_tag).then_some(())?;
         let word = self.space_end(p);
         let word_end = self.ilit(word, b"namespace")?;
         let at = self.space_end(word_end);
-        if at == word_end {
-            return None;
+        (at > word_end).then_some(())?;
+        match name {
+            NamespaceName::Left => {
+                self.capture(1, word, word_end);
+                Some(at)
+            }
+            NamespaceName::Taken => {
+                let (at, end) = self.after_spaces(word_end, Spaces::Some, Self::qualified)?;
+                (self.at(self.space_end(end)) == b';').then(|| {
+                    self.capture(1, word, word_end);
+                    self.capture(2, at, end);
+                    end
+                })
+            }
         }
-        if name == NamespaceName::Left {
-            self.capture(1, word, word_end);
-            return Some(at);
-        }
-        let (at, end) = self.after_spaces(word_end, Spaces::Some, Self::qualified)?;
-        if self.at(self.space_end(end)) != b';' {
-            return None;
-        }
-        self.capture(1, word, word_end);
-        self.capture(2, at, end);
-        Some(end)
     }
 
     /// `(?i)\b(as)\s+`.

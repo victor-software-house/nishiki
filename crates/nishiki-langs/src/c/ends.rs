@@ -1,10 +1,10 @@
 //! The end patterns of the grammar's rules.
 
-use super::engine::Lexer;
-use super::scope::S;
-use super::state::Rule;
-use crate::c::preproc::Backslash;
-use crate::scope::{Scopes, scopes};
+use super::{engine::Lexer, scope::S, state::Rule};
+use crate::{
+    c::preproc::Backslash,
+    scope::{Scopes, scopes},
+};
 
 /// Where a block or a list of arguments stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -269,14 +269,14 @@ impl Lexer<'_> {
                     && self.end_at(p, p, None)
             }
             Rule::SwitchHead => {
-                if self.b(p) == b'{' && p < self.len_all() {
-                    return self.end_at(p, p + 1, Some(scopes![S::PunctBlockBeginSwitch]));
-                }
-                if self.starts(p, b"<%") {
-                    return self.end_at(p, p + 2, Some(scopes![S::PunctBlockBeginSwitch]));
-                }
-                if self.starts(p, b"??<") {
-                    return self.end_at(p, p + 3, Some(scopes![S::PunctBlockBeginSwitch]));
+                for lit in [&b"{"[..], b"<%", b"??<"] {
+                    if self.starts(p, lit) {
+                        return self.end_at(
+                            p,
+                            p + lit.len(),
+                            Some(scopes![S::PunctBlockBeginSwitch]),
+                        );
+                    }
                 }
                 self.b(p) == b';' && p < self.len_all() && self.end_at(p, p, None)
             }

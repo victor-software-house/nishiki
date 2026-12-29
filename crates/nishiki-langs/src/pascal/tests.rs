@@ -1,8 +1,10 @@
 use indoc::indoc;
 use rstest::rstest;
 
-use crate::Language;
-use crate::test_support::rows::{self, Row};
+use crate::{
+    Language,
+    test_support::rows::{self, Row},
+};
 
 fn lex(text: &str) -> Vec<Row> {
     rows::lex(Language::Pascal, text)
@@ -159,9 +161,10 @@ fn an_open_string_and_comments_run_on_to_the_next_line() {
 
 #[cfg(feature = "json")]
 mod probe {
-    use crate::pascal::engine::Pascal;
-    use crate::pascal::grammar::Pattern;
-    use crate::test_support::probe::{answer_cases, lexer};
+    use crate::{
+        pascal::{engine::Pascal, grammar::Pattern},
+        test_support::probe::{answer_cases, lexer},
+    };
 
     /// Answers the cases of `oracle/onig.ts` with Pascal's matchers
     /// (see [`answer_cases`]).

@@ -15,20 +15,26 @@
 //! `oracle/fidelity.ts` writes the directory that `NISHIKI_FIDELITY` names.
 //! The check writes `report.md` there, one row per input.
 
-use std::fmt::Write as _;
-use std::path::{Path, PathBuf};
-use std::sync::mpsc;
-use std::thread::Builder;
-use std::time::Duration;
-use std::{env, fs, panic};
+use std::{
+    env,
+    fmt::Write as _,
+    fs, panic,
+    path::{Path, PathBuf},
+    sync::mpsc,
+    thread::Builder,
+    time::Duration,
+};
 
 use indoc::formatdoc;
 #[cfg(feature = "lang-objective-c")]
 use indoc::indoc;
 use serde_json::Value;
 
-use super::comparison::{Comparison, compare};
-use super::{Sketch, parse};
+use super::{
+    Sketch,
+    comparison::{Comparison, compare},
+    parse,
+};
 #[cfg(any(feature = "lang-css", feature = "lang-objective-c"))]
 use crate::Language;
 #[cfg(feature = "lang-objective-c")]

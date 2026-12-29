@@ -1,11 +1,15 @@
 use rstest::rstest;
 
-use crate::Language;
-use crate::language::{StopReason, Stopped};
-use crate::test_support::embedded::Embedded;
-use crate::test_support::leaves::{LeafRow, leaf_in, merge_by_leaf};
-use crate::test_support::scopes::scopes_of;
-use crate::test_support::{embedded, rows};
+use crate::{
+    Language,
+    language::{StopReason, Stopped},
+    test_support::{
+        embedded::{self, Embedded},
+        leaves::{LeafRow, leaf_in, merge_by_leaf},
+        rows,
+        scopes::scopes_of,
+    },
+};
 
 fn lex(line: &str) -> LeafRow {
     merge_by_leaf(rows::lex(Language::Less, line)).remove(0)

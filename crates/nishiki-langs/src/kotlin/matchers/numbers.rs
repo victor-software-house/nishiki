@@ -1,8 +1,6 @@
 //! Numbers.
 
-use super::super::engine::Lexer;
-use crate::classes::is_digit;
-use crate::rules::Chars;
+use crate::{classes::is_digit, kotlin::engine::Lexer, rules::Chars};
 
 impl Lexer<'_> {
     /// The end of the run of `[_\d]` characters from `i`.

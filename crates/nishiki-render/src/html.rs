@@ -10,9 +10,13 @@ mod tests;
 
 use std::fmt;
 
-use nishiki_core::__internal::highlighter::{DirectSyntax, highlighter_id};
-use nishiki_core::__internal::theme::theme_id;
-use nishiki_core::{Document, Freshness, Highlighter, Stack, Style, Syntax, Theme, Token};
+use nishiki_core::{
+    __internal::{
+        highlighter::{DirectSyntax, highlighter_id},
+        theme::theme_id,
+    },
+    Document, Freshness, Highlighter, Stack, Style, Syntax, Theme, Token,
+};
 pub use options::{
     HtmlOptions, HtmlOptionsBuilder, HtmlStyleMode, HtmlWrapper, LineNumbers, LineWrapper,
     TokenBackgrounds,

@@ -1,12 +1,12 @@
 //! Characters, runs and the zero-width assertions the expressions use.
 
-use std::cell::Cell;
-use std::str;
+use std::{cell::Cell, str};
 
-use super::super::engine::Lexer;
-use super::super::limits::MAX_CALL_DEPTH;
 pub(crate) use crate::classes::{is_digit, is_space, is_word};
-use crate::rules::Chars;
+use crate::{
+    cpp::{engine::Lexer, limits::MAX_CALL_DEPTH},
+    rules::Chars,
+};
 
 /// Marks a matcher as one level deeper into such a loop until it is dropped.
 pub(crate) struct LoopGuard<'a>(&'a Cell<u32>);

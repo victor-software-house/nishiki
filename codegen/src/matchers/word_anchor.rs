@@ -2,8 +2,10 @@
 
 use nishiki::unstable::regex::Node;
 
-use super::chars::Chars;
-use super::shape::{Follow, last_chars};
+use super::{
+    chars::Chars,
+    shape::{Follow, last_chars},
+};
 
 /// The one-sided test that replaces a `\b` or `\B` when one side is settled.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

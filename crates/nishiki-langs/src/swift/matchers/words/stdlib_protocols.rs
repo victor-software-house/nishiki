@@ -1,7 +1,6 @@
 //! Matchers for Swift standard-library protocol and `typealias` names.
 
-use crate::rules::Chars;
-use crate::swift::engine::Lexer;
+use crate::{rules::Chars, swift::engine::Lexer};
 
 /// The words of `BuiltinTypesBuiltinProtocolTypeAt1`'s regex.
 const BUILTIN_TYPES_BUILTIN_PROTOCOL_TYPE_AT1: &[&[u8]] = &[

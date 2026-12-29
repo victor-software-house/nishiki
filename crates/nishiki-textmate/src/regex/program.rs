@@ -5,13 +5,14 @@
 //! No pattern can then overflow the call stack, and every step can be
 //! counted.
 
-use std::collections::HashMap;
-use std::{mem, slice};
+use std::{collections::HashMap, mem, slice};
 
-use super::PATTERN_TOO_LARGE;
-use super::analysis::{first_bytes, second_bytes};
-use super::ast::{Anchor, Case, Class, Greediness, Member, Node};
-use super::parse::{Error, ParsedPattern};
+use super::{
+    PATTERN_TOO_LARGE,
+    analysis::{first_bytes, second_bytes},
+    ast::{Anchor, Case, Class, Greediness, Member, Node},
+    parse::{Error, ParsedPattern},
+};
 
 /// One instruction. Jump targets are indexes into the program.
 #[derive(Clone, Debug)]
@@ -267,14 +268,16 @@ pub(super) struct Program {
 /// Compiles a parsed pattern, failing when it exceeds `max_insts`.
 pub(super) fn compile(parsed: &ParsedPattern, max_insts: Option<usize>) -> Result<Program, Error> {
     let mut compiler = Compiler {
-        insts: Vec::new(),
-        classes: Vec::new(),
-        leads: Vec::new(),
+        program: Program {
+            insts: Vec::new(),
+            classes: Vec::new(),
+            leads: Vec::new(),
+            groups: parsed.groups,
+            regs: 0,
+            group_start: vec![0; parsed.groups + 1],
+        },
         deferred: Vec::new(),
-        regs: 0,
-        group_start: vec![0; parsed.groups + 1],
         names: &parsed.names,
-        groups: parsed.groups,
         calls: has_calls(&parsed.root),
         max_instructions: max_insts.unwrap_or(usize::MAX),
     };
@@ -286,14 +289,7 @@ pub(super) fn compile(parsed: &ParsedPattern, max_insts: Option<usize>) -> Resul
         compiler.fold_chain(&deferred.alts, &deferred.leads)?;
         compiler.push(Instruction::Jump(deferred.back))?;
     }
-    Ok(Program {
-        insts: compiler.insts,
-        classes: compiler.classes,
-        leads: compiler.leads,
-        groups: parsed.groups,
-        regs: compiler.regs,
-        group_start: compiler.group_start,
-    })
+    Ok(compiler.program)
 }
 
 /// Whether the pattern calls a group.
@@ -334,14 +330,9 @@ fn nullable(node: &Node) -> bool {
 }
 
 struct Compiler<'a> {
-    insts: Vec<Instruction>,
-    classes: Vec<ClassTable>,
-    leads: Vec<Lead>,
+    program: Program,
     deferred: Vec<Deferred>,
-    regs: usize,
-    group_start: Vec<u32>,
     names: &'a HashMap<String, usize>,
-    groups: usize,
     calls: bool,
     max_instructions: usize,
 }
@@ -352,22 +343,23 @@ fn err<T>(message: &str) -> Result<T, Error> {
 
 impl Compiler<'_> {
     fn pc(&self) -> u32 {
-        u32::try_from(self.insts.len()).unwrap_or(u32::MAX)
+        u32::try_from(self.program.insts.len()).unwrap_or(u32::MAX)
     }
 
     /// Adds an instruction and returns its index.
     fn push(&mut self, inst: Instruction) -> Result<u32, Error> {
-        if self.insts.len() >= self.max_instructions {
+        if self.program.insts.len() >= self.max_instructions {
             return err(PATTERN_TOO_LARGE);
         }
         let at = self.pc();
-        self.insts.push(inst);
+        self.program.insts.push(inst);
         Ok(at)
     }
 
     /// Points the jump at `at` to `target`.
     fn patch(&mut self, at: u32, target: u32) {
         let Some(inst) = self
+            .program
             .insts
             .get_mut(usize::try_from(at).unwrap_or(usize::MAX))
         else {
@@ -415,6 +407,7 @@ impl Compiler<'_> {
             primary,
             secondary: _,
         }) = self
+            .program
             .insts
             .get_mut(usize::try_from(at).unwrap_or(usize::MAX))
         {
@@ -489,14 +482,14 @@ impl Compiler<'_> {
     }
 
     fn backref(&mut self, group: u32, case: Case) -> Result<(), Error> {
-        if usize::try_from(group).unwrap_or(usize::MAX) > self.groups {
+        if usize::try_from(group).unwrap_or(usize::MAX) > self.program.groups {
             return err("invalid backreference");
         }
         self.push(Instruction::Backref { group, case }).map(drop)
     }
 
     fn call(&mut self, group: u32) -> Result<(), Error> {
-        if usize::try_from(group).unwrap_or(usize::MAX) > self.groups {
+        if usize::try_from(group).unwrap_or(usize::MAX) > self.program.groups {
             return err("undefined group");
         }
         self.push(Instruction::Call { group }).map(drop)
@@ -526,8 +519,8 @@ impl Compiler<'_> {
 
     /// The index of a new table for `class`.
     fn class_table(&mut self, class: Class) -> u32 {
-        let id = u32::try_from(self.classes.len()).unwrap_or(u32::MAX);
-        self.classes.push(ClassTable::new(class));
+        let id = u32::try_from(self.program.classes.len()).unwrap_or(u32::MAX);
+        self.program.classes.push(ClassTable::new(class));
         id
     }
 
@@ -542,32 +535,32 @@ impl Compiler<'_> {
     /// A first alternative that does not start with a class compiles as a
     /// plain alternation.
     fn fold_chain(&mut self, alts: &[Node], leads: &[Lead]) -> Result<(), Error> {
-        let (Some((first, rest)), Some(rest_leads)) = (alts.split_first(), leads.get(1..)) else {
-            return Ok(());
-        };
-        let Some(lead) = rest_leads.first() else {
-            return self.node(first);
-        };
-        let Some((class, tail)) = leading_class(first) else {
-            return self.alt(alts);
-        };
-        let class = self.class_table(class);
-        let index = u32::try_from(self.leads.len()).unwrap_or(u32::MAX);
-        self.leads.push(lead.clone());
-        let at = self.push(Instruction::ClassOr {
-            class,
-            secondary: 0,
-            lead: index,
-        })?;
-        self.seq(tail)?;
-        let back = self.pc();
-        self.deferred.push(Deferred {
-            at,
-            alts: rest.to_vec(),
-            leads: rest_leads.to_vec(),
-            back,
-        });
-        Ok(())
+        match (alts.split_first(), leads.get(1..)) {
+            (Some((first, rest)), Some(rest_leads @ [lead, ..])) => match leading_class(first) {
+                None => self.alt(alts),
+                Some((class, tail)) => {
+                    let class = self.class_table(class);
+                    let index = u32::try_from(self.program.leads.len()).unwrap_or(u32::MAX);
+                    self.program.leads.push(lead.clone());
+                    let at = self.push(Instruction::ClassOr {
+                        class,
+                        secondary: 0,
+                        lead: index,
+                    })?;
+                    self.seq(tail)?;
+                    let back = self.pc();
+                    self.deferred.push(Deferred {
+                        at,
+                        alts: rest.to_vec(),
+                        leads: rest_leads.to_vec(),
+                        back,
+                    });
+                    Ok(())
+                }
+            },
+            (Some((first, _)), Some([])) => self.node(first),
+            _ => Ok(()),
+        }
     }
 
     fn alt(&mut self, alts: &[Node]) -> Result<(), Error> {
@@ -601,7 +594,7 @@ impl Compiler<'_> {
         };
         let slot = u32::try_from(index * 2).unwrap_or(u32::MAX);
         let start = self.push(Instruction::Save(slot))?;
-        if let Some(entry) = self.group_start.get_mut(index) {
+        if let Some(entry) = self.program.group_start.get_mut(index) {
             *entry = start;
         }
         self.node(node)?;
@@ -671,6 +664,7 @@ impl Compiler<'_> {
                 for (split, body, lazy) in exits {
                     if lazy {
                         if let Some(Instruction::Split { primary, secondary }) = self
+                            .program
                             .insts
                             .get_mut(usize::try_from(split).unwrap_or(usize::MAX))
                         {
@@ -696,8 +690,8 @@ impl Compiler<'_> {
         })?;
         let body = self.pc();
         let reg = if check {
-            let reg = u32::try_from(self.regs).unwrap_or(u32::MAX);
-            self.regs += 1;
+            let reg = u32::try_from(self.program.regs).unwrap_or(u32::MAX);
+            self.program.regs += 1;
             self.push(Instruction::Mark(reg))?;
             Some(reg)
         } else {
@@ -714,6 +708,7 @@ impl Compiler<'_> {
             self.patch(progress, exit);
         }
         if let Some(Instruction::Split { primary, secondary }) = self
+            .program
             .insts
             .get_mut(usize::try_from(head).unwrap_or(usize::MAX))
         {

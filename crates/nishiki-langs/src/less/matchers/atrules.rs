@@ -1,8 +1,7 @@
 //! At-rules, media queries, keyframes and mixin guards.
 
-use super::super::engine::Lexer;
 use super::chars::{Class, Escape};
-use crate::rules::Chars;
+use crate::{less::engine::Lexer, rules::Chars};
 
 /// What follows an at-rule's name in a lookahead for it.
 #[derive(Clone, Copy, Debug)]

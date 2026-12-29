@@ -3,10 +3,8 @@
 
 use memchr::memchr;
 
-use super::super::engine::Lexer;
-use super::params::Commas;
-use super::types::Lead;
-use crate::rules::Chars;
+use super::{params::Commas, types::Lead};
+use crate::{go::engine::Lexer, rules::Chars};
 
 /// Oniguruma's default `retry_limit_in_match` as Shiki 4.6.0 bundles it.
 ///
@@ -195,11 +193,10 @@ impl Lexer<'_> {
         while end > p && self.space_at(self.char_start_before(end)) > 0 {
             end = self.char_start_before(end);
         }
-        if end == p {
-            return None;
-        }
-        self.capture(1, p, end);
-        Some(close)
+        (end != p).then(|| {
+            self.capture(1, p, end);
+            close
+        })
     }
 
     /// Start byte of the retry-limit DP window in `p..stop`, or `None` when
@@ -329,12 +326,13 @@ impl Lexer<'_> {
     #[cold]
     #[inline(never)]
     fn exceeds_retry_limit(&self, p: usize, stop: usize, close: Option<usize>) -> bool {
-        let Some(win_start) = self.retry_window_start(p, stop, close) else {
-            return true;
-        };
         let mut pos = [0_usize; MAX_RETRY_NODES + 1];
         let mut lead_spaces = [0_u32; MAX_RETRY_NODES + 1];
-        let Some(count) = self.collect_retry_nodes(win_start, stop, &mut pos, &mut lead_spaces)
+        let Some(count) = self
+            .retry_window_start(p, stop, close)
+            .and_then(|win_start| {
+                self.collect_retry_nodes(win_start, stop, &mut pos, &mut lead_spaces)
+            })
         else {
             return true;
         };
@@ -452,37 +450,30 @@ impl Lexer<'_> {
     /// - the last character of the last name;
     /// - the last name and its comma.
     pub(in crate::go) fn struct_variables_types_fields_at5(&mut self, p: usize) -> Option<usize> {
-        if self.word_before(p) {
-            return None;
-        }
-        let names = self.names(p, Self::word_name, Commas::Spaced)?;
+        let names = (!self.word_before(p))
+            .then(|| self.names(p, Self::word_name, Commas::Spaced))
+            .flatten()?;
         let blank = self.spaces(names);
         let rest = self.untyped_end(blank);
-        if rest > blank {
-            self.capture(1, p, names);
-            self.capture(2, blank, rest);
-            return Some(rest);
-        }
-        if blank > names {
-            self.capture(1, p, names);
-            self.capture(2, self.char_start_before(blank), blank);
-            return Some(blank);
-        }
-        let last = self.char_start_before(names);
-        let names_start = self.last_name_start(names);
-        if last > names_start {
-            self.capture(1, p, last);
-            self.capture(2, last, names);
-            return Some(names);
-        }
-        if names_start == p {
-            return None;
-        }
-        let shorter = self.names_before(p, names_start)?;
-        let rest_start = self.spaces(shorter);
-        self.capture(1, p, shorter);
-        self.capture(2, rest_start, names);
-        Some(names)
+        let (cap1_end, cap2_start, cap2_end) = if rest > blank {
+            (names, blank, rest)
+        } else if blank > names {
+            (names, self.char_start_before(blank), blank)
+        } else {
+            let last = self.char_start_before(names);
+            let names_start = self.last_name_start(names);
+            if last > names_start {
+                (last, last, names)
+            } else {
+                let shorter = (names_start != p)
+                    .then(|| self.names_before(p, names_start))
+                    .flatten()?;
+                (shorter, self.spaces(shorter), names)
+            }
+        };
+        self.capture(1, p, cap1_end);
+        self.capture(2, cap2_start, cap2_end);
+        Some(cap2_end)
     }
 
     /// The end of `` [^"/`]* `` at `p`, with the line feed.

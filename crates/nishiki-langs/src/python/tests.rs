@@ -1,10 +1,13 @@
 use indoc::indoc;
 use rstest::rstest;
 
-use crate::Language;
-use crate::test_support::rows;
-use crate::test_support::rows::Row;
-use crate::test_support::scopes::scopes_of as shared_scopes_of;
+use crate::{
+    Language,
+    test_support::{
+        rows::{self, Row},
+        scopes::scopes_of as shared_scopes_of,
+    },
+};
 
 fn lex(text: &str) -> Vec<Row> {
     rows::lex(Language::Python, text)

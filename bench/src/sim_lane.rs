@@ -1,18 +1,19 @@
 //! Streaming lane state (`StreamLane`) and allocation-light NDJSON
 //! serialization helpers for `stream-sim`.
 
-use std::fmt::Write as _;
-use std::time::Instant;
+use std::{fmt::Write as _, time::Instant};
 
 use nishiki::{
     AnsiBackground, AnsiOptions, AnsiRenderer, ColorDepth, Document, Language, Stability, Theme,
     Until,
 };
 
-use crate::sim_flicker::{
-    FlickerEvent, SgrState, committed_cell_count, diff_flickers, line_preview, styled_cells,
+use crate::{
+    sim_flicker::{
+        FlickerEvent, SgrState, committed_cell_count, diff_flickers, line_preview, styled_cells,
+    },
+    sim_schedule::render_viewport_frame,
 };
-use crate::sim_schedule::render_viewport_frame;
 
 /// Returns the canonical CLI label for a [`Stability`] mode.
 #[must_use]

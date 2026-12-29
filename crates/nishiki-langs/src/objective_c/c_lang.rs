@@ -1,13 +1,13 @@
 //! The C part of the grammar, its `c_lang` entry: member access, calls,
 //! parameters, brackets and comments.
 
-use std::cell::Cell;
-use std::cmp::Ordering;
+use std::{cell::Cell, cmp::Ordering};
 
-use super::engine::ObjcMemory;
-use super::words;
-use crate::classes;
-use crate::rules::{Chars, Grammar, Lexer};
+use super::{engine::ObjcMemory, words};
+use crate::{
+    classes,
+    rules::{Chars, Grammar, Lexer},
+};
 
 /// The words before `(` that the Objective-C call pattern `CFunctionsAt1`
 /// does not take:
@@ -319,9 +319,7 @@ where
         } else {
             p
         };
-        if !self.boundary(start) {
-            return None;
-        }
+        self.boundary(start).then_some(())?;
         let mut j = start;
         loop {
             if self.starts(j, b"::") {
@@ -339,9 +337,7 @@ where
             }
             j = end;
         }
-        if j == start {
-            return None;
-        }
+        (j > start).then_some(())?;
         if let Some(word_end) = self.ascii_ident_end(start) {
             let after = self.space_end(word_end);
             if self.at(after) == b'(' && CALL_KEYWORDS.contains(&self.text(start, word_end)) {
@@ -349,15 +345,14 @@ where
             }
         }
         let paren = self.space_end(j);
-        if !(self.at(paren) == b'(' && paren < self.lim()) {
-            return None;
-        }
-        if start > p {
-            self.capture(1, p, start);
-        }
-        self.capture(2, start, j);
-        self.capture(4, paren, paren + 1);
-        Some(paren + 1)
+        (self.at(paren) == b'(' && paren < self.lim()).then(|| {
+            if start > p {
+                self.capture(1, p, start);
+            }
+            self.capture(2, start, j);
+            self.capture(4, paren, paren + 1);
+            paren + 1
+        })
     }
 
     /// `CBlockInnardsAt6`:

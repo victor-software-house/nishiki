@@ -21,11 +21,12 @@ mod strings;
 use expressions::{Ahead, LoneAt};
 use strings::Quote;
 
-use super::engine::{Coffee, Dialect, Lexer};
-use super::grammar::{Pattern, Rule};
-use super::words;
-use crate::rules::Chars;
-use crate::{bytes, classes};
+use super::{
+    engine::{Coffee, Dialect, Lexer},
+    grammar::{Pattern, Rule},
+    words,
+};
+use crate::{bytes, classes, rules::Chars};
 
 /// Whether `b` is in the grammar's `[$A-Z_a-z]`.
 fn is_ident_start(b: u8) -> bool {

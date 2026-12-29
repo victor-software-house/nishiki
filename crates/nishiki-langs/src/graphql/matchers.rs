@@ -6,12 +6,13 @@
 //! The text ends with a line feed that is not in the line.
 //! `\s` matches that line feed, and `.` does not.
 
-use super::engine::{EndOrder, Hit, Lexer};
-use super::rules::Pattern;
-use super::scope::S;
-use super::state::Rule;
-use crate::classes;
-use crate::classes::is_ascii_space;
+use super::{
+    engine::{EndOrder, Hit, Lexer},
+    rules::Pattern,
+    scope::S,
+    state::Rule,
+};
+use crate::classes::{self, is_ascii_space};
 
 /// A byte of `[0-9A-Z_a-z]`.
 fn is_name_byte(b: u8) -> bool {

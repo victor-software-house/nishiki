@@ -1,6 +1,6 @@
 //! Heredoc splitting for Perl (`(<<(~)?)`) and PHP-family embedded heredocs.
 
-use super::super::error::GenerateError;
+use crate::unstable::codegen::error::GenerateError;
 
 /// Maximum expanded word count in [`expand_words`] before refusing.
 const WORD_LIMIT: usize = 100_000;
@@ -67,7 +67,10 @@ pub(super) fn labelled_embed(
         begin: begin.to_owned(),
     };
     let (body_start, close) = capturing_group_body(begin, group).ok_or_else(failed)?;
-    let labels = expand_words(&begin[body_start..close]).ok_or_else(failed)?;
+    let before = begin.get(..body_start).ok_or_else(failed)?;
+    let body = begin.get(body_start..close).ok_or_else(failed)?;
+    let after = begin.get(close..).ok_or_else(failed)?;
+    let labels = expand_words(body).ok_or_else(failed)?;
     let many = labels.len() > 1;
     let needle = format!("\\{group}");
     let out = labels
@@ -76,7 +79,7 @@ pub(super) fn labelled_embed(
             let suffix = if many { title_case(&label) } else { String::new() };
             HeredocVariant {
                 suffix,
-                begin: format!("{}{label}{}", &begin[..body_start], &begin[close..]),
+                begin: format!("{before}{label}{after}"),
                 end: end.replacen(&needle, &label, 1),
             }
         })
@@ -88,9 +91,9 @@ pub(super) fn labelled_embed(
 fn static_label(begin: &str) -> Option<&str> {
     let rest = begin.strip_prefix("((((<<(~)?) *")?;
     let close = rest.find(')')?;
-    let after = rest[close + 1..].strip_prefix('(')?;
+    let after = rest.get(close + 1..)?.strip_prefix('(')?;
     let label_end = after.find(')')?;
-    let label = &after[..label_end];
+    let label = after.get(..label_end)?;
     (!label.is_empty() && label.bytes().all(|b| b.is_ascii_uppercase())).then_some(label)
 }
 
@@ -125,18 +128,24 @@ fn capturing_group_body(begin: &str, group: usize) -> Option<(usize, usize)> {
     let mut i = 0;
     while let Some(&b) = bytes.get(i) {
         if b == b'\\' {
-            i += 1 + begin[i + 1..].chars().next().map_or(0, char::len_utf8);
+            i += 1 + begin
+                .get(i + 1..)
+                .and_then(|rest| rest.chars().next())
+                .map_or(0, char::len_utf8);
             continue;
         }
         if in_class > 0 {
             if b == b'[' && bytes.get(i + 1) == Some(&b':') {
-                i = begin[i..].find(":]").map_or(bytes.len(), |off| i + off + 2);
+                i = begin
+                    .get(i..)
+                    .and_then(|rest| rest.find(":]"))
+                    .map_or(bytes.len(), |off| i + off + 2);
                 continue;
             }
-            if b == b'[' {
-                in_class += 1;
-            } else if b == b']' {
-                in_class -= 1;
+            match b {
+                b'[' => in_class += 1,
+                b']' => in_class -= 1,
+                _ => {}
             }
             i += 1;
             continue;
@@ -153,7 +162,7 @@ fn capturing_group_body(begin: &str, group: usize) -> Option<(usize, usize)> {
                 }
             }
             b'(' => {
-                if let Some(header_len) = capture_header_len(&begin[i..]) {
+                if let Some(header_len) = begin.get(i..).and_then(capture_header_len) {
                     let idx = spans.len();
                     spans.push((i + header_len, None));
                     open.push(Some(idx));
@@ -272,7 +281,7 @@ fn parse_atom(src: &str, pos: &mut usize) -> Option<Vec<String>> {
     match bytes.get(*pos).copied()? {
         b'(' => {
             *pos += 1;
-            if src[*pos..].starts_with("?:") {
+            if src.get(*pos..).is_some_and(|rest| rest.starts_with("?:")) {
                 *pos += 2;
             }
             let inner = parse_alt(src, pos)?;
@@ -284,7 +293,7 @@ fn parse_atom(src: &str, pos: &mut usize) -> Option<Vec<String>> {
         }
         b'[' => parse_class(src, pos),
         b'\\' => {
-            let ch = src[*pos + 1..].chars().next()?;
+            let ch = src.get(*pos + 1..)?.chars().next()?;
             *pos += 1 + ch.len_utf8();
             if ch == 'G' {
                 Some(Vec::new())
@@ -296,7 +305,7 @@ fn parse_atom(src: &str, pos: &mut usize) -> Option<Vec<String>> {
         }
         b'*' | b'+' | b'{' | b'.' | b'^' | b'$' => None,
         _ => {
-            let ch = src[*pos..].chars().next()?;
+            let ch = src.get(*pos..)?.chars().next()?;
             *pos += ch.len_utf8();
             Some(vec![ch.to_string()])
         }
@@ -305,8 +314,8 @@ fn parse_atom(src: &str, pos: &mut usize) -> Option<Vec<String>> {
 
 /// Parses a plain `[...]` character class with no `\` or `^`.
 fn parse_class(src: &str, pos: &mut usize) -> Option<Vec<String>> {
-    let rel = src[*pos + 1..].find(']')?;
-    let body = &src[*pos + 1..*pos + 1 + rel];
+    let rel = src.get(*pos + 1..)?.find(']')?;
+    let body = src.get(*pos + 1..*pos + 1 + rel)?;
     *pos += rel + 2;
     if body.contains('\\') || body.contains('^') {
         return None;

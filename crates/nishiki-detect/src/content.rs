@@ -7,11 +7,13 @@
 
 mod features;
 
-use crate::lookup::{canonical_id, scope_of};
-use crate::model::{
-    BIASES, FEATURE_HASHES, FEATURE_OFFSETS, LANGUAGES, NUM_LANGS, PLAINTEXT_IDX, WEIGHTS,
+use crate::{
+    Detection, DetectionSource,
+    lookup::{canonical_id, scope_of},
+    model::{
+        BIASES, FEATURE_HASHES, FEATURE_OFFSETS, LANGUAGES, NUM_LANGS, PLAINTEXT_IDX, WEIGHTS,
+    },
 };
-use crate::{Detection, DetectionSource};
 
 /// Size of the fixed stack deduplication bitset (`128 * 64 = 8192` bits).
 const BITSET_WORDS: usize = 128;
@@ -57,18 +59,11 @@ pub(crate) fn detect_in(text: &str, allowed: &[&str]) -> Option<Detection> {
 }
 
 fn score_and_pick(text: &str, allowed_mask: Option<[u64; 2]>) -> Option<Detection> {
-    let slice = skip_leading_comments(text)?;
-    if slice.is_empty() {
-        return None;
-    }
+    let slice = skip_leading_comments(text).filter(|s| !s.is_empty())?;
 
     let mut scores = [0_i32; NUM_LANGS];
     let matched = features::extract_and_accumulate(slice.as_bytes(), &mut scores);
-    if matched == 0 {
-        return None;
-    }
-
-    let norm = i32::try_from(matched.isqrt().max(1)).unwrap_or(1);
+    let norm = i32::try_from((matched != 0).then(|| matched.isqrt().max(1))?).unwrap_or(1);
     let mut top1_idx = PLAINTEXT_IDX;
     let mut top1 = i32::MIN;
     let mut top2 = i32::MIN;

@@ -2,9 +2,8 @@
 
 use memchr::memmem;
 
-use super::super::engine::Lexer;
 use super::names::{is_op, is_upper_start};
-use crate::rules::Chars;
+use crate::{rules::Chars, scala::engine::Lexer};
 
 /// Whether `c` is an operator character of the keyword patterns, which also
 /// take `\`: `[-!#%\&*+/:<-@\\^|~\p{Sm}\p{So}]`.

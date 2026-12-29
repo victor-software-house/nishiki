@@ -11,8 +11,10 @@
 use std::cmp::Ordering;
 
 use super::PhpFamily;
-use crate::case_fold;
-use crate::rules::{Chars, Grammar, Lexer};
+use crate::{
+    case_fold,
+    rules::{Chars, Grammar, Lexer},
+};
 
 /// The longest word of any table, in bytes, with room for a fold that
 /// lengthens it.

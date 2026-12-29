@@ -40,25 +40,28 @@ pub(super) use vue::emit_vue_fence_capture;
 #[cfg(test)]
 mod tests;
 
-use std::cell::Cell;
-use std::mem;
+use std::{cell::Cell, mem};
 
 use nishiki_core::Stack;
 
-use super::block;
-use super::captures::Captures;
 #[cfg(feature = "lang-objective-c")]
 use super::root::{Definition, Slot};
-use super::rules::{self, List, Pattern};
-use super::runs::Runs;
-use super::scope::S;
-use super::state::Container;
-use super::text::LineFacts;
-use crate::Token;
-use crate::arena::{Arena, Frame as ArenaFrame, ROOT};
-use crate::language::Parts;
-use crate::limits::{Finished, Limit, Limits, LineReport, Steps};
-use crate::scratch::Scratches;
+use super::{
+    block,
+    captures::Captures,
+    rules::{self, List, Pattern},
+    runs::Runs,
+    scope::S,
+    state::Container,
+    text::LineFacts,
+};
+use crate::{
+    Token,
+    arena::{Arena, Frame as ArenaFrame, ROOT},
+    language::Parts,
+    limits::{Finished, Limit, Steps},
+    scratch::Scratches,
+};
 
 /// What a frame on the context stack is.
 #[derive(Clone, Copy, Debug)]
@@ -100,11 +103,8 @@ struct Hit {
 
 /// Lexes one line.
 pub(crate) struct Lexer<'a> {
-    arena: &'a mut Arena,
-    limits: &'a Limits,
-    report: &'a mut LineReport,
+    parts: Parts<'a>,
     line: &'a str,
-    out: &'a mut Vec<Token>,
     /// Where this line's tokens start in `out`.
     first_token: usize,
     frames: Vec<Frame>,
@@ -198,29 +198,24 @@ pub(crate) enum Start {
 
 impl<'a> Lexer<'a> {
     pub(crate) fn new(
-        Parts {
-            arena,
-            limits,
-            out,
-            report,
-        }: Parts<'a>,
+        parts: Parts<'a>,
         scratch: &'a mut Scratches,
         line: &'a str,
         state: u32,
     ) -> Self {
-        let first_token = out.len();
+        let first_token = parts.out.len();
         scratch.markdown.runs.reset();
         let mut frames = mem::take(&mut scratch.markdown.frames);
         if scratch.markdown.resume != Some(state) {
             frames.clear();
             let mut at = state;
             while at != ROOT {
-                let frame = arena.frame(at);
+                let frame = parts.arena.frame(at);
                 let container = Container::from_code(frame.rule);
                 let name = if rules::content_name(container).is_empty() {
                     frame.stack
                 } else {
-                    arena.frame(frame.parent).stack
+                    parts.arena.frame(frame.parent).stack
                 };
                 frames.push(Frame {
                     rule: Rule::Open(container),
@@ -241,12 +236,15 @@ impl<'a> Lexer<'a> {
             Start::Document => None,
             Start::Embedded { before, stop: _ } => before,
         };
+        let facts = LineFacts {
+            steps: Steps::new(parts.limits, line.len()),
+            before_start,
+            max_type_depth: parts.limits.max_type_depth,
+            hit_type_depth: Cell::new(false),
+        };
         Lexer {
-            arena,
-            limits,
-            report,
+            parts,
             line,
-            out,
             first_token,
             anchored: frames.len(),
             frames,
@@ -254,12 +252,7 @@ impl<'a> Lexer<'a> {
             anchor: None,
             limit: line.len() + 1,
             last: 0,
-            facts: LineFacts {
-                steps: Steps::new(limits, line.len()),
-                before_start,
-                max_type_depth: limits.max_type_depth,
-                hit_type_depth: Cell::new(false),
-            },
+            facts,
             opened: None,
             scratch,
             first_line,
@@ -299,7 +292,7 @@ impl<'a> Lexer<'a> {
         let next = if self.first_line {
             self.scratch.markdown.resume = None;
             let chain = &mut self.scratch.markdown.chain;
-            after_first_line(self.arena, chain, state).unwrap_or(state)
+            after_first_line(self.parts.arena, chain, state).unwrap_or(state)
         } else {
             self.scratch.markdown.resume = Some(state);
             state
@@ -340,10 +333,10 @@ impl<'a> Lexer<'a> {
         }
         while self.step(&mut captures) {}
         if self.facts.steps.exhausted() {
-            self.report.record(Limit::Work);
+            self.parts.report.record(Limit::Work);
         }
         if self.facts.hit_type_depth.get() {
-            self.report.record(Limit::TypeDepth);
+            self.parts.report.record(Limit::TypeDepth);
         }
         let node = self.content();
         self.emit(self.line.len(), node);
@@ -360,10 +353,13 @@ impl<'a> Lexer<'a> {
     /// The stack `parent` with `scope` on top; `parent` when the node limit
     /// keeps a new stack from being made.
     fn child(&mut self, parent: u32, scope: S) -> u32 {
-        self.arena.child(parent, scope.scope()).unwrap_or_else(|| {
-            self.report.record(Limit::Nodes);
-            parent
-        })
+        self.parts
+            .arena
+            .child(parent, scope.scope())
+            .unwrap_or_else(|| {
+                self.parts.report.record(Limit::Nodes);
+                parent
+            })
     }
 
     fn path(&mut self, parent: u32, scopes: &[S]) -> u32 {
@@ -375,7 +371,8 @@ impl<'a> Lexer<'a> {
     /// Whether the depth limit keeps another frame from opening above the
     /// document's own.
     fn at_depth_limit(&self) -> bool {
-        self.limits
+        self.parts
+            .limits
             .depth_reached(self.frames.len().saturating_sub(1))
     }
 
@@ -399,12 +396,13 @@ impl<'a> Lexer<'a> {
         }
         let stack = Stack::from_raw(node);
         match self
+            .parts
             .out
             .get_mut(self.first_token..)
             .and_then(<[Token]>::last_mut)
         {
             Some(token) if token.stack() == stack => token.set_end(upto),
-            _ => self.out.push(Token::from_parts(upto, stack)),
+            _ => self.parts.out.push(Token::from_parts(upto, stack)),
         }
         self.last = upto;
     }

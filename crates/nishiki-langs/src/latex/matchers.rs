@@ -11,11 +11,15 @@ mod inline_code;
 
 use memchr::{memchr, memchr2};
 
-use super::engine::{self, Lexer};
-use super::grammar::Rx;
-use crate::classes::{is_alpha, is_number, is_word};
-use crate::latex::engine::Star;
-use crate::rules::Chars;
+use super::{
+    engine::{self, Lexer},
+    grammar::Rx,
+};
+use crate::{
+    classes::{is_alpha, is_number, is_word},
+    latex::engine::Star,
+    rules::Chars,
+};
 
 /// What happens to the rest of the line.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -7,10 +7,12 @@
 //! A template is html-derivative with Vue's own tag rules.
 //! Scripts and styles run on the lexers of the languages they name.
 
-use crate::arena::Arena;
-use crate::html;
-use crate::language::{Context, Line};
-use crate::limits::Finished;
+use crate::{
+    arena::Arena,
+    html,
+    language::{Context, Line},
+    limits::Finished,
+};
 
 /// The state at the start of a Vue component whose scopes sit on the stack
 /// `base`.
@@ -20,9 +22,7 @@ pub(crate) fn start(arena: &mut Arena, base: u32) -> u32 {
 
 /// The state at the start of Vue when another language embeds it.
 /// Its text sits on `base` with no `text.html.vue` of its own.
-pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
-    html::start_embedded(arena, base)
-}
+pub(crate) use crate::html::start_embedded;
 
 /// Whether `state` is outside every Vue rule.
 /// A Markdown `vue` fence closes only there.

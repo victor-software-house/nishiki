@@ -1,8 +1,10 @@
 //! String escapes and format placeholders for Objective-C and C.
 
-use crate::classes;
-use crate::objective_c::engine::ObjcMemory;
-use crate::rules::{Chars, Grammar, Lexer};
+use crate::{
+    classes,
+    objective_c::engine::ObjcMemory,
+    rules::{Chars, Grammar, Lexer},
+};
 
 /// The literal whose escapes are read.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

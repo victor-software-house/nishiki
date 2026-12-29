@@ -1,7 +1,9 @@
 //! C operators, switch statements and block delimiters.
 
-use crate::objective_c::engine::ObjcMemory;
-use crate::rules::{Chars, Grammar, Lexer};
+use crate::{
+    objective_c::engine::ObjcMemory,
+    rules::{Chars, Grammar, Lexer},
+};
 
 /// What the end of a line does to a block.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

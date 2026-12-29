@@ -2,8 +2,7 @@
 //! variables.
 
 use super::{Gap, Tail};
-use crate::rules::Chars;
-use crate::swift::engine::Lexer;
+use crate::{rules::Chars, swift::engine::Lexer};
 
 impl Lexer<'_> {
     /// `` \b(?:(async)\s+)?(let|var)\b\s+(?<q>`?)[_\p{L}][_\p{L}\p{N}\p{M}]*(\
@@ -16,9 +15,7 @@ impl Lexer<'_> {
         &mut self,
         p: usize,
     ) -> Option<usize> {
-        if !self.boundary(p) {
-            return None;
-        }
+        self.boundary(p).then_some(())?;
         let mut at = p;
         let mut asynchronous = None;
         if let Some(end) = self.lit(p, b"async") {
@@ -32,19 +29,15 @@ impl Lexer<'_> {
             .keyword_here(at, b"let")
             .or_else(|| self.keyword_here(at, b"var"))?;
         let blanks = self.space_end(end);
-        if blanks == end {
-            return None;
-        }
-        let id = self.ident_at(blanks)?;
+        let id = (blanks > end).then(|| self.ident_at(blanks)).flatten()?;
         let colon = self.space_end(id.end);
-        if !self.at_in(colon, b":") || colon >= self.lim() {
-            return None;
-        }
-        if let Some((a, b)) = asynchronous {
-            self.capture(1, a, b);
-        }
-        self.capture(2, at, end);
-        Some(colon + 1)
+        (self.at_in(colon, b":") && colon < self.lim()).then(|| {
+            if let Some((a, b)) = asynchronous {
+                self.capture(1, a, b);
+            }
+            self.capture(2, at, end);
+            colon + 1
+        })
     }
 
     /// `(?=$|[={])`, for `DeclarationsTypedVariableDeclarationEnd`.

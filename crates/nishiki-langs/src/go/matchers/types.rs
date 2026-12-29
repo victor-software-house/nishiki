@@ -10,9 +10,7 @@
 //! [`Lexer::after_chans`] therefore tries the ends a backtracking matcher
 //! would, in its order.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
-use crate::word_set::WordSet;
+use crate::{go::engine::Lexer, rules::Chars, word_set::WordSet};
 
 /// Keyword set for `func`, `map`, and `struct`.
 pub(in crate::go) const FUNC_MAP_STRUCT: WordSet = WordSet::new(&[b"func", b"map", b"struct"]);
@@ -374,20 +372,11 @@ impl Lexer<'_> {
     /// It starts the last group on that blank, where the lookahead cannot
     /// match.
     pub(in crate::go) fn single_type_at0(&mut self, p: usize) -> Option<usize> {
-        if p != 0 {
-            return None;
-        }
-        let word = self.spaces(p);
+        let word = (p == 0).then(|| self.spaces(p))?;
         let end = self.keyword(word, b"type")?;
         let name = self.spaces(end);
-        let name_end = self.star_dot_words(name);
-        if name_end == name {
-            return None;
-        }
-        let blank = self.spaces(name_end);
-        if blank == name_end {
-            return None;
-        }
+        let name_end = Some(self.star_dot_words(name)).filter(|&name_end| name_end != name)?;
+        let blank = Some(self.spaces(name_end)).filter(|&blank| blank != name_end)?;
         let declares = |lx: &Self, at: usize| {
             let after = if at < lx.lim() && lx.at(at) == b'=' { lx.spaces(at + 1) } else { at };
             !lx.not_marked_word(after, &INTERFACE_STRUCT)
@@ -396,13 +385,12 @@ impl Lexer<'_> {
         while start > name_end && (!self.avail(start) || declares(self, start)) {
             start = self.char_start_before(start);
         }
-        if start == name_end {
-            return None;
-        }
-        self.capture(1, word, end);
-        self.capture(2, name, name_end);
-        self.capture(3, start, self.text_end());
-        Some(self.text_end())
+        (start != name_end).then(|| {
+            self.capture(1, word, end);
+            self.capture(2, name, name_end);
+            self.capture(3, start, self.text_end());
+            self.text_end()
+        })
     }
 
     /// `(?:^|\s+)\b(type)\b\s*([*.\w]+)(?=\[)`

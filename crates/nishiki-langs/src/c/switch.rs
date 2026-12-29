@@ -5,10 +5,7 @@
 //! The group has two spellings: one takes a run of white space only after a
 //! non-space, and the other is lazy.
 
-use super::engine::Lexer;
-use super::scope::S;
-use super::state::Rule;
-use super::wordset;
+use super::{engine::Lexer, scope::S, state::Rule, wordset};
 use crate::scope::{Scopes, scopes};
 
 impl Lexer<'_> {
@@ -215,16 +212,15 @@ impl Lexer<'_> {
 
     /// `\[(prefix)([A-Z_a-z]\w*)(prefix)]`: an operand name.
     pub(super) fn asm_label(&mut self, p: usize) -> bool {
-        if self.b(p) != b'[' || p >= self.len_all() {
-            return false;
-        }
-        let Some(a) = self.lazy_prefix(p + 1, |lexer, q| lexer.ident_end(q).is_some()) else {
-            return false;
-        };
-        let Some(id) = self.ident_end(a) else {
-            return false;
-        };
-        let Some(b) = self.lazy_prefix(id, |lexer, q| lexer.b(q) == b']' && q < lexer.len_all())
+        let Some((a, id, b)) = (self.b(p) == b'[' && p < self.len_all())
+            .then(|| self.lazy_prefix(p + 1, |lexer, q| lexer.ident_end(q).is_some()))
+            .flatten()
+            .and_then(|a| {
+                let id = self.ident_end(a)?;
+                let b =
+                    self.lazy_prefix(id, |lexer, q| lexer.b(q) == b']' && q < lexer.len_all())?;
+                Some((a, id, b))
+            })
         else {
             return false;
         };

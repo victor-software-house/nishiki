@@ -16,8 +16,7 @@ mod selectors;
 mod strings;
 mod values;
 
-use super::engine::CssLike;
-use super::grammar::Pattern;
+use super::{engine::CssLike, grammar::Pattern};
 use crate::rules::Lexer;
 
 #[cfg_attr(

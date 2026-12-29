@@ -4,19 +4,23 @@ use std::mem;
 
 use nishiki_textmate::__internal::compile::{RuleId, UnlinkedRule};
 
-use super::super::error::GenerateError;
-use super::super::split::{self, Variant};
-use super::super::tables::{Act, CaptureLists, CaptureNames, External, Identity, Split};
-use super::modes::OpenBegin;
-use super::text::{capture_scopes, close_spec, one_backref, scope_parts, shape};
-use super::{ContentSlot, Opened, RegisterOpts, Walk, modes};
+use super::{
+    ContentSlot, Opened, RegisterOpts, Walk,
+    modes::{self, OpenBegin},
+    text::{capture_scopes, close_spec, one_backref, scope_parts, shape},
+};
+use crate::unstable::codegen::{
+    error::GenerateError,
+    split::{self, Variant},
+    tables::{Act, CaptureLists, CaptureNames, External, Identity, Split},
+};
 
 impl<'a> Walk<'a> {
     /// The expression of each pattern that `rule` becomes when its name or
     /// content name contains a group's text, or `None`.
     ///
     /// A match whose capture names alone hold one becomes what
-    /// [`super::super::tables::RuleTables::capture_names`] shows.
+    /// [`crate::unstable::codegen::tables::RuleTables::capture_names`] shows.
     ///
     /// # Errors
     ///
@@ -50,7 +54,7 @@ impl<'a> Walk<'a> {
         let end = object
             .begin
             .as_ref()
-            .and(object.until.as_deref().or(object.end.as_deref()));
+            .and_then(|_| object.until.as_deref().or(object.end.as_deref()));
         let split = match self.capture_names_mode {
             CaptureNames::SplitsExpandedWords => return Ok(None),
             CaptureNames::Kept | CaptureNames::SplitsOptionalGroup => split::alternatives(
@@ -223,85 +227,124 @@ impl<'a> Walk<'a> {
             let regex = variant.unwrap_or_else(|| matched.to_string());
             let index = self.register_match(rule, id, regex, scope_sub)?;
             self.record_content(content, Some(index));
-            return Ok(Some(index));
-        }
-        let begin = object.begin.as_ref().ok_or_else(no_act)?;
-        let close = close_spec(object, end_override, id)?;
-        let begin = variant.unwrap_or_else(|| begin.to_string());
-        if let Some(known) = self.known(id, &begin, Act::Begin)? {
-            return Ok(Some(known));
-        }
-        let sentinel = self.begin_content(content.as_ref());
-        let (rules_before, opened, index) = match self.open_begin(modes::BeginOpen {
-            rule,
-            id,
-            begin,
-            close: &close,
-            shared_end_id,
-            scope_sub,
-            content,
-            sentinel,
-        })? {
-            OpenBegin::Reused(known) => return Ok(Some(known)),
-            OpenBegin::Opened {
-                rules_before,
-                opened,
-                index,
-            } => (rules_before, opened, index),
-        };
-        let list_context = inner_context.unwrap_or(id);
-        self.push_opened(index, &object.patterns, list_context);
-        let saved_dropped = mem::replace(&mut self.dropped_missing, false);
-        let (patterns, trace) =
-            self.with_trace(|walk| walk.rule_list(&object.patterns, list_context))?;
-        let child_dropped = mem::replace(&mut self.dropped_missing, saved_dropped);
-        let own_includes: Vec<(&str, External)> = object
-            .patterns
-            .iter()
-            .filter_map(|&pattern| {
-                let inc = self.grammar.rules.get(pattern)?.include.as_deref()?;
-                Some((inc, self.external(inc)?))
-            })
-            .collect();
-        let embeds = own_includes.iter().any(|&(_, ext)| ext == External::Embeds);
-        let missing = own_includes
-            .iter()
-            .any(|&(_, ext)| ext == External::Missing);
-        if !embeds && patterns.is_empty() && (missing || child_dropped) {
-            if rules_before != index {
-                return Err(GenerateError::DroppedBeginCaptures { id: id.to_owned() });
+            Ok(Some(index))
+        } else {
+            let begin = object.begin.as_ref().ok_or_else(no_act)?;
+            let close = close_spec(object, end_override, id)?;
+            let begin = variant.unwrap_or_else(|| begin.to_string());
+            if let Some(known) = self.known(id, &begin, Act::Begin)? {
+                return Ok(Some(known));
             }
-            self.drop_begin(opened, index);
-            self.resolve_sentinel(sentinel, None);
-            return Ok(None);
+            let sentinel = self.begin_content(content.as_ref());
+            let (rules_before, opened, index) = match self.open_begin(modes::BeginOpen {
+                rule,
+                id,
+                begin,
+                close: &close,
+                shared_end_id,
+                scope_sub,
+                content,
+                sentinel,
+            })? {
+                OpenBegin::Reused(known) => return Ok(Some(known)),
+                OpenBegin::Opened {
+                    rules_before,
+                    opened,
+                    index,
+                } => (rules_before, opened, index),
+            };
+            let list_context = inner_context.unwrap_or(id);
+            self.push_opened(index, &object.patterns, list_context);
+            let saved_dropped = mem::replace(&mut self.dropped_missing, false);
+            let (patterns, trace) =
+                self.with_trace(|walk| walk.rule_list(&object.patterns, list_context))?;
+            let child_dropped = mem::replace(&mut self.dropped_missing, saved_dropped);
+            let own_includes: Vec<(&str, External)> = object
+                .patterns
+                .iter()
+                .filter_map(|&pattern| {
+                    let inc = self.grammar.rules.get(pattern)?.include.as_deref()?;
+                    Some((inc, self.external(inc)?))
+                })
+                .collect();
+            let embeds = own_includes.iter().any(|&(_, ext)| ext == External::Embeds);
+            let missing = own_includes
+                .iter()
+                .any(|&(_, ext)| ext == External::Missing);
+            if !embeds && patterns.is_empty() && (missing || child_dropped) {
+                if rules_before != index {
+                    return Err(GenerateError::DroppedBeginCaptures { id: id.to_owned() });
+                }
+                self.drop_begin(opened, index);
+                self.resolve_sentinel(sentinel, None);
+                return Ok(None);
+            }
+            self.resolve_sentinel(sentinel, Some(opened));
+            let embed_scope = own_includes
+                .iter()
+                .find_map(|&(inc, ext)| (ext == External::Embeds).then_some(inc))
+                .or_else(|| {
+                    own_includes
+                        .iter()
+                        .find_map(|&(inc, ext)| (ext == External::AddsNothing).then_some(inc))
+                });
+            let end_backref = (embeds && close.act == Act::End && one_backref(&close.regex))
+                .then_some(close.regex.as_str());
+            self.finish_begin_patterns(
+                index,
+                id,
+                object,
+                embed_scope,
+                end_backref,
+                patterns,
+                trace,
+            )?;
+            Ok(Some(opened))
         }
-        self.resolve_sentinel(sentinel, Some(opened));
-        let embed_scope = own_includes
-            .iter()
-            .find_map(|&(inc, ext)| (ext == External::Embeds).then_some(inc))
-            .or_else(|| {
-                own_includes
-                    .iter()
-                    .find_map(|&(inc, ext)| (ext == External::AddsNothing).then_some(inc))
-            });
-        let end_backref = (embeds && close.act == Act::End && one_backref(&close.regex))
-            .then_some(close.regex.as_str());
-        self.finish_begin_patterns(index, id, object, embed_scope, end_backref, patterns, trace)?;
-        Ok(Some(opened))
     }
 
     /// Records an opened begin/end rule for pass 2 of
-    /// [`super::super::tables::Reentry::WithinWalk`].
+    /// [`crate::unstable::codegen::tables::Reentry::WithinWalk`].
     pub(super) fn push_opened(&mut self, rule: usize, list: &'a [RuleId], id: &str) {
-        self.opened.push(Opened {
+        let Self {
+            grammar,
+            prefix,
+            capture_lists_mode,
+            capture_names_mode,
+            repositories,
+            opened,
+            own: _,
+            others: _,
+            language: _,
+            tables: _,
+            patterns: _,
+            capture_lists: _,
+            owner_contexts: _,
+            contents: _,
+            expanding: _,
+            expanding_top_level: _,
+            owner_captures: _,
+            owner_capture_seen: _,
+            named_captures: _,
+            nested_ids: _,
+            rule_origins: _,
+            pattern_captures: _,
+            next_pending: _,
+            used_sentinels: _,
+            dropped_missing: _,
+            saw_base: _,
+            trace: _,
+            lost_cache: _,
+        } = self;
+        opened.push(Opened {
             rule,
-            grammar: self.grammar,
-            prefix: self.prefix,
-            capture_lists_mode: self.capture_lists_mode,
-            capture_names_mode: self.capture_names_mode,
+            grammar,
+            prefix,
+            capture_lists_mode: *capture_lists_mode,
+            capture_names_mode: *capture_names_mode,
             list,
             id: id.to_owned(),
-            repositories: self.repositories.clone(),
+            repositories: repositories.clone(),
         });
     }
 
@@ -391,6 +434,10 @@ impl<'a> Walk<'a> {
         self.rule_origins.truncate(rule);
         self.patterns.retain(|_, &mut index| index < opened);
         self.pattern_captures.retain(|&index, _| index < opened);
+        #[expect(
+            clippy::iter_over_hash_type,
+            reason = "order-independent in-place reset of ready slots"
+        )]
         for known in self.contents.values_mut() {
             if matches!(*known, ContentSlot::Ready(Some(index)) if index >= opened) {
                 *known = ContentSlot::Ready(None);

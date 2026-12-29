@@ -16,22 +16,16 @@ mod tests;
 mod word_anchor;
 mod writer;
 
-use std::collections::BTreeSet;
-use std::path::Path;
+use std::{collections::BTreeSet, path::Path};
 
 use chars::Chars;
 use patterns::{BeginBackref, Embed, patterns};
 use proc_macro2::{Ident, Literal, TokenStream, TokenTree};
 use quote::{format_ident, quote};
-use syn::parse::Parser;
-use syn::{Attribute, ImplItem, Item};
+use syn::{Attribute, ImplItem, Item, parse::Parser};
 use writer::{ClassFunction, Matcher, Options, Refusal, anchor_test, hex, matcher};
 
-use crate::File;
-use crate::error::Error;
-use crate::header::header;
-use crate::matchers::writer::TextStart;
-use crate::source::Source;
+use crate::{File, error::Error, header::header, matchers::writer::TextStart, source::Source};
 
 /// A language whose matchers `codegen/` writes.
 #[derive(Clone, Copy)]
@@ -123,11 +117,10 @@ fn language(root: &Path, spec: Spec) -> Result<File, Error> {
             Some(&skips),
             options,
         )
-        .map_err(|Refusal(why)| {
-            Error::Shape(format!(
-                "{name}: {} has no generated matcher: {why}",
-                pattern.name
-            ))
+        .map_err(|Refusal(why)| Error::MatcherRefusal {
+            language: name.to_owned(),
+            pattern: pattern.name.clone(),
+            reason: why,
         })?;
         let variant = format_ident!("{}", pattern.name);
         let call = quote!(#function(self, p));
@@ -139,11 +132,10 @@ fn language(root: &Path, spec: Spec) -> Result<File, Error> {
                     &format_ident!("p"),
                     if first_line { TextStart::Tested } else { TextStart::Refused },
                 )
-                .map_err(|Refusal(why)| {
-                    Error::Shape(format!(
-                        "{name}: {} has no dispatch test: {why}",
-                        pattern.name
-                    ))
+                .map_err(|Refusal(why)| Error::MatcherRefusal {
+                    language: name.to_owned(),
+                    pattern: pattern.name.clone(),
+                    reason: why,
                 })?;
                 quote!(if #test { #call } else { None })
             }
@@ -245,11 +237,9 @@ fn render_file(
 
         #expressions
     };
-    let mut syntax = syn::parse2::<syn::File>(file).map_err(|error| {
-        Error::Shape(format!(
-            "{}: the written code does not parse: {error}",
-            source.name
-        ))
+    let mut syntax = syn::parse2::<syn::File>(file).map_err(|err| Error::Syn {
+        context: source.name.to_owned(),
+        source: err,
     })?;
     let long = long_functions(&prettyplease::unparse(&syntax));
     if !long.is_empty() {
@@ -383,7 +373,10 @@ fn expect_long(syntax: &mut syn::File, long: &BTreeSet<String>) -> Result<(), Er
             .parse2(quote! {
                 #[expect(clippy::too_many_lines, reason = "one pattern's matcher, written whole")]
             })
-            .map_err(|error| Error::Shape(format!("the expectation does not parse: {error}")))
+            .map_err(|source| Error::Syn {
+                context: "expectation attribute".to_owned(),
+                source,
+            })
     };
     for item in &mut syntax.items {
         if let Item::Fn(function) = item
@@ -523,6 +516,10 @@ fn raw(text: &str) -> Result<Literal, Error> {
         hashes.push('#');
     }
     format!(r#"r{hashes}"{text}"{hashes}"#)
-        .parse()
-        .map_err(|error| Error::Shape(format!("{text:?} as a raw string: {error}")))
+        .parse::<Literal>()
+        .map_err(|error| Error::MatcherRefusal {
+            language: "matchers".to_owned(),
+            pattern: text.to_owned(),
+            reason: error.to_string(),
+        })
 }

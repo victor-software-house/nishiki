@@ -1,32 +1,31 @@
 //! Rust codegen for Julia
 //! (`crates/nishiki-langs/src/julia/{scope,grammar,classes}.rs`).
 
-use std::collections::HashMap;
-use std::fmt::Write as _;
-use std::path::Path;
+use std::{collections::HashMap, fmt::Write as _, path::Path};
 
 use askama::Template;
 use indoc::indoc;
-use nishiki::unstable::codegen::starts::BackrefStart;
-use nishiki::unstable::codegen::tables::Tables;
+use nishiki::unstable::codegen::{starts::BackrefStart, tables::Tables};
 use serde_json::Value;
 
 use super::flatten_shipped;
-use crate::File;
-use crate::emit::simple::{
-    CaptureScan, collect_simple_scopes, max_capture_group, render_sorted_scope_file,
-    root_first_order, write_rule_definition_method, write_simple_pattern_def,
-    write_simple_rule_def, write_simple_starts,
+use crate::{
+    File,
+    emit::{
+        After, OneBlank, build_arms, ordered_rule_ids,
+        simple::{
+            CaptureScan, collect_simple_scopes, max_capture_group, render_sorted_scope_file,
+            root_first_order, write_rule_definition_method, write_simple_pattern_def,
+            write_simple_rule_def, write_simple_starts,
+        },
+        template::close_block,
+        write_groups_assert_const, write_match_method, write_rule_codes,
+    },
+    error::Error,
+    facts::read as read_facts,
+    format::{DocCharset, pack_tokens, scope_ident_parts, short_doc},
+    languages::julia::JULIA,
 };
-use crate::emit::template::close_block;
-use crate::emit::{
-    After, OneBlank, build_arms, ordered_rule_ids, write_groups_assert_const, write_match_method,
-    write_rule_codes,
-};
-use crate::error::Error;
-use crate::facts::read as read_facts;
-use crate::format::{DocCharset, pack_tokens, scope_ident_parts, short_doc};
-use crate::languages::julia::JULIA;
 
 struct ClassRow {
     name: String,
@@ -89,10 +88,12 @@ fn julia_scope_ident(name: &str) -> String {
 
 fn emit_grammar_file(tables: &Tables, scopes: &HashMap<&str, String>) -> Result<String, Error> {
     if tables.rules.len() > 256 {
-        return Err(Error::Shape(format!(
-            "julia: {} rules do not fit u8",
-            tables.rules.len()
-        )));
+        return Err(Error::BoundsExceeded {
+            context: "julia".to_owned(),
+            what: "rules do not fit u8",
+            actual: tables.rules.len(),
+            limit: 256,
+        });
     }
     let mut out = String::with_capacity(tables.patterns.len() * 320);
     out.push_str(indoc!(
@@ -181,7 +182,11 @@ fn write_rules_section(
         },
     );
     if let Some(other) = bad_embed {
-        return Err(Error::Shape(format!("julia: unexpected embed {other}")));
+        return Err(Error::GrammarShape {
+            language: "julia".to_owned(),
+            subject: other,
+            detail: "unexpected embed",
+        });
     }
     write_match_method(
         out,
@@ -298,7 +303,11 @@ fn emit_classes_file(root: &Path) -> Result<String, Error> {
     }
     let mut rendered = ClassesTemplate { classes }
         .render()
-        .map_err(|err| Error::Shape(format!("julia/classes.rs: {err}")))?;
+        .map_err(|source| Error::Render {
+            context: "julia/classes.rs".to_owned(),
+            detail: None,
+            source,
+        })?;
     rendered.push('\n');
     Ok(rendered)
 }

@@ -1,8 +1,7 @@
 //! Flow sequences, flow mappings and flow pairs.
 
-use super::super::scope::S;
-use super::super::state::Rule;
 use super::{Lexer, is_flow_indicator};
+use crate::yaml::{scope::S, state::Rule};
 
 impl Lexer<'_> {
     pub(super) fn open_flow(&mut self, p: usize) -> usize {

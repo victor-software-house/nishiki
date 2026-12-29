@@ -1,7 +1,6 @@
 //! Comments, embedded documents, `__END__` and the YARD tags in comments.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{ruby::engine::Lexer, rules::Chars};
 
 /// The tags of `^(\s*)(#)(\s*)(@)(…)(?=\s|$)`.
 const YARD_COMMENT_TAGS: &[&[u8]] = &[

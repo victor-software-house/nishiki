@@ -2,8 +2,10 @@
 
 use indoc::indoc;
 
-use super::link::{LinkError, link};
-use super::{CompileError, UnlinkedGrammar, compile};
+use super::{
+    CompileError, UnlinkedGrammar, compile,
+    link::{LinkError, link},
+};
 use crate::table::{Grammar, Matching, NONE};
 
 /// The grammar of `json`, which must compile.
@@ -254,11 +256,10 @@ mod hand_offs {
     use std::ptr;
 
     use indoc::indoc;
-    use nishiki_core::__internal::arena::Arena;
-    use nishiki_core::__internal::context::Stopped;
-    use nishiki_core::__internal::hand_off::HandOffCall;
-    use nishiki_core::__internal::limits::Finished;
-    use nishiki_core::{HandOffTarget, SyntaxIdentity};
+    use nishiki_core::{
+        __internal::{arena::Arena, context::Stopped, hand_off::HandOffCall, limits::Finished},
+        HandOffTarget, SyntaxIdentity,
+    };
     use rstest::rstest;
 
     use super::{LinkError, grammar, list_patterns};

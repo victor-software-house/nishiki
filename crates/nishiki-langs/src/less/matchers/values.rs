@@ -1,8 +1,7 @@
 //! Values: numbers, units, strings, comments, variables and the punctuation
 //! of declarations.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{less::engine::Lexer, rules::Chars};
 
 /// Whether white space may come before what a matcher looks for.
 #[derive(Clone, Copy, Debug)]

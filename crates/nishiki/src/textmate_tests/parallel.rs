@@ -1,8 +1,11 @@
 //! Work-stealing parallel runner bounded by [`thread::available_parallelism`].
 
-use std::num::NonZeroUsize;
-use std::sync::atomic::{AtomicUsize, Ordering};
-use std::{panic, thread};
+use std::{
+    num::NonZeroUsize,
+    panic,
+    sync::atomic::{AtomicUsize, Ordering},
+    thread,
+};
 
 /// Runs `work` over every item of `items` using up to
 /// [`thread::available_parallelism`] worker threads.

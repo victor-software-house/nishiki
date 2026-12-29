@@ -6,15 +6,21 @@
 //! This module derives the tables the regex engine reads from them.
 //! A character's canonical form is the smallest member of its orbit.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
-use std::path::Path;
-use std::{iter, slice};
+use std::{
+    collections::{BTreeMap, BTreeSet, HashMap},
+    iter,
+    path::Path,
+    slice,
+};
 
-use crate::error::Error;
-use crate::facts::{array, points, read};
-use crate::header::header;
-use crate::numbers::{INDENT, WIDTH, fill, fill_at};
-use crate::{File, format};
+use crate::{
+    File,
+    error::Error,
+    facts::{array, points, read},
+    format,
+    header::header,
+    numbers::{INDENT, WIDTH, fill, fill_at},
+};
 
 /// The file this module writes, from the repository root.
 const PATH: &str = "crates/nishiki-textmate/src/regex/folds.rs";
@@ -161,15 +167,18 @@ impl Folds {
         let orbits = array(FACTS, &value, "orbits")?
             .iter()
             .map(|orbit| {
-                let members = orbit
-                    .as_array()
-                    .ok_or_else(|| Error::Shape(format!("{FACTS}: an orbit is not an array")))?;
+                let members = orbit.as_array().ok_or_else(|| Error::FactShape {
+                    path: FACTS.to_owned(),
+                    detail: "an orbit is not an array",
+                })?;
                 let orbit = points(FACTS, members)?;
                 if orbit.len() < 2 {
-                    return Err(Error::Shape(format!(
-                        "{FACTS}: an orbit of {} members",
-                        orbit.len()
-                    )));
+                    return Err(Error::BoundsExceeded {
+                        context: FACTS.to_owned(),
+                        what: "orbit needs at least two members",
+                        actual: orbit.len(),
+                        limit: 2,
+                    });
                 }
                 Ok(orbit)
             })
@@ -177,11 +186,15 @@ impl Folds {
         let folds = array(FACTS, &value, "folds")?
             .iter()
             .map(|fold| {
-                let char = fold
-                    .get("char")
-                    .ok_or_else(|| Error::Shape(format!("{FACTS}: a fold has no char")))?;
+                let char = fold.get("char").ok_or_else(|| Error::FactShape {
+                    path: FACTS.to_owned(),
+                    detail: "a fold has no char",
+                })?;
                 let [c] = points(FACTS, slice::from_ref(char))?[..] else {
-                    return Err(Error::Shape(format!("{FACTS}: a fold's char is one point")));
+                    return Err(Error::FactShape {
+                        path: FACTS.to_owned(),
+                        detail: "a fold's char is one point",
+                    });
                 };
                 Ok((c, points(FACTS, array(FACTS, fold, "fold")?)?))
             })
@@ -201,10 +214,14 @@ fn tables(folds: &Folds) -> Result<Tables, Error> {
     let mut next = Vec::new();
     for orbit in &folds.orbits {
         for (index, &member) in orbit.iter().enumerate() {
-            let following = orbit
-                .get((index + 1) % orbit.len())
-                .copied()
-                .ok_or_else(|| Error::Shape(format!("{FACTS}: no member follows {member:#x}")))?;
+            let following =
+                orbit
+                    .get((index + 1) % orbit.len())
+                    .copied()
+                    .ok_or(Error::CodePoint {
+                        code_point: member,
+                        detail: "no member follows in orbit",
+                    })?;
             next.push((member, following));
         }
     }
@@ -214,7 +231,10 @@ fn tables(folds: &Folds) -> Result<Tables, Error> {
         .iter()
         .map(Vec::len)
         .max()
-        .ok_or_else(|| Error::Shape(format!("{FACTS}: no orbits")))?;
+        .ok_or_else(|| Error::FactShape {
+            path: FACTS.to_owned(),
+            detail: "no orbits",
+        })?;
     let canonical = |c: u32| {
         orbit_of
             .get(&c)
@@ -257,9 +277,15 @@ fn tables(folds: &Folds) -> Result<Tables, Error> {
     for (index, (lead, mut tails)) in tails_of.into_iter().enumerate() {
         let slot = wide_lead
             .get_mut(usize::from(lead))
-            .ok_or_else(|| Error::Shape(format!("no lead byte {lead}")))?;
-        *slot = u8::try_from(index + 1)
-            .map_err(|error| Error::Shape(format!("{index} lead bytes: {error}")))?;
+            .ok_or(Error::CodePoint {
+                code_point: u32::from(lead),
+                detail: "no lead byte slot",
+            })?;
+        *slot = u8::try_from(index + 1).map_err(|source| Error::IntOverflow {
+            context: FACTS.to_owned(),
+            what: "lead byte count exceeds u8",
+            source,
+        })?;
         tails.sort_unstable();
         let mask = tails.iter().fold(0u64, |mask, &tail| {
             let second = if tail > 0xff { tail >> 8 } else { tail };
@@ -283,14 +309,18 @@ fn tables(folds: &Folds) -> Result<Tables, Error> {
 /// A two-byte form gives its second byte.
 /// A three-byte form gives its second and third, the second high.
 fn utf8_split(c: u32) -> Result<(u8, u16), Error> {
-    let character = char::from_u32(c).ok_or_else(|| Error::Shape(format!("{c:#x} is no char")))?;
+    let character = char::from_u32(c).ok_or(Error::CodePoint {
+        code_point: c,
+        detail: "not a Unicode scalar value",
+    })?;
     let mut buffer = [0u8; 4];
     match *character.encode_utf8(&mut buffer).as_bytes() {
         [lead, second] => Ok((lead, u16::from(second))),
         [lead, second, third] => Ok((lead, (u16::from(second) << 8) | u16::from(third))),
-        _ => Err(Error::Shape(format!(
-            "U+{c:X} is not two or three bytes of UTF-8"
-        ))),
+        _ => Err(Error::CodePoint {
+            code_point: c,
+            detail: "not two or three bytes of UTF-8",
+        }),
     }
 }
 

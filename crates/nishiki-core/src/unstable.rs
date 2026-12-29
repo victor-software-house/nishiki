@@ -8,6 +8,8 @@
     doc(auto_cfg(hide(feature, values("_classes", "_resume-check"))))
 )]
 
-pub use crate::arena::Arena;
-pub use crate::classes::{is_space, is_word};
-pub use crate::scope::{Keyed, Scope, Scopes};
+pub use crate::{
+    arena::Arena,
+    classes::{is_space, is_word},
+    scope::{Keyed, Scope, Scopes},
+};

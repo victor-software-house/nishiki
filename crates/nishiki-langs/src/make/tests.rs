@@ -3,10 +3,13 @@ use nishiki_core::{Limit, Limits, Work};
 #[cfg(feature = "lang-markdown")]
 use rstest::rstest;
 
-use crate::test_support::rows;
-use crate::test_support::rows::Row;
-use crate::test_support::scopes::scopes_of as shared_scopes_of;
-use crate::{Highlighter, Language, State};
+use crate::{
+    Highlighter, Language, State,
+    test_support::{
+        rows::{self, Row},
+        scopes::scopes_of as shared_scopes_of,
+    },
+};
 
 /// Lexes `text` with `highlighter`.
 /// Each token's scopes leave out the document's `source.makefile`.

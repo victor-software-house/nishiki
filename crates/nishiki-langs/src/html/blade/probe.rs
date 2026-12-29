@@ -1,11 +1,15 @@
 use super::{Blade, BladeRule, at, empty_tag};
-use crate::arena::{Arena, ROOT};
-use crate::html;
-use crate::html::engine::{Document, Lexer};
-use crate::language::{Context, Line};
-use crate::limits::{Limits, LineReport};
-use crate::scratch::Scratches;
-use crate::test_support::probe::{After, Anchor, Answer, Case};
+use crate::{
+    arena::{Arena, ROOT},
+    html::{
+        self,
+        engine::{Document, Lexer},
+    },
+    language::{Context, Line},
+    limits::{Limits, LineReport},
+    scratch::Scratches,
+    test_support::probe::{After, Anchor, Answer, Case},
+};
 
 /// One of Blade's own expressions, named by its rule's path in the
 /// grammar's `blade` entry.

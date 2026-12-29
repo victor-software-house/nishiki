@@ -6,8 +6,7 @@
 //! A matcher therefore tries only the ends of its runs, in the order the
 //! regular expression would backtrack through them.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{rules::Chars, scala::engine::Lexer};
 
 /// Whether `b` is a type suffix, `[DFLdfl]`.
 fn is_suffix(b: u8) -> bool {

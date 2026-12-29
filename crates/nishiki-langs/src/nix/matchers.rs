@@ -13,8 +13,7 @@ mod lookahead;
 mod operators;
 mod strings;
 
-use super::engine::Lexer;
-use super::grammar::Pattern;
+use super::{engine::Lexer, grammar::Pattern};
 use crate::rules::Chars;
 
 /// Whether `b` can start a name: the grammar's `[A-Z_a-z]`.

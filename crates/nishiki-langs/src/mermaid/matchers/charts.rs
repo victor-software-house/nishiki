@@ -14,10 +14,12 @@ pub(super) use gantt::{Gap, TASK_TAGS, is_axis_format};
 pub(super) use git::GitValue;
 pub(super) use requirements::{METHODS, RISKS, is_property, is_type_property};
 
-use super::super::engine::Lexer;
 use super::is_dash_word;
-use crate::classes::{is_space, is_word};
-use crate::rules::Chars;
+use crate::{
+    classes::{is_space, is_word},
+    mermaid::engine::Lexer,
+    rules::Chars,
+};
 
 /// The cardinalities at the left of an entity relationship, in the grammar's
 /// order: `\|o|\|\||}o|}\||one or …|zero or …|many\([01]\)|only one|0\+|1\+?`.

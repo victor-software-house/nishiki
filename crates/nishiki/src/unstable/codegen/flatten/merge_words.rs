@@ -3,10 +3,11 @@
 
 use std::{mem, ptr};
 
-use super::super::error::GenerateError;
-use super::super::tables::{Act, MergedWords, Pattern};
-use super::Walk;
-use super::text::words;
+use super::{Walk, text::words};
+use crate::unstable::codegen::{
+    error::GenerateError,
+    tables::{Act, MergedWords, Pattern},
+};
 
 impl Walk<'_> {
     /// `Root`'s list after the matches that the first `merged.entries`
@@ -42,9 +43,9 @@ impl Walk<'_> {
         self.expanding_top_level
             .insert(ptr::from_ref(self.own).addr());
         let lead = self.list(entries, "Root")?;
-        if lead.is_empty() {
-            return Err(not_words(merged.id));
-        }
+        (!lead.is_empty())
+            .then_some(())
+            .ok_or_else(|| not_words(merged.id))?;
         let mut bodies = Vec::with_capacity(lead.len());
         for &index in &lead {
             let Some(pattern) = self.tables.patterns.get(index) else {
@@ -64,11 +65,11 @@ impl Walk<'_> {
                 id: pattern.id.clone(),
             });
         }
-        if self.patterns.contains_key(merged.id) {
-            return Err(GenerateError::IdTaken {
+        (!self.patterns.contains_key(merged.id))
+            .then_some(())
+            .ok_or_else(|| GenerateError::IdTaken {
                 id: merged.id.to_owned(),
-            });
-        }
+            })?;
         let mut places = Vec::with_capacity(self.tables.patterns.len());
         let mut kept = Vec::with_capacity(self.tables.patterns.len() + 1 - lead.len());
         for (index, pattern) in mem::take(&mut self.tables.patterns).into_iter().enumerate() {

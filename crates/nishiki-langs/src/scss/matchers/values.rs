@@ -1,8 +1,7 @@
 //! Values: variables, maps, function calls, escapes, operators and the
 //! parts of a property.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{rules::Chars, scss::engine::Lexer};
 
 /// The functions of `constant_sass_functions`, its alternatives spelled out.
 /// The expression takes the first alternative that a `(` follows.

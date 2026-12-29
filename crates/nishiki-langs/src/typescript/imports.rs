@@ -1,8 +1,6 @@
 //! Import declarations and the clauses they hold.
 
-use super::lexer::Lexer;
-use super::scope::S;
-use super::state::Rule;
+use super::{lexer::Lexer, scope::S, state::Rule};
 
 impl<const D: u8> Lexer<'_, D> {
     #[expect(
@@ -12,9 +10,7 @@ impl<const D: u8> Lexer<'_, D> {
     pub(crate) fn import_equals_declaration(&mut self, p: usize) -> Option<usize> {
         let pre = self.declaration_start(p)?;
         let k = pre.at;
-        if !self.starts(k, "import") || !self.boundary(k) || self.full() {
-            return None;
-        }
+        (self.starts(k, "import") && self.boundary(k) && !self.full()).then_some(())?;
         let mut j = k + "import".len();
         let mut type_capture = None;
         let t = self.ws(j);
@@ -26,14 +22,9 @@ impl<const D: u8> Lexer<'_, D> {
             }
         }
         let n0 = self.ws(j);
-        if n0 == j {
-            return None;
-        }
-        let n = self.ident(n0)?;
+        let n = (n0 > j).then(|| self.ident(n0)).flatten()?;
         let eq = self.ws(n);
-        if self.byte(eq) != b'=' {
-            return None;
-        }
+        (self.byte(eq) == b'=').then_some(())?;
         let r0 = self.ws(eq + 1);
         let external = self.starts(r0, "require") && {
             let q = self.ws(r0 + "require".len());
@@ -56,30 +47,28 @@ impl<const D: u8> Lexer<'_, D> {
             self.capture(rule, r0, r0 + "require".len(), &[S::KeywordControlRequire]);
             self.capture(rule, q, q + 1, &[S::MetaBraceRound]);
             self.push(rule);
-            return Some(q + 1);
+            Some(q + 1)
+        } else {
+            self.finish(rule, r0);
+            self.push(rule);
+            Some(r0)
         }
-        self.finish(rule, r0);
-        self.push(rule);
-        Some(r0)
     }
 
     pub(crate) fn import_equals_internal_rules(&mut self, p: usize) -> Option<usize> {
-        if let Some(r) = self.single_line_comment_consuming_line_ending(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.comment(p) {
-            return Some(r);
-        }
-        if let Some(e) = self.ident(p) {
-            let j = self.ws(e);
-            if let Some(a) = self.accessor_at(j) {
-                self.token(p, e, &[S::EntityNameTypeModule]);
-                self.capture(Rule::Top, j, a, &[Self::accessor_scope(j, a)]);
-                return Some(a);
-            }
-            return self.token_rule(p, e, S::VariableOtherReadwrite);
-        }
-        None
+        self.single_line_comment_consuming_line_ending(p)
+            .or_else(|| self.comment(p))
+            .or_else(|| {
+                let e = self.ident(p)?;
+                let j = self.ws(e);
+                if let Some(a) = self.accessor_at(j) {
+                    self.token(p, e, &[S::EntityNameTypeModule]);
+                    self.capture(Rule::Top, j, a, &[Self::accessor_scope(j, a)]);
+                    Some(a)
+                } else {
+                    self.token_rule(p, e, S::VariableOtherReadwrite)
+                }
+            })
     }
 
     /// An `import` declaration.
@@ -121,19 +110,16 @@ impl<const D: u8> Lexer<'_, D> {
     }
 
     pub(crate) fn import_rules(&mut self, p: usize) -> Option<usize> {
-        if let Some(r) = self.single_line_comment_consuming_line_ending(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.comment(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.string(p) {
-            return Some(r);
-        }
-        if self.prev_import(p) && !matches!(self.byte(self.ws(p)), b'"' | b'\'') {
-            return self.open_empty(Rule::ImportFrom, p);
-        }
-        self.import_export_declaration(p)
+        self.single_line_comment_consuming_line_ending(p)
+            .or_else(|| self.comment(p))
+            .or_else(|| self.string(p))
+            .or_else(|| {
+                if self.prev_import(p) && !matches!(self.byte(self.ws(p)), b'"' | b'\'') {
+                    self.open_empty(Rule::ImportFrom, p)
+                } else {
+                    self.import_export_declaration(p)
+                }
+            })
     }
 
     /// `(?<=(?:^|[^$._[:alnum:]])import)`.
@@ -142,27 +128,22 @@ impl<const D: u8> Lexer<'_, D> {
     }
 
     pub(crate) fn import_export_declaration(&mut self, p: usize) -> Option<usize> {
-        if let Some(r) = self.comment(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.string(p) {
-            return Some(r);
-        }
-        if self.byte(p) == b'{' {
-            return self.open_token(
-                Rule::ImportBlock,
-                p,
-                p + 1,
-                &[S::PunctuationDefinitionBlock],
-            );
-        }
-        if self.starts(p, "from") && self.boundary(p) && self.boundary(p + "from".len()) {
-            return self.token_rule(p, p + "from".len(), S::KeywordControlFrom);
-        }
-        if let Some(r) = self.import_export_assert_clause(p) {
-            return Some(r);
-        }
-        self.import_export_clause(p)
+        self.comment(p).or_else(|| self.string(p)).or_else(|| {
+            if self.byte(p) == b'{' {
+                self.open_token(
+                    Rule::ImportBlock,
+                    p,
+                    p + 1,
+                    &[S::PunctuationDefinitionBlock],
+                )
+            } else if self.starts(p, "from") && self.boundary(p) && self.boundary(p + "from".len())
+            {
+                self.token_rule(p, p + "from".len(), S::KeywordControlFrom)
+            } else {
+                self.import_export_assert_clause(p)
+                    .or_else(|| self.import_export_clause(p))
+            }
+        })
     }
 
     fn import_export_assert_clause(&mut self, p: usize) -> Option<usize> {
@@ -212,22 +193,21 @@ impl<const D: u8> Lexer<'_, D> {
     }
 
     pub(crate) fn import_export_clause(&mut self, p: usize) -> Option<usize> {
-        if let Some(r) = self.comment(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.import_alias(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.punctuation_comma(p) {
-            return Some(r);
-        }
-        if self.byte(p) == b'*' {
-            return self.token_rule(p, p + 1, S::ConstantLanguageImportExportAll);
-        }
-        if self.starts(p, "default") && self.boundary(p) && self.boundary(p + "default".len()) {
-            return self.token_rule(p, p + "default".len(), S::KeywordControlDefault);
-        }
-        self.import_name(p)
+        self.comment(p)
+            .or_else(|| self.import_alias(p))
+            .or_else(|| self.punctuation_comma(p))
+            .or_else(|| {
+                if self.byte(p) == b'*' {
+                    self.token_rule(p, p + 1, S::ConstantLanguageImportExportAll)
+                } else if self.starts(p, "default")
+                    && self.boundary(p)
+                    && self.boundary(p + "default".len())
+                {
+                    self.token_rule(p, p + "default".len(), S::KeywordControlDefault)
+                } else {
+                    self.import_name(p)
+                }
+            })
     }
 
     /// `(type\s+)?(default|*|ID|STR)\s+as\s+(default|ID|STR)`.

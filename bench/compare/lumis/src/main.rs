@@ -4,16 +4,20 @@
 //! not collide at link time with the `tree-sitter-*` crates in
 //! `bench/compare/`. Emits the exact same `--tsv` schema as `nishiki-compare`.
 
-use std::convert::Infallible;
-use std::hint::black_box;
-use std::path::{Path, PathBuf};
-use std::process::{Command, ExitCode};
-use std::time::{Duration, Instant};
-use std::{env, fs};
+use std::{
+    convert::Infallible,
+    env, fs,
+    hint::black_box,
+    path::{Path, PathBuf},
+    process::{Command, ExitCode},
+    time::{Duration, Instant},
+};
 
-use lumis::highlight::highlight_iter;
-use lumis::languages::Language as LumisLang;
-use lumis::themes::{self, Theme as LumisTheme};
+use lumis::{
+    highlight::highlight_iter,
+    languages::Language as LumisLang,
+    themes::{self, Theme as LumisTheme},
+};
 use nishiki::Language;
 use nishiki_bench::{Document, Tier, corpus};
 

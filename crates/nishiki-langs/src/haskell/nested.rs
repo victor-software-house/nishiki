@@ -1,7 +1,6 @@
 //! The capture groups that the grammar tokenizes with patterns of their own.
 
-use super::engine::Lexer;
-use super::grammar::Nested;
+use super::{engine::Lexer, grammar::Nested};
 
 impl Lexer<'_> {
     /// Emits the tokens of capture group text `from..to`, and leaves the

@@ -102,9 +102,12 @@ where
     F: Fn() -> S + Sync,
     W: Fn(&mut S, &T) + Sync,
 {
-    use std::num::NonZeroUsize;
-    use std::sync::atomic::{AtomicUsize, Ordering};
-    use std::{panic, thread};
+    use std::{
+        num::NonZeroUsize,
+        panic,
+        sync::atomic::{AtomicUsize, Ordering},
+        thread,
+    };
 
     if items.is_empty() {
         return;

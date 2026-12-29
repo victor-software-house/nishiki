@@ -1,10 +1,13 @@
 //! XHP: elements, attributes, entities and comments in Hack code.
 
-use super::super::engine::Lexer;
-use crate::classes::{
-    is_connector, is_digit, is_letter, is_letter_number, is_nonenclosing_mark, is_space, is_word,
+use crate::{
+    classes::{
+        is_connector, is_digit, is_letter, is_letter_number, is_nonenclosing_mark, is_space,
+        is_word,
+    },
+    hack::engine::Lexer,
+    rules::Chars,
 };
-use crate::rules::Chars;
 
 /// `[_\p{L}]`: a character that starts an element or attribute name.
 fn is_xhp_start(c: char) -> bool {
@@ -81,28 +84,27 @@ impl Lexer<'_> {
         {
             self.capture(1, p, p + name);
             self.capture(2, p + name, p + name + 1);
-            return Some(p + name + 1);
-        }
-        if let Some(end) = self.lit(p, b"/>") {
+            Some(p + name + 1)
+        } else if let Some(end) = self.lit(p, b"/>") {
             self.capture(3, p, end);
-            return Some(end);
-        }
-        if !after_close {
-            return None;
-        }
-        let mut q = p;
-        while q < self.lim() {
-            if self.at(q) == b'>' {
-                self.capture(4, p, q);
-                return Some(q + 1);
+            Some(end)
+        } else if after_close {
+            let mut q = p;
+            while q < self.lim() {
+                if self.at(q) == b'>' {
+                    self.capture(4, p, q);
+                    return Some(q + 1);
+                }
+                let (c, end) = self.char_at(q)?;
+                if c != ' ' && is_space(c) {
+                    return None;
+                }
+                q = end;
             }
-            let (c, end) = self.char_at(q)?;
-            if c != ' ' && is_space(c) {
-                return None;
-            }
-            q = end;
+            None
+        } else {
+            None
         }
-        None
     }
 
     /// `(?<!--)(>)`.

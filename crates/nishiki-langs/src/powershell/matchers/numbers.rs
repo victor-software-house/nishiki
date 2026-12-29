@@ -6,8 +6,7 @@
 //! A digit follows any shorter run, and no part after a run starts with one,
 //! so `\b` and the parts after it fail there.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{powershell::engine::Lexer, rules::Chars};
 
 /// The two-letter type suffixes, in the grammar's order.
 const SUFFIXES: &[&[u8]] = &[b"UL", b"Ul", b"uL", b"ul", b"LU", b"Lu", b"lU", b"lu"];

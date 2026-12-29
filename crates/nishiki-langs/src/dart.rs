@@ -19,11 +19,13 @@ use engine::Dart;
 pub(crate) use engine::Scratch;
 pub(crate) use scope::NAMES;
 
-use crate::arena::Arena;
-use crate::language::{Context, Halt, Line, Stopped};
-use crate::limits::Finished;
-use crate::rules;
-use crate::scratch::Scratches;
+use crate::{
+    arena::Arena,
+    language::{Context, Halt, Line, Stopped},
+    limits::Finished,
+    rules,
+    scratch::Scratches,
+};
 
 /// Dart's buffers in the highlighter's scratch.
 /// The first Dart line allocates them.

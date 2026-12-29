@@ -2,9 +2,7 @@
 
 use memchr::memmem;
 
-use super::engine::Lexer;
-use super::scope::S;
-use super::state::Rule;
+use super::{engine::Lexer, scope::S, state::Rule};
 use crate::scope::{Scopes, scopes};
 
 /// The words a Doxygen command may be, in the order the grammar lists them.
@@ -212,18 +210,16 @@ impl Lexer<'_> {
             return false;
         }
         let q = self.skip_space(0);
-        if !self.starts(q, b"//") {
-            return false;
-        }
         let mut e = q + 2;
-        while matches!(self.b(e), b'!' | b'/') && e < self.len_all() {
-            e += 1;
+        if self.starts(q, b"//") {
+            while matches!(self.b(e), b'!' | b'/') && e < self.len_all() {
+                e += 1;
+            }
         }
-        if e == q + 2 {
-            return false;
+        e > q + 2 && {
+            self.span(q, e, scopes![S::PunctCommentDoc]);
+            self.begin(p, e)
         }
-        self.span(q, e, scopes![S::PunctCommentDoc]);
-        self.begin(p, e)
     }
 
     /// `(/\*[!*]+(?=\s))(.+)([!*]*\*/)`: a documentation comment that ends
@@ -236,21 +232,20 @@ impl Lexer<'_> {
         while matches!(self.b(k), b'!' | b'*') && k < self.len_all() {
             k += 1;
         }
-        if k == p + 2 || self.space_at(k) == 0 {
-            return false;
-        }
-        let Some(body) = self.text(k, self.lim()).get(1..) else {
+        let Some(body) = (k > p + 2 && self.space_at(k) != 0)
+            .then(|| self.text(k, self.lim()).get(1..))
+            .flatten()
+        else {
             return false;
         };
         self.spend(body.len());
-        let Some(at) = memmem::rfind(body, b"*/") else {
-            return false;
-        };
-        let m = k + 1 + at;
-        self.span(p, k, scopes![S::PunctCommentBeginDoc]);
-        self.span_retok(k, m, S::NO_SCOPES, Rule::Doxygen);
-        self.span(m, m + 2, scopes![S::PunctCommentEndDoc]);
-        self.plain(p, m + 2)
+        memmem::rfind(body, b"*/").is_some_and(|at| {
+            let m = k + 1 + at;
+            self.span(p, k, scopes![S::PunctCommentBeginDoc]);
+            self.span_retok(k, m, S::NO_SCOPES, Rule::Doxygen);
+            self.span(m, m + 2, scopes![S::PunctCommentEndDoc]);
+            self.plain(p, m + 2)
+        })
     }
 
     /// `((?>\s*)/\*[!*]+(?:(?:\n|$)|(?=\s)))`: the start of a documentation
@@ -339,11 +334,10 @@ impl Lexer<'_> {
         while matches!(self.b(k), b' ' | b'\t') && k < self.len_all() {
             k += 1;
         }
-        if !self.starts(k, b"//") {
-            return false;
+        self.starts(k, b"//") && {
+            self.span(0, k, scopes![S::PunctWhitespaceLeading]);
+            self.begin(0, k)
         }
-        self.span(0, k, scopes![S::PunctWhitespaceLeading]);
-        self.begin(0, k)
     }
 
     /// `(//)` inside the start of a line comment.
@@ -491,13 +485,13 @@ impl Lexer<'_> {
     /// `((?<=[!*/\s])[@\\]param)(?:\s*\[((?:,?\s*(?:in|out)\s*)+)])?\s+\b(\w+)\
     /// b`.
     pub(super) fn doxygen_parameter(&mut self, p: usize) -> bool {
-        let Some(q) = self.doxygen_lead(p) else {
+        let Some(e) = self
+            .doxygen_lead(p)
+            .filter(|&q| self.starts(q, b"param"))
+            .map(|q| q + 5)
+        else {
             return false;
         };
-        if !self.starts(q, b"param") {
-            return false;
-        }
-        let e = q + 5;
         if let Some((open, close, after)) = self.parameter_directions(e)
             && let Some((ws_end, word_end)) = self.parameter_name(after)
         {
@@ -506,12 +500,11 @@ impl Lexer<'_> {
             self.span(ws_end, word_end, scopes![S::VariableParameter]);
             return self.plain(p, word_end);
         }
-        let Some((ws_end, word_end)) = self.parameter_name(e) else {
-            return false;
-        };
-        self.span(p, e, scopes![S::StorageDoxygen]);
-        self.span(ws_end, word_end, scopes![S::VariableParameter]);
-        self.plain(p, word_end)
+        self.parameter_name(e).is_some_and(|(ws_end, word_end)| {
+            self.span(p, e, scopes![S::StorageDoxygen]);
+            self.span(ws_end, word_end, scopes![S::VariableParameter]);
+            self.plain(p, word_end)
+        })
     }
 
     /// `\s*\[((?:,?\s*(?:in|out)\s*)+)]`: where the directions start and

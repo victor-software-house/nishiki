@@ -2,11 +2,8 @@
 
 use nishiki::unstable::codegen::tables::RuleTables;
 
-use super::generate_for;
-use super::specs::BASE_EMIT;
-use crate::emit::EmitSpec;
-use crate::languages::proto::PROTO;
-use crate::root;
+use super::{generate_for, specs::BASE_EMIT};
+use crate::{emit::EmitSpec, languages::proto::PROTO, root};
 
 #[test]
 fn refuses_to_write_shipped_table_from_test_data_grammar() {

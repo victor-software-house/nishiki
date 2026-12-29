@@ -6,8 +6,7 @@ mod strings;
 
 use std::cell::Cell;
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{rules::Chars, swift::engine::Lexer};
 
 /// What the lookahead `\S((?!\\\().)*(?=""")` found for a run of the line.
 #[derive(Clone, Copy, Debug)]

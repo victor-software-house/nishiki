@@ -1,8 +1,10 @@
 use indoc::{formatdoc, indoc};
 use nishiki_core::Limits;
 
-use crate::test_support::rows::{self, Row};
-use crate::{Highlighter, Language, State};
+use crate::{
+    Highlighter, Language, State,
+    test_support::rows::{self, Row},
+};
 
 fn lex(text: &str) -> Vec<Row> {
     rows::lex(Language::Toml, text)

@@ -1,7 +1,6 @@
 //! Here documents: the openers on a line and the lines that close them.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{ruby::engine::Lexer, rules::Chars};
 
 /// One here document's opener, ``<<[-~]?(["'`]?)([A-Z_a-z]\w*)\N``.
 #[derive(Clone, Copy, Debug)]

@@ -1,10 +1,12 @@
 //! The function expressions: declarations, function types, their results,
 //! and the built-in functions.
 
-use super::super::engine::Lexer;
 use super::types::{INTERFACE_STRUCT, Lead};
-use crate::rules::{CachedRuns, Chars};
-use crate::word_set::WordSet;
+use crate::{
+    go::engine::Lexer,
+    rules::{CachedRuns, Chars},
+    word_set::WordSet,
+};
 
 /// The built-in functions that `built_in_functions_at0` names.
 const BUILT_INS: &[&[u8]] = &[

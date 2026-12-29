@@ -2,10 +2,14 @@
 
 use std::convert::Infallible;
 
-use super::grammar::{Pattern, Rule};
-use super::scope::S;
-use crate::rules::{self, Act, BlankRuns, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::{Scope, Scopes};
+use super::{
+    grammar::{Pattern, Rule},
+    scope::S,
+};
+use crate::{
+    rules::{self, Act, BlankRuns, Captures, CarriedState, Grammar, ScopeName, table_scan},
+    scope::{Scope, Scopes},
+};
 
 /// The PostCSS lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, PostCss>;

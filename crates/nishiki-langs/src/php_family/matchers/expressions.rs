@@ -1,7 +1,9 @@
 //! Variables, operators and keywords.
 
-use super::super::PhpFamily;
-use crate::rules::{Chars, Lexer};
+use crate::{
+    php_family::PhpFamily,
+    rules::{Chars, Lexer},
+};
 
 /// `(?i)[$_a-z]`, by character: `ſ` and the Kelvin sign fold to letters.
 pub(crate) fn starts_word(c: char) -> bool {

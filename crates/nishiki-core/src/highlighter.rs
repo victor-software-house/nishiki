@@ -1,16 +1,20 @@
 //! The highlighter: what it lexes, its interned stacks and states, and its
 //! limits.
 
-use std::borrow::Borrow;
-use std::fmt::Debug;
-use std::mem;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::{
+    borrow::Borrow,
+    fmt::Debug,
+    mem,
+    sync::atomic::{AtomicU64, Ordering},
+};
 
-use crate::arena::{Arena, Frame, ROOT, Scopes};
-use crate::context::{Context, HasCoreScratch, Line};
-use crate::limits::{Limit, Limits, LineReport};
-use crate::theme::SmallStack;
-use crate::{Stack, State, Style, Theme, Token};
+use crate::{
+    Stack, State, Style, Theme, Token,
+    arena::{Arena, Frame, ROOT, Scopes},
+    context::{Context, HasCoreScratch, Line},
+    limits::{Limit, Limits, LineReport},
+    theme::SmallStack,
+};
 
 /// What a [`Highlighter`] lexes, such as a compiled language or `TextMate`
 /// grammar.
@@ -453,31 +457,36 @@ impl Store {
         if by_stack.len() < count {
             by_stack.resize(count, Style::UNCACHED);
         }
-        let Some((parent, scope)) = arena.scope_entry(stack) else {
-            let style = theme.defaults();
-            if let Some(slot) = by_stack.get_mut(target) {
-                *slot = style;
+        match arena.scope_entry(stack) {
+            None => {
+                let style = theme.defaults();
+                if let Some(slot) = by_stack.get_mut(target) {
+                    *slot = style;
+                }
+                style
             }
-            return style;
-        };
-        let parent_style = if parent == ROOT {
-            Some(theme.defaults())
-        } else {
-            usize::try_from(parent)
-                .ok()
-                .and_then(|index| by_stack.get(index))
-                .copied()
-                .filter(|style| style.is_cached())
-        };
-        if let Some(mut style) = parent_style {
-            let outer = arena.scopes(parent);
-            theme.apply_scope(scope, &outer, &mut style);
-            if let Some(slot) = by_stack.get_mut(target) {
-                *slot = style;
+            Some((parent, scope)) => {
+                let parent_style = if parent == ROOT {
+                    Some(theme.defaults())
+                } else {
+                    usize::try_from(parent)
+                        .ok()
+                        .and_then(|index| by_stack.get(index))
+                        .copied()
+                        .filter(|style| style.is_cached())
+                };
+                if let Some(mut style) = parent_style {
+                    let outer = arena.scopes(parent);
+                    theme.apply_scope(scope, &outer, &mut style);
+                    if let Some(slot) = by_stack.get_mut(target) {
+                        *slot = style;
+                    }
+                    style
+                } else {
+                    Self::style_miss_chain(arena, by_stack, theme, stack, parent)
+                }
             }
-            return style;
         }
-        Self::style_miss_chain(arena, by_stack, theme, stack, parent)
     }
 
     /// Cold fallback for [`Self::style_miss`] when `parent` is also uncached.

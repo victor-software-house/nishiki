@@ -3,9 +3,10 @@
 
 use std::collections::HashMap;
 
-use nishiki_core::__internal::highlighter::highlighter_id;
-use nishiki_core::__internal::theme::theme_id;
-use nishiki_core::{Highlighter, Stack, Style, Syntax, Theme, Token};
+use nishiki_core::{
+    __internal::{highlighter::highlighter_id, theme::theme_id},
+    Highlighter, Stack, Style, Syntax, Theme, Token,
+};
 
 use crate::{StyleKey, for_each_run_with_payload};
 

@@ -1,10 +1,14 @@
 //! The word alternations, `(?i:\b(a|b|…)\b)`, read from the generated
 //! buckets.
 
-use super::super::engine::Lexer;
-use super::super::grammar::{Buckets, CONSTANTS, STORAGE};
-use crate::case_fold;
-use crate::rules::Chars;
+use crate::{
+    case_fold,
+    rules::Chars,
+    vb::{
+        engine::Lexer,
+        grammar::{Buckets, CONSTANTS, STORAGE},
+    },
+};
 
 impl Lexer<'_> {
     /// The end of `(?i:\b(a|b|…)\b)` at `p`, for the words of `table`.

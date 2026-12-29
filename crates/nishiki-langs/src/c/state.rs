@@ -3,8 +3,7 @@
 //! Each is a frame of the interned state.
 
 use super::scope::S;
-use crate::scope::Scopes;
-use crate::tag;
+use crate::{scope::Scopes, tag};
 
 /// The high byte that marks a frame as one of C's.
 const TAG: u16 = tag::C;

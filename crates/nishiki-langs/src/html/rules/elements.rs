@@ -1,8 +1,10 @@
 //! SVG and MathML element tag scopes and start/void/end captures.
 
-use super::super::engine::{Frame, Hit, Lexer, Part, packed};
-use super::super::scope::S;
-use super::super::state::{ElementClass, Flavor, Namespace, Rule, carried_bits, name};
+use crate::html::{
+    engine::{Frame, Hit, Lexer, Part, packed},
+    scope::S,
+    state::{ElementClass, Flavor, Namespace, Rule, carried_bits, name},
+};
 
 impl Lexer<'_> {
     /// The scopes of an element's tag text on `base`: `meta.tag.…` for the

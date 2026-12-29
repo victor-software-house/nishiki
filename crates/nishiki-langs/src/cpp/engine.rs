@@ -5,15 +5,19 @@ use std::cell::Cell;
 
 use memchr::memchr;
 
-use super::few::Few;
-use super::grammar::{Nested, Pattern, Rule, Sc};
-use super::limits::MAX_ENDS;
-use super::matchers::{NEEDS, RAW_DELIMITER, RAW_DELIMITER_MAX};
-use super::scope::S;
-use crate::bytes;
-use crate::limits::Limit;
-use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::{Scope, Scopes};
+use super::{
+    few::Few,
+    grammar::{Nested, Pattern, Rule, Sc},
+    limits::MAX_ENDS,
+    matchers::{NEEDS, RAW_DELIMITER, RAW_DELIMITER_MAX},
+    scope::S,
+};
+use crate::{
+    bytes,
+    limits::Limit,
+    rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan},
+    scope::{Scope, Scopes},
+};
 
 /// The C++ lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Cpp>;
@@ -66,10 +70,10 @@ fn find_bytes(haystack: &[u8], needle: &[u8], anchor: usize) -> Option<usize> {
     if len == 1 {
         return memchr(*needle.first()?, haystack);
     }
-    if haystack.len() < len {
-        return None;
-    }
-    let anchor_byte = *needle.get(anchor)?;
+    let anchor_byte = (haystack.len() >= len)
+        .then(|| needle.get(anchor))
+        .flatten()
+        .copied()?;
     let limit = haystack.len() - (len - 1 - anchor);
     let mut offset = anchor;
     if len == 2 {
@@ -83,18 +87,18 @@ fn find_bytes(haystack: &[u8], needle: &[u8], anchor: usize) -> Option<usize> {
             }
             offset = offset + rel + 1;
         }
-        return None;
-    }
-    while offset < limit {
-        let rel = memchr(anchor_byte, haystack.get(offset..limit)?)?;
-        let start = offset + rel - anchor;
-        if haystack
-            .get(start..start + len)
-            .is_some_and(|slice| bytes::same(slice, needle))
-        {
-            return Some(start);
+    } else {
+        while offset < limit {
+            let rel = memchr(anchor_byte, haystack.get(offset..limit)?)?;
+            let start = offset + rel - anchor;
+            if haystack
+                .get(start..start + len)
+                .is_some_and(|slice| bytes::same(slice, needle))
+            {
+                return Some(start);
+            }
+            offset = offset + rel + 1;
         }
-        offset = offset + rel + 1;
     }
     None
 }

@@ -2,14 +2,14 @@
 
 use std::str;
 
-use super::super::captures::Captures;
-use super::super::scope::S;
-use super::super::state::Container;
 use super::Lexer;
-use crate::arena::ROOT;
-use crate::html::{self as html_lexer, GiveBack, Span};
-use crate::language::{Context, Line};
-use crate::limits::Limit;
+use crate::{
+    arena::ROOT,
+    html::{self as html_lexer, GiveBack, Span},
+    language::{Context, Line},
+    limits::Limit,
+    markdown::{captures::Captures, scope::S, state::Container},
+};
 
 impl Lexer<'_> {
     /// Whether the text the rules see is a line or a capture group.
@@ -24,14 +24,14 @@ impl Lexer<'_> {
         }
         let span = self.span();
         let text = self.line.get(..self.limit).unwrap_or(self.line);
-        let state = html_lexer::start_embedded(self.arena, ROOT);
-        let lent = self.facts.steps.lend(self.limits);
+        let state = html_lexer::start_embedded(self.parts.arena, ROOT);
+        let lent = self.facts.steps.lend(self.parts.limits);
         let mut cx = Context::new(
             &mut *self.scratch,
-            &mut *self.arena,
+            &mut *self.parts.arena,
             &lent,
-            &mut *self.out,
-            &mut *self.report,
+            &mut *self.parts.out,
+            &mut *self.parts.report,
         )
         .with_first_token(self.first_token);
         let line = Line {
@@ -81,14 +81,14 @@ impl Lexer<'_> {
         }
         let [_, (text, close), _, _, (name, name_end), _] = groups;
         if text < close {
-            let state = html_lexer::start_embedded(self.arena, base);
-            let lent = self.facts.steps.lend(self.limits);
+            let state = html_lexer::start_embedded(self.parts.arena, base);
+            let lent = self.facts.steps.lend(self.parts.limits);
             let mut cx = Context::new(
                 &mut *self.scratch,
-                &mut *self.arena,
+                &mut *self.parts.arena,
                 &lent,
-                &mut *self.out,
-                &mut *self.report,
+                &mut *self.parts.out,
+                &mut *self.parts.report,
             )
             .with_first_token(self.first_token);
             let line = Line::new(self.line.get(..close).unwrap_or(self.line), text);
@@ -112,11 +112,11 @@ impl Lexer<'_> {
         let named = buffer
             .get(..len)
             .and_then(|bytes| str::from_utf8(bytes).ok())
-            .and_then(|scope| self.arena.named_scope(scope));
+            .and_then(|scope| self.parts.arena.named_scope(scope));
         let tag_stack = named
-            .and_then(|scope| self.arena.child(base, scope))
+            .and_then(|scope| self.parts.arena.child(base, scope))
             .unwrap_or_else(|| {
-                self.report.record(Limit::Nodes);
+                self.parts.report.record(Limit::Nodes);
                 base
             });
         self.emit(close, base);

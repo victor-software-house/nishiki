@@ -4,15 +4,11 @@
 //! Every Shiki language gets its canonical id, root scope name, aliases, and
 //! `fileTypes` in sorted static slices for zero-allocation binary search.
 
-use std::collections::BTreeMap;
-use std::fmt::Write as _;
-use std::path::Path;
+use std::{collections::BTreeMap, fmt::Write as _, path::Path};
 
 use serde_json::Value;
 
-use crate::error::Error;
-use crate::header::header;
-use crate::{File, facts};
+use crate::{File, error::Error, facts, header::header};
 
 const INPUT: &str = "oracle/facts/shiki-languages.json";
 const OUTPUT: &str = "crates/nishiki-detect/src/shiki_table.rs";
@@ -106,7 +102,11 @@ pub(crate) fn file(root: &Path) -> Result<File, Error> {
 }
 
 fn missing(field: &str) -> Error {
-    Error::Shape(format!("{INPUT}: language row lacks `{field}`"))
+    Error::FactEntry {
+        path: INPUT.to_owned(),
+        key: field.to_owned(),
+        detail: "language row lacks field",
+    }
 }
 
 fn read_text_or_bytes(
@@ -123,11 +123,18 @@ fn read_text_or_bytes(
             let n = entry
                 .as_u64()
                 .and_then(|v| u8::try_from(v).ok())
-                .ok_or_else(|| Error::Shape(format!("{INPUT}: invalid byte in `{bytes_key}`")))?;
+                .ok_or_else(|| Error::FactEntry {
+                    path: INPUT.to_owned(),
+                    key: bytes_key.to_owned(),
+                    detail: "invalid byte",
+                })?;
             bytes.push(n);
         }
-        return String::from_utf8(bytes)
-            .map_err(|err| Error::Shape(format!("{INPUT}: non-UTF-8 `{bytes_key}`: {err}")));
+        return String::from_utf8(bytes).map_err(|source| Error::Utf8 {
+            context: INPUT.to_owned(),
+            field: bytes_key.to_owned(),
+            source,
+        });
     }
     Err(missing(text_key))
 }

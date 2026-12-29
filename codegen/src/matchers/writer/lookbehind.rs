@@ -4,9 +4,11 @@ use nishiki::unstable::regex::Node;
 use proc_macro2::TokenStream;
 use quote::quote;
 
-use super::super::exit::{fail, label};
-use super::super::shape::{Follow, ScanSkip, one_character_set, scan_skip};
 use super::{Next, Predicate, Refusal, Writer, number};
+use crate::matchers::{
+    exit::{fail, label},
+    shape::{Follow, ScanSkip, one_character_set, scan_skip},
+};
 
 /// The most runs a lookbehind may spell out.
 const LOOKBEHIND_RUNS: usize = 64;

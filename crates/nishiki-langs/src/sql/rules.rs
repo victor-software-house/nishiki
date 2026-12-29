@@ -1,7 +1,6 @@
 //! The patterns of each rule, in the grammar's order.
 
-use super::scope::S;
-use super::state::Rule;
+use super::{scope::S, state::Rule};
 use crate::scope::{Scopes, scopes};
 
 /// A pattern of the grammar: a rule that matches text, or one that opens a

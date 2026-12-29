@@ -1,8 +1,6 @@
 //! Indexers, mapped-type indexers and fields of classes and interfaces.
 
-use super::super::lexer::Lexer;
-use super::super::scope::S;
-use super::super::state::Rule;
+use crate::typescript::{lexer::Lexer, scope::S, state::Rule};
 
 impl<const D: u8> Lexer<'_, D> {
     /// `(?:B(readonly)\s*)?\s*(\[)\s*(ID)\s*(?=:)`.
@@ -11,9 +9,7 @@ impl<const D: u8> Lexer<'_, D> {
         reason = "`p` is the rule's start, `e` a part's end, and `j` and `k` the cursor"
     )]
     pub(crate) fn indexer_declaration(&mut self, p: usize) -> Option<usize> {
-        if self.full() {
-            return None;
-        }
+        (!self.full()).then_some(())?;
         let mut j = p;
         let mut readonly = None;
         if self.keyword(p, "readonly").is_some() {
@@ -22,24 +18,20 @@ impl<const D: u8> Lexer<'_, D> {
             j = e;
         }
         let o = self.ws(j);
-        if self.byte(o) != b'[' {
-            return None;
-        }
-        let n0 = self.ws(o + 1);
+        let n0 = (self.byte(o) == b'[').then(|| self.ws(o + 1))?;
         let n = self.ident(n0)?;
         let c = self.ws(n);
-        if self.byte(c) != b':' {
-            return None;
-        }
-        self.flush(p);
-        if let Some((a, b)) = readonly {
-            self.capture(Rule::Indexer, a, b, &[S::StorageModifier]);
-        }
-        self.capture(Rule::Indexer, o, o + 1, &[S::MetaBraceSquare]);
-        self.capture(Rule::Indexer, n0, n, &[S::VariableParameter]);
-        self.finish(Rule::Indexer, c);
-        self.push(Rule::Indexer);
-        Some(c)
+        (self.byte(c) == b':').then(|| {
+            self.flush(p);
+            if let Some((a, b)) = readonly {
+                self.capture(Rule::Indexer, a, b, &[S::StorageModifier]);
+            }
+            self.capture(Rule::Indexer, o, o + 1, &[S::MetaBraceSquare]);
+            self.capture(Rule::Indexer, n0, n, &[S::VariableParameter]);
+            self.finish(Rule::Indexer, c);
+            self.push(Rule::Indexer);
+            c
+        })
     }
 
     /// `(?:B([-+])?(readonly)\s*)?\s*(\[)\s*(ID)\s+(in)\s+`.
@@ -74,19 +66,12 @@ impl<const D: u8> Lexer<'_, D> {
                        sign: Option<(usize, usize)>,
                        readonly: Option<(usize, usize)>| {
             let o = this.ws(start);
-            if this.byte(o) != b'[' {
-                return None;
-            }
-            let n0 = this.ws(o + 1);
+            let n0 = (this.byte(o) == b'[').then(|| this.ws(o + 1))?;
             let n = this.ident(n0)?;
             let w = this.ws(n);
-            if w == n || !this.starts(w, "in") {
-                return None;
-            }
-            let after = this.ws(w + 2);
-            if after == w + 2 {
-                return None;
-            }
+            let after = (w > n && this.starts(w, "in"))
+                .then(|| this.ws(w + 2))
+                .filter(|&after| after > w + 2)?;
             this.flush(p);
             if let Some((a, b)) = sign {
                 this.capture(Rule::IndexerMapped, a, b, &[S::KeywordOperatorTypeModifier]);
@@ -174,71 +159,63 @@ impl<const D: u8> Lexer<'_, D> {
     }
 
     pub(crate) fn field_rules(&mut self, p: usize) -> Option<usize> {
-        if let Some(r) = self.variable_initializer(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.type_annotation(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.string(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.array_literal(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.numeric_literal(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.comment(p) {
-            return Some(r);
-        }
-        if let Some(e) = self.hash_ident(p) {
-            let mut k = e;
-            let mut optional = None;
-            let mut definite = None;
-            match self.byte(k) {
-                b'?' => {
-                    optional = Some(k);
-                    k += 1;
+        self.variable_initializer(p)
+            .or_else(|| self.type_annotation(p))
+            .or_else(|| self.string(p))
+            .or_else(|| self.array_literal(p))
+            .or_else(|| self.numeric_literal(p))
+            .or_else(|| self.comment(p))
+            .or_else(|| {
+                if let Some(e) = self.hash_ident(p) {
+                    let mut k = e;
+                    let mut optional = None;
+                    let mut definite = None;
+                    match self.byte(k) {
+                        b'?' => {
+                            optional = Some(k);
+                            k += 1;
+                        }
+                        b'!' => {
+                            definite = Some(k);
+                            k += 1;
+                        }
+                        _ => {}
+                    }
+                    if self.named_function_ahead(k) {
+                        self.flush(p);
+                        self.capture(
+                            Rule::Top,
+                            p,
+                            e,
+                            &[S::MetaDefinitionProperty, S::EntityNameFunction],
+                        );
+                        if let Some(at) = optional {
+                            self.capture(Rule::Top, at, at + 1, &[S::KeywordOperatorOptional]);
+                        }
+                        if let Some(at) = definite {
+                            self.capture(
+                                Rule::Top,
+                                at,
+                                at + 1,
+                                &[S::KeywordOperatorDefiniteassignment],
+                            );
+                        }
+                        Some(k)
+                    } else {
+                        self.token(
+                            p,
+                            e,
+                            &[S::MetaDefinitionProperty, S::VariableObjectProperty],
+                        );
+                        Some(e)
+                    }
+                } else {
+                    match self.byte(p) {
+                        b'?' => self.token_rule(p, p + 1, S::KeywordOperatorOptional),
+                        b'!' => self.token_rule(p, p + 1, S::KeywordOperatorDefiniteassignment),
+                        _ => None,
+                    }
                 }
-                b'!' => {
-                    definite = Some(k);
-                    k += 1;
-                }
-                _ => {}
-            }
-            if self.named_function_ahead(k) {
-                self.flush(p);
-                self.capture(
-                    Rule::Top,
-                    p,
-                    e,
-                    &[S::MetaDefinitionProperty, S::EntityNameFunction],
-                );
-                if let Some(at) = optional {
-                    self.capture(Rule::Top, at, at + 1, &[S::KeywordOperatorOptional]);
-                }
-                if let Some(at) = definite {
-                    self.capture(
-                        Rule::Top,
-                        at,
-                        at + 1,
-                        &[S::KeywordOperatorDefiniteassignment],
-                    );
-                }
-                return Some(k);
-            }
-            self.token(
-                p,
-                e,
-                &[S::MetaDefinitionProperty, S::VariableObjectProperty],
-            );
-            return Some(e);
-        }
-        match self.byte(p) {
-            b'?' => self.token_rule(p, p + 1, S::KeywordOperatorOptional),
-            b'!' => self.token_rule(p, p + 1, S::KeywordOperatorDefiniteassignment),
-            _ => None,
-        }
+            })
     }
 }

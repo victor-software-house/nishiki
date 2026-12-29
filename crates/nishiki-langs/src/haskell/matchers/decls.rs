@@ -5,11 +5,12 @@ mod clauses;
 mod constructors;
 mod foreign;
 
-use super::super::engine::Lexer;
 use super::{is_op, is_var_start};
-use crate::classes::is_title_or_upper;
-use crate::haskell::matchers::Least;
-use crate::rules::Chars;
+use crate::{
+    classes::is_title_or_upper,
+    haskell::{engine::Lexer, matchers::Least},
+    rules::Chars,
+};
 
 /// The quote that a type's `where` must not touch on either side:
 /// `(?<!'')where\b(?!'')`.
@@ -48,17 +49,16 @@ impl Lexer<'_> {
     pub(super) fn module_head(&mut self, p: usize) -> Option<usize> {
         if let Some(end) = self.keyword_at(p, b"module") {
             self.capture(2, p, end);
-            return Some(end);
+            Some(end)
+        } else if p == 0 {
+            let end = self
+                .lit(0, b"signature")
+                .filter(|&end| self.word_at(end).is_none() && self.at(end) != b'\'')?;
+            self.capture(3, 0, end);
+            Some(end)
+        } else {
+            None
         }
-        if p != 0 {
-            return None;
-        }
-        let end = self.lit(0, b"signature")?;
-        if self.word_at(end).is_some() || self.at(end) == b'\'' {
-            return None;
-        }
-        self.capture(3, 0, end);
-        Some(end)
     }
 
     /// `(?<conid>[\p{Lu}\p{Lt}]['_\p{Ll}\p{Lu}\p{Lt}\d]*(\.\g<conid>)?)`: a
@@ -145,13 +145,11 @@ impl Lexer<'_> {
     ///
     /// Giving a dash back leaves a dash after the rest, an operator character.
     fn head_stops(&self, i: usize, stop: Stop) -> bool {
-        if self.starts(i, b"{-") {
-            return true;
-        }
-        if stop
-            .words
-            .iter()
-            .any(|word| self.keyword_at(i, word).is_some())
+        if self.starts(i, b"{-")
+            || stop
+                .words
+                .iter()
+                .any(|word| self.keyword_at(i, word).is_some())
         {
             return true;
         }
@@ -160,11 +158,12 @@ impl Lexer<'_> {
         }
         let dashes = self.skip(i, |b| b == b'-');
         if dashes - i >= 2 {
-            return !self.here_is(dashes, is_op);
+            !self.here_is(dashes, is_op)
+        } else {
+            let symbols: &[&[u8]] =
+                if stop.colons { &[b"=", b"::", "∷".as_bytes()] } else { &[b"="] };
+            self.alone_after(i, symbols).is_some()
         }
-        let symbols: &[&[u8]] =
-            if stop.colons { &[b"=", b"::", "∷".as_bytes()] } else { &[b"="] };
-        self.alone_after(i, symbols).is_some()
     }
 
     /// The end of `(?:(?!STOP).)*` from `i`: the first place the head stops,
@@ -257,19 +256,12 @@ impl Lexer<'_> {
     /// `^(\s*)(type)\s+(family)\b(?!')(((?!STOP).)*)`, with groups around the
     /// indentation, `type`, `family` and the head.
     pub(super) fn type_family_head(&mut self, p: usize) -> Option<usize> {
-        if p != 0 {
-            return None;
-        }
-        let indent = self.space_end(0);
+        let indent = (p == 0).then(|| self.space_end(0))?;
         let after = self.lit(indent, b"type")?;
-        let blanks = self.space_end(after);
-        if blanks == after {
-            return None;
-        }
-        let family = self.lit(blanks, b"family")?;
-        if self.word_at(family).is_some() || self.at(family) == b'\'' {
-            return None;
-        }
+        let blanks = Some(self.space_end(after)).filter(|&b| b > after)?;
+        let family = self
+            .lit(blanks, b"family")
+            .filter(|&f| self.word_at(f).is_none() && self.at(f) != b'\'')?;
         let end = self.head_end(
             family,
             Stop {
@@ -389,19 +381,12 @@ impl Lexer<'_> {
     /// `^(\s*)(type)\s+(role)\b(?!')`: a role annotation, with groups around
     /// the indentation, `type` and `role`.
     pub(super) fn role_head(&mut self, p: usize) -> Option<usize> {
-        if p != 0 {
-            return None;
-        }
-        let indent = self.space_end(0);
+        let indent = (p == 0).then(|| self.space_end(0))?;
         let after = self.lit(indent, b"type")?;
-        let blanks = self.space_end(after);
-        if blanks == after {
-            return None;
-        }
-        let end = self.lit(blanks, b"role")?;
-        if self.word_at(end).is_some() || self.at(end) == b'\'' {
-            return None;
-        }
+        let blanks = Some(self.space_end(after)).filter(|&b| b > after)?;
+        let end = self
+            .lit(blanks, b"role")
+            .filter(|&e| self.word_at(e).is_none() && self.at(e) != b'\'')?;
         self.capture(1, 0, indent);
         self.capture(2, indent, after);
         self.capture(3, blanks, end);

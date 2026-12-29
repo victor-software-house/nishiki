@@ -8,11 +8,15 @@
 
 #[cfg(any(feature = "lang-ruby", feature = "lang-svelte"))]
 use indoc::indoc;
-use nishiki_core::__internal::resume_check::{Frames, rebuilds as core_rebuilds, set_frames};
-use nishiki_core::Limits;
+use nishiki_core::{
+    __internal::resume_check::{Frames, rebuilds as core_rebuilds, set_frames},
+    Limits,
+};
 
-use crate::test_support::{for_each_parallel, oracle_documents};
-use crate::{Highlighter, Language, State};
+use crate::{
+    Highlighter, Language, State,
+    test_support::{for_each_parallel, oracle_documents},
+};
 
 /// Whether every line builds its frames from the arena, as the test requires.
 pub(crate) fn rebuilds() -> bool {

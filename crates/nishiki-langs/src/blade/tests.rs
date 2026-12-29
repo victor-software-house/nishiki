@@ -3,8 +3,7 @@
 use indoc::indoc;
 use rstest::rstest;
 
-use crate::Language;
-use crate::test_support::rows;
+use crate::{Language, test_support::rows};
 
 /// One lexed line: each token's text and its innermost scope, or an empty
 /// string where the token has only the document's scope.
@@ -342,10 +341,11 @@ fn white_space_gives_back_spaces_until_a_name_starts(
 mod probe {
     use std::fmt;
 
-    use crate::blade::engine::Blade;
-    use crate::blade::grammar::Pattern;
-    use crate::html::blade_probe::Expression;
-    use crate::test_support::probe::{answer_cases, lexer};
+    use crate::{
+        blade::{engine::Blade, grammar::Pattern},
+        html::blade_probe::Expression,
+        test_support::probe::{answer_cases, lexer},
+    };
 
     /// An expression the probe answers: one of the copy of PHP, or one of
     /// Blade's own rules that the HTML engine matches.

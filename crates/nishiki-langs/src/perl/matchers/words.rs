@@ -3,10 +3,14 @@
 
 use std::cmp::Ordering;
 
-use super::super::engine::Lexer;
-use super::super::words::{FUNCTION_ENDS, FUNCTIONS};
-use crate::rules::Chars;
-use crate::word_set::WordSet;
+use crate::{
+    perl::{
+        engine::Lexer,
+        words::{FUNCTION_ENDS, FUNCTIONS},
+    },
+    rules::Chars,
+    word_set::WordSet,
+};
 
 /// The keywords of `(?<!->)\b(continue|…|eval)\b`.
 const CONTROL: [&[u8]; 27] = [

@@ -1,29 +1,35 @@
 //! Rust codegen for Assembly
 //! (`crates/nishiki-langs/src/asm/{scope,grammar,words}.rs`).
 
-use std::collections::{BTreeMap, HashMap};
-use std::fmt::Write as _;
-use std::path::Path;
+use std::{
+    collections::{BTreeMap, HashMap},
+    fmt::Write as _,
+    path::Path,
+};
 
 use indoc::indoc;
-use nishiki::unstable::codegen::starts::{BackrefStart, takes_one_blank};
-use nishiki::unstable::codegen::tables::{Pattern, RuleTables, Tables};
+use nishiki::unstable::codegen::{
+    starts::{BackrefStart, takes_one_blank},
+    tables::{Pattern, RuleTables, Tables},
+};
 
 use super::{asm_words, flatten_shipped};
-use crate::File;
-use crate::emit::simple::{
-    CaptureScan, ScopeRow, ScopeTemplate, collect_simple_scopes, max_capture_group,
-    render_scope_file, root_first_order, write_rule_definition_method, write_simple_pattern_def,
-    write_simple_rule_def, write_simple_starts,
+use crate::{
+    File,
+    emit::{
+        After, OneBlank, build_arms, ordered_rule_ids,
+        simple::{
+            CaptureScan, ScopeRow, ScopeTemplate, collect_simple_scopes, max_capture_group,
+            render_scope_file, root_first_order, write_rule_definition_method,
+            write_simple_pattern_def, write_simple_rule_def, write_simple_starts,
+        },
+        template::{close_block, write_indented},
+        write_groups_assert_const, write_match_method, write_rule_codes,
+    },
+    error::Error,
+    format::{DocCharset, Segment, push_scope_segment, short_doc},
+    languages::asm::ASM,
 };
-use crate::emit::template::{close_block, write_indented};
-use crate::emit::{
-    After, OneBlank, build_arms, ordered_rule_ids, write_groups_assert_const, write_match_method,
-    write_rule_codes,
-};
-use crate::error::Error;
-use crate::format::{DocCharset, Segment, push_scope_segment, short_doc};
-use crate::languages::asm::ASM;
 
 /// Generates `asm/scope.rs`, `asm/grammar.rs`, and `asm/words.rs`.
 pub(super) fn files(root: &Path) -> Result<Vec<File>, Error> {
@@ -148,10 +154,12 @@ fn emit_grammar_file(
     scopes: &HashMap<&str, String>,
 ) -> Result<String, Error> {
     if tables.rules.len() > 256 {
-        return Err(Error::Shape(format!(
-            "asm: {} rules do not fit u8",
-            tables.rules.len()
-        )));
+        return Err(Error::BoundsExceeded {
+            context: "asm".to_owned(),
+            what: "rules do not fit u8",
+            actual: tables.rules.len(),
+            limit: 256,
+        });
     }
     let mut out = String::with_capacity(tables.patterns.len() * 320 + merged_pats.len() * 64);
     out.push_str(indoc!(

@@ -1,6 +1,10 @@
-use crate::Language;
-use crate::test_support::leaves::{LeafRow, leaf_in, merge_by_leaf};
-use crate::test_support::rows;
+use crate::{
+    Language,
+    test_support::{
+        leaves::{LeafRow, leaf_in, merge_by_leaf},
+        rows,
+    },
+};
 
 fn lex(line: &str) -> LeafRow {
     merge_by_leaf(rows::lex(Language::Zig, line)).remove(0)
@@ -68,9 +72,10 @@ fn a_shift_is_two_comparisons() {
 
 #[cfg(feature = "json")]
 mod probe {
-    use crate::test_support::probe::{answer_cases, lexer};
-    use crate::zig::engine::Zig;
-    use crate::zig::grammar::Pattern;
+    use crate::{
+        test_support::probe::{answer_cases, lexer},
+        zig::{engine::Zig, grammar::Pattern},
+    };
 
     /// Answers the cases of `oracle/onig.ts` with Zig's matchers (see
     /// [`answer_cases`]). The text of a case is the start of a document.

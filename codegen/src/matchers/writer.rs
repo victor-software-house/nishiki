@@ -13,11 +13,13 @@ use proc_macro2::{Group, Ident, Literal, Span, TokenStream, TokenTree};
 use quote::{format_ident, quote};
 use syn::LitInt;
 
-use super::chars::Chars;
-use super::exit::resolve;
-use super::patterns::BeginBackref;
-use super::shape::{
-    back_reference_groups, drop_covered_arms, group_body, keep_read_groups, leading_anchor,
+use super::{
+    chars::Chars,
+    exit::resolve,
+    patterns::BeginBackref,
+    shape::{
+        back_reference_groups, drop_covered_arms, group_body, keep_read_groups, leading_anchor,
+    },
 };
 use crate::format;
 

@@ -6,8 +6,7 @@
 
 use memchr::{memchr, memchr_iter};
 
-use super::captures::Captures;
-use super::text::Cx;
+use super::{captures::Captures, text::Cx};
 use crate::case_fold;
 
 /// The tag names of a raw HTML block: `script`, `style` and `pre`, in any
@@ -123,26 +122,27 @@ fn tag_start(cx: &Cx<'_>, p: usize) -> bool {
 fn short_tag_line(cx: &Cx<'_>, p: usize) -> bool {
     let name = |b: Option<u8>| b.is_some_and(|b| b == b'-' || b.is_ascii_alphanumeric());
     if cx.get(p + 1) == Some(b'/') {
-        return name(cx.get(p + 2)) && cx.get(p + 3) == Some(b'>') && cx.only_space_after(p + 4);
+        name(cx.get(p + 2)) && cx.get(p + 3) == Some(b'>') && cx.only_space_after(p + 4)
+    } else if !name(cx.get(p + 1)) {
+        false
+    } else {
+        let k = p + 2;
+        if cx.get(k) == Some(b'>') {
+            cx.only_space_after(k + 1)
+        } else if cx.starts(k, b"/>") {
+            cx.only_space_after(k + 2)
+        } else {
+            let space = cx.space_at(k);
+            if space == 0 || k >= cx.line.len() {
+                false
+            } else {
+                let end = cx.end.min(cx.line.len());
+                let rest = cx.line.get(k + space..end).unwrap_or_default();
+                cx.spend(rest.len() / 16);
+                memchr_iter(b'>', rest).any(|at| cx.only_space_after(k + space + at + 1))
+            }
+        }
     }
-    if !name(cx.get(p + 1)) {
-        return false;
-    }
-    let k = p + 2;
-    if cx.get(k) == Some(b'>') {
-        return cx.only_space_after(k + 1);
-    }
-    if cx.starts(k, b"/>") {
-        return cx.only_space_after(k + 2);
-    }
-    let space = cx.space_at(k);
-    if space == 0 || k >= cx.line.len() {
-        return false;
-    }
-    let end = cx.end.min(cx.line.len());
-    let rest = cx.line.get(k + space..end).unwrap_or_default();
-    cx.spend(rest.len() / 16);
-    memchr_iter(b'>', rest).any(|at| cx.only_space_after(k + space + at + 1))
 }
 
 /// `^(?!\s*$)`.

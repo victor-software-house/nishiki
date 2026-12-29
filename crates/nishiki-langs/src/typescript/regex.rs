@@ -1,11 +1,12 @@
 //! Regular expression literals: where one may start, and its body.
 
-use super::bytes::Bytes;
-use super::chars;
-use super::chars::Before;
-use super::lexer::Lexer;
-use super::scope::S;
-use super::state::Rule;
+use super::{
+    bytes::Bytes,
+    chars::{self, Before},
+    lexer::Lexer,
+    scope::S,
+    state::Rule,
+};
 
 /// Which of the grammar's two regular-expression rules a lookahead follows.
 #[derive(Clone, Copy, Debug)]
@@ -55,23 +56,22 @@ impl<const D: u8> Lexer<'_, D> {
             && self.regex_before_strict(p)
             && self.regex_body(q, RegexForm::Strict)
         {
-            return Some(q);
-        }
-        if self.byte(p) == b'/'
+            Some(q)
+        } else if self.byte(p) == b'/'
             && !matches!(self.byte(p + 1), b'*' | b'/')
             && self.regex_before_loose(p)
             && self.regex_body(p, RegexForm::Loose)
         {
-            return Some(p);
-        }
-        if (self.word_before_text(p, "return") || self.word_before_text(p, "case"))
+            Some(p)
+        } else if (self.word_before_text(p, "return") || self.word_before_text(p, "case"))
             && self.byte(q) == b'/'
             && !matches!(self.byte(q + 1), b'*' | b'/')
             && self.regex_body(q, RegexForm::Loose)
         {
-            return Some(q);
+            Some(q)
+        } else {
+            None
         }
-        None
     }
 
     /// `(?<!\+\+|--|})(?<=[!(+,:=?\[]|^return|…return|^case|…case|=>|&&|\|\||\*
@@ -209,73 +209,66 @@ impl<const D: u8> Lexer<'_, D> {
     pub(crate) fn regexp(&mut self, p: usize) -> Option<usize> {
         let b = self.byte(p);
         let b1 = self.byte(p + 1);
-        if b == b'\\' {
-            if matches!(b1, b'B' | b'b') {
-                return self.token_rule(p, p + 2, S::KeywordControlAnchorRegexp);
-            }
-            if (b'1'..=b'9').contains(&b1) {
-                let mut e = p + 2;
-                while self.byte(e).is_ascii_digit() {
-                    e += 1;
+        match b {
+            b'\\' => {
+                if matches!(b1, b'B' | b'b') {
+                    self.token_rule(p, p + 2, S::KeywordControlAnchorRegexp)
+                } else if (b'1'..=b'9').contains(&b1) {
+                    let mut e = p + 2;
+                    while self.byte(e).is_ascii_digit() {
+                        e += 1;
+                    }
+                    self.token_rule(p, e, S::KeywordOtherBackReferenceRegexp)
+                } else if b1 == b'k'
+                    && self.byte(p + 2) == b'<'
+                    && let Some(n) = self.ident(p + 3)
+                    && self.byte(n) == b'>'
+                {
+                    self.token(p, p + 3, &[S::KeywordOtherBackReferenceRegexp]);
+                    self.capture(
+                        Rule::Top,
+                        p + 3,
+                        n,
+                        &[S::KeywordOtherBackReferenceRegexp, S::VariableOtherRegexp],
+                    );
+                    self.capture(Rule::Top, n, n + 1, &[S::KeywordOtherBackReferenceRegexp]);
+                    Some(n + 1)
+                } else {
+                    self.regex_character_class(p)
                 }
-                return self.token_rule(p, e, S::KeywordOtherBackReferenceRegexp);
             }
-            if b1 == b'k'
-                && self.byte(p + 2) == b'<'
-                && let Some(n) = self.ident(p + 3)
-                && self.byte(n) == b'>'
-            {
-                self.token(p, p + 3, &[S::KeywordOtherBackReferenceRegexp]);
-                self.capture(
-                    Rule::Top,
-                    p + 3,
-                    n,
-                    &[S::KeywordOtherBackReferenceRegexp, S::VariableOtherRegexp],
-                );
-                self.capture(Rule::Top, n, n + 1, &[S::KeywordOtherBackReferenceRegexp]);
-                return Some(n + 1);
-            }
-        }
-        if b == b'$' || b == b'^' {
-            return self.token_rule(p, p + 1, S::KeywordControlAnchorRegexp);
-        }
-        if matches!(b, b'*' | b'+' | b'?') {
-            return self.token_rule(p, p + 1, S::KeywordOperatorQuantifierRegexp);
-        }
-        if b == b'{'
-            && let Some(e) = self.regex_quantifier(p)
-        {
-            return self.token_rule(p, e, S::KeywordOperatorQuantifierRegexp);
-        }
-        if b == b'|' {
-            return self.token_rule(p, p + 1, S::KeywordOperatorOrRegexp);
-        }
-        if b == b'(' {
-            return self.regex_group(p);
-        }
-        if b == b'[' && !self.full() {
-            let neg = b1 == b'^';
-            self.flush(p);
-            self.capture(
-                Rule::RegexSet,
-                p,
-                p + 1,
-                &[S::PunctuationDefinitionCharacterClassRegexp],
-            );
-            let mut e = p + 1;
-            if neg {
+            b'$' | b'^' => self.token_rule(p, p + 1, S::KeywordControlAnchorRegexp),
+            b'*' | b'+' | b'?' => self.token_rule(p, p + 1, S::KeywordOperatorQuantifierRegexp),
+            b'{' => self
+                .regex_quantifier(p)
+                .and_then(|e| self.token_rule(p, e, S::KeywordOperatorQuantifierRegexp))
+                .or_else(|| self.regex_character_class(p)),
+            b'|' => self.token_rule(p, p + 1, S::KeywordOperatorOrRegexp),
+            b'(' => self.regex_group(p),
+            b'[' if !self.full() => {
+                let neg = b1 == b'^';
+                self.flush(p);
                 self.capture(
                     Rule::RegexSet,
+                    p,
                     p + 1,
-                    p + 2,
-                    &[S::KeywordOperatorNegationRegexp],
+                    &[S::PunctuationDefinitionCharacterClassRegexp],
                 );
-                e = p + 2;
+                let mut e = p + 1;
+                if neg {
+                    self.capture(
+                        Rule::RegexSet,
+                        p + 1,
+                        p + 2,
+                        &[S::KeywordOperatorNegationRegexp],
+                    );
+                    e = p + 2;
+                }
+                self.push(Rule::RegexSet);
+                Some(e)
             }
-            self.push(Rule::RegexSet);
-            return Some(e);
+            _ => self.regex_character_class(p),
         }
-        self.regex_character_class(p)
     }
 
     /// `\{(\d+,\d+|\d+,|,\d+|\d+)}\??`.
@@ -336,8 +329,7 @@ impl<const D: u8> Lexer<'_, D> {
                 );
                 self.push(Rule::RegexAssert);
                 return Some(p + len);
-            }
-            if b2 == b':' {
+            } else if b2 == b':' {
                 self.capture(
                     Rule::RegexGroup,
                     p,
@@ -355,8 +347,7 @@ impl<const D: u8> Lexer<'_, D> {
                 );
                 self.push(Rule::RegexGroup);
                 return Some(p + 3);
-            }
-            if b2 == b'<'
+            } else if b2 == b'<'
                 && let Some(n) = self.ident(p + 3)
                 && self.byte(n) == b'>'
             {
@@ -400,28 +391,26 @@ impl<const D: u8> Lexer<'_, D> {
 
     /// `\\[DSWdfnrstvw]|\.`, numeric and control escapes, and any other escape.
     pub(crate) fn regex_character_class(&mut self, p: usize) -> Option<usize> {
-        let b = self.byte(p);
-        if b == b'.' {
-            return self.token_rule(p, p + 1, S::ConstantOtherCharacterClassRegexp);
+        match self.byte(p) {
+            b'.' => self.token_rule(p, p + 1, S::ConstantOtherCharacterClassRegexp),
+            b'\\' => {
+                let c = self.byte(p + 1);
+                if matches!(
+                    c,
+                    b'D' | b'S' | b'W' | b'd' | b'f' | b'n' | b'r' | b's' | b't' | b'v' | b'w'
+                ) {
+                    self.token_rule(p, p + 2, S::ConstantOtherCharacterClassRegexp)
+                } else if let Some(e) = self.regex_numeric_escape(p) {
+                    self.token_rule(p, e, S::ConstantCharacterNumericRegexp)
+                } else if c == b'c' && self.byte(p + 2).is_ascii_uppercase() {
+                    self.token_rule(p, p + 3, S::ConstantCharacterControlRegexp)
+                } else {
+                    let e = p + 1 + self.char_len(p + 1);
+                    self.token_rule(p, e, S::ConstantCharacterEscapeBackslashRegexp)
+                }
+            }
+            _ => None,
         }
-        if b != b'\\' {
-            return None;
-        }
-        let c = self.byte(p + 1);
-        if matches!(
-            c,
-            b'D' | b'S' | b'W' | b'd' | b'f' | b'n' | b'r' | b's' | b't' | b'v' | b'w'
-        ) {
-            return self.token_rule(p, p + 2, S::ConstantOtherCharacterClassRegexp);
-        }
-        if let Some(e) = self.regex_numeric_escape(p) {
-            return self.token_rule(p, e, S::ConstantCharacterNumericRegexp);
-        }
-        if c == b'c' && self.byte(p + 2).is_ascii_uppercase() {
-            return self.token_rule(p, p + 3, S::ConstantCharacterControlRegexp);
-        }
-        let e = p + 1 + self.char_len(p + 1);
-        self.token_rule(p, e, S::ConstantCharacterEscapeBackslashRegexp)
     }
 
     /// `\\([0-7]{3}|x\h{2}|u\h{4})`.

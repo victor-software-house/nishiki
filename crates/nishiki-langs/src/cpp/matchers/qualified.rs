@@ -2,13 +2,19 @@
 //! templates, and the name itself.
 //! Most of the large expressions of the grammar begin with this block.
 
-use super::super::engine::Lexer;
-use super::super::few::Few;
-use super::chars;
-use super::gaps::{Gap, GapForm};
-use super::heads::Pointers;
-use crate::cpp::keys::{NOT_0C8F_KEYS, NOT_C3E4_KEYS, Words};
-use crate::rules::Chars;
+use super::{
+    chars,
+    gaps::{Gap, GapForm},
+    heads::Pointers,
+};
+use crate::{
+    cpp::{
+        engine::Lexer,
+        few::Few,
+        keys::{NOT_0C8F_KEYS, NOT_C3E4_KEYS, Words},
+    },
+    rules::Chars,
+};
 
 /// Where the groups of a qualified type sit in an expression.
 #[derive(Clone, Copy)]

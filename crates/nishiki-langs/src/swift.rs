@@ -18,10 +18,12 @@ pub(crate) use engine::Scratch;
 use engine::Swift;
 pub(crate) use scope::NAMES;
 
-use crate::arena::Arena;
-use crate::language::{Context, Halt, Line, Stopped};
-use crate::limits::Finished;
-use crate::rules;
+use crate::{
+    arena::Arena,
+    language::{Context, Halt, Line, Stopped},
+    limits::Finished,
+    rules,
+};
 
 /// The state at the start of a Swift document whose scopes sit on the stack
 /// `base`, on the line where `\A` matches, for the shebang comment.

@@ -1,12 +1,18 @@
 //! Declaration forms: `#include`, template parameters, enumerators, lambda
 //! introducers, banners and the builtin types.
 
-use super::super::engine::Lexer;
-use super::super::few::Few;
-use super::chars::{is_space, is_word};
-use super::gaps::{Gap, GapForm};
-use crate::cpp::keys::{PRIMITIVE_KEYS, STDINT_KEYS};
-use crate::rules::Chars;
+use super::{
+    chars::{is_space, is_word},
+    gaps::{Gap, GapForm},
+};
+use crate::{
+    cpp::{
+        engine::Lexer,
+        few::Few,
+        keys::{PRIMITIVE_KEYS, STDINT_KEYS},
+    },
+    rules::Chars,
+};
 
 /// A way a part of a template parameter matches: where it ends and the
 /// groups it records, each with its start and end.
@@ -300,22 +306,16 @@ impl Lexer<'_> {
     /// `(?<!\w)(template)\s*(<)\s*(ID)\s*((?:ID)?)\s*(>)\s*(class|typename)(?:\
     /// s+(ID))?`.
     fn template_template(&self, at: usize) -> Option<Captures> {
-        if self.word_before(at) {
-            return None;
-        }
-        let word = self.lit(at, b"template")?;
-        let open = self.skip_space(word);
-        if self.at(open) != b'<' || open >= self.lim() {
-            return None;
-        }
+        let word = (!self.word_before(at))
+            .then(|| self.lit(at, b"template"))
+            .flatten()?;
+        let open = Some(self.skip_space(word)).filter(|&o| self.at(o) == b'<' && o < self.lim())?;
         let first_at = self.skip_space(open + 1);
         let first = self.plain_ident(first_at)?;
         let second_at = self.skip_space(first);
         let second = self.plain_ident(second_at).unwrap_or(second_at);
-        let close = self.skip_space(second);
-        if self.at(close) != b'>' || close >= self.lim() {
-            return None;
-        }
+        let close =
+            Some(self.skip_space(second)).filter(|&c| self.at(c) == b'>' && c < self.lim())?;
         let keyword_at = self.skip_space(close + 1);
         let keyword = self.lit_any(keyword_at, &[b"class", b"typename"])?;
         let mut captures: Few<_, 7> = [
@@ -628,16 +628,11 @@ impl Lexer<'_> {
                 matches!(c, ']' | '"' | '&' | ')' | '*' | '>' | '[') || is_word(c)
             });
         let after_return = self.ends_with_at(p, b"return") && (p == 6 || !self.word_before(p - 6));
-        if !plain && !after_return {
-            return None;
-        }
-        let open = self.skip_space(p);
-        if self.at(open) != b'[' || open >= self.lim() || self.at(open + 1) == b'[' {
-            return None;
-        }
+        let open = (plain || after_return)
+            .then(|| self.skip_space(p))
+            .filter(|&o| self.at(o) == b'[' && o < self.lim() && self.at(o + 1) != b'[')?;
         let spaces = self.skip_space(open + 1);
-        let blank_then = |b: u8| spaces <= self.lim() && self.at(spaces) == b;
-        if blank_then(b'"') || self.digit_char(spaces).is_some() {
+        if (spaces <= self.lim() && self.at(spaces) == b'"') || self.digit_char(spaces).is_some() {
             return None;
         }
         let mut at = open + 1;
@@ -651,19 +646,17 @@ impl Lexer<'_> {
                 break;
             }
         }
-        if self.at(at) != b']' || at >= self.lim() {
-            return None;
-        }
-        let blocked = self.gaps(at + 1).any(|gap| {
-            matches!(self.at(gap.end), b']' | b';' | b'=' | b'[') && gap.end < self.lim()
-        });
-        if blocked {
-            return None;
-        }
-        self.capture(1, open, open + 1);
-        self.capture(2, open + 1, at);
-        self.capture(4, at, at + 1);
-        Some(at + 1)
+        let blocked = self.at(at) != b']'
+            || at >= self.lim()
+            || self.gaps(at + 1).any(|gap| {
+                matches!(self.at(gap.end), b']' | b';' | b'=' | b'[') && gap.end < self.lim()
+            });
+        (!blocked).then(|| {
+            self.capture(1, open, open + 1);
+            self.capture(2, open + 1, at);
+            self.capture(4, at, at + 1);
+            at + 1
+        })
     }
 
     /// `((?<!\w)ID(?!\w))\s*(ATTR)?\s*(?:(=)\s*(.+?)\s*)?(?:(?:([,;](?!')|\
@@ -678,21 +671,32 @@ impl Lexer<'_> {
         }
         let tail = |lexer: &Self, q: usize| -> Option<(usize, Option<usize>)> {
             let b = lexer.at(q);
-            if (b == b',' || b == b';') && q < lexer.lim() && lexer.at(q + 1) != b'\'' {
-                return Some((q + 1, Some(q)));
+            if q < lexer.lim() && lexer.at(q + 1) != b'\'' {
+                match b {
+                    b',' | b';' => return Some((q + 1, Some(q))),
+                    b'}' => return Some((q, None)),
+                    _ => {}
+                }
             }
             if lexer.nl && q == lexer.lim() {
-                return Some((q + 1, Some(q)));
+                Some((q + 1, Some(q)))
+            } else if lexer.starts(q, b"/*") || lexer.starts(q, b"//") {
+                Some((q, None))
+            } else {
+                None
             }
-            if b == b'}' && q < lexer.lim() && lexer.at(q + 1) != b'\'' {
-                return Some((q, None));
-            }
-            if lexer.starts(q, b"/*") || lexer.starts(q, b"//") {
-                return Some((q, None));
-            }
-            None
         };
         let spaces = |lexer: &Self, at: usize| (at..=lexer.skip_space(at)).rev();
+        let finish = |lexer: &mut Self, name, after, attribute, end, terminator| {
+            lexer.capture(1, p, name);
+            if let Some(a) = attribute {
+                lexer.capture(2, after, a);
+            }
+            if let Some(t) = terminator {
+                lexer.capture(5, t, end);
+            }
+            Some(end)
+        };
         for name in self.ident_ends(p) {
             if self.word_at(name).is_some() {
                 continue;
@@ -707,29 +711,17 @@ impl Lexer<'_> {
                                         let Some((end, terminator)) = tail(self, q) else {
                                             continue;
                                         };
-                                        self.capture(1, p, name);
-                                        if let Some(a) = attribute {
-                                            self.capture(2, after, a);
-                                        }
                                         self.capture(3, from, from + 1);
                                         self.capture(4, start, k);
-                                        if let Some(t) = terminator {
-                                            self.capture(5, t, end);
-                                        }
-                                        return Some(end);
+                                        return finish(
+                                            self, name, after, attribute, end, terminator,
+                                        );
                                     }
                                 }
                             }
                         }
                         if let Some((end, terminator)) = tail(self, from) {
-                            self.capture(1, p, name);
-                            if let Some(a) = attribute {
-                                self.capture(2, after, a);
-                            }
-                            if let Some(t) = terminator {
-                                self.capture(5, t, end);
-                            }
-                            return Some(end);
+                            return finish(self, name, after, attribute, end, terminator);
                         }
                     }
                 }
@@ -745,10 +737,7 @@ impl Lexer<'_> {
     /// `\s*.+\s*\4\s*…`: the last occurrence of the run that only white space
     /// follows (or `*/` for the block form).
     pub(super) fn emacs_banner(&mut self, p: usize) -> Option<usize> {
-        if p != 0 {
-            return None;
-        }
-        let lead = self.skip_space(0).min(self.lim());
+        let lead = (p == 0).then(|| self.skip_space(0).min(self.lim()))?;
         for (marker, groups, closing) in [
             (&b"//"[..], (1, 2, 3, 4), false),
             (b"/*", (5, 6, 7, 8), true),

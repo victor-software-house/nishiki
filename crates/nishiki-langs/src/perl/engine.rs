@@ -1,15 +1,19 @@
 //! Perl on the shared rule engine ([`rules`]): the grammar's types, and
 //! where an embedded language hands the line back.
 
-use super::grammar::{Pattern, Rule};
-use super::scope::S;
-use crate::arena::Arena;
-use crate::classes::{is_ascii_word, is_word};
-use crate::language::Halt;
+use super::{
+    grammar::{Pattern, Rule},
+    scope::S,
+};
 pub(crate) use crate::rules::embedded;
-use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::{Scope, Scopes};
-use crate::utf8::{char_at, char_start};
+use crate::{
+    arena::Arena,
+    classes::{is_ascii_word, is_word},
+    language::Halt,
+    rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan},
+    scope::{Scope, Scopes},
+    utf8::{char_at, char_start},
+};
 
 /// The Perl lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Perl>;

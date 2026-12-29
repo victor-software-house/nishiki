@@ -3,8 +3,7 @@
 use memchr::memchr;
 
 use super::{ARGUMENT_STOPS, Coffee, Dialect, Lexer, is_ident_start};
-use crate::bytes;
-use crate::rules::Chars;
+use crate::{bytes, rules::Chars};
 
 /// Whether a bare argument may start with a lone `@`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

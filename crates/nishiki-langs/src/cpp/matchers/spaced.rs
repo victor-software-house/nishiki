@@ -1,10 +1,7 @@
 //! Expressions that put the gap block before or after a word.
 
-use super::super::engine::Lexer;
 use super::gaps::{Gap, GapForm};
-use crate::classes::is_ascii_word;
-use crate::rules::Chars;
-use crate::word_set::WordSet;
+use crate::{classes::is_ascii_word, cpp::engine::Lexer, rules::Chars, word_set::WordSet};
 
 /// Whether a parenthesis is a capture group, for [`Lexer::gap_paren`].
 #[derive(Clone, Copy, PartialEq, Eq)]

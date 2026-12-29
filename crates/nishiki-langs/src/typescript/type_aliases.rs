@@ -1,8 +1,6 @@
 //! Type alias declarations.
 
-use super::lexer::Lexer;
-use super::scope::S;
-use super::state::Rule;
+use super::{lexer::Lexer, scope::S, state::Rule};
 
 impl<const D: u8> Lexer<'_, D> {
     #[expect(
@@ -36,33 +34,30 @@ impl<const D: u8> Lexer<'_, D> {
     }
 
     pub(crate) fn type_alias_rules(&mut self, p: usize) -> Option<usize> {
-        if let Some(r) = self.comment(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.type_parameters(p) {
-            return Some(r);
-        }
-        if self.byte(p) == b'=' && !self.full() {
-            let j = self.ws(p + 1);
-            let mut intrinsic = None;
-            if self.starts(j, "intrinsic") && self.keyword_after(j + "intrinsic".len()) {
-                intrinsic = Some((j, j + "intrinsic".len()));
-            }
-            self.flush(p);
-            self.capture(
-                Rule::TypeAliasEquals,
-                p,
-                p + 1,
-                &[S::KeywordOperatorAssignment],
-            );
-            if let Some((a, b)) = intrinsic {
-                self.capture(Rule::TypeAliasEquals, a, b, &[S::KeywordControlIntrinsic]);
-            } else {
-                self.finish(Rule::TypeAliasEquals, j);
-            }
-            self.push(Rule::TypeAliasEquals);
-            return Some(intrinsic.map_or(j, |(_, e)| e));
-        }
-        None
+        self.comment(p)
+            .or_else(|| self.type_parameters(p))
+            .or_else(|| {
+                (self.byte(p) == b'=' && !self.full()).then(|| {
+                    let j = self.ws(p + 1);
+                    let mut intrinsic = None;
+                    if self.starts(j, "intrinsic") && self.keyword_after(j + "intrinsic".len()) {
+                        intrinsic = Some((j, j + "intrinsic".len()));
+                    }
+                    self.flush(p);
+                    self.capture(
+                        Rule::TypeAliasEquals,
+                        p,
+                        p + 1,
+                        &[S::KeywordOperatorAssignment],
+                    );
+                    if let Some((a, b)) = intrinsic {
+                        self.capture(Rule::TypeAliasEquals, a, b, &[S::KeywordControlIntrinsic]);
+                    } else {
+                        self.finish(Rule::TypeAliasEquals, j);
+                    }
+                    self.push(Rule::TypeAliasEquals);
+                    intrinsic.map_or(j, |(_, e)| e)
+                })
+            })
     }
 }

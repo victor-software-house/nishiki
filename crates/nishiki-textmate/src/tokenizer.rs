@@ -33,13 +33,15 @@ mod tests;
 pub use captures::fill_begin_backref;
 use frames::{FIRST, TAG, pack};
 use hand_off::Hand;
-use nishiki_core::__internal::arena::{Arena, ROOT};
-use nishiki_core::__internal::context::{
-    Context, CoreScratch, Halt, HasCoreScratch, Line, Stopped, halt_before,
+use nishiki_core::{
+    __internal::{
+        arena::{Arena, ROOT},
+        context::{Context, CoreScratch, Halt, HasCoreScratch, Line, Stopped, halt_before},
+        hand_off::HandOffScratch,
+        limits::{Finished, Steps},
+    },
+    Limits, LineReport, Token,
 };
-use nishiki_core::__internal::hand_off::HandOffScratch;
-use nishiki_core::__internal::limits::{Finished, Steps};
-use nishiki_core::{Limits, LineReport, Token};
 pub use scratch::Scratch;
 use step::{Entry, Stop};
 
@@ -399,16 +401,22 @@ pub fn lex(
     line_in: Line<'_>,
     state: u32,
 ) -> u32 {
+    let Line {
+        text,
+        start,
+        embedded,
+        anchored_at_root,
+    } = line_in;
     line(
         &mut cx.scratch.engine,
         cx.arena,
         cx.limits,
         Text {
             grammar,
-            bytes: line_in.text.as_bytes(),
-            start: line_in.start,
-            anchored: line_in.embedded,
-            anchored_at_root: line_in.anchored_at_root,
+            bytes: text.as_bytes(),
+            start,
+            anchored: embedded,
+            anchored_at_root,
         },
         state,
         cx.out,
@@ -425,16 +433,22 @@ pub fn lex_until(
     end: &dyn Halt,
     after: Option<&dyn Halt>,
 ) -> (Finished, Option<Stopped>) {
+    let Line {
+        text,
+        start,
+        embedded,
+        anchored_at_root,
+    } = line_in;
     let (next, halted) = line_until(
         &mut cx.scratch.engine,
         cx.arena,
         cx.limits,
         Text {
             grammar,
-            bytes: line_in.text.as_bytes(),
-            start: line_in.start,
-            anchored: line_in.embedded,
-            anchored_at_root: line_in.anchored_at_root,
+            bytes: text.as_bytes(),
+            start,
+            anchored: embedded,
+            anchored_at_root,
         },
         state,
         cx.out,

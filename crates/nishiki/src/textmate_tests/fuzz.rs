@@ -8,19 +8,24 @@
 //! document in `corpora/<id>/`, reporting differing documents and bytes per
 //! language in `report.md` and `report.tsv`.
 
-use std::fmt::Write as _;
-use std::path::{Path, PathBuf};
-use std::sync::mpsc;
-use std::thread::Builder;
-use std::time::Duration;
-use std::{env, fs, panic};
+use std::{
+    env,
+    fmt::Write as _,
+    fs, panic,
+    path::{Path, PathBuf},
+    sync::mpsc,
+    thread::Builder,
+    time::Duration,
+};
 
 use indoc::formatdoc;
 use nishiki_textmate::Grammars;
 use serde_json::Value;
 
-use super::comparison::{Comparison, compare};
-use super::parse;
+use super::{
+    comparison::{Comparison, compare},
+    parse,
+};
 use crate::{Grammar, GrammarError, Highlighter, Limits};
 
 /// How long one language's corpus may take before it counts as stalled.

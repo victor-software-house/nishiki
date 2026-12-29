@@ -1,8 +1,12 @@
 //! Embedded script, style and template bodies, and HTML comments.
 
-use crate::rules::Chars;
-use crate::svelte::engine::{Lexer, closing_tag};
-use crate::svelte::grammar::{Pattern, Rule};
+use crate::{
+    rules::Chars,
+    svelte::{
+        engine::{Lexer, closing_tag},
+        grammar::{Pattern, Rule},
+    },
+};
 
 /// The language a tag's body is in, from the tag and its `lang` or `type`
 /// value: the selectors of the grammar's injections.
@@ -84,7 +88,7 @@ impl Lexer<'_> {
     /// The tag and its `lang` pick one language, so at most one other than
     /// TypeScript's two can match.
     #[inline]
-    pub(in super::super) fn body_at(&self, p: usize) -> Option<(Pattern, usize)> {
+    pub(in crate::svelte) fn body_at(&self, p: usize) -> Option<(Pattern, usize)> {
         if self.prev(p) != Some(b'>') {
             return None;
         }

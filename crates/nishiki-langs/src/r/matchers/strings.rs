@@ -1,8 +1,6 @@
 //! Raw strings and the escapes of quoted strings.
 
-use super::super::engine::Lexer;
-use crate::classes::is_digit;
-use crate::rules::Chars;
+use crate::{classes::is_digit, r::engine::Lexer, rules::Chars};
 
 impl Lexer<'_> {
     /// `[Rr]"(-*)\{` and the five other forms: a raw string's start, whose

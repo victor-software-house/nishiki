@@ -4,21 +4,22 @@
 //! Renders styled help, theme and language tables, and structured diagnostics
 //! with `ctl-core`, and highlights `/work` files or piped stdin with `nishiki`.
 
-use std::collections::HashMap;
-use std::ffi::OsString;
-use std::fmt::Write as _;
+use std::{collections::HashMap, ffi::OsString, fmt::Write as _};
 
-use clap::error::ErrorKind;
-use clap::{CommandFactory, FromArgMatches, Parser, ValueEnum};
-use ctl_core::color::ColorMode;
-use ctl_core::document::{Column, Document, Notice, NoticeLevel, Table};
-use ctl_core::render::RenderOptions;
-use ctl_core::{help, indoc, parser};
+use clap::{CommandFactory, FromArgMatches, Parser, ValueEnum, error::ErrorKind};
+use ctl_core::{
+    color::ColorMode,
+    document::{Column, Document, Notice, NoticeLevel, Table},
+    help, indoc, parser,
+    render::RenderOptions,
+};
 use nishiki::{Grammar, Theme};
 use serde::{Deserialize, Serialize};
 
-use crate::ansi::{AnsiRequest, render_ansi};
-use crate::catalog::build_meta;
+use crate::{
+    ansi::{AnsiRequest, render_ansi},
+    catalog::build_meta,
+};
 
 const DEFAULT_COLS: u16 = 80;
 const MIN_COLS: u16 = 40;

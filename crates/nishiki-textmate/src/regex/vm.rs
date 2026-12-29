@@ -11,8 +11,10 @@ use std::str;
 
 pub use scratch::Scratch;
 
-use super::ast::{Anchor, Case, is_word, orbit};
-use super::program::{ClassTable, Instruction, Program};
+use super::{
+    ast::{Anchor, Case, is_word, orbit},
+    program::{ClassTable, Instruction, Program},
+};
 
 /// A capture slot that contains no position.
 pub(super) const UNSET: u32 = u32::MAX;
@@ -534,17 +536,14 @@ impl Machine<'_> {
     fn backref(&self, group: usize, case: Case, pos: usize) -> Option<usize> {
         let start = *self.scratch.slots.get(group * 2)?;
         let end = *self.scratch.slots.get(group * 2 + 1)?;
-        if start == UNSET || end == UNSET {
-            return None;
-        }
-        let word = self.text.get(as_usize(start)..as_usize(end))?;
+        let word = (start != UNSET && end != UNSET)
+            .then(|| self.text.get(as_usize(start)..as_usize(end)))
+            .flatten()?;
         let window = self.text.get(pos..pos + word.len())?;
         if word == window {
             return Some(pos + word.len());
         }
-        if case == Case::Sensitive {
-            return None;
-        }
+        (case != Case::Sensitive).then_some(())?;
         let mut at = 0;
         for c in str::from_utf8(word).ok()?.chars() {
             let (code, width) = decode(window, at)?;

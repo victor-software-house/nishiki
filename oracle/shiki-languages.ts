@@ -5,7 +5,7 @@
 //
 // Usage: bun oracle/shiki-languages.ts
 import { mkdirSync, writeFileSync } from "node:fs";
-import { bundledLanguagesInfo } from "shiki@4.6.2";
+import { bundledLanguagesInfo } from "shiki@4.8.2";
 
 interface GrammarLike {
   name?: string;

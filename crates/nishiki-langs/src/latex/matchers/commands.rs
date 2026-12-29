@@ -3,12 +3,16 @@
 
 use memchr::memchr2;
 
-use super::super::engine::Lexer;
-use super::super::words::{TEXT_SYMBOL, WORD_BYTES, WORD_ENDS, WORD_LISTS};
-use crate::classes::is_alpha;
-use crate::rules::Chars;
-use crate::tex::matchers::listed;
-use crate::word_set::WordSet;
+use crate::{
+    classes::is_alpha,
+    latex::{
+        engine::Lexer,
+        words::{TEXT_SYMBOL, WORD_BYTES, WORD_ENDS, WORD_LISTS},
+    },
+    rules::Chars,
+    tex::matchers::listed,
+    word_set::WordSet,
+};
 
 /// The sectioning commands `SectionsMacro` names.
 const SECTIONS: &[&[u8]] = &[
@@ -330,18 +334,13 @@ impl Lexer<'_> {
     /// defines, its optional arguments and the `{` of its body.
     pub(super) fn newcommand(&mut self, p: usize) -> Option<usize> {
         let name = self.lit(p, b"\\")?;
-        let name_end = self.skip(name, |b| b.is_ascii_alphabetic());
-        if !NEWCOMMANDS.contains(&self.text(name, name_end)) {
-            return None;
-        }
+        let name_end = Some(self.skip(name, |b| b.is_ascii_alphabetic()))
+            .filter(|&end| NEWCOMMANDS.contains(&self.text(name, end)))?;
         let star = self.star_end(name_end);
         let open = self.lit(star, b"{");
         let command = open.unwrap_or(star);
         let letters = self.lit(command, b"\\")?;
-        let letters_end = self.letter_run(letters);
-        if letters_end == letters {
-            return None;
-        }
+        let letters_end = Some(self.letter_run(letters)).filter(|&end| end > letters)?;
         let command_end = self.star_end(letters_end);
         let close = self.lit(command_end, b"}");
         let mut i = close.unwrap_or(command_end);
@@ -353,24 +352,23 @@ impl Lexer<'_> {
             last = Some((i, end));
             i = end;
         }
-        if self.at(i) != b'{' || i >= self.lim() {
-            return None;
-        }
-        self.capture(1, p, star);
-        self.capture(2, p, name);
-        if open.is_some() {
-            self.capture(3, star, star + 1);
-        }
-        self.capture(4, command, command_end);
-        self.capture(5, command, letters);
-        if close.is_some() {
-            self.capture(6, command_end, command_end + 1);
-        }
-        if let Some((start, end)) = last {
-            self.capture(7, start, start + 1);
-            self.capture(8, end - 1, end);
-        }
-        self.capture(9, i, i + 1);
-        Some(i + 1)
+        (self.at(i) == b'{' && i < self.lim()).then(|| {
+            self.capture(1, p, star);
+            self.capture(2, p, name);
+            if open.is_some() {
+                self.capture(3, star, star + 1);
+            }
+            self.capture(4, command, command_end);
+            self.capture(5, command, letters);
+            if close.is_some() {
+                self.capture(6, command_end, command_end + 1);
+            }
+            if let Some((start, end)) = last {
+                self.capture(7, start, start + 1);
+                self.capture(8, end - 1, end);
+            }
+            self.capture(9, i, i + 1);
+            i + 1
+        })
     }
 }

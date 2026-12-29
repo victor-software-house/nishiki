@@ -1,15 +1,17 @@
 //! The patterns of the grammar, by name: what each one does when it matches,
 //! and what decides where it matches.
 
-use super::access::List;
-use super::engine::{C, Lexer};
-use super::lists::Pattern;
-use super::preproc::{Look, Meta};
-use super::scope::S;
-use super::state::Rule;
-use super::{comments, wordset};
-use crate::rules::Act;
-use crate::scope::scopes;
+use super::{
+    access::List,
+    comments,
+    engine::{C, Lexer},
+    lists::Pattern,
+    preproc::{Look, Meta},
+    scope::S,
+    state::Rule,
+    wordset,
+};
+use crate::{rules::Act, scope::scopes};
 
 impl Pattern {
     /// What the pattern does when it matches: the scopes it names its text

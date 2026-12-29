@@ -1,15 +1,21 @@
 //! Hack on the shared rule engine ([`rules`]): the grammar's types, and
 //! where an embedded language hands the line back.
 
-use super::grammar::{Pattern, Rule, Sc};
-use super::scope::S;
-use crate::arena::Arena;
-use crate::language::Halt;
-use crate::php_family::PhpFamily;
-use crate::php_family::halts::{quoted_to, sql_common};
+use super::{
+    grammar::{Pattern, Rule, Sc},
+    scope::S,
+};
 pub(crate) use crate::rules::embedded;
-use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::{Scope, Scopes};
+use crate::{
+    arena::Arena,
+    language::Halt,
+    php_family::{
+        PhpFamily,
+        halts::{quoted_to, sql_common},
+    },
+    rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan},
+    scope::{Scope, Scopes},
+};
 
 /// The Hack lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Hack>;

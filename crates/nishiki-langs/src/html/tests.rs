@@ -1,14 +1,17 @@
 use indoc::indoc;
 use rstest::rstest;
 
-use crate::Language;
 #[cfg(feature = "_textmate")]
 use crate::arena::{Arena, ROOT};
-use crate::language::Halt;
-use crate::test_support::embedded;
-use crate::test_support::embedded::Embedded;
-use crate::test_support::rows::lex;
-use crate::test_support::scopes::{leaf, scopes_of};
+use crate::{
+    Language,
+    language::Halt,
+    test_support::{
+        embedded::{self, Embedded},
+        rows::lex,
+        scopes::{leaf, scopes_of},
+    },
+};
 
 /// The innermost scope of each token of `row`.
 fn leaves(row: &[(String, Vec<String>)]) -> Vec<(&str, &str)> {

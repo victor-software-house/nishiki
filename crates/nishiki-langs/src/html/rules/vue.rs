@@ -1,25 +1,27 @@
 //! Vue rule scope stacks, rule openings, and begin/end captures.
 
-use super::super::engine::{Frame, Hit, Lexer};
 #[cfg(feature = "lang-vue")]
-use super::super::engine::{Part, packed};
+use crate::html::engine::{Part, packed};
 #[cfg(feature = "lang-vue")]
-use super::super::scope::S;
-use super::super::state::Rule;
+use crate::html::scope::S;
 #[cfg(feature = "lang-vue")]
-use super::super::state::{carried_bits, name};
+use crate::html::state::{carried_bits, name};
 #[cfg(feature = "lang-vue")]
-use super::super::vue::Argument;
+use crate::html::vue::Argument;
 #[cfg(feature = "lang-vue")]
-use super::super::vue::Block;
+use crate::html::vue::Block;
 #[cfg(feature = "lang-vue")]
-use super::super::vue::Directive;
+use crate::html::vue::Directive;
 #[cfg(feature = "lang-vue")]
-use super::super::vue::Lang;
+use crate::html::vue::Lang;
 #[cfg(feature = "lang-vue")]
-use super::super::vue::StringOf;
+use crate::html::vue::StringOf;
 #[cfg(feature = "lang-vue")]
-use super::super::vue::{self, TemplateTag, VuePattern, VueRule};
+use crate::html::vue::{self, TemplateTag, VuePattern, VueRule};
+use crate::html::{
+    engine::{Frame, Hit, Lexer},
+    state::Rule,
+};
 
 impl Lexer<'_> {
     /// `base`: without the `lang-vue` feature no rule is Vue's.

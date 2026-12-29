@@ -1,17 +1,17 @@
 //! Scope, list, and hand-off interning, and leaking the final [`Grammar`].
 
-use std::collections::HashMap;
-use std::ptr;
-use std::sync::OnceLock;
+use std::{collections::HashMap, ptr, sync::OnceLock};
 
 use nishiki_core::HandOffTarget;
 
-use super::super::Text;
 use super::{Builder, Entry, LinkError, MAX_HAND_OFFS, PendingCapture, PendingRule};
-use crate::regex::Regex;
-use crate::table::{
-    Capture, DYNAMIC_NAME, Folding, Grammar, HandOff, Injection, List, Matching, NONE, Pattern,
-    Rule,
+use crate::{
+    compile::Text,
+    regex::Regex,
+    table::{
+        Capture, DYNAMIC_NAME, Folding, Grammar, HandOff, Injection, List, Matching, NONE, Pattern,
+        Rule,
+    },
 };
 
 /// The most memory, in bytes, that the lazy deterministic finite automaton of
@@ -24,12 +24,8 @@ const DFA_CACHE: usize = 1 << 22;
 struct PendingHandOff {
     /// The list that contained the include.
     list: usize,
-    /// The target that lexes the region.
-    target: HandOffTarget,
-    /// The list of the rules before the include.
-    before: usize,
-    /// The list of the rules after the include.
-    after: usize,
+    /// The linked hand-off entry.
+    hand_off: HandOff,
 }
 
 impl Builder<'_> {
@@ -58,7 +54,7 @@ impl Builder<'_> {
         }
         let mut scope_tables: &'static [&'static [&'static str]] = &[];
         for hand_off in &tables.hand_offs {
-            let next = hand_off.target.scope_tables;
+            let next = hand_off.hand_off.target.scope_tables;
             if next.is_empty() {
                 continue;
             }
@@ -72,20 +68,18 @@ impl Builder<'_> {
             .rules
             .iter()
             .zip(parts)
-            .map(
-                |(pending, (name, content_name, captures, end_captures, list))| Rule {
-                    matching: pending.matching,
-                    name: leak(name),
-                    content_name: leak(content_name),
-                    begin: pending.begin,
-                    end: pending.end,
-                    until: pending.until,
-                    captures: leak_captures(captures),
-                    end_captures: leak_captures(end_captures),
-                    list,
-                    apply_end_last: pending.apply_end_last,
-                },
-            )
+            .map(|(pending, parts)| {
+                build_rule(
+                    (
+                        pending.matching,
+                        pending.begin,
+                        pending.end,
+                        pending.until,
+                        pending.apply_end_last,
+                    ),
+                    parts,
+                )
+            })
             .collect();
         let list_hand_offs = tables.list_hand_offs();
         let handing = self.handing_captures();
@@ -121,17 +115,7 @@ impl Builder<'_> {
                     .collect(),
             ),
             root,
-            hand_offs: leak(
-                tables
-                    .hand_offs
-                    .iter()
-                    .map(|h| HandOff {
-                        target: h.target,
-                        before: h.before,
-                        after: h.after,
-                    })
-                    .collect(),
-            ),
+            hand_offs: leak(tables.hand_offs.into_iter().map(|h| h.hand_off).collect()),
             scope_tables,
             list_hand_offs: leak(list_hand_offs),
             handing_captures: leak(handing),
@@ -305,17 +289,20 @@ impl Tables {
         }
         let before_list = self.plain(before.clone(), None);
         let after_list = self.plain(after.clone(), None);
-        let found = self
-            .hand_offs
-            .iter()
-            .position(|h| h.target == target && h.before == before_list && h.after == after_list);
+        let found = self.hand_offs.iter().position(|h| {
+            h.hand_off.target == target
+                && h.hand_off.before == before_list
+                && h.hand_off.after == after_list
+        });
         let row = found.unwrap_or(self.hand_offs.len());
         if found.is_none() {
             self.hand_offs.push(PendingHandOff {
                 list: NONE,
-                target,
-                before: before_list,
-                after: after_list,
+                hand_off: HandOff {
+                    target,
+                    before: before_list,
+                    after: after_list,
+                },
             });
         }
         let mut joined = before;
@@ -349,6 +336,32 @@ struct OwnedCapture {
     content_name: Vec<u16>,
     /// The rule that lexes its text again, or [`NONE`].
     retokenize: usize,
+}
+
+/// Builds one linked [`Rule`] from its pending scalar fields and interned
+/// parts.
+fn build_rule(
+    (matching, begin, end, until, apply_end_last): (Matching, usize, usize, usize, bool),
+    (name, content_name, captures, end_captures, list): (
+        Vec<u16>,
+        Vec<u16>,
+        Vec<OwnedCapture>,
+        Vec<OwnedCapture>,
+        usize,
+    ),
+) -> Rule {
+    Rule {
+        matching,
+        name: leak(name),
+        content_name: leak(content_name),
+        begin,
+        end,
+        until,
+        captures: leak_captures(captures),
+        end_captures: leak_captures(end_captures),
+        list,
+        apply_end_last,
+    }
 }
 
 /// The groups of `captures` as the engine reads them, on the heap, for the

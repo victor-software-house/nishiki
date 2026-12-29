@@ -6,8 +6,7 @@ use askama::Template;
 use indoc::indoc;
 use nishiki::unstable::codegen::tables::Tables;
 
-use crate::emit::template::render_template;
-use crate::error::Error;
+use crate::{emit::template::render_template, error::Error};
 
 /// `Flavour` enum emitted near the top of `python/grammar.rs`.
 pub(super) const HEADER: &str = indoc!(

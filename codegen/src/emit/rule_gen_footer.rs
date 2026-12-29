@@ -1,24 +1,25 @@
 //! Footer and `Rx`/`Expr` emitters for [`super::rule_gen`].
 
-use std::collections::HashMap;
-use std::fmt::Write as _;
+use std::{collections::HashMap, fmt::Write as _};
 
 use askama::Template;
-use nishiki::unstable::codegen::GenerateError;
-use nishiki::unstable::codegen::starts::start;
-use nishiki::unstable::codegen::tables::Tables;
+use nishiki::unstable::codegen::{GenerateError, starts::start, tables::Tables};
 
-use super::build_arms;
-use super::extras::matches_parts;
-use super::footer::{
-    write_groups_assert_const, write_rule_codes_impl, write_start, write_start_impl,
+use super::{
+    build_arms,
+    extras::matches_parts,
+    footer::{write_groups_assert_const, write_rule_codes_impl, write_start, write_start_impl},
+    rule_gen::{format_doc_shown, resolve_rule_gen_embed},
+    rule_gen_spec::RuleGenSpec,
+    template::{close_block, render_template, write_match_method},
 };
-use super::rule_gen::{format_doc_shown, resolve_rule_gen_embed};
-use super::rule_gen_spec::RuleGenSpec;
-use super::template::{close_block, render_template, write_match_method};
-use crate::emit::rule_gen::{DocPosition, Includes};
-use crate::emit::{After, BaseSlots, OneBlank};
-use crate::error::Error;
+use crate::{
+    emit::{
+        After, BaseSlots, OneBlank,
+        rule_gen::{DocPosition, Includes},
+    },
+    error::Error,
+};
 
 struct RxEntry<'a> {
     doc: String,

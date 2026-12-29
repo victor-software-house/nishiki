@@ -1,21 +1,24 @@
 //! Per-line lexer: cursor, token emission, context stack, and regex classes.
 
-use std::cell::Cell;
-use std::cmp::Ordering;
+use std::{cell::Cell, cmp::Ordering};
 
 use memchr::memchr;
 use nishiki_core::Stack;
 
-use super::bytes::Bytes;
-use super::chars::is_alpha_char;
-use super::scope::S;
-use super::state::Rule;
-use super::{Dialect, chars};
-use crate::arena::{Arena, Frame};
-use crate::classes::is_ascii_space;
-use crate::language::{Context, Halt};
-use crate::limits::{Finished, Limit, Limits, LineReport, Steps};
-use crate::{Token, classes};
+use super::{
+    Dialect,
+    bytes::Bytes,
+    chars::{self, is_alpha_char},
+    scope::S,
+    state::Rule,
+};
+use crate::{
+    Token,
+    arena::{Arena, Frame},
+    classes::{self, is_ascii_space},
+    language::{Context, Halt},
+    limits::{Finished, Limit, Limits, LineReport, Steps},
+};
 
 /// Lexes one line. `pos` is the end of the last token emitted; the bytes
 /// between it and a rule's match are plain text of the current context.

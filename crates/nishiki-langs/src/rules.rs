@@ -159,10 +159,12 @@ pub(crate) use tabled::{PatternDefinition, RuleDefinition, Start, Tabled, WideSp
 #[cfg(feature = "_rule-tables")]
 pub(crate) use tables::{Place, PlaceSet, Tables, table_scan};
 
-use crate::arena::{Arena, ROOT};
-use crate::language::{Context, Halt, Line, Stopped};
-use crate::limits::Finished;
-use crate::scratch::Scratches;
+use crate::{
+    arena::{Arena, ROOT},
+    language::{Context, Halt, Line, Stopped},
+    limits::Finished,
+    scratch::Scratches,
+};
 
 /// The state at the start of a `G` document whose scopes sit on
 /// the stack `base`: the root rule with [`Grammar::SOURCE`] on top of it.
@@ -207,14 +209,8 @@ pub(crate) fn lex<G: Grammar>(
     if line.text.is_empty() {
         return Finished::unspent(state);
     }
-    let text = Text {
-        bytes: line.text.as_bytes(),
-        start: line.start,
-        anchored: line.embedded,
-        anchored_at_root: line.anchored_at_root,
-    };
     let (parts, buffers) = cx.parts();
-    Lexer::new(parts, text, state, scratch(buffers)).run()
+    Lexer::new(parts, line, state, scratch(buffers)).run()
 }
 
 /// Lexes `line` like [`lex`], for grammar `G` that another grammar embeds up
@@ -241,15 +237,9 @@ pub(crate) fn lex_until<G: Grammar>(
     if line.text.len() <= line.start {
         return (Finished::unspent(state), None);
     }
-    let text = Text {
-        bytes: line.text.as_bytes(),
-        start: line.start,
-        anchored: line.embedded,
-        anchored_at_root: line.anchored_at_root,
-    };
     let halts = (end, after);
     let (parts, buffers) = cx.parts();
-    let (finished, halt) = Lexer::new(parts, text, state, scratch(buffers))
+    let (finished, halt) = Lexer::new(parts, line, state, scratch(buffers))
         .halting(&halts)
         .run_halting();
     (finished, halt)
@@ -273,15 +263,9 @@ pub(crate) fn lex_until_base<G: Grammar>(
     {
         return (Finished::unspent(state), None);
     }
-    let text = Text {
-        bytes: line.text.as_bytes(),
-        start: line.start,
-        anchored: line.embedded,
-        anchored_at_root: line.anchored_at_root,
-    };
     let halts = (end, after);
     let (parts, buffers) = cx.parts();
-    let (finished, halt) = Lexer::new(parts, text, state, scratch(buffers))
+    let (finished, halt) = Lexer::new(parts, line, state, scratch(buffers))
         .halting(&halts)
         .run_halting();
     (finished, halt)
@@ -330,23 +314,3 @@ macro_rules! embedded {
     feature = "lang-shaderlab"
 ))]
 pub(crate) use embedded;
-
-/// A line and where lexing it starts.
-///
-/// Lexing starts at byte `start`, where a Markdown fence's text begins after
-/// the indentation of the containers around it.
-/// The bytes before it stay in the line, because the grammar looks at them.
-/// `^` matches only at 0, so a decorator that follows indentation is not at
-/// the start of the line.
-#[derive(Clone, Copy, Debug)]
-pub(crate) struct Text<'a> {
-    pub(crate) bytes: &'a [u8],
-    pub(crate) start: usize,
-    /// Whether `\G` matches at `start`: set for a Markdown fence line, whose
-    /// `while` rule has matched the container prefix right before `start`, as
-    /// it does in Shiki.
-    pub(crate) anchored: bool,
-    /// Whether `\G` matches at `start` while the root rule alone is open
-    /// ([`crate::language::Line::anchored_at_root`]).
-    pub(crate) anchored_at_root: bool,
-}

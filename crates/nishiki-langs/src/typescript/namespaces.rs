@@ -1,36 +1,24 @@
 //! Namespace and module declarations.
 
-use super::lexer::Lexer;
-use super::scope::S;
-use super::state::Rule;
+use super::{lexer::Lexer, scope::S, state::Rule};
 
 impl<const D: u8> Lexer<'_, D> {
-    #[expect(
-        clippy::many_single_char_names,
-        reason = "`p` is the rule's start, `e` a part's end, and `j` and `k` the cursor"
-    )]
     pub(crate) fn namespace_declaration(&mut self, p: usize) -> Option<usize> {
         let pre = self.declaration_start(p)?;
         let k = pre.at;
-        let e = self.keyword_of_boundary(k, &["namespace", "module"])?;
-        if self.full() {
-            return None;
-        }
+        let e = (!self.full())
+            .then(|| self.keyword_of_boundary(k, &["namespace", "module"]))
+            .flatten()?;
         let j = self.ws(e);
-        if j == e {
-            return None;
-        }
-        let c = self.byte(j);
-        let ok = matches!(c, b'"' | b'\'' | b'`') || self.id_start(j);
-        if !ok {
-            return None;
-        }
-        self.flush(p);
-        self.prefix_tokens(Rule::NamespaceDeclaration, &pre);
-        self.capture(Rule::NamespaceDeclaration, k, e, &[S::StorageTypeNamespace]);
-        self.finish(Rule::NamespaceDeclaration, j);
-        self.push(Rule::NamespaceDeclaration);
-        Some(j)
+        let ok = j > e && (matches!(self.byte(j), b'"' | b'\'' | b'`') || self.id_start(j));
+        ok.then(|| {
+            self.flush(p);
+            self.prefix_tokens(Rule::NamespaceDeclaration, &pre);
+            self.capture(Rule::NamespaceDeclaration, k, e, &[S::StorageTypeNamespace]);
+            self.finish(Rule::NamespaceDeclaration, j);
+            self.push(Rule::NamespaceDeclaration);
+            j
+        })
     }
 
     /// A word with `\b` on both sides.
@@ -42,16 +30,13 @@ impl<const D: u8> Lexer<'_, D> {
     }
 
     pub(crate) fn namespace_rules(&mut self, p: usize) -> Option<usize> {
-        if let Some(r) = self.comment(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.string(p) {
-            return Some(r);
-        }
-        if let Some(e) = self.ident(p) {
-            return self.token_rule(p, e, S::EntityNameTypeModule);
-        }
-        self.punctuation_accessor(p)
+        self.comment(p)
+            .or_else(|| self.string(p))
+            .or_else(|| {
+                self.ident(p)
+                    .and_then(|e| self.token_rule(p, e, S::EntityNameTypeModule))
+            })
+            .or_else(|| self.punctuation_accessor(p))
             .or_else(|| self.declaration_block(p))
     }
 }

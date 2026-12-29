@@ -14,15 +14,21 @@
 //! the line feed too.
 //! `\w`, `\s` and `\d` read Unicode, through [`crate::classes`].
 
-use crate::elixir::matchers::heads::{Arrow, Visibility};
-use crate::elixir::matchers::literals::LetterCase;
-use crate::word_set::WordSet;
+use crate::{
+    elixir::matchers::{
+        heads::{Arrow, Visibility},
+        literals::LetterCase,
+    },
+    word_set::WordSet,
+};
 mod heads;
 mod literals;
 mod symbols;
 
-use super::engine::Lexer;
-use super::grammar::{GUARDS, KEYWORDS, Pattern, WORD_OPERATORS};
+use super::{
+    engine::Lexer,
+    grammar::{GUARDS, KEYWORDS, Pattern, WORD_OPERATORS},
+};
 use crate::rules::Chars;
 
 impl Lexer<'_> {

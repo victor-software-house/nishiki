@@ -1,17 +1,20 @@
 //! List traversal, repository lookup, external includes, and rule expansion.
 
-use std::collections::HashSet;
-use std::{mem, ptr};
+use std::{collections::HashSet, mem, ptr};
 
 use nishiki_textmate::__internal::compile::{RuleId, UnlinkedGrammar};
 
-use super::super::error::GenerateError;
-use super::super::tables::{
-    Act, AddedRule, CaptureNames, EmptyRules, External, HeredocForms, Injection, LonePattern,
-    Reentry, SplitIds,
+use super::{
+    Opened, RegisterOpts, Walk, heredoc,
+    text::{acts, capture_scopes, entry, pascal, scope_parts, worded},
 };
-use super::text::{acts, capture_scopes, entry, pascal, scope_parts, worded};
-use super::{Opened, RegisterOpts, Walk, heredoc};
+use crate::unstable::codegen::{
+    error::GenerateError,
+    tables::{
+        Act, AddedRule, CaptureNames, EmptyRules, External, HeredocForms, Injection, LonePattern,
+        Reentry, SplitIds,
+    },
+};
 
 impl<'a> Walk<'a> {
     /// The patterns of `list`, whose patterns take ids from `context`.
@@ -77,7 +80,7 @@ impl<'a> Walk<'a> {
                     External::AddsNothing
                     | External::Missing
                     | External::DropsItsEntry
-                    | External::CaptureRule { .. } => {}
+                    | External::CaptureRule { id: _ } => {}
                     External::Begin { begin, end } => {
                         let id = self.inline_id(context, at);
                         let pat = self.made_begin(&id, begin, end, Some(include))?;
@@ -104,22 +107,24 @@ impl<'a> Walk<'a> {
     }
 
     /// Expands a heredoc begin into its rewritten variants when
-    /// [`super::super::tables::RuleTables::heredoc_forms`] requests it, or
-    /// returns `Ok(None)`.
+    /// [`crate::unstable::codegen::tables::RuleTables::heredoc_forms`] requests
+    /// it, or returns `Ok(None)`.
     fn list_heredoc(
         &mut self,
         rule: RuleId,
         context: &str,
         index: usize,
     ) -> Result<Option<Vec<usize>>, GenerateError> {
-        let Some(object) = self.grammar.rules.get(rule) else {
-            return Ok(None);
-        };
-        let Some(begin) = object.begin.as_deref() else {
+        let Some((object, begin)) = self
+            .grammar
+            .rules
+            .get(rule)
+            .and_then(|obj| obj.begin.as_deref().map(|b| (obj, b)))
+        else {
             return Ok(None);
         };
         let forms = match self.language.heredoc_forms {
-            HeredocForms::Plain => return Ok(None),
+            HeredocForms::Plain => None,
             HeredocForms::IndentedTilde => heredoc::indented_tilde(begin, object.end.as_deref())?,
             HeredocForms::LabelledEmbed => {
                 let embeds = object.patterns.iter().any(|&p| {
@@ -130,36 +135,38 @@ impl<'a> Walk<'a> {
                         .and_then(|inc| self.external(inc))
                         == Some(External::Embeds)
                 });
-                let Some(end) = object.end.as_deref().filter(|_| embeds) else {
-                    return Ok(None);
-                };
-                heredoc::labelled_embed(begin, end)?
+                match object.end.as_deref().filter(|_| embeds) {
+                    Some(end) => heredoc::labelled_embed(begin, end)?,
+                    None => None,
+                }
             }
         };
-        let Some(forms) = forms else {
-            return Ok(None);
-        };
-        let base = self.inline_id(context, index);
-        let mut out = Vec::with_capacity(forms.len());
-        for form in forms {
-            let id = format!("{base}{}", form.suffix);
-            let added = self.within(rule, &id, |walk| {
-                walk.register_with(
-                    rule,
-                    &id,
-                    RegisterOpts {
-                        variant: Some(form.begin),
-                        end_override: Some(form.end),
-                        ..RegisterOpts::default()
-                    },
-                )
-            })?;
-            if added.is_none() {
-                self.dropped_missing = true;
+        match forms {
+            None => Ok(None),
+            Some(forms) => {
+                let base = self.inline_id(context, index);
+                let mut out = Vec::with_capacity(forms.len());
+                for form in forms {
+                    let id = format!("{base}{}", form.suffix);
+                    let added = self.within(rule, &id, |walk| {
+                        walk.register_with(
+                            rule,
+                            &id,
+                            RegisterOpts {
+                                variant: Some(form.begin),
+                                end_override: Some(form.end),
+                                ..RegisterOpts::default()
+                            },
+                        )
+                    })?;
+                    if added.is_none() {
+                        self.dropped_missing = true;
+                    }
+                    out.extend(added);
+                }
+                Ok(Some(out))
             }
-            out.extend(added);
         }
-        Ok(Some(out))
     }
 
     /// The patterns that the repository entry `key` of the grammar being
@@ -229,14 +236,14 @@ impl<'a> Walk<'a> {
             }
         };
         if grammar.rules.get(target).is_some_and(acts) {
-            return self.expand(target, &id);
+            self.expand(target, &id)
+        } else if self.expanding.insert(guard) {
+            let patterns = self.expand(target, &id);
+            self.expanding.remove(&guard);
+            patterns
+        } else {
+            Ok(Vec::new())
         }
-        if !self.expanding.insert(guard) {
-            return Ok(Vec::new());
-        }
-        let patterns = self.expand(target, &id);
-        self.expanding.remove(&guard);
-        patterns
     }
 
     /// Adds the rule `added`, whose patterns are a list in another grammar.
@@ -295,7 +302,7 @@ impl<'a> Walk<'a> {
     }
 
     /// What the include of another grammar `include` adds, from
-    /// [`super::super::tables::RuleTables::externals`].
+    /// [`crate::unstable::codegen::tables::RuleTables::externals`].
     pub(super) fn external(&self, include: &str) -> Option<External> {
         self.language
             .externals
@@ -341,7 +348,7 @@ impl<'a> Walk<'a> {
             return Err(failed());
         };
         let id = format!("{}{}", pascal(name, &[]), pascal(key, &[]));
-        let idx = self.put(id, matched.to_string(), Act::Match)?;
+        let idx = self.put(id, matched.to_owned(), Act::Match)?;
         let scope_name = scope_parts(&object.name, None);
         let caps = capture_scopes(other, object.captures.as_deref(), None);
         self.set_pattern_meta(idx, scope_name, caps, Vec::new(), Vec::new());
@@ -422,27 +429,25 @@ impl<'a> Walk<'a> {
             return Ok(Vec::new());
         };
         if acts(object) {
-            return self.acting(rule, id);
-        }
-        if let [lone] = *object.patterns {
-            let takes_id = match self.language.lone_pattern {
+            self.acting(rule, id)
+        } else if let [lone] = *object.patterns
+            && match self.language.lone_pattern {
                 LonePattern::OwnId => false,
                 LonePattern::ListId => self
                     .grammar
                     .rules
                     .get(lone)
                     .is_some_and(|lone_obj| lone_obj.include.is_none() && acts(lone_obj)),
-            };
-            if takes_id {
-                return self.acting(lone, id);
             }
-        }
-        if object.has_patterns {
-            return self.list(&object.patterns, id);
-        }
-        match self.language.empty_rules {
-            EmptyRules::Error => Err(GenerateError::NoAct { id: id.to_owned() }),
-            EmptyRules::Ignored | EmptyRules::DropsLost => Ok(Vec::new()),
+        {
+            self.acting(lone, id)
+        } else if object.has_patterns {
+            self.list(&object.patterns, id)
+        } else {
+            match self.language.empty_rules {
+                EmptyRules::Error => Err(GenerateError::NoAct { id: id.to_owned() }),
+                EmptyRules::Ignored | EmptyRules::DropsLost => Ok(Vec::new()),
+            }
         }
     }
 
@@ -450,7 +455,8 @@ impl<'a> Walk<'a> {
     ///
     /// A rule named after a group gives one pattern for each alternative,
     /// as a list of them would.
-    /// They take the ids [`super::super::tables::RuleTables::split_ids`] shows.
+    /// They take the ids
+    /// [`crate::unstable::codegen::tables::RuleTables::split_ids`] shows.
     fn acting(&mut self, rule: RuleId, id: &str) -> Result<Vec<usize>, GenerateError> {
         let out = if self.capture_names_mode == CaptureNames::SplitsExpandedWords {
             self.register_expanded_words(rule, id)?

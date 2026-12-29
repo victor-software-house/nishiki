@@ -1,8 +1,7 @@
 //! Matchers for Swift attribute syntax.
 
 use super::is_platform;
-use crate::rules::Chars;
-use crate::swift::engine::Lexer;
+use crate::{rules::Chars, swift::engine::Lexer};
 
 impl Lexer<'_> {
     /// `((@)name)(\()`.
@@ -26,23 +25,19 @@ impl Lexer<'_> {
     /// ApplicationExtension)?)\b(?:\s+([0-9]+(?:\.[0-9]+)*)\b)?`, for
     /// `AttributesAt0At0`.
     pub(in crate::swift) fn rx_attributes_at_0_at_0(&mut self, p: usize) -> Option<usize> {
-        if !self.boundary(p) {
-            return None;
-        }
-        let e = self.word_end(p);
+        let e = self.boundary(p).then(|| self.word_end(p))?;
         let word = self.text(p, e);
-        if word != b"swift" && !is_platform(word) {
-            return None;
-        }
+        (word == b"swift" || is_platform(word)).then_some(())?;
         self.capture(1, p, e);
         let q = self.spaces(e);
         if q > e
             && let Some(v) = self.version_end(q)
         {
             self.capture(2, q, v);
-            return Some(v);
+            Some(v)
+        } else {
+            Some(e)
         }
-        Some(e)
     }
 
     /// `\b(introduced|deprecated|obsoleted)\s*(:)\s*`, for `AttributesAt0At1`.
@@ -66,20 +61,14 @@ impl Lexer<'_> {
 
     /// `\b(message|renamed)\s*(:)\s*(?=")`, for `AttributesAt0At2`.
     pub(in crate::swift) fn rx_attributes_at_0_at_2(&mut self, p: usize) -> Option<usize> {
-        if !self.boundary(p) {
-            return None;
-        }
         let word = self
-            .lit(p, b"message")
-            .or_else(|| self.lit(p, b"renamed"))?;
+            .boundary(p)
+            .then(|| self.lit(p, b"message").or_else(|| self.lit(p, b"renamed")))
+            .flatten()?;
         let colon = self.spaces(word);
-        if self.at(colon) != b':' {
-            return None;
-        }
-        let end = self.spaces(colon + 1);
-        if self.at(end) != b'"' {
-            return None;
-        }
+        let end = (self.at(colon) == b':')
+            .then(|| self.spaces(colon + 1))
+            .filter(|&end| self.at(end) == b'"')?;
         self.capture(1, p, word);
         self.capture(2, colon, colon + 1);
         Some(end)

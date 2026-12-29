@@ -2,13 +2,17 @@
 //! The matchers answer with a [`Hit`].
 //! The glue here turns each hit into the spans the engine emits.
 
-use super::rules::{Pattern, patterns};
-use super::scope::S;
-use super::state::Rule;
-use crate::language::{Halts, NO_HALTS};
-use crate::rules::{self, Act, Captures, DynName, Grammar, ScopeName};
-use crate::scope::{Scope, Scopes};
-use crate::utf8::char_len;
+use super::{
+    rules::{Pattern, patterns},
+    scope::S,
+    state::Rule,
+};
+use crate::{
+    language::{Halts, NO_HALTS},
+    rules::{self, Act, Captures, DynName, Grammar, ScopeName},
+    scope::{Scope, Scopes},
+    utf8::char_len,
+};
 
 /// The Makefile lexer for one line.
 pub(super) type Lexer<'a> = rules::Lexer<'a, Make>;

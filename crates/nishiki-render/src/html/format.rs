@@ -242,35 +242,45 @@ pub(super) fn write_run_with_provisional<const WITH_HOOKS: bool, H: HtmlHooks>(
     hooks: &mut H,
     out: &mut String,
 ) {
-    let Some(stable) = stable_limit else {
-        write_span::<WITH_HOOKS, H>(open_tag, text, line_index, start, hooks, out);
-        return;
-    };
-    if end <= stable {
-        write_span::<WITH_HOOKS, H>(open_tag, text, line_index, start, hooks, out);
-        return;
-    }
-    if start < stable
-        && let Some(split_at) = stable.checked_sub(start)
-        && let (Some(stable_part), Some(tail_part)) = (text.get(..split_at), text.get(split_at..))
-    {
-        if !stable_part.is_empty() {
-            write_span::<WITH_HOOKS, H>(open_tag, stable_part, line_index, start, hooks, out);
+    match stable_limit {
+        None => write_span::<WITH_HOOKS, H>(open_tag, text, line_index, start, hooks, out),
+        Some(stable) if end <= stable => {
+            write_span::<WITH_HOOKS, H>(open_tag, text, line_index, start, hooks, out);
         }
-        if !*provisional_open {
-            open_provisional(provisional_class, out);
-            *provisional_open = true;
+        Some(stable) => {
+            if start < stable
+                && let Some(split_at) = stable.checked_sub(start)
+                && let (Some(stable_part), Some(tail_part)) =
+                    (text.get(..split_at), text.get(split_at..))
+            {
+                if !stable_part.is_empty() {
+                    write_span::<WITH_HOOKS, H>(
+                        open_tag,
+                        stable_part,
+                        line_index,
+                        start,
+                        hooks,
+                        out,
+                    );
+                }
+                if !*provisional_open {
+                    open_provisional(provisional_class, out);
+                    *provisional_open = true;
+                }
+                if !tail_part.is_empty() {
+                    write_span::<WITH_HOOKS, H>(
+                        open_tag, tail_part, line_index, stable, hooks, out,
+                    );
+                }
+            } else {
+                if !*provisional_open {
+                    open_provisional(provisional_class, out);
+                    *provisional_open = true;
+                }
+                write_span::<WITH_HOOKS, H>(open_tag, text, line_index, start, hooks, out);
+            }
         }
-        if !tail_part.is_empty() {
-            write_span::<WITH_HOOKS, H>(open_tag, tail_part, line_index, stable, hooks, out);
-        }
-        return;
     }
-    if !*provisional_open {
-        open_provisional(provisional_class, out);
-        *provisional_open = true;
-    }
-    write_span::<WITH_HOOKS, H>(open_tag, text, line_index, start, hooks, out);
 }
 
 fn open_provisional(class: &str, out: &mut String) {

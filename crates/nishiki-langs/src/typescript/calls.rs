@@ -1,12 +1,13 @@
 //! Calls, arrow functions, casts and the expression forms that open a context.
 
-use super::bytes;
-use super::bytes::{Bytes, LITERAL_START, NAME_START};
-use super::chars::Before;
-use super::lexer::Lexer;
-use super::look::CallLookahead;
-use super::scope::S;
-use super::state::Rule;
+use super::{
+    bytes::{self, Bytes, LITERAL_START, NAME_START},
+    chars::Before,
+    lexer::Lexer,
+    look::CallLookahead,
+    scope::S,
+    state::Rule,
+};
 
 /// The declaration keywords that end the head of an arrow function at the start
 /// of a line.
@@ -251,11 +252,10 @@ impl<const D: u8> Lexer<'_, D> {
     /// return type.
     /// Any other byte, anywhere but the line's start, rules them all out.
     pub(crate) fn paren_expression_possibly_arrow(&mut self, p: usize) -> Option<usize> {
-        if self.full() {
-            return None;
-        }
         let before = p.checked_sub(1).and_then(|i| self.bytes.get(i)).copied();
-        if p != 0 && !matches!(before, Some(b'(' | b',' | b'=' | b'>' | b'n' | b')')) {
+        if self.full()
+            || (p != 0 && !matches!(before, Some(b'(' | b',' | b'=' | b'>' | b'n' | b')')))
+        {
             return None;
         }
         let prev = self.prev_char(p);
@@ -271,19 +271,22 @@ impl<const D: u8> Lexer<'_, D> {
         if self.starts(j, "async") {
             ends[0] = Some(j + "async".len());
         }
-        if first {
-            for e in ends.into_iter().flatten() {
-                if self.paren_open_ahead(self.ws(e)) {
-                    return Some(self.possibly_arrow_open(p, j, e));
-                }
-            }
+        let found = first
+            .then(|| {
+                ends.into_iter()
+                    .flatten()
+                    .find(|&e| self.paren_open_ahead(self.ws(e)))
+            })
+            .flatten()
+            .or_else(|| {
+                ends.into_iter()
+                    .flatten()
+                    .find(|&e| self.line_open_ahead(self.ws(e)))
+            });
+        match found {
+            Some(e) => Some(self.possibly_arrow_open(p, j, e)),
+            None => self.possibly_arrow_return_type(p),
         }
-        for e in ends.into_iter().flatten() {
-            if self.line_open_ahead(self.ws(e)) {
-                return Some(self.possibly_arrow_open(p, j, e));
-            }
-        }
-        self.possibly_arrow_return_type(p)
     }
 
     fn possibly_arrow_open(&mut self, p: usize, j: usize, e: usize) -> usize {
@@ -315,16 +318,9 @@ impl<const D: u8> Lexer<'_, D> {
     /// `(?<=\)|^)\s*(:)(?=\s*TYPE+\s*=>)`: the return type of arrow parameters
     /// that began on an earlier line.
     pub(crate) fn possibly_arrow_return_type(&mut self, p: usize) -> Option<usize> {
-        if !(Self::bol(p) || self.prev_char(p) == Some(')')) || self.full() {
-            return None;
-        }
-        let j = self.ws(p);
-        if self.byte(j) != b':' {
-            return None;
-        }
-        if !self.arrow_return_ahead(self.ws(j + 1)) {
-            return None;
-        }
+        let j = ((Self::bol(p) || self.prev_char(p) == Some(')')) && !self.full())
+            .then(|| self.ws(p))
+            .filter(|&j| self.byte(j) == b':' && self.arrow_return_ahead(self.ws(j + 1)))?;
         self.flush(p);
         self.capture(
             Rule::PossibleArrowReturn,
@@ -345,13 +341,9 @@ impl<const D: u8> Lexer<'_, D> {
     /// The JSX grammars replace the rule with the JSX one, which has already
     /// been tried at this position.
     pub(crate) fn cast(&mut self, p: usize) -> Option<usize> {
-        if Self::DIALECT.jsx() {
-            return None;
-        }
-        let j = self.ws(p);
-        if self.byte(j) != b'<' {
-            return None;
-        }
+        let j = (!Self::DIALECT.jsx())
+            .then(|| self.ws(p))
+            .filter(|&j| self.byte(j) == b'<')?;
         let k = self.ws(j + 1);
         if self.starts(k, "const") {
             let m = self.ws(k + "const".len());
@@ -368,22 +360,17 @@ impl<const D: u8> Lexer<'_, D> {
         }
         let open =
             self.byte(j + 1) != b'=' && !self.starts(j + 1, "<=") && !self.eol(self.ws(j + 1));
-        if open && self.cast_before(p) {
+        let takes_cast = (open && self.cast_before(p))
+            || (Self::bol(p)
+                && self
+                    .ident(j + 1)
+                    .is_some_and(|e| self.byte(self.ws(e)) == b'>'));
+        takes_cast.then(|| {
             self.flush(p);
             self.capture(Rule::Cast, j, j + 1, &[S::MetaBraceAngle]);
             self.push(Rule::Cast);
-            return Some(j + 1);
-        }
-        if Self::bol(p) {
-            let e = self.ident(j + 1);
-            if e.is_some_and(|e| self.byte(self.ws(e)) == b'>') {
-                self.flush(p);
-                self.capture(Rule::Cast, j, j + 1, &[S::MetaBraceAngle]);
-                self.push(Rule::Cast);
-                return Some(j + 1);
-            }
-        }
-        None
+            j + 1
+        })
     }
 
     /// The lookbehind of a cast: an operator, or a keyword that takes an

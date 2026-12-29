@@ -1,11 +1,14 @@
 //! Vue rule classification, template HTML dispatch, and rule end/pattern
 //! matchers.
 
-use super::super::engine::{Hit, Lexer, Pattern};
-use super::super::state::{self, Rule};
-use super::bodies::{bare_end, script_end, style_end, template_end};
 use super::{
-    Block, Directive, Element, Lang, StringOf, Template, TemplateTag, VuePattern, string_quote,
+    Block, Directive, Element, Lang, StringOf, Template, TemplateTag, VuePattern,
+    bodies::{bare_end, script_end, style_end, template_end},
+    string_quote,
+};
+use crate::html::{
+    engine::{Hit, Lexer, Pattern},
+    state::{self, Rule},
 };
 
 /// A rule of Vue's, as [`Rule::vue`] names it.
@@ -226,10 +229,11 @@ impl Lexer<'_> {
             | VueRule::Component => return Template::Done(None),
         };
         if tag_stuff_first && self.g(p) {
-            return Template::Done(Some(Hit::new(Pattern::Zero(Rule::VueTagStuff), p, p)));
+            Template::Done(Some(Hit::new(Pattern::Zero(Rule::VueTagStuff), p, p)))
+        } else {
+            self.vue_html_stuff(p)
+                .map_or(Template::Root, |hit| Template::Done(Some(hit)))
         }
-        self.vue_html_stuff(p)
-            .map_or(Template::Root, |hit| Template::Done(Some(hit)))
     }
 
     /// The end pattern of a Vue rule at `p`.

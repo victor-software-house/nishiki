@@ -1,7 +1,9 @@
 //! Timing helpers the per-line and per-delta programs share.
 
-use std::hint::black_box;
-use std::time::{Duration, Instant};
+use std::{
+    hint::black_box,
+    time::{Duration, Instant},
+};
 
 /// Empty timings measured for the timer's overhead.
 const OVERHEAD_SAMPLES: usize = 10_000;

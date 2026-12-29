@@ -1,11 +1,17 @@
 //! Rules a language adds from another grammar's list.
 
 use indoc::indoc;
-use nishiki::Grammar;
-use nishiki::unstable::codegen::GenerateError;
-use nishiki::unstable::codegen::flatten::flatten;
-use nishiki::unstable::codegen::tables::{AddedRule, RuleTables, Tables};
-use nishiki::unstable::grammar::unlinked;
+use nishiki::{
+    Grammar,
+    unstable::{
+        codegen::{
+            GenerateError,
+            flatten::flatten,
+            tables::{AddedRule, RuleTables, Tables},
+        },
+        grammar::unlinked,
+    },
+};
 
 use super::{Failure, PLAIN};
 

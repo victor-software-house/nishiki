@@ -8,9 +8,7 @@
 //! Oniguruma therefore backtracks through them.
 //! The matchers try the same ways in the same order.
 
-use super::super::engine::Lexer;
-use crate::classes::is_digit;
-use crate::rules::Chars;
+use crate::{classes::is_digit, csharp::engine::Lexer, rules::Chars};
 
 /// The spellings of a number's suffix in the hexadecimal, binary and
 /// integer patterns.
@@ -140,19 +138,20 @@ impl Lexer<'_> {
             return None;
         }
         let int_end = self.decimal_run(p);
-        if self.prev(int_end).is_some_and(|b| b.is_ascii_digit())
-            && let Some(end) = self.fraction_and_tail(p, int_end, int_end, int_end)
-        {
-            return Some(end);
-        }
-        let point = self.at(int_end) == b'.'
-            && int_end < self.lim()
-            && self.at(int_end + 1).is_ascii_digit()
-            && int_end + 1 < self.lim();
-        if point {
-            return self.fraction_and_tail(p, int_end, int_end, int_end + 1);
-        }
-        None
+        let direct = self
+            .prev(int_end)
+            .is_some_and(|b| b.is_ascii_digit())
+            .then(|| self.fraction_and_tail(p, int_end, int_end, int_end))
+            .flatten();
+        direct.or_else(|| {
+            let point = self.at(int_end) == b'.'
+                && int_end < self.lim()
+                && self.at(int_end + 1).is_ascii_digit()
+                && int_end + 1 < self.lim();
+            point
+                .then(|| self.fraction_and_tail(p, int_end, int_end, int_end + 1))
+                .flatten()
+        })
     }
 
     /// The fraction, exponent and suffix after the point at `point_at`, whose

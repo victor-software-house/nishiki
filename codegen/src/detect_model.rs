@@ -4,12 +4,9 @@
 //! Stores quantized `int8` FNV-1a weights for content classification in
 //! compressed sparse row (CSR) form for zero-allocation binary search.
 
-use std::fmt::Write as _;
-use std::path::Path;
+use std::{fmt::Write as _, path::Path};
 
-use crate::error::Error;
-use crate::header::header;
-use crate::{File, facts, format};
+use crate::{File, error::Error, facts, format, header::header};
 
 const INPUT: &str = "oracle/facts/detect-model.json";
 const OUTPUT: &str = "crates/nishiki-detect/src/model.rs";
@@ -30,60 +27,36 @@ pub(crate) fn file(root: &Path) -> Result<File, Error> {
         let n = v
             .as_i64()
             .and_then(|x| i16::try_from(x).ok())
-            .ok_or_else(|| Error::Shape(format!("{INPUT}: invalid i16 bias")))?;
+            .ok_or_else(|| Error::FactShape {
+                path: INPUT.to_owned(),
+                detail: "invalid i16 bias",
+            })?;
         biases.push(n);
     }
 
-    let mut hashes: Vec<u32> = Vec::with_capacity(feat_vals.len());
-    let mut offsets: Vec<u32> = Vec::with_capacity(feat_vals.len() + 1);
-    let mut weights: Vec<(u8, i8)> = Vec::new();
-    offsets.push(0);
-
-    for row in feat_vals {
-        let pair = row
-            .as_array()
-            .filter(|a| a.len() == 2)
-            .ok_or_else(|| Error::Shape(format!("{INPUT}: feature row must be [hash, weights]")))?;
-        let hash = pair[0]
-            .as_u64()
-            .and_then(|x| u32::try_from(x).ok())
-            .ok_or_else(|| Error::Shape(format!("{INPUT}: invalid u32 hash")))?;
-        let entries = pair[1]
-            .as_array()
-            .ok_or_else(|| Error::Shape(format!("{INPUT}: feature weights must be array")))?;
-        hashes.push(hash);
-        for entry in entries {
-            let kv = entry
-                .as_array()
-                .filter(|a| a.len() == 2)
-                .ok_or_else(|| Error::Shape(format!("{INPUT}: weight entry must be [lang, w]")))?;
-            let lang = kv[0]
-                .as_u64()
-                .and_then(|x| u8::try_from(x).ok())
-                .ok_or_else(|| Error::Shape(format!("{INPUT}: invalid u8 lang index")))?;
-            let weight = kv[1]
-                .as_i64()
-                .and_then(|x| i8::try_from(x).ok())
-                .ok_or_else(|| Error::Shape(format!("{INPUT}: invalid i8 weight")))?;
-            weights.push((lang, weight));
-        }
-        let off = u32::try_from(weights.len())
-            .map_err(|err| Error::Shape(format!("{INPUT}: weights exceed u32: {err}")))?;
-        offsets.push(off);
-    }
+    let ParsedFeatures {
+        hashes,
+        offsets,
+        weights,
+    } = parse_features(feat_vals)?;
 
     if biases.len() != langs.len() {
-        return Err(Error::Shape(format!(
-            "{INPUT}: biases ({}) and languages ({}) lengths differ",
-            biases.len(),
-            langs.len()
-        )));
+        return Err(Error::BoundsExceeded {
+            context: INPUT.to_owned(),
+            what: "biases and languages lengths differ",
+            actual: biases.len(),
+            limit: langs.len(),
+        });
     }
 
-    let plaintext_idx = langs
-        .iter()
-        .position(|l| l == "plaintext")
-        .ok_or_else(|| Error::Shape(format!("{INPUT}: missing `plaintext` sentinel")))?;
+    let plaintext_idx =
+        langs
+            .iter()
+            .position(|l| l == "plaintext")
+            .ok_or_else(|| Error::FactShape {
+                path: INPUT.to_owned(),
+                detail: "missing `plaintext` sentinel",
+            })?;
 
     let mut text = header("codegen/src/detect_model.rs", INPUT);
     let _ = writeln!(
@@ -147,6 +120,76 @@ fn write_u32_dec_array(out: &mut String, name: &str, items: &[u32]) {
             }
         }),
     );
+}
+
+struct ParsedFeatures {
+    hashes: Vec<u32>,
+    offsets: Vec<u32>,
+    weights: Vec<(u8, i8)>,
+}
+
+fn parse_features(feat_vals: &[serde_json::Value]) -> Result<ParsedFeatures, Error> {
+    let mut hashes = Vec::with_capacity(feat_vals.len());
+    let mut offsets = Vec::with_capacity(feat_vals.len() + 1);
+    let mut weights = Vec::new();
+    offsets.push(0);
+
+    for row in feat_vals {
+        let pair = row
+            .as_array()
+            .filter(|a| a.len() == 2)
+            .ok_or_else(|| Error::FactShape {
+                path: INPUT.to_owned(),
+                detail: "feature row must be [hash, weights]",
+            })?;
+        let hash = pair[0]
+            .as_u64()
+            .and_then(|x| u32::try_from(x).ok())
+            .ok_or_else(|| Error::FactShape {
+                path: INPUT.to_owned(),
+                detail: "invalid u32 hash",
+            })?;
+        let entries = pair[1].as_array().ok_or_else(|| Error::FactShape {
+            path: INPUT.to_owned(),
+            detail: "feature weights must be array",
+        })?;
+        hashes.push(hash);
+        for entry in entries {
+            let kv = entry
+                .as_array()
+                .filter(|a| a.len() == 2)
+                .ok_or_else(|| Error::FactShape {
+                    path: INPUT.to_owned(),
+                    detail: "weight entry must be [lang, w]",
+                })?;
+            let lang = kv[0]
+                .as_u64()
+                .and_then(|x| u8::try_from(x).ok())
+                .ok_or_else(|| Error::FactShape {
+                    path: INPUT.to_owned(),
+                    detail: "invalid u8 lang index",
+                })?;
+            let weight = kv[1]
+                .as_i64()
+                .and_then(|x| i8::try_from(x).ok())
+                .ok_or_else(|| Error::FactShape {
+                    path: INPUT.to_owned(),
+                    detail: "invalid i8 weight",
+                })?;
+            weights.push((lang, weight));
+        }
+        let off = u32::try_from(weights.len()).map_err(|source| Error::IntOverflow {
+            context: INPUT.to_owned(),
+            what: "weights exceed u32",
+            source,
+        })?;
+        offsets.push(off);
+    }
+    Ok(ParsedFeatures {
+        hashes,
+        offsets,
+        weights,
+    })
 }
 
 fn write_weights_array(out: &mut String, name: &str, items: &[(u8, i8)]) {

@@ -1,23 +1,26 @@
 //! Pattern/start emitters and pure JSON/scope helpers shared by
 //! component-template grammars (`svelte` and `astro`).
 
-use std::fmt::Write as _;
-use std::fs;
-use std::path::Path;
+use std::{fmt::Write as _, fs, path::Path};
 
 use indoc::indoc;
 use nishiki::unstable::codegen::starts::{BackrefStart, start};
 use serde_json::Value;
 
-use super::component_emit::CompEmitOpts;
-use super::component_ir::{CompAct, CompPattern, CompScope, CompWalker};
-use crate::emit::template::{close_block, push_field};
-use crate::emit::{
-    After, OneBlank, build_arms, end_backref, write_groups_assert_const, write_match_method,
-    write_rule_codes, write_start, write_start_impl,
+use super::{
+    component_emit::CompEmitOpts,
+    component_ir::{CompAct, CompPattern, CompScope, CompWalker},
 };
-use crate::error::Error;
-use crate::format::{DocCharset, scope_ident_parts, short_doc};
+use crate::{
+    emit::{
+        After, OneBlank, build_arms, end_backref,
+        template::{close_block, push_field},
+        write_groups_assert_const, write_match_method, write_rule_codes, write_start,
+        write_start_impl,
+    },
+    error::Error,
+    format::{DocCharset, scope_ident_parts, short_doc},
+};
 
 pub(super) fn write_patterns_section(
     out: &mut String,
@@ -261,7 +264,7 @@ pub(super) fn load_grammar_json(root: &Path, name: &str) -> Result<Value, Error>
         path: path.clone(),
         source,
     })?;
-    serde_json::from_str(&text).map_err(|err| Error::Shape(format!("{}: {err}", path.display())))
+    serde_json::from_str(&text).map_err(|source| Error::Json { path, source })
 }
 
 pub(super) fn scope_ident(name: &str, suffix: &str) -> String {

@@ -1,12 +1,13 @@
 //! The per-line tokenization loop, step selection, rule transitions, and token
 //! emission.
 
-use nishiki_core::__internal::arena::ROOT;
-use nishiki_core::{Limit, Stack, Token};
+use nishiki_core::{__internal::arena::ROOT, Limit, Stack, Token};
 
-use super::frames::{Frame, NEW, embedding_took_line_feed, same_rule_as_before};
-use super::search::{Best, read_caps};
-use super::{DocStart, GroupSpans, Halting, Tokenizer};
+use super::{
+    DocStart, GroupSpans, Halting, Tokenizer,
+    frames::{Frame, NEW, embedding_took_line_feed, same_rule_as_before},
+    search::{Best, read_caps},
+};
 use crate::table::{Matching, Rule};
 
 /// How a run of the loop is entered.
@@ -214,61 +215,63 @@ impl Tokenizer<'_> {
             self.scan_injections(stack, (*pos, end, *anchor, *allow_a), &mut best);
         }
         if self.stopped {
-            return Flow::Done;
-        }
-        if H::HALTS && frames.len() == 1 {
-            let to = best.map_or(self.len, |b| b.start.min(self.len));
-            let text = self.s.text.get(..self.len).unwrap_or_default();
-            let (halted, passed) = halt.halt(text, *pos, to, self.len);
-            self.charge(u64::try_from(passed).unwrap_or(u64::MAX));
-            if let Some(at) = halted {
-                self.produce(top.content, at);
-                return Flow::Halted(at);
-            }
-        }
-        if H::HANDS_OFF
-            && let Some(part) = handing
-            && ((part.from == *pos && *pos < end.min(self.len))
-                || best.is_none_or(|b| b.start != *pos))
-        {
-            return self.hand_off_at(part, end, (pos, anchor, allow_a), top.content, frames);
-        }
-        let Some(best) = best else {
-            self.produce(top.content, end);
-            return Flow::Done;
-        };
-        if H::HANDS_OFF && handing.is_some() && best.rule.is_none() {
-            frames.pop();
-        }
-        let mut caps = self.s.caps.pop().unwrap_or_default();
-        if best.groups_kept {
-            caps.clear();
-            caps.extend_from_slice(&self.s.best);
+            Flow::Done
         } else {
-            if !self.search(best.pat, best.start, end, *anchor, *allow_a) {
-                self.s.caps.push(caps);
-                self.produce(top.content, end);
-                return Flow::Done;
+            if H::HALTS && frames.len() == 1 {
+                let to = best.map_or(self.len, |b| b.start.min(self.len));
+                let text = self.s.text.get(..self.len).unwrap_or_default();
+                let (halted, passed) = halt.halt(text, *pos, to, self.len);
+                self.charge(u64::try_from(passed).unwrap_or(u64::MAX));
+                if let Some(at) = halted {
+                    self.produce(top.content, at);
+                    return Flow::Halted(at);
+                }
             }
-            read_caps(&self.s.cur, &mut caps);
+            if H::HANDS_OFF
+                && let Some(part) = handing
+                && ((part.from == *pos && *pos < end.min(self.len))
+                    || best.is_none_or(|b| b.start != *pos))
+            {
+                self.hand_off_at(part, end, (pos, anchor, allow_a), top.content, frames)
+            } else if let Some(best) = best {
+                if H::HANDS_OFF && handing.is_some() && best.rule.is_none() {
+                    frames.pop();
+                }
+                let mut caps = self.s.caps.pop().unwrap_or_default();
+                if best.groups_kept {
+                    caps.clear();
+                    caps.extend_from_slice(&self.s.best);
+                } else {
+                    if !self.search(best.pat, best.start, end, *anchor, *allow_a) {
+                        self.s.caps.push(caps);
+                        self.produce(top.content, end);
+                        return Flow::Done;
+                    }
+                    read_caps(&self.s.cur, &mut caps);
+                }
+                let saved_root = (H::HANDS_OFF && handing.is_some_and(|part| part.root_slot))
+                    .then(|| {
+                        let top_index = frames.len().checked_sub(1)?;
+                        let frame = frames.get_mut(top_index)?;
+                        let saved = frame.content;
+                        frame.content = self.arena.frame(frame.end).stack;
+                        Some((top_index, saved))
+                    })
+                    .flatten();
+                let finished =
+                    self.apply(best.rule, &caps, rule, end, (pos, anchor, allow_a), frames);
+                if let Some((top_index, saved)) = saved_root
+                    && let Some(frame) = frames.get_mut(top_index)
+                {
+                    frame.content = saved;
+                }
+                self.s.caps.push(caps);
+                if finished { Flow::Done } else { Flow::Next }
+            } else {
+                self.produce(top.content, end);
+                Flow::Done
+            }
         }
-        let saved_root = (H::HANDS_OFF && handing.is_some_and(|part| part.root_slot))
-            .then(|| {
-                let top_index = frames.len().checked_sub(1)?;
-                let frame = frames.get_mut(top_index)?;
-                let saved = frame.content;
-                frame.content = self.arena.frame(frame.end).stack;
-                Some((top_index, saved))
-            })
-            .flatten();
-        let finished = self.apply(best.rule, &caps, rule, end, (pos, anchor, allow_a), frames);
-        if let Some((top_index, saved)) = saved_root
-            && let Some(frame) = frames.get_mut(top_index)
-        {
-            frame.content = saved;
-        }
-        self.s.caps.push(caps);
-        if finished { Flow::Done } else { Flow::Next }
     }
 
     /// Applies the match `caps` describes, of the rule `matched` (`None` for
@@ -297,10 +300,10 @@ impl Tokenizer<'_> {
                 return true;
             }
         } else {
-            let Some(top_index) = depth.checked_sub(1) else {
-                return true;
-            };
-            let Some(top_frame) = frames.get_mut(top_index) else {
+            let Some((top_index, top_frame)) = depth
+                .checked_sub(1)
+                .and_then(|idx| frames.get_mut(idx).map(|frame| (idx, frame)))
+            else {
                 return true;
             };
             let content = top_frame.content;
@@ -309,18 +312,20 @@ impl Tokenizer<'_> {
             self.produce(content, s);
             self.handle_captures(rule.end_captures, caps, frames, top_index, end);
             self.produce(name, e);
-            let Some(popped) = frames.pop() else {
-                return true;
-            };
-            *anchor = popped.anchor;
-            if !advanced && popped.enter == *pos {
-                frames.push(Frame {
-                    state: NEW,
-                    ..popped
-                });
-                let stack = frames.last().map_or(ROOT, |f| f.content);
-                self.produce(stack, end);
-                return true;
+            match frames.pop() {
+                None => return true,
+                Some(popped) => {
+                    *anchor = popped.anchor;
+                    if !advanced && popped.enter == *pos {
+                        frames.push(Frame {
+                            state: NEW,
+                            ..popped
+                        });
+                        let stack = frames.last().map_or(ROOT, |f| f.content);
+                        self.produce(stack, end);
+                        return true;
+                    }
+                }
             }
         }
         if e > *pos {

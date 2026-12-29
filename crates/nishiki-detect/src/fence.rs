@@ -6,9 +6,7 @@
 //! [`FenceDecision::Pending`] until confidence and margin pass
 //! [`FenceLockConfig`], then lock once.
 
-use crate::content::skip_leading_comments;
-use crate::lookup::is_allowed;
-use crate::{Detection, Detector};
+use crate::{Detection, Detector, content::skip_leading_comments, lookup::is_allowed};
 
 /// Lock-in thresholds for [`UntaggedFenceTracker`].
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -159,35 +157,30 @@ impl UntaggedFenceTracker {
 
         let detector = Detector::new();
         // Deterministic shebang or modeline locks immediately when allowed.
-        if let Some(hit) = detector
+        let deterministic = detector
             .detect_shebang(fence_body)
             .or_else(|| detector.detect_modeline(fence_body))
-            && allowed.is_none_or(|list| is_allowed(hit.language, list))
-        {
-            self.locked = Some(hit);
-            return FenceDecision::Locked(hit);
-        }
+            .filter(|hit| allowed.is_none_or(|list| is_allowed(hit.language, list)));
 
         // Comment-only prefixes or very short snippets stay pending.
-        let Some(code_tail) = skip_leading_comments(fence_body) else {
-            return FenceDecision::Pending;
-        };
-        if code_tail.trim().len() < self.config.min_code_bytes {
-            return FenceDecision::Pending;
-        }
+        let hit = deterministic.or_else(|| {
+            let code_tail = skip_leading_comments(fence_body)?;
+            (code_tail.trim().len() >= self.config.min_code_bytes).then_some(())?;
+            let candidate = allowed.map_or_else(
+                || detector.detect_content(fence_body),
+                |list| detector.detect_content_in(fence_body, list),
+            )?;
+            (candidate.margin >= self.config.margin
+                && candidate.confidence >= self.config.confidence)
+                .then_some(candidate)
+        });
 
-        let candidate = allowed.map_or_else(
-            || detector.detect_content(fence_body),
-            |list| detector.detect_content_in(fence_body, list),
-        );
-        if let Some(hit) = candidate
-            && hit.margin >= self.config.margin
-            && hit.confidence >= self.config.confidence
-        {
-            self.locked = Some(hit);
-            return FenceDecision::Locked(hit);
+        match hit {
+            Some(hit) => {
+                self.locked = Some(hit);
+                FenceDecision::Locked(hit)
+            }
+            None => FenceDecision::Pending,
         }
-
-        FenceDecision::Pending
     }
 }

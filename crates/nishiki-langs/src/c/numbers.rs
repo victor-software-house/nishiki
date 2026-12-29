@@ -5,9 +5,7 @@
 //! Each of the first six must match the whole run.
 //! The seventh marks what none of them takes.
 
-use super::engine::Lexer;
-use super::scope::S;
-use super::state::Rule;
+use super::{engine::Lexer, scope::S, state::Rule};
 use crate::scope::{Scopes, scopes};
 
 /// The suffixes an integer pattern takes: the grammar's alternation, spelled

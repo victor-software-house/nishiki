@@ -26,15 +26,19 @@
 //! tab-separated rows, one per file, theme or grammar and measure, instead of
 //! the table, for `bench/record.ts`.
 
-use std::hint::black_box;
-use std::path::{Path, PathBuf};
-use std::process::{Command, ExitCode};
-use std::time::Instant;
-use std::{env, ffi, fs};
+use std::{
+    env, ffi, fs,
+    hint::black_box,
+    path::{Path, PathBuf},
+    process::{Command, ExitCode},
+    time::Instant,
+};
 
 use nishiki::{Grammar, Grammars, Highlighter, Language, State, Theme};
-use nishiki_bench::report::{Align, table_head};
-use nishiki_bench::{Tier, corpus, github_dark_json};
+use nishiki_bench::{
+    Tier, corpus, github_dark_json,
+    report::{Align, table_head},
+};
 
 /// Samples per file when `--processes` is not given.
 const PROCESSES: usize = 31;

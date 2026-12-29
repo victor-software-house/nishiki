@@ -8,12 +8,13 @@ use std::cell::Cell;
 
 use scalars::CollectionStyle;
 
-use super::scope::S;
-use super::state::Rule;
-use crate::emit::Emitter;
-use crate::language::{Context, Halt};
-use crate::limits::{Finished, Limit, Steps};
-use crate::space;
+use super::{scope::S, state::Rule};
+use crate::{
+    emit::Emitter,
+    language::{Context, Halt},
+    limits::{Finished, Limit, Steps},
+    space,
+};
 
 /// Lexes one line.
 /// `pos` is the end of the last token.
@@ -318,17 +319,15 @@ impl<'a> Lexer<'a> {
     /// It therefore wins there.
     #[cold]
     fn halts_at(&self, p: usize) -> bool {
-        let Some(halts) = self.halts else {
+        let Some(halts) = self.halts.filter(|_| self.top() == Rule::Top) else {
             return false;
         };
-        if self.top() != Rule::Top {
-            return false;
-        }
         let at = halts.start + p;
         if halts.end.holds(halts.line, at) {
-            return !(p > 0 && self.comment_at(p));
+            !(p > 0 && self.comment_at(p))
+        } else {
+            halts.after.is_some_and(|after| after.holds(halts.line, at)) && self.bare_at(p)
         }
-        halts.after.is_some_and(|after| after.holds(halts.line, at)) && self.bare_at(p)
     }
 
     /// Whether the block step at `p` emits text with no scope of its own: a

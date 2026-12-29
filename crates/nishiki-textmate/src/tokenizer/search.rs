@@ -4,12 +4,16 @@ use std::mem;
 
 use nishiki_core::{Limit, LineReport};
 
-use super::super::regex::{self, Context, PATTERN_TOO_LARGE, Programs, Regex};
-use super::super::scanner::Scanner;
-use super::captures::fill_backrefs;
-use super::frames::{FIRST, MAX_END};
-use super::scratch::{CompiledSlot, NO_MATCH};
-use super::{DocStart, GroupSpans, Tokenizer};
+use super::{
+    DocStart, GroupSpans, Tokenizer,
+    captures::fill_backrefs,
+    frames::{FIRST, MAX_END},
+    scratch::{CompiledSlot, NO_MATCH},
+};
+use crate::{
+    regex::{self, Context, PATTERN_TOO_LARGE, Programs, Regex},
+    scanner::Scanner,
+};
 
 /// The match that starts first so far.
 #[derive(Clone, Copy)]
@@ -417,40 +421,37 @@ impl Tokenizer<'_> {
                 let probed = self.probe(pat, pos, end, anchor, allow_a);
                 self.consider(probed, Some(id), (pat, tier, base + index + 1), best);
             }
-            return;
-        }
-        let Some(scanner) = self.cells.scanner(list_id) else {
-            return;
-        };
-        for &index in &scanner.residual {
-            if self.stopped || decided(best, index + 1) {
-                break;
+        } else if let Some(scanner) = self.cells.scanner(list_id) {
+            for &index in &scanner.residual {
+                if self.stopped || decided(best, index + 1) {
+                    break;
+                }
+                let Some(&id) = scanner.rules.get(index) else {
+                    continue;
+                };
+                let Some(rule) = self.grammar.rules.get(id) else {
+                    continue;
+                };
+                let pat = SearchPattern::Table(rule.begin);
+                let probed = self.probe(pat, pos, end, anchor, allow_a);
+                self.consider(probed, Some(id), (pat, tier, base + index + 1), best);
             }
-            let Some(&id) = scanner.rules.get(index) else {
-                continue;
-            };
-            let Some(rule) = self.grammar.rules.get(id) else {
-                continue;
-            };
-            let pat = SearchPattern::Table(rule.begin);
-            let probed = self.probe(pat, pos, end, anchor, allow_a);
-            self.consider(probed, Some(id), (pat, tier, base + index + 1), best);
-        }
-        if self.stopped || decided(best, 1) {
-            return;
-        }
-        let (found, fresh) = self.winner(list_id, scanner, pos, end);
-        if let Some((start, index)) = found
-            && let Some(&id) = scanner.rules.get(index)
-            && let Some(rule) = self.grammar.rules.get(id)
-        {
-            let pat = SearchPattern::Table(rule.begin);
-            self.consider(
-                (Some(start), fresh),
-                Some(id),
-                (pat, tier, base + index + 1),
-                best,
-            );
+            if self.stopped || decided(best, 1) {
+                return;
+            }
+            let (found, fresh) = self.winner(list_id, scanner, pos, end);
+            if let Some((start, index)) = found
+                && let Some(&id) = scanner.rules.get(index)
+                && let Some(rule) = self.grammar.rules.get(id)
+            {
+                let pat = SearchPattern::Table(rule.begin);
+                self.consider(
+                    (Some(start), fresh),
+                    Some(id),
+                    (pat, tier, base + index + 1),
+                    best,
+                );
+            }
         }
     }
 

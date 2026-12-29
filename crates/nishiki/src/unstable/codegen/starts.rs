@@ -14,8 +14,10 @@ mod bytes;
 mod reader;
 
 use bytes::{Analysis, Bytes, Reading};
-use nishiki_textmate::__internal::regex::ast::{Anchor, Node};
-use nishiki_textmate::__internal::regex::parse::{Dialect, parse};
+use nishiki_textmate::__internal::regex::{
+    ast::{Anchor, Node},
+    parse::{Dialect, parse},
+};
 use reader::Reader;
 
 /// The bytes a back reference can start with.
@@ -173,7 +175,7 @@ fn takes_one(unit: &Node, backref: BackrefStart) -> bool {
     if single(unit) {
         return blank_start(&[unit], backref);
     }
-    let Node::Group { node, .. } = unit else {
+    let Node::Group { node, index: _ } = unit else {
         return false;
     };
     let mut found = false;
@@ -212,13 +214,22 @@ fn items_start(items: &[&Node], backref: BackrefStart) -> Analysis {
 /// Whether `node` stands for one character: a literal, a class or `.`.
 pub(super) fn single(node: &Node) -> bool {
     match node {
-        Node::Char(_) | Node::Any { .. } | Node::Class(_) | Node::Folds(_) => true,
+        Node::Char(_) | Node::Any { newline: _ } | Node::Class(_) | Node::Folds(_) => true,
         Node::Empty
         | Node::Sequence(_)
         | Node::Alternation(_)
-        | Node::Repeat { .. }
-        | Node::Group { .. }
-        | Node::Lookaround { .. }
+        | Node::Repeat {
+            node: _,
+            min: _,
+            max: _,
+            greediness: _,
+        }
+        | Node::Group { index: _, node: _ }
+        | Node::Lookaround {
+            ahead: _,
+            negative: _,
+            node: _,
+        }
         | Node::Atomic(_)
         | Node::BackReference(..)
         | Node::NamedBackReference(..)
@@ -237,7 +248,7 @@ pub(super) fn single(node: &Node) -> bool {
 fn alternatives(node: &Node) -> Vec<Vec<&Node>> {
     match node {
         Node::Alternation(branches) => branches.iter().flat_map(alternatives).collect(),
-        Node::Group { node, .. }
+        Node::Group { node, index: _ }
         | Node::Lookaround {
             ahead: true,
             negative: false,
@@ -246,11 +257,20 @@ fn alternatives(node: &Node) -> Vec<Vec<&Node>> {
         Node::Sequence(items) => sequence_alternatives(items.iter().collect()),
         Node::Empty => vec![Vec::new()],
         Node::Char(_)
-        | Node::Any { .. }
+        | Node::Any { newline: _ }
         | Node::Class(_)
         | Node::Folds(_)
-        | Node::Repeat { .. }
-        | Node::Lookaround { .. }
+        | Node::Repeat {
+            node: _,
+            min: _,
+            max: _,
+            greediness: _,
+        }
+        | Node::Lookaround {
+            ahead: _,
+            negative: _,
+            node: _,
+        }
         | Node::Atomic(_)
         | Node::BackReference(..)
         | Node::NamedBackReference(..)
@@ -264,7 +284,7 @@ fn alternatives(node: &Node) -> Vec<Vec<&Node>> {
 fn sequence_alternatives(items: Vec<&Node>) -> Vec<Vec<&Node>> {
     match items.as_slice() {
         [only] => alternatives(only),
-        [Node::Group { node, .. }, rest @ ..] => {
+        [Node::Group { node, index: _ }, rest @ ..] => {
             let inner = alternatives(node);
             if inner.len() < 2 {
                 return vec![items];
@@ -287,14 +307,23 @@ fn blank_free(node: &Node) -> bool {
     match node {
         Node::Char(c) => *c != ' ' && *c != '\t',
         Node::Class(class) => !class.matches(' ') && !class.matches('\t'),
-        Node::Any { .. } | Node::BackReference(..) | Node::NamedBackReference(..) => false,
+        Node::Any { newline: _ } | Node::BackReference(..) | Node::NamedBackReference(..) => false,
         Node::Empty | Node::Anchor(_) | Node::Subroutine(_) | Node::NamedSubroutine(_) => true,
         Node::Sequence(items) | Node::Alternation(items) | Node::Folds(items) => {
             items.iter().all(blank_free)
         }
-        Node::Repeat { node, .. }
-        | Node::Group { node, .. }
-        | Node::Lookaround { node, .. }
+        Node::Repeat {
+            node,
+            min: _,
+            max: _,
+            greediness: _,
+        }
+        | Node::Group { node, index: _ }
+        | Node::Lookaround {
+            node,
+            ahead: _,
+            negative: _,
+        }
         | Node::Atomic(node) => blank_free(node),
     }
 }
@@ -308,13 +337,26 @@ pub(super) fn repeats_or_calls(node: &Node) -> bool {
         | Node::Subroutine(_)
         | Node::NamedSubroutine(_)
         | Node::Anchor(Anchor::LastMatchEnd) => true,
-        Node::Empty | Node::Char(_) | Node::Any { .. } | Node::Class(_) | Node::Anchor(_) => false,
+        Node::Empty
+        | Node::Char(_)
+        | Node::Any { newline: _ }
+        | Node::Class(_)
+        | Node::Anchor(_) => false,
         Node::Sequence(items) | Node::Alternation(items) | Node::Folds(items) => {
             items.iter().any(repeats_or_calls)
         }
-        Node::Repeat { node, .. }
-        | Node::Group { node, .. }
-        | Node::Lookaround { node, .. }
+        Node::Repeat {
+            node,
+            min: _,
+            max: _,
+            greediness: _,
+        }
+        | Node::Group { node, index: _ }
+        | Node::Lookaround {
+            node,
+            ahead: _,
+            negative: _,
+        }
         | Node::Atomic(node) => repeats_or_calls(node),
     }
 }

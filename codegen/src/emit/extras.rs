@@ -1,16 +1,17 @@
 //! Optional rule and pattern methods shared across emitters: `Rule::end_halt`,
 //! `Rule::embeds_after_own`, and `Pattern::<included>`.
 
-use std::collections::HashMap;
-use std::fmt::Write as _;
+use std::{collections::HashMap, fmt::Write as _};
 
 use indoc::indoc;
-use nishiki::unstable::codegen::GenerateError;
-use nishiki::unstable::codegen::tables::{Pattern, Tables};
+use nishiki::unstable::codegen::{
+    GenerateError,
+    tables::{Pattern, Rule, Tables},
+};
 
-use super::template::{write_indented, write_match_method};
 use super::{
     EmitEndHalt, EmitSpec, NestedCaptures, build_arms, resolve_hand_nested, resolve_spec_embed,
+    template::{write_indented, write_match_method},
 };
 
 /// Returns whether `text` equals the exact concatenation of `parts`.
@@ -22,6 +23,45 @@ pub(super) fn matches_parts(mut text: &str, parts: &[&str]) -> bool {
         text = rest;
     }
     text.is_empty()
+}
+
+/// Resolves the `Rule::end_halt` expression for one rule.
+fn resolve_end_halt_expr(
+    rule: &Rule,
+    tables: &Tables,
+    spec: &EmitSpec,
+    halts: EmitEndHalt,
+) -> Result<&'static str, String> {
+    if resolve_spec_embed(rule, spec).is_none() {
+        return Ok(halts.otherwise);
+    }
+    let end_regex = rule
+        .end
+        .map_or_default(|end_idx| tables.patterns[end_idx].regex.as_str());
+    halts
+        .by_rule
+        .iter()
+        .find(|&&(id, _)| id == rule.id)
+        .map(|&(_, expr)| expr)
+        .or_else(|| {
+            (!rule.patterns.is_empty())
+                .then(|| {
+                    halts
+                        .by_end_regex_nonempty
+                        .iter()
+                        .find(|&&(parts, _)| matches_parts(end_regex, parts))
+                        .map(|&(_, expr)| expr)
+                })
+                .flatten()
+        })
+        .or_else(|| {
+            halts
+                .by_end_regex
+                .iter()
+                .find(|&&(parts, _)| matches_parts(end_regex, parts))
+                .map(|&(_, expr)| expr)
+        })
+        .ok_or_else(|| format!("{}: no end_halt for {end_regex}", rule.id))
 }
 
 /// Writes `Rule::end_halt` inside `impl Rule`.
@@ -40,38 +80,15 @@ pub(super) fn write_end_halt(
         |_| None,
         |_, &idx, buf| {
             let rule = &tables.rules[idx];
-            if resolve_spec_embed(rule, spec).is_none() {
-                buf.push_str(halts.otherwise);
-                return;
+            match resolve_end_halt_expr(rule, tables, spec, halts) {
+                Ok(expr) => buf.push_str(expr),
+                Err(msg) => {
+                    if missing.is_none() {
+                        missing = Some(msg);
+                    }
+                    buf.push_str(halts.otherwise);
+                }
             }
-            if let Some(&(_, expr)) = halts.by_rule.iter().find(|&&(id, _)| id == rule.id) {
-                buf.push_str(expr);
-                return;
-            }
-            let end_regex = rule
-                .end
-                .map_or_default(|end_idx| tables.patterns[end_idx].regex.as_str());
-            if !rule.patterns.is_empty()
-                && let Some(&(_, expr)) = halts
-                    .by_end_regex_nonempty
-                    .iter()
-                    .find(|&&(parts, _)| matches_parts(end_regex, parts))
-            {
-                buf.push_str(expr);
-                return;
-            }
-            if let Some(&(_, expr)) = halts
-                .by_end_regex
-                .iter()
-                .find(|&&(parts, _)| matches_parts(end_regex, parts))
-            {
-                buf.push_str(expr);
-                return;
-            }
-            if missing.is_none() {
-                missing = Some(format!("{}: no end_halt for {end_regex}", rule.id));
-            }
-            buf.push_str(halts.otherwise);
         },
     );
     if let Some(id) = missing {
@@ -244,12 +261,12 @@ pub(super) fn write_pattern_nested(
             })
             .collect(),
         NestedCaptures::RuleOrIncluded {
-            rule_variant,
-            included_variant,
-            included_enum,
+            nested_enum,
             included_variants,
-            ..
         } => {
+            let rule_variant = nested_enum.rule_variant;
+            let included_variant = nested_enum.included_variant;
+            let included_enum = nested_enum.included_enum;
             let mut combined: Vec<(u8, String)> = pattern
                 .nested
                 .iter()

@@ -1,9 +1,10 @@
 //! Numbers, characters and strings.
 
-use super::super::engine::Lexer;
-use super::super::grammar::ESCAPES;
 use super::is_name;
-use crate::rules::Chars;
+use crate::{
+    haskell::{engine::Lexer, grammar::ESCAPES},
+    rules::Chars,
+};
 
 /// The single-character escapes after a backslash: `["\&'\\abfnrtv]`.
 const SIMPLE_ESCAPES: &[u8] = b"\"&'\\abfnrtv";
@@ -47,27 +48,22 @@ impl Lexer<'_> {
     ///
     /// No digit given back helps: `\b` never contains between two of them.
     pub(super) fn integer(&mut self, p: usize) -> Option<usize> {
-        if !self.number_start(p) {
-            return None;
-        }
-        let decimal = self.digits(p, |b| b.is_ascii_digit())?;
+        let decimal = self
+            .number_start(p)
+            .then(|| self.digits(p, |b| b.is_ascii_digit()))??;
         if self.number_after(decimal) {
             self.capture(1, p, decimal);
             return Some(decimal);
         }
-        if self.at(p) != b'0' {
-            return None;
-        }
-        let (group, digit): (usize, fn(u8) -> bool) = match self.at(p + 1) {
-            b'X' | b'x' => (2, |b: u8| b.is_ascii_hexdigit()),
-            b'O' | b'o' => (3, |b: u8| (b'0'..=b'7').contains(&b)),
-            b'B' | b'b' => (4, |b: u8| b == b'0' || b == b'1'),
+        let (group, digit): (usize, fn(u8) -> bool) = match (self.at(p), self.at(p + 1)) {
+            (b'0', b'X' | b'x') => (2, |b: u8| b.is_ascii_hexdigit()),
+            (b'0', b'O' | b'o') => (3, |b: u8| (b'0'..=b'7').contains(&b)),
+            (b'0', b'B' | b'b') => (4, |b: u8| b == b'0' || b == b'1'),
             _ => return None,
         };
-        let end = self.underscored(p + 2, digit)?;
-        if !self.number_after(end) {
-            return None;
-        }
+        let end = self
+            .underscored(p + 2, digit)
+            .filter(|&end| self.number_after(end))?;
         self.capture(group, p, end);
         Some(end)
     }

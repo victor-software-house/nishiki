@@ -1,7 +1,6 @@
 //! The lookaheads that end a clause or begin a declaration.
 
-use crate::java::engine::Lexer;
-use crate::rules::Chars;
+use crate::{java::engine::Lexer, rules::Chars};
 
 /// What a member variable's lookahead starts with.
 const MEMBER_STARTS: &[&[u8]] = &[

@@ -1,8 +1,10 @@
 //! Media queries, feature queries and layer names.
 
-use super::super::engine::CssLike;
 use super::chars::{Letters, Words};
-use crate::rules::{Chars, Lexer};
+use crate::{
+    css::engine::CssLike,
+    rules::{Chars, Lexer},
+};
 
 /// The words of the grammar's media features, without a `min-` or `max-`.
 const FEATURES: &[&str] = &[

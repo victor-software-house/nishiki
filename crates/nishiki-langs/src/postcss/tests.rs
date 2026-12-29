@@ -1,8 +1,12 @@
-use crate::Language;
-use crate::test_support::embedded::Embedded;
-use crate::test_support::leaves::{LeafRow, leaf_in, merge_by_leaf};
-use crate::test_support::scopes::scopes_of;
-use crate::test_support::{embedded, rows};
+use crate::{
+    Language,
+    test_support::{
+        embedded::{self, Embedded},
+        leaves::{LeafRow, leaf_in, merge_by_leaf},
+        rows,
+        scopes::scopes_of,
+    },
+};
 
 fn lex(line: &str) -> LeafRow {
     merge_by_leaf(rows::lex(Language::PostCss, line)).remove(0)
@@ -93,9 +97,10 @@ fn an_embedded_line_halts_at_the_hosts_end() {
 
 #[cfg(feature = "json")]
 mod probe {
-    use crate::postcss::engine::PostCss;
-    use crate::postcss::grammar::Pattern;
-    use crate::test_support::probe::{answer_cases, lexer};
+    use crate::{
+        postcss::{engine::PostCss, grammar::Pattern},
+        test_support::probe::{answer_cases, lexer},
+    };
 
     /// Answers the cases of `oracle/onig.ts` with PostCSS's matchers (see
     /// [`answer_cases`]). The text of a case is the start of a document.

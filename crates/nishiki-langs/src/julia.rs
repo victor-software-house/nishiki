@@ -24,11 +24,13 @@ pub(crate) use engine::Scratch;
 use memchr::memmem;
 pub(crate) use scope::NAMES;
 
-use crate::arena::Arena;
-use crate::language::{Context, Halt, Line, Stopped};
-use crate::limits::Finished;
-use crate::rules;
-use crate::scratch::Scratches;
+use crate::{
+    arena::Arena,
+    language::{Context, Halt, Line, Stopped},
+    limits::Finished,
+    rules,
+    scratch::Scratches,
+};
 
 /// Julia's buffers in the highlighter's scratch.
 /// The first Julia line allocates them.

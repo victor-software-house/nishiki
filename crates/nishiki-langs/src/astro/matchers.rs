@@ -8,12 +8,16 @@
 //! Where a quantifier could give characters back, the doc comment shows why it
 //! cannot matter.
 
-use super::engine::Lexer;
-use super::grammar::{Pattern, Rule};
-use crate::bytes;
-use crate::classes::{is_alnum, is_alpha, is_word};
-use crate::html_words::{ENTITIES, EVENT_HANDLERS};
-use crate::rules::Chars;
+use super::{
+    engine::Lexer,
+    grammar::{Pattern, Rule},
+};
+use crate::{
+    bytes,
+    classes::{is_alnum, is_alpha, is_word},
+    html_words::{ENTITIES, EVENT_HANDLERS},
+    rules::Chars,
+};
 
 /// The void elements of `tags-void`, in the grammar's order.
 /// No name is a prefix of another, so the first that matches is the one the

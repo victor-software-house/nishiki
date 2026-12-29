@@ -7,9 +7,8 @@
 //! expression.
 //! The rest backtracks as Oniguruma does.
 
-use super::super::engine::Lexer;
 use super::types::{Shape, Ty};
-use crate::rules::Chars;
+use crate::{csharp::engine::Lexer, rules::Chars};
 
 /// The first characters of the six declaration keywords that
 /// a property's negative lookahead looks for.

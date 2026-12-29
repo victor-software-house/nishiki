@@ -1,11 +1,13 @@
 //! Types: annotations, generics, object and function types.
 
-use super::Dialect;
-use super::bytes::{Bytes, COMMENT_START, DIGIT, NAME_START, STRING_START};
-use super::lexer::Lexer;
-use super::look::Annotation;
-use super::scope::S;
-use super::state::Rule;
+use super::{
+    Dialect,
+    bytes::{Bytes, COMMENT_START, DIGIT, NAME_START, STRING_START},
+    lexer::Lexer,
+    look::Annotation,
+    scope::S,
+    state::Rule,
+};
 
 const T_COMMENT: u32 = 1 << 0;
 const T_STRING: u32 = 1 << 1;
@@ -193,31 +195,30 @@ impl<const D: u8> Lexer<'_, D> {
     }
 
     fn type_operators(&mut self, p: usize) -> Option<usize> {
-        if let Some(r) = self.typeof_operator(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.type_infer(p) {
-            return Some(r);
-        }
-        let b = self.byte(p);
-        if b == b'&' || b == b'|' {
-            let j = self.ws(p + 1);
-            let rule =
-                if self.byte(j) == b'{' { Rule::TypeOperatorObject } else { Rule::TypeOperator };
-            return self.open_token(rule, p, p + 1, &[S::KeywordOperatorType]);
-        }
-        if let Some(e) = self.keyword(p, "keyof") {
-            return self.token_rule(p, e, S::KeywordOperatorExpressionKeyof);
-        }
-        if b == b':' || b == b'?' {
-            return self.token_rule(p, p + 1, S::KeywordOperatorTernary);
-        }
-        if let Some(e) = self.keyword(p, "import")
-            && self.byte(self.ws(e)) == b'('
-        {
-            return self.token_rule(p, e, S::KeywordOperatorExpressionImport);
-        }
-        None
+        self.typeof_operator(p)
+            .or_else(|| self.type_infer(p))
+            .or_else(|| {
+                let b = self.byte(p);
+                if b == b'&' || b == b'|' {
+                    let j = self.ws(p + 1);
+                    let rule = if self.byte(j) == b'{' {
+                        Rule::TypeOperatorObject
+                    } else {
+                        Rule::TypeOperator
+                    };
+                    self.open_token(rule, p, p + 1, &[S::KeywordOperatorType])
+                } else if let Some(e) = self.keyword(p, "keyof") {
+                    self.token_rule(p, e, S::KeywordOperatorExpressionKeyof)
+                } else if b == b':' || b == b'?' {
+                    self.token_rule(p, p + 1, S::KeywordOperatorTernary)
+                } else if let Some(e) = self.keyword(p, "import")
+                    && self.byte(self.ws(e)) == b'('
+                {
+                    self.token_rule(p, e, S::KeywordOperatorExpressionImport)
+                } else {
+                    None
+                }
+            })
     }
 
     /// `infer T` and `infer T extends`.
@@ -228,13 +229,10 @@ impl<const D: u8> Lexer<'_, D> {
     fn type_infer(&mut self, p: usize) -> Option<usize> {
         let e = self.keyword_of(p, &["infer"])?;
         let j = self.ws(e);
-        if j == e {
-            return None;
-        }
-        let n = self.ident(j)?;
-        if !self.keyword_after(n) {
-            return None;
-        }
+        let n = (j > e)
+            .then(|| self.ident(j))
+            .flatten()
+            .filter(|&n| self.keyword_after(n))?;
         self.flush(p);
         let meta = S::MetaTypeInfer;
         self.capture(Rule::Top, p, e, &[meta, S::KeywordOperatorExpressionInfer]);
@@ -249,9 +247,10 @@ impl<const D: u8> Lexer<'_, D> {
                 m + "extends".len(),
                 &[meta, S::KeywordOperatorExpressionExtends],
             );
-            return Some(m + "extends".len());
+            Some(m + "extends".len())
+        } else {
+            Some(n)
         }
-        Some(n)
     }
 
     fn type_conditional(&mut self, p: usize) -> Option<usize> {
@@ -434,20 +433,18 @@ impl<const D: u8> Lexer<'_, D> {
     #[cold]
     #[inline(never)]
     pub(crate) fn generic_attribute_rules(&mut self, p: usize) -> Option<usize> {
-        if !cfg!(feature = "lang-vue") || D != Dialect::TYPESCRIPT {
-            return None;
-        }
-        if let Some(r) = self.comment(p) {
-            return Some(r);
-        }
-        if let Some(e) = self.keyword_of(p, &["extends", "in", "out"]) {
-            return self.token_rule(p, e, S::StorageModifier);
-        }
-        self.type_(p)
+        (cfg!(feature = "lang-vue") && D == Dialect::TYPESCRIPT).then_some(())?;
+        self.comment(p)
+            .or_else(|| {
+                self.keyword_of(p, &["extends", "in", "out"])
+                    .and_then(|e| self.token_rule(p, e, S::StorageModifier))
+            })
+            .or_else(|| self.type_(p))
             .or_else(|| self.punctuation_comma(p))
             .or_else(|| {
                 (self.byte(p) == b'=' && self.byte(p + 1) != b'>')
-                    .then(|| self.token_rule(p, p + 1, S::KeywordOperatorAssignment))?
+                    .then(|| self.token_rule(p, p + 1, S::KeywordOperatorAssignment))
+                    .flatten()
             })
     }
 
@@ -525,10 +522,7 @@ impl<const D: u8> Lexer<'_, D> {
             rest = Some((j, j + 3));
             j = self.ws(j + 3);
         }
-        if matches!(self.prev_char(j), Some(':' | '=')) {
-            return None;
-        }
-        if !self.keyword_before(j) {
+        if matches!(self.prev_char(j), Some(':' | '=')) || !self.keyword_before(j) {
             return None;
         }
         let (name_end, this) = if let Some(e) = self.keyword(j, "this") {
@@ -536,10 +530,7 @@ impl<const D: u8> Lexer<'_, D> {
         } else {
             (self.ident(j)?, false)
         };
-        if !self.keyword_after(name_end) {
-            return None;
-        }
-        let mut k = self.ws(name_end);
+        let mut k = self.keyword_after(name_end).then(|| self.ws(name_end))?;
         let opt = (self.byte(k) == b'?').then(|| {
             let at = k;
             k += 1;
@@ -624,9 +615,7 @@ impl<const D: u8> Lexer<'_, D> {
     /// a name that starts with `asserts` is not one, and `asserts x` is
     /// tried after it.
     fn type_predicate_operator(&mut self, p: usize) -> Option<usize> {
-        if !self.keyword_before(p) {
-            return None;
-        }
+        self.keyword_before(p).then_some(())?;
         let mut j = p;
         let mut asserts = None;
         if let Some(e) = self.keyword(p, "asserts") {
@@ -679,14 +668,15 @@ impl<const D: u8> Lexer<'_, D> {
                         &[S::VariableParameter]
                     },
                 );
-                return Some(name_end);
+                Some(name_end)
+            } else {
+                self.token_rule(p, e, S::KeywordOperatorTypeAsserts)
             }
-            return self.token_rule(p, e, S::KeywordOperatorTypeAsserts);
+        } else if let Some(e) = self.keyword(p, "is") {
+            self.token_rule(p, e, S::KeywordOperatorExpressionIs)
+        } else {
+            None
         }
-        if let Some(e) = self.keyword(p, "is") {
-            return self.token_rule(p, e, S::KeywordOperatorExpressionIs);
-        }
-        None
     }
 
     /// `this` or a name, with the keyword guard after it.

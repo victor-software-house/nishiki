@@ -1,6 +1,10 @@
-use crate::Language;
-use crate::test_support::leaves::{LeafRow, leaf_in, merge_by_leaf};
-use crate::test_support::rows;
+use crate::{
+    Language,
+    test_support::{
+        leaves::{LeafRow, leaf_in, merge_by_leaf},
+        rows,
+    },
+};
 
 fn lex(line: &str) -> LeafRow {
     merge_by_leaf(rows::lex(Language::ObjectiveC, line)).remove(0)
@@ -47,9 +51,10 @@ fn a_directive_name_repeats_its_word() {
 
 #[cfg(feature = "json")]
 mod probe {
-    use crate::objective_c::engine::ObjectiveC;
-    use crate::objective_c::grammar::Rx;
-    use crate::test_support::probe::{answer_cases, lexer};
+    use crate::{
+        objective_c::{engine::ObjectiveC, grammar::Rx},
+        test_support::probe::{answer_cases, lexer},
+    };
 
     /// Answers the cases of `oracle/onig.ts` with Objective-C's matchers (see
     /// [`answer_cases`]).

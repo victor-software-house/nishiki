@@ -1,8 +1,10 @@
 //! The patterns that are a word, an operator or a punctuation mark.
 
-use super::engine::{Lexer, WordLists};
-use super::scope::S;
-use super::wordset;
+use super::{
+    engine::{Lexer, WordLists},
+    scope::S,
+    wordset,
+};
 use crate::scope::scopes;
 
 impl Lexer<'_> {

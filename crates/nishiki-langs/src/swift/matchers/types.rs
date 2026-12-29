@@ -6,9 +6,8 @@ mod nominal;
 
 use std::cell::Cell;
 
-use super::super::engine::Lexer;
 use super::names::{Ident, is_op_ascii};
-use crate::rules::Chars;
+use crate::{rules::Chars, swift::engine::Lexer};
 
 /// What the matchers of this file remember about a line.
 #[derive(Debug, Default)]

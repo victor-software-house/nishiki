@@ -2,8 +2,7 @@
 
 use memchr::memchr;
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{rules::Chars, scala::engine::Lexer};
 
 /// The Scaladoc tags that `@(return|see|…)\b` lists, in its order.
 const DOC_TAGS: &[&[u8]] = &[

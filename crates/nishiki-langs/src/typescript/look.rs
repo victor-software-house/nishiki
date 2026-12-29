@@ -506,40 +506,31 @@ impl<const D: u8> Lexer<'_, D> {
             return false;
         }
         let j = self.ws(i + 1);
-        if self.byte(j) == b'<' {
-            return true;
-        }
-        if self.byte(j) == b'(' {
+        let paren_function = self.byte(j) == b'(' && {
             let k = self.ws(j + 1);
-            if self.byte(k) == b')' || self.starts(k, "...") {
-                return true;
-            }
-            let mut e = k;
-            while self.alnum_at(e) {
-                e += self.char_len(e);
-            }
-            if e > k {
-                let m = self.ws(e);
-                if matches!(self.byte(m), b',' | b':' | b'=' | b'?')
-                    || (self.byte(m) == b')' && self.starts(self.ws(m + 1), "=>"))
-                {
-                    return true;
+            self.byte(k) == b')' || self.starts(k, "...") || {
+                let mut e = k;
+                while self.alnum_at(e) {
+                    e += self.char_len(e);
+                }
+                e > k && {
+                    let m = self.ws(e);
+                    matches!(self.byte(m), b',' | b':' | b'=' | b'?')
+                        || (self.byte(m) == b')' && self.starts(self.ws(m + 1), "=>"))
                 }
             }
-        }
-        if self.starts(j, "Function")
-            && self.keyword_before(j)
-            && self.keyword_after(j + "Function".len())
-        {
-            return true;
-        }
-        if self.function_open_ahead(j) {
-            return true;
-        }
-        match forms {
-            Annotation::FunctionType => false,
-            Annotation::OrValue => self.type_then_function_value(j),
-        }
+        };
+        let is_function_type = self.byte(j) == b'<'
+            || paren_function
+            || (self.starts(j, "Function")
+                && self.keyword_before(j)
+                && self.keyword_after(j + "Function".len()))
+            || self.function_open_ahead(j);
+        is_function_type
+            || match forms {
+                Annotation::FunctionType => false,
+                Annotation::OrValue => self.type_then_function_value(j),
+            }
     }
 
     /// `(=>|\(…\)|<[^<>]*>|[^(),<=>])+=\s*FUNCTION`.

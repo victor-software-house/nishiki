@@ -1,10 +1,11 @@
 //! A grammar of `tests/engine/grammars/`, as the writers and checks read it.
 
-use std::fs;
-use std::path::Path;
+use std::{fs, path::Path};
 
-use nishiki::unstable::grammar::{Repository, RuleId, UnlinkedGrammar, UnlinkedRule, unlinked};
-use nishiki::{Grammar, GrammarError};
+use nishiki::{
+    Grammar, GrammarError,
+    unstable::grammar::{Repository, RuleId, UnlinkedGrammar, UnlinkedRule, unlinked},
+};
 
 use crate::error::Error;
 
@@ -115,7 +116,11 @@ impl Source {
         self.grammar
             .rules
             .get(id)
-            .ok_or_else(|| Error::Shape(format!("{}: no rule {id}", self.name)))
+            .ok_or_else(|| Error::GrammarShape {
+                language: self.name.to_owned(),
+                subject: id.to_string(),
+                detail: "missing rule",
+            })
     }
 
     /// The rule of the grammar's top-level repository named `key`.
@@ -132,7 +137,11 @@ impl Source {
         let repository = rule
             .repository
             .as_ref()
-            .ok_or_else(|| Error::Shape(format!("{}: no repository holds {key}", self.name)))?;
+            .ok_or_else(|| Error::GrammarShape {
+                language: self.name.to_owned(),
+                subject: key.to_owned(),
+                detail: "no repository holds entry",
+            })?;
         self.entry_in(repository, key)
     }
 
@@ -147,7 +156,11 @@ impl Source {
             .binary_search_by(|(name, _)| (**name).cmp(key))
             .ok()
             .and_then(|index| repository.get(index))
-            .ok_or_else(|| Error::Shape(format!("{}: no repository entry {key}", self.name)))?;
+            .ok_or_else(|| Error::GrammarShape {
+                language: self.name.to_owned(),
+                subject: key.to_owned(),
+                detail: "missing repository entry",
+            })?;
         self.rule(*id)
     }
 
@@ -160,7 +173,11 @@ impl Source {
         let id = rule
             .patterns
             .get(index)
-            .ok_or_else(|| Error::Shape(format!("{}: no pattern {index}", self.name)))?;
+            .ok_or_else(|| Error::GrammarShape {
+                language: self.name.to_owned(),
+                subject: index.to_string(),
+                detail: "missing pattern",
+            })?;
         self.rule(*id)
     }
 
@@ -185,11 +202,12 @@ impl Source {
         }
         match found.as_slice() {
             [rule] => Ok(*rule),
-            rules => Err(Error::Shape(format!(
-                "{}: {} patterns named {name}",
-                self.name,
-                rules.len()
-            ))),
+            rules => Err(Error::BoundsExceeded {
+                context: format!("{}: {name}", self.name),
+                what: "expected one pattern",
+                actual: rules.len(),
+                limit: 1,
+            }),
         }
     }
 
@@ -198,7 +216,11 @@ impl Source {
         rule.matched
             .as_deref()
             .or(rule.begin.as_deref())
-            .ok_or_else(|| Error::Shape(format!("{}: a rule with no match or begin", self.name)))
+            .ok_or_else(|| Error::GrammarShape {
+                language: self.name.to_owned(),
+                subject: String::new(),
+                detail: "a rule with no match or begin",
+            })
     }
 }
 

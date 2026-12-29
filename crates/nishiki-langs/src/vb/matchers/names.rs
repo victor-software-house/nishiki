@@ -1,9 +1,7 @@
 //! Names: the lazy `[7A-Z_a-z][0-9A-Z_a-z]*?\b` of the grammar, and the
 //! patterns built on it.
 
-use super::super::engine::Lexer;
-use crate::case_fold;
-use crate::rules::Chars;
+use crate::{case_fold, rules::Chars, vb::engine::Lexer};
 
 /// Which characters a name's class takes.
 #[derive(Clone, Copy)]

@@ -2,8 +2,10 @@
 
 use std::mem;
 
-use nishiki_textmate::__internal::regex::{Context, Programs, Regex, Scratch};
-use nishiki_textmate::__internal::table::{Grammar, NONE};
+use nishiki_textmate::__internal::{
+    regex::{Context, Programs, Regex, Scratch},
+    table::{Grammar, NONE},
+};
 
 use super::Line;
 

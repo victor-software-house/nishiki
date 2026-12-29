@@ -1,8 +1,6 @@
 //! Matchers for Swift compiler-control statements.
 
-use crate::classes::is_letter;
-use crate::rules::Chars;
-use crate::swift::engine::Lexer;
+use crate::{classes::is_letter, rules::Chars, swift::engine::Lexer};
 
 /// Which `#if` a compiler-control head reads: any condition, or the literal
 /// `false`.
@@ -70,23 +68,13 @@ impl Lexer<'_> {
     /// The word is `\w+` whole, because a listed word that is a prefix of it
     /// leaves a word character where `\s*\)` must continue.
     fn condition_call(&mut self, p: usize, name: &[u8], words: &[&[u8]]) -> Option<usize> {
-        if !self.boundary(p) {
-            return None;
-        }
-        let word = self.lit(p, name)?;
+        let word = self.boundary(p).then(|| self.lit(p, name)).flatten()?;
         let open = self.spaces(word);
-        if self.at(open) != b'(' {
-            return None;
-        }
-        let arg = self.spaces(open + 1);
+        let arg = (self.at(open) == b'(').then(|| self.spaces(open + 1))?;
         let e = self.word_run(arg);
-        if e == arg {
-            return None;
-        }
-        let close = self.spaces(e);
-        if self.at(close) != b')' {
-            return None;
-        }
+        let close = (e > arg)
+            .then(|| self.spaces(e))
+            .filter(|&close| self.at(close) == b')')?;
         self.capture(1, p, word);
         self.capture(2, open, open + 1);
         if words.contains(&self.text(arg, e)) {
@@ -203,27 +191,23 @@ impl Lexer<'_> {
     /// `\b(canImport)\s*(\()([_\p{L}][_\p{L}\p{N}\p{M}]*)(\))`, for
     /// `CompilerControlAt1At4`.
     pub(in crate::swift) fn rx_compiler_control_at_1_at_4(&mut self, p: usize) -> Option<usize> {
-        if !self.boundary(p) {
-            return None;
-        }
-        let word = self.lit(p, b"canImport")?;
+        let word = self
+            .boundary(p)
+            .then(|| self.lit(p, b"canImport"))
+            .flatten()?;
         let open = self.spaces(word);
-        if self.at(open) != b'(' {
-            return None;
-        }
-        let (c, next) = self.char_at(open + 1)?;
-        if !(c == '_' || is_letter(c)) {
-            return None;
-        }
+        let (_, next) = (self.at(open) == b'(')
+            .then(|| self.char_at(open + 1))
+            .flatten()
+            .filter(|&(c, _)| c == '_' || is_letter(c))?;
         let name_end = self.ident_tail_end(next);
-        if self.at(name_end) != b')' {
-            return None;
-        }
-        self.capture(1, p, word);
-        self.capture(2, open, open + 1);
-        self.capture(3, open + 1, name_end);
-        self.capture(4, name_end, name_end + 1);
-        Some(name_end + 1)
+        (self.at(name_end) == b')').then(|| {
+            self.capture(1, p, word);
+            self.capture(2, open, open + 1);
+            self.capture(3, open + 1, name_end);
+            self.capture(4, name_end, name_end + 1);
+            name_end + 1
+        })
     }
 
     /// `\b(targetEnvironment)\s*(\()`, for `CompilerControlAt1At5`.

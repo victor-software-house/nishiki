@@ -1,8 +1,6 @@
 //! Enum declarations.
 
-use super::lexer::Lexer;
-use super::scope::S;
-use super::state::Rule;
+use super::{lexer::Lexer, scope::S, state::Rule};
 
 impl<const D: u8> Lexer<'_, D> {
     #[expect(
@@ -53,16 +51,15 @@ impl<const D: u8> Lexer<'_, D> {
 
     pub(crate) fn enum_body_rules(&mut self, p: usize) -> Option<usize> {
         if let Some(r) = self.comment(p) {
-            return Some(r);
-        }
-        if self.id_start(p) {
+            Some(r)
+        } else if self.id_start(p) {
             let e = self.ident(p)?;
-            return self.open_token(Rule::EnumMember, p, e, &[S::VariableOtherEnummember]);
+            self.open_token(Rule::EnumMember, p, e, &[S::VariableOtherEnummember])
+        } else if self.enum_key_ahead(p) {
+            self.open_empty(Rule::EnumKey, p)
+        } else {
+            self.punctuation_comma(p)
         }
-        if self.enum_key_ahead(p) {
-            return self.open_empty(Rule::EnumKey, p);
-        }
-        self.punctuation_comma(p)
     }
 
     /// `(?=(STR|`…`|\[…]+))`.

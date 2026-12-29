@@ -17,8 +17,10 @@ use std::mem;
 
 use memchr::memchr;
 
-use super::stops::{Opener, Step, Stops};
-use super::titles::{Shut, Titles};
+use super::{
+    stops::{Opener, Step, Stops},
+    titles::{Shut, Titles},
+};
 
 /// A delimiter whose runs open and close a span.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -366,12 +368,13 @@ impl Table {
             line_end,
         } = open;
         let index = self.runs.partition_point(|run| run.start <= p);
-        let Some(&opener) = index.checked_sub(1).and_then(|at| self.runs.get(at)) else {
+        let Some(&opener) = index
+            .checked_sub(1)
+            .and_then(|at| self.runs.get(at))
+            .filter(|opener| p < opener.end() && opener.end() <= line_end)
+        else {
             return (None, 1);
         };
-        if p >= opener.end() || opener.end() > line_end {
-            return (None, 1);
-        }
         let first_want = widest.min(opener.end() - p);
         let mut lookups = 1;
         let mut found = None;
@@ -388,11 +391,12 @@ impl Table {
             let Some(&run) = self.runs.get(later) else {
                 break;
             };
-            if run.end() < line_end {
+            let end = run.end();
+            if end < line_end {
                 found = Some(Span {
                     open_len: run.len,
                     close: run.start,
-                    end: run.end(),
+                    end,
                 });
                 break;
             }
@@ -400,10 +404,11 @@ impl Table {
             want = run.len - 1;
         }
         let cut = self.runs.partition_point(|run| run.start < line_end);
-        let Some(reach) = cut.checked_sub(1).filter(|&at| at >= index) else {
-            return (found, lookups);
-        };
-        let Some(&run) = self.runs.get(reach) else {
+        let Some((reach, &run)) = cut
+            .checked_sub(1)
+            .filter(|&at| at >= index)
+            .and_then(|reach| self.runs.get(reach).map(|run| (reach, run)))
+        else {
             return (found, lookups);
         };
         let len = line_end - run.start;
@@ -414,22 +419,24 @@ impl Table {
             || !at.eligible(run.start)
             || !at.closes(run.start, line_end)
         {
-            return (found, lookups);
+            (found, lookups)
+        } else {
+            let between = self.runs.get(index..reach).unwrap_or_default();
+            lookups += between.len();
+            if between
+                .iter()
+                .any(|earlier| earlier.eligible && earlier.len == len)
+            {
+                (found, lookups)
+            } else {
+                let span = Span {
+                    open_len: len,
+                    close: run.start,
+                    end: line_end,
+                };
+                (Some(span), lookups)
+            }
         }
-        let between = self.runs.get(index..reach).unwrap_or_default();
-        lookups += between.len();
-        if between
-            .iter()
-            .any(|earlier| earlier.eligible && earlier.len == len)
-        {
-            return (found, lookups);
-        }
-        let span = Span {
-            open_len: len,
-            close: run.start,
-            end: line_end,
-        };
-        (Some(span), lookups)
     }
 }
 

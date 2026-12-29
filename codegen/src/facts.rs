@@ -5,8 +5,7 @@
 //! A code point is spelled in hex, as `00AA`, and a range of them as
 //! `0660..0669`.
 
-use std::fs;
-use std::path::Path;
+use std::{fs, path::Path};
 
 use serde_json::Value;
 
@@ -31,7 +30,11 @@ pub(crate) fn array<'a>(path: &str, value: &'a Value, key: &str) -> Result<&'a [
         .get(key)
         .and_then(Value::as_array)
         .map(Vec::as_slice)
-        .ok_or_else(|| Error::Shape(format!("{path}: no array {key}")))
+        .ok_or_else(|| Error::FactEntry {
+            path: path.to_owned(),
+            key: key.to_owned(),
+            detail: "missing array",
+        })
 }
 
 /// The ranges that `values` spell.
@@ -56,13 +59,18 @@ pub(crate) fn points(path: &str, values: &[Value]) -> Result<Vec<u32>, Error> {
 
 /// The text of `value`, which a facts file contains as a string.
 pub(crate) fn string<'a>(path: &str, value: &'a Value) -> Result<&'a str, Error> {
-    value
-        .as_str()
-        .ok_or_else(|| Error::Shape(format!("{path}: {value} is not a string")))
+    value.as_str().ok_or_else(|| Error::FactEntry {
+        path: path.to_owned(),
+        key: value.to_string(),
+        detail: "expected string",
+    })
 }
 
 /// The code point that `hex` spells.
 fn point(path: &str, hex: &str) -> Result<u32, Error> {
-    u32::from_str_radix(hex, 16)
-        .map_err(|error| Error::Shape(format!("{path}: {hex} is not a hex code point: {error}")))
+    u32::from_str_radix(hex, 16).map_err(|source| Error::ParseInt {
+        context: path.to_owned(),
+        value: hex.to_owned(),
+        source,
+    })
 }

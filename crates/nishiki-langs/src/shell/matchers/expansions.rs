@@ -1,10 +1,14 @@
 //! Comments, operators, variables, strings, numbers and redirections.
 
 use super::{is_blank, is_unquoted};
-use crate::scope::{Scopes, scopes};
-use crate::shell::engine::{DynName, Lexer};
-use crate::shell::scope::S;
-use crate::shell::state::Rule;
+use crate::{
+    scope::{Scopes, scopes},
+    shell::{
+        engine::{DynName, Lexer},
+        scope::S,
+        state::Rule,
+    },
+};
 
 const NUMERIC_HEX: Scopes<S> = scopes![S::ConstantNumeric, S::ConstantNumericHex];
 const NUMERIC_OCTAL: Scopes<S> = scopes![S::ConstantNumeric, S::ConstantNumericOctal];
@@ -654,18 +658,14 @@ impl Lexer<'_> {
             }
         }
         if live(d, b'>') && live(d + 1, b'>') && free(d + 2) {
-            return Some(d + 2);
+            Some(d + 2)
+        } else if (live(d, b'<') || live(d, b'>')) && free(d + 1) {
+            Some(d + 1)
+        } else if live(d, b'<') && (live(d + 1, b'&') || live(d + 1, b'>')) && free(d + 2) {
+            Some(d + 2)
+        } else {
+            None
         }
-        if (live(d, b'<') || live(d, b'>')) && free(d + 1) {
-            return Some(d + 1);
-        }
-        if live(d, b'<') && live(d + 1, b'&') && free(d + 2) {
-            return Some(d + 2);
-        }
-        if live(d, b'<') && live(d + 1, b'>') && free(d + 2) {
-            return Some(d + 2);
-        }
-        None
     }
 
     /// `[<>]\(`

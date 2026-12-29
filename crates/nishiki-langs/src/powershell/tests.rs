@@ -1,8 +1,10 @@
 use indoc::indoc;
 use rstest::rstest;
 
-use crate::Language;
-use crate::test_support::rows::{self, Row};
+use crate::{
+    Language,
+    test_support::rows::{self, Row},
+};
 
 fn lex(text: &str) -> Vec<Row> {
     rows::lex(Language::PowerShell, text)
@@ -68,6 +70,10 @@ fn a_hashtable_names_its_keys_and_numbers() {
 }
 
 #[test]
+#[expect(
+    clippy::literal_string_with_formatting_args,
+    reason = "PowerShell variable fixture"
+)]
 fn a_string_interpolates_variables_and_substatements() {
     let text = r#""Hello $Name and $($x.a) `n ${env:Path}" -f 1"#;
     let rows = lex(text);

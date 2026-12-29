@@ -25,10 +25,13 @@ use rules::Line as RulesLine;
 pub(crate) use scope::NAMES;
 use scope::S;
 
-use crate::arena::{Arena, ROOT};
-use crate::language::{Context, Line};
-use crate::limits::{Finished, Limit, LineReport, Steps};
-use crate::{Token, tag};
+use crate::{
+    Token,
+    arena::{Arena, ROOT},
+    language::{Context, Line},
+    limits::{Finished, Limit, Steps},
+    tag,
+};
 
 /// The high byte that marks a frame as one of the diff lexer's.
 const TAG: u16 = tag::DIFF;
@@ -65,17 +68,11 @@ pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished 
     let steps = Steps::new(cx.limits, bytes.len() - start);
     let text = RulesLine::new(bytes, &steps);
     let mut pos = start;
-    let mut emit = Emit {
-        arena: cx.arena,
-        out: cx.out,
-        report: cx.report,
-        base,
-        pos,
-    };
+    let mut emit = Emit { cx, base, pos };
     let mut hit = if start == 0 { text.at_start() } else { None };
     while pos < bytes.len() {
         if steps.exhausted() {
-            emit.report.record(Limit::Work);
+            emit.cx.report.record(Limit::Work);
             break;
         }
         let Some(found) = hit.take().or_else(|| text.header_to_inline(pos)) else {
@@ -93,28 +90,28 @@ pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished 
 }
 
 /// Appends tokens from a position to a line's end.
-struct Emit<'a> {
-    arena: &'a mut Arena,
-    out: &'a mut Vec<Token>,
-    report: &'a mut LineReport,
+struct Emit<'a, 'b> {
+    cx: &'a mut Context<'b>,
     /// The scope stack of text no rule matched.
     base: u32,
     /// The end of the last token.
     pos: usize,
 }
 
-impl Emit<'_> {
+impl Emit<'_, '_> {
     /// Emits the bytes up to `to` with the base stack and `leaf` on top.
     fn tok(&mut self, to: usize, leaf: &[S]) {
         if to <= self.pos {
             return;
         }
-        let stack = self.arena.path(
+        let stack = self.cx.arena.path(
             self.base,
             leaf.iter().map(|scope| scope.scope()),
-            self.report,
+            self.cx.report,
         );
-        self.out.push(Token::from_parts(to, Stack::from_raw(stack)));
+        self.cx
+            .out
+            .push(Token::from_parts(to, Stack::from_raw(stack)));
         self.pos = to;
     }
 

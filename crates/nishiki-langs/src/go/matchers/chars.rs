@@ -4,9 +4,7 @@
 
 use memchr::memchr;
 
-use super::super::engine::Lexer;
-use crate::classes;
-use crate::rules::Chars;
+use crate::{classes, go::engine::Lexer, rules::Chars};
 
 impl Lexer<'_> {
     /// Forgets the remembered runs when the end of the text has moved since

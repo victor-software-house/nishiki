@@ -19,10 +19,12 @@ mod numbers;
 mod operators;
 mod strings;
 
-use super::chars::{is_ident_rest, is_ident_start};
-use super::classes::{IDENT_REST_ASCII, IDENT_START_ASCII};
-use super::engine::Lexer;
-use super::grammar::Pattern;
+use super::{
+    chars::{is_ident_rest, is_ident_start},
+    classes::{IDENT_REST_ASCII, IDENT_START_ASCII},
+    engine::Lexer,
+    grammar::Pattern,
+};
 use crate::rules::Chars;
 
 /// Whether ASCII byte `b` is in the class whose ASCII characters are the

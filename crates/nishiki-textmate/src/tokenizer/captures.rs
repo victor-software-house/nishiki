@@ -5,13 +5,14 @@
 
 use std::mem;
 
-use nishiki_core::__internal::scope::Scope;
-use nishiki_core::Limit;
+use nishiki_core::{__internal::scope::Scope, Limit};
 
-use super::frames::{Frame, NEW};
-use super::hand_off::Part;
-use super::step::Entry;
-use super::{DocStart, GroupSpans, Handing, Tokenizer, Whole};
+use super::{
+    DocStart, GroupSpans, Handing, Tokenizer, Whole,
+    frames::{Frame, NEW},
+    hand_off::Part,
+    step::Entry,
+};
 use crate::table::{Capture, DYNAMIC_NAME, NONE};
 
 /// Hard stack-safety ceiling on nested capture retokenization on a single line.

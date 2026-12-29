@@ -3,11 +3,8 @@
 
 use memchr::{memchr, memchr2, memchr3};
 
-use super::lexer::Lexer;
-use super::scope::S;
-use super::state::Rule;
-use crate::classes::digit_width;
-use crate::utf8;
+use super::{lexer::Lexer, scope::S, state::Rule};
+use crate::{classes::digit_width, utf8};
 
 impl Lexer<'_> {
     // Rules that open a context or a single-line comment.

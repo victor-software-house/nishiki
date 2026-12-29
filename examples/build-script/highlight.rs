@@ -1,8 +1,7 @@
 //! Highlighting shared by both programs: each token of standard input with
 //! its innermost scope, one token a line.
 
-use std::error::Error;
-use std::io::Write;
+use std::{error::Error, io::Write};
 
 #[cfg(test)]
 use indoc::indoc;

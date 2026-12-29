@@ -63,12 +63,14 @@ fn bundled_long_tail_grammars_match_shiki_scopes_on_all_nine_groups() {
 }
 
 fn verify_case(case: &Value) {
-    let Some(lang) = case.get("lang").and_then(Value::as_str) else {
-        assert!(case.get("lang").is_some(), "missing lang");
-        return;
-    };
-    let Some(lines) = case.get("lines").and_then(Value::as_array) else {
-        assert!(case.get("lines").is_some(), "missing lines for `{lang}`");
+    let (Some(lang), Some(lines)) = (
+        case.get("lang").and_then(Value::as_str),
+        case.get("lines").and_then(Value::as_array),
+    ) else {
+        assert!(
+            case.get("lang").is_some() && case.get("lines").is_some(),
+            "missing lang or lines"
+        );
         return;
     };
     let Some((root, set)) = grammars::load(lang) else {

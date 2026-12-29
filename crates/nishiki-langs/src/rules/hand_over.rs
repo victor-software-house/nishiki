@@ -4,19 +4,22 @@
 //! hands the remaining line to that language up to its halts.
 //! Once the embedded language stops, the outer grammar resumes from there.
 
-use std::mem;
-use std::ops::ControlFlow;
+use std::{mem, ops::ControlFlow};
 
 use nishiki_core::Stack;
 
-use super::embed::{Embedding, Embeds, EndText, Stop};
-use super::lexer::with_carried;
-use super::{Deferrals, Grammar, Lexer, Scratch, Text};
-use crate::Token;
-use crate::arena::Arena;
-use crate::language::{Context, Halt, Halts, Line, Parts, Places, StopReason, Stopped, cut_tokens};
-use crate::limits::{Finished, Limit, Steps};
-use crate::scratch::Scratches;
+use super::{
+    Deferrals, Grammar, Lexer, Scratch,
+    embed::{Embedding, Embeds, EndText, Stop},
+    lexer::with_carried,
+};
+use crate::{
+    Token,
+    arena::Arena,
+    language::{Context, Halt, Halts, Line, Parts, Places, StopReason, Stopped, cut_tokens},
+    limits::{Finished, Limit, Steps},
+    scratch::Scratches,
+};
 
 /// Lexes the capture groups that the last run of the grammar deferred
 /// ([`Grammar::defers_nested`]).
@@ -75,14 +78,6 @@ fn lex_deferred<G: Embeds>(
         );
         let part = Line::new(line.text.get(..group.to).unwrap_or(line.text), group.from);
         let finished = if let Some(embedded) = group.embedded {
-            let embedding = Embedding {
-                at: group.from,
-                anchored: embedded.anchored,
-                language: group.language,
-                state: 0,
-                base: group.base,
-                parent: embedded.parent,
-            };
             let saved_resume = scratch(part_cx.scratch).take_resume();
             let (finished, _) = hand_over::<G>(
                 &mut part_cx,
@@ -90,7 +85,7 @@ fn lex_deferred<G: Embeds>(
                 scratch,
                 None,
                 Finished::unspent(embedded.state),
-                embedding,
+                embedded.embedding,
             );
             scratch(part_cx.scratch).restore_resume(saved_resume);
             finished
@@ -268,10 +263,10 @@ pub(super) fn hand_over<G: Embeds>(
             ControlFlow::Continue(resumed) => resumed,
             ControlFlow::Break(end) => break (end, None),
         };
-        let text = Text {
-            bytes: line.text.as_bytes(),
+        let resumed = Line {
+            text: line.text,
             start: at,
-            anchored: embedding.anchored && at == embedding.at,
+            embedded: embedding.anchored && at == embedding.at,
             anchored_at_root: false,
         };
         let parts = Parts {
@@ -282,7 +277,7 @@ pub(super) fn hand_over<G: Embeds>(
         };
         let lexer = Lexer::with_steps(
             parts,
-            text,
+            resumed,
             state,
             scratch(&mut *cx.scratch),
             steps.fork(cx.limits),
@@ -466,10 +461,10 @@ fn own_starts<G: Embeds>(
     (state, at): (u32, usize),
     mut starts: Vec<usize>,
 ) -> Vec<usize> {
-    let text = Text {
-        bytes: line.text.as_bytes(),
+    let part = Line {
+        text: line.text,
         start: at,
-        anchored: true,
+        embedded: true,
         anchored_at_root: false,
     };
     let parts = Parts {
@@ -480,7 +475,7 @@ fn own_starts<G: Embeds>(
     };
     let found = Lexer::with_steps(
         parts,
-        text,
+        part,
         state,
         scratch(&mut *cx.scratch),
         steps.fork(cx.limits),

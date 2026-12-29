@@ -1,7 +1,6 @@
 //! Numbers.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{dart::engine::Lexer, rules::Chars};
 
 /// Whether `b` is in `[0-9_]`.
 fn is_digit_or_underscore(b: u8) -> bool {
@@ -32,15 +31,14 @@ impl Lexer<'_> {
             }
         }
         if self.at(p).is_ascii_digit() {
-            return self.decimal(p);
-        }
-        if self.at(p) == b'.' && self.at(p + 1).is_ascii_digit() {
+            self.decimal(p)
+        } else if self.at(p) == b'.' && self.at(p + 1).is_ascii_digit() {
             let end = self.skip(p + 2, is_digit_or_underscore);
-            return self
-                .exponent(end)
-                .or_else(|| self.number_ends(end).then_some(end));
+            self.exponent(end)
+                .or_else(|| self.number_ends(end).then_some(end))
+        } else {
+            None
         }
-        None
     }
 
     /// `[0-9][0-9_]*\.?[0-9_]*` with the optional exponent and the `\b(?!\$)`
@@ -51,19 +49,18 @@ impl Lexer<'_> {
     /// Then the integer part is tried without the `.`.
     fn decimal(&self, p: usize) -> Option<usize> {
         let int = self.skip(p + 1, is_digit_or_underscore);
-        if self.at(int) == b'.' {
-            let fraction = self.skip(int + 1, is_digit_or_underscore);
-            if let Some(end) = self.exponent(fraction) {
-                return Some(end);
-            }
-            if self.number_ends(fraction) {
-                return Some(fraction);
-            }
-            if fraction > int + 1 && self.number_ends(int + 1) {
-                return Some(int + 1);
-            }
-        }
-        self.exponent(int)
+        let with_dot = (self.at(int) == b'.')
+            .then(|| {
+                let fraction = self.skip(int + 1, is_digit_or_underscore);
+                self.exponent(fraction)
+                    .or_else(|| self.number_ends(fraction).then_some(fraction))
+                    .or_else(|| {
+                        (fraction > int + 1 && self.number_ends(int + 1)).then_some(int + 1)
+                    })
+            })
+            .flatten();
+        with_dot
+            .or_else(|| self.exponent(int))
             .or_else(|| self.number_ends(int).then_some(int))
     }
 

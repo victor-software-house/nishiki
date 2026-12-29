@@ -1,19 +1,22 @@
 //! The per-line loop, `while` checks, match dispatch, and capture groups.
 
-use super::super::block;
-use super::super::captures::{Captures, NESTING};
-#[cfg(feature = "lang-html-derivative")]
-use super::super::html;
-use super::super::rules::{self, Capture, List, Pattern};
-use super::super::state::Container;
-use super::super::text::Cx;
-use super::embed::embeds;
 #[cfg(feature = "lang-vue")]
 use super::vue::{VueLine, vue_body_line};
-use super::{Frame, Hit, Lexer, Rule};
+use super::{Frame, Hit, Lexer, Rule, embed::embeds};
 #[cfg(feature = "lang-vue")]
 use crate::Language;
-use crate::limits::Limit;
+#[cfg(feature = "lang-html-derivative")]
+use crate::markdown::html;
+use crate::{
+    limits::Limit,
+    markdown::{
+        block,
+        captures::{Captures, NESTING},
+        rules::{self, Capture, List, Pattern},
+        state::Container,
+        text::Cx,
+    },
+};
 
 impl Lexer<'_> {
     /// Runs the `while` rule of each open container, outermost first. The
@@ -45,7 +48,7 @@ impl Lexer<'_> {
                 Container::Body(Language::Vue) => {
                     match vue_body_line(
                         &cx,
-                        self.arena,
+                        self.parts.arena,
                         &mut self.frames,
                         &mut self.anchor,
                         index,
@@ -118,23 +121,23 @@ impl Lexer<'_> {
     /// the line has spent its work.
     pub(super) fn step(&mut self, captures: &mut Captures) -> bool {
         if self.facts.steps.step() {
-            self.report.record(Limit::Work);
+            self.parts.report.record(Limit::Work);
             return false;
         }
         let from = (self.pos, self.frames.len());
         if self.frames.last().is_some_and(|frame| embeds(frame.rule)) && self.embedded() {
-            return false;
+            false
+        } else if let Some(hit) = self.find(captures) {
+            self.apply(&hit, captures);
+            debug_assert!(
+                (self.pos, self.frames.len()) != from,
+                "the Markdown lexer made no progress at byte {}",
+                from.0
+            );
+            true
+        } else {
+            false
         }
-        let Some(hit) = self.find(captures) else {
-            return false;
-        };
-        self.apply(&hit, captures);
-        debug_assert!(
-            (self.pos, self.frames.len()) != from,
-            "the Markdown lexer made no progress at byte {}",
-            from.0
-        );
-        true
     }
 
     /// Applies a match: closes, opens or scopes.
@@ -215,7 +218,7 @@ impl Lexer<'_> {
     /// called it keeps its groups.
     fn subrun(&mut self, list: List, start: usize, end: usize, node: u32) {
         if self.at_depth_limit() {
-            self.report.record(Limit::Depth);
+            self.parts.report.record(Limit::Depth);
             self.emit(end, node);
             return;
         }

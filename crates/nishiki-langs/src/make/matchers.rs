@@ -9,13 +9,16 @@ use std::str;
 
 use memchr::memchr;
 
-use super::engine::{CaptureName, Hit, Lexer};
-use super::rules::Pattern;
-use super::scope::{BUILTINS, FUNCTIONS, S, SPECIAL_TARGETS};
-use super::state::Rule;
-use crate::classes;
-use crate::classes::is_ascii_space;
-use crate::utf8::char_len;
+use super::{
+    engine::{CaptureName, Hit, Lexer},
+    rules::Pattern,
+    scope::{BUILTINS, FUNCTIONS, S, SPECIAL_TARGETS},
+    state::Rule,
+};
+use crate::{
+    classes::{self, is_ascii_space},
+    utf8::char_len,
+};
 
 /// The text a `(` or `{` opens: the byte that closes it.
 fn closer(open: u8) -> u8 {
@@ -434,9 +437,7 @@ impl Lexer<'_> {
     /// The last place that works therefore wins.
     /// One pass keeps it, with nothing collected.
     fn define(&self, p: usize) -> Option<Hit> {
-        if p != 0 {
-            return None;
-        }
+        (p == 0).then_some(())?;
         let lead = self.spaces(0);
         let mut over = None;
         let mut at = lead;
@@ -444,15 +445,9 @@ impl Lexer<'_> {
             over = Some((lead, lead + 8));
             at = self.spaces(lead + 8);
         }
-        if !self.starts(at, b"define") {
-            return None;
-        }
-        let define_end = at + 6;
+        let define_end = self.starts(at, b"define").then_some(at + 6)?;
         let name = self.spaces(define_end);
-        let name_end = self.word_end(name);
-        if name_end == name {
-            return None;
-        }
+        let name_end = Some(self.word_end(name)).filter(|&e| e > name)?;
         let at_stop = |stop: usize| {
             let width = self.operator(stop, Operators::Define);
             if width > 0 && self.space_w(stop + width) > 0 {
@@ -483,24 +478,30 @@ impl Lexer<'_> {
     /// With [`Operators::Variable`], it also takes `!=`, and `=` not after one
     /// of `?:+!`.
     fn operator(&self, i: usize, operators: Operators) -> usize {
-        if operators == Operators::Variable {
-            if self.at(i) == b'=' && !matches!(self.prev(i), Some(b'?' | b':' | b'+' | b'!')) {
-                return 1;
+        match operators {
+            Operators::Variable => {
+                if self.at(i) == b'=' && !matches!(self.prev(i), Some(b'?' | b':' | b'+' | b'!')) {
+                    1
+                } else if self.s.get(i + 1) == Some(&b'=')
+                    && matches!(self.s.get(i), Some(b'?' | b':' | b'+' | b'!'))
+                {
+                    2
+                } else {
+                    0
+                }
             }
-            if self.s.get(i + 1) == Some(&b'=')
-                && matches!(self.s.get(i), Some(b'?' | b':' | b'+' | b'!'))
-            {
-                return 2;
+            Operators::Define => {
+                if self.at(i) == b'=' {
+                    1
+                } else if self.s.get(i + 1) == Some(&b'=')
+                    && matches!(self.s.get(i), Some(b'?' | b':' | b'+'))
+                {
+                    2
+                } else {
+                    0
+                }
             }
-            return 0;
         }
-        if self.at(i) == b'=' {
-            return 1;
-        }
-        if self.s.get(i + 1) == Some(&b'=') && matches!(self.s.get(i), Some(b'?' | b':' | b'+')) {
-            return 2;
-        }
-        0
     }
 
     /// `^\s*(ifeq|ifneq|ifdef|ifndef)(?=\s)`

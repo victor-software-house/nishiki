@@ -2,8 +2,7 @@
 
 use memchr::{memchr, memmem};
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{dart::engine::Lexer, rules::Chars};
 
 impl Lexer<'_> {
     /// `((//).*)$`: a line comment, group 1 to the end of the line.
@@ -85,18 +84,15 @@ impl Lexer<'_> {
     /// A blank then follows, and the blanks after it reach the `/` instead of a
     /// fence.
     pub(super) fn block_code_line(&self, p: usize) -> Option<usize> {
-        if p != 0 {
-            return None;
-        }
-        let star = self.doc_star(p)?;
+        let star = (p == 0).then(|| self.doc_star(p)).flatten()?;
         let end = self.space_end(star);
         if self.starts(end, b"```") {
-            return None;
+            None
+        } else if self.at(end) != b'/' {
+            Some(end)
+        } else {
+            (end > star).then(|| self.char_start_before(end))
         }
-        if self.at(end) != b'/' {
-            return Some(end);
-        }
-        (end > star).then(|| self.char_start_before(end))
     }
 
     /// `(\[.*?])`: a reference in brackets, to the first `]`.

@@ -1,9 +1,7 @@
 //! The character classes, escapes and names the grammar's expressions are
 //! built from.
 
-use super::super::engine::Lexer;
-use crate::case_fold;
-use crate::rules::Chars;
+use crate::{case_fold, less::engine::Lexer, rules::Chars};
 
 /// A character class of the grammar's names.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

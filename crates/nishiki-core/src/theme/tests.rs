@@ -322,6 +322,7 @@ fn cloning_a_theme_allocates_nothing() {
 fn baked_table(owned: &Theme, id: u64, name: &'static str) -> &'static StaticTheme {
     let mut pool = StringPool::new();
     let baked = owned.bake(&mut pool).unwrap();
+    let [nodes_end, rules_end, parents_end] = baked.section_ends();
     let strings: &'static str = Box::leak(pool.as_str().to_owned().into_boxed_str());
     let bytes: &'static [u8] = Box::leak(baked.bytes.into_boxed_slice());
     Box::leak(Box::new(StaticTheme {
@@ -332,9 +333,9 @@ fn baked_table(owned: &Theme, id: u64, name: &'static str) -> &'static StaticThe
         keys: baked.keys,
         strings,
         bytes,
-        nodes_end: baked.nodes_end,
-        rules_end: baked.rules_end,
-        parents_end: baked.parents_end,
+        nodes_end,
+        rules_end,
+        parents_end,
     }))
 }
 
@@ -362,11 +363,8 @@ fn sample_dark() -> (Theme, &'static StaticTheme) {
 #[test]
 fn a_baked_static_theme_loads_with_zero_allocations() {
     let (owned, static_table) = sample_dark();
-    assert_eq!(
-        nishiki_alloc_count::count(|| Theme::from_static(static_table)),
-        0
-    );
-    let static_theme = Theme::from_static(static_table);
+    assert_eq!(nishiki_alloc_count::count(|| from_static(static_table)), 0);
+    let static_theme = from_static(static_table);
     assert_eq!(static_theme.name(), Some("sample-dark"));
     assert_eq!(static_theme.color_scheme(), ColorScheme::Dark);
     assert_eq!(static_theme.defaults(), owned.defaults());
@@ -379,7 +377,7 @@ fn baking_a_static_theme_returns_error() {
     let (_, static_table) = sample_dark();
     let mut pool = StringPool::new();
     assert_eq!(
-        Theme::from_static(static_table).bake(&mut pool).err(),
+        from_static(static_table).bake(&mut pool).err(),
         Some(BakeError::AlreadyStatic)
     );
 }
@@ -394,7 +392,7 @@ fn baking_a_static_theme_returns_error() {
 #[case(&["strings.unmatched", "source.rust"])]
 fn baked_static_theme_matches_owned_theme_with_zero_allocations(#[case] stack: &[&str]) {
     let (owned, static_table) = sample_dark();
-    let static_theme = Theme::from_static(static_table);
+    let static_theme = from_static(static_table);
     let want = owned.style(stack.iter().copied());
     let mut got = owned.defaults();
     let allocs = nishiki_alloc_count::count(|| {
@@ -443,7 +441,7 @@ fn malformed_static_theme_never_panics() {
         rules_end: 0,
         parents_end: 0,
     };
-    let theme = Theme::from_static(&EMPTY);
+    let theme = from_static(&EMPTY);
     assert_eq!(theme.name(), None);
     assert_eq!(
         theme.style(["string.quoted", "source.rust"]),
@@ -484,7 +482,7 @@ fn explain_reports_winning_selectors_for_owned_and_baked_themes(
                 rule("source.rust keyword.control", "#79b8ff"),
             ]),
     );
-    let baked = Theme::from_static(baked_table(&owned, 42, "explain-test"));
+    let baked = from_static(baked_table(&owned, 42, "explain-test"));
     assert_explained(&owned, scopes, selector);
     assert_explained(&baked, scopes, selector);
 }

@@ -8,10 +8,12 @@ mod parameters;
 
 pub(super) use classes::Static;
 
-use super::super::engine::Lexer;
 use super::is_qualified;
-use crate::php_family::matchers::{Spaces, is_name};
-use crate::rules::Chars;
+use crate::{
+    php::engine::Lexer,
+    php_family::matchers::{Spaces, is_name},
+    rules::Chars,
+};
 
 /// How `$` counts after a name.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

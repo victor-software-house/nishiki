@@ -1,9 +1,10 @@
 //! Pattern lists, closing rules and container scopes for Markdown containers.
 
-use super::super::scope::S;
-use super::super::state::Container;
 use super::{End, List, Pattern};
-use crate::Language;
+use crate::{
+    Language,
+    markdown::{scope::S, state::Container},
+};
 
 const BLOCK: &[Pattern] = &[
     Pattern::FrontMatter,

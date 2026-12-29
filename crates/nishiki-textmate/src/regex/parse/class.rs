@@ -1,7 +1,7 @@
 //! Bracketed classes, POSIX sets, nested classes, and character ranges.
 
-use super::super::ast::{Class, Member, Polarity, builtin, property_named};
 use super::{Parser, Result, err};
+use crate::regex::ast::{Class, Member, Polarity, builtin, property_named};
 
 impl Parser {
     pub(super) fn class(&mut self) -> Result<Class> {

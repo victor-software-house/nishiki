@@ -10,9 +10,8 @@
 //! - 7: the closing quote;
 //! - 8: the rest of the line, which the grammar lexes again as Perl.
 
-use super::super::engine::Lexer;
 use super::{Label, Quote, Tilde};
-use crate::rules::Chars;
+use crate::{perl::engine::Lexer, rules::Chars};
 
 /// ``["'),;`]``: a byte a bare label stops at, besides `\s`.
 fn ends_bare(b: u8) -> bool {

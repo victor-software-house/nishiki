@@ -4,8 +4,10 @@
 //! split-string flags, inline `VAR=VAL` environment assignments, and versioned
 //! interpreter binaries (`python3.12`, `ruby3.3`, `php8.3`, `lua5.4`).
 
-use crate::lookup::{canonical_id, find_ci, scope_of};
-use crate::{Detection, DetectionSource};
+use crate::{
+    Detection, DetectionSource,
+    lookup::{canonical_id, find_ci, scope_of},
+};
 
 /// Sorted lowercase interpreter binary names mapped to canonical Shiki ids.
 pub(crate) const INTERPRETERS: &[(&str, &str)] = &[

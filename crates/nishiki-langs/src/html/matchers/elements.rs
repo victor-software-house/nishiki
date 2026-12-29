@@ -2,13 +2,19 @@
 
 use memchr::memchr;
 
-use super::super::engine::{Hit, Lexer, Pattern};
-use super::super::state::{self, Category, ElementClass, Flavor, Namespace, Rule, TagRule};
-use super::super::words;
-use super::contains;
-use super::tags::{MAX_NAME, Side, TagName, lowered};
-use crate::classes::is_word;
-use crate::utf8;
+use super::{
+    contains,
+    tags::{MAX_NAME, Side, TagName, lowered},
+};
+use crate::{
+    classes::is_word,
+    html::{
+        engine::{Hit, Lexer, Pattern},
+        state::{self, Category, ElementClass, Flavor, Namespace, Rule, TagRule},
+        words,
+    },
+    utf8,
+};
 
 impl Lexer<'_> {
     /// The end of `(([^"'>]|"[^"]*"|'[^']*')*)` from `from`, where
@@ -113,19 +119,17 @@ impl Lexer<'_> {
         let top = self.top();
         let element = ElementClass::from_bits(state::carried_bits(top.carried));
         if self.g(p) && self.char_before(p) != Some('>') {
-            return Some(Hit::new(Pattern::Zero(Rule::ElementStart), p, p));
+            Some(Hit::new(Pattern::Zero(Rule::ElementStart), p, p))
+        } else if self.at(p) != b'<' {
+            None
+        } else if self.starts(p, b"<!--") {
+            Some(Hit::new(Pattern::Comment, p, p + 4))
+        } else if self.starts(p, b"<![CDATA[") {
+            Some(Hit::new(Pattern::Cdata, p, p + 9))
+        } else {
+            self.child_element(p, element.namespace)
+                .or_else(|| self.invalid_tag(p, TagRule::Unrecognized))
         }
-        if self.at(p) != b'<' {
-            return None;
-        }
-        if self.starts(p, b"<!--") {
-            return Some(Hit::new(Pattern::Comment, p, p + 4));
-        }
-        if self.starts(p, b"<![CDATA[") {
-            return Some(Hit::new(Pattern::Cdata, p, p + 9));
-        }
-        self.child_element(p, element.namespace)
-            .or_else(|| self.invalid_tag(p, TagRule::Unrecognized))
     }
 
     /// An element inside an `svg` or `math` element, from the namespace's

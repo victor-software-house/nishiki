@@ -23,9 +23,11 @@
     )))
 )]
 
-pub use nishiki_core::__internal::arena::Arena;
-pub use nishiki_core::__internal::classes::{is_space, is_word};
-pub use nishiki_core::__internal::scope::{Keyed, Scope, Scopes};
+pub use nishiki_core::__internal::{
+    arena::Arena,
+    classes::{is_space, is_word},
+    scope::{Keyed, Scope, Scopes},
+};
 #[cfg(feature = "_embedding")]
 pub use nishiki_langs::unstable::Deferrals;
 pub use nishiki_langs::unstable::{

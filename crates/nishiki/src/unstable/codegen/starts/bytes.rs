@@ -47,7 +47,7 @@ impl Bytes {
     pub(super) fn has(self, b: u8) -> bool {
         self.0
             .get(usize::from(b >> 6))
-            .is_some_and(|word| word >> (b & 63) & 1 == 1)
+            .is_some_and(|word| (word >> (b & 63)) & 1 == 1)
     }
 
     /// The bytes in either set.
@@ -124,8 +124,9 @@ impl Analysis {
     /// Whether a match of the piece that starts inside a word is impossible or
     /// can start earlier.
     pub(super) fn safe_in_word(&self) -> bool {
-        self.safe
-            .unwrap_or(self.kept.out_of_words || self.set.intersect(Bytes::ascii_word()).is_none())
+        self.safe.unwrap_or_else(|| {
+            self.kept.out_of_words || self.set.intersect(Bytes::ascii_word()).is_none()
+        })
     }
 
     /// Whether the piece can match empty only where a condition applies, beside

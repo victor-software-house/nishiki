@@ -1,16 +1,20 @@
-use std::collections::{BTreeMap, BTreeSet};
-use std::path::Path;
-use std::{env, fs, iter};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    env, fs, iter,
+    path::Path,
+};
 
 use indoc::indoc;
 use regex_automata::meta::Regex as MetaRegex;
 use regex_syntax::hir::Hir;
 use rstest::rstest;
 
-use super::ast::{Node, orbit};
-use super::folds::{MULTI, UNFOLD};
-use super::parse::{self, Dialect, parse};
-use super::{Context, Programs, Regex, Scratch, Sketch, ast};
+use super::{
+    Context, Programs, Regex, Scratch, Sketch,
+    ast::{self, Node, orbit},
+    folds::{MULTI, UNFOLD},
+    parse::{self, Dialect, parse},
+};
 
 /// Representative lines containing non-ASCII characters across UTF-8 lead
 /// bytes.

@@ -1,8 +1,7 @@
 //! The names of the package, import and export rules.
 
-use super::super::engine::Lexer;
 use super::names::is_upper_start;
-use crate::rules::Chars;
+use crate::{rules::Chars, scala::engine::Lexer};
 
 /// How much white space follows `given`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

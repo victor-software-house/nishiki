@@ -1,31 +1,32 @@
 //! Shared rule-table and `words.rs` generator for the PHP family
 //! (`php`, `blade`, and `hack`).
 
-use std::collections::HashMap;
-use std::fs;
-use std::path::Path;
+use std::{collections::HashMap, fs, path::Path};
 
 use indoc::indoc;
-use nishiki::unstable::codegen::flatten::flatten;
-use nishiki::unstable::codegen::starts::BackrefStart;
-use nishiki::unstable::codegen::tables::{Rule, RuleTables, Tables};
+use nishiki::unstable::codegen::{
+    flatten::flatten,
+    starts::BackrefStart,
+    tables::{Rule, RuleTables, Tables},
+};
 use serde_json::{Map, Value, json};
 
-use super::php_words;
-use super::php_words::{WordTableSpec, plan_word_tables};
-use super::php_words_emit::{extra_after_patterns, words_file};
-use super::specs::{BASE_EMIT, JSON_PROBE_CFG};
-use crate::File;
-use crate::emit::{
-    EmbedSpec, Embeds, EmitSpec, GrammarExtras, NestedCaptures, RuleOrder, ScopeFormat,
-    ScopeNaming, grammar_file_with, scope_file,
+use super::{
+    php_words::{self, WordTableSpec, plan_word_tables},
+    php_words_emit::{extra_after_patterns, words_file},
+    specs::{BASE_EMIT, JSON_PROBE_CFG},
 };
-use crate::error::Error;
-use crate::languages::blade::BLADE;
-use crate::languages::hack::HACK;
-use crate::languages::php::PHP;
-use crate::licences::{ensure_shippable, test_data_grammars};
-use crate::source::Source;
+use crate::{
+    File,
+    emit::{
+        EmbedSpec, Embeds, EmitSpec, GrammarExtras, NestedCaptures, RuleOrder, ScopeFormat,
+        ScopeNaming, grammar_file_with, scope_file,
+    },
+    error::Error,
+    languages::{blade::BLADE, hack::HACK, php::PHP},
+    licences::{ensure_shippable, test_data_grammars},
+    source::Source,
+};
 
 /// Header import injected into PHP-family `grammar.rs` files.
 const END_HEADER: &str = indoc!(
@@ -312,8 +313,10 @@ fn prepare(
         path: path.clone(),
         source,
     })?;
-    let mut json: Value = serde_json::from_str(&raw)
-        .map_err(|err| Error::Shape(format!("{}: {err}", path.display())))?;
+    let mut json: Value = serde_json::from_str(&raw).map_err(|source| Error::Json {
+        path: path.clone(),
+        source,
+    })?;
     match spec.preprocess {
         Preprocess::None => {}
         Preprocess::Blade => preprocess_blade(&mut json)?,
@@ -328,8 +331,10 @@ fn prepare(
     } else {
         None
     };
-    let text = serde_json::to_string(&json)
-        .map_err(|err| Error::Shape(format!("{}: {err}", spec.tables.language)))?;
+    let text = serde_json::to_string(&json).map_err(|source| Error::Json {
+        path: path.clone(),
+        source,
+    })?;
     let source = Source::parse(spec.tables.grammar, &text)
         .map_err(|source| Error::Grammar { path, source })?;
     let grammar_scope = source.scope().to_owned();
@@ -344,7 +349,11 @@ fn prepare(
             .iter()
             .find(|r| r.id == "Root")
             .map(|r| r.patterns.clone())
-            .ok_or_else(|| Error::Shape(format!("{}: missing Root rule", spec.tables.language)))?;
+            .ok_or_else(|| Error::GrammarShape {
+                language: spec.tables.language.to_owned(),
+                subject: "Root".to_owned(),
+                detail: "missing Root rule",
+            })?;
         tables.rules.push(Rule {
             id: html_rule.to_owned(),
             name: Vec::new(),
@@ -429,7 +438,11 @@ fn rewrite_blade_heredocs(repo: &mut Map<String, Value>, key: &str) -> Result<()
         .get_mut(key)
         .and_then(|v| v.get_mut("patterns"))
         .and_then(Value::as_array_mut)
-        .ok_or_else(|| Error::Shape(format!("blade: missing repository.{key}.patterns")))?;
+        .ok_or_else(|| Error::GrammarShape {
+            language: "blade".to_owned(),
+            subject: key.to_owned(),
+            detail: "missing repository patterns",
+        })?;
     for node in patterns {
         let is_blade = node
             .get("begin")
@@ -441,12 +454,18 @@ fn rewrite_blade_heredocs(repo: &mut Map<String, Value>, key: &str) -> Result<()
         let inner = node
             .get_mut("patterns")
             .and_then(Value::as_array_mut)
-            .ok_or_else(|| Error::Shape(format!("blade: {key} BLADE rule has no patterns")))?;
+            .ok_or_else(|| Error::GrammarShape {
+                language: "blade".to_owned(),
+                subject: key.to_owned(),
+                detail: "BLADE rule has no patterns",
+            })?;
         let html_idx = inner
             .iter()
             .position(|p| p.get("include").and_then(Value::as_str) == Some("text.html.basic"))
-            .ok_or_else(|| {
-                Error::Shape(format!("blade: {key} BLADE rule has no text.html.basic"))
+            .ok_or_else(|| Error::GrammarShape {
+                language: "blade".to_owned(),
+                subject: key.to_owned(),
+                detail: "BLADE rule has no text.html.basic",
             })?;
         inner.truncate(html_idx);
         inner.push(json!({ "include": "text.html.php.blade" }));
@@ -493,21 +512,21 @@ fn build_end_halts(
             let end_regex = rule
                 .end
                 .map_or("", |idx| tables.patterns[idx].regex.as_str());
-            let label = heredoc_end_label(end_regex).ok_or_else(|| {
-                Error::Shape(format!(
-                    "{}: {}: embedding rule end is not a label ({end_regex})",
-                    spec.tables.language, rule.id
-                ))
+            let label = heredoc_end_label(end_regex).ok_or_else(|| Error::GrammarShape {
+                language: spec.tables.language.to_owned(),
+                subject: rule.id.clone(),
+                detail: "embedding rule end is not a label",
             })?;
             if rule.id.starts_with("HeredocInterior") {
                 format!(r#"End::Heredoc(b"{label}")"#)
             } else if rule.id.starts_with("NowdocInterior") {
                 format!(r#"End::Nowdoc(b"{label}")"#)
             } else {
-                return Err(Error::Shape(format!(
-                    "{}: {}: embedding rule of unknown kind",
-                    spec.tables.language, rule.id
-                )));
+                return Err(Error::GrammarShape {
+                    language: spec.tables.language.to_owned(),
+                    subject: rule.id.clone(),
+                    detail: "embedding rule of unknown kind",
+                });
             }
         };
         map.insert(rule.id.clone(), expr);

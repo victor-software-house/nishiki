@@ -5,13 +5,16 @@ use std::collections::HashMap;
 
 use nishiki::{AnsiOptions, Language, Stability, Theme};
 
-use crate::catalog::find_scenario;
-use crate::highlight::resolve_theme;
-use crate::stream::chunker::{MAX_STREAM_BYTES, ScheduledChunk, build_schedule, clamp_utf8_prefix};
-use crate::stream::lane::{Emission, Frame, LaneState, Pace};
-use crate::stream::{
-    FlickerEventOut, LiveStepOut, StreamOpenRequest, StreamOpenResponse, StreamStepRequest,
-    build_ansi_options, parse_depth,
+use crate::{
+    catalog::find_scenario,
+    highlight::resolve_theme,
+    stream::{
+        FlickerEventOut, LiveStepOut, StreamOpenRequest, StreamOpenResponse, StreamStepRequest,
+        build_ansi_options,
+        chunker::{MAX_STREAM_BYTES, ScheduledChunk, build_schedule, clamp_utf8_prefix},
+        lane::{Emission, Frame, LaneState, Pace},
+        parse_depth,
+    },
 };
 
 /// Stateful dual-lane (`Fast` vs `ZeroFlicker`) streaming session.
@@ -200,25 +203,37 @@ impl LiveStreamSession {
         let sim_s = (self.current_ms / 1000.0).max(0.001);
 
         let frame = if dirty { Frame::Changed } else { Frame::Same };
+        let Self {
+            current_ms,
+            duration_ms,
+            cursor,
+            bytes_sent,
+            text,
+            fast,
+            zero,
+            lang: _,
+            theme: _,
+            opts: _,
+            cols: _,
+            rows: _,
+            schedule: _,
+            finished: _,
+        } = self;
 
         LiveStepOut {
             dirty,
             reset_terminal,
             reset_flickers: is_seek_back,
-            t_ms: self.current_ms,
-            total_duration_ms: self.duration_ms,
-            chunks: self.cursor,
+            t_ms: *current_ms,
+            total_duration_ms: *duration_ms,
+            chunks: *cursor,
             total_chunks,
-            bytes: self.bytes_sent,
-            total_bytes: self.text.len(),
-            done: self.cursor >= total_chunks && fast_stale == 0 && zero_stale == 0,
+            bytes: *bytes_sent,
+            total_bytes: text.len(),
+            done: *cursor >= total_chunks && fast_stale == 0 && zero_stale == 0,
             frame_lex_us: (frame_lex_us * 10.0).round() / 10.0,
-            fast: self
-                .fast
-                .live_view(frame, bytes_f, chunks_f, sim_s, fast_stale),
-            zero: self
-                .zero
-                .live_view(frame, bytes_f, chunks_f, sim_s, zero_stale),
+            fast: fast.live_view(frame, bytes_f, chunks_f, sim_s, fast_stale),
+            zero: zero.live_view(frame, bytes_f, chunks_f, sim_s, zero_stale),
             new_flickers,
         }
     }

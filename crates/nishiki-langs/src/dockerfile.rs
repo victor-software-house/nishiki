@@ -27,11 +27,14 @@ use rules::Line as RulesLine;
 pub(crate) use scope::NAMES;
 use scope::S;
 
-use crate::arena::{Arena, Frame, ROOT};
-use crate::language::{Context, Line};
-use crate::limits::{Finished, Limit, Limits, LineReport, Steps};
-use crate::utf8::char_len;
-use crate::{Token, tag};
+use crate::{
+    Token,
+    arena::{Arena, Frame, ROOT},
+    language::{Context, Line},
+    limits::{Finished, Limit, Steps},
+    tag,
+    utf8::char_len,
+};
 
 /// The high byte that marks a frame as one of the Dockerfile lexer's.
 const TAG: u16 = tag::DOCKERFILE;
@@ -90,10 +93,7 @@ pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished 
     let steps = Steps::new(cx.limits, bytes.len() - start);
     let frame = cx.arena.frame(state);
     let mut lexer = Lexer {
-        arena: cx.arena,
-        limits: cx.limits,
-        out: cx.out,
-        report: cx.report,
+        cx,
         bytes,
         state,
         frame,
@@ -102,11 +102,8 @@ pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished 
     lexer.run(start, steps)
 }
 
-struct Lexer<'a> {
-    arena: &'a mut Arena,
-    limits: &'a Limits,
-    out: &'a mut Vec<Token>,
-    report: &'a mut LineReport,
+struct Lexer<'a, 'b> {
+    cx: &'a mut Context<'b>,
     bytes: &'a [u8],
     state: u32,
     frame: Frame,
@@ -114,7 +111,7 @@ struct Lexer<'a> {
     pos: usize,
 }
 
-impl Lexer<'_> {
+impl Lexer<'_, '_> {
     fn run(&mut self, start: usize, steps: Steps) -> Finished {
         let len = self.bytes.len();
         let text = RulesLine::new(self.bytes, &steps);
@@ -129,7 +126,7 @@ impl Lexer<'_> {
         while pos < len {
             steps.spend(1);
             if steps.exhausted() {
-                self.report.record(Limit::Work);
+                self.cx.report.record(Limit::Work);
                 break;
             }
             let from = pos;
@@ -175,7 +172,7 @@ impl Lexer<'_> {
         }
         self.tok(at + 1, &[]);
         self.state = self.frame.parent;
-        self.frame = self.arena.frame(self.state);
+        self.frame = self.cx.arena.frame(self.state);
         at + 1
     }
 
@@ -196,8 +193,8 @@ impl Lexer<'_> {
     /// closed, and returns where scanning goes on.
     fn open(&mut self, at: usize, quote: u8) -> usize {
         let open = usize::try_from(self.frame.depth.saturating_sub(1)).unwrap_or(usize::MAX);
-        if self.limits.depth_reached(open) {
-            self.report.record(Limit::Depth);
+        if self.cx.limits.depth_reached(open) {
+            self.cx.report.record(Limit::Depth);
             return at + 1;
         }
         let (rule, scope) = if quote == b'"' {
@@ -205,16 +202,16 @@ impl Lexer<'_> {
         } else {
             (Rule::Single, S::Single)
         };
-        let stack = self.arena.child(self.frame.stack, scope.scope());
+        let stack = self.cx.arena.child(self.frame.stack, scope.scope());
         let Some(state) =
-            stack.and_then(|stack| self.arena.push(self.state, rule.code(), 0, stack))
+            stack.and_then(|stack| self.cx.arena.push(self.state, rule.code(), 0, stack))
         else {
-            self.report.record(Limit::Nodes);
+            self.cx.report.record(Limit::Nodes);
             return at + 1;
         };
         self.tok(at, &[]);
         self.state = state;
-        self.frame = self.arena.frame(state);
+        self.frame = self.cx.arena.frame(state);
         self.tok(at + 1, &[]);
         at + 1
     }
@@ -233,12 +230,14 @@ impl Lexer<'_> {
         if to <= self.pos {
             return;
         }
-        let stack = self.arena.path(
+        let stack = self.cx.arena.path(
             self.frame.stack,
             leaf.iter().map(|scope| scope.scope()),
-            self.report,
+            self.cx.report,
         );
-        self.out.push(Token::from_parts(to, Stack::from_raw(stack)));
+        self.cx
+            .out
+            .push(Token::from_parts(to, Stack::from_raw(stack)));
         self.pos = to;
     }
 }

@@ -1,9 +1,11 @@
 //! Matchers for Swift generic clauses, inheritance clauses, and type
 //! identifiers.
 
-use crate::classes::{is_digit, is_letter};
-use crate::rules::Chars;
-use crate::swift::engine::Lexer;
+use crate::{
+    classes::{is_digit, is_letter},
+    rules::Chars,
+    swift::engine::Lexer,
+};
 
 impl Lexer<'_> {
     /// `<`, for `DeclarationsGenericParameterClause`,
@@ -28,17 +30,16 @@ impl Lexer<'_> {
     ) -> Option<usize> {
         if let Some(end) = self.lit(p, b">") {
             self.capture(0, p, end);
-            return Some(end);
+            Some(end)
+        } else {
+            let (c, _) = (p < self.lim() && !self.at_in(p, b"&,:<=>`"))
+                .then(|| self.char_at(p))
+                .flatten()?;
+            (self.word_at(p).is_none() && !is_digit(c) && self.space_at(p) == 0).then(|| {
+                self.capture(0, p, p);
+                p
+            })
         }
-        if p >= self.lim() || self.at_in(p, b"&,:<=>`") {
-            return None;
-        }
-        let (c, _) = self.char_at(p)?;
-        if self.word_at(p).is_some() || is_digit(c) || self.space_at(p) > 0 {
-            return None;
-        }
-        self.capture(0, p, p);
-        Some(p)
     }
 
     /// `\b(where)\b\s*`, for `DeclarationsGenericWhereClause`.

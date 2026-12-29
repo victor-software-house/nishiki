@@ -1,7 +1,9 @@
 use indoc::indoc;
 
-use crate::Language;
-use crate::test_support::rows::{self, Row};
+use crate::{
+    Language,
+    test_support::rows::{self, Row},
+};
 
 fn lex(text: &str) -> Vec<Row> {
     rows::lex(Language::Asm, text)
@@ -129,9 +131,13 @@ fn nasm_macros_are_literal_names() {
 
 #[cfg(feature = "json")]
 mod probe {
-    use crate::asm::engine::Asm;
-    use crate::asm::grammar::{Answer, Rx};
-    use crate::test_support::probe::{answer_cases, lexer};
+    use crate::{
+        asm::{
+            engine::Asm,
+            grammar::{Answer, Rx},
+        },
+        test_support::probe::{answer_cases, lexer},
+    };
 
     /// Answers the cases of `oracle/onig.ts` with Assembly's matchers (see
     /// [`answer_cases`]).

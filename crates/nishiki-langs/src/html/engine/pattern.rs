@@ -1,11 +1,9 @@
 //! Match patterns, match hits, runtime scope parts, and HTML document
 //! variants.
 
-use super::super::blade::Blade;
-use super::super::erb::Erb;
-use super::super::state::Rule;
 #[cfg(feature = "lang-vue")]
-use super::super::vue::VuePattern;
+use crate::html::vue::VuePattern;
+use crate::html::{blade::Blade, erb::Erb, state::Rule};
 
 /// A piece of a scope name built at run time.
 #[derive(Clone, Copy)]

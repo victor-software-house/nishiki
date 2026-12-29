@@ -19,14 +19,17 @@ mod literals;
 mod symbols;
 mod types;
 
-use super::engine::Lexer;
-use super::grammar::Pattern;
-use crate::case_fold;
-use crate::classes::{is_digit, is_lower, is_symbol_or_punctuation, is_title_or_upper};
-use crate::haskell::matchers::decls::{DataForm, Operator};
-use crate::haskell::matchers::symbols::QuoteLetter;
-use crate::haskell::matchers::types::{Signature, Tick};
-use crate::rules::Chars;
+use super::{engine::Lexer, grammar::Pattern};
+use crate::{
+    case_fold,
+    classes::{is_digit, is_lower, is_symbol_or_punctuation, is_title_or_upper},
+    haskell::matchers::{
+        decls::{DataForm, Operator},
+        symbols::QuoteLetter,
+        types::{Signature, Tick},
+    },
+    rules::Chars,
+};
 
 /// `['_\p{Ll}\p{Lu}\p{Lt}\d]`: a character of a name after its first.
 fn is_name(c: char) -> bool {

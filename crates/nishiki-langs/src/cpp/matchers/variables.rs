@@ -4,12 +4,13 @@
 
 use std::iter;
 
-use super::super::engine::Lexer;
-use super::directives::Reference;
-use super::gaps::{Gap, GapForm};
-use super::heads::{Head, Pointer, Pointers, Shape, Storage};
-use super::qualified::Layout;
-use crate::rules::Chars;
+use super::{
+    directives::Reference,
+    gaps::{Gap, GapForm},
+    heads::{Head, Pointer, Pointers, Shape, Storage},
+    qualified::Layout,
+};
+use crate::{cpp::engine::Lexer, rules::Chars};
 
 /// The head of `NormalVariableDeclaration` and `NormalVariableAssignment`.
 const NORMAL: Shape = Shape {

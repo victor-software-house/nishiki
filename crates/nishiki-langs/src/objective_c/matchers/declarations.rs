@@ -2,8 +2,10 @@
 
 use memchr::memchr;
 
-use crate::objective_c::engine::ObjcMemory;
-use crate::rules::{Chars, Grammar, Lexer};
+use crate::{
+    objective_c::engine::ObjcMemory,
+    rules::{Chars, Grammar, Lexer},
+};
 
 /// What a closing parenthesis takes with it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -233,13 +235,13 @@ where
         if self.at(end) == b':' && end < self.lim() {
             self.capture(1, p, end + 1);
             self.capture(2, end, end + 1);
-            return Some(end + 1);
-        }
-        if self.at(end) == b']' && end < self.lim() {
+            Some(end + 1)
+        } else if self.at(end) == b']' && end < self.lim() {
             self.capture(1, p, end);
-            return Some(end);
+            Some(end)
+        } else {
+            None
         }
-        None
     }
 
     /// `\b\w+(?=:)`, a method parameter's label before its colon.

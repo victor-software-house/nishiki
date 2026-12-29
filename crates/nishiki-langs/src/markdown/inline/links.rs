@@ -2,10 +2,7 @@
 
 use memchr::memchr;
 
-use super::super::captures::Captures;
-use super::super::runs::Runs;
-use super::super::text::Cx;
-use super::super::titles::Shut;
+use crate::markdown::{captures::Captures, runs::Runs, text::Cx, titles::Shut};
 
 /// `(?<square>[^]\[\\]|\\.|\[\g<square>*+])*+`: the end of the label that
 /// starts at `i`, where the closing `]` is.

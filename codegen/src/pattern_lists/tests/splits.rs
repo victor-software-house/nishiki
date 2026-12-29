@@ -1,8 +1,10 @@
 //! Patterns named after a group, split into one per alternative.
 
 use indoc::indoc;
-use nishiki::unstable::codegen::GenerateError;
-use nishiki::unstable::codegen::tables::{Act, CaptureNames, RuleTables, Split};
+use nishiki::unstable::codegen::{
+    GenerateError,
+    tables::{Act, CaptureNames, RuleTables, Split},
+};
 use rstest::rstest;
 
 use super::{Failure, PLAIN, ids, regexes, tables, tried};

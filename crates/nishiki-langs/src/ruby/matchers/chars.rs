@@ -1,9 +1,11 @@
 //! The runs of characters Ruby's expressions are built from, on the shared
 //! character classes of [`Chars`].
 
-use super::super::engine::Lexer;
-use crate::classes;
-use crate::rules::{CachedRuns, Chars};
+use crate::{
+    classes,
+    ruby::engine::Lexer,
+    rules::{CachedRuns, Chars},
+};
 
 impl Lexer<'_> {
     /// Whether the byte at `p` of the text is in `class`.

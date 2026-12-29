@@ -1,13 +1,17 @@
 //! Vue embedded body lexers, halt predicates, and body scope mappings.
 
-use super::super::scope::S;
-use super::super::state::{self, Rule};
 use super::{Block, Lang, StringOf, string_quote};
-use crate::classes::is_space;
 #[cfg(feature = "lang-json")]
 use crate::json::Dialect as JsonDialect;
-use crate::typescript::Dialect;
-use crate::utf8;
+use crate::{
+    classes::is_space,
+    html::{
+        scope::S,
+        state::{self, Rule},
+    },
+    typescript::Dialect,
+    utf8,
+};
 
 /// The length of the `\s` character at `i` of `s`, or 0 where none stands.
 /// `\s` is Oniguruma's Unicode white space, such as U+00A0, as
@@ -171,19 +175,20 @@ fn lexed(lang: Lang) -> Option<Lexed> {
 
 /// The language of the body that `parent`, a rule with `carried`, opened.
 pub(in crate::html) fn body_lang(parent: Rule, carried: u32) -> Option<Lang> {
-    if parent == Rule::VueElement {
-        return match Block::from_bits(state::carried_bits(carried)) {
+    #[expect(
+        clippy::wildcard_enum_match_arm,
+        reason = "only four HTML rules open a typed Vue body"
+    )]
+    match parent {
+        Rule::VueElement => match Block::from_bits(state::carried_bits(carried)) {
             Block::Lang(lang) => Some(lang),
             Block::Template | Block::Script | Block::Style | Block::Other => None,
-        };
+        },
+        Rule::VueScriptStuff => Some(Lang::Js),
+        Rule::VueStyleStuff => Some(Lang::Css),
+        Rule::VueLangGroup => Some(Lang::from_bits(carried)),
+        _ => None,
     }
-    if parent == Rule::VueScriptStuff {
-        return Some(Lang::Js);
-    }
-    if parent == Rule::VueStyleStuff {
-        return Some(Lang::Css);
-    }
-    (parent == Rule::VueLangGroup).then(|| Lang::from_bits(carried))
 }
 
 /// What reads the text of `rule`, a Vue body, directive value or comment
@@ -195,40 +200,41 @@ pub(in crate::html) fn target(
     parent: Rule,
     carried: u32,
 ) -> (Option<Lexed>, Option<VueHalt>) {
-    if rule == Rule::VueExpression {
-        let halt: VueHalt =
-            if parent == Rule::VueExpressionString { quote_halt(carried) } else { bare_end };
-        return (Some(Lexed::Expression), Some(halt));
+    match (rule, parent) {
+        (Rule::VueExpression, _) => {
+            let halt: VueHalt =
+                if parent == Rule::VueExpressionString { quote_halt(carried) } else { bare_end };
+            (Some(Lexed::Expression), Some(halt))
+        }
+        (_, Rule::VueExpressionString) => {
+            let lexed = match StringOf::from_carried(carried) {
+                StringOf::Generic => Lexed::TypeParameters,
+                StringOf::Style => Lexed::StyleAttribute,
+                StringOf::Directive => Lexed::Expression,
+            };
+            (Some(lexed), Some(quote_halt(carried)))
+        }
+        #[cfg(feature = "lang-json")]
+        (_, Rule::VueCommentKeyValue) => (Some(Lexed::Json(JsonDialect::Json)), Some(comment_end)),
+        (Rule::VueBodyWhile, _) => (body_lang(parent, carried).and_then(lexed), None),
+        _ => {
+            let lang = body_lang(parent, carried);
+            let script_group = lang.is_some_and(|lang| {
+                matches!(lang, Lang::Ts | Lang::Tsx | Lang::Jsx | Lang::Coffee)
+            });
+            let halt: VueHalt = if parent == Rule::VueScriptStuff
+                || (parent == Rule::VueLangGroup && script_group)
+                || (parent == Rule::VueElement && lang.is_some_and(Lang::ends_at_script))
+            {
+                script_end
+            } else if parent == Rule::VueStyleStuff || parent == Rule::VueLangGroup {
+                style_end
+            } else {
+                body_end
+            };
+            (lang.and_then(lexed), Some(halt))
+        }
     }
-    if parent == Rule::VueExpressionString {
-        let lexed = match StringOf::from_carried(carried) {
-            StringOf::Generic => Lexed::TypeParameters,
-            StringOf::Style => Lexed::StyleAttribute,
-            StringOf::Directive => Lexed::Expression,
-        };
-        return (Some(lexed), Some(quote_halt(carried)));
-    }
-    #[cfg(feature = "lang-json")]
-    if parent == Rule::VueCommentKeyValue {
-        return (Some(Lexed::Json(JsonDialect::Json)), Some(comment_end));
-    }
-    let lang = body_lang(parent, carried);
-    if rule == Rule::VueBodyWhile {
-        return (lang.and_then(lexed), None);
-    }
-    let script_group =
-        lang.is_some_and(|lang| matches!(lang, Lang::Ts | Lang::Tsx | Lang::Jsx | Lang::Coffee));
-    let halt: VueHalt = if parent == Rule::VueScriptStuff
-        || (parent == Rule::VueLangGroup && script_group)
-        || (parent == Rule::VueElement && lang.is_some_and(Lang::ends_at_script))
-    {
-        script_end
-    } else if parent == Rule::VueStyleStuff || parent == Rule::VueLangGroup {
-        style_end
-    } else {
-        body_end
-    };
-    (lang.and_then(lexed), Some(halt))
 }
 
 /// Where a Vue body or directive value ends: a test of the text at a place.

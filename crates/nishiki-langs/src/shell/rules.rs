@@ -16,8 +16,7 @@ mod tables;
 
 pub(crate) use tables::rule_definition;
 
-use super::scope::S;
-use super::state::Rule;
+use super::{scope::S, state::Rule};
 use crate::scope::{Scopes, scopes};
 
 /// One pattern of the grammar.
@@ -384,8 +383,7 @@ impl RuleDefinition {
 
 #[cfg(test)]
 mod tests {
-    use super::rule_definition;
-    use super::starts::Start;
+    use super::{rule_definition, starts::Start};
     use crate::shell::state::Rule;
 
     #[test]

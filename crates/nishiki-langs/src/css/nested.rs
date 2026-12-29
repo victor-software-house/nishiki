@@ -1,10 +1,7 @@
 //! The capture groups that the grammar tokenizes with patterns of their own.
 
-use super::engine::CssLike;
-use super::grammar::Nested;
-use super::scope::S;
-use crate::rules::Lexer;
-use crate::scope::scopes;
+use super::{engine::CssLike, grammar::Nested, scope::S};
+use crate::{rules::Lexer, scope::scopes};
 
 #[cfg_attr(
     nishiki_unstable,

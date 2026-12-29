@@ -3,17 +3,21 @@
 
 #[cfg(any(feature = "lang-elixir", feature = "lang-lua"))]
 use super::CarriedState;
-use super::hand_over::{hand_over, settle_deferred};
-use super::{Grammar, Lexer, Scratch, Text};
-use crate::Language;
-use crate::arena::Arena;
+use super::{
+    Grammar, Lexer, Scratch,
+    hand_over::{hand_over, settle_deferred},
+};
 #[cfg(feature = "_halting-embedding")]
 use crate::language::Halts;
-use crate::language::{Context, Halt, Line, Stopped};
-use crate::limits::Finished;
 #[cfg(any(feature = "lang-elixir", feature = "lang-lua"))]
 use crate::limits::Steps;
-use crate::scratch::Scratches;
+use crate::{
+    Language,
+    arena::Arena,
+    language::{Context, Halt, Line, Stopped},
+    limits::Finished,
+    scratch::Scratches,
+};
 
 /// A halt without context.
 /// The patterns an embedding rule lists after the embedded grammar are one.
@@ -208,14 +212,8 @@ pub(crate) fn lex_embedding<G: Embeds>(
     if line.text.is_empty() {
         return Finished::unspent(state);
     }
-    let text = Text {
-        bytes: line.text.as_bytes(),
-        start: line.start,
-        anchored: line.embedded,
-        anchored_at_root: line.anchored_at_root,
-    };
     let (parts, buffers) = cx.parts();
-    let (first, embedding) = Lexer::new(parts, text, state, scratch(buffers)).run_embedding();
+    let (first, embedding) = Lexer::new(parts, line, state, scratch(buffers)).run_embedding();
     let first = settle_deferred(cx, line, scratch, first);
     embedding.map_or(first, |embedding| {
         hand_over::<G>(cx, line, scratch, None, first, embedding).0
@@ -277,14 +275,8 @@ fn lex_embedding_through<G: Embeds>(
     scratch: fn(&mut Scratches) -> &mut Scratch<G>,
     outer: Halts<'_>,
 ) -> (Finished, Option<Stopped>) {
-    let text = Text {
-        bytes: line.text.as_bytes(),
-        start: line.start,
-        anchored: line.embedded,
-        anchored_at_root: line.anchored_at_root,
-    };
     let (parts, buffers) = cx.parts();
-    let (first, stop) = Lexer::new(parts, text, state, scratch(buffers))
+    let (first, stop) = Lexer::new(parts, line, state, scratch(buffers))
         .halting(&outer)
         .run_embedding_halting();
     let first = settle_deferred(cx, line, scratch, first);
@@ -313,15 +305,9 @@ pub(crate) fn lex_on_demand<G: Embeds>(
     if line.text.is_empty() {
         return Finished::unspent(state);
     }
-    let text = Text {
-        bytes: line.text.as_bytes(),
-        start: line.start,
-        anchored: line.embedded,
-        anchored_at_root: line.anchored_at_root,
-    };
     let first = cx.out.len();
     let (parts, buffers) = cx.parts();
-    let (finished, embeds) = Lexer::new(parts, text, state, scratch(buffers)).run_on_demand();
+    let (finished, embeds) = Lexer::new(parts, line, state, scratch(buffers)).run_on_demand();
     if embeds {
         if G::DEFERS_NESTED
             && let Some(deferrals) = scratch(cx.scratch)

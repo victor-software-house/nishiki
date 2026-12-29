@@ -1,7 +1,6 @@
 //! Matchers for Swift line, block, doc, and shebang comments.
 
-use crate::rules::Chars;
-use crate::swift::engine::Lexer;
+use crate::{rules::Chars, swift::engine::Lexer};
 
 impl Lexer<'_> {
     /// `\A^(#!).*$\n?`, for `CommentsAt0`.

@@ -10,5 +10,12 @@ export RUSTFLAGS="--cfg nishiki_unstable"
 export RUSTDOCFLAGS="--cfg nishiki_unstable"
 
 common=(--locked --all-features)
-cargo clippy "${common[@]}" --workspace --all-targets -- -D warnings
+cargo clippy "${common[@]}" --workspace -- -D warnings
+cargo clippy "${common[@]}" --workspace --tests --examples --benches -- \
+  -A clippy::indexing_slicing \
+  -A clippy::string_slice \
+  -A clippy::exit \
+  -A clippy::mem_forget \
+  -A unfulfilled_lint_expectations \
+  -D warnings
 cargo test "${common[@]}" --package nishiki --doc --no-fail-fast -- unstable

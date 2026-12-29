@@ -31,10 +31,12 @@ pub(crate) use scope::NAMES;
 #[cfg(feature = "lang-scss")]
 pub(crate) use scope::S;
 
-use crate::arena::Arena;
-use crate::language::{Context, Halt, Line, Stopped};
-use crate::limits::Finished;
-use crate::rules;
+use crate::{
+    arena::Arena,
+    language::{Context, Halt, Line, Stopped},
+    limits::Finished,
+    rules,
+};
 
 /// The state at the start of a CSS document whose scopes sit on the stack
 /// `base`.

@@ -18,19 +18,18 @@ mod directives;
 mod labels;
 mod numbers;
 
-use std::cmp::Ordering;
-use std::str;
+use std::{cmp::Ordering, str};
 
 use directives::After;
 use labels::Head;
 use numbers::Base;
 
-use super::engine::{Lexer, Lowered, Spelling};
-use super::grammar::Pattern;
-use super::words;
-use super::words::WORDS;
-use crate::rules::Chars;
-use crate::{bytes, case_fold};
+use super::{
+    engine::{Lexer, Lowered, Spelling},
+    grammar::Pattern,
+    words::{self, WORDS},
+};
+use crate::{bytes, case_fold, rules::Chars};
 
 /// How a support list's words are compared.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

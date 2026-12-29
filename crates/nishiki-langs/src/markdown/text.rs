@@ -3,11 +3,13 @@
 
 use std::cell::Cell;
 
-use crate::classes::{self, is_space, is_word};
 #[cfg(test)]
 use crate::limits::Limits;
-use crate::limits::Steps;
-use crate::utf8;
+use crate::{
+    classes::{self, is_space, is_word},
+    limits::Steps,
+    utf8,
+};
 
 /// A window on one line, as the `TextMate` engine presents it to a regular
 /// expression.

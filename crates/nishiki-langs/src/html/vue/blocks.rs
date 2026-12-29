@@ -3,12 +3,18 @@
 
 use memchr::memchr;
 
-use super::super::engine::{Hit, Lexer, Pattern};
-use super::super::state::Rule;
-use super::bodies::{blanks_end, script_end};
-use super::{Block, Element, Lang, VuePattern};
-use crate::classes::is_word;
-use crate::utf8;
+use super::{
+    Block, Element, Lang, VuePattern,
+    bodies::{blanks_end, script_end},
+};
+use crate::{
+    classes::is_word,
+    html::{
+        engine::{Hit, Lexer, Pattern},
+        state::Rule,
+    },
+    utf8,
+};
 
 /// A byte of `[-0-:A-Za-z]`, the grammar's tag name characters.
 fn is_name_byte(b: u8) -> bool {
@@ -182,10 +188,7 @@ impl Lexer<'_> {
     /// language, `template`, `script`, `style`, or any other tag.
     #[inline(never)]
     pub(super) fn vue_block_patterns(&self, p: usize) -> Option<Hit> {
-        let run = self.name_run(p);
-        if run == p {
-            return None;
-        }
+        let run = Some(self.name_run(p)).filter(|&run| run > p)?;
         let text = self.s.get(..self.lim).unwrap_or(self.s);
         let element = |block: Block, end: usize| {
             Hit::new(Pattern::Vue(VuePattern::Element), p, end)
@@ -207,16 +210,12 @@ impl Lexer<'_> {
                 && (self.ws_len(end) > 0 || self.at(end) == b'>' || self.starts(end, b"/>")))
             .then_some(end)
         };
-        if let Some(end) = named(b"template") {
-            return Some(element(Block::Template, end));
-        }
-        if let Some(end) = named(b"script") {
-            return Some(element(Block::Script, end));
-        }
-        if let Some(end) = named(b"style") {
-            return Some(element(Block::Style, end));
-        }
-        Some(element(Block::Other, run))
+        let (block, end) = named(b"template")
+            .map(|end| (Block::Template, end))
+            .or_else(|| named(b"script").map(|end| (Block::Script, end)))
+            .or_else(|| named(b"style").map(|end| (Block::Style, end)))
+            .unwrap_or((Block::Other, run));
+        Some(element(block, end))
     }
 
     /// `(</)(\1)\s*(?=>)` at `p`: the end tag of the block named by the
@@ -257,18 +256,16 @@ impl Lexer<'_> {
                 .then(|| Hit::new(Pattern::Zero(Rule::VueTagStuff), p, p)),
             Block::Lang(lang) => {
                 if self.g(p) {
-                    return zero(Rule::VueTagStuff);
+                    zero(Rule::VueTagStuff)
+                } else if !self.after_gt(p) || !lang.has_grammar() {
+                    None
+                } else if lang == Lang::Vue {
+                    zero(Rule::VueComponent)
+                } else if lang.ends_at_script() && !self.script_end_ahead(p) {
+                    zero(Rule::VueBodyWhile)
+                } else {
+                    zero(Rule::VueBody)
                 }
-                if !self.after_gt(p) || !lang.has_grammar() {
-                    return None;
-                }
-                if lang == Lang::Vue {
-                    return zero(Rule::VueComponent);
-                }
-                if lang.ends_at_script() && !self.script_end_ahead(p) {
-                    return zero(Rule::VueBodyWhile);
-                }
-                zero(Rule::VueBody)
             }
             Block::Template => {
                 if self.g(p) {
@@ -338,15 +335,14 @@ impl Lexer<'_> {
     #[inline(never)]
     pub(super) fn vue_lang_group_patterns(&self, p: usize, lang: Lang) -> Option<Hit> {
         if self.g(p) {
-            return Some(Hit::new(Pattern::Zero(Rule::VueTagStuff), p, p));
+            Some(Hit::new(Pattern::Zero(Rule::VueTagStuff), p, p))
+        } else if !self.after_gt(p) || !lang.has_grammar() {
+            None
+        } else if lang.ends_at_script() && !self.script_end_ahead(p) {
+            Some(Hit::new(Pattern::Zero(Rule::VueBodyWhile), p, p))
+        } else {
+            Some(Hit::new(Pattern::Zero(Rule::VueBody), p, p))
         }
-        if !self.after_gt(p) || !lang.has_grammar() {
-            return None;
-        }
-        if lang.ends_at_script() && !self.script_end_ahead(p) {
-            return Some(Hit::new(Pattern::Zero(Rule::VueBodyWhile), p, p));
-        }
-        Some(Hit::new(Pattern::Zero(Rule::VueBody), p, p))
     }
 
     /// The end `(?=\blang\s*=\s*["']?(…)\b)|(>)` of a multi-line block's

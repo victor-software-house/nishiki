@@ -10,11 +10,16 @@ mod statements;
 
 use blocks::{Follow, Heredoc};
 
-use super::engine::{Lexer, NameAnswer};
-use super::rules::Pattern;
-use super::scope::S;
-use crate::scope::{Scopes, scopes};
-use crate::{classes, utf8};
+use super::{
+    engine::{Lexer, NameAnswer},
+    rules::Pattern,
+    scope::S,
+};
+use crate::{
+    classes,
+    scope::{Scopes, scopes},
+    utf8,
+};
 
 pub(super) fn is_blank(b: u8) -> bool {
     matches!(b, b' ' | b'\t')

@@ -11,9 +11,11 @@
 
 use memchr::memchr;
 
-use super::super::engine::Lexer;
-use crate::classes::{is_lower_or_other_letter, is_symbol, is_title_or_upper};
-use crate::rules::Chars;
+use crate::{
+    classes::{is_lower_or_other_letter, is_symbol, is_title_or_upper},
+    rules::Chars,
+    scala::engine::Lexer,
+};
 
 /// Whether `c` is an operator character, `[-!#%\&*+/:<-@^|~\p{Sm}\p{So}]`.
 pub(in crate::scala) fn is_op(c: char) -> bool {

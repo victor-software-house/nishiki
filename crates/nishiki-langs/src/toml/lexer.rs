@@ -5,15 +5,19 @@ use std::cell::{Cell, OnceCell};
 
 use memchr::{memchr2, memrchr};
 
-use super::scope::S;
-use super::state::{ArrayNext, InlineComments, Rule};
-use crate::classes::space_width;
-use crate::emit::Emitter;
-use crate::language::Context;
+use super::{
+    scope::S,
+    state::{ArrayNext, InlineComments, Rule},
+};
 #[cfg(feature = "lang-vue")]
 use crate::language::Halt;
-use crate::limits::{Finished, Limit, Steps};
-use crate::utf8::char_len;
+use crate::{
+    classes::space_width,
+    emit::Emitter,
+    language::Context,
+    limits::{Finished, Limit, Steps},
+    utf8::char_len,
+};
 
 /// Lexes one line.
 /// `pos` is the end of the last token.

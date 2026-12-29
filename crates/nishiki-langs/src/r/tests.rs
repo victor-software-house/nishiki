@@ -167,9 +167,10 @@ fn a_builtin_is_a_keyword_before_a_parenthesis() {
 
 #[cfg(feature = "json")]
 mod probe {
-    use crate::r::engine::R;
-    use crate::r::grammar::Pattern;
-    use crate::test_support::probe::{answer_cases, lexer};
+    use crate::{
+        r::{engine::R, grammar::Pattern},
+        test_support::probe::{answer_cases, lexer},
+    };
 
     /// Answers the cases of `oracle/onig.ts` with R's matchers (see
     /// [`answer_cases`]).

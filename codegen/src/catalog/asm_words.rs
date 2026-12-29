@@ -1,21 +1,24 @@
 //! Generates `crates/nishiki-langs/src/asm/words.rs` from Assembly's grammar
 //! tables and `oracle/facts/asm-spellings.json`.
 
-use std::collections::btree_map::Entry;
-use std::collections::{BTreeMap, BTreeSet, HashMap};
-use std::fmt::Write as _;
-use std::path::Path;
+use std::{
+    collections::{BTreeMap, BTreeSet, HashMap, btree_map::Entry},
+    fmt::Write as _,
+    path::Path,
+};
 
 use indoc::indoc;
 use nishiki::unstable::codegen::tables::{Act, Pattern, Tables};
 use serde_json::Value;
 
 use super::word_files::write_const_bytes;
-use crate::emit::simple::write_simple_scopes;
-use crate::error::Error;
-use crate::facts::read as read_facts;
-use crate::format::{const_name, is_ascii_word, pack_tokens};
-use crate::words::expand;
+use crate::{
+    emit::simple::write_simple_scopes,
+    error::Error,
+    facts::read as read_facts,
+    format::{const_name, is_ascii_word, pack_tokens},
+    words::expand,
+};
 
 const DIRECTIVES: &[(&str, &str, &str)] = &[
     ("PreprocessorAt0", r"^\s*[#%]\s*(", r")\b"),
@@ -34,11 +37,10 @@ fn collect_merged_owners(merged_pats: &[&Pattern]) -> Result<MergedOwners, Error
     let mut owners: BTreeMap<String, usize> = BTreeMap::new();
     let mut also_in: Vec<(String, usize)> = Vec::new();
     for (idx, pat) in merged_pats.iter().enumerate() {
-        let list = pure_words(&pat.regex).ok_or_else(|| {
-            Error::Shape(format!(
-                "asm {}: not (?i)\\b(...)\\b over ASCII words",
-                pat.id
-            ))
+        let list = pure_words(&pat.regex).ok_or_else(|| Error::GrammarShape {
+            language: "asm".to_owned(),
+            subject: pat.id.clone(),
+            detail: "not (?i)\\b(...)\\b over ASCII words",
         })?;
         let mut seen_here = BTreeSet::new();
         for word in list {
@@ -280,15 +282,27 @@ fn write_support_and_directives(
             .iter()
             .find(|p| p.id == id)
             .map(|p| p.regex.as_str())
-            .ok_or_else(|| Error::Shape(format!("asm: missing {id}")))?;
+            .ok_or_else(|| Error::GrammarShape {
+                language: "asm".to_owned(),
+                subject: id.to_owned(),
+                detail: "missing pattern",
+            })?;
         let body = regex
             .strip_prefix(prefix)
             .and_then(|r| r.strip_suffix(suffix))
-            .ok_or_else(|| Error::Shape(format!("asm {id}: changed shape")))?;
+            .ok_or_else(|| Error::GrammarShape {
+                language: "asm".to_owned(),
+                subject: id.to_owned(),
+                detail: "changed shape",
+            })?;
         let mut set = BTreeSet::new();
         for w in expand(body)? {
             if !is_ascii_word(&w.text) {
-                return Err(Error::Shape(format!("asm {id}: non-word `{}`", w.text)));
+                return Err(Error::GrammarShape {
+                    language: "asm".to_owned(),
+                    subject: w.text,
+                    detail: "non-word in directive",
+                });
             }
             set.insert(w.text);
         }
@@ -386,9 +400,11 @@ fn support_list(regex: &str) -> Result<Option<(&'static str, Vec<String>)>, Erro
                         .first()
                         .is_some_and(|&ch| !(ch.is_ascii_alphanumeric() || ch == b'_'))
                 {
-                    return Err(Error::Shape(format!(
-                        "asm: {a} and {b} both end at a word boundary"
-                    )));
+                    return Err(Error::ScopeClash {
+                        language: "asm".to_owned(),
+                        ident: "word boundary".to_owned(),
+                        names: Box::new((a.clone(), b.clone())),
+                    });
                 }
             }
         }
@@ -444,9 +460,11 @@ fn parse_merged_spellings(facts: &Value) -> Result<Vec<(String, Vec<usize>)>, Er
             owners.push(n);
         }
         if owners.is_empty() {
-            return Err(Error::Shape(format!(
-                "asm-spellings.json: {spelling} has no owners"
-            )));
+            return Err(Error::FactEntry {
+                path: "asm-spellings.json".to_owned(),
+                key: spelling,
+                detail: "has no owners",
+            });
         }
         out.push((spelling, owners));
     }
@@ -460,15 +478,21 @@ fn parse_support_spellings(facts: &Value) -> Result<HashMap<String, Vec<String>>
         .ok_or_else(|| Error::Shape("asm-spellings.json: missing support object".to_owned()))?;
     let mut out = HashMap::with_capacity(obj.len());
     for (id, val) in obj {
-        let arr = val
-            .as_array()
-            .ok_or_else(|| Error::Shape(format!("asm-spellings.json: {id} not array")))?;
+        let arr = val.as_array().ok_or_else(|| Error::FactEntry {
+            path: "asm-spellings.json".to_owned(),
+            key: id.clone(),
+            detail: "not array",
+        })?;
         let list = arr
             .iter()
             .map(|v| {
                 v.as_str()
                     .map(str::to_owned)
-                    .ok_or_else(|| Error::Shape(format!("asm-spellings.json: {id} non-string")))
+                    .ok_or_else(|| Error::FactEntry {
+                        path: "asm-spellings.json".to_owned(),
+                        key: id.clone(),
+                        detail: "non-string",
+                    })
             })
             .collect::<Result<Vec<_>, _>>()?;
         out.insert(id.clone(), list);

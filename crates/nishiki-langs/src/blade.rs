@@ -24,11 +24,14 @@ use engine::Blade;
 pub(crate) use engine::Scratch;
 pub(crate) use scope::NAMES;
 
-use crate::arena::Arena;
-use crate::language::{Context, Halts, Line, Stopped};
-use crate::limits::Finished;
-use crate::scratch::Scratches;
-use crate::{html, rules};
+use crate::{
+    arena::Arena,
+    html,
+    language::{Context, Halts, Line, Stopped},
+    limits::Finished,
+    rules,
+    scratch::Scratches,
+};
 
 /// The buffers of Blade's PHP in the highlighter's scratch.
 /// The first line of PHP allocates them.

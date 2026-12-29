@@ -12,10 +12,8 @@
 //! `\b`, `\s` and `\h` read as Oniguruma reads them, `\b` and `\s` through
 //! [`crate::classes`].
 
-use super::engine::Lexer;
-use super::grammar::Pattern;
-use crate::rules::Chars;
-use crate::word_set::WordSet;
+use super::{engine::Lexer, grammar::Pattern};
+use crate::{rules::Chars, word_set::WordSet};
 
 /// The keywords of `Keywords` that are one word, in the grammar's order.
 /// Each must be the whole word, so the order does not decide a match.
@@ -165,20 +163,17 @@ impl Lexer<'_> {
     /// `(out)?` without `\s+context` after it gives way, and `\s+` then
     /// fails at the `o`.
     fn keyword(&self, p: usize) -> Option<usize> {
-        if let Some(end) = self.word_in_set(p, const { &WordSet::new(KEYWORDS) }) {
-            return Some(end);
-        }
-        if self.word_before(p) {
-            return None;
-        }
-        let with = self.lit(p, b"with")?;
-        let blanks = self.lit(with, b"out").unwrap_or(with);
-        let context = self.space_end(blanks);
-        if context == blanks {
-            return None;
-        }
-        let end = self.lit(context, b"context")?;
-        self.word_at(end).is_none().then_some(end)
+        self.word_in_set(p, const { &WordSet::new(KEYWORDS) })
+            .or_else(|| {
+                if self.word_before(p) {
+                    return None;
+                }
+                let with = self.lit(p, b"with")?;
+                let blanks = self.lit(with, b"out").unwrap_or(with);
+                let context = Some(self.space_end(blanks)).filter(|&c| c > blanks)?;
+                self.lit(context, b"context")
+                    .filter(|&end| self.word_at(end).is_none())
+            })
     }
 
     /// `([-+]|\*\*?|//|[%/])`: the first alternative that matches.
@@ -284,19 +279,17 @@ impl Lexer<'_> {
         };
         if let Some(end) = self.lit(p, b"\\U").and_then(|start| hex(start, 8)) {
             self.capture(1, p, end);
-            return Some(end);
-        }
-        if let Some(end) = self.lit(p, b"\\u").and_then(|start| hex(start, 4)) {
+            Some(end)
+        } else if let Some(end) = self.lit(p, b"\\u").and_then(|start| hex(start, 4)) {
             self.capture(2, p, end);
-            return Some(end);
+            Some(end)
+        } else {
+            let name = self.lit(p, b"\\N{")?;
+            let close = Some(self.skip(name, |b| b == b' ' || b.is_ascii_alphabetic()))
+                .filter(|&c| c > name)?;
+            let end = self.lit(close, b"}")?;
+            self.capture(3, p, end);
+            Some(end)
         }
-        let name = self.lit(p, b"\\N{")?;
-        let close = self.skip(name, |b| b == b' ' || b.is_ascii_alphabetic());
-        if close == name {
-            return None;
-        }
-        let end = self.lit(close, b"}")?;
-        self.capture(3, p, end);
-        Some(end)
     }
 }

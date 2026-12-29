@@ -1,10 +1,12 @@
 //! The rule groups of the grammar, and which contexts use which, in order.
 
-use super::lexer::{IDENT_LOWER, IDENT_UPPER, Lexer};
-use super::numbers::is_numeric;
-use super::operators;
-use super::scope::S;
-use super::state::Rule;
+use super::{
+    lexer::{IDENT_LOWER, IDENT_UPPER, Lexer},
+    numbers::is_numeric,
+    operators,
+    scope::S,
+    state::Rule,
+};
 use crate::classes::is_ascii_word;
 
 /// Whether `word` is a `macro_rules!` fragment specifier.
@@ -191,86 +193,64 @@ impl Lexer<'_> {
     }
 
     fn macro_rules(&mut self, p: usize) -> Option<usize> {
-        if !self.word_start(p) || !self.starts_with(p, b"macro_rules!") {
-            return None;
-        }
+        (self.word_start(p) && self.starts_with(p, b"macro_rules!")).then_some(())?;
         let name = self.blanks(p + 12);
-        if name == p + 12 {
-            return None;
-        }
         let lower = |b: u8| matches!(b, b'0'..=b'9' | b'_' | b'a'..=b'z');
-        let (name_end, scope) = if lower(self.at(name)) {
-            (self.skip(name, lower), S::EntMacroFn)
-        } else if self.at(name).is_ascii_uppercase() {
-            (self.skip(name + 1, lower), S::EntMacroType)
-        } else {
-            return None;
+        let (name_end, scope) = match (name > p + 12, self.at(name)) {
+            (true, b) if lower(b) => (self.skip(name, lower), S::EntMacroFn),
+            (true, b) if b.is_ascii_uppercase() => (self.skip(name + 1, lower), S::EntMacroType),
+            _ => return None,
         };
         let brace = self.blanks(name_end);
-        if brace == name_end || self.at(brace) != b'{' {
-            return None;
-        }
-        let rule = S::MetaMacroRules;
-        self.gap(p);
-        self.tok(p + 12, &[rule, S::EntMacroRulesFn]);
-        self.tok(name, &[rule]);
-        self.tok(name_end, &[rule, scope]);
-        self.tok(brace, &[rule]);
-        self.tok(brace + 1, &[rule, S::Curly]);
-        Some(brace + 1)
+        (brace > name_end && self.at(brace) == b'{').then(|| {
+            let rule = S::MetaMacroRules;
+            self.gap(p);
+            self.tok(p + 12, &[rule, S::EntMacroRulesFn]);
+            self.tok(name, &[rule]);
+            self.tok(name_end, &[rule, scope]);
+            self.tok(brace, &[rule]);
+            self.tok(brace + 1, &[rule, S::Curly]);
+            brace + 1
+        })
     }
 
     fn module(&mut self, p: usize) -> Option<usize> {
-        if !self.starts_with(p, b"mod") {
-            return None;
-        }
+        self.starts_with(p, b"mod").then_some(())?;
         let name = self.blanks(p + 3);
-        if name == p + 3 {
-            return None;
-        }
-        let start = if self.raw_prefix(name) { name + 2 } else { name };
-        if !self.at(start).is_ascii_lowercase() {
-            return None;
-        }
-        let end = self.skip(start, is_ascii_word);
-        self.gap(p);
-        self.tok(p + 3, &[S::StorageType]);
-        self.tok(name, &[]);
-        self.tok(end, &[S::EntModule]);
-        Some(end)
+        let start = (name > p + 3).then(|| name + 2 * usize::from(self.raw_prefix(name)))?;
+        self.at(start).is_ascii_lowercase().then(|| {
+            let end = self.skip(start, is_ascii_word);
+            self.gap(p);
+            self.tok(p + 3, &[S::StorageType]);
+            self.tok(name, &[]);
+            self.tok(end, &[S::EntModule]);
+            end
+        })
     }
 
     fn extern_crate(&mut self, p: usize) -> Option<usize> {
-        if !self.word_start(p) || !self.starts_with(p, b"extern") {
-            return None;
-        }
+        (self.word_start(p) && self.starts_with(p, b"extern")).then_some(())?;
         let krate = self.blanks(p + 6);
-        if krate == p + 6 || !self.starts_with(krate, b"crate") {
-            return None;
-        }
+        (krate > p + 6 && self.starts_with(krate, b"crate")).then_some(())?;
         self.gap(p);
-        if !self.push(Rule::Import) {
-            return None;
-        }
-        self.tok(p + 6, &[S::StorageType]);
-        self.tok(krate, &[]);
-        self.tok(krate + 5, &[S::KwCrate]);
-        Some(krate + 5)
+        self.push(Rule::Import).then(|| {
+            self.tok(p + 6, &[S::StorageType]);
+            self.tok(krate, &[]);
+            self.tok(krate + 5, &[S::KwCrate]);
+            krate + 5
+        })
     }
 
     fn use_declaration(&mut self, p: usize) -> Option<usize> {
-        if !self.word_start(p) || !self.starts_with(p, b"use") {
-            return None;
-        }
-        if p + 3 < self.s.len() && self.blanks(p + 3) == p + 3 {
-            return None;
-        }
+        (self.word_start(p)
+            && self.starts_with(p, b"use")
+            && (p + 3 >= self.s.len() || self.blanks(p + 3) > p + 3))
+            .then_some(())?;
         self.gap(p);
-        if !self.push(Rule::Use) {
-            return None;
-        }
-        self.tok(p + 3, &[S::KwOther]);
-        Some(p + 3)
+        self.push(Rule::Use).then(|| {
+            self.tok(p + 3, &[S::KwOther]);
+            p + 3
+        })
     }
 
     // Identifiers.
@@ -396,21 +376,19 @@ impl Lexer<'_> {
 
     #[inline]
     fn namespace(&mut self, p: usize, next: u8) -> Option<usize> {
-        if next != b':' || self.at(self.ident_end + 1) != b':' {
-            return None;
-        }
-        if p > 0 && is_ascii_word(self.at(p - 1)) {
-            return None;
-        }
         let end = self.ident_end;
         let name = self.s.get(p..end).unwrap_or_default();
-        if name.ends_with(b"self") || name.ends_with(b"super") {
-            return None;
-        }
-        self.gap(p);
-        self.tok(end, &[S::EntNamespace]);
-        self.tok(end + 2, &[S::OpNamespace]);
-        Some(end + 2)
+        let valid = next == b':'
+            && self.at(end + 1) == b':'
+            && (p == 0 || !is_ascii_word(self.at(p - 1)))
+            && !name.ends_with(b"self")
+            && !name.ends_with(b"super");
+        valid.then(|| {
+            self.gap(p);
+            self.tok(end, &[S::EntNamespace]);
+            self.tok(end + 2, &[S::OpNamespace]);
+            end + 2
+        })
     }
 
     pub(crate) fn punctuation(&mut self, p: usize, b: u8) -> Option<usize> {
@@ -429,62 +407,56 @@ impl Lexer<'_> {
     }
 
     pub(crate) fn attribute(&mut self, p: usize, b: u8) -> Option<usize> {
-        if b != b'#' {
-            return None;
-        }
-        let bang = usize::from(self.at(p + 1) == b'!');
-        if self.at(p + 1 + bang) != b'[' {
-            return None;
-        }
+        let bang = (b == b'#').then(|| usize::from(self.at(p + 1) == b'!'))?;
+        (self.at(p + 1 + bang) == b'[').then_some(())?;
         self.gap(p);
-        if !self.push(Rule::Attribute) {
-            return None;
-        }
-        self.tok(p + 1, &[S::PunctDefAttr]);
-        self.tok(p + 1 + bang, &[]);
-        self.tok(p + 2 + bang, &[S::AttrBracket]);
-        Some(p + 2 + bang)
+        self.push(Rule::Attribute).then(|| {
+            self.tok(p + 1, &[S::PunctDefAttr]);
+            self.tok(p + 1 + bang, &[]);
+            self.tok(p + 2 + bang, &[S::AttrBracket]);
+            p + 2 + bang
+        })
     }
 
     // Constants and numbers.
 
     #[inline]
     fn constants_word(&mut self, p: usize, b: u8) -> Option<usize> {
-        if b.is_ascii_digit() {
-            return self.decimal(p).or_else(|| self.radix(p));
-        }
-        if b.is_ascii_uppercase() {
-            if self.at(p + 1).is_ascii_uppercase()
-                && self.ident_flags & IDENT_LOWER == 0
-                && self.word_end == self.ident_end
+        match b {
+            b'0'..=b'9' => self.decimal(p).or_else(|| self.radix(p)),
+            b'A'..=b'Z'
+                if self.at(p + 1).is_ascii_uppercase()
+                    && self.ident_flags & IDENT_LOWER == 0
+                    && self.word_end == self.ident_end =>
             {
                 let end = self.ident_end;
                 self.gap(p);
                 self.tok(end, &[S::ConstCaps]);
-                return Some(end);
+                Some(end)
             }
-            return None;
-        }
-        if b == b'c' && self.word_is(p, b"const") {
-            let name = self.blanks(p + 5);
-            if name > p + 5 && self.at(name).is_ascii_uppercase() {
-                let end = self.skip(name, is_ascii_word);
-                if self.boundary(end) {
-                    self.gap(p);
-                    self.tok(p + 5, &[S::StorageType]);
-                    self.tok(name, &[]);
-                    self.tok(end, &[S::ConstCaps]);
-                    return Some(end);
-                }
+            b'c' if self.word_is(p, b"const") => {
+                let name = self.blanks(p + 5);
+                let end = (name > p + 5 && self.at(name).is_ascii_uppercase())
+                    .then(|| self.skip(name, is_ascii_word))
+                    .filter(|&end| self.boundary(end))?;
+                self.gap(p);
+                self.tok(p + 5, &[S::StorageType]);
+                self.tok(name, &[]);
+                self.tok(end, &[S::ConstCaps]);
+                Some(end)
             }
-            return None;
+            b't' if self.word_is(p, b"true") => {
+                self.gap(p);
+                self.tok(self.word_end, &[S::LangBool]);
+                Some(self.word_end)
+            }
+            b'f' if self.word_is(p, b"false") => {
+                self.gap(p);
+                self.tok(self.word_end, &[S::LangBool]);
+                Some(self.word_end)
+            }
+            _ => None,
         }
-        if (b == b't' && self.word_is(p, b"true")) || (b == b'f' && self.word_is(p, b"false")) {
-            self.gap(p);
-            self.tok(self.word_end, &[S::LangBool]);
-            return Some(self.word_end);
-        }
-        None
     }
 
     // Functions.
@@ -518,26 +490,21 @@ impl Lexer<'_> {
         let end = if b == b'r' && self.at(p + 1) == b'#' {
             self.ident_at(p)?
         } else {
-            if !matches!(next, b'(' | b':') {
-                return None;
-            }
-            self.ident_end
+            matches!(next, b'(' | b':').then_some(self.ident_end)?
         };
         let call = self.at(end) == b'(';
         let turbofish = !call && self.starts_with(end, b"::<") && self.call_ahead(end + 3);
-        if !call && !turbofish {
-            return None;
-        }
+        (call || turbofish).then_some(())?;
         self.gap(p);
-        if !self.push(Rule::Call) {
-            return None;
-        }
-        self.tok(end, &[S::EntFunction]);
-        if call {
-            self.tok(end + 1, &[S::Round]);
-            return Some(end + 1);
-        }
-        Some(end)
+        self.push(Rule::Call).then(|| {
+            self.tok(end, &[S::EntFunction]);
+            if call {
+                self.tok(end + 1, &[S::Round]);
+                end + 1
+            } else {
+                end
+            }
+        })
     }
 
     // Types.
@@ -552,59 +519,54 @@ impl Lexer<'_> {
             self.tok(self.word_end, &[S::TypeNumeric]);
             return Some(self.word_end);
         }
-        if place == WordPlace::Inside {
-            return None;
-        }
+        (place != WordPlace::Inside).then_some(())?;
         if b.is_ascii_uppercase() || (b == b'_' && self.at(p + 1).is_ascii_uppercase()) {
             let end = self.ident_end;
-            if self.word_end == end {
-                if self.at(end) == b'<' {
+            return match (self.word_end == end, self.at(end)) {
+                (true, b'<') => {
                     self.gap(p);
-                    if !self.push(Rule::Generic) {
-                        return None;
-                    }
-                    self.tok(end, &[S::EntType]);
-                    self.tok(end + 1, &[S::Angle]);
-                    return Some(end + 1);
+                    self.push(Rule::Generic).then(|| {
+                        self.tok(end, &[S::EntType]);
+                        self.tok(end + 1, &[S::Angle]);
+                        end + 1
+                    })
                 }
-                if self.at(end) != b'!' {
+                (true, c) if c != b'!' => {
                     self.gap(p);
                     self.tok(end, &[S::EntType]);
-                    return Some(end);
+                    Some(end)
                 }
-            }
-            return None;
+                _ => None,
+            };
         }
         let word = self.s.get(p..self.word_end).unwrap_or_default();
-        if word.len() > 6 || !matches!(b, b'b' | b'c' | b'e' | b's' | b't') {
-            return None;
-        }
-        if matches!(word, b"bool" | b"char" | b"str") {
-            self.gap(p);
-            self.tok(self.word_end, &[S::EntTypePrimitive]);
-            return Some(self.word_end);
-        }
-        let declaration = match word {
-            b"trait" => Some((S::KwDeclTrait, S::EntTypeTrait)),
-            b"struct" => Some((S::KwDeclStruct, S::EntTypeStruct)),
-            b"enum" => Some((S::KwDeclEnum, S::EntTypeEnum)),
-            b"type" => Some((S::KwDeclType, S::EntTypeDecl)),
-            _ => None,
-        };
-        if let Some((keyword, name_scope)) = declaration {
-            let name = self.blanks(self.word_end);
-            let n = name + usize::from(self.at(name) == b'_');
-            if name > self.word_end && self.at(n).is_ascii_uppercase() {
-                let end = self.skip(n, is_ascii_word);
-                if self.boundary(end) {
-                    self.gap(p);
-                    self.tok(self.word_end, &[keyword, S::StorageType]);
-                    self.tok(name, &[]);
-                    self.tok(end, &[name_scope]);
-                    return Some(end);
-                }
+        (word.len() <= 6 && matches!(b, b'b' | b'c' | b'e' | b's' | b't')).then_some(())?;
+        match word {
+            b"bool" | b"char" | b"str" => {
+                self.gap(p);
+                self.tok(self.word_end, &[S::EntTypePrimitive]);
+                Some(self.word_end)
             }
+            b"trait" | b"struct" | b"enum" | b"type" => {
+                let (keyword, name_scope) = match word {
+                    b"trait" => (S::KwDeclTrait, S::EntTypeTrait),
+                    b"struct" => (S::KwDeclStruct, S::EntTypeStruct),
+                    b"enum" => (S::KwDeclEnum, S::EntTypeEnum),
+                    _ => (S::KwDeclType, S::EntTypeDecl),
+                };
+                let name = self.blanks(self.word_end);
+                let n = name + usize::from(self.at(name) == b'_');
+                (name > self.word_end && self.at(n).is_ascii_uppercase())
+                    .then(|| self.skip(n, is_ascii_word))
+                    .filter(|&end| self.boundary(end))
+                    .inspect(|&end| {
+                        self.gap(p);
+                        self.tok(self.word_end, &[keyword, S::StorageType]);
+                        self.tok(name, &[]);
+                        self.tok(end, &[name_scope]);
+                    })
+            }
+            _ => None,
         }
-        None
     }
 }

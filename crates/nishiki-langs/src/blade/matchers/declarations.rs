@@ -3,9 +3,7 @@
 //! Blade's copy of PHP declares them with older expressions than Shiki's
 //! `php`, most anchored at the line's start.
 
-use super::super::engine::Lexer;
-use crate::php_family::matchers::Spaces;
-use crate::rules::Chars;
+use crate::{blade::engine::Lexer, php_family::matchers::Spaces, rules::Chars};
 
 /// The modifiers that may stand before `function`, and after `as` in a `use`
 /// block.
@@ -170,19 +168,11 @@ impl Lexer<'_> {
     /// `(?i)(?:^|(?<=<\?php))\s*(namespace)\s+([0-9\\_a-z\x7F-ÿ]+)(?=\s*;)`.
     pub(super) fn namespace_line(&mut self, p: usize) -> Option<usize> {
         let after_tag = p >= 5 && self.text(p - 5, p).eq_ignore_ascii_case(b"<?php");
-        if p != 0 && !after_tag {
-            return None;
-        }
-        let at = self.space_end(p);
+        let at = (p == 0 || after_tag).then(|| self.space_end(p))?;
         let word = self.ilit(at, b"namespace")?;
-        let name = self.space_end(word);
-        if name == word {
-            return None;
-        }
-        let end = self.qualified_end(name);
-        if end == name || self.at(self.space_end(end)) != b';' {
-            return None;
-        }
+        let name = Some(self.space_end(word)).filter(|&name| name != word)?;
+        let end = Some(self.qualified_end(name))
+            .filter(|&end| end != name && self.at(self.space_end(end)) == b';')?;
         self.capture(1, at, word);
         self.capture(2, name, end);
         Some(end)
@@ -322,21 +312,12 @@ impl Lexer<'_> {
     /// parameter whose default is an empty `array(`.
     pub(super) fn array_default_parameter(&mut self, p: usize) -> Option<usize> {
         let word = self.ilit(p, b"array")?;
-        let at = self.space_end(word);
-        if at == word {
-            return None;
-        }
+        let at = Some(self.space_end(word)).filter(|&at| at != word)?;
         let variable = self.parameter_variable(at, Dots::Refused)?;
-        let equals = self.space_end(variable.end);
-        if self.at(equals) != b'=' {
-            return None;
-        }
+        let equals = Some(self.space_end(variable.end)).filter(|&eq| self.at(eq) == b'=')?;
         let array = self.space_end(equals + 1);
         let array_end = self.ilit(array, b"array")?;
-        let open = self.space_end(array_end);
-        if self.at(open) != b'(' {
-            return None;
-        }
+        let open = Some(self.space_end(array_end)).filter(|&open| self.at(open) == b'(')?;
         self.capture(1, p, word);
         self.record(variable, at, 2);
         self.capture(5, equals, equals + 1);
@@ -388,25 +369,30 @@ impl Lexer<'_> {
     /// with where the whole match ends.
     fn array_parameter_default(&self, p: usize) -> Option<(Default, usize)> {
         let equals = self.space_end(p);
-        if self.at(equals) != b'=' || equals >= self.lim() {
-            return None;
-        }
-        let from = self.space_end(equals + 1);
+        let from =
+            (self.at(equals) == b'=' && equals < self.lim()).then(|| self.space_end(equals + 1))?;
         let default = |value| Default {
             equals,
             from,
             value,
         };
-        if let Some(to) = self.ilit(from, b"null")
-            && let Some(end) = self.parameter_tail(to)
-        {
-            return Some((default(DefaultValue::Null(to)), end));
-        }
-        if self.at(from) == b'['
-            && let Some(close) = self.balanced(from + 1, InnerPairs::Any)
-            && let Some(end) = self.parameter_tail(close + 1)
-        {
-            return Some((default(DefaultValue::Brackets(close)), end));
+        let special = self
+            .ilit(from, b"null")
+            .and_then(|to| {
+                self.parameter_tail(to)
+                    .map(|end| (DefaultValue::Null(to), end))
+            })
+            .or_else(|| {
+                (self.at(from) == b'[')
+                    .then(|| self.balanced(from + 1, InnerPairs::Any))
+                    .flatten()
+                    .and_then(|close| {
+                        self.parameter_tail(close + 1)
+                            .map(|end| (DefaultValue::Brackets(close), end))
+                    })
+            });
+        if let Some((value, end)) = special {
+            return Some((default(value), end));
         }
         let mut to = from;
         while to < self.lim() && self.space_at(to) == 0 {

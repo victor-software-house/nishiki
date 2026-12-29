@@ -11,10 +11,11 @@
 
 use memchr::memchr;
 
-use super::Rule;
-use super::scope::S;
-use crate::classes::{space_width, word_before, word_width};
-use crate::limits::Steps;
+use super::{Rule, scope::S};
+use crate::{
+    classes::{space_width, word_before, word_width},
+    limits::Steps,
+};
 
 /// A rule's first match at or after a position.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

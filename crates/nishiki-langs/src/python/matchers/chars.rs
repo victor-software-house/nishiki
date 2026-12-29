@@ -2,12 +2,13 @@
 
 use std::sync::OnceLock;
 
-use crate::bytes;
-use crate::classes::is_alpha;
-use crate::fnv::FnvMap;
-use crate::python::engine::Lexer;
-use crate::python::words;
-use crate::rules::Chars;
+use crate::{
+    bytes,
+    classes::is_alpha,
+    fnv::FnvMap,
+    python::{engine::Lexer, words},
+    rules::Chars,
+};
 
 impl Lexer<'_> {
     /// The end of the run of `\w` characters from `i`.

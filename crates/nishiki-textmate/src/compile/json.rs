@@ -10,9 +10,10 @@
 //! So the tree answers the compiler's questions as JavaScript does:
 //! whether a value is truthy, and what `String(value)` makes of it.
 
-use std::collections::HashMap;
-use std::collections::hash_map::Entry;
-use std::fmt;
+use std::{
+    collections::{HashMap, hash_map::Entry},
+    fmt,
+};
 
 use serde::de::{Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
 

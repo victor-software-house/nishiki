@@ -2,9 +2,7 @@
 //! alternatives a matcher tries.
 //! Trying them then allocates nothing.
 
-use std::array;
-use std::iter::Take;
-use std::ops::Deref;
+use std::{array, iter::Take, ops::Deref};
 
 /// At most `N` items, in the order they were pushed.
 #[derive(Clone, Copy)]

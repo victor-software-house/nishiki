@@ -14,12 +14,12 @@
 //! that list it.
 //! `(?i)` compares words through [`case_fold`].
 
-use super::engine::{Lexer, Word};
-use super::grammar::Pattern;
-use super::words;
-use super::words::WORDS;
-use crate::rules::Chars;
-use crate::{bytes, case_fold};
+use super::{
+    engine::{Lexer, Word},
+    grammar::Pattern,
+    words::{self, WORDS},
+};
+use crate::{bytes, case_fold, rules::Chars};
 
 /// Whether `b` is an ASCII `\w` character.
 fn is_word(b: u8) -> bool {

@@ -1,9 +1,12 @@
 //! Function and promoted constructor parameters.
 
-use super::super::ParameterVariable;
-use crate::php::engine::Lexer;
-use crate::php::matchers::declarations::classes::Static;
-use crate::rules::Chars;
+use crate::{
+    php::{
+        engine::Lexer,
+        matchers::{ParameterVariable, declarations::classes::Static},
+    },
+    rules::Chars,
+};
 
 impl Lexer<'_> {
     /// Records a parameter's variable: the whole as group `whole`, its `&` as
@@ -22,7 +25,7 @@ impl Lexer<'_> {
     }
 
     /// `(?i)(?:(T)\s+)?((?:(&)\s*)?(\.\.\.)(\$)NAME)(?=\s*(?:[),]|/[*/]|#|$))`.
-    pub(in super::super) fn variadic_parameter(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::php::matchers) fn variadic_parameter(&mut self, p: usize) -> Option<usize> {
         let variadic = |lexer: &Self, at: usize| {
             let (amp, dots) = if lexer.at(at) == b'&' {
                 (Some(at), lexer.space_end(at + 1))
@@ -62,7 +65,7 @@ impl Lexer<'_> {
     }
 
     /// `(?i)(T)\s+((?:(&)\s*)?(\$)NAME)`.
-    pub(in super::super) fn typed_parameter(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::php::matchers) fn typed_parameter(&mut self, p: usize) -> Option<usize> {
         let (ty_end, at, variable) = self.each_type(p, &mut |lexer, end| {
             let at = lexer.space_end(end);
             if at == end {
@@ -78,7 +81,7 @@ impl Lexer<'_> {
     }
 
     /// `(?i)((?:(&)\s*)?(\$)NAME)(?=\s*(?:[),]|/[*/]|#|$))`.
-    pub(in super::super) fn untyped_parameter(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::php::matchers) fn untyped_parameter(&mut self, p: usize) -> Option<usize> {
         let variable = self.parameter_variable(p)?;
         if !self.parameter_end_or_eol(variable.end) {
             return None;
@@ -88,7 +91,7 @@ impl Lexer<'_> {
     }
 
     /// `(?i)((?:(&)\s*)?(\$)NAME)\s*(=)\s*`.
-    pub(in super::super) fn defaulted_parameter(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::php::matchers) fn defaulted_parameter(&mut self, p: usize) -> Option<usize> {
         let variable = self.parameter_variable(p)?;
         let equals = self.space_end(variable.end);
         if self.at(equals) != b'=' {
@@ -104,7 +107,7 @@ impl Lexer<'_> {
     /// ```text
     /// (?i)((?:(?:p(?:ublic|rivate|rotected)(?:\(set\))?|readonly)(?:\s+|(?=\?)))++)(?:(T)\s+)?((?:(&)\s*)?(\$)NAME)
     /// ```
-    pub(in super::super) fn promoted_parameter(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::php::matchers) fn promoted_parameter(&mut self, p: usize) -> Option<usize> {
         let at = self.property_modifiers(p, Static::Refused)?;
         let typed = self.each_type(at, &mut |lexer, end| {
             let var_at = lexer.space_end(end);

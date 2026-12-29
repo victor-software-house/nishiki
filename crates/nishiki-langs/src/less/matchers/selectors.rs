@@ -1,10 +1,11 @@
 //! Selectors: custom elements, pseudo-classes and pseudo-elements,
 //! combinators and attribute selectors.
 
-use super::super::engine::Lexer;
-use super::super::words;
 use super::chars::{Class, Escape};
-use crate::rules::Chars;
+use crate::{
+    less::{engine::Lexer, words},
+    rules::Chars,
+};
 
 impl Lexer<'_> {
     /// The end of one character of a custom element's name at `i`:

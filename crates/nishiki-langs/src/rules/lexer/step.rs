@@ -2,12 +2,13 @@
 
 use std::str;
 
-use super::super::{Act, Captures, CarriedState, Grammar};
-use super::scratch::Frame;
 use super::{CAPTURED_EOL, Lexer};
-use crate::Language;
-use crate::limits::{Limit, Progress};
-use crate::scope::Scopes;
+use crate::{
+    Language,
+    limits::{Limit, Progress},
+    rules::{Act, Captures, CarriedState, Grammar},
+    scope::Scopes,
+};
 
 /// The steps at one byte that open a rule, past which the tokenizer asserts
 /// it is looping.
@@ -37,8 +38,8 @@ impl<G: Grammar> Lexer<'_, G> {
             self.spend(1);
             if self.steps.exhausted() {
                 // Out of work: the rest of the line is the rule's.
-                self.report.record(Limit::Work);
-                let node = self.top().content;
+                self.parts.report.record(Limit::Work);
+                let node = self.top().resolved.content;
                 self.emit(line_length, node);
                 return;
             }
@@ -52,47 +53,51 @@ impl<G: Grammar> Lexer<'_, G> {
                 self.host = false;
             }
             self.g = self.anchor == Some(self.pos);
-            let Some((start, pattern, end)) = G::scan(self) else {
-                if let Some(at) = self.halted {
-                    let node = self.top().content;
+            match G::scan(self) {
+                None => {
+                    let at = self.halted.unwrap_or_else(|| {
+                        if self.steps.exhausted() {
+                            self.parts.report.record(Limit::Work);
+                        }
+                        line_length
+                    });
+                    let node = self.top().resolved.content;
                     self.emit(at, node);
                     return;
                 }
-                if self.steps.exhausted() {
-                    self.report.record(Limit::Work);
+                Some((start, pattern, end)) => {
+                    if let Some(slot) = self.captures.first_mut() {
+                        *slot = Some((start, end));
+                    }
+                    let progress = Progress::between(self.pos, end);
+                    let (act, captures) = G::pattern_definition(pattern);
+                    let stop = match act {
+                        Act::End => self.end_rule(captures, start, end, progress, line_length),
+                        Act::Begin(rule) => {
+                            self.begin_rule(rule, captures, start, end, progress, line_length)
+                        }
+                        Act::Match(name) => {
+                            self.match_rule(name, captures, start, end, progress, line_length)
+                        }
+                    };
+                    if stop {
+                        return;
+                    }
+                    if end > self.pos {
+                        self.pos = end;
+                        stalled = 0;
+                    } else {
+                        stalled += 1;
+                        debug_assert!(
+                            stalled
+                                < STALLED_OPENS
+                                    .saturating_add(self.parts.limits.depth.unwrap_or(usize::MAX)),
+                            "the {} lexer made no progress at byte {}",
+                            G::NAME,
+                            self.pos
+                        );
+                    }
                 }
-                let node = self.top().content;
-                self.emit(line_length, node);
-                return;
-            };
-            if let Some(slot) = self.captures.first_mut() {
-                *slot = Some((start, end));
-            }
-            let progress = Progress::between(self.pos, end);
-            let (act, captures) = G::pattern_definition(pattern);
-            let stop = match act {
-                Act::End => self.end_rule(captures, start, end, progress, line_length),
-                Act::Begin(rule) => {
-                    self.begin_rule(rule, captures, start, end, progress, line_length)
-                }
-                Act::Match(name) => {
-                    self.match_rule(name, captures, start, end, progress, line_length)
-                }
-            };
-            if stop {
-                return;
-            }
-            if end > self.pos {
-                self.pos = end;
-                stalled = 0;
-            } else {
-                stalled += 1;
-                debug_assert!(
-                    stalled < STALLED_OPENS.saturating_add(self.limits.depth.unwrap_or(usize::MAX)),
-                    "the {} lexer made no progress at byte {}",
-                    G::NAME,
-                    self.pos
-                );
             }
         }
     }
@@ -130,7 +135,12 @@ impl<G: Grammar> Lexer<'_, G> {
                     }
                     return;
                 };
-                self.emit_match(G::pattern_captures(pattern), frame.content, self.pos, end);
+                self.emit_match(
+                    G::pattern_captures(pattern),
+                    frame.resolved.content,
+                    self.pos,
+                    end,
+                );
                 self.anchor = Some(end);
                 self.pos = end;
                 i = usize::try_from(frame.next_while).unwrap_or(0);
@@ -153,7 +163,12 @@ impl<G: Grammar> Lexer<'_, G> {
                 }
                 break;
             };
-            self.emit_match(G::pattern_captures(pattern), frame.content, self.pos, end);
+            self.emit_match(
+                G::pattern_captures(pattern),
+                frame.resolved.content,
+                self.pos,
+                end,
+            );
             self.anchor = Some(end);
             self.pos = end;
             if G::WHILES {
@@ -243,8 +258,8 @@ impl<G: Grammar> Lexer<'_, G> {
         line_length: usize,
     ) -> bool {
         let top = self.top();
-        self.emit(start, top.content);
-        self.emit_match(table, top.name, start, end);
+        self.emit(start, top.resolved.content);
+        self.emit_match(table, top.resolved.name, start, end);
         let popped = self.pop_frame();
         self.note_embedding();
         self.anchor = popped.anchor;
@@ -252,14 +267,13 @@ impl<G: Grammar> Lexer<'_, G> {
             // The rule opened and closed without advancing.
             // The grammar would loop, so the rest of the line is the rule's.
             self.flags.kept = true;
-            self.frames.push(Frame {
-                content: popped.name,
-                ..popped
-            });
+            let mut kept = popped;
+            kept.resolved.content = popped.resolved.name;
+            self.frames.push(kept);
             if G::DEPTH_HALTS {
                 G::frame_pushed(self);
             }
-            self.emit(line_length, popped.name);
+            self.emit(line_length, popped.resolved.name);
             return true;
         }
         false
@@ -275,7 +289,7 @@ impl<G: Grammar> Lexer<'_, G> {
         progress: Progress,
         line_length: usize,
     ) -> bool {
-        let top_content = self.top().content;
+        let top_content = self.top().resolved.content;
         self.emit(start, top_content);
         let before = self.depth();
         let mut embedded = None;
@@ -288,8 +302,8 @@ impl<G: Grammar> Lexer<'_, G> {
             }
             CarriedState::Backref(group) => {
                 let text = str::from_utf8(self.capture_text(usize::from(group))).unwrap_or("");
-                self.arena.intern(text).unwrap_or_else(|| {
-                    self.report.record(Limit::Nodes);
+                self.parts.arena.intern(text).unwrap_or_else(|| {
+                    self.parts.report.record(Limit::Nodes);
                     0
                 })
             }
@@ -297,20 +311,20 @@ impl<G: Grammar> Lexer<'_, G> {
         // The content scopes come after the begin tokens.
         let anchor = self.anchor;
         self.push_frame(rule, Some(self.pos), anchor, carried);
-        let name = self.top().name;
-        let content = self.top().content;
+        let name = self.top().resolved.name;
+        let content = self.top().resolved.content;
         let top = self.frames.len().saturating_sub(1);
         if let Some(frame) = self.frames.get_mut(top) {
-            frame.content = name;
+            frame.resolved.content = name;
         }
         self.emit_match(table, name, start, end);
         self.anchor = Some(end);
         if let Some(frame) = self.frames.get_mut(top) {
-            frame.content = content;
+            frame.resolved.content = content;
         }
         if progress == Progress::Stalled && self.loops_below(before, rule) {
             self.pop_frame();
-            let node = self.top().content;
+            let node = self.top().resolved.content;
             self.emit(line_length, node);
             return true;
         }
@@ -322,9 +336,9 @@ impl<G: Grammar> Lexer<'_, G> {
                     return true;
                 }
             } else if halt_end.emit_anchored_capture(
-                self.arena,
-                self.out,
-                self.top().content,
+                self.parts.arena,
+                self.parts.out,
+                self.top().resolved.content,
                 self.s,
                 end,
             ) {
@@ -361,7 +375,7 @@ impl<G: Grammar> Lexer<'_, G> {
     /// Ends the line at the cursor for `language`, which lexes the text from
     /// there.
     pub(super) fn yield_to(&mut self, language: Language) {
-        let node = self.top().content;
+        let node = self.top().resolved.content;
         self.emit(self.pos, node);
         self.yielded = Some((self.pos, language, self.anchor == Some(self.pos)));
     }
@@ -404,7 +418,7 @@ impl<G: Grammar> Lexer<'_, G> {
         progress: Progress,
         line_length: usize,
     ) -> bool {
-        let top_content = self.top().content;
+        let top_content = self.top().resolved.content;
         self.emit(start, top_content);
         let base = self.path(top_content, name);
         self.emit_match(table, base, start, end);
@@ -417,7 +431,7 @@ impl<G: Grammar> Lexer<'_, G> {
             } else if self.halt.take().is_some() {
                 self.halted = Some(self.pos);
             }
-            let node = self.top().content;
+            let node = self.top().resolved.content;
             self.emit(line_length, node);
             return true;
         }

@@ -3,10 +3,15 @@
 //! spell, blanks, names and keywords.
 //! It also covers the lookbehinds that test the text before a position.
 
-use super::bytes::{ASCII_NAME_CHAR, ASCII_NAME_START, Bytes};
-use super::lexer::Lexer;
-use crate::classes::is_ascii_space;
-use crate::{bytes, classes, space};
+use super::{
+    bytes::{ASCII_NAME_CHAR, ASCII_NAME_START, Bytes},
+    lexer::Lexer,
+};
+use crate::{
+    bytes,
+    classes::{self, is_ascii_space},
+    space,
+};
 
 /// `[$_[:alnum:]]`.
 /// Oniguruma's `[[:alnum:]]` is its `[[:alpha:]]` and `\d`.

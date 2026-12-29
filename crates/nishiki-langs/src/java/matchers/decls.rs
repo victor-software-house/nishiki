@@ -4,8 +4,7 @@
 
 use memchr::memchr_iter;
 
-use crate::java::engine::Lexer;
-use crate::rules::Chars;
+use crate::{java::engine::Lexer, rules::Chars};
 
 /// The declaration whose keyword [`Lexer::keyword_ahead`] looks for.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -213,14 +212,8 @@ impl Lexer<'_> {
     /// `(record)\s+([$\w]+)(<[$\w]+>)?(\()`.
     pub(super) fn record_head(&mut self, p: usize) -> Option<usize> {
         let end = self.lit(p, b"record")?;
-        let name = self.space_end(end);
-        if name == end {
-            return None;
-        }
-        let name_end = self.name_end(name);
-        if name_end == name {
-            return None;
-        }
+        let name = Some(self.space_end(end)).filter(|&n| n > end)?;
+        let name_end = Some(self.name_end(name)).filter(|&e| e > name)?;
         let mut open = name_end;
         let generics = (self.at(open) == b'<')
             .then(|| {
@@ -232,13 +225,12 @@ impl Lexer<'_> {
             self.capture(3, name_end, close);
             open = close;
         }
-        if self.at(open) != b'(' {
-            return None;
-        }
-        self.capture(1, p, end);
-        self.capture(2, name, name_end);
-        self.capture(4, open, open + 1);
-        Some(open + 1)
+        (self.at(open) == b'(').then(|| {
+            self.capture(1, p, end);
+            self.capture(2, name, name_end);
+            self.capture(4, open, open + 1);
+            open + 1
+        })
     }
 
     /// `(?!new)(?=[<\w].*\s+)(?=([^/=]|/(?!/))+\()` for a method and
@@ -249,10 +241,10 @@ impl Lexer<'_> {
     /// For a constructor, that run has no `(` either, and it contains a `{`
     /// instead.
     pub(super) fn method_ahead(&self, p: usize, callable: Callable) -> Option<usize> {
-        if self.starts(p, b"new") || p >= self.lim() {
-            return None;
-        }
-        if !(self.s.get(p) == Some(&b'<') || self.word_at(p).is_some()) {
+        if self.starts(p, b"new")
+            || p >= self.lim()
+            || !(self.s.get(p) == Some(&b'<') || self.word_at(p).is_some())
+        {
             return None;
         }
         let (target, memo) = match callable {

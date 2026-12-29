@@ -1,9 +1,7 @@
 //! Declarations, modifiers and the names that follow keywords.
 
-use super::super::engine::Lexer;
 use super::names::{is_lower_start, is_name_start, is_upper_start};
-use crate::rules::Chars;
-use crate::word_set::WordSet;
+use crate::{rules::Chars, scala::engine::Lexer, word_set::WordSet};
 
 /// The words `\b(synchronized|@volatile|…)\b` lists, in its order.
 const OTHER_MODIFIERS: &[&[u8]] = &[

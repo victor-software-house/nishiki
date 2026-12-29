@@ -6,11 +6,15 @@
 //! and nishiki may split a run of spaces between tokens differently, and no
 //! colour changes.
 
-use std::fmt::Write as _;
-use std::num::NonZeroUsize;
-use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicUsize, Ordering};
-use std::{env, fs, thread};
+use std::{
+    env,
+    fmt::Write as _,
+    fs,
+    num::NonZeroUsize,
+    path::{Path, PathBuf},
+    sync::atomic::{AtomicUsize, Ordering},
+    thread,
+};
 
 #[cfg(feature = "json")]
 use nishiki::Color;

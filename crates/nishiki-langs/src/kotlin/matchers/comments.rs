@@ -1,8 +1,6 @@
 //! Comments and the tags of a `KDoc` comment.
 
-use super::super::engine::Lexer;
-use crate::classes::is_space;
-use crate::rules::Chars;
+use crate::{classes::is_space, kotlin::engine::Lexer, rules::Chars};
 
 /// `@(return|constructor|receiver|sample|see|author|since|suppress)\b`: the
 /// tags the grammar names.
@@ -148,20 +146,12 @@ impl Lexer<'_> {
                 break;
             }
         }
-        if name == i {
-            return None;
-        }
-        let open = self.space_end(name);
-        if self.at(open) != b'(' {
-            return None;
-        }
+        (name > i).then_some(())?;
+        let open = Some(self.space_end(name)).filter(|&o| self.at(o) == b'(')?;
         let rest = self.text(open + 1, self.lim());
         let offset = rest.iter().position(|&b| matches!(b, b'(' | b')'));
         self.spend(offset.unwrap_or(rest.len()) + 1);
-        let close = open + 1 + offset?;
-        if self.s.get(close) != Some(&b')') {
-            return None;
-        }
+        let close = Some(open + 1 + offset?).filter(|&c| self.s.get(c) == Some(&b')'))?;
         let brace = self
             .last_close(&self.x.last_brace, b"}")
             .filter(|&brace| brace > close)?;

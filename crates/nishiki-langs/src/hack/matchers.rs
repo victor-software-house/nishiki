@@ -24,8 +24,10 @@ mod xhp;
 
 use code::Module;
 
-use super::engine::Lexer;
-use super::grammar::{Pattern, table_patterns};
+use super::{
+    engine::Lexer,
+    grammar::{Pattern, table_patterns},
+};
 use crate::rules::Chars;
 
 /// The characters that keep the end of a path from matching.

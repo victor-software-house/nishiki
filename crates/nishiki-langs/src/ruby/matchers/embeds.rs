@@ -3,8 +3,7 @@
 //! The module contains their openers, the `while` line test that keeps them
 //! open, and the line that closes them.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{ruby::engine::Lexer, rules::Chars};
 
 /// The names a here document of each embedded language may end in, in the
 /// grammar's order: the alternatives of `HTML`, `HAML`, `XML`, `SQL`,

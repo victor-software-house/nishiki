@@ -1,18 +1,22 @@
 //! Companion bitmask `words.rs` generators for HLSL and ShaderLab.
 
-use std::collections::{BTreeMap, BTreeSet};
-use std::fmt::Write as _;
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fmt::Write as _,
+};
 
 use askama::Template;
 use indoc::indoc;
 use nishiki::unstable::codegen::tables::{Act, Tables};
 
 use super::word_files::{check_no_one_blank, write_const_bytes};
-use crate::File;
-use crate::emit::template::render_template;
-use crate::error::Error;
-use crate::format::{const_name, is_ascii_word};
-use crate::words::expand;
+use crate::{
+    File,
+    emit::template::render_template,
+    error::Error,
+    format::{const_name, is_ascii_word},
+    words::expand,
+};
 
 struct BitPattern<'a> {
     id: &'a str,
@@ -22,12 +26,9 @@ struct BitPattern<'a> {
 #[derive(Template)]
 #[template(path = "bit_words.rs.j2", escape = "none")]
 struct BitWordsTemplate<'a> {
-    grammar: &'a str,
-    longest_doc: &'a str,
+    docs: &'a BitWordDocs<'a>,
     longest: usize,
-    words_doc: &'a str,
     exact_body: &'a str,
-    folded_doc: &'a str,
     folded_body: &'a str,
     zeros: &'a [&'a str],
     bit_patterns: &'a [BitPattern<'a>],
@@ -96,18 +97,20 @@ fn collect_hlsl_extras(tables: &Tables) -> Result<(Vec<String>, Vec<HlslSemantic
                     if !is_ascii_word(stem)
                         || stem.bytes().last().is_some_and(|b| b.is_ascii_digit())
                     {
-                        return Err(Error::Shape(format!(
-                            "hlsl {}: invalid digit semantic `{stem}`",
-                            pattern.id
-                        )));
+                        return Err(Error::GrammarShape {
+                            language: "hlsl".to_owned(),
+                            subject: stem.to_owned(),
+                            detail: "invalid digit semantic",
+                        });
                     }
                     digits_set.insert(stem.to_owned());
                 } else {
                     if !is_ascii_word(&entry) {
-                        return Err(Error::Shape(format!(
-                            "hlsl {}: invalid semantic `{entry}`",
-                            pattern.id
-                        )));
+                        return Err(Error::GrammarShape {
+                            language: "hlsl".to_owned(),
+                            subject: entry,
+                            detail: "invalid semantic",
+                        });
                     }
                     words_set.insert(entry);
                 }
@@ -121,9 +124,11 @@ fn collect_hlsl_extras(tables: &Tables) -> Result<(Vec<String>, Vec<HlslSemantic
     }
     let sem_ids: Vec<&str> = semantics.iter().map(|s| s.id.as_str()).collect();
     if sem_ids != ["Semantic", "SemanticSm4", "SemanticSm5", "SemanticSm51"] {
-        return Err(Error::Shape(format!(
-            "hlsl semantics changed shape: {sem_ids:?}"
-        )));
+        return Err(Error::GrammarShape {
+            language: "hlsl".to_owned(),
+            subject: sem_ids.join(", "),
+            detail: "semantics changed shape",
+        });
     }
     let directives =
         directives.ok_or_else(|| Error::Shape("hlsl: missing Preprocessor pattern".to_owned()))?;
@@ -257,9 +262,12 @@ fn collect_bit_words<'a>(
         };
         let bit_index = patterns.len();
         if bit_index >= 64 {
-            return Err(Error::Shape(format!(
-                "{language}: more than 64 word patterns"
-            )));
+            return Err(Error::BoundsExceeded {
+                context: language.to_owned(),
+                what: "word patterns exceed 64 bits",
+                actual: bit_index + 1,
+                limit: 64,
+            });
         }
         let mask = 1_u64 << bit_index;
         patterns.push(pattern.id.as_str());
@@ -267,10 +275,11 @@ fn collect_bit_words<'a>(
         for word in expand(body)? {
             let text = if is_folded { word.text.to_ascii_lowercase() } else { word.text };
             if !is_ascii_word(&text) {
-                return Err(Error::Shape(format!(
-                    "{language} {}: `{text}` is not ASCII word characters only",
-                    pattern.id
-                )));
+                return Err(Error::GrammarShape {
+                    language: language.to_owned(),
+                    subject: text,
+                    detail: "is not ASCII word characters only",
+                });
             }
             *target.entry(text).or_insert(0) |= mask;
         }
@@ -309,12 +318,9 @@ fn write_bit_words_body(
     render_template(
         out,
         &BitWordsTemplate {
-            grammar: docs.grammar,
-            longest_doc: docs.longest,
+            docs,
             longest,
-            words_doc: docs.words,
             exact_body: &exact_body,
-            folded_doc: docs.folded,
             folded_body: &folded_body,
             zeros: &zeros,
             bit_patterns: &bit_patterns,

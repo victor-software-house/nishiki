@@ -1,7 +1,6 @@
 //! Matchers for Swift control-flow, expression, and special keywords.
 
-use crate::rules::Chars;
-use crate::swift::engine::Lexer;
+use crate::{rules::Chars, swift::engine::Lexer};
 
 /// The words of `KeywordsAt0`'s regex.
 const KEYWORDS_AT0: &[&[u8]] = &[
@@ -79,23 +78,22 @@ impl Lexer<'_> {
 
     /// `(?<!\.)\b(?:(await\s+try)|(await))\b`, for `KeywordsAt7`.
     pub(in crate::swift) fn rx_keywords_at_7(&mut self, p: usize) -> Option<usize> {
-        if self.prev_is(p, b'.') || !self.boundary(p) {
-            return None;
-        }
-        let end = self.lit(p, b"await")?;
+        let end = (!self.prev_is(p, b'.') && self.boundary(p))
+            .then(|| self.lit(p, b"await"))
+            .flatten()?;
         let blank = self.space_end(end);
         if blank > end
             && let Some(word) = self.lit(blank, b"try")
             && self.word_at(word).is_none()
         {
             self.capture(1, p, word);
-            return Some(word);
+            Some(word)
+        } else {
+            self.word_at(end).is_none().then(|| {
+                self.capture(2, p, end);
+                end
+            })
         }
-        if self.word_at(end).is_some() {
-            return None;
-        }
-        self.capture(2, p, end);
-        Some(end)
     }
 
     /// `(?<!\.)\b(?:catch|throw|try)\b|\btry[!?]\B`, for `KeywordsAt8`.

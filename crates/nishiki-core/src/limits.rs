@@ -3,9 +3,7 @@
 
 mod builder;
 
-use std::cell::Cell;
-use std::iter::FusedIterator;
-use std::time::Duration;
+use std::{cell::Cell, iter::FusedIterator, time::Duration};
 
 pub use builder::LimitsBuilder;
 #[cfg(feature = "serde")]

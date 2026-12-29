@@ -1,8 +1,10 @@
 //! Comments, the help keywords inside them and the `#requires` directive.
 
-use super::super::engine::Lexer;
-use crate::classes::{is_digit, is_letter};
-use crate::rules::Chars;
+use crate::{
+    classes::{is_digit, is_letter},
+    powershell::engine::Lexer,
+    rules::Chars,
+};
 
 /// The help keywords that stand alone on their line, in the grammar's order.
 const HELP: &[&[u8]] = &[

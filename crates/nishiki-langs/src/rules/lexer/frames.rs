@@ -2,13 +2,17 @@
 
 use std::{mem, ptr};
 
-use super::super::{Grammar, NameCase, ScopeName};
-use super::Lexer;
-use super::scratch::{Frame, PUSH_ENTRIES, PathEntry, PushEntry};
-use crate::limits::Limit;
+use super::{
+    Lexer,
+    scratch::{Frame, FrameResolved, PUSH_ENTRIES, PathEntry, PushEntry},
+};
 #[cfg(feature = "lang-scss")]
 use crate::scope::Scope;
-use crate::scope::{Scopes, path_slot};
+use crate::{
+    limits::Limit,
+    rules::{Grammar, NameCase, ScopeName},
+    scope::{Scopes, path_slot},
+};
 
 /// Where the text of a scope name made at run time comes from.
 #[derive(Clone, Copy, Debug)]
@@ -41,9 +45,11 @@ impl<G: Grammar> Lexer<'_, G> {
         rule: G::ROOT,
         enter: None,
         anchor: None,
-        name: 0,
-        content: 0,
-        state: 0,
+        resolved: FrameResolved {
+            name: 0,
+            content: 0,
+            state: 0,
+        },
         carried: 0,
         next_while: 0,
     };
@@ -80,7 +86,7 @@ impl<G: Grammar> Lexer<'_, G> {
         feature = "lang-tex"
     ))]
     pub(crate) fn begin_text_at(&self, p: usize) -> Option<usize> {
-        let text = self.arena.string(self.top().carried).as_bytes();
+        let text = self.parts.arena.string(self.top().carried).as_bytes();
         (!text.is_empty() && self.starts(p, text)).then_some(text.len())
     }
 
@@ -102,7 +108,7 @@ impl<G: Grammar> Lexer<'_, G> {
         feature = "lang-sass"
     ))]
     pub(crate) fn begin_text(&self) -> &str {
-        self.arena.string(self.top().carried)
+        self.parts.arena.string(self.top().carried)
     }
 
     /// The rules open on the line, innermost first, each with its index for
@@ -122,7 +128,7 @@ impl<G: Grammar> Lexer<'_, G> {
     pub(crate) fn begin_text_of(&self, index: usize) -> &str {
         self.frames
             .get(index)
-            .map_or("", |frame| self.arena.string(frame.carried))
+            .map_or("", |frame| self.parts.arena.string(frame.carried))
     }
 
     /// The begin text of the rule around the innermost one.
@@ -134,7 +140,7 @@ impl<G: Grammar> Lexer<'_, G> {
             .len()
             .checked_sub(2)
             .and_then(|parent| self.frames.get(parent))
-            .map_or("", |frame| self.arena.string(frame.carried))
+            .map_or("", |frame| self.parts.arena.string(frame.carried))
     }
 
     /// Opens synthetic frames carrying `text` as begin text for matcher
@@ -145,7 +151,7 @@ impl<G: Grammar> Lexer<'_, G> {
     pub(crate) fn probe_begin_text(&mut self, text: &str, frame: TextFrame) {
         self.open();
         self.frames.truncate(1);
-        let carried = self.arena.intern(text).unwrap_or(0);
+        let carried = self.parts.arena.intern(text).unwrap_or(0);
         self.push_frame(G::ROOT, None, None, carried);
         if frame == TextFrame::Parent {
             self.push_frame(G::ROOT, None, None, 0);
@@ -155,7 +161,7 @@ impl<G: Grammar> Lexer<'_, G> {
     /// Whether the line has the innermost rule's begin text right before `p`.
     #[cfg(feature = "lang-python")]
     pub(crate) fn begin_text_before(&self, p: usize) -> bool {
-        let text = self.arena.string(self.top().carried).as_bytes();
+        let text = self.parts.arena.string(self.top().carried).as_bytes();
         !text.is_empty() && p >= text.len() && self.text(p - text.len(), p) == text
     }
 
@@ -166,7 +172,7 @@ impl<G: Grammar> Lexer<'_, G> {
 
     /// Whether the depth limit keeps another rule from opening.
     pub(crate) fn at_depth_limit(&self) -> bool {
-        self.limits.depth_reached(self.depth())
+        self.parts.limits.depth_reached(self.depth())
     }
 
     /// Leaves the text from the cursor up to `next` plain, as the innermost
@@ -177,7 +183,7 @@ impl<G: Grammar> Lexer<'_, G> {
     #[cfg(any(feature = "lang-graphql", feature = "lang-make", feature = "lang-sql"))]
     pub(crate) fn skip_plain(&mut self, start: usize, next: usize) {
         let next = next.min(self.s.len());
-        let node = self.top().content;
+        let node = self.top().resolved.content;
         self.emit(start, node);
         self.emit(next, node);
         self.pos = self.pos.max(next);
@@ -186,7 +192,7 @@ impl<G: Grammar> Lexer<'_, G> {
 
     /// Notes that a limit kept a rule from opening.
     pub(crate) fn record_depth(&mut self) {
-        self.report.record(Limit::Depth);
+        self.parts.report.record(Limit::Depth);
     }
 
     /// The stack `base` with `scopes` on top. A scope the node limit keeps
@@ -246,8 +252,8 @@ impl<G: Grammar> Lexer<'_, G> {
                     continue;
                 }
             };
-            let Some(child) = self.arena.child_or_insert(stack, fixed_scope) else {
-                self.report.record(Limit::Nodes);
+            let Some(child) = self.parts.arena.child_or_insert(stack, fixed_scope) else {
+                self.parts.report.record(Limit::Nodes);
                 self.flags.failed = true;
                 whole = false;
                 break;
@@ -271,8 +277,8 @@ impl<G: Grammar> Lexer<'_, G> {
     /// own table, such as CSS's in SCSS, which runs CSS's nested patterns.
     #[cfg(feature = "lang-scss")]
     pub(crate) fn path_fixed(&mut self, base: u32, scope: Scope) -> u32 {
-        self.arena.child(base, scope).unwrap_or_else(|| {
-            self.report.record(Limit::Nodes);
+        self.parts.arena.child(base, scope).unwrap_or_else(|| {
+            self.parts.report.record(Limit::Nodes);
             self.flags.failed = true;
             base
         })
@@ -283,8 +289,8 @@ impl<G: Grammar> Lexer<'_, G> {
     /// cache.
     pub(crate) fn path_one(&mut self, base: u32, scope: G::Scope) -> u32 {
         match G::scope(scope) {
-            ScopeName::Fixed(fixed) => self.arena.child(base, fixed).unwrap_or_else(|| {
-                self.report.record(Limit::Nodes);
+            ScopeName::Fixed(fixed) => self.parts.arena.child(base, fixed).unwrap_or_else(|| {
+                self.parts.report.record(Limit::Nodes);
                 self.flags.failed = true;
                 base
             }),
@@ -319,7 +325,7 @@ impl<G: Grammar> Lexer<'_, G> {
                     push_spelled(&mut name, &text, case);
                 }
                 NameSource::Interned(id) => {
-                    name.push_str(self.arena.string(id).trim_start_matches('.'));
+                    name.push_str(self.parts.arena.string(id).trim_start_matches('.'));
                 }
                 #[cfg(any(test, nishiki_unstable, feature = "_capture-names"))]
                 NameSource::Group(group) => {
@@ -332,11 +338,12 @@ impl<G: Grammar> Lexer<'_, G> {
         let mut stack = base;
         for part in name.split(' ') {
             let child = self
+                .parts
                 .arena
                 .named_scope(part)
-                .and_then(|scope| self.arena.child(stack, scope));
+                .and_then(|scope| self.parts.arena.child(stack, scope));
             let Some(child) = child else {
-                self.report.record(Limit::Nodes);
+                self.parts.report.record(Limit::Nodes);
                 self.flags.failed = true;
                 break;
             };
@@ -353,7 +360,7 @@ impl<G: Grammar> Lexer<'_, G> {
         let Some(prefix) = G::rule_name_delimiter(rule) else {
             return name;
         };
-        let source = if self.arena.string(carried).len() > G::LONGEST_NAMED_DELIMITER {
+        let source = if self.parts.arena.string(carried).len() > G::LONGEST_NAMED_DELIMITER {
             NameSource::Line {
                 start: 0,
                 end: 0,
@@ -374,11 +381,11 @@ impl<G: Grammar> Lexer<'_, G> {
         carried: u32,
     ) {
         self.low = self.low.min(self.frames.len());
-        let parent_state = self.top().state;
+        let parent_state = self.top().resolved.state;
         let parent_scopes = if G::BEGIN_STACKS {
-            G::begin_stack(self, rule).unwrap_or_else(|| self.top().content)
+            G::begin_stack(self, rule).unwrap_or_else(|| self.top().resolved.content)
         } else {
-            self.top().content
+            self.top().resolved.content
         };
         let code = G::rule_code(rule);
         let slot = (usize::try_from(parent_state)
@@ -400,9 +407,7 @@ impl<G: Grammar> Lexer<'_, G> {
                 rule,
                 enter,
                 anchor,
-                name: entry.name,
-                content: entry.content,
-                state: entry.state,
+                resolved: entry.resolved,
                 carried,
                 next_while: 0,
             });
@@ -418,14 +423,20 @@ impl<G: Grammar> Lexer<'_, G> {
             None => self.path(name, G::rule_content(rule)),
         };
         let state = self
+            .parts
             .arena
             .push_or_insert(parent_state, code, carried, content)
             .unwrap_or_else(|| {
-                self.report.record(Limit::Nodes);
+                self.parts.report.record(Limit::Nodes);
                 self.flags.failed = true;
                 self.flags.shared = true;
                 parent_state
             });
+        let resolved = FrameResolved {
+            name,
+            content,
+            state,
+        };
         if !self.flags.failed
             && let Some(entry) = self.scratch.pushes.get_mut(slot)
         {
@@ -434,18 +445,14 @@ impl<G: Grammar> Lexer<'_, G> {
                 scopes: parent_scopes,
                 code,
                 carried,
-                name,
-                content,
-                state,
+                resolved,
             });
         }
         self.frames.push(Frame {
             rule,
             enter,
             anchor,
-            name,
-            content,
-            state,
+            resolved,
             carried,
             next_while: 0,
         });

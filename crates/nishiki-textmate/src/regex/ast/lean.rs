@@ -13,7 +13,7 @@ use super::Node;
 /// they could start.
 ///
 /// A fold none of whose alternatives matches ASCII text keeps them all.
-pub(in super::super) fn lean(node: &Node) -> Option<Node> {
+pub(in crate::regex) fn lean(node: &Node) -> Option<Node> {
     if !has_wide_folds(node) {
         return None;
     }

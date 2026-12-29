@@ -23,10 +23,11 @@ mod variables;
 
 use memchr::memchr;
 
-use super::engine::{Lexer, Marks};
-use super::grammar::Pattern;
-use crate::case_fold;
-use crate::rules::Chars;
+use super::{
+    engine::{Lexer, Marks},
+    grammar::Pattern,
+};
+use crate::{case_fold, rules::Chars};
 
 impl Lexer<'_> {
     /// Whether `pattern` matches at `p`, and where its match ends.

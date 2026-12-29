@@ -6,23 +6,13 @@ use std::cell::{Cell, RefCell};
 #[cfg(feature = "lang-javascript")]
 use rstest::rstest;
 
-#[cfg(any(feature = "lang-javascript", feature = "lang-rust"))]
-use super::super::Lexer;
-#[cfg(any(
-    feature = "lang-javascript",
-    feature = "lang-html",
-    feature = "lang-rust"
-))]
-use super::super::Scratch;
 #[cfg(feature = "lang-javascript")]
 use super::named::AFTER;
 #[cfg(feature = "lang-rust")]
 use super::named::inner_start;
 use super::named::{Named, NamedKept, Rule};
-use crate::Language;
 #[cfg(feature = "lang-javascript")]
 use crate::Token;
-use crate::arena::Arena;
 #[cfg(any(
     feature = "lang-javascript",
     feature = "lang-html",
@@ -31,8 +21,6 @@ use crate::arena::Arena;
 use crate::arena::ROOT;
 #[cfg(any(feature = "lang-javascript", feature = "lang-rust"))]
 use crate::language::Parts;
-use crate::language::{Context, Halt, Line, Stopped};
-use crate::limits::Finished;
 #[cfg(any(
     feature = "lang-javascript",
     feature = "lang-html",
@@ -45,16 +33,20 @@ use crate::limits::{Limits, LineReport};
     feature = "lang-rust"
 ))]
 use crate::rules::Grammar;
-#[cfg(any(feature = "lang-javascript", feature = "lang-rust"))]
-use crate::rules::Text;
-use crate::rules::embed::EndText;
 #[cfg(any(
     feature = "lang-javascript",
     feature = "lang-html",
     feature = "lang-rust"
 ))]
 use crate::rules::embed::lex_embedding;
-use crate::rules::{Embedding, Embeds, FnHalt, ParentTextEnd};
+#[cfg(any(feature = "lang-javascript", feature = "lang-rust"))]
+use crate::rules::lexer::Lexer;
+#[cfg(any(
+    feature = "lang-javascript",
+    feature = "lang-html",
+    feature = "lang-rust"
+))]
+use crate::rules::lexer::Scratch;
 #[cfg(any(
     feature = "lang-javascript",
     feature = "lang-html",
@@ -67,6 +59,13 @@ use crate::scope::TABLES;
     feature = "lang-rust"
 ))]
 use crate::scratch::Scratches;
+use crate::{
+    Language,
+    arena::Arena,
+    language::{Context, Halt, Line, Stopped},
+    limits::Finished,
+    rules::{Embedding, Embeds, FnHalt, ParentTextEnd, embed::EndText},
+};
 
 /// The halt of the rules of [`Named`] that embed.
 /// For [`Rule::Held`] it applies where the embedded text starts, so the
@@ -164,12 +163,7 @@ fn a_rule_that_embeds_from_an_entry_stops_on_its_frame() {
     let mut scratch = Scratch::<Named>::default();
     let mut tokens = Vec::new();
     let mut report = LineReport::default();
-    let text = Text {
-        bytes: b">>fn",
-        start: 0,
-        anchored: false,
-        anchored_at_root: false,
-    };
+    let text = Line::new(">>fn", 0);
     let parts = Parts {
         arena: &mut arena,
         limits: &limits,
@@ -252,24 +246,19 @@ fn a_digit_in_a_deferred_group_is_its_languages_number(#[case] end: usize) {
 /// Lexes the line `bytes` of [`Named`] from `state`, which must stop for
 /// JavaScript, and returns the state and where it stopped.
 #[cfg(feature = "lang-javascript")]
-fn javascript_yield(arena: &mut Arena, bytes: &'static [u8], state: u32) -> (u32, Embedding) {
+fn javascript_yield(arena: &mut Arena, line: &'static str, state: u32) -> (u32, Embedding) {
     let limits = Limits::default();
     let mut scratch = Scratch::<Named>::default();
     let mut tokens = Vec::new();
     let mut report = LineReport::default();
-    let text = Text {
-        bytes,
-        start: 0,
-        anchored: false,
-        anchored_at_root: false,
-    };
     let parts = Parts {
         arena,
         limits: &limits,
         out: &mut tokens,
         report: &mut report,
     };
-    let (finished, embedding) = Lexer::new(parts, text, state, &mut scratch).run_embedding();
+    let (finished, embedding) =
+        Lexer::new(parts, Line::new(line, 0), state, &mut scratch).run_embedding();
     let embedding = embedding.expect("the line stops where JavaScript goes on");
     assert_eq!(embedding.language, Language::JavaScript);
     (finished.state(), embedding)
@@ -286,9 +275,9 @@ fn a_later_line_stops_for_its_language_without_the_anchor() {
     let root = arena
         .push(ROOT, Named::rule_code(Rule::Root), 0, ROOT)
         .unwrap_or(ROOT);
-    let (state, first) = javascript_yield(&mut arena, b"%%", root);
+    let (state, first) = javascript_yield(&mut arena, "%%", root);
     assert_eq!((first.at, first.anchored), (2, true));
-    let (_, later) = javascript_yield(&mut arena, b"!x", state);
+    let (_, later) = javascript_yield(&mut arena, "!x", state);
     assert_eq!((later.at, later.anchored), (0, false));
 }
 

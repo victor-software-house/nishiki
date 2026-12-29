@@ -1,21 +1,23 @@
 //! Rust codegen for Svelte
 //! (`crates/nishiki-langs/src/svelte/{scope,grammar}.rs`).
 
-use std::collections::HashSet;
-use std::path::Path;
+use std::{collections::HashSet, path::Path};
 
 use nishiki::unstable::codegen::tables::Tables;
 use serde_json::{Value, json};
 
-use super::component_emit::{CompEmitOpts, emit_grammar_file, emit_scope_file};
-use super::component_ir::{
-    CompAct, CompConfig, CompPattern, CompRule, CompScope, CompWalker, Embed, Member,
+use super::{
+    component_emit::{CompEmitOpts, emit_grammar_file, emit_scope_file},
+    component_ir::{
+        CompAct, CompConfig, CompPattern, CompRule, CompScope, CompWalker, Embed, Member,
+    },
+    component_patterns::{self, ScopeSource, load_grammar_json},
 };
-use super::component_patterns;
-use super::component_patterns::{ScopeSource, load_grammar_json};
-use crate::File;
-use crate::error::Error;
-use crate::licences::{ensure_shippable, test_data_grammars};
+use crate::{
+    File,
+    error::Error,
+    licences::{ensure_shippable, test_data_grammars},
+};
 
 const SVELTE_EXTERNALS: &[(&str, Option<Embed>)] = &[
     (
@@ -240,10 +242,19 @@ fn register_svelte_bodies(
         let forms = injection
             .get("patterns")
             .and_then(Value::as_array)
-            .ok_or_else(|| Error::Shape(format!("svelte: {selector}: missing patterns")))?;
+            .ok_or_else(|| Error::GrammarShape {
+                language: "svelte".to_owned(),
+                subject: selector.clone(),
+                detail: "missing patterns",
+            })?;
         for node in forms {
-            let inc = component_patterns::first_pattern_include(node)
-                .ok_or_else(|| Error::Shape(format!("svelte: {selector}: missing include")))?;
+            let inc = component_patterns::first_pattern_include(node).ok_or_else(|| {
+                Error::GrammarShape {
+                    language: "svelte".to_owned(),
+                    subject: selector.clone(),
+                    detail: "missing include",
+                }
+            })?;
             let lang = if inc.starts_with('#') {
                 "Template"
             } else {
@@ -251,7 +262,11 @@ fn register_svelte_bodies(
                     .iter()
                     .find(|&&(k, _)| k == inc)
                     .map(|&(_, e)| e)
-                    .ok_or_else(|| Error::Shape(format!("svelte: unknown body include {inc}")))?;
+                    .ok_or_else(|| Error::GrammarShape {
+                        language: "svelte".to_owned(),
+                        subject: inc.to_owned(),
+                        detail: "unknown body include",
+                    })?;
                 let Some(embed) = maybe else {
                     continue;
                 };
@@ -368,7 +383,11 @@ fn collect_svelte_tag_rules(
         let &slot = walker
             .rule_index
             .get(&id)
-            .ok_or_else(|| Error::Shape(format!("svelte: missing rule {id}")))?;
+            .ok_or_else(|| Error::GrammarShape {
+                language: "svelte".to_owned(),
+                subject: id.clone(),
+                detail: "missing rule",
+            })?;
         let rule = &walker.rules[slot];
         if rule.embed.is_some() || hides_bodies(walker, rule) {
             continue;

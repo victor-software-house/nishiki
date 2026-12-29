@@ -8,9 +8,8 @@
 //! So only the longest run of flags can match, and the matchers take it
 //! without giving letters back.
 
-use super::super::engine::Lexer;
 use super::{Delim, FlagsEnd, Lead};
-use crate::rules::Chars;
+use crate::{perl::engine::Lexer, rules::Chars};
 
 /// `[acdegil-prsux]`: a flag of a match or a substitution.
 fn is_flag(b: u8) -> bool {
@@ -78,14 +77,11 @@ impl Lexer<'_> {
         if !self.avail(p) || self.is_space_at(p) {
             return None;
         }
-        let b = self.at(p);
-        if b < 0x80 {
-            return class.admits(b).then_some(p + 1);
+        match self.at(p) {
+            b if b < 0x80 => class.admits(b).then_some(p + 1),
+            _ if class.excludes_words() && self.word_at(p).is_some() => None,
+            _ => Some(self.char_end(p)),
         }
-        if class.excludes_words() && self.word_at(p).is_some() {
-            return None;
-        }
-        Some(self.char_end(p))
     }
 
     /// `\b(?=qr\s*[^\s\w])`: `qr` before a delimiter.

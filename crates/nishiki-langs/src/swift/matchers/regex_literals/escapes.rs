@@ -1,8 +1,7 @@
 //! Matchers for Swift regex escapes, properties, quantifiers, and character
 //! classes.
 
-use crate::rules::Chars;
-use crate::swift::engine::Lexer;
+use crate::{rules::Chars, swift::engine::Lexer};
 
 impl Lexer<'_> {
     /// `\(\?#`, for `LiteralsRegularExpressionLiteralRegexGutsAt1`.

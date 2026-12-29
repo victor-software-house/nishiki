@@ -2,11 +2,12 @@
 
 use memchr::memchr2;
 
-use crate::classes::is_ascii_space;
-use crate::language::{Halts, NO_HALTS};
-use crate::sql::engine::Lexer;
-use crate::sql::state::Rule;
-use crate::utf8::{char_len, char_start};
+use crate::{
+    classes::is_ascii_space,
+    language::{Halts, NO_HALTS},
+    sql::{engine::Lexer, state::Rule},
+    utf8::{char_len, char_start},
+};
 
 impl Lexer<'_> {
     /// The first position from `p` where `rule` can match.
@@ -18,7 +19,7 @@ impl Lexer<'_> {
     /// `#[inline]` is called out of line across modules (`bench/AGENTS.md`
     /// rule 13).
     #[inline]
-    pub(in super::super) fn skip_to(&self, rule: Rule, p: usize) -> usize {
+    pub(in crate::sql) fn skip_to(&self, rule: Rule, p: usize) -> usize {
         let text = self
             .s
             .get(p.min(self.lim())..self.lim())
@@ -45,7 +46,7 @@ impl Lexer<'_> {
     /// where `halt` or `after` holds.
     /// The search then asks there.
     /// Without `HALTING` the tests compile out.
-    pub(in super::super) fn root_skip<const HALTING: bool>(
+    pub(in crate::sql) fn root_skip<const HALTING: bool>(
         &self,
         mut p: usize,
         halts: &Halts<'_>,
@@ -80,38 +81,34 @@ impl Lexer<'_> {
             return false;
         };
         if b >= 0x80 || b.is_ascii_alphanumeric() || b == b'_' {
-            return match b {
+            match b {
                 b'd' | b'D' | b'N' => true,
-                _ => {
-                    if self.space_w(p) > 0 {
-                        return p == 0 || p == self.pos || self.space_w(p - 1) == 0;
-                    }
-                    p == self.pos || self.word_start(p)
-                }
-            };
+                _ if self.space_w(p) > 0 => p == 0 || p == self.pos || self.space_w(p - 1) == 0,
+                _ => p == self.pos || self.word_start(p),
+            }
+        } else if is_ascii_space(b) {
+            p == 0 || p == self.pos || !self.after_space(p)
+        } else {
+            matches!(
+                b,
+                b'@' | b'['
+                    | b'-'
+                    | b'#'
+                    | b'/'
+                    | b'*'
+                    | b'='
+                    | b'<'
+                    | b'>'
+                    | b'!'
+                    | b'+'
+                    | b'|'
+                    | b'\''
+                    | b'`'
+                    | b'"'
+                    | b'%'
+                    | b'('
+            )
         }
-        if is_ascii_space(b) {
-            return p == 0 || p == self.pos || !self.after_space(p);
-        }
-        matches!(
-            b,
-            b'@' | b'['
-                | b'-'
-                | b'#'
-                | b'/'
-                | b'*'
-                | b'='
-                | b'<'
-                | b'>'
-                | b'!'
-                | b'+'
-                | b'|'
-                | b'\''
-                | b'`'
-                | b'"'
-                | b'%'
-                | b'('
-        )
     }
 
     /// Whether the character before `p` is white space.

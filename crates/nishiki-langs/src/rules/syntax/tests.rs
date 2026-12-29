@@ -3,10 +3,12 @@
 use std::marker::PhantomData;
 
 use super::RuleSyntax;
-use crate::limits::Limits;
-use crate::rules::{Act, Captures, Grammar, Lexer, ScopeName};
-use crate::scope::{Scope, Scopes, TABLES, TOML, scopes};
-use crate::{Highlighter, State};
+use crate::{
+    Highlighter, State,
+    limits::Limits,
+    rules::{Act, Captures, Grammar, Lexer, ScopeName},
+    scope::{Scope, Scopes, TABLES, TOML, scopes},
+};
 
 /// The scopes the grammar names, borrowed from TOML's table.
 /// The test checks their names first, so a reordered table fails there.

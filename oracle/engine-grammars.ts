@@ -29,7 +29,7 @@
 // Tables and word lists read only `allowed` grammars.
 // Grammars in `testData` may be committed for checks, never compiled into
 // shipped crate tables.
-import { bundledLanguages } from "shiki@4.6.2";
+import { bundledLanguages } from "shiki@4.8.2";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { allowed, refused, testData } from "./licences.ts";

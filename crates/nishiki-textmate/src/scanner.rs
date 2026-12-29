@@ -14,11 +14,15 @@
 
 use std::sync::Mutex;
 
-use regex_automata::meta::{self, Cache, Config, Regex};
-use regex_automata::util::prefilter::Prefilter;
-use regex_automata::{Input, MatchKind};
-use regex_syntax::hir::literal::{ExtractKind, Extractor, Seq};
-use regex_syntax::hir::{Hir, HirKind};
+use regex_automata::{
+    Input, MatchKind,
+    meta::{self, Cache, Config, Regex},
+    util::prefilter::Prefilter,
+};
+use regex_syntax::hir::{
+    Hir, HirKind,
+    literal::{ExtractKind, Extractor, Seq},
+};
 
 use super::regex::Sketch;
 use crate::table::Cells;

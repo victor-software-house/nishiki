@@ -17,15 +17,19 @@
 //! `--tsv` prints tab-separated rows in nanoseconds instead of the table,
 //! for `bench/record.ts`.
 
-use std::env;
-use std::hint::black_box;
-use std::process::ExitCode;
-use std::time::{Duration, Instant};
+use std::{
+    env,
+    hint::black_box,
+    process::ExitCode,
+    time::{Duration, Instant},
+};
 
 use nishiki::{Highlighter, Language, State};
-use nishiki_bench::report::{Align, table_head};
-use nishiki_bench::timing::{micros, rank, timer_overhead};
-use nishiki_bench::{Document, Tier, corpus};
+use nishiki_bench::{
+    Document, Tier, corpus,
+    report::{Align, table_head},
+    timing::{micros, rank, timer_overhead},
+};
 
 /// Passes when `--passes` is not given.
 const PASSES: usize = 11;

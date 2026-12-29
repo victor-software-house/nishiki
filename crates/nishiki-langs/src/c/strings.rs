@@ -1,7 +1,6 @@
 //! Strings, character constants, escapes and printf placeholders.
 
-use super::engine::Lexer;
-use super::scope::S;
+use super::{engine::Lexer, scope::S};
 use crate::scope::scopes;
 
 /// The digits that a three-digit escape takes.
@@ -63,33 +62,11 @@ impl Lexer<'_> {
     /// [`EscapeDigits::Octal`] makes it read the digits of the three-digit form
     /// as octal digits, as `backslash_escapes` does.
     fn escape_end(&self, p: usize, digits: EscapeDigits) -> Option<usize> {
-        if self.b(p) != b'\\' || p >= self.len_all() {
-            return None;
-        }
-        let after = p + 1;
-        let lead = self.b(after);
-        if after >= self.len_all() {
-            return None;
-        }
-        if matches!(
-            lead,
-            b'"' | b'\''
-                | b'?'
-                | b'\\'
-                | b'a'
-                | b'b'
-                | b'e'
-                | b'f'
-                | b'n'
-                | b'p'
-                | b'r'
-                | b't'
-                | b'v'
-        ) {
-            return Some(after + 1);
-        }
-        if (b'0'..=b'3').contains(&lead) {
-            return Some(if digits == EscapeDigits::Octal {
+        let after = (self.b(p) == b'\\' && p + 1 < self.len_all()).then_some(p + 1)?;
+        match self.b(after) {
+            b'"' | b'\'' | b'?' | b'\\' | b'a' | b'b' | b'e' | b'f' | b'n' | b'p' | b'r' | b't'
+            | b'v' => Some(after + 1),
+            b'0'..=b'3' => Some(if digits == EscapeDigits::Octal {
                 let mut at = after + 1;
                 let mut count = 0;
                 while count < 2 && (b'0'..=b'7').contains(&self.b(at)) && at < self.len_all() {
@@ -99,12 +76,8 @@ impl Lexer<'_> {
                 at
             } else {
                 self.digit_run(after + 1, 2)
-            });
-        }
-        if (b'4'..=b'7').contains(&lead) {
-            return Some(self.digit_run(after + 1, 1));
-        }
-        match lead {
+            }),
+            b'4'..=b'7' => Some(self.digit_run(after + 1, 1)),
             b'x' => Some(self.hex_run(after + 1, 2)),
             b'u' => Some(self.hex_run(after + 1, 4)),
             b'U' => Some(self.hex_run(after + 1, 8)),

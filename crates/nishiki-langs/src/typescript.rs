@@ -66,9 +66,11 @@ use scope::S;
 pub(crate) use searches::Scratch;
 use state::Rule;
 
-use crate::arena::{Arena, ROOT};
-use crate::language::{Context, Halt, Line, Stopped};
-use crate::limits::Finished;
+use crate::{
+    arena::{Arena, ROOT},
+    language::{Context, Halt, Line, Stopped},
+    limits::Finished,
+};
 
 /// Which of the grammars to follow: TypeScript, or one of the three that
 /// share a structure with it and add JSX.

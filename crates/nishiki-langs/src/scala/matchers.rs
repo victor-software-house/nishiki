@@ -19,8 +19,7 @@ mod xml;
 
 pub(in crate::scala) use names::{is_name_start, is_op, is_upper_start};
 
-use super::engine::Lexer;
-use super::grammar::Pattern;
+use super::{engine::Lexer, grammar::Pattern};
 use crate::rules::Chars;
 
 impl Lexer<'_> {

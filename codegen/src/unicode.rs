@@ -9,11 +9,13 @@
 
 use std::path::Path;
 
-use crate::File;
-use crate::error::Error;
-use crate::facts::{Range, array, ranges, read, string};
-use crate::header::header;
-use crate::numbers::fill;
+use crate::{
+    File,
+    error::Error,
+    facts::{Range, array, ranges, read, string},
+    header::header,
+    numbers::fill,
+};
 
 /// The file this module writes, from the repository root.
 const PATH: &str = "crates/nishiki-textmate/src/regex/unicode.rs";
@@ -29,9 +31,10 @@ pub(crate) fn file(root: &Path) -> Result<File, Error> {
     let value = read(root, FACTS)?;
     let mut sets: Vec<(String, Vec<Range>)> = Vec::new();
     for set in array(FACTS, &value, "sets")? {
-        let key = set
-            .get("key")
-            .ok_or_else(|| Error::Shape(format!("{FACTS}: a set has no key")))?;
+        let key = set.get("key").ok_or_else(|| Error::FactShape {
+            path: FACTS.to_owned(),
+            detail: "a set has no key",
+        })?;
         sets.push((
             string(FACTS, key)?.to_owned(),
             ranges(FACTS, array(FACTS, set, "ranges")?)?,
@@ -97,7 +100,11 @@ fn names<'a>(keys: impl Iterator<Item = &'a str>) -> Result<Vec<(&'a str, &'a st
         _ => None,
     });
     if let Some(name) = repeated {
-        return Err(Error::Shape(format!("{FACTS}: two sets are named {name}")));
+        return Err(Error::FactEntry {
+            path: FACTS.to_owned(),
+            key: name.to_owned(),
+            detail: "duplicate set name",
+        });
     }
     Ok(names)
 }

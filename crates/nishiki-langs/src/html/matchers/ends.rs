@@ -1,9 +1,13 @@
 //! End-pattern matchers for HTML, ERB, Blade, and Vue rules.
 
-use super::super::engine::{Hit, Lexer, Pattern};
-use super::super::state::{self, ElementClass, Rule, TagClass, TagRule};
-use crate::case_fold;
-use crate::classes::is_space;
+use crate::{
+    case_fold,
+    classes::is_space,
+    html::{
+        engine::{Hit, Lexer, Pattern},
+        state::{self, ElementClass, Rule, TagClass, TagRule},
+    },
+};
 
 impl Lexer<'_> {
     /// No end pattern: without the `lang-vue` feature no rule is Vue's, and

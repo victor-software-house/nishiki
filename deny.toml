@@ -28,7 +28,6 @@ wildcards = "deny"
 # Path dependencies carry no version; wildcards stay denied for the rest.
 allow-wildcard-paths = true
 highlight = "all"
-
 [[bans.deny]]
 crate = "openssl"
 reason = "TLS is rustls"
@@ -36,6 +35,26 @@ reason = "TLS is rustls"
 [[bans.deny]]
 crate = "native-tls"
 reason = "TLS is rustls"
+
+[[bans.deny]]
+crate = "miette"
+reason = "use thiserror 2 and annotate-snippets"
+
+[[bans.deny]]
+crate = "snafu"
+reason = "use thiserror 2 (avoids syn 2)"
+
+[[bans.deny]]
+crate = "color-eyre"
+reason = "use ctl-core and annotate-snippets"
+
+[[bans.deny]]
+crate = "ariadne"
+reason = "use annotate-snippets (shares anstyle)"
+
+[[bans.deny]]
+crate = "codespan-reporting"
+reason = "use annotate-snippets (shares anstyle)"
 
 [[bans.deny]]
 crate = "regex-automata"
@@ -55,13 +74,13 @@ reason = "only the macros of the tests use regex; the engines are nishiki-textma
 [[bans.deny]]
 crate = "nishiki-alloc-count"
 wrappers = [
-  "nishiki-core",
-  "nishiki-detect",
-  "nishiki-langs",
-  "nishiki-render",
-  "nishiki-themes",
-  "nishiki",
-  "nishiki-tests",
+    "nishiki-core",
+    "nishiki-detect",
+    "nishiki-langs",
+    "nishiki-render",
+    "nishiki-themes",
+    "nishiki",
+    "nishiki-tests",
 ]
 reason = "nishiki-alloc-count holds the single unsafe allocator wrapper"
 

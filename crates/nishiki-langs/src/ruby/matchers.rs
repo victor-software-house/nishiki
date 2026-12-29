@@ -21,8 +21,7 @@ mod words;
 
 use embeds::EMBEDDED_NAMES;
 
-use super::engine::Lexer;
-use super::grammar::Pattern;
+use super::{engine::Lexer, grammar::Pattern};
 use crate::rules::Chars;
 
 impl Lexer<'_> {

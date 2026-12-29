@@ -1,8 +1,6 @@
 //! The names an assignment, a hash key or a symbol gives.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
-use crate::word_set::WordSet;
+use crate::{ruby::engine::Lexer, rules::Chars, word_set::WordSet};
 
 /// The words a condition starts with, before the variable it assigns.
 const CONDITIONS: &[&[u8]] = &[b"case", b"if", b"elsif", b"unless", b"until", b"while"];
@@ -190,17 +188,13 @@ impl Lexer<'_> {
         }
         let optional =
             |at: usize, class: &dyn Fn(u8) -> bool| at + usize::from(self.byte_in(at, class));
-        if self.starts(p, b"==") {
-            return Some(optional(p + 2, &|b| b == b'='));
-        }
-        if self.starts(p, b"<=>") {
-            return Some(p + 3);
-        }
         match self.byte_in(p, |_| true).then(|| self.at(p)) {
             Some(b'>') => Some(optional(p + 1, &|b| b == b'=' || b == b'>')),
+            Some(b'<') if self.starts(p, b"<=>") => Some(p + 3),
             Some(b'<') => Some(optional(p + 1, &|b| b == b'<' || b == b'=')),
             Some(b'%' | b'&' | b'/' | b'`' | b'|' | b'~') => Some(p + 1),
             Some(b'*') => Some(optional(p + 1, &|b| b == b'*')),
+            Some(b'=') if self.starts(p, b"==") => Some(optional(p + 2, &|b| b == b'=')),
             Some(b'=') => self.byte_in(p + 1, |b| b == b'~').then_some(p + 2),
             Some(b'-' | b'+') => Some(optional(p + 1, &|b| b == b'@')),
             Some(b'[') => self

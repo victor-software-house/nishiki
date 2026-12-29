@@ -6,8 +6,7 @@
 //! Giving back a character of such a run leaves a `\w` where a `\b` or a
 //! letter must stand, so the runs are read greedily.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{asm::engine::Lexer, rules::Chars};
 
 /// The base of a number pattern's digits.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

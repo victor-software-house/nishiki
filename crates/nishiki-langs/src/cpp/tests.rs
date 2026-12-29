@@ -3,8 +3,7 @@
 mod raw_strings {
     use indoc::indoc;
 
-    use crate::Language;
-    use crate::test_support::scopes::scopes_of;
+    use crate::{Language, test_support::scopes::scopes_of};
 
     const LONG: &str = indoc! {r#"
         auto s = R"abcdefghijklmnopqrstuvwxyz(text)abcdefghijklmnopqrstuvwxyz";
@@ -33,9 +32,10 @@ mod raw_strings {
 
 #[cfg(feature = "json")]
 mod probe {
-    use crate::cpp::engine::Cpp;
-    use crate::cpp::grammar::Rx;
-    use crate::test_support::probe::{answer_cases, lexer};
+    use crate::{
+        cpp::{engine::Cpp, grammar::Rx},
+        test_support::probe::{answer_cases, lexer},
+    };
 
     /// Answers the cases of `oracle/onig.ts` with C++'s matchers (see
     /// [`answer_cases`]).

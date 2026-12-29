@@ -4,12 +4,14 @@
 use nishiki_core::{Limits, LineReport};
 
 use super::rows::Row;
-use crate::Token;
-use crate::arena::{Arena, ROOT};
-use crate::language::{Context, Halt, Line, StopReason, Stopped};
-use crate::limits::Finished;
-use crate::scope::TABLES;
-use crate::scratch::Scratches;
+use crate::{
+    Token,
+    arena::{Arena, ROOT},
+    language::{Context, Halt, Line, StopReason, Stopped},
+    limits::Finished,
+    scope::TABLES,
+    scratch::Scratches,
+};
 
 /// A language's lexer for lines another language embeds.
 /// It lexes a line from a state up to where `end` or `after` halts it.

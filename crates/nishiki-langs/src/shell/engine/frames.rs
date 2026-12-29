@@ -4,23 +4,27 @@ use std::{mem, ptr};
 
 use nishiki_core::Stack;
 
-use super::super::rules::rule_definition;
-use super::super::scope::S;
-use super::super::state::Rule;
-use super::scratch::{MIX_CODE, MIX_SCOPES, MIX_STATE, PUSH_ENTRIES, PathEntry, PushEntry};
-use super::{DynName, Frame, Lexer, Span};
-use crate::Token;
-use crate::limits::Limit;
-use crate::scope::{Scopes, path_slot};
+use super::{
+    DynName, Frame, Lexer, Span,
+    scratch::{FrameIds, MIX_CODE, MIX_SCOPES, MIX_STATE, PUSH_ENTRIES, PathEntry, PushEntry},
+};
+use crate::{
+    Token,
+    limits::Limit,
+    scope::{Scopes, path_slot},
+    shell::{rules::rule_definition, scope::S, state::Rule},
+};
 
 /// Fallback frame for empty-stack lookups; `frames` always contains the root.
 const EMPTY_FRAME: Frame = Frame {
     rule: Rule::Root,
     enter: None,
     anchor: None,
-    name: 0,
-    content: 0,
-    state: 0,
+    ids: FrameIds {
+        name: 0,
+        content: 0,
+        state: 0,
+    },
     carried: 0,
 };
 
@@ -100,7 +104,10 @@ impl Lexer<'_> {
 
     /// Whether the depth limit keeps another rule from opening.
     pub(super) fn at_depth_limit(&self) -> bool {
-        self.limits.depth.is_some_and(|max| self.depth() >= max)
+        self.parts
+            .limits
+            .depth
+            .is_some_and(|max| self.depth() >= max)
     }
 
     /// The stack `base` with `scopes` on top.
@@ -122,8 +129,8 @@ impl Lexer<'_> {
         let mut stack = base;
         let mut whole = true;
         for scope in &scopes.list {
-            let Some(child) = self.arena.child_or_insert(stack, scope.scope()) else {
-                self.report.record(Limit::Nodes);
+            let Some(child) = self.parts.arena.child_or_insert(stack, scope.scope()) else {
+                self.parts.report.record(Limit::Nodes);
                 self.flags.failed = true;
                 whole = false;
                 break;
@@ -160,11 +167,12 @@ impl Lexer<'_> {
         let mut stack = base;
         for part in name.split(' ') {
             let child = self
+                .parts
                 .arena
                 .named_scope(part)
-                .and_then(|scope| self.arena.child(stack, scope));
+                .and_then(|scope| self.parts.arena.child(stack, scope));
             let Some(child) = child else {
-                self.report.record(Limit::Nodes);
+                self.parts.report.record(Limit::Nodes);
                 self.flags.failed = true;
                 break;
             };
@@ -182,8 +190,8 @@ impl Lexer<'_> {
         carried: u32,
     ) {
         self.low = self.low.min(self.frames.len());
-        let parent_state = self.top().state;
-        let parent_scopes = self.top().content;
+        let parent_state = self.top().ids.state;
+        let parent_scopes = self.top().ids.content;
         let code = rule.code();
         let slot = (usize::try_from(parent_state)
             .unwrap_or(0)
@@ -204,36 +212,40 @@ impl Lexer<'_> {
                 rule,
                 enter,
                 anchor,
-                name: entry.name,
-                content: entry.content,
-                state: entry.state,
+                ids: entry.ids,
                 carried,
             });
             return;
         }
         self.flags.failed = false;
         let definition = rule_definition(rule);
-        let parent = self.top().content;
+        let parent = self.top().ids.content;
         let name = self.path(parent, definition.name);
         let content = match definition.content_delimiter {
             Some(prefix) => {
                 self.name.clear();
                 self.name.push_str(prefix);
                 self.name
-                    .push_str(self.arena.string(carried).trim_start_matches('.'));
+                    .push_str(self.parts.arena.string(carried).trim_start_matches('.'));
                 self.spelled_path(name)
             }
             None => self.path(name, definition.content),
         };
         let state = self
+            .parts
             .arena
             .push_or_insert(parent_state, code, carried, content)
             .unwrap_or_else(|| {
-                self.report.record(Limit::Nodes);
+                self.parts.report.record(Limit::Nodes);
                 self.flags.failed = true;
                 self.flags.shared = true;
                 parent_state
             });
+        let ids = FrameIds {
+            name,
+            content,
+            state,
+        };
         if !self.flags.failed
             && let Some(cell) = self.pushes.get_mut(slot)
         {
@@ -242,18 +254,14 @@ impl Lexer<'_> {
                 scopes: parent_scopes,
                 code,
                 carried,
-                name,
-                content,
-                state,
+                ids,
             });
         }
         self.frames.push(Frame {
             rule,
             enter,
             anchor,
-            name,
-            content,
-            state,
+            ids,
             carried,
         });
     }
@@ -269,7 +277,9 @@ impl Lexer<'_> {
         if to <= self.last {
             return;
         }
-        self.out.push(Token::from_parts(to, Stack::from_raw(node)));
+        self.parts
+            .out
+            .push(Token::from_parts(to, Stack::from_raw(node)));
         self.last = to;
     }
 
@@ -313,21 +323,23 @@ impl Lexer<'_> {
     /// Whatever it opens is dropped at `end`.
     fn retokenise(&mut self, rule: Rule, start: usize, end: usize, node: u32) {
         if self.at_depth_limit() {
-            self.report.record(Limit::Depth);
+            self.parts.report.record(Limit::Depth);
             self.emit(end, node);
             return;
         }
         let saved = (self.lim, self.nl, self.pos, self.anchor, self.frames.len());
         let saved_base = self.span_base;
         self.span_base = self.spans.len();
-        let state = self.top().state;
+        let state = self.top().ids.state;
         self.frames.push(Frame {
             rule,
             enter: Some(start),
             anchor: None,
-            name: node,
-            content: node,
-            state,
+            ids: FrameIds {
+                name: node,
+                content: node,
+                state,
+            },
             carried: 0,
         });
         self.lim = end;

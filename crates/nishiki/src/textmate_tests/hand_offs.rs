@@ -5,12 +5,16 @@
 //! steps.
 
 use indoc::indoc;
-use nishiki_core::__internal::arena::{Arena, ROOT};
-use nishiki_core::__internal::context::{Context, Line};
-use nishiki_core::__internal::limits::Steps;
+use nishiki_core::__internal::{
+    arena::{Arena, ROOT},
+    context::{Context, Line},
+    limits::Steps,
+};
 use nishiki_langs::__internal::TABLES;
-use nishiki_textmate::__internal::table::Grammar;
-use nishiki_textmate::__internal::tokenizer::{self, TextMateScratch};
+use nishiki_textmate::__internal::{
+    table::Grammar,
+    tokenizer::{self, TextMateScratch},
+};
 use rstest::rstest;
 
 use super::table;

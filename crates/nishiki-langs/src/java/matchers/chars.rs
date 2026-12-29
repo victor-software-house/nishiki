@@ -1,7 +1,6 @@
 //! The character classes of the grammar's expressions.
 
-use crate::java::engine::Lexer;
-use crate::rules::Chars;
+use crate::{java::engine::Lexer, rules::Chars};
 
 impl Lexer<'_> {
     /// The end of the run of `\w` characters from `i`.

@@ -1,8 +1,10 @@
 //! Matchers for nested Swift captures and operator sub-rules.
 
-use crate::classes::{is_letter, is_mark, is_number};
-use crate::rules::Chars;
-use crate::swift::engine::Lexer;
+use crate::{
+    classes::{is_letter, is_mark, is_number},
+    rules::Chars,
+    swift::engine::Lexer,
+};
 
 impl Lexer<'_> {
     /// `\G(op|…)tail$` for the nested patterns that tokenize a whole
@@ -183,28 +185,21 @@ impl Lexer<'_> {
     pub(in crate::swift) fn rx_nested_13_at_0(&mut self, p: usize) -> Option<usize> {
         let quote = usize::from(self.at(p) == b'`');
         let start = p + quote;
-        if self.starts(start, b"_:") {
-            return None;
-        }
-        let (first, mut i) = self.char_at(start)?;
-        if !(first == '_' || is_letter(first)) {
-            return None;
-        }
+        let (_, mut i) = (!self.starts(start, b"_:"))
+            .then(|| self.char_at(start))
+            .flatten()
+            .filter(|&(first, _)| first == '_' || is_letter(first))?;
         while let Some((c, end)) = self.char_at(i)
             && (c == '_' || is_letter(c) || is_number(c) || is_mark(c))
         {
             i = end;
         }
         self.spend(i - start);
-        if quote == 1 && self.at(i) != b'`' {
-            return None;
-        }
-        if self.at(i + quote) != b':' {
-            return None;
-        }
-        self.capture(1, p, start);
-        self.capture(2, i, i + quote);
-        Some(i + quote + 1)
+        ((quote == 0 || self.at(i) == b'`') && self.at(i + quote) == b':').then(|| {
+            self.capture(1, p, start);
+            self.capture(2, i, i + quote);
+            i + quote + 1
+        })
     }
 
     /// `\brethrows\b`, for `Nested15At0`.

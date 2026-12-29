@@ -1,7 +1,6 @@
 //! Operators.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{kotlin::engine::Lexer, rules::Chars};
 
 impl Lexer<'_> {
     /// `(===?|!==?|<=|>=|[<>])`.

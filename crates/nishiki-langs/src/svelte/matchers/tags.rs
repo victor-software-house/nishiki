@@ -1,8 +1,6 @@
 //! HTML, Svelte, component, void and language tag matchers.
 
-use crate::classes::is_word;
-use crate::rules::Chars;
-use crate::svelte::engine::Lexer;
+use crate::{classes::is_word, rules::Chars, svelte::engine::Lexer};
 
 /// The void elements of `tags-void`, in the grammar's order.
 const VOID_TAGS: &[&[u8]] = &[

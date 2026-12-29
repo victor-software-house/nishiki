@@ -1,8 +1,10 @@
 //! The halts an embedding language passes the engine.
 
-use nishiki_core::__internal::arena::{Arena, ROOT};
-use nishiki_core::__internal::context::{Context, Halt, Line};
-use nishiki_core::__internal::limits::Steps;
+use nishiki_core::__internal::{
+    arena::{Arena, ROOT},
+    context::{Context, Halt, Line},
+    limits::Steps,
+};
 use nishiki_langs::__internal::TABLES;
 use nishiki_textmate::__internal::tokenizer::{self, Embedded, Scratch, Text, TextMateScratch};
 

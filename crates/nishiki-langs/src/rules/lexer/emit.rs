@@ -2,16 +2,20 @@
 
 use nishiki_core::Stack;
 
-use super::super::{Captures, Grammar};
-use super::Lexer;
-use super::frames::NameSource;
-use super::scratch::Frame;
 #[cfg(feature = "_embedding")]
 use super::scratch::{Deferred, DeferredEmbed};
+use super::{
+    Lexer,
+    frames::NameSource,
+    scratch::{Frame, FrameResolved},
+};
 #[cfg(feature = "_embedding")]
-use crate::Language;
-use crate::Token;
-use crate::limits::Limit;
+use crate::{Language, rules::Embedding};
+use crate::{
+    Token,
+    limits::Limit,
+    rules::{Captures, Grammar},
+};
 
 /// The deepest the capture groups of one match nest.
 const NEST: usize = 12;
@@ -22,7 +26,9 @@ impl<G: Grammar> Lexer<'_, G> {
         if to <= self.last {
             return;
         }
-        self.out.push(Token::from_parts(to, Stack::from_raw(node)));
+        self.parts
+            .out
+            .push(Token::from_parts(to, Stack::from_raw(node)));
         self.last = to;
     }
 
@@ -195,9 +201,9 @@ impl<G: Grammar> Lexer<'_, G> {
         base: u32,
         embedded: Option<DeferredEmbed>,
     ) {
-        let token = self.out.len();
+        let token = self.parts.out.len();
         self.emit(to, base);
-        if self.out.len() > token
+        if self.parts.out.len() > token
             && let Some(slot) = G::deferred(&mut self.x)
         {
             slot.get_or_insert_with(Box::default).groups.push(Deferred {
@@ -295,7 +301,7 @@ impl<G: Grammar> Lexer<'_, G> {
     /// match being emitted are still recorded, so the next try clears both.
     pub(crate) fn retokenise(&mut self, rule: G::Rule, start: usize, end: usize, node: u32) {
         if self.at_depth_limit() {
-            self.report.record(Limit::Depth);
+            self.parts.report.record(Limit::Depth);
             self.emit(end, node);
             return;
         }
@@ -305,14 +311,16 @@ impl<G: Grammar> Lexer<'_, G> {
         let saved_embeds = if G::EMBEDS { self.embeds.take() } else { None };
         let saved_base = self.span_base;
         self.span_base = self.spans.len();
-        let state = self.top().state;
+        let state = self.top().resolved.state;
         self.frames.push(Frame {
             rule,
             enter: Some(start),
             anchor: None,
-            name: node,
-            content: node,
-            state,
+            resolved: FrameResolved {
+                name: node,
+                content: node,
+                state,
+            },
             carried: 0,
             next_while: 0,
         });
@@ -329,18 +337,25 @@ impl<G: Grammar> Lexer<'_, G> {
         if G::EMBEDS
             && let Some((at, language, anchored)) = self.yielded.take()
         {
-            let node = self.top().content;
+            let node = self.top().resolved.content;
             #[cfg(feature = "_embedding")]
             if G::DEFERS_NESTED {
+                let parent = self
+                    .frames
+                    .len()
+                    .checked_sub(2)
+                    .and_then(|i| self.frames.get(i))
+                    .map_or(0, |frame| frame.carried);
                 let embedded = DeferredEmbed {
-                    state: self.top().state,
-                    anchored,
-                    parent: self
-                        .frames
-                        .len()
-                        .checked_sub(2)
-                        .and_then(|i| self.frames.get(i))
-                        .map_or(0, |frame| frame.carried),
+                    state: self.top().resolved.state,
+                    embedding: Embedding {
+                        at,
+                        anchored,
+                        language,
+                        state: 0,
+                        base: node,
+                        parent,
+                    },
                 };
                 self.defer_embedded(language, at, end, node, embedded);
             } else {

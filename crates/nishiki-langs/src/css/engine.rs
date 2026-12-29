@@ -5,12 +5,15 @@
 
 use std::cell::Cell;
 
-use super::ahead::Ahead;
-use super::grammar;
-use super::grammar::{Nested, Pattern, Rule};
-use super::scope::S;
-use crate::rules::{self, Act, Captures, CarriedState, Grammar, NameCase, ScopeName, table_scan};
-use crate::scope::{Scope, Scopes};
+use super::{
+    ahead::Ahead,
+    grammar::{self, Nested, Pattern, Rule},
+    scope::S,
+};
+use crate::{
+    rules::{self, Act, Captures, CarriedState, Grammar, NameCase, ScopeName, table_scan},
+    scope::{Scope, Scopes},
+};
 
 /// The CSS lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Css>;

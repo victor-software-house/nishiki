@@ -1,9 +1,9 @@
 //! Member access, invocations, call heads and element access expressions.
 
-use super::super::super::engine::Lexer;
-use super::super::super::limits::CallEnds;
-use super::super::chars::Body;
-use crate::rules::Chars;
+use crate::{
+    csharp::{engine::Lexer, limits::CallEnds, matchers::chars::Body},
+    rules::Chars,
+};
 
 /// An access operator: `?.`, `.` or `->`.
 #[derive(Clone, Copy, Debug)]
@@ -219,17 +219,14 @@ impl Lexer<'_> {
     /// The characters `(?![(_[:alnum:]]|(\?)?\[|<)` rules out after a member
     /// name.
     fn after_member_name(&self, q: usize) -> bool {
-        let b = self.at(q);
         if !self.avail(q) {
             return true;
         }
-        if b == b'(' || b == b'_' || b == b'[' || b == b'<' {
-            return false;
+        match self.at(q) {
+            b'(' | b'_' | b'[' | b'<' => false,
+            b'?' if self.at(q + 1) == b'[' && q + 1 < self.lim() => false,
+            _ => self.alnum_run(q) <= q,
         }
-        if b == b'?' && self.at(q + 1) == b'[' && q + 1 < self.lim() {
-            return false;
-        }
-        self.alnum_run(q) <= q
     }
 
     /// `(?:(?:(\?)\s*)?(\.)\s*|(->)\s*)(@?ident)\s*(?![(_[:alnum:]]|(\?)?\[|<)`

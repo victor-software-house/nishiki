@@ -1,13 +1,18 @@
 //! Functions, closures, arrow functions, constructors and methods.
 
-use super::super::ReturnEnd;
-use crate::php::engine::Lexer;
-use crate::php_family::matchers::Spaces;
-use crate::rules::Chars;
+use crate::{
+    php::{engine::Lexer, matchers::ReturnEnd},
+    php_family::matchers::Spaces,
+    rules::Chars,
+};
 
 impl Lexer<'_> {
     /// `(?i)\b(word)\s*(?=&?\s*\()`, for `function` and `fn`.
-    pub(in super::super) fn function_keyword(&mut self, p: usize, word: &[u8]) -> Option<usize> {
+    pub(in crate::php::matchers) fn function_keyword(
+        &mut self,
+        p: usize,
+        word: &[u8],
+    ) -> Option<usize> {
         if !self.boundary(p) {
             return None;
         }
@@ -22,7 +27,7 @@ impl Lexer<'_> {
     }
 
     /// `(&)?\s*(\()`.
-    pub(in super::super) fn parameters_open(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::php::matchers) fn parameters_open(&mut self, p: usize) -> Option<usize> {
         let amp = self.at(p) == b'&';
         let open = self.space_end(p + usize::from(amp));
         if self.at(open) != b'(' {
@@ -36,7 +41,7 @@ impl Lexer<'_> {
     }
 
     /// `(?:(&)\s*)?(\()`.
-    pub(in super::super) fn arrow_parameters_open(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::php::matchers) fn arrow_parameters_open(&mut self, p: usize) -> Option<usize> {
         if self.at(p) == b'&' {
             let open = self.space_end(p + 1);
             if self.at(open) != b'(' {
@@ -52,7 +57,7 @@ impl Lexer<'_> {
     }
 
     /// `(?i)((?:(&)\s*)?(\$+)NAME)\s*(?=[),])`.
-    pub(in super::super) fn closure_use_variable(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::php::matchers) fn closure_use_variable(&mut self, p: usize) -> Option<usize> {
         let amp = self.at(p) == b'&';
         let dollars = if amp { self.space_end(p + 1) } else { p };
         let name_at = self.skip(dollars, |b| b == b'$');
@@ -74,7 +79,11 @@ impl Lexer<'_> {
 
     /// `(?i)(:)\s*(T)(?=\s*(?:\{|/[*/]|#|$))` for a function, and with `=>`
     /// in place of `\{` for an arrow function.
-    pub(in super::super) fn return_type(&mut self, p: usize, follows: ReturnEnd) -> Option<usize> {
+    pub(in crate::php::matchers) fn return_type(
+        &mut self,
+        p: usize,
+        follows: ReturnEnd,
+    ) -> Option<usize> {
         if self.at(p) != b':' {
             return None;
         }
@@ -112,7 +121,7 @@ impl Lexer<'_> {
 
     /// `((?:(?:final|abstract|public|private|protected)\s+)*)(function)\
     /// s+(__construct)\s*(\()`.
-    pub(in super::super) fn constructor(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::php::matchers) fn constructor(&mut self, p: usize) -> Option<usize> {
         let at = self.modifiers(
             p,
             &[b"final", b"abstract", b"public", b"private", b"protected"],
@@ -151,7 +160,7 @@ impl Lexer<'_> {
     ///
     /// The class run gives back one character at a time until it ends on a
     /// character that is not `\s` and a body follows.
-    pub(in super::super) fn constructor_close(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::php::matchers) fn constructor_close(&mut self, p: usize) -> Option<usize> {
         if self.at(p) != b')' || p >= self.lim() {
             return None;
         }
@@ -200,7 +209,7 @@ impl Lexer<'_> {
     /// ((?:(?:final|abstract|public|private|protected|static)\s+)*)(function)\s+
     /// (?i:(__(?:call|construct|…|unserialize))|(&)?\s*([A-Z_a-z\x7F-\x{10FFFF}][0-9A-Z_a-z\x7F-\x{10FFFF}]*))\s*(\()
     /// ```
-    pub(in super::super) fn method_head(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::php::matchers) fn method_head(&mut self, p: usize) -> Option<usize> {
         let at = self.modifiers(
             p,
             &[
@@ -268,10 +277,8 @@ impl Lexer<'_> {
     }
 
     /// `(?i)(\))(?:\s*(:)\s*(T))?(?=\s*(?:\{|/[*/]|#|$|;))`.
-    pub(in super::super) fn method_close(&mut self, p: usize) -> Option<usize> {
-        if self.at(p) != b')' || p >= self.lim() {
-            return None;
-        }
+    pub(in crate::php::matchers) fn method_close(&mut self, p: usize) -> Option<usize> {
+        (self.at(p) == b')' && p < self.lim()).then_some(())?;
         let colon = self.space_end(p + 1);
         if self.at(colon) == b':'
             && let Some((at, end)) = self.after_spaces(colon + 1, Spaces::Any, |lexer, at| {
@@ -283,10 +290,9 @@ impl Lexer<'_> {
             self.capture(3, at, end);
             return Some(end);
         }
-        if !self.body_follows(p + 1) {
-            return None;
-        }
-        self.capture(1, p, p + 1);
-        Some(p + 1)
+        self.body_follows(p + 1).then(|| {
+            self.capture(1, p, p + 1);
+            p + 1
+        })
     }
 }

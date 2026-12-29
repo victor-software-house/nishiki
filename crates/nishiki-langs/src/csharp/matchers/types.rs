@@ -14,9 +14,8 @@
 //! A continuation therefore sees the end of the last character and the end of
 //! the blanks after it ([`Ty`]), and decides.
 
-use super::super::engine::Lexer;
 use super::chars::Body;
-use crate::rules::Chars;
+use crate::{csharp::engine::Lexer, rules::Chars};
 
 /// The leading `ref` of a type.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

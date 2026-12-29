@@ -135,22 +135,17 @@ impl WordSet {
         let (Some(&first), Some(&last)) = (word.first(), word.last()) else {
             return (self.len_mask & 1) != 0;
         };
-        if (self.len_mask >> len.min(63)) & 1 == 0 {
+        if (self.len_mask >> len.min(63)) & 1 == 0 || !self.accepts_first(first) {
             return false;
         }
-        if !self.accepts_first(first) {
-            return false;
-        }
-        if last < 128 {
+        let last_ok = if last < 128 {
             let [lo, hi] = self.last_mask;
             let mask = if last < 64 { lo } else { hi };
-            if (mask >> (last & 63)) & 1 == 0 {
-                return false;
-            }
-        } else if !self.has_non_ascii_last {
-            return false;
-        }
-        self.contains_slow(word, first, last)
+            (mask >> (last & 63)) & 1 != 0
+        } else {
+            self.has_non_ascii_last
+        };
+        last_ok && self.contains_slow(word, first, last)
     }
 
     /// Scans the backing slice after all three bitmasks accept `word`.

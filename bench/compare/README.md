@@ -143,7 +143,7 @@ The Bench job runs `bench:check` on a pull request labelled `bench`.
 That keeps it building.
 A recorded comparison runs on the reference host, under the rules in [`../AGENTS.md`](../AGENTS.md).
 
-[shiki-stream-licence]: https://unpkg.com/@shikijs/stream@4.6.2/LICENSE
+[shiki-stream-licence]: https://unpkg.com/@shikijs/stream@4.8.2/LICENSE
 [pierre-licence]: https://unpkg.com/@pierre/highlights@0.7.0/LICENSE.md
 [two-face-ack]: https://github.com/CosmicHorrorDev/two-face/blob/33f7e243b6174e8f0c63fd7698ec5736d715e355/generated/acknowledgements_full.md
 [giallo-cargo]: https://github.com/getzola/giallo/blob/9136c2d78cd43321d2fbd845942ed07ff2e3f435/Cargo.toml

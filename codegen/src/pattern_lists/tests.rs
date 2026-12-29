@@ -10,14 +10,20 @@ mod split_ids;
 mod splits;
 
 use indoc::indoc;
-use nishiki::Grammar;
-use nishiki::unstable::codegen::GenerateError;
-use nishiki::unstable::codegen::flatten::flatten;
-use nishiki::unstable::codegen::tables::{
-    Act, CaptureLists, CaptureNames, EmptyRules, HeredocForms, Identity, LonePattern, Reentry,
-    RuleTables, Split, SplitIds, Tables,
+use nishiki::{
+    Grammar,
+    unstable::{
+        codegen::{
+            GenerateError,
+            flatten::flatten,
+            tables::{
+                Act, CaptureLists, CaptureNames, EmptyRules, HeredocForms, Identity, LonePattern,
+                Reentry, RuleTables, Split, SplitIds, Tables,
+            },
+        },
+        grammar::unlinked,
+    },
 };
-use nishiki::unstable::grammar::unlinked;
 
 /// A language with no respelling, whose capture lists become rules.
 const PLAIN: RuleTables = RuleTables {

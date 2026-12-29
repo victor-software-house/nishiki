@@ -10,20 +10,31 @@ mod bytes;
 #[cfg(feature = "codegen")]
 mod tokens;
 
-use std::collections::HashMap;
-use std::error::Error as StdError;
-use std::hash::{Hash, Hasher};
-use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
-use std::{fmt, mem, ptr};
+use std::{
+    collections::HashMap,
+    error::Error as StdError,
+    fmt,
+    hash::{Hash, Hasher},
+    mem, ptr,
+    sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError},
+};
 
-use nishiki_core::__internal::arena::Arena;
-use nishiki_core::__internal::highlighter::{LinkableSyntax, SealedSyntax, lex_line};
-use nishiki_core::{HandOff, HandOffTarget, Highlighter, LineReport, State, Syntax, Token};
+use nishiki_core::{
+    __internal::{
+        arena::Arena,
+        highlighter::{LinkableSyntax, SealedSyntax, lex_line},
+    },
+    HandOff, HandOffTarget, Highlighter, LineReport, State, Syntax, Token,
+};
 
-use crate::compile::link::{LinkError, link};
-use crate::compile::{CompileError, UnlinkedGrammar, compile};
-use crate::table;
-use crate::tokenizer::{self, TextMateScratch};
+use crate::{
+    compile::{
+        CompileError, UnlinkedGrammar, compile,
+        link::{LinkError, link},
+    },
+    table,
+    tokenizer::{self, TextMateScratch},
+};
 
 /// A compiled `TextMate` grammar.
 ///

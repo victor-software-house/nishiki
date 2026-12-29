@@ -1,10 +1,14 @@
 //! Preprocessor directive, macro definition and comment matchers.
 
-use crate::bytes;
-use crate::objective_c::engine::ObjcMemory;
-use crate::objective_c::matchers::keywords::Dash;
-use crate::objective_c::preproc::{ELSE_ELIF_ENDIF, IF_WORDS, Truth};
-use crate::rules::{Chars, Grammar, Lexer};
+use crate::{
+    bytes,
+    objective_c::{
+        engine::ObjcMemory,
+        matchers::keywords::Dash,
+        preproc::{ELSE_ELIF_ENDIF, IF_WORDS, Truth},
+    },
+    rules::{Chars, Grammar, Lexer},
+};
 
 /// The text that a conditional directive tests.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -166,19 +170,18 @@ where
     /// ((,)\s*\g<id>\s*)*(?:\.\.\.)?)(\)))?`.
     pub(super) fn define(&mut self, p: usize) -> Option<usize> {
         let (_, end) = self.hash_word(p, &[b"define"])?;
-        let name = self.space_end(end);
-        if name == end {
-            return None;
-        }
+        let name = Some(self.space_end(end)).filter(|&name| name > end)?;
         let name_end = self.dollar_name(name, Dash::Refused)?;
         self.capture(3, name, name_end);
         self.capture(4, name, name_end);
-        if self.at(name_end) != b'(' || name_end >= self.lim() {
-            return Some(name_end);
-        }
-        let open = name_end;
-        let mut i = self.space_end(open + 1);
-        let Some(first) = self.dollar_name(i, Dash::Refused) else {
+        let Some((open, mut i, first)) = (self.at(name_end) == b'(' && name_end < self.lim())
+            .then(|| {
+                let first_start = self.space_end(name_end + 1);
+                self.dollar_name(first_start, Dash::Refused)
+                    .map(|first| (name_end, first_start, first))
+            })
+            .flatten()
+        else {
             return Some(name_end);
         };
         let mut last_id = (i, first);
@@ -197,17 +200,18 @@ where
         if self.starts(i, b"...") {
             i += 3;
         }
-        if self.at(i) != b')' || i >= self.lim() {
-            return Some(name_end);
+        if self.at(i) == b')' && i < self.lim() {
+            self.capture(4, last_id.0, last_id.1);
+            self.capture(5, open, open + 1);
+            self.capture(6, open + 1, i);
+            if let Some((at, after)) = comma {
+                self.capture(7, at, after);
+                self.capture(8, at, at + 1);
+            }
+            self.capture(9, i, i + 1);
+            Some(i + 1)
+        } else {
+            Some(name_end)
         }
-        self.capture(4, last_id.0, last_id.1);
-        self.capture(5, open, open + 1);
-        self.capture(6, open + 1, i);
-        if let Some((at, after)) = comma {
-            self.capture(7, at, after);
-            self.capture(8, at, at + 1);
-        }
-        self.capture(9, i, i + 1);
-        Some(i + 1)
     }
 }

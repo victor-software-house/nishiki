@@ -27,17 +27,21 @@
 //! Usage: `stream [--passes N] [filter...]`; a filter keeps the traces whose
 //! name contains it. `mise run bench:stream` runs it in release mode.
 
-use std::hint::black_box;
-use std::path::Path;
-use std::process::ExitCode;
-use std::time::{Duration, Instant};
-use std::{env, fs};
+use std::{
+    env, fs,
+    hint::black_box,
+    path::Path,
+    process::ExitCode,
+    time::{Duration, Instant},
+};
 
 use nishiki::{Document, Highlighter, State, Theme, Until};
-use nishiki_bench::github_dark_json;
-use nishiki_bench::report::{Align, table_head};
-use nishiki_bench::timing::{micros, rank, timer_overhead};
-use nishiki_bench::traces::{Origin, Step, Trace, traces};
+use nishiki_bench::{
+    github_dark_json,
+    report::{Align, table_head},
+    timing::{micros, rank, timer_overhead},
+    traces::{Origin, Step, Trace, traces},
+};
 
 /// Passes when `--passes` is not given.
 const PASSES: usize = 11;

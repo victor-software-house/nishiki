@@ -1,5 +1,6 @@
-use nishiki::{AnsiOptions, AnsiRenderer, ColorDepth, SyncFrame};
-use nishiki::{Document, Language, Stability, Until, themes};
+use nishiki::{
+    AnsiOptions, AnsiRenderer, ColorDepth, Document, Language, Stability, SyncFrame, Until, themes,
+};
 
 /// Highlights text as it arrives, one chunk at a time.
 pub fn highlight(chunks: &[&str]) -> String {
@@ -19,7 +20,6 @@ pub fn highlight(chunks: &[&str]) -> String {
         .sync_frame(SyncFrame::Dec2026)
         .build();
     let mut out = String::with_capacity(4096);
-    AnsiRenderer::new(options)
-        .render_document_into(&doc, &mut out);
+    AnsiRenderer::new(options).render_document_into(&doc, &mut out);
     out
 }

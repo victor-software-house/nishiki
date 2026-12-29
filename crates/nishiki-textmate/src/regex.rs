@@ -44,8 +44,7 @@ mod tests;
 use std::sync::Mutex;
 
 use analysis::{Starts, anchors, first_bytes, literal_prefix, required_byte, uses_context};
-use memchr::memmem::Finder;
-use memchr::{memchr, memchr2, memchr3};
+use memchr::{memchr, memchr2, memchr3, memmem::Finder};
 pub use parse::Error;
 use parse::{Dialect, ParsedPattern, parse};
 use program::{Program, compile};
@@ -526,10 +525,9 @@ impl Regex {
             return false;
         }
         let mut pos = from;
-        while pos <= len {
-            let Some(next) = self.next_start(text, pos) else {
-                return false;
-            };
+        while pos <= len
+            && let Some(next) = self.next_start(text, pos)
+        {
             pos = next;
             if try_at(&mut machine, pos) {
                 return true;

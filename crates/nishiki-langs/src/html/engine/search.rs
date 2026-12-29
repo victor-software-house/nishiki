@@ -2,11 +2,15 @@
 
 use memchr::memchr;
 
-use super::super::state::{self, Injection};
-use super::super::{blade, erb};
 use super::{Document, Hit, Lexer, Pattern};
-use crate::language::{self, Halt};
-use crate::utf8;
+use crate::{
+    html::{
+        blade, erb,
+        state::{self, Injection},
+    },
+    language::{self, Halt},
+    utf8,
+};
 
 /// Where HTML, lexed inside a rule of another grammar that includes the
 /// grammar's root patterns, gives the line back to that rule.
@@ -215,6 +219,7 @@ impl Lexer<'_> {
             Document::Vue => None,
         };
         let cut = inject.map_or(self.lim, |at| at + 1);
+        let mut found = None;
         let mut p = self.pos;
         while p <= end {
             self.spend(1);
@@ -234,11 +239,12 @@ impl Lexer<'_> {
                 break;
             }
             if let Some(hit) = self.match_at(rule, p) {
-                return Some(hit);
+                found = Some(hit);
+                break;
             }
             p += utf8::char_len(self.at(p)).min(self.lim.saturating_sub(p).max(1));
         }
-        inject.and_then(|at| self.injection(at))
+        found.or_else(|| inject.and_then(|at| self.injection(at)))
     }
 
     /// The injection's match at `at`: ERB's in an ERB document, the flagged

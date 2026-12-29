@@ -1,6 +1,5 @@
 use super::*;
-use crate::scope::Scope;
-use crate::{RuleScope, ThemeRule, ThemeSource};
+use crate::{RuleScope, ThemeRule, ThemeSource, scope::Scope};
 
 const DEMO_BASE: u32 = 1 << 16;
 const DEMO_SCOPES: &[&str] = &[

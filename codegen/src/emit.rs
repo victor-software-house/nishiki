@@ -20,8 +20,10 @@ pub(crate) use footer::{
     write_rule_codes_bits, write_start, write_start_impl,
 };
 use indoc::indoc;
-use nishiki::unstable::codegen::GenerateError;
-use nishiki::unstable::codegen::tables::{Act, HandCapture, Rule, Tables};
+use nishiki::unstable::codegen::{
+    GenerateError,
+    tables::{Act, HandCapture, Rule, Tables},
+};
 pub(crate) use rule_gen::{rule_gen_grammar_file, rule_gen_scope_file};
 pub(crate) use rule_gen_spec::{EndHalts, RuleGenSpec, SharedRxSpec};
 pub(crate) use scopes::scope_ident_for;
@@ -35,9 +37,7 @@ pub(crate) use spec::{
     EmbedSpec, Embeds, EmitEndHalt, EmitSpec, EnumLint, GatedPatterns, GrammarExtras, HandMatch,
     HandNested, NestedCaptures, RuleOrder, ScopeFormat, ScopeNaming,
 };
-use template::{
-    GrammarHeaderTemplate, NestedEnumTemplate, ScImplTemplate, close_block, render_template,
-};
+use template::{GrammarHeaderTemplate, HeaderSource, ScImplTemplate, close_block, render_template};
 pub(crate) use template::{build_arms, write_match_method};
 
 use crate::error::Error;
@@ -367,12 +367,7 @@ fn write_grammar_header(
     render_template(
         out,
         &GrammarHeaderTemplate {
-            generator: spec.generator,
-            grammar: spec.grammar,
-            engine: spec.engine,
-            has_embeds: !spec.embeds.is_empty(),
-            dynamic_scopes: spec.scope_format == ScopeFormat::Dynamic,
-            shared_rx_path: None,
+            source: HeaderSource::Emit(spec),
         },
         "grammar_header",
     )?;
@@ -413,23 +408,8 @@ fn write_grammar_header(
             }
             close_block(out);
         }
-        NestedCaptures::RuleOrIncluded {
-            doc,
-            rule_variant,
-            included_variant,
-            included_enum,
-            ..
-        } => {
-            render_template(
-                out,
-                &NestedEnumTemplate {
-                    doc,
-                    rule_variant,
-                    included_variant,
-                    included_enum,
-                },
-                "nested_enum",
-            )?;
+        NestedCaptures::RuleOrIncluded { nested_enum, .. } => {
+            render_template(out, &nested_enum, "nested_enum")?;
             out.push('\n');
         }
     }

@@ -1,7 +1,9 @@
 //! Comments and doc comments.
 
-use super::super::PhpFamily;
-use crate::rules::{Chars, Lexer};
+use crate::{
+    php_family::PhpFamily,
+    rules::{Chars, Lexer},
+};
 
 #[cfg_attr(
     nishiki_unstable,

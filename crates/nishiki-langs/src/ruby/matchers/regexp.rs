@@ -1,8 +1,7 @@
 //! Regular expression literals written `/…/` and the parts the grammar names
 //! inside them.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{ruby::engine::Lexer, rules::Chars};
 
 /// The words that may follow a regular expression's closing `/`.
 /// The grammar tests them as prefixes, with no `\b` after them.

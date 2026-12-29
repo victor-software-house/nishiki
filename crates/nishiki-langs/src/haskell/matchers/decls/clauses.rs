@@ -1,10 +1,11 @@
 //! Deriving clauses, layout heralds, contexts, keywords and fixity
 //! declarations.
 
-use super::super::super::engine::Lexer;
-use super::super::is_op;
-use crate::classes::is_title_or_upper;
-use crate::rules::Chars;
+use crate::{
+    classes::is_title_or_upper,
+    haskell::{engine::Lexer, matchers::is_op},
+    rules::Chars,
+};
 
 impl Lexer<'_> {
     /// `(?<!')\b(where)\s*(\{)(?!-)`, with groups around `where` and the brace.
@@ -39,26 +40,19 @@ impl Lexer<'_> {
     /// deriving clause, with groups around the indentation, `deriving` and
     /// the strategy.
     pub(in crate::haskell) fn deriving_head(&mut self, p: usize) -> Option<usize> {
-        if p != 0 {
-            return None;
-        }
-        let indent = self.space_end(0);
+        let indent = (p == 0).then(|| self.space_end(0))?;
         let after = self.lit(indent, b"deriving")?;
-        let blanks = self.space_end(after);
-        if blanks == after {
-            return None;
-        }
+        let blanks = Some(self.space_end(after)).filter(|&b| b > after)?;
         self.capture(1, 0, indent);
         self.capture(2, indent, after);
         let strategy = [&b"via"[..], b"stock", b"newtype", b"anyclass"]
             .iter()
             .find_map(|word| self.lit(blanks, word))
             .filter(|&word| self.space_end(word) > word);
-        let Some(word) = strategy else {
-            return Some(blanks);
-        };
-        self.capture(3, blanks, word);
-        Some(self.space_end(word))
+        Some(strategy.map_or(blanks, |word| {
+            self.capture(3, blanks, word);
+            self.space_end(word)
+        }))
     }
 
     /// `(deriving)(?:\s+(stock|newtype|anyclass))?\s*(\()`, with groups around

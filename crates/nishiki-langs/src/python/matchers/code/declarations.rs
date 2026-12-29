@@ -3,9 +3,11 @@
 use memchr::memchr;
 
 use super::Equals;
-use crate::classes::{self, is_alpha};
-use crate::python::engine::Lexer;
-use crate::rules::Chars;
+use crate::{
+    classes::{self, is_alpha},
+    python::engine::Lexer,
+    rules::Chars,
+};
 
 impl Lexer<'_> {
     /// The match `((?<=\.)lambda|lambda(?=\s*[.=]))`.
@@ -86,20 +88,16 @@ impl Lexer<'_> {
     /// The begin `\b([_[:alpha:]]\w*)\s*(=)`, followed by `(?!=)` for
     /// [`Equals::NotDouble`].
     pub(super) fn name_equals(&mut self, p: usize, equals: Equals) -> Option<usize> {
-        if !self.boundary(p) {
-            return None;
-        }
-        let e = self.ident_end(p)?;
+        let e = self.boundary(p).then(|| self.ident_end(p))??;
         let q = self.space_end(e);
-        if self.at(q) != b'=' || q >= self.lim() {
-            return None;
-        }
-        if equals == Equals::NotDouble && self.at(q + 1) == b'=' && q + 1 < self.lim() {
-            return None;
-        }
-        self.capture(1, p, e);
-        self.capture(2, q, q + 1);
-        Some(q + 1)
+        let valid = self.at(q) == b'='
+            && q < self.lim()
+            && !(equals == Equals::NotDouble && self.at(q + 1) == b'=' && q + 1 < self.lim());
+        valid.then(|| {
+            self.capture(1, p, e);
+            self.capture(2, q, q + 1);
+            q + 1
+        })
     }
 
     /// The end `(,)|(?=:|$)`.
@@ -114,20 +112,16 @@ impl Lexer<'_> {
     /// The begin `\s*(class)\s+(?=[_[:alpha:]]\w*\s*([(:]))`.
     pub(super) fn class_begin(&mut self, p: usize) -> Option<usize> {
         let class_at = self.space_end(p);
-        if !self.starts(class_at, b"class") {
-            return None;
-        }
-        let name_at = self.space_end(class_at + 5);
-        if name_at == class_at + 5 {
-            return None;
-        }
+        let name_at = self
+            .starts(class_at, b"class")
+            .then(|| self.space_end(class_at + 5))
+            .filter(|&at| at > class_at + 5)?;
         let name_end = self.ident_end(name_at)?;
         let after = self.space_end(name_end);
-        if !(matches!(self.at(after), b'(' | b':') && after < self.lim()) {
-            return None;
-        }
-        self.capture(1, class_at, class_at + 5);
-        Some(name_at)
+        (matches!(self.at(after), b'(' | b':') && after < self.lim()).then(|| {
+            self.capture(1, class_at, class_at + 5);
+            name_at
+        })
     }
 
     /// The end `(:)` of a class.
@@ -265,21 +259,14 @@ impl Lexer<'_> {
 
     /// The begin `^\s*((@))\s*(?=[_[:alpha:]]\w*)`.
     pub(super) fn decorator_begin(&mut self, p: usize) -> Option<usize> {
-        if p != 0 {
-            return None;
-        }
-        let q = self.space_end(0);
-        if self.at(q) != b'@' || q >= self.lim() {
-            return None;
-        }
-        let r = self.space_end(q + 1);
+        let q = (p == 0).then(|| self.space_end(0))?;
+        let r = (self.at(q) == b'@' && q < self.lim()).then(|| self.space_end(q + 1))?;
         let (c, _) = self.char_at(r)?;
-        if c != '_' && !is_alpha(c) {
-            return None;
-        }
-        self.capture(1, q, q + 1);
-        self.capture(2, q, q + 1);
-        Some(r)
+        (c == '_' || is_alpha(c)).then(|| {
+            self.capture(1, q, q + 1);
+            self.capture(2, q, q + 1);
+            r
+        })
     }
 
     /// The end `(\))(.*?)(?=\s*(?:#|$))|(?=[\n#])`.

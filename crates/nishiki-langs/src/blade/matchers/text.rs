@@ -1,7 +1,6 @@
 //! Blade's own doc tags, comments, strings, numbers and heredocs.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{blade::engine::Lexer, rules::Chars};
 
 impl Lexer<'_> {
     /// `^\s*\*\s*(@access)\s+((p(?:ublic|rivate|rotected))|(.+))\s*$`, with
@@ -254,18 +253,10 @@ impl Lexer<'_> {
     /// `(?=<<<\s*'([A-Z_a-z]+[0-9A-Z_a-z]*)'\s*$)`.
     pub(super) fn nowdoc_ahead(&self, p: usize) -> Option<usize> {
         let at = self.space_end(self.lit(p, b"<<<")?);
-        if self.at(at) != b'\'' {
-            return None;
-        }
-        let first = self.at(at + 1);
-        if !(first == b'_' || first.is_ascii_alphabetic()) {
-            return None;
-        }
-        let name = self.skip(at + 2, |b| b == b'_' || b.is_ascii_alphanumeric());
-        if self.at(name) != b'\'' {
-            return None;
-        }
-        self.at_eol(self.space_end(name + 1)).then_some(p)
+        let first = (self.at(at) == b'\'').then(|| self.at(at + 1))?;
+        let name = (first == b'_' || first.is_ascii_alphabetic())
+            .then(|| self.skip(at + 2, |b| b == b'_' || b.is_ascii_alphanumeric()))?;
+        (self.at(name) == b'\'' && self.at_eol(self.space_end(name + 1))).then_some(p)
     }
 
     /// `(?i)(<<<)\s*("?)([_a-z\x7F-ÿ]+[0-9_a-z\x7F-ÿ]*)(\2)(\s*)`.
@@ -312,18 +303,12 @@ impl Lexer<'_> {
     /// label as group 1.
     /// Without `label`, the label is the one the begin took, `\3` or `\2`.
     pub(super) fn label_line(&mut self, p: usize, label: Option<&'static [u8]>) -> Option<usize> {
-        if p != 0 {
-            return None;
-        }
-        let at = self.space_end(0);
+        let at = (p == 0).then(|| self.space_end(0))?;
         let label = label.map_or_else(|| self.begin_text().as_bytes(), |label| label);
-        if label.is_empty() {
-            return None;
-        }
-        let end = self.lit(at, label)?;
-        if !self.boundary(end) {
-            return None;
-        }
+        let end = (!label.is_empty())
+            .then(|| self.lit(at, label))
+            .flatten()
+            .filter(|&end| self.boundary(end))?;
         self.capture(1, at, end);
         Some(end)
     }
@@ -332,30 +317,22 @@ impl Lexer<'_> {
     /// comment in a regular expression's heredoc, whose rest of the line
     /// contains only such characters.
     pub(super) fn regex_comment(&mut self, p: usize) -> Option<usize> {
-        if self.at(p) != b'#' || p >= self.lim() {
-            return None;
-        }
-        if p > 0 && self.space_at(self.char_start_before(p)) == 0 {
-            return None;
-        }
-        let space = self.space_at(p + 1);
-        if space == 0 {
-            return None;
-        }
+        let ok_prefix = self.at(p) == b'#'
+            && p < self.lim()
+            && (p == 0 || self.space_at(self.char_start_before(p)) != 0);
+        let space = ok_prefix
+            .then(|| self.space_at(p + 1))
+            .filter(|&space| space != 0)?;
         let rest = p + 1 + space;
-        let mut at = rest;
-        while at < self.lim() {
-            let b = self.at(at);
-            let allowed = b >= 0x7f
+        let valid = self.text(rest, self.lim()).iter().all(|&b| {
+            b >= 0x7f
                 || b.is_ascii_alphanumeric()
-                || matches!(b, b'-' | b'\t' | b' ' | b'!' | b',' | b'.' | b'?' | b'_');
-            if !allowed {
-                return None;
-            }
-            at += 1;
-        }
-        self.capture(1, p, p + 1);
-        Some(rest)
+                || matches!(b, b'-' | b'\t' | b' ' | b'!' | b',' | b'.' | b'?' | b'_')
+        });
+        valid.then(|| {
+            self.capture(1, p, p + 1);
+            rest
+        })
     }
 
     /// `\x{FFFF}`: the end that vscode-textmate gives a rule with a begin and

@@ -4,11 +4,12 @@ use nishiki_core::{Limits, LineReport};
 use rstest::rstest;
 
 use super::Row;
-use crate::arena::{Arena, ROOT};
-use crate::language::Halt;
-use crate::scope::TABLES;
-use crate::typescript;
-use crate::typescript::Dialect;
+use crate::{
+    arena::{Arena, ROOT},
+    language::Halt,
+    scope::TABLES,
+    typescript::{self, Dialect},
+};
 
 /// Lexes `lines` as JavaScript like [`until_in`].
 fn until(
@@ -38,9 +39,11 @@ fn until_in(
     end: &dyn Halt,
     after: Option<&dyn Halt>,
 ) -> Vec<(Option<usize>, Row)> {
-    use crate::Token;
-    use crate::language::{Context, Line};
-    use crate::scratch::Scratches;
+    use crate::{
+        Token,
+        language::{Context, Line},
+        scratch::Scratches,
+    };
     let (mut arena, mut stack) = (Arena::new(None, &TABLES), ROOT);
     for name in base {
         let Some(next) = arena.named_scope(name).and_then(|s| arena.child(stack, s)) else {

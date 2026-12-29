@@ -1,11 +1,11 @@
 //! Identifiers, which may spell characters as universal character names, and
 //! the expressions built on them.
 
-use super::super::engine::Lexer;
-use super::chars::{is_digit, is_space};
-use super::gaps::GapForm;
-use crate::classes::is_ascii_word;
-use crate::rules::Chars;
+use super::{
+    chars::{is_digit, is_space},
+    gaps::GapForm,
+};
+use crate::{classes::is_ascii_word, cpp::engine::Lexer, rules::Chars};
 
 /// Where each prefix of an identifier ends, the longest first, as
 /// [`Lexer::ident_ends`] finds them.
@@ -242,14 +242,14 @@ impl Lexer<'_> {
         if start < self.lim() && first.is_ascii_alphabetic() || self.ucn(start).is_some() {
             let end = self.ident_ends(start).longest()?;
             self.capture(2, start, end);
-            return Some(end);
-        }
-        if start < self.lim() && first == b'_' {
+            Some(end)
+        } else if start < self.lim() && first == b'_' {
             let end = self.ident_ends(start).longest().unwrap_or(start + 1);
             self.capture(3, start, end);
-            return Some(end);
+            Some(end)
+        } else {
+            Some(start)
         }
-        Some(start)
     }
 
     /// `(ID)GAP(?:(?:(?=]|\z|$)|(,))|(=))`.
@@ -280,15 +280,9 @@ impl Lexer<'_> {
 
     /// `(?<=[,<])\s+{0,1}(ID)\s+((?:ID)?)\s+{0,1}(=)`.
     pub(super) fn template_default(&mut self, p: usize) -> Option<usize> {
-        if !matches!(self.prev(p), Some(b',' | b'<')) {
-            return None;
-        }
-        let first = self.skip_space(p);
+        let first = matches!(self.prev(p), Some(b',' | b'<')).then(|| self.skip_space(p))?;
         let name = self.ident_ends(first).longest()?;
-        let spaces = self.skip_space(name);
-        if spaces == name {
-            return None;
-        }
+        let spaces = Some(self.skip_space(name)).filter(|&spaces| spaces != name)?;
         if let Some(second) = self.ident_ends(spaces).longest() {
             let eq = self.skip_space(second);
             if self.at(eq) == b'=' && eq < self.lim() {
@@ -298,12 +292,11 @@ impl Lexer<'_> {
                 return Some(eq + 1);
             }
         }
-        if self.at(spaces) == b'=' && spaces < self.lim() {
+        (self.at(spaces) == b'=' && spaces < self.lim()).then(|| {
             self.capture(1, first, name);
             self.capture(3, spaces, spaces + 1);
-            return Some(spaces + 1);
-        }
-        None
+            spaces + 1
+        })
     }
 
     /// `\[GAP(ID)GAP]`.

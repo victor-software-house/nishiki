@@ -2,9 +2,13 @@ use indoc::indoc;
 use nishiki_core::{Limit, Limits};
 use rstest::rstest;
 
-use crate::test_support::rows::Row;
-use crate::test_support::{rows, scopes};
-use crate::{Highlighter, Language, State};
+use crate::{
+    Highlighter, Language, State,
+    test_support::{
+        rows::{self, Row},
+        scopes,
+    },
+};
 
 fn lex(text: &str) -> Vec<Row> {
     rows::lex(Language::Java, text)
@@ -201,11 +205,13 @@ fn the_nesting_limit_keeps_the_text_plain() {
 fn until(lines: &[&str]) -> Vec<(Option<usize>, usize)> {
     use nishiki_core::LineReport;
 
-    use crate::Token;
-    use crate::arena::{Arena, ROOT};
-    use crate::language::{Context, Line};
-    use crate::scope::TABLES;
-    use crate::scratch::Scratches;
+    use crate::{
+        Token,
+        arena::{Arena, ROOT},
+        language::{Context, Line},
+        scope::TABLES,
+        scratch::Scratches,
+    };
 
     let mut arena = Arena::new(None, &TABLES);
     let mut scratch = Scratches::default();

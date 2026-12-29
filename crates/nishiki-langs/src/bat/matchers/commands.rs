@@ -1,9 +1,13 @@
 //! Commands, comments, control words and labels.
 
-use super::super::engine::Lexer;
-use super::super::grammar::{COMMAND_PAIRS, COMMANDS, LONGEST_COMMAND};
-use crate::case_fold;
-use crate::rules::Chars;
+use crate::{
+    bat::{
+        engine::Lexer,
+        grammar::{COMMAND_PAIRS, COMMANDS, LONGEST_COMMAND},
+    },
+    case_fold,
+    rules::Chars,
+};
 
 /// The bytes that may follow the `:` of a comment: `[ +,:;=]`.
 fn is_comment_mark(byte: u8) -> bool {
@@ -63,29 +67,26 @@ impl Lexer<'_> {
     /// `\s+` gives no character back to good effect: the optional group after
     /// it fails at a blank, and the match succeeds without it.
     pub(super) fn echo(&mut self, p: usize) -> Option<usize> {
-        if !self.after_command_start(p) {
-            return None;
-        }
-        let word = self.folded(p, b"echo")?;
+        let word = self
+            .after_command_start(p)
+            .then(|| self.folded(p, b"echo"))
+            .flatten()?;
         if self.at_eol(word) || (word < self.lim() && matches!(self.at(word), b'.' | b':')) {
             self.capture(1, p, word);
             return Some(word);
         }
         let blanks = self.space_end(word);
-        if blanks == word {
-            return None;
-        }
-        self.capture(1, p, word);
-        let state = self
-            .folded(blanks, b"on")
-            .or_else(|| self.folded(blanks, b"off"));
-        if let Some(state) = state
-            && self.at_eol(self.space_end(state))
-        {
-            self.capture(2, blanks, state);
-            return Some(state);
-        }
-        Some(blanks)
+        (blanks != word).then(|| {
+            self.capture(1, p, word);
+            let state = self
+                .folded(blanks, b"on")
+                .or_else(|| self.folded(blanks, b"off"))
+                .filter(|&state| self.at_eol(self.space_end(state)));
+            state.map_or(blanks, |state| {
+                self.capture(2, blanks, state);
+                state
+            })
+        })
     }
 
     /// `(?i)(?<=^|[@\s])(setlocal)(?:\s*$|\s+((?:En|Dis)able(?:
@@ -95,28 +96,26 @@ impl Lexer<'_> {
     /// `\s*$` contains only where the blanks reach the end of the line.
     /// Giving blanks back leaves `$` before a blank, where it fails.
     pub(super) fn setlocal(&mut self, p: usize) -> Option<usize> {
-        if !self.after_command_start(p) {
-            return None;
-        }
-        let word = self.folded(p, b"setlocal")?;
+        let word = self
+            .after_command_start(p)
+            .then(|| self.folded(p, b"setlocal"))
+            .flatten()?;
         let blanks = self.space_end(word);
         if self.at_eol(blanks) {
             self.capture(1, p, word);
             return Some(blanks);
         }
-        if blanks == word {
-            return None;
-        }
-        let able = self
-            .folded(blanks, b"en")
-            .or_else(|| self.folded(blanks, b"dis"))?;
-        let able = self.folded(able, b"able")?;
+        let able = (blanks != word)
+            .then(|| {
+                self.folded(blanks, b"en")
+                    .or_else(|| self.folded(blanks, b"dis"))
+            })
+            .flatten()
+            .and_then(|able| self.folded(able, b"able"))?;
         let option = self
             .folded(able, b"extensions")
-            .or_else(|| self.folded(able, b"delayedexpansion"))?;
-        if !self.at_eol(self.space_end(option)) {
-            return None;
-        }
+            .or_else(|| self.folded(able, b"delayedexpansion"))
+            .filter(|&option| self.at_eol(self.space_end(option)))?;
         self.capture(1, p, word);
         self.capture(2, blanks, option);
         Some(option)

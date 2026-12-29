@@ -1,8 +1,7 @@
 //! The preprocessor directives: `#if`, `#define`, `#region`, `#pragma`,
 //! and the `#:` directives of a file-based app.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{csharp::engine::Lexer, rules::Chars};
 
 impl Lexer<'_> {
     /// `^\s*(#)\s*`
@@ -66,19 +65,18 @@ impl Lexer<'_> {
 
     /// `\b(?:(true)|(false)|([_[:alpha:]][_[:alnum:]]*))\b`
     pub(in crate::csharp) fn preprocessor_symbol(&mut self, p: usize) -> Option<usize> {
-        if let Some(end) = self.keyword(p, b"true") {
-            self.capture(1, p, end);
-            return Some(end);
-        }
-        if let Some(end) = self.keyword(p, b"false") {
-            self.capture(2, p, end);
-            return Some(end);
-        }
-        let end = self.plain_ident(p)?;
-        if self.word_before(p) || self.word_at(end).is_some() {
-            return None;
-        }
-        self.capture(3, p, end);
+        let (group, end) = self
+            .keyword(p, b"true")
+            .map(|end| (1, end))
+            .or_else(|| self.keyword(p, b"false").map(|end| (2, end)))
+            .or_else(|| {
+                (!self.word_before(p))
+                    .then(|| self.plain_ident(p))
+                    .flatten()
+                    .filter(|&end| self.word_at(end).is_none())
+                    .map(|end| (3, end))
+            })?;
+        self.capture(group, p, end);
         Some(end)
     }
 

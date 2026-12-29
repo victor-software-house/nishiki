@@ -1,7 +1,7 @@
 //! Starting-byte classes and anchor predicates for shell patterns.
 
-use super::super::matchers::{is_command_name, is_name, is_unquoted};
 use super::Pattern;
+use crate::shell::matchers::{is_command_name, is_name, is_unquoted};
 
 /// Where a pattern can start to match, for skipping the positions where no
 /// pattern of a rule can.

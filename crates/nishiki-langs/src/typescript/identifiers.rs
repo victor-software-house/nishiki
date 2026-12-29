@@ -1,9 +1,11 @@
 //! Built-in support objects, identifiers, member accessors, and constant names.
 
-use super::bytes::{ASCII_NAME_CHAR, NAME_START};
-use super::lexer::Lexer;
-use super::scope::S;
-use super::state::Rule;
+use super::{
+    bytes::{ASCII_NAME_CHAR, NAME_START},
+    lexer::Lexer,
+    scope::S,
+    state::Rule,
+};
 
 impl<const D: u8> Lexer<'_, D> {
     /// The built-in objects and their members, such as `arguments`, `Promise`

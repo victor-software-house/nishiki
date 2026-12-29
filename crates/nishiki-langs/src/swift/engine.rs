@@ -1,12 +1,15 @@
 //! Swift on the shared rule engine ([`rules`]): the grammar's types and
 //! what the matchers remember about a line.
 
-use super::grammar::{Nested, Pattern, Rule};
-use super::matchers::regex_literals::Memo;
-use super::matchers::{declarations, expressions, literals, names, types};
-use super::scope::S;
-use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::{Scope, Scopes};
+use super::{
+    grammar::{Nested, Pattern, Rule},
+    matchers::{declarations, expressions, literals, names, regex_literals::Memo, types},
+    scope::S,
+};
+use crate::{
+    rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan},
+    scope::{Scope, Scopes},
+};
 
 /// The Swift lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Swift>;

@@ -3,18 +3,26 @@
 
 use std::num::NonZeroU32;
 
-use super::grammar::{Pattern, Rule, Sc};
-use super::matchers::{name_char_at, name_start_at};
-use super::scope::S;
-use crate::arena::Arena;
-use crate::language::{Context, Halt, Line, Stopped};
-use crate::limits::Finished;
-use crate::php_family::PhpFamily;
-use crate::php_family::halts::{blanks_end, single_sql, sql_common};
+use super::{
+    grammar::{Pattern, Rule, Sc},
+    matchers::{name_char_at, name_start_at},
+    scope::S,
+};
 pub(crate) use crate::rules::embedded;
-use crate::rules::{self, Act, Captures, CarriedState, Grammar, NameCase, ScopeName, table_scan};
-use crate::scope::{Scope, Scopes};
-use crate::{Language, classes, html, utf8};
+use crate::{
+    Language,
+    arena::Arena,
+    classes, html,
+    language::{Context, Halt, Line, Stopped},
+    limits::Finished,
+    php_family::{
+        PhpFamily,
+        halts::{blanks_end, single_sql, sql_common},
+    },
+    rules::{self, Act, Captures, CarriedState, Grammar, NameCase, ScopeName, table_scan},
+    scope::{Scope, Scopes},
+    utf8,
+};
 
 /// The lexer of Blade's PHP for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Blade>;

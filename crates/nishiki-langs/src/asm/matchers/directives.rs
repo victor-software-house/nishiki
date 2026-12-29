@@ -4,9 +4,10 @@
 //! The directive is a word of a list followed by `\b`, and every word is made
 //! of `\w`, so the directive is the whole run of `\w` there.
 
-use super::super::engine::Lexer;
-use super::super::words;
-use crate::rules::Chars;
+use crate::{
+    asm::{engine::Lexer, words},
+    rules::Chars,
+};
 
 /// What a directive line's word must be followed by.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

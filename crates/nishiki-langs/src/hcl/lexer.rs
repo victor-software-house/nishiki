@@ -1,11 +1,12 @@
 //! The per-line lexer: the line's state, its main loop, token emission
 //! and the context stack.
 
-use super::scope::S;
-use super::state::Rule;
-use crate::emit::Emitter;
-use crate::language::Context;
-use crate::limits::{Finished, Limit, Steps};
+use super::{scope::S, state::Rule};
+use crate::{
+    emit::Emitter,
+    language::Context,
+    limits::{Finished, Limit, Steps},
+};
 
 /// What becomes of the line feed after the line.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

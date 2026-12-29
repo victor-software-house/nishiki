@@ -1,7 +1,9 @@
 use indoc::indoc;
 
-use crate::Language;
-use crate::test_support::rows::{self, Row};
+use crate::{
+    Language,
+    test_support::rows::{self, Row},
+};
 
 fn lex(text: &str) -> Vec<Row> {
     rows::lex(Language::ShaderLab, text)
@@ -165,9 +167,10 @@ fn numbers_and_strings_follow_the_grammar() {
 
 #[cfg(feature = "json")]
 mod probe {
-    use crate::shaderlab::engine::ShaderLab;
-    use crate::shaderlab::grammar::Pattern;
-    use crate::test_support::probe::{answer_cases, lexer};
+    use crate::{
+        shaderlab::{engine::ShaderLab, grammar::Pattern},
+        test_support::probe::{answer_cases, lexer},
+    };
 
     /// Answers the cases of `oracle/onig.ts` with ShaderLab's matchers
     /// (see [`answer_cases`]).

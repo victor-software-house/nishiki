@@ -1,10 +1,12 @@
 //! Statements and declarations.
 
-use super::bytes::{BLANK, Bytes, COMMENT_START, LOWER, NAME_START, STRING_START};
-use super::chars::Before;
-use super::lexer::Lexer;
-use super::scope::S;
-use super::state::Rule;
+use super::{
+    bytes::{BLANK, Bytes, COMMENT_START, LOWER, NAME_START, STRING_START},
+    chars::Before,
+    lexer::Lexer,
+    scope::S,
+    state::Rule,
+};
 
 /// `(?:\b(export)\s+)?(?:\b(declare)\s+)?` at a position.
 pub(crate) struct Prefix {
@@ -284,25 +286,23 @@ impl<const D: u8> Lexer<'_, D> {
     }
 
     pub(crate) fn variable_expression(&mut self, p: usize) -> Option<usize> {
-        if !self.byte(p).is_ascii_lowercase() {
-            return None;
-        }
-        if self.variable_keyword(p, DeclarationKeyword::Let).is_some() {
-            return self.open_empty(Rule::VariableLet, p);
-        }
-        if self
+        self.byte(p).is_ascii_lowercase().then_some(())?;
+        let rule = if self.variable_keyword(p, DeclarationKeyword::Let).is_some() {
+            Rule::VariableLet
+        } else if self
             .variable_keyword(p, DeclarationKeyword::Const)
             .is_some()
         {
-            return self.open_empty(Rule::VariableConst, p);
-        }
-        if self
+            Rule::VariableConst
+        } else if self
             .variable_keyword(p, DeclarationKeyword::Using)
             .is_some()
         {
-            return self.open_empty(Rule::VariableUsing, p);
-        }
-        None
+            Rule::VariableUsing
+        } else {
+            return None;
+        };
+        self.open_empty(rule, p)
     }
 
     /// `B(?:\b(export)\s+)?(?:\b(declare)\s+)?\b(var|let)E` and its `const`
@@ -390,10 +390,7 @@ impl<const D: u8> Lexer<'_, D> {
 
     /// The name rules of a `let` or `var` declaration.
     pub(crate) fn variable_single_variable(&mut self, p: usize) -> Option<usize> {
-        if self.full() {
-            return None;
-        }
-        let e = self.ident(p)?;
+        let e = (!self.full()).then(|| self.ident(p)).flatten()?;
         let mut k = e;
         let mut bang = None;
         if self.byte(k) == b'!' {
@@ -401,36 +398,36 @@ impl<const D: u8> Lexer<'_, D> {
             k += 1;
         }
         if self.named_function_ahead(k) {
-            return Some(self.variable_single_begin(
+            Some(self.variable_single_begin(
                 p,
                 e,
                 bang,
                 k,
                 &[S::MetaDefinitionVariable, S::EntityNameFunction],
-            ));
-        }
-        if let Some(c) = self.constant_name(p) {
+            ))
+        } else if let Some(c) = self.constant_name(p) {
             let mut k = c;
             let mut bang = None;
             if self.byte(k) == b'!' {
                 bang = Some(k);
                 k += 1;
             }
-            return Some(self.variable_single_begin(
+            Some(self.variable_single_begin(
                 p,
                 c,
                 bang,
                 k,
                 &[S::MetaDefinitionVariable, S::VariableOtherConstant],
-            ));
+            ))
+        } else {
+            Some(self.variable_single_begin(
+                p,
+                e,
+                bang,
+                k,
+                &[S::MetaDefinitionVariable, S::VariableOtherReadwrite],
+            ))
         }
-        Some(self.variable_single_begin(
-            p,
-            e,
-            bang,
-            k,
-            &[S::MetaDefinitionVariable, S::VariableOtherReadwrite],
-        ))
     }
 
     /// The name rule of a `const` declaration.
@@ -736,26 +733,17 @@ impl<const D: u8> Lexer<'_, D> {
 
     /// `\busing(?=\s+(?!in\b|of\b(?!\s*(?:of\b|=)))[$_[:alpha:]])\b`: its end.
     pub(crate) fn using_end(&self, j: usize) -> Option<usize> {
-        if !self.starts(j, "using") || !self.boundary(j) {
-            return None;
-        }
-        let e = j + "using".len();
+        let e = (self.starts(j, "using") && self.boundary(j)).then_some(j + "using".len())?;
         let k = self.ws(e);
-        if k == e || !self.id_start(k) {
-            return None;
-        }
+        (k > e && self.id_start(k)).then_some(())?;
         let word_end = self.alnum_end(k);
         let word = self.text(k, word_end);
-        if word == "in" {
-            return None;
-        }
-        if word == "of" {
-            let m = self.ws(word_end);
-            if !(self.starts(m, "of") && self.boundary(m + 2) || self.byte(m) == b'=') {
-                return None;
-            }
-        }
-        self.boundary(e).then_some(e)
+        let valid_word = word != "in"
+            && (word != "of" || {
+                let m = self.ws(word_end);
+                (self.starts(m, "of") && self.boundary(m + 2)) || self.byte(m) == b'='
+            });
+        (valid_word && self.boundary(e)).then_some(e)
     }
 
     /// `\bawait\s+\busing(…)\b`: its end.

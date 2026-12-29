@@ -7,10 +7,7 @@ mod class;
 mod escape;
 mod group;
 
-use std::collections::HashMap;
-use std::error::Error as StdError;
-use std::result::Result as StdResult;
-use std::{fmt, mem};
+use std::{collections::HashMap, error::Error as StdError, fmt, mem, result::Result as StdResult};
 
 use super::ast::{
     Anchor, Case, Class, Folds, Greediness, Node, insensitive_run, prune_repeated_folds,

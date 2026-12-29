@@ -6,8 +6,7 @@
 //! first.
 //! Those two rules therefore never match.
 
-use super::scope::S;
-use super::state::Rule;
+use super::{scope::S, state::Rule};
 use crate::scope::{Scopes, scopes};
 
 /// A pattern of a rule: a match rule, or the begin of a rule it opens.
@@ -111,12 +110,15 @@ impl Pattern {
 pub(super) use lists::patterns;
 
 mod lists {
-    use super::Pattern::{
-        self, Alias, Ampersand, Boolean, BuiltinType, Colon, Comma, EnumValue, EscapeSimple,
-        EscapeUnicode, Field, Float, Hash, Implemented, Location, Name, Null, ObjectField, Open,
-        Operation, Scalar, SchemaType, SkipNewlines, Spaces, TypeName, UnionMember, VariableName,
+    use super::{
+        Pattern::{
+            self, Alias, Ampersand, Boolean, BuiltinType, Colon, Comma, EnumValue, EscapeSimple,
+            EscapeUnicode, Field, Float, Hash, Implemented, Location, Name, Null, ObjectField,
+            Open, Operation, Scalar, SchemaType, SkipNewlines, Spaces, TypeName, UnionMember,
+            VariableName,
+        },
+        Rule,
     };
-    use super::Rule;
 
     const ROOT: &[Pattern] = &[
         Hash,

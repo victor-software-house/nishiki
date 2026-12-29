@@ -1,9 +1,12 @@
 //! Unit tests for `nishiki-grammars`: LZ decoder bounds, feature-group
 //! completeness, and linking every compiled language in `NAMES`.
 
-use std::num::NonZeroUsize;
-use std::sync::atomic::{AtomicUsize, Ordering};
-use std::{panic, thread};
+use std::{
+    num::NonZeroUsize,
+    panic,
+    sync::atomic::{AtomicUsize, Ordering},
+    thread,
+};
 
 use nishiki_core::{Highlighter, State, Token};
 use nishiki_textmate::Grammar;

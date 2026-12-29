@@ -26,9 +26,11 @@ pub(crate) use scope::NAMES;
 use scope::S;
 use state::Rule;
 
-use crate::arena::{Arena, ROOT};
-use crate::language::{Context, Halt, Line, Stopped};
-use crate::limits::Finished;
+use crate::{
+    arena::{Arena, ROOT},
+    language::{Context, Halt, Line, Stopped},
+    limits::Finished,
+};
 
 /// Which of the grammars' scope-name spellings to use.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

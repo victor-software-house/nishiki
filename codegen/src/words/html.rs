@@ -7,16 +7,13 @@
 //! Tag names are matched without regard to case, so they are in lower case.
 //! The other names are matched as written.
 
-use std::collections::BTreeSet;
-use std::path::Path;
+use std::{collections::BTreeSet, path::Path};
 
 use indoc::indoc;
 use nishiki::unstable::grammar::UnlinkedRule;
 
 use super::{Cut, Source, quoted, sorted, table};
-use crate::File;
-use crate::error::Error;
-use crate::header::header;
+use crate::{File, error::Error, header::header};
 
 /// The tag names of a rule that opens with `(?i)(<)(`.
 const TAGS: Cut = Cut::After("(?i)(<)(", ")(?=");
@@ -150,10 +147,11 @@ pub(super) fn files(root: &Path) -> Result<[File; 2], Error> {
         if let Some(end) = tags.end {
             let end = scoped(source, valid, end, tags.category, "end")?;
             if tag_names(&end.replacen("(</)", "(<)", 1))? != names {
-                return Err(Error::Shape(format!(
-                    "{}: the start and end lists differ",
-                    tags.name
-                )));
+                return Err(Error::GrammarShape {
+                    language: "html".to_owned(),
+                    subject: tags.name.to_owned(),
+                    detail: "the start and end lists differ",
+                });
             }
         }
         lists.push((tags.name.to_owned(), names));
@@ -174,11 +172,18 @@ pub(super) fn files(root: &Path) -> Result<[File; 2], Error> {
             for (offset, suffix) in [(2, "_VOID"), (3, "")] {
                 let rule = source.pattern(patterns, 2 * index + offset)?;
                 if !super::has_name(rule, &scope) {
-                    return Err(Error::Shape(format!("{key}: pattern is not {scope}")));
+                    return Err(Error::GrammarShape {
+                        language: key.to_owned(),
+                        subject: scope,
+                        detail: "pattern has unexpected scope",
+                    });
                 }
                 let pattern = rule.begin.as_deref().or(rule.matched.as_deref());
-                let pattern = pattern
-                    .ok_or_else(|| Error::Shape(format!("{key}: {scope} has no pattern")))?;
+                let pattern = pattern.ok_or_else(|| Error::GrammarShape {
+                    language: key.to_owned(),
+                    subject: scope.clone(),
+                    detail: "has no pattern",
+                })?;
                 let name = format!("{prefix}_{}{suffix}", category.to_ascii_uppercase());
                 lists.push((name, tag_names(pattern)?));
             }
@@ -242,9 +247,11 @@ fn scoped(
     let rule = source.pattern(valid, index)?;
     let scope = format!("meta.tag.{category}.$2.{kind}.html");
     if !super::has_name(rule, &scope) {
-        return Err(Error::Shape(format!(
-            "tags-valid: pattern {index} is not {scope}"
-        )));
+        return Err(Error::GrammarShape {
+            language: "tags-valid".to_owned(),
+            subject: scope,
+            detail: "pattern has unexpected scope",
+        });
     }
     source.text(rule)
 }
@@ -266,9 +273,11 @@ fn attributes(source: Source, attribute: &UnlinkedRule) -> Result<Vec<String>, E
 
 /// `rule`'s `begin`.
 fn begin(source: Source, rule: &'static UnlinkedRule) -> Result<&'static str, Error> {
-    rule.begin
-        .as_deref()
-        .ok_or_else(|| Error::Shape(format!("{}: a rule with no begin", source.name)))
+    rule.begin.as_deref().ok_or_else(|| Error::GrammarShape {
+        language: source.name.to_owned(),
+        subject: String::new(),
+        detail: "a rule with no begin",
+    })
 }
 
 /// Appends each of `lists` as a table of `visibility`.

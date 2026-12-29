@@ -3,16 +3,18 @@
 use indoc::indoc;
 use rstest::rstest;
 
-use crate::Language;
-use crate::arena::Arena;
-use crate::rules::Grammar;
-use crate::scope::TABLES;
-use crate::swift::engine::Swift;
-use crate::swift::grammar::Pattern;
-use crate::test_support::leaves::{leaf_in, merge_by_leaf};
-use crate::test_support::probe::{After, Anchor, Case, lexer};
-use crate::test_support::rows;
-use crate::test_support::rows::Row;
+use crate::{
+    Language,
+    arena::Arena,
+    rules::Grammar,
+    scope::TABLES,
+    swift::{engine::Swift, grammar::Pattern},
+    test_support::{
+        leaves::{leaf_in, merge_by_leaf},
+        probe::{After, Anchor, Case, lexer},
+        rows::{self, Row},
+    },
+};
 
 fn lex(text: &str) -> Vec<Row> {
     rows::lex(Language::Swift, text)
@@ -381,8 +383,7 @@ fn the_matchers_answer_as_oniguruma_where_the_text_ends(
 #[cfg(feature = "json")]
 mod probe {
     use super::answer;
-    use crate::swift::grammar::Pattern;
-    use crate::test_support::probe::answer_cases;
+    use crate::{swift::grammar::Pattern, test_support::probe::answer_cases};
 
     /// Answers the cases of `oracle/onig.ts` with Swift's matchers (see
     /// [`answer_cases`]).

@@ -19,8 +19,7 @@ mod statements;
 mod strings;
 mod types;
 
-use super::engine::Lexer;
-use super::grammar::Pattern;
+use super::{engine::Lexer, grammar::Pattern};
 
 impl Lexer<'_> {
     /// Whether `pattern` matches at `p`, and where its match ends.

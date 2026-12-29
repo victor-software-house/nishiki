@@ -4,9 +4,7 @@
 use std::path::Path;
 
 use super::{Cut, Source, bytes, sorted, table};
-use crate::File;
-use crate::error::Error;
-use crate::header::header;
+use crate::{File, error::Error, header::header};
 
 /// The lookbehind some lists open with, so a word after `.` is no builtin.
 const NOT_AFTER_DOT: &str = r"(?<!\.)";

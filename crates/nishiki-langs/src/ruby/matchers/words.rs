@@ -1,7 +1,6 @@
 //! Keywords, the methods the grammar names, constants and variables.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{ruby::engine::Lexer, rules::Chars};
 
 /// The words of `keyword.control.ruby`.
 const CONTROL: &[&[u8]] = &[

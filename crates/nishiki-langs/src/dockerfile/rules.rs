@@ -14,9 +14,11 @@
 //! `RUN` alone on a line is therefore an instruction.
 
 use super::scope::S;
-use crate::classes::{space_width, word_before, word_width};
-use crate::limits::Steps;
-use crate::utf8::char_at;
+use crate::{
+    classes::{space_width, word_before, word_width},
+    limits::Steps,
+    utf8::char_at,
+};
 
 /// The most pieces a rule's match splits into.
 const MAX_SEGS: usize = 5;

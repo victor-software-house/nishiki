@@ -1,8 +1,10 @@
 //! Matchers for Swift numeric literals.
 
-use crate::classes::{is_letter, is_mark, is_number, is_space};
-use crate::rules::Chars;
-use crate::swift::engine::Lexer;
+use crate::{
+    classes::{is_letter, is_mark, is_number, is_space},
+    rules::Chars,
+    swift::engine::Lexer,
+};
 
 /// `[0-9_]`.
 fn is_digit_or_underscore(b: u8) -> bool {

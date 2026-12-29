@@ -1,8 +1,7 @@
 //! Selectors: tag names, classes and the selector after a `}`.
 
 use super::{Lexer, is_ident};
-use crate::rules::Chars;
-use crate::word_set::WordSet;
+use crate::{rules::Chars, word_set::WordSet};
 
 /// The tag names of the grammar's selector rule, but `h1` to `h6`.
 const TAGS: &[&[u8]] = &[

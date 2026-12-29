@@ -80,28 +80,22 @@ impl Words {
     #[inline]
     pub(super) fn contains(&self, word: &[u8]) -> bool {
         let len = word.len();
-        if len == 0 || len > KEY_BYTES || (self.len_mask >> len) & 1 == 0 {
-            return false;
-        }
         let (Some(&first), Some(&last)) = (word.first(), word.last()) else {
             return false;
         };
-        if !self.accepts_first(first) {
-            return false;
-        }
-        if last >= 128
-            || (self
+        len <= KEY_BYTES
+            && (self.len_mask >> len) & 1 != 0
+            && self.accepts_first(first)
+            && last < 128
+            && (self
                 .last_mask
                 .get(usize::from(last >> 6))
                 .copied()
                 .unwrap_or(0)
                 >> (last & 63))
                 & 1
-                == 0
-        {
-            return false;
-        }
-        self.contains_key(word)
+                != 0
+            && self.contains_key(word)
     }
 
     #[inline]

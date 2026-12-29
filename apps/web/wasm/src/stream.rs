@@ -11,8 +11,7 @@ mod chunker;
 mod lane;
 mod session;
 
-use std::collections::HashMap;
-use std::{hint, iter, mem};
+use std::{collections::HashMap, hint, iter, mem};
 
 use nishiki::{
     AnsiBackground, AnsiOptions, ColorDepth, Language, LineEndReset, ProvisionalStyle, Stability,
@@ -20,13 +19,15 @@ use nishiki::{
 };
 use serde::{Deserialize, Serialize};
 
-use crate::catalog::find_scenario;
-use crate::highlight::resolve_theme;
-use crate::stream::chunker::{
-    MAX_STREAM_BYTES, build_chunks, clamp_utf8_prefix, duration_ms_for_tps,
-};
-use crate::stream::lane::LaneState;
 pub(crate) use crate::stream::session::LiveStreamSession;
+use crate::{
+    catalog::find_scenario,
+    highlight::resolve_theme,
+    stream::{
+        chunker::{MAX_STREAM_BYTES, build_chunks, clamp_utf8_prefix, duration_ms_for_tps},
+        lane::LaneState,
+    },
+};
 
 #[cfg(target_arch = "wasm32")]
 #[expect(

@@ -20,10 +20,12 @@ pub(crate) use references::{
     link_reference_shortcut,
 };
 
-use super::captures::Captures;
-use super::runs::{Closer, Delim, Open, Runs, Span};
-use super::stops::{Opener, PLAIN_STEPS, Step};
-use super::text::Cx;
+use super::{
+    captures::Captures,
+    runs::{Closer, Delim, Open, Runs, Span},
+    stops::{Opener, PLAIN_STEPS, Step},
+    text::Cx,
+};
 
 /// `&(?!([0-9A-Za-z]+|#[0-9]+|#x\h+);)`: an `&` that starts no entity.
 pub(crate) fn ampersand(cx: &Cx<'_>, p: usize) -> Option<usize> {

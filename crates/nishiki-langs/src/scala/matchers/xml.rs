@@ -2,8 +2,7 @@
 
 use memchr::memchr;
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{rules::Chars, scala::engine::Lexer};
 
 /// Whether `b` is `[0-9A-Z_a-z]`.
 fn is_tag_word(b: u8) -> bool {

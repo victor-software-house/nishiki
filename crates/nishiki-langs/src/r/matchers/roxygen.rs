@@ -3,8 +3,7 @@
 
 use memchr::{memchr, memmem};
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{r::engine::Lexer, rules::Chars};
 
 impl Lexer<'_> {
     /// The end of `#+'` at `i`: a run of `#` and a `'`.
@@ -34,9 +33,7 @@ impl Lexer<'_> {
     /// fails the first branch.
     /// The blanks before `$` take the line feed, as `\s*` does.
     pub(super) fn examples(&mut self, p: usize) -> Option<usize> {
-        if p != 0 {
-            return None;
-        }
+        (p == 0).then_some(())?;
         let lead = self.hashes_quote(self.space_end(0))?;
         let tag = self.space_end(lead);
         let name = self.lit(tag, b"@examples")?;
@@ -48,14 +45,13 @@ impl Lexer<'_> {
         }
         let name = self.lit(tag, b"@examplesIf")?;
         let blanks = self.space_end(name);
-        if blanks == name {
-            return None;
-        }
-        let end = blanks.max(self.lim());
-        self.capture(1, 0, lead);
-        self.capture(3, tag, name);
-        self.capture(4, blanks, end);
-        Some(end)
+        (blanks > name).then(|| {
+            let end = blanks.max(self.lim());
+            self.capture(1, 0, lead);
+            self.capture(3, tag, name);
+            self.capture(4, blanks, end);
+            end
+        })
     }
 
     /// `^(?:\s*(?=#+'\s*@)|\s*(?!#+'))`: the start of a line that ends an
@@ -66,17 +62,13 @@ impl Lexer<'_> {
     /// An indented `#'` line ends it too, one blank short of the `#`: the
     /// second branch gives a blank back, and the `#` then fails `(?!#+')`.
     pub(super) fn examples_end(&self, p: usize) -> Option<usize> {
-        if p != 0 {
-            return None;
-        }
+        (p == 0).then_some(())?;
         let blanks = self.space_end(0);
-        let Some(lead) = self.hashes_quote(blanks) else {
-            return Some(blanks);
-        };
-        if self.at(self.space_end(lead)) == b'@' {
-            return Some(blanks);
+        match self.hashes_quote(blanks) {
+            None => Some(blanks),
+            Some(lead) if self.at(self.space_end(lead)) == b'@' => Some(blanks),
+            Some(_) => (blanks > 0).then(|| self.char_start_before(blanks)),
         }
-        (blanks > 0).then(|| self.char_start_before(blanks))
     }
 
     /// `` (`{3,})\s*(.*) ``: a fence in a roxygen comment.

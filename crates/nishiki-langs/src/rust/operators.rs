@@ -1,7 +1,6 @@
 //! Keywords and operators: the grammar's `keywords` group.
 
-use super::lexer::Lexer;
-use super::scope::S;
+use super::{lexer::Lexer, scope::S};
 
 /// The scopes of a word keyword, or none when the word is not one.
 /// Every keyword is two to eight lowercase letters.
@@ -50,65 +49,45 @@ impl Lexer<'_> {
     /// The caller emits several tokens for it.
     fn operator(&self, p: usize, b: u8) -> Option<(usize, S)> {
         let (c1, c2) = (self.at(p + 1), self.at(p + 2));
-        let not_eq = |c: u8| c != b'=';
-        if matches!(b, b'^' | b'|' | b'!') && not_eq(c1) {
-            return Some((1, S::OpLogical));
-        }
-        if matches!((b, c1), (b'&', b'&') | (b'<', b'<') | (b'>', b'>')) && not_eq(c2) {
-            return Some((2, S::OpLogical));
-        }
-        if b == b'&' && !matches!(c1, b'&' | b'=') {
-            return Some((1, S::OpBorrowAnd));
-        }
-        if matches!(b, b'-' | b'%' | b'&' | b'*' | b'+' | b'/' | b'^' | b'|') && c1 == b'=' {
-            return Some((2, S::OpAssign));
-        }
-        if matches!((b, c1, c2), (b'<', b'<', b'=') | (b'>', b'>', b'=')) {
-            return Some((3, S::OpAssign));
-        }
-        if b == b'='
-            && !matches!(
-                p.checked_sub(1).and_then(|i| self.s.get(i).copied()),
-                Some(b'<' | b'>')
-            )
-            && !matches!(c1, b'=' | b'>')
-        {
-            return Some((1, S::OpAssignEq));
-        }
-        match (b, c1) {
-            (b'=', b'=') if c2 != b'>' => return Some((2, S::OpCompare)),
-            (b'=', _) if c1 != b'>' => return Some((1, S::OpCompare)),
-            (b'!' | b'<', b'=') => return Some((2, S::OpCompare)),
-            (b'>', b'=') if p == 0 || self.at(p - 1) != b'=' => return Some((2, S::OpCompare)),
-            _ => {}
-        }
-        let math = match b {
-            b'%' | b'+' => not_eq(c1),
-            b'*' => !self.word_at(p + 1) && not_eq(c1),
-            b'-' => c1 != b'>',
-            b'/' => c1 != b'/',
-            _ => false,
-        };
-        if math {
-            return Some((1, S::OpMath));
-        }
-        if matches!(b, b')' | b']' | b'}') {
-            return None;
-        }
-        match (b, c1) {
-            (b':', b':') => Some((2, S::OpNamespace)),
-            (b'*', _) if self.word_at(p + 1) => Some((1, S::OpDeref)),
-            (b'@', _) => Some((1, S::OpSubpattern)),
-            (b'.', c) if c != b'.' => Some((1, S::OpDot)),
-            (b'.', b'.') => {
+        match (b, c1, c2) {
+            (b'^' | b'|' | b'!', _, _) if c1 != b'=' => Some((1, S::OpLogical)),
+            (b'&', b'&', _) | (b'<', b'<', _) | (b'>', b'>', _) if c2 != b'=' => {
+                Some((2, S::OpLogical))
+            }
+            (b'&', _, _) if !matches!(c1, b'&' | b'=') => Some((1, S::OpBorrowAnd)),
+            (b'-' | b'%' | b'&' | b'*' | b'+' | b'/' | b'^' | b'|', b'=', _) => {
+                Some((2, S::OpAssign))
+            }
+            (b'<', b'<', b'=') | (b'>', b'>', b'=') => Some((3, S::OpAssign)),
+            (b'=', _, _)
+                if !matches!(
+                    p.checked_sub(1).and_then(|i| self.s.get(i).copied()),
+                    Some(b'<' | b'>')
+                ) && !matches!(c1, b'=' | b'>') =>
+            {
+                Some((1, S::OpAssignEq))
+            }
+            (b'=', b'=', _) if c2 != b'>' => Some((2, S::OpCompare)),
+            (b'=', _, _) if c1 != b'>' => Some((1, S::OpCompare)),
+            (b'!' | b'<', b'=', _) => Some((2, S::OpCompare)),
+            (b'>', b'=', _) if p == 0 || self.at(p - 1) != b'=' => Some((2, S::OpCompare)),
+            (b'%' | b'+', _, _) if c1 != b'=' => Some((1, S::OpMath)),
+            (b'*', _, _) if !self.word_at(p + 1) && c1 != b'=' => Some((1, S::OpMath)),
+            (b'-', _, _) if c1 != b'>' => Some((1, S::OpMath)),
+            (b'/', _, _) if c1 != b'/' => Some((1, S::OpMath)),
+            (b':', b':', _) => Some((2, S::OpNamespace)),
+            (b'*', _, _) if self.word_at(p + 1) => Some((1, S::OpDeref)),
+            (b'@', _, _) => Some((1, S::OpSubpattern)),
+            (b'.', _, _) if c1 != b'.' => Some((1, S::OpDot)),
+            (b'.', b'.', _) => {
                 let len = 2 + usize::from(matches!(c2, b'.' | b'='));
                 Some((len, S::OpRange))
             }
-            (b':', _) => Some((1, S::OpKeyValue)),
-            (b'-', b'>') | (b'<', b'-') => Some((2, S::OpArrowSkinny)),
-            (b'=', b'>') => Some((2, S::OpArrowFat)),
-            (b'$', _) => Some((1, S::OpMacroDollar)),
-            (b'?', _) => Some((1, S::OpQuestion)),
+            (b':', _, _) => Some((1, S::OpKeyValue)),
+            (b'-', b'>', _) | (b'<', b'-', _) => Some((2, S::OpArrowSkinny)),
+            (b'=', b'>', _) => Some((2, S::OpArrowFat)),
+            (b'$', _, _) => Some((1, S::OpMacroDollar)),
+            (b'?', _, _) => Some((1, S::OpQuestion)),
             _ => None,
         }
     }

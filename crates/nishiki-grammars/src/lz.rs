@@ -39,33 +39,27 @@ pub(crate) fn decompress(src: &[u8]) -> Option<Vec<u8>> {
             lit_len = read_extra(src, &mut pos, lit_len)?;
         }
         let lit_end = pos.checked_add(lit_len)?;
-        let literals = src.get(pos..lit_end)?;
-        if out.len().checked_add(literals.len())? > expected {
-            return None;
-        }
+        let literals = src.get(pos..lit_end).filter(|lit| {
+            out.len()
+                .checked_add(lit.len())
+                .is_some_and(|n| n <= expected)
+        })?;
         out.extend_from_slice(literals);
         pos = lit_end;
 
         if pos == src.len() {
             break;
         }
-        let &[o0, o1] = src.get(pos..pos.checked_add(2)?)? else {
-            return None;
-        };
+        let offset_bytes: [u8; 2] = src.get(pos..pos.checked_add(2)?)?.try_into().ok()?;
         pos += 2;
-        let offset = usize::from(u16::from_le_bytes([o0, o1]));
-        if offset == 0 || offset > out.len() {
-            return None;
-        }
+        let offset = usize::from(u16::from_le_bytes(offset_bytes));
+        let copy_start = out.len().checked_sub(offset).filter(|_| offset != 0)?;
         let match_base = usize::from(token & 0x0f);
         let mut match_len = match_base.checked_add(4)?;
         if match_base == 15 {
             match_len = read_extra(src, &mut pos, match_len)?;
         }
-        if out.len().checked_add(match_len)? > expected {
-            return None;
-        }
-        let copy_start = out.len() - offset;
+        (out.len().checked_add(match_len)? <= expected).then_some(())?;
         for step in 0..match_len {
             let byte = *out.get(copy_start + step)?;
             out.push(byte);

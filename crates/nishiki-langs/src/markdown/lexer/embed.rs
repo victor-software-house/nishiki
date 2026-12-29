@@ -4,29 +4,30 @@
 #[cfg(feature = "lang-vue")]
 use std::mem;
 
-#[cfg(feature = "lang-vue")]
-use super::super::block;
-#[cfg(feature = "lang-vue")]
-use super::super::rules;
-#[cfg(feature = "lang-objective-c")]
-use super::super::rules::Pattern;
-use super::super::state::Container;
-#[cfg(feature = "lang-vue")]
-use super::super::text::Cx;
-use super::super::text::LineFacts;
 #[cfg(feature = "lang-html-derivative")]
 use super::html::html_give_back;
 #[cfg(feature = "lang-objective-c")]
 use super::objective_c;
 #[cfg(feature = "lang-vue")]
 use super::vue;
-use super::{Frame, Lexer, Rule};
-use crate::Language;
-use crate::arena::ROOT;
+use super::{Lexer, Rule};
 #[cfg(feature = "lang-html-derivative")]
 use crate::html as html_lexer;
-use crate::language::{Context, Line, NO_HALTS, StopReason, Stopped, cut_tokens};
-use crate::limits::{Finished, Limit};
+#[cfg(feature = "lang-vue")]
+use crate::markdown::block;
+#[cfg(feature = "lang-vue")]
+use crate::markdown::rules;
+#[cfg(feature = "lang-objective-c")]
+use crate::markdown::rules::Pattern;
+#[cfg(feature = "lang-vue")]
+use crate::markdown::text::Cx;
+use crate::{
+    Language,
+    arena::ROOT,
+    language::{Context, Line, NO_HALTS, StopReason, Stopped, cut_tokens},
+    limits::{Finished, Limit},
+    markdown::{state::Container, text::LineFacts},
+};
 
 impl Lexer<'_> {
     /// Takes the rest of the line, or of the capture group, for the language
@@ -61,18 +62,16 @@ impl Lexer<'_> {
     #[inline(always)]
     pub(super) fn embedded(&mut self) -> bool {
         let start = self.pos;
-        let Some(&Frame {
-            rule,
-            content,
-            carried,
-            state: kept,
-            name: _,
-            saved_anchor: _,
-        }) = self.frames.last()
+        let Some((container, content, carried, kept, lang)) =
+            self.frames.last().and_then(|frame| {
+                let (Rule::Open(container), Some(lang)) =
+                    (frame.rule, embedded_language(frame.rule))
+                else {
+                    return None;
+                };
+                Some((container, frame.content, frame.carried, frame.state, lang))
+            })
         else {
-            return false;
-        };
-        let (Rule::Open(container), Some(lang)) = (rule, embedded_language(rule)) else {
             return false;
         };
         let end = self.limit.min(self.line.len());
@@ -94,57 +93,61 @@ impl Lexer<'_> {
             return false;
         }
         if start >= end && !lang.reads_line_feed() && !(start == end && start > 0 && vue) {
-            return true;
-        }
-        let start = start.min(end);
-        self.emit(start, content);
-        #[cfg(feature = "lang-html-derivative")]
-        let span = self.span();
-        let lent = self.facts.steps.lend(self.limits);
-        let mut cx = Context::new(
-            &mut *self.scratch,
-            &mut *self.arena,
-            &lent,
-            &mut *self.out,
-            &mut *self.report,
-        )
-        .with_first_token(self.first_token);
-        #[cfg(feature = "lang-vue")]
-        let anchored = !vue || self.anchor == Some(start);
-        #[cfg(not(feature = "lang-vue"))]
-        let anchored = true;
-        let line = Line {
-            embedded: anchored,
-            ..Line::new(self.line.get(..end).unwrap_or(self.line), start)
-        };
-        #[cfg(feature = "lang-html-derivative")]
-        let ((state, popped), back) = match html_give_back(container) {
-            Some(give_back) => {
-                let (state, back) =
-                    html_lexer::lex_derivative_until(&mut cx, line, carried, span, Some(give_back));
-                ((state, None), back)
+            true
+        } else {
+            let start = start.min(end);
+            self.emit(start, content);
+            #[cfg(feature = "lang-html-derivative")]
+            let span = self.span();
+            let lent = self.facts.steps.lend(self.parts.limits);
+            let mut cx = Context::new(
+                &mut *self.scratch,
+                &mut *self.parts.arena,
+                &lent,
+                &mut *self.parts.out,
+                &mut *self.parts.report,
+            )
+            .with_first_token(self.first_token);
+            #[cfg(feature = "lang-vue")]
+            let anchored = !vue || self.anchor == Some(start);
+            #[cfg(not(feature = "lang-vue"))]
+            let anchored = true;
+            let line = Line {
+                embedded: anchored,
+                ..Line::new(self.line.get(..end).unwrap_or(self.line), start)
+            };
+            #[cfg(feature = "lang-html-derivative")]
+            let ((state, popped), back) = match html_give_back(container) {
+                Some(give_back) => {
+                    let (state, back) = html_lexer::lex_derivative_until(
+                        &mut cx,
+                        line,
+                        carried,
+                        span,
+                        Some(give_back),
+                    );
+                    ((state, None), back)
+                }
+                None => (lex_fence(&mut cx, lang, line, carried, &self.facts), None),
+            };
+            #[cfg(not(feature = "lang-html-derivative"))]
+            let (state, popped) = lex_fence(&mut cx, lang, line, carried, &self.facts);
+            let state = self.facts.steps.take_back(state);
+            #[cfg(feature = "lang-html-derivative")]
+            if let Some(at) = back {
+                self.give_back_at(at, start, end, container, content);
+                return false;
             }
-            None => (lex_fence(&mut cx, lang, line, carried, &self.facts), None),
-        };
-        #[cfg(feature = "lang-html-derivative")]
-        let state = self.facts.steps.take_back(state);
-        #[cfg(feature = "lang-html-derivative")]
-        if let Some(at) = back {
-            self.give_back_at(at, start, end, container, content);
-            return false;
+            if let Some(at) = popped {
+                self.hand_back(at, end, state);
+                false
+            } else {
+                self.last = end;
+                self.pos = self.limit;
+                self.keep_body_state(container, content, carried, kept, state);
+                true
+            }
         }
-        #[cfg(not(feature = "lang-html-derivative"))]
-        let (state, popped) = lex_fence(&mut cx, lang, line, carried, &self.facts);
-        #[cfg(not(feature = "lang-html-derivative"))]
-        let state = self.facts.steps.take_back(state);
-        if let Some(at) = popped {
-            self.hand_back(at, end, state);
-            return false;
-        }
-        self.last = end;
-        self.pos = self.limit;
-        self.keep_body_state(container, content, carried, kept, state);
-        true
     }
 
     /// Keeps `state`, the state the body of `container` reached, in the body's
@@ -173,24 +176,26 @@ impl Lexer<'_> {
             if let Some(top) = self.frames.last_mut() {
                 top.carried = state;
             }
-            return;
-        }
-        let below = self
-            .frames
-            .iter()
-            .rev()
-            .skip(1)
-            .find_map(|frame| frame.state);
-        let pushed = self
-            .arena
-            .push(below.unwrap_or(ROOT), container.code(), state, content);
-        let Some(pushed) = pushed else {
-            self.report.record(Limit::Nodes);
-            return;
-        };
-        if let Some(top) = self.frames.last_mut() {
-            top.carried = state;
-            top.state = Some(pushed);
+        } else {
+            let below = self
+                .frames
+                .iter()
+                .rev()
+                .skip(1)
+                .find_map(|frame| frame.state);
+            match self
+                .parts
+                .arena
+                .push(below.unwrap_or(ROOT), container.code(), state, content)
+            {
+                Some(pushed) => {
+                    if let Some(top) = self.frames.last_mut() {
+                        top.carried = state;
+                        top.state = Some(pushed);
+                    }
+                }
+                None => self.parts.report.record(Limit::Nodes),
+            }
         }
     }
 
@@ -240,7 +245,7 @@ impl Lexer<'_> {
     #[cold]
     #[inline(never)]
     fn pop_body(&mut self, at: usize, end: usize) {
-        cut_tokens(self.out, self.first_token, at);
+        cut_tokens(self.parts.out, self.first_token, at);
         self.last = at;
         if let Some(frame) = self.frames.pop() {
             self.anchor = frame.saved_anchor;
@@ -272,17 +277,18 @@ fn lex_fence(
     facts: &LineFacts,
 ) -> (Finished, Option<usize>) {
     if lang.pops_host() {
-        return lex_popping(cx, lang, line, state, facts);
+        lex_popping(cx, lang, line, state, facts)
+    } else {
+        #[cfg(feature = "lang-objective-c")]
+        if matches!(lang, Language::ObjectiveC) {
+            return objective_c::lex_with_root(cx, line, state, facts);
+        }
+        #[cfg(feature = "lang-vue")]
+        if vue::halts_at_vue_fence(lang) {
+            return vue::lex_halting_fence(cx, lang, line, state, facts);
+        }
+        (lang.lex_embedded(cx, line, state), None)
     }
-    #[cfg(feature = "lang-objective-c")]
-    if matches!(lang, Language::ObjectiveC) {
-        return objective_c::lex_with_root(cx, line, state, facts);
-    }
-    #[cfg(feature = "lang-vue")]
-    if vue::halts_at_vue_fence(lang) {
-        return vue::lex_halting_fence(cx, lang, line, state, facts);
-    }
-    (lang.lex_embedded(cx, line, state), None)
 }
 
 /// Lexes a fence's line in a language that can pop the fence's body, through

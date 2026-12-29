@@ -2,7 +2,7 @@
 
 use memchr::memmem;
 
-use super::super::engine::Lexer;
+use crate::cpp::engine::Lexer;
 
 /// The groups of the last comment seen inside template arguments: its
 /// marker, its text with the end, and the end.

@@ -2,18 +2,21 @@
 //! The module contains the grammar's types, what its matchers remember about a
 //! line, and where HTML in a sigil hands the line back.
 
-use std::cell::Cell;
-use std::convert::Infallible;
+use std::{cell::Cell, convert::Infallible};
 
-use super::grammar::{Pattern, Rule};
-use super::scope::S;
-use crate::arena::Arena;
-use crate::classes::is_space;
-use crate::language::Halt;
+use super::{
+    grammar::{Pattern, Rule},
+    scope::S,
+};
 pub(crate) use crate::rules::embedded;
-use crate::rules::{self, Act, BlankRuns, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::{Scope, Scopes};
-use crate::utf8::multibyte_at;
+use crate::{
+    arena::Arena,
+    classes::is_space,
+    language::Halt,
+    rules::{self, Act, BlankRuns, Captures, CarriedState, Grammar, ScopeName, table_scan},
+    scope::{Scope, Scopes},
+    utf8::multibyte_at,
+};
 
 /// The Elixir lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Elixir>;

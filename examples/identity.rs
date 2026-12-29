@@ -20,8 +20,10 @@
 
 #![expect(clippy::print_stdout, reason = "the tool prints its results")]
 
-use std::fs;
-use std::path::{Path, PathBuf};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+};
 
 use nishiki::{Highlighter, Language, State};
 

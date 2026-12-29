@@ -1,8 +1,7 @@
 use indoc::indoc;
 
 use super::*;
-use crate::compile::compile;
-use crate::compile::link::link;
+use crate::compile::{compile, link::link};
 
 #[test]
 fn range_queries_record_before_and_after_hits() {

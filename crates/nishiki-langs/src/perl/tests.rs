@@ -144,9 +144,10 @@ fn the_data_section_is_a_comment_to_the_end() {
 
 #[cfg(feature = "json")]
 mod probe {
-    use crate::perl::engine::Perl;
-    use crate::perl::grammar::Pattern;
-    use crate::test_support::probe::{answer_cases, lexer};
+    use crate::{
+        perl::{engine::Perl, grammar::Pattern},
+        test_support::probe::{answer_cases, lexer},
+    };
 
     /// Answers the cases of `oracle/onig.ts` with Perl's matchers (see
     /// [`answer_cases`]).

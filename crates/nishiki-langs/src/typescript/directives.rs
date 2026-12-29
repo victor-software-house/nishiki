@@ -1,8 +1,6 @@
 //! Triple-slash directives and the attributes they carry.
 
-use super::lexer::Lexer;
-use super::scope::S;
-use super::state::Rule;
+use super::{lexer::Lexer, scope::S, state::Rule};
 
 impl<const D: u8> Lexer<'_, D> {
     /// `^(///)\s*(?=<(reference|amd-dependency|amd-module)(…)+\s*/>\s*$)`.
@@ -27,13 +25,14 @@ impl<const D: u8> Lexer<'_, D> {
         reason = "`p` is the rule's start, `e` a part's end, and `j` and `k` the cursor"
     )]
     fn directive_ahead(&self, i: usize) -> bool {
-        if self.byte(i) != b'<' {
-            return false;
-        }
-        let name = ["reference", "amd-dependency", "amd-module"]
-            .iter()
-            .find(|w| self.starts(i + 1, w));
-        let Some(name) = name else {
+        let Some(name) = (self.byte(i) == b'<')
+            .then(|| {
+                ["reference", "amd-dependency", "amd-module"]
+                    .iter()
+                    .find(|w| self.starts(i + 1, w))
+            })
+            .flatten()
+        else {
             return false;
         };
         let mut j = i + 1 + name.len();
@@ -57,11 +56,8 @@ impl<const D: u8> Lexer<'_, D> {
             j = e;
             attributes += 1;
         }
-        if attributes == 0 {
-            return false;
-        }
         let k = self.ws(j);
-        self.starts(k, "/>") && self.eol(self.ws(k + 2))
+        attributes > 0 && self.starts(k, "/>") && self.eol(self.ws(k + 2))
     }
 
     fn directive_attribute(&self, i: usize) -> Option<usize> {

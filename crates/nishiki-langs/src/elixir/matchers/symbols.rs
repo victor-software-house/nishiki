@@ -1,7 +1,6 @@
 //! Atoms, keyword keys, underscored names, comments and logical operators.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{elixir::engine::Lexer, rules::Chars};
 
 impl Lexer<'_> {
     /// `[@\w]*` from `p`: the rest of an atom's or a key's name.

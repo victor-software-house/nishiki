@@ -10,10 +10,14 @@
 //! inherits. A theme therefore colours nishiki's scopes as it colours
 //! Shiki's.
 
-use std::iter::{Copied, Rev};
-use std::slice;
-use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::{
+    iter::{Copied, Rev},
+    slice,
+    sync::{
+        Arc,
+        atomic::{AtomicU64, Ordering},
+    },
+};
 
 #[cfg(feature = "serde")]
 use serde::{Deserialize, Serialize};
@@ -357,16 +361,6 @@ impl Theme {
         }
     }
 
-    /// Wraps a pre-baked static theme with zero heap allocation.
-    #[inline]
-    #[must_use]
-    pub(crate) const fn from_static(baked: &'static StaticTheme) -> Self {
-        Self {
-            id: baked.id | STATIC_THEME_ID_BIT,
-            repr: ThemeRepr::Static(baked),
-        }
-    }
-
     /// Serializes an owned theme's resolved trie into packed static tables,
     /// interning scope parts and parent selectors into `pool`.
     ///
@@ -652,6 +646,17 @@ pub(super) fn apply_uncached_chain_with(
         {
             *slot = *style;
         }
+    }
+}
+
+/// Wraps a pre-baked [`StaticTheme`] into a [`Theme`] with zero heap
+/// allocation.
+#[inline]
+#[must_use]
+pub const fn from_static(baked: &'static StaticTheme) -> Theme {
+    Theme {
+        id: baked.id | STATIC_THEME_ID_BIT,
+        repr: ThemeRepr::Static(baked),
     }
 }
 

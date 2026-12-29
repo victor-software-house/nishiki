@@ -6,12 +6,15 @@
 use std::collections::{HashMap, HashSet};
 
 use nishiki::{
-    Color, DetectionSource, Detector, Document, FontStyle, Grammar, Grammars, Highlighter,
-    HtmlOptions, HtmlRenderer, HtmlWrapper, Language, LineWrapper, Stability, Stack, Style,
-    StyleMatch, StylePalette, Syntax, Theme, ThemeSource, TokenBackgrounds, Until,
+    Color, Detection, DetectionSource, Detector, Document, FontStyle, Grammar, Grammars,
+    Highlighter, HtmlOptions, HtmlRenderer, HtmlWrapper, Language, LineWrapper, Stability, Stack,
+    Style, StyleMatch, StylePalette, Syntax, Theme, ThemeSource, TokenBackgrounds, Until, Utf16Run,
     coalesce_utf16_runs, grammars, themes,
 };
-use serde::{Deserialize, Serialize};
+use serde::{
+    Deserialize, Serialize,
+    ser::{SerializeStruct as _, Serializer},
+};
 
 use crate::catalog::{hex_rgb, scheme_name};
 
@@ -61,12 +64,16 @@ pub(crate) struct StyleEntry {
     pub(crate) strike: bool,
 }
 
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct HighlightRangeOut {
-    pub(crate) start_utf16: usize,
-    pub(crate) end_utf16: usize,
-    pub(crate) style_id: u32,
+pub(crate) struct HighlightRangeOut(pub(crate) Utf16Run);
+
+impl Serialize for HighlightRangeOut {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut map = serializer.serialize_struct("HighlightRangeOut", 3)?;
+        map.serialize_field("startUtf16", &self.0.start)?;
+        map.serialize_field("endUtf16", &self.0.end)?;
+        map.serialize_field("styleId", &self.0.style_id)?;
+        map.end()
+    }
 }
 
 #[derive(Serialize)]
@@ -105,12 +112,8 @@ pub(crate) struct HighlightResponse {
     pub(crate) theme_scheme: &'static str,
     pub(crate) theme_fg: String,
     pub(crate) theme_bg: String,
-    pub(crate) html: String,
-    pub(crate) styles: Vec<StyleEntry>,
-    pub(crate) lines: Vec<InspectedLine>,
-    pub(crate) span_count: usize,
-    pub(crate) token_count: usize,
-    pub(crate) unique_stacks: usize,
+    #[serde(flatten)]
+    pub(crate) inspected: RenderedInspection,
 }
 
 fn source_label(source: DetectionSource) -> &'static str {
@@ -127,13 +130,20 @@ fn source_label(source: DetectionSource) -> &'static str {
 }
 
 pub(crate) fn detect(req: &DetectRequest) -> Option<DetectResponse> {
-    let det = Detector::new().detect(req.filename.as_deref(), &req.text)?;
+    let Detection {
+        language,
+        scope,
+        confidence,
+        margin,
+        source,
+        ..
+    } = Detector::new().detect(req.filename.as_deref(), &req.text)?;
     Some(DetectResponse {
-        language: det.language.to_owned(),
-        scope: det.scope.map(str::to_owned),
-        confidence: det.confidence,
-        margin: det.margin,
-        source: source_label(det.source),
+        language: language.to_owned(),
+        scope: scope.map(str::to_owned),
+        confidence,
+        margin,
+        source: source_label(source),
     })
 }
 
@@ -223,13 +233,15 @@ fn collect_style_entries(
         .collect()
 }
 
-struct RenderedInspection {
-    html: String,
-    styles: Vec<StyleEntry>,
-    lines: Vec<InspectedLine>,
-    span_count: usize,
-    token_count: usize,
-    unique_stacks: usize,
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct RenderedInspection {
+    pub(crate) html: String,
+    pub(crate) styles: Vec<StyleEntry>,
+    pub(crate) lines: Vec<InspectedLine>,
+    pub(crate) span_count: usize,
+    pub(crate) token_count: usize,
+    pub(crate) unique_stacks: usize,
 }
 
 fn inspect_document<S: Syntax>(
@@ -280,14 +292,8 @@ fn inspect_document<S: Syntax>(
 
         utf16_buf.clear();
         coalesce_utf16_runs(line_text, tokens, hl, theme, &mut palette, &mut utf16_buf);
-        let runs: Vec<HighlightRangeOut> = utf16_buf
-            .iter()
-            .map(|r| HighlightRangeOut {
-                start_utf16: r.start,
-                end_utf16: r.end,
-                style_id: r.style_id,
-            })
-            .collect();
+        let runs: Vec<HighlightRangeOut> =
+            utf16_buf.iter().copied().map(HighlightRangeOut).collect();
 
         let mut out_tokens = Vec::with_capacity(tokens.len());
         let mut byte_start = 0_usize;
@@ -301,10 +307,16 @@ fn inspect_document<S: Syntax>(
 
             let stack = token.stack();
             seen_stacks.insert(stack);
-            let explained = explained_cache
+            let StyleMatch {
+                style,
+                foreground_selector,
+                background_selector,
+                font_selector,
+                ..
+            } = explained_cache
                 .entry(stack)
                 .or_insert_with(|| theme.explain(hl.scopes(stack)));
-            let style = explained.style;
+            let style = *style;
             let style_id = palette.intern(style);
 
             let bg_opt = drawn_background(style, default_bg, backgrounds);
@@ -321,9 +333,9 @@ fn inspect_document<S: Syntax>(
                 fg: hex_rgb(style.foreground),
                 bg: bg_opt,
                 font: font_labels(style.font),
-                fg_selector: explained.foreground_selector.clone(),
-                bg_selector: explained.background_selector.clone(),
-                font_selector: explained.font_selector.clone(),
+                fg_selector: foreground_selector.clone(),
+                bg_selector: background_selector.clone(),
+                font_selector: font_selector.clone(),
             });
 
             byte_start = end_byte;
@@ -369,12 +381,7 @@ fn into_response(
         theme_scheme: scheme_name(theme.color_scheme()),
         theme_fg: hex_rgb(defaults.foreground),
         theme_bg: hex_rgb(defaults.background),
-        html: inspected.html,
-        styles: inspected.styles,
-        lines: inspected.lines,
-        span_count: inspected.span_count,
-        token_count: inspected.token_count,
-        unique_stacks: inspected.unique_stacks,
+        inspected,
     }
 }
 

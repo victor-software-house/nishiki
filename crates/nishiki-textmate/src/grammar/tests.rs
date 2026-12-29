@@ -1,13 +1,15 @@
-use std::sync::{Arc, PoisonError, mpsc};
-use std::time::Duration;
-use std::{iter, ptr, thread};
+use std::{
+    iter, ptr,
+    sync::{Arc, PoisonError, mpsc},
+    thread,
+    time::Duration,
+};
 
 use indoc::indoc;
-use nishiki_core::__internal::arena::Arena;
-use nishiki_core::__internal::context::Stopped;
-use nishiki_core::__internal::hand_off::HandOffCall;
-use nishiki_core::__internal::limits::Finished;
-use nishiki_core::{HandOffTarget, Highlighter, Stack, State, SyntaxIdentity, Token};
+use nishiki_core::{
+    __internal::{arena::Arena, context::Stopped, hand_off::HandOffCall, limits::Finished},
+    HandOffTarget, Highlighter, Stack, State, SyntaxIdentity, Token,
+};
 use rstest::rstest;
 
 #[cfg(feature = "format")]
@@ -15,8 +17,7 @@ use super::tokens;
 use super::{
     Grammar, Grammars, LINKED_TABLES, LinkKey, Reason, bytes, linked_table, static_grammar,
 };
-use crate::compile::link::LinkError;
-use crate::compile::{CompileError, UnlinkedGrammar, UnlinkedRule, compile};
+use crate::compile::{CompileError, UnlinkedGrammar, UnlinkedRule, compile, link::LinkError};
 
 /// A grammar with a keyword from its repository and a string with escapes.
 const DEMO: &str = indoc! {r##"

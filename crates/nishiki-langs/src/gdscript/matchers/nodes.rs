@@ -1,8 +1,7 @@
 //! Node paths: `$Node/Child`, `%Unique`, `$"quoted"`, `NodePath("…")` and
 //! `get_node("…")`.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{gdscript::engine::Lexer, rules::Chars};
 
 /// The functions that take a node path, in the grammar's order.
 /// `has_node` comes before `has_node_and_resource`, so the longer name

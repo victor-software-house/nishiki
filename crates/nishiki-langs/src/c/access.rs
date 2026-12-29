@@ -1,9 +1,11 @@
 //! Member access, calls, function definitions and the brackets around them.
 
-use super::engine::{Lexer, Run};
-use super::scope::S;
-use super::state::Rule;
-use super::wordset;
+use super::{
+    engine::{Lexer, Run},
+    scope::S,
+    state::Rule,
+    wordset,
+};
 use crate::scope::scopes;
 
 /// The list a call-like begin opens with its `(`.
@@ -179,12 +181,12 @@ impl Lexer<'_> {
         }
         self.spend(j - i);
         if j > i {
-            return Some(j);
+            Some(j)
+        } else if self.starts(i, b"()") || self.starts(i, b"[]") {
+            Some(i + 2)
+        } else {
+            None
         }
-        if self.starts(i, b"()") || self.starts(i, b"[]") {
-            return Some(i + 2);
-        }
-        None
     }
 
     /// `(?:[A-Za-z_][0-9A-Za-z_]*+|::)++` at `i`: where the run ends.
@@ -293,20 +295,14 @@ impl Lexer<'_> {
     /// `(?<!\w)(?!\s*(?:…)\s*\()(?=[A-Za-z_]\w*\s*\()`: a function
     /// definition or declaration.
     pub(super) fn function_definition(&mut self, p: usize) -> bool {
-        if self.word_before(p) {
-            return false;
-        }
-        let Some(end) = self.ident_end(p) else {
+        let Some(end) = (!self.word_before(p)).then(|| self.ident_end(p)).flatten() else {
             return false;
         };
         let after = self.skip_space(end);
-        if !(self.b(after) == b'(' && after < self.len_all()) {
-            return false;
-        }
-        if wordset::of(self.text(p, end)) & wordset::FUNCDEF_EXCL != 0 {
-            return false;
-        }
-        self.begin(p, p)
+        self.b(after) == b'('
+            && after < self.len_all()
+            && wordset::of(self.text(p, end)) & wordset::FUNCDEF_EXCL == 0
+            && self.begin(p, p)
     }
 
     /// `(?<=[0-9A-Z_a-z] |[]&)*>])\s*([A-Z_a-z]\w*)\s*(?=(?:\[]\s*)?[),])`.
@@ -318,23 +314,21 @@ impl Lexer<'_> {
             }
             _ => false,
         };
-        if !lead {
-            return false;
-        }
-        let q = self.skip_space(p);
-        let Some(end) = self.ident_end(q) else {
+        let Some((q, end)) = lead
+            .then(|| {
+                let q = self.skip_space(p);
+                self.ident_end(q).map(|end| (q, end))
+            })
+            .flatten()
+        else {
             return false;
         };
         let r = self.skip_space(end);
-        let mut look = r;
-        if self.starts(look, b"[]") {
-            look = self.skip_space(look + 2);
+        let look = if self.starts(r, b"[]") { self.skip_space(r + 2) } else { r };
+        matches!(self.b(look), b')' | b',') && look < self.len_all() && {
+            self.span(q, end, scopes![S::VariableParamProbably]);
+            self.plain(p, r)
         }
-        if !(matches!(self.b(look), b')' | b',') && look < self.len_all()) {
-            return false;
-        }
-        self.span(q, end, scopes![S::VariableParamProbably]);
-        self.plain(p, r)
     }
 
     /// `([A-Z_a-z][0-9A-Z_a-z]*|(?<=[])]))?(\[)(?!])`: the start of an

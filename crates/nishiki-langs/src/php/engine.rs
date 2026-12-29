@@ -1,16 +1,22 @@
 //! PHP on the shared rule engine ([`rules`]): the grammar's types, and
 //! where an embedded language hands the line back.
 
-use super::grammar::{Pattern, Rule, Sc};
-use super::scope::S;
-use crate::arena::Arena;
-use crate::language::Halt;
-use crate::php_family::PhpFamily;
-use crate::php_family::halts::{blanks_end, single_sql, sql_common};
-use crate::php_family::matchers::{is_name, is_name_start};
+use super::{
+    grammar::{Pattern, Rule, Sc},
+    scope::S,
+};
 pub(crate) use crate::rules::embedded;
-use crate::rules::{self, Act, Captures, CarriedState, Grammar, NameCase, ScopeName, table_scan};
-use crate::scope::{Scope, Scopes};
+use crate::{
+    arena::Arena,
+    language::Halt,
+    php_family::{
+        PhpFamily,
+        halts::{blanks_end, single_sql, sql_common},
+        matchers::{is_name, is_name_start},
+    },
+    rules::{self, Act, Captures, CarriedState, Grammar, NameCase, ScopeName, table_scan},
+    scope::{Scope, Scopes},
+};
 
 /// The PHP lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Php>;

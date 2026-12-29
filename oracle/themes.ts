@@ -6,7 +6,7 @@
 // Every theme in Shiki's bundledThemesInfo must be accounted for in
 // oracle/theme-licences.ts (either `allowedThemes` or `refusedThemes`).
 // Refused themes such as GPL-3.0 `aurora-x` are skipped.
-import { bundledThemes, bundledThemesInfo } from "shiki@4.6.2";
+import { bundledThemes, bundledThemesInfo } from "shiki@4.8.2";
 import { writeFacts, type ShikiThemeFact } from "./facts.ts";
 import { allowedThemes, refusedThemes } from "./theme-licences.ts";
 

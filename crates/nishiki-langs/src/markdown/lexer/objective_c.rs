@@ -1,14 +1,17 @@
 //! Objective-C fence `$base` slots, where Markdown's root patterns can take
 //! the line back.
 
-use super::super::captures::Captures;
-use super::super::root::{Definition, RootPatterns, Slot};
-use super::super::text::LineFacts;
-use super::embed::embeds;
-use super::{Frame, Hit, Lexer, Rule};
-use crate::language::{Context, Line, StopReason, Stopped};
-use crate::limits::Finished;
-use crate::objective_c;
+use super::{Frame, Hit, Lexer, Rule, embed::embeds};
+use crate::{
+    language::{Context, Line, StopReason, Stopped},
+    limits::Finished,
+    markdown::{
+        captures::Captures,
+        root::{Definition, RootPatterns, Slot},
+        text::LineFacts,
+    },
+    objective_c,
+};
 
 impl Lexer<'_> {
     /// Opens the root pattern of Markdown that took a `$base` slot of an
@@ -76,7 +79,7 @@ impl Lexer<'_> {
         self.last = at;
         self.pos = at;
         let body = self.frames.len().saturating_sub(1);
-        let language = self.arena.frame(state).stack;
+        let language = self.parts.arena.frame(state).stack;
         if let Some(frame) = self.frames.get_mut(body) {
             frame.content = language;
         }

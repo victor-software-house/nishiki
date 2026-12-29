@@ -1,11 +1,15 @@
 //! Objective-C++ on the shared rule engine ([`rules`]): the grammar's
 //! types and what a line keeps for its matchers.
 
-use super::grammar::{Expr, Nested, Pattern, Rule, Sc};
-use super::scope::S;
-use crate::objective_c::{Memory, ObjcMemory};
-use crate::rules::{self, Act, BlankRuns, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::{Scope, Scopes};
+use super::{
+    grammar::{Expr, Nested, Pattern, Rule, Sc},
+    scope::S,
+};
+use crate::{
+    objective_c::{Memory, ObjcMemory},
+    rules::{self, Act, BlankRuns, Captures, CarriedState, Grammar, ScopeName, table_scan},
+    scope::{Scope, Scopes},
+};
 
 /// The Objective-C++ lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, ObjectiveCpp>;

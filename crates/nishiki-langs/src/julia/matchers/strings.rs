@@ -2,10 +2,11 @@
 
 use memchr::memchr;
 
-use super::super::chars::interpolated_start;
-use super::super::engine::Lexer;
-use crate::classes::{is_digit, is_space, is_word};
-use crate::rules::Chars;
+use crate::{
+    classes::{is_digit, is_space, is_word},
+    julia::{chars::interpolated_start, engine::Lexer},
+    rules::Chars,
+};
 
 /// The quotes of a triple-quoted string.
 const TRIPLE: &[u8] = br#"""""#;

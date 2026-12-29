@@ -1,8 +1,6 @@
 //! Export declarations and the statement keywords that end a declaration.
 
-use super::lexer::Lexer;
-use super::scope::S;
-use super::state::Rule;
+use super::{lexer::Lexer, scope::S, state::Rule};
 
 impl<const D: u8> Lexer<'_, D> {
     /// An `export` declaration: `export as namespace Name`, `export (type)?
@@ -15,10 +13,8 @@ impl<const D: u8> Lexer<'_, D> {
         reason = "`p` is the rule's start, `e` a part's end, and `j` and `k` the cursor"
     )]
     pub(crate) fn export_declaration(&mut self, p: usize) -> Option<usize> {
-        if !self.starts(p, "export") || !self.keyword_before(p) {
-            return None;
-        }
-        let e = p + "export".len();
+        let e =
+            (self.starts(p, "export") && self.keyword_before(p)).then_some(p + "export".len())?;
         let j = self.ws(e);
         if j > e && self.starts(j, "as") && self.boundary(j + 2) {
             let k = self.ws(j + 2);
@@ -40,9 +36,7 @@ impl<const D: u8> Lexer<'_, D> {
                 }
             }
         }
-        if self.full() {
-            return None;
-        }
+        (!self.full()).then_some(())?;
         let mut after = e;
         let mut type_capture = None;
         let t = self.ws(e);
@@ -52,7 +46,7 @@ impl<const D: u8> Lexer<'_, D> {
             after = t + "type".len();
         }
         let eq = self.ws(after);
-        if self.byte(eq) == b'=' && self.byte(eq + 1) != b'=' || self.byte(eq) == b'=' {
+        if self.byte(eq) == b'=' {
             self.flush(p);
             self.capture(Rule::ExportDefault, p, e, &[S::KeywordControlExport]);
             if let Some((a, b)) = type_capture {
@@ -87,50 +81,42 @@ impl<const D: u8> Lexer<'_, D> {
                 &[S::KeywordControlDefault],
             );
             self.push(Rule::ExportDefault);
-            return Some(d + 7);
-        }
-        let mut after = e;
-        let mut type_capture = None;
-        let t = self.ws(e);
-        if t > e && self.starts(t, "type") && self.boundary(t + "type".len()) {
-            let try_type = self.export_clause_ahead(t + "type".len());
-            if try_type {
-                type_capture = Some((t, t + "type".len()));
-                after = t + "type".len();
+            Some(d + 7)
+        } else {
+            let mut after = e;
+            let mut type_capture = None;
+            let t = self.ws(e);
+            if t > e && self.starts(t, "type") && self.boundary(t + "type".len()) {
+                let try_type = self.export_clause_ahead(t + "type".len());
+                if try_type {
+                    type_capture = Some((t, t + "type".len()));
+                    after = t + "type".len();
+                }
             }
+            let ok = self.boundary(after)
+                && self.byte(after) != b'$'
+                && self.byte(self.ws(after)) != b':'
+                && self.export_clause_ahead(after);
+            ok.then(|| {
+                self.flush(p);
+                self.capture(Rule::Export, p, e, &[S::KeywordControlExport]);
+                if let Some((a, b)) = type_capture {
+                    self.capture(Rule::Export, a, b, &[S::KeywordControlType]);
+                }
+                self.push(Rule::Export);
+                after
+            })
         }
-        if !self.boundary(after) {
-            return None;
-        }
-        if self.byte(after) == b'$' || self.byte(self.ws(after)) == b':' {
-            return None;
-        }
-        if !self.export_clause_ahead(after) {
-            return None;
-        }
-        self.flush(p);
-        self.capture(Rule::Export, p, e, &[S::KeywordControlExport]);
-        if let Some((a, b)) = type_capture {
-            self.capture(Rule::Export, a, b, &[S::KeywordControlType]);
-        }
-        self.push(Rule::Export);
-        Some(after)
     }
 
     /// `(?=\s*[*{])` or a name followed by `,` or blanks that is not a
     /// statement keyword.
     fn export_clause_ahead(&self, i: usize) -> bool {
         let j = self.ws(i);
-        if matches!(self.byte(j), b'*' | b'{') {
-            return true;
-        }
-        let Some(e) = self.ident(j) else {
-            return false;
-        };
-        if !(self.byte(e) == b',' || self.space_at(e)) {
-            return false;
-        }
-        !self.statement_keyword_at(j)
+        matches!(self.byte(j), b'*' | b'{')
+            || self.ident(j).is_some_and(|e| {
+                (self.byte(e) == b',' || self.space_at(e)) && !self.statement_keyword_at(j)
+            })
     }
 
     /// `\s*(?:abstract|async|…)\b` at `j`.

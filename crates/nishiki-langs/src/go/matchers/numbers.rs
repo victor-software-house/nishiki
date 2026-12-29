@@ -7,8 +7,7 @@
 //! No run therefore gives digits back.
 //! An alternative either reaches the end of the line or fails.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{go::engine::Lexer, rules::Chars};
 
 /// A run of digits with single `_` separators between hex digits.
 #[derive(Clone, Copy, Debug)]

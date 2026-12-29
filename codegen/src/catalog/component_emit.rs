@@ -1,20 +1,27 @@
 //! Shared Rust emitter for component-template grammars (`svelte` and `astro`).
 
-use std::collections::{BTreeMap, HashSet};
-use std::fmt::Write as _;
+use std::{
+    collections::{BTreeMap, HashSet},
+    fmt::Write as _,
+};
 
 use indoc::indoc;
 
-use super::component_ir::{CompRule, CompWalker};
-use super::component_patterns::{
-    write_comp_scopes, write_patterns_section, write_starts_and_footer,
+use super::{
+    component_ir::{CompRule, CompWalker},
+    component_patterns::{write_comp_scopes, write_patterns_section, write_starts_and_footer},
 };
-use crate::catalog::component_patterns::ScopeSource;
-use crate::emit::simple::{ScopeRow, ScopeTemplate, render_scope_file};
-use crate::emit::template::{ScImplTemplate, close_block, push_field, render_template};
-use crate::emit::{build_arms, write_match_method};
-use crate::error::Error;
-use crate::format::pack_variants;
+use crate::{
+    catalog::component_patterns::ScopeSource,
+    emit::{
+        build_arms,
+        simple::{ScopeRow, ScopeTemplate, render_scope_file},
+        template::{ScImplTemplate, close_block, push_field, render_template},
+        write_match_method,
+    },
+    error::Error,
+    format::pack_variants,
+};
 
 /// Per-language formatting options shared by Svelte and Astro emission.
 pub(super) struct CompEmitOpts<'a> {
@@ -68,11 +75,12 @@ pub(super) fn emit_grammar_file(
     opts: &CompEmitOpts<'_>,
 ) -> Result<String, Error> {
     if walker.rules.len() > 256 {
-        return Err(Error::Shape(format!(
-            "{}: {} rules do not fit u8",
-            opts.grammar,
-            walker.rules.len()
-        )));
+        return Err(Error::BoundsExceeded {
+            context: opts.grammar.to_owned(),
+            what: "rules do not fit u8",
+            actual: walker.rules.len(),
+            limit: 256,
+        });
     }
     let mut out = String::with_capacity(walker.patterns.len() * 360 + 2048);
     write_header(&mut out, opts)?;

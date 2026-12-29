@@ -1,14 +1,14 @@
 //! Named Unicode character properties and word-character checks.
 
-use super::super::unicode::NAMES;
 use super::Property;
+use crate::regex::unicode::NAMES;
 
 impl Property {
     /// Every character.
-    pub(in super::super) const ANY: Self = Self(&[(0, 0x10_ffff)]);
+    pub(in crate::regex) const ANY: Self = Self(&[(0, 0x10_ffff)]);
 
     /// Whether `c` is in the set.
-    pub(in super::super) fn matches(self, c: char) -> bool {
+    pub(in crate::regex) fn matches(self, c: char) -> bool {
         let code = u32::from(c);
         let at = self.0.partition_point(|&(_, last)| last < code);
         self.0.get(at).is_some_and(|&(first, _)| first <= code)
@@ -23,7 +23,7 @@ impl Property {
 
 /// The set a `\p{..}` or `[:..:]` name stands for, as Oniguruma measures it:
 /// names ignore case, `_`, `-` and spaces.
-pub(in super::super) fn property_named(name: &str) -> Option<Property> {
+pub(in crate::regex) fn property_named(name: &str) -> Option<Property> {
     let lower = name.to_ascii_lowercase().replace(['_', ' ', '-'], "");
     let key = match lower.as_str() {
         "any" => return Some(Property::ANY),
@@ -77,7 +77,7 @@ pub(in super::super) fn property_named(name: &str) -> Option<Property> {
 }
 
 /// A set `property_named` is known to have.
-pub(in super::super) fn builtin(name: &str) -> Property {
+pub(in crate::regex) fn builtin(name: &str) -> Property {
     property_named(name).unwrap_or(Property::ANY)
 }
 
@@ -86,7 +86,7 @@ pub(in super::super) fn builtin(name: &str) -> Property {
 /// Inlined across codegen units.
 /// At 16 units it stayed a call from the machine.
 #[inline]
-pub(in super::super) fn is_word(c: char) -> bool {
+pub(in crate::regex) fn is_word(c: char) -> bool {
     if c.is_ascii() {
         return c.is_ascii_alphanumeric() || c == '_';
     }

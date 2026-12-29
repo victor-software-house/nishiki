@@ -1,8 +1,10 @@
 use nishiki_core::{Limits, Work};
 use rstest::rstest;
 
-use crate::test_support::leaves::{LeafRow as Row, lex_line as lex_in};
-use crate::{Highlighter, Language, State};
+use crate::{
+    Highlighter, Language, State,
+    test_support::leaves::{LeafRow as Row, lex_line as lex_in},
+};
 
 fn lex(line: &str) -> Row {
     lex_in(

@@ -1,16 +1,16 @@
 //! Per-language [`RuleGenSpec`] registry for the five `rule-generator`
 //! languages: TeX, LaTeX, MATLAB, Objective-C, and Objective-C++.
 
-use nishiki::unstable::codegen::starts::BackrefStart;
-use nishiki::unstable::codegen::tables::RuleTables;
+use nishiki::unstable::codegen::{starts::BackrefStart, tables::RuleTables};
 
 use super::specs::GENERATOR;
-use crate::emit::{EmbedSpec, EndHalts, RuleGenSpec, SharedRxSpec};
-use crate::languages::latex::LATEX;
-use crate::languages::matlab::MATLAB;
-use crate::languages::objective_c::OBJECTIVE_C;
-use crate::languages::objective_cpp::OBJECTIVE_CPP;
-use crate::languages::tex::TEX;
+use crate::{
+    emit::{EmbedSpec, EndHalts, RuleGenSpec, SharedRxSpec},
+    languages::{
+        latex::LATEX, matlab::MATLAB, objective_c::OBJECTIVE_C, objective_cpp::OBJECTIVE_CPP,
+        tex::TEX,
+    },
+};
 
 /// Embedded language for TeX (`\Sexpr{...}` in math -> R).
 const TEX_EMBEDS: &[EmbedSpec] = &[EmbedSpec {

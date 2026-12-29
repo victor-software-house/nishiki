@@ -38,10 +38,10 @@
 // An engine with no edit API skips the edit traces.
 // Rows are tab-separated: engine, trace, deltas, setup ms, first delta µs,
 // steady p50, p99 and maximum µs, and the final colours' fidelity.
-import { bundledLanguages, createHighlighter, type RegexEngine } from "shiki@4.6.2";
-import { createJavaScriptRegexEngine } from "shiki@4.6.2/engine/javascript";
-import { createOnigurumaEngine } from "shiki@4.6.2/engine/oniguruma";
-import { ShikiStreamTokenizer } from "@shikijs/stream@4.6.2";
+import { bundledLanguages, createHighlighter, type RegexEngine } from "shiki@4.8.2";
+import { createJavaScriptRegexEngine } from "shiki@4.8.2/engine/javascript";
+import { createOnigurumaEngine } from "shiki@4.8.2/engine/oniguruma";
+import { ShikiStreamTokenizer } from "@shikijs/stream@4.8.2";
 import { loadTraces, type Trace } from "../traces.ts";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -228,7 +228,7 @@ async function pierreReady(file: File): Promise<Ready> {
 /** Each engine's setup, timed as a whole. */
 const engines = {
   "shiki-oniguruma": (file: File) =>
-    shikiReady(file, createOnigurumaEngine(import("shiki@4.6.2/wasm"))),
+    shikiReady(file, createOnigurumaEngine(import("shiki@4.8.2/wasm"))),
   "shiki-javascript": (file: File) => shikiReady(file, createJavaScriptRegexEngine()),
   pierre: pierreReady,
 } as const;

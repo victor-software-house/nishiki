@@ -9,20 +9,23 @@
 //! Every pattern of this grammar consumes at least one byte.
 //! A match therefore always advances the position.
 
-use std::cell::Cell;
-use std::cmp::Ordering;
-use std::mem;
+use std::{cell::Cell, cmp::Ordering, mem};
 
 use nishiki_core::Stack;
 
-use super::rules::{Pattern, next_start, patterns};
-use super::scope::S;
-use super::state::Rule;
-use crate::arena::{self, Arena, ROOT};
-use crate::language::{self, Context, Halts, Line, StopReason, Stopped};
-use crate::limits::{Finished, Limit, Limits, LineReport, Steps};
-use crate::scratch::Scratches;
-use crate::{Token, java};
+use super::{
+    rules::{Pattern, next_start, patterns},
+    scope::S,
+    state::Rule,
+};
+use crate::{
+    Token,
+    arena::{self, Arena, ROOT},
+    java,
+    language::{self, Context, Halts, Line, StopReason, Stopped},
+    limits::{Finished, Limit, Limits, LineReport, Steps},
+    scratch::Scratches,
+};
 
 /// The most capture groups a match carries.
 /// The end of an empty tag has a three-part name between
@@ -339,16 +342,16 @@ impl<'a> Lexer<'a> {
                 self.halted = Some(at);
                 return;
             }
-            let Some(found) = found else {
-                if self.over_budget() {
-                    self.report.record(Limit::Work);
-                }
-                self.finish();
-                return;
-            };
             match found {
-                Found::End(hit) => self.close(&hit),
-                Found::Pattern(pattern, hit) => self.apply(pattern, &hit),
+                None => {
+                    if self.over_budget() {
+                        self.report.record(Limit::Work);
+                    }
+                    self.finish();
+                    return;
+                }
+                Some(Found::End(hit)) => self.close(&hit),
+                Some(Found::Pattern(pattern, hit)) => self.apply(pattern, &hit),
             }
             debug_assert!(
                 self.pos > before,

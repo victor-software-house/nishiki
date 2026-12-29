@@ -1,9 +1,18 @@
+#![expect(
+    clippy::literal_string_with_formatting_args,
+    reason = "CSS declaration fixtures contain brace-colon syntax"
+)]
+
 use rstest::rstest;
 
 use super::grammar::{LONGEST_UNIT, UNITS};
-use crate::Language;
-use crate::test_support::leaves::{LeafRow, leaf_in, merge_by_leaf};
-use crate::test_support::rows;
+use crate::{
+    Language,
+    test_support::{
+        leaves::{LeafRow, leaf_in, merge_by_leaf},
+        rows,
+    },
+};
 
 /// Lexes `lines` in order from one start state.
 fn lex_lines(lines: &[&str]) -> Vec<LeafRow> {

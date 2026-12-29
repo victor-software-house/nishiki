@@ -2,11 +2,15 @@
 
 use std::convert::Infallible;
 
-use super::grammar::{Pattern, Rule};
-use super::matchers::Skips;
-use super::scope::S;
-use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::{Scope, Scopes};
+use super::{
+    grammar::{Pattern, Rule},
+    matchers::Skips,
+    scope::S,
+};
+use crate::{
+    rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan},
+    scope::{Scope, Scopes},
+};
 
 /// The Protobuf lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Proto>;

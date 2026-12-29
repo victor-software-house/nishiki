@@ -5,11 +5,15 @@
 
 use std::cmp::Ordering;
 
-use super::grammar::Rx;
-use super::words::{CONTROL, FUNCTION, OPERATOR, SYMBOL, WORD_BYTES, WORD_ENDS, WORD_LISTS};
-use crate::bytes;
-use crate::classes::is_alpha;
-use crate::rules::{Chars, Grammar, Lexer};
+use super::{
+    grammar::Rx,
+    words::{CONTROL, FUNCTION, OPERATOR, SYMBOL, WORD_BYTES, WORD_ENDS, WORD_LISTS},
+};
+use crate::{
+    bytes,
+    classes::is_alpha,
+    rules::{Chars, Grammar, Lexer},
+};
 
 /// The argument types of an expl3 function name, after its `:`.
 const ARGUMENT_TYPES: &[u8] = b"DFNTVcefnopvwx";
@@ -273,13 +277,13 @@ impl<G: Grammar> Lexer<'_, G> {
                     i += 1;
                     continue;
                 }
-                return i;
+                break;
             }
             let Some((c, end)) = self.char_at(i) else {
-                return i;
+                break;
             };
             if !is_alpha(c) {
-                return i;
+                break;
             }
             i = end;
         }

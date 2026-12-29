@@ -1,9 +1,9 @@
 //! Member access: an object, `.` or `->`, a chain of names and the member.
 
-use super::super::engine::Lexer;
-use super::super::few::Few;
-use crate::cpp::keys::TYPE_KEYS;
-use crate::rules::Chars;
+use crate::{
+    cpp::{engine::Lexer, few::Few, keys::TYPE_KEYS},
+    rules::Chars,
+};
 
 /// A way the object part of an access matches.
 #[derive(Clone, Copy)]

@@ -1,9 +1,7 @@
 //! Matchers for Swift string and raw-string literals.
 
 use super::{Stop, Triple};
-use crate::classes::is_space;
-use crate::rules::Chars;
-use crate::swift::engine::Lexer;
+use crate::{classes::is_space, rules::Chars, swift::engine::Lexer};
 
 /// The two string literals whose text stops before an interpolation.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -280,18 +278,13 @@ impl Lexer<'_> {
     ///
     /// `(?!\1)`: the closing delimiter must not follow at once.
     pub(in crate::swift) fn rx_literals_string_at_2(&mut self, p: usize) -> Option<usize> {
-        if self.prev_is(p, b'#') {
-            return None;
-        }
-        let quotes = self.skip(p, |b| b == b'#');
+        let quotes = (!self.prev_is(p, b'#'))
+            .then(|| self.skip(p, |b| b == b'#'))
+            .filter(|&quotes| quotes - p >= 2)?;
         let hashes = quotes - p;
-        if hashes < 2 {
-            return None;
-        }
-        let end = self.lit(quotes, br#"""""#)?;
-        if self.skip(end, |b| b == b'#') - end >= hashes || self.quote_then_hashes(end, hashes) {
-            return None;
-        }
+        let end = self.lit(quotes, br#"""""#).filter(|&end| {
+            self.skip(end, |b| b == b'#') - end < hashes && !self.quote_then_hashes(end, hashes)
+        })?;
         self.capture(0, p, end);
         self.capture(1, p, quotes);
         Some(end)

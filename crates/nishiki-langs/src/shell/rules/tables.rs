@@ -4,10 +4,8 @@ use std::sync::OnceLock;
 
 use nishiki_core::__internal::arena::IdMap;
 
-use super::super::state::Rule;
-use super::definitions::build;
-use super::starts::Start;
-use super::{Pattern, RuleDefinition};
+use super::{Pattern, RuleDefinition, definitions::build, starts::Start};
+use crate::shell::state::Rule;
 
 /// Number of `u64` words in a rule's pattern bitmask.
 pub(super) const MASK_WORDS: usize = 3;

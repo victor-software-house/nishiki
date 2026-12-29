@@ -1,8 +1,9 @@
 //! Matchers for Swift import declarations.
 
-use super::super::names::Dots;
-use crate::rules::Chars;
-use crate::swift::engine::Lexer;
+use crate::{
+    rules::Chars,
+    swift::{engine::Lexer, matchers::names::Dots},
+};
 
 /// The declaration keywords an import may name: `import struct A.B`.
 const IMPORT_KEYWORDS: [&[u8]; 8] = [
@@ -133,9 +134,7 @@ impl Lexer<'_> {
     /// The run gives characters back until a dot, a semicolon, the end of
     /// the line, a comment start or a blank follows.
     pub(in crate::swift) fn rx_declarations_import_at_0_at_2(&mut self, p: usize) -> Option<usize> {
-        if !self.after_anchor_or_dot(p) {
-            return None;
-        }
+        self.after_anchor_or_dot(p).then_some(())?;
         let look = |this: &Self, i: usize| {
             let c = this.at(i);
             (matches!(c, b'.' | b';') || this.at_statement_end(i) || this.space_at(i) > 0)
@@ -145,15 +144,15 @@ impl Lexer<'_> {
             let max = self.op_run_end(p + width, Dots::Refused);
             let (end, _) = self.operator_then(p + width, max, look)?;
             self.capture(1, p, end);
-            return Some(end);
+            Some(end)
+        } else if self.at(p) == b'.' {
+            let max = self.op_run_end(p + 1, Dots::Taken);
+            let width = self.op_elem_at(p + 1)?;
+            let (end, _) = self.operator_then(p + 1 + width, max, look)?;
+            Some(end)
+        } else {
+            None
         }
-        if self.at(p) != b'.' {
-            return None;
-        }
-        let max = self.op_run_end(p + 1, Dots::Taken);
-        let width = self.op_elem_at(p + 1)?;
-        let (end, _) = self.operator_then(p + 1 + width, max, look)?;
-        Some(end)
     }
 
     /// Pattern ids: `DeclarationsImportAt0At4`.

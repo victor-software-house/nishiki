@@ -1,9 +1,11 @@
 //! Type annotation, return type and variable declaration end rules.
 
-use super::super::chars::{is_alnum_char, is_alpha_char};
-use super::super::declarations::DeclarationKeyword;
-use super::super::lexer::Lexer;
-use super::super::state::Rule;
+use crate::typescript::{
+    chars::{is_alnum_char, is_alpha_char},
+    declarations::DeclarationKeyword,
+    lexer::Lexer,
+    state::Rule,
+};
 
 /// Where the type of an annotation or of a function type's return starts.
 /// The grammar has a rule for each, and the two end differently.

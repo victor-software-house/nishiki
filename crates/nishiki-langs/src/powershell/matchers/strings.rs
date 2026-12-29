@@ -1,7 +1,6 @@
 //! Strings, here-strings, their escapes and the groups that open with a sigil.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{powershell::engine::Lexer, rules::Chars};
 
 /// Whether `c` is in `["“”„]`, the double quotes.
 fn is_double_quote(c: char) -> bool {

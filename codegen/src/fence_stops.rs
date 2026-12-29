@@ -15,15 +15,18 @@
 #[cfg(test)]
 mod tests;
 
-use std::collections::{BTreeMap, BTreeSet};
-use std::fs;
-use std::path::Path;
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fs,
+    path::Path,
+};
 
-use nishiki::unstable::grammar::RuleId;
-use nishiki::unstable::regex::{Dialect, Node, parse};
+use nishiki::unstable::{
+    grammar::RuleId,
+    regex::{Dialect, Node, parse},
+};
 
-use crate::error::Error;
-use crate::source::Source;
+use crate::{error::Error, source::Source};
 
 /// The scopes that Markdown's fences include and the check cannot read, each
 /// with why.

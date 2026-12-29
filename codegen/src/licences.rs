@@ -5,9 +5,7 @@
 //! `THIRD-PARTY-NOTICES.md`.
 //! Shipped table generators refuse any grammar listed there.
 
-use std::collections::BTreeSet;
-use std::fs;
-use std::path::Path;
+use std::{collections::BTreeSet, fs, path::Path};
 
 use crate::error::Error;
 
@@ -25,9 +23,10 @@ pub(crate) fn test_data_grammars(root: &Path) -> Result<BTreeSet<String>, Error>
 /// Refuses `grammar` when it appears in the parsed `testData` set.
 pub(crate) fn ensure_shippable(test_only: &BTreeSet<String>, grammar: &str) -> Result<(), Error> {
     if test_only.contains(grammar) {
-        return Err(Error::Check(format!(
-            "grammar `{grammar}` is in `testData` ({LICENCES}); cannot generate shipped table"
-        )));
+        return Err(Error::TestDataGrammar {
+            grammar: grammar.to_owned(),
+            licences: LICENCES,
+        });
     }
     Ok(())
 }
@@ -43,7 +42,10 @@ fn parse_test_only_grammars(text: &str) -> Result<BTreeSet<String>, Error> {
         }
     }
     if !found {
-        return Err(Error::Shape(format!("{LICENCES}: missing `testData`")));
+        return Err(Error::FactShape {
+            path: LICENCES.to_owned(),
+            detail: "missing `testData`",
+        });
     }
     let mut names = BTreeSet::new();
     for line in lines {
@@ -64,9 +66,10 @@ fn parse_test_only_grammars(text: &str) -> Result<BTreeSet<String>, Error> {
             names.insert(key.to_owned());
         }
     }
-    Err(Error::Shape(format!(
-        "{LICENCES}: unterminated `testData` block"
-    )))
+    Err(Error::FactShape {
+        path: LICENCES.to_owned(),
+        detail: "unterminated `testData` block",
+    })
 }
 
 #[cfg(test)]

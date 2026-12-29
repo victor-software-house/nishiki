@@ -1,13 +1,13 @@
 //! Function definitions and operator overloads.
 
-use super::super::engine::Lexer;
-use super::directives::Reference;
-use super::gaps::{Gap, GapForm};
-use super::heads::{Head, Pointer, Pointers, Shape};
-use super::qualified::{Layout, Step};
-use super::scopes::Chain;
-use crate::rules::Chars;
-use crate::word_set::WordSet;
+use super::{
+    directives::Reference,
+    gaps::{Gap, GapForm},
+    heads::{Head, Pointer, Pointers, Shape},
+    qualified::{Layout, Step},
+    scopes::Chain,
+};
+use crate::{cpp::engine::Lexer, rules::Chars, word_set::WordSet};
 
 /// The head of `OperatorOverload`: the return type and its pointer marks.
 const RETURN: Shape = Shape {

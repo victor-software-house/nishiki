@@ -1,9 +1,7 @@
 //! Whole-literal scanners and delimiters for Swift regex literals.
 
 use super::Scan;
-use crate::classes::is_space;
-use crate::rules::Chars;
-use crate::swift::engine::Lexer;
+use crate::{classes::is_space, rules::Chars, swift::engine::Lexer};
 
 /// A scan this long (in iterations) leaves its path in the memo.
 const LONG_SCAN: usize = 48;
@@ -143,10 +141,7 @@ impl Lexer<'_> {
         p: usize,
     ) -> Option<usize> {
         let hashes_end = self.hash_run_end(p);
-        if hashes_end == p || self.at(hashes_end) != b'/' {
-            return None;
-        }
-        let a = hashes_end + 1;
+        let a = (hashes_end > p && self.at(hashes_end) == b'/').then_some(hashes_end + 1)?;
         let hashes = self.text(p, hashes_end);
         if let Some(end) = self.contents_end(a, hashes.len() + 1, hashes)
             && self.closes(end, hashes)
@@ -155,14 +150,14 @@ impl Lexer<'_> {
             self.capture(0, p, after);
             self.capture(1, p, a);
             self.capture(4, end, after);
-            return Some(after);
-        }
-        if a < self.lim() {
+            Some(after)
+        } else if a < self.lim() {
             self.capture(0, p, self.lim() + 1);
             self.capture(5, self.lim(), self.lim() + 1);
-            return Some(self.lim() + 1);
+            Some(self.lim() + 1)
+        } else {
+            None
         }
-        None
     }
 
     /// Whether the literal's closing `/` and its `#`s stand at `i`.

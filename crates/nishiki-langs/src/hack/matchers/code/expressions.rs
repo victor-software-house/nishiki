@@ -2,9 +2,13 @@
 
 use memchr::memchr;
 
-use super::super::super::engine::Lexer;
-use super::super::{is_iletter, is_ipath, is_iword, is_name, is_name_start};
-use crate::rules::Chars;
+use crate::{
+    hack::{
+        engine::Lexer,
+        matchers::{is_iletter, is_ipath, is_iword, is_name, is_name_start},
+    },
+    rules::Chars,
+};
 
 /// The types of a cast, longer spellings first where one starts another.
 const CASTS: [&[u8]; 17] = [
@@ -94,43 +98,45 @@ impl Lexer<'_> {
         {
             self.capture(4, name, arrow);
             self.capture(5, arrow, member);
-            return Some(member);
+            Some(member)
+        } else if self.at(name) == b'[' {
+            let index = name + 1;
+            let close = |lexer: &Self, end: usize| {
+                (lexer.at(end) == b']' && end < lexer.lim()).then_some(end)
+            };
+            let digits = self.digit_end(index);
+            if digits > index
+                && let Some(end) = close(self, digits)
+            {
+                self.capture(6, name, index);
+                self.capture(7, index, end);
+                self.capture(11, end, end + 1);
+                Some(end + 1)
+            } else if self.at(index) == b'$'
+                && let Some(inner) = self.hname(index + 1)
+                && let Some(end) = close(self, inner)
+            {
+                self.capture(6, name, index);
+                self.capture(8, index, end);
+                self.capture(9, index, index + 1);
+                self.capture(11, end, end + 1);
+                Some(end + 1)
+            } else {
+                let word = self.word_end(index);
+                if word > index
+                    && let Some(end) = close(self, word)
+                {
+                    self.capture(6, name, index);
+                    self.capture(10, index, end);
+                    self.capture(11, end, end + 1);
+                    Some(end + 1)
+                } else {
+                    Some(name)
+                }
+            }
+        } else {
+            Some(name)
         }
-        if self.at(name) != b'[' {
-            return Some(name);
-        }
-        let index = name + 1;
-        let close =
-            |lexer: &Self, end: usize| (lexer.at(end) == b']' && end < lexer.lim()).then_some(end);
-        let digits = self.digit_end(index);
-        if digits > index
-            && let Some(end) = close(self, digits)
-        {
-            self.capture(6, name, index);
-            self.capture(7, index, end);
-            self.capture(11, end, end + 1);
-            return Some(end + 1);
-        }
-        if self.at(index) == b'$'
-            && let Some(inner) = self.hname(index + 1)
-            && let Some(end) = close(self, inner)
-        {
-            self.capture(6, name, index);
-            self.capture(8, index, end);
-            self.capture(9, index, index + 1);
-            self.capture(11, end, end + 1);
-            return Some(end + 1);
-        }
-        let word = self.word_end(index);
-        if word > index
-            && let Some(end) = close(self, word)
-        {
-            self.capture(6, name, index);
-            self.capture(10, index, end);
-            self.capture(11, end, end + 1);
-            return Some(end + 1);
-        }
-        Some(name)
     }
 
     /// `((\$\{)(?<name>NAME)(}))`.

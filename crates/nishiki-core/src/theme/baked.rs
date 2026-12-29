@@ -6,17 +6,19 @@
 //! [`StaticTheme::apply`] walks those bytes directly with zero heap allocation
 //! and zero `unsafe` code, matching [`Trie::apply`] color-for-color.
 
-use std::collections::HashMap;
-use std::error::Error;
-use std::fmt;
+use std::{collections::HashMap, error::Error, fmt};
 
-use super::explain::explain_scope_step;
-use super::trie::children::{EMPTY, Keys, MAX_PROBE, home};
-use super::trie::css::RuleColor;
-use super::trie::{Combinator, Trie, match_ancestor, walk_scope_parts};
-use super::{Color, ColorScheme, FontStyle, Style, apply_uncached_chain_with, explain};
-use crate::arena::Arena;
-use crate::bytes;
+use super::{
+    Color, ColorScheme, FontStyle, Style, apply_uncached_chain_with,
+    explain::{self, explain_scope_step},
+    trie::{
+        Combinator, Trie,
+        children::{EMPTY, Keys, MAX_PROBE, home},
+        css::RuleColor,
+        match_ancestor, walk_scope_parts,
+    },
+};
+use crate::{arena::Arena, bytes};
 
 /// Top bit reserved for deterministic compile-time ids of static themes so they
 /// can never collide with dynamic [`Theme::new`](super::Theme::new) ids.
@@ -419,6 +421,14 @@ pub struct BakedTheme {
     pub rules_end: usize,
     /// Byte offset where the parents section ends and slots begin.
     pub parents_end: usize,
+}
+
+impl BakedTheme {
+    /// Returns `[nodes_end, rules_end, parents_end]`.
+    #[cfg(test)]
+    pub(crate) const fn section_ends(&self) -> [usize; 3] {
+        [self.nodes_end, self.rules_end, self.parents_end]
+    }
 }
 
 /// Serializes `trie` into packed [`BakedTheme`], interning every scope

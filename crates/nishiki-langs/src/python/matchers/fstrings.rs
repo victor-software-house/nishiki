@@ -2,10 +2,14 @@
 //! specs, and the text between.
 
 use super::Quotes;
-use crate::python::engine::{Ahead, Lexer};
-use crate::python::grammar::FstringPattern;
-use crate::rules::Chars;
-use crate::word_set::byte_table;
+use crate::{
+    python::{
+        engine::{Ahead, Lexer},
+        grammar::FstringPattern,
+    },
+    rules::Chars,
+    word_set::byte_table,
+};
 
 impl Lexer<'_> {
     pub(super) fn fstring_matcher(&mut self, pattern: FstringPattern, p: usize) -> Option<usize> {

@@ -1,7 +1,9 @@
 use super::Runs;
-use crate::markdown::captures::Captures;
-use crate::markdown::inline::{code_span, strikethrough};
-use crate::markdown::text::{Cx, LineFacts};
+use crate::markdown::{
+    captures::Captures,
+    inline::{code_span, strikethrough},
+    text::{Cx, LineFacts},
+};
 
 /// Every line of up to `max` bytes drawn from `alphabet`.
 fn lines(alphabet: &[u8], max: usize) -> Vec<Vec<u8>> {

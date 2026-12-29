@@ -15,8 +15,7 @@ mod lex;
 mod line;
 mod stability;
 
-use std::iter::FusedIterator;
-use std::vec;
+use std::{iter::FusedIterator, vec};
 
 pub use edit::EditError;
 pub use lex::{Tail, Until};
@@ -25,8 +24,10 @@ pub use line::{DocumentLine, Freshness, StyledTokens};
 use serde::{Deserialize, Serialize};
 pub use stability::Stability;
 
-use crate::highlighter::DirectSyntax;
-use crate::{Highlighter, Limits, LineReport, Stack, State, Style, Syntax, Theme, Token};
+use crate::{
+    Highlighter, Limits, LineReport, Stack, State, Style, Syntax, Theme, Token,
+    highlighter::DirectSyntax,
+};
 
 /// Iterator over unseen `(Stack, Style)` pairs queued by a [`Document`],
 /// returned by [`Document::take_style_deltas`].

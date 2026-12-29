@@ -2,9 +2,11 @@
 
 use memchr::memchr;
 
-use super::super::engine::{Chain, Lexer};
-use crate::case_fold;
-use crate::rules::Chars;
+use crate::{
+    case_fold,
+    common_lisp::engine::{Chain, Lexer},
+    rules::Chars,
+};
 
 /// The three directive patterns, which share their parameters and modifiers
 /// and differ in the directive that ends them.

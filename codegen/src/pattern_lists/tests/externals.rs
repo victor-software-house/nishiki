@@ -1,13 +1,17 @@
 //! Patterns included from another grammar or injected by one.
 
 use indoc::indoc;
-use nishiki::Grammar;
-use nishiki::unstable::codegen::GenerateError;
-use nishiki::unstable::codegen::flatten::flatten;
-use nishiki::unstable::codegen::tables::{
-    Act, CaptureLists, External, Injection, RuleTables, Tables,
+use nishiki::{
+    Grammar,
+    unstable::{
+        codegen::{
+            GenerateError,
+            flatten::flatten,
+            tables::{Act, CaptureLists, External, Injection, RuleTables, Tables},
+        },
+        grammar::unlinked,
+    },
 };
-use nishiki::unstable::grammar::unlinked;
 
 use super::{Failure, PLAIN, expected, ids, rule_ids, tried};
 

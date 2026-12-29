@@ -1,8 +1,9 @@
 //! The naming styles of the unknown-variable expression.
 
-use super::super::engine::Lexer;
-use super::super::few::Few;
-use crate::rules::Chars;
+use crate::{
+    cpp::{engine::Lexer, few::Few},
+    rules::Chars,
+};
 
 impl Lexer<'_> {
     /// The end of the run from `p` of bytes that `class` takes.

@@ -8,8 +8,7 @@
 //!   This is the figure the comparison with other highlighters uses, because
 //!   every engine can produce colours.
 
-use std::hint::black_box;
-use std::time::Duration;
+use std::{hint::black_box, time::Duration};
 
 use criterion::{Criterion, Throughput, criterion_group, criterion_main};
 use nishiki::{Highlighter, Language, State, Theme};

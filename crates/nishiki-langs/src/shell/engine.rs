@@ -17,22 +17,20 @@ mod frames;
 mod scan;
 mod scratch;
 
-use std::cell::Cell;
-use std::mem;
+use std::{cell::Cell, mem};
 
-use scratch::{Finds, Flags, PUSH_ENTRIES, PathEntry, PushEntry};
+use scratch::{Finds, Flags, FrameIds, PUSH_ENTRIES, PathEntry, PushEntry};
 pub(crate) use scratch::{Lazy, NameAnswer, NameRun, Scratch};
 
-use super::rules::rule_definition;
-use super::scope::S;
-use super::state::Rule;
-use crate::Token;
-use crate::arena::{self, Arena, ROOT};
-use crate::language::{Halts, Parts};
-use crate::limits::{Finished, Limits, LineReport, Steps};
+use super::{rules::rule_definition, scope::S, state::Rule};
 #[cfg(test)]
 use crate::resume_check;
-use crate::scope::{PATH_SLOTS, Scopes};
+use crate::{
+    arena::{self, ROOT},
+    language::{Halts, Parts},
+    limits::{Finished, Steps},
+    scope::{PATH_SLOTS, Scopes},
+};
 
 /// A scope whose name ends in text of the line, such as the digits of `2>`.
 #[derive(Clone, Copy, Debug)]
@@ -62,13 +60,8 @@ struct Frame {
     enter: Option<usize>,
     /// The `\G` position when the rule opened.
     anchor: Option<usize>,
-    /// Interned scope stack of the rule's begin and end.
-    name: u32,
-    /// Interned scope stack of the rule's content.
-    content: u32,
-    /// The interned state with this rule on top.
-    /// A rule that a limit kept out of the arena has its parent's.
-    state: u32,
+    /// Interned scope stacks and state id.
+    ids: FrameIds,
     /// What the rule carries: a here-document's delimiter, as a string
     /// number.
     carried: u32,
@@ -84,10 +77,7 @@ pub(crate) struct Lexer<'a> {
     /// The grammar's regular expressions see it at the end of a line, but not
     /// at the end of a capture.
     pub(crate) nl: bool,
-    out: &'a mut Vec<Token>,
-    arena: &'a mut Arena,
-    limits: &'a Limits,
-    report: &'a mut LineReport,
+    parts: Parts<'a>,
     /// Steps spent on this line, counted in `&self` scans too.
     steps: Steps,
     /// End of the last token.
@@ -154,19 +144,14 @@ impl<'a> Lexer<'a> {
     )]
     #[inline(always)]
     pub(crate) fn new(
-        Parts {
-            arena,
-            limits,
-            out,
-            report,
-        }: Parts<'a>,
+        parts: Parts<'a>,
         text: super::Text<'a>,
         state: u32,
         scratch: &mut Scratch,
     ) -> Self {
         let (s, start) = (text.bytes, text.start);
         let anchor = text.anchored.then_some(start);
-        let steps = Steps::new(limits, s.len());
+        let steps = Steps::new(parts.limits, s.len());
         let mut frames = mem::take(&mut scratch.frames);
         let resume = scratch.resume == Some(state);
         if !resume {
@@ -185,10 +170,7 @@ impl<'a> Lexer<'a> {
             s,
             lim: s.len(),
             nl: true,
-            out,
-            arena,
-            limits,
-            report,
+            parts,
             steps,
             last: start,
             pos: start,
@@ -224,7 +206,7 @@ impl<'a> Lexer<'a> {
             chain.clear();
             let mut id = state;
             loop {
-                let frame = lexer.arena.frame(id);
+                let frame = lexer.parts.arena.frame(id);
                 chain.push((id, frame));
                 if Rule::from_code(frame.rule) == Rule::Root || frame.parent == ROOT {
                     break;
@@ -237,23 +219,27 @@ impl<'a> Lexer<'a> {
                         rule: Rule::Root,
                         enter: None,
                         anchor: None,
-                        name: frame.stack,
-                        content: frame.stack,
-                        state: id,
+                        ids: FrameIds {
+                            name: frame.stack,
+                            content: frame.stack,
+                            state: id,
+                        },
                         carried: 0,
                     });
                     continue;
                 }
                 let rule = Rule::from_code(frame.rule);
-                let parent = lexer.top().content;
+                let parent = lexer.top().ids.content;
                 let name = lexer.path(parent, rule_definition(rule).name);
                 lexer.frames.push(Frame {
                     rule,
                     enter: None,
                     anchor: None,
-                    name,
-                    content: frame.stack,
-                    state: id,
+                    ids: FrameIds {
+                        name,
+                        content: frame.stack,
+                        state: id,
+                    },
                     carried: frame.carried,
                 });
             }
@@ -298,7 +284,7 @@ impl<'a> Lexer<'a> {
     #[inline(always)]
     pub(crate) fn run_halting(mut self, scratch: &mut Scratch) -> (Finished, Option<usize>) {
         self.tokenize();
-        let state = self.top().state;
+        let state = self.top().ids.state;
         let exact = !self.flags.shared;
         #[cfg(test)]
         let exact = exact && !resume_check::rebuilds();
@@ -307,7 +293,7 @@ impl<'a> Lexer<'a> {
             if self.flags.kept
                 && let Some(top) = self.frames.last_mut()
             {
-                top.content = self.arena.frame(top.state).stack;
+                top.ids.content = self.parts.arena.frame(top.ids.state).stack;
             }
             let low = self.low.min(self.frames.len());
             for frame in self.frames.get_mut(low..).unwrap_or_default() {

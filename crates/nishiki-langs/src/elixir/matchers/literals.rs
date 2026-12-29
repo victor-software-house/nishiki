@@ -1,8 +1,10 @@
 //! Strings, sigils, documentation, escapes, numbers and character literals.
 
-use super::super::engine::Lexer;
-use crate::classes::{is_digit, is_space, is_word};
-use crate::rules::Chars;
+use crate::{
+    classes::{is_digit, is_space, is_word},
+    elixir::engine::Lexer,
+    rules::Chars,
+};
 
 /// The case of a sigil's letter.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

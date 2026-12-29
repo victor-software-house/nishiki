@@ -1,8 +1,7 @@
 //! Matchers for Swift regex backreferences and subpattern calls.
 
 use super::Spans;
-use crate::rules::Chars;
-use crate::swift::engine::Lexer;
+use crate::{rules::Chars, swift::engine::Lexer};
 
 impl Lexer<'_> {
     /// `(\\g\{)(?:((?!\d)\w+)(?:([-+])(\d+))?|([-+]?\d+)(?:([-+])(\d+))?)(})`,

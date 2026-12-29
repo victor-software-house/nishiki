@@ -9,8 +9,7 @@ use serde_json::Value;
 use super::component_patterns::{
     has_dollar_digit, scope_ident, single_backref, split_dollar_digit,
 };
-use crate::error::Error;
-use crate::format::pascal_key;
+use crate::{error::Error, format::pascal_key};
 
 /// A scope reference: either a fixed `S` identifier or a dynamic `Sc::Group`.
 #[derive(Clone, Debug)]
@@ -128,10 +127,11 @@ impl<'a> CompWalker<'a> {
         if let Some(known) = self.scopes.get(&ident)
             && known != name
         {
-            return Err(Error::Shape(format!(
-                "{}: scope clash {ident}: {known} and {name}",
-                self.cfg.language
-            )));
+            return Err(Error::ScopeClash {
+                language: self.cfg.language.to_owned(),
+                ident,
+                names: Box::new((known.clone(), name.to_owned())),
+            });
         }
         self.scopes.insert(ident.clone(), name.to_owned());
         Ok(ident)
@@ -160,10 +160,11 @@ impl<'a> CompWalker<'a> {
         let mut out = Vec::new();
         for part in text.split(' ').filter(|p| !p.is_empty()) {
             if has_dollar_digit(part) {
-                return Err(Error::Shape(format!(
-                    "{}: unexpected dynamic scope {part}",
-                    self.cfg.language
-                )));
+                return Err(Error::GrammarShape {
+                    language: self.cfg.language.to_owned(),
+                    subject: part.to_owned(),
+                    detail: "unexpected dynamic scope",
+                });
             }
             out.push(CompScope::Fixed(self.scope(part)?));
         }
@@ -197,24 +198,27 @@ impl<'a> CompWalker<'a> {
         let Some(at) = parts.iter().position(|p| has_dollar_digit(p)) else {
             return Ok(None);
         };
-        let Some((prefix, group, suffix)) = split_dollar_digit(parts[at]) else {
-            return Err(Error::Shape(format!(
-                "{}: invalid dynamic name {name}",
-                self.cfg.language
-            )));
-        };
+        let (prefix, group, suffix) =
+            split_dollar_digit(parts[at]).ok_or_else(|| Error::GrammarShape {
+                language: self.cfg.language.to_owned(),
+                subject: name.to_owned(),
+                detail: "invalid dynamic name",
+            })?;
         if has_dollar_digit(prefix) || has_dollar_digit(suffix) {
-            return Err(Error::Shape(format!(
-                "{}: two groups in {name}",
-                self.cfg.language
-            )));
-        }
-        if parts[at + 1..].iter().any(|p| has_dollar_digit(p)) {
-            return Err(Error::Shape(format!(
-                "{}: two dynamic scopes in {name}",
-                self.cfg.language
-            )));
-        }
+            Err(Error::GrammarShape {
+                language: self.cfg.language.to_owned(),
+                subject: name.to_owned(),
+                detail: "two groups in dynamic name",
+            })
+        } else if parts[at + 1..].iter().any(|p| has_dollar_digit(p)) {
+            Err(Error::GrammarShape {
+                language: self.cfg.language.to_owned(),
+                subject: name.to_owned(),
+                detail: "two dynamic scopes in name",
+            })
+        } else {
+            Ok(())
+        }?;
         let mut before = Vec::new();
         for &part in &parts[..at] {
             before.push(CompScope::Fixed(self.scope(part)?));
@@ -241,9 +245,11 @@ impl<'a> CompWalker<'a> {
         };
         let mut out = Vec::new();
         for (group_str, val) in obj {
-            let group: u8 = group_str
-                .parse()
-                .map_err(|err| Error::Shape(format!("invalid capture group {group_str}: {err}")))?;
+            let group: u8 = group_str.parse().map_err(|source| Error::ParseInt {
+                context: self.cfg.language.to_owned(),
+                value: group_str.clone(),
+                source,
+            })?;
             let list = self.static_list(val.get("name").and_then(Value::as_str))?;
             if !list.is_empty() {
                 out.push((group, list));
@@ -264,8 +270,10 @@ impl<'a> CompWalker<'a> {
         let mut entries: Vec<(u8, &str, &Vec<Value>)> = Vec::new();
         for (group_str, val) in obj {
             if let Some(pats) = val.get("patterns").and_then(Value::as_array) {
-                let group: u8 = group_str.parse().map_err(|err| {
-                    Error::Shape(format!("invalid nested group {group_str}: {err}"))
+                let group: u8 = group_str.parse().map_err(|source| Error::ParseInt {
+                    context: self.cfg.language.to_owned(),
+                    value: group_str.clone(),
+                    source,
                 })?;
                 entries.push((group, group_str.as_str(), pats));
             }
@@ -334,10 +342,11 @@ impl<'a> CompWalker<'a> {
             match member {
                 Member::Pattern(pid) => pat_ids.push(pid),
                 Member::Embed(_) => {
-                    return Err(Error::Shape(format!(
-                        "{}: nested list {name} embeds a grammar",
-                        self.cfg.language
-                    )));
+                    return Err(Error::GrammarShape {
+                        language: self.cfg.language.to_owned(),
+                        subject: name,
+                        detail: "nested list embeds a grammar",
+                    });
                 }
             }
         }
@@ -377,15 +386,16 @@ impl<'a> CompWalker<'a> {
             .or_else(|| node.get("begin"))
             .and_then(Value::as_str);
         if let Some(&slot) = self.pattern_index.get(id) {
-            if Some(self.patterns[slot].regex.as_str()) != regex_opt {
-                return Err(Error::Shape(format!(
-                    "{}: {id} names two rules",
-                    self.cfg.language
-                )));
+            if Some(self.patterns[slot].regex.as_str()) == regex_opt {
+                Ok(id.to_owned())
+            } else {
+                Err(Error::GrammarShape {
+                    language: self.cfg.language.to_owned(),
+                    subject: id.to_owned(),
+                    detail: "names two rules",
+                })
             }
-            return Ok(id.to_owned());
-        }
-        if let Some(matched) = node.get("match").and_then(Value::as_str) {
+        } else if let Some(matched) = node.get("match").and_then(Value::as_str) {
             let name = self.match_scope_list(node.get("name").and_then(Value::as_str))?;
             let captures = self.capture_list(node.get("captures"))?;
             let nested = self.nested_list(node.get("captures"), id)?;
@@ -396,15 +406,16 @@ impl<'a> CompWalker<'a> {
                 captures,
                 nested,
             });
-            return Ok(id.to_owned());
+            Ok(id.to_owned())
+        } else if let Some(begin) = node.get("begin").and_then(Value::as_str) {
+            self.register_begin(node, id, begin)
+        } else {
+            Err(Error::GrammarShape {
+                language: self.cfg.language.to_owned(),
+                subject: id.to_owned(),
+                detail: "neither match nor begin",
+            })
         }
-        let Some(begin) = node.get("begin").and_then(Value::as_str) else {
-            return Err(Error::Shape(format!(
-                "{}: {id}: neither match nor begin",
-                self.cfg.language
-            )));
-        };
-        self.register_begin(node, id, begin)
     }
 
     fn register_begin(&mut self, node: &Value, id: &str, begin: &str) -> Result<String, Error> {
@@ -414,10 +425,11 @@ impl<'a> CompWalker<'a> {
             (Some(e), _) => (e, format!("{id}End"), true),
             (None, Some(w)) => (w, format!("{id}While"), false),
             (None, None) => {
-                return Err(Error::Shape(format!(
-                    "{}: {id}: begin without end or while",
-                    self.cfg.language
-                )));
+                return Err(Error::GrammarShape {
+                    language: self.cfg.language.to_owned(),
+                    subject: id.to_owned(),
+                    detail: "begin without end or while",
+                });
             }
         };
         let begin_caps_val = node.get("beginCaptures").or_else(|| node.get("captures"));
@@ -453,10 +465,11 @@ impl<'a> CompWalker<'a> {
         let end_backref = single_backref(closing, id)?;
         let backref = match (end_backref, dynamic.as_ref().map(|d| d.group)) {
             (Some(a), Some(b)) if a != b => {
-                return Err(Error::Shape(format!(
-                    "{}: {id}: end and name repeat different groups",
-                    self.cfg.language
-                )));
+                return Err(Error::GrammarShape {
+                    language: self.cfg.language.to_owned(),
+                    subject: id.to_owned(),
+                    detail: "end and name repeat different groups",
+                });
             }
             (a, b) => a.or(b),
         };
@@ -505,16 +518,18 @@ impl<'a> CompWalker<'a> {
                 Member::Pattern(pid) => pat_ids.push(pid),
                 Member::Embed(e) => {
                     if embed.is_some() {
-                        return Err(Error::Shape(format!(
-                            "{}: {id} embeds two grammars",
-                            self.cfg.language
-                        )));
+                        return Err(Error::GrammarShape {
+                            language: self.cfg.language.to_owned(),
+                            subject: id.to_owned(),
+                            detail: "embeds two grammars",
+                        });
                     }
                     if backref.is_some() {
-                        return Err(Error::Shape(format!(
-                            "{}: {id} embeds and repeats a group",
-                            self.cfg.language
-                        )));
+                        return Err(Error::GrammarShape {
+                            language: self.cfg.language.to_owned(),
+                            subject: id.to_owned(),
+                            detail: "embeds and repeats a group",
+                        });
                     }
                     embed = Some(e);
                 }
@@ -541,9 +556,14 @@ impl<'a> CompWalker<'a> {
                     out.push(Member::Embed(embed));
                     continue;
                 }
-                let target = self.repository.get(key).ok_or_else(|| {
-                    Error::Shape(format!("{}: unknown include #{key}", self.cfg.language))
-                })?;
+                let target = self
+                    .repository
+                    .get(key)
+                    .ok_or_else(|| Error::GrammarShape {
+                        language: self.cfg.language.to_owned(),
+                        subject: key.to_owned(),
+                        detail: "unknown repository include",
+                    })?;
                 out.extend(self.expand_node(target, &pascal_key(key))?);
             } else {
                 let &(_, maybe_embed) = self
@@ -551,11 +571,10 @@ impl<'a> CompWalker<'a> {
                     .externals
                     .iter()
                     .find(|&&(k, _)| k == inc)
-                    .ok_or_else(|| {
-                        Error::Shape(format!(
-                            "{}: {context}: unknown include {inc}",
-                            self.cfg.language
-                        ))
+                    .ok_or_else(|| Error::GrammarShape {
+                        language: self.cfg.language.to_owned(),
+                        subject: inc.to_owned(),
+                        detail: "unknown external include",
                     })?;
                 if let Some(embed) = maybe_embed {
                     out.push(Member::Embed(embed));
@@ -578,10 +597,11 @@ impl<'a> CompWalker<'a> {
         if let Some(pats) = node.get("patterns").and_then(Value::as_array) {
             return self.flatten_list(pats, id);
         }
-        Err(Error::Shape(format!(
-            "{}: {id}: empty rule",
-            self.cfg.language
-        )))
+        Err(Error::GrammarShape {
+            language: self.cfg.language.to_owned(),
+            subject: id.to_owned(),
+            detail: "empty rule",
+        })
     }
 
     /// Converts collected patterns into `Tables` for `blank_runs` and `starts`

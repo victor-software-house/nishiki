@@ -1,13 +1,11 @@
 //! Traits, constants, enums, classes, properties, modifiers and static
 //! members.
 
-use crate::php::engine::Lexer;
-use crate::php_family::matchers::Spaces;
-use crate::rules::Chars;
+use crate::{php::engine::Lexer, php_family::matchers::Spaces, rules::Chars};
 
 /// Whether `static` may stand among the modifiers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(in super::super) enum Static {
+pub(in crate::php::matchers) enum Static {
     /// It is a modifier here.
     Allowed,
     /// It is not.
@@ -17,7 +15,7 @@ pub(in super::super) enum Static {
 impl Lexer<'_> {
     /// `(?i)\b(as)\s+((final|abstract)|(p(?:ublic|rivate|rotected))|(static))\
     /// s+(NAME)`.
-    pub(in super::super) fn trait_alias_modifier(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::php::matchers) fn trait_alias_modifier(&mut self, p: usize) -> Option<usize> {
         if !self.boundary(p) {
             return None;
         }
@@ -46,7 +44,7 @@ impl Lexer<'_> {
     }
 
     /// `(?i)\b(const)\s+(?:(T)\s+)?(NAME)`.
-    pub(in super::super) fn class_constant(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::php::matchers) fn class_constant(&mut self, p: usize) -> Option<usize> {
         if !self.boundary(p) {
             return None;
         }
@@ -70,7 +68,7 @@ impl Lexer<'_> {
     }
 
     /// `(?i)\b(enum)\s+(NAME)(?:\s*(:)\s*(int|string)\b)?`.
-    pub(in super::super) fn enum_head(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::php::matchers) fn enum_head(&mut self, p: usize) -> Option<usize> {
         let name = self.keyword_name(p, b"enum")?;
         let colon = self.space_end(name);
         if self.at(colon) != b':' {
@@ -89,7 +87,7 @@ impl Lexer<'_> {
     }
 
     /// `(?i)\b((case))\s*(NAME)`.
-    pub(in super::super) fn enum_case(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::php::matchers) fn enum_case(&mut self, p: usize) -> Option<usize> {
         if !self.boundary(p) {
             return None;
         }
@@ -102,7 +100,7 @@ impl Lexer<'_> {
     }
 
     /// `(?i)(a|b)|(c)|…`: the first of `words` at `p`, as its group.
-    pub(in super::super) fn modifier(
+    pub(in crate::php::matchers) fn modifier(
         &mut self,
         p: usize,
         words: &[(&[u8], usize)],
@@ -117,7 +115,11 @@ impl Lexer<'_> {
     /// `(?i)\b((p(?:ublic|rivate|rotected))\(set\))|\b(p(?:
     /// ublic|rivate|rotected))\b|\b(readonly)\b`, and for
     /// [`Static::Allowed`] the last also takes `static`.
-    pub(in super::super) fn visibility(&mut self, p: usize, statics: Static) -> Option<usize> {
+    pub(in crate::php::matchers) fn visibility(
+        &mut self,
+        p: usize,
+        statics: Static,
+    ) -> Option<usize> {
         if !self.boundary(p) {
             return None;
         }
@@ -151,7 +153,7 @@ impl Lexer<'_> {
     /// (?i)\b(?:((?:(?:final|abstract|readonly)\s+)*)(class)\s+(NAME)
     /// |(new)\b\s*(#\[.*])?\s*(?:((readonly))\s+)?\b(class)\b)
     /// ```
-    pub(in super::super) fn class_head(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::php::matchers) fn class_head(&mut self, p: usize) -> Option<usize> {
         if !self.boundary(p) {
             return None;
         }
@@ -231,7 +233,10 @@ impl Lexer<'_> {
     }
 
     /// `(?<=class)\s*(\()`.
-    pub(in super::super) fn anonymous_class_arguments(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::php::matchers) fn anonymous_class_arguments(
+        &mut self,
+        p: usize,
+    ) -> Option<usize> {
         if p < 5 || self.text(p - 5, p) != b"class" {
             return None;
         }
@@ -286,7 +291,7 @@ impl Lexer<'_> {
     /// ```text
     /// (?i)((?:(?:p(?:ublic|rivate|rotected)(?:\(set\))?|static|readonly)(?:\s+|(?=\?)))++)(T)?\s+((\$)NAME)
     /// ```
-    pub(in super::super) fn property(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::php::matchers) fn property(&mut self, p: usize) -> Option<usize> {
         let at = self.property_modifiers(p, Static::Allowed)?;
         let variable = |lexer: &Self, from: usize| {
             let spaced = lexer.space_end(from);
@@ -312,7 +317,7 @@ impl Lexer<'_> {
     }
 
     /// `(?i)(::)\s*(NAME)?`.
-    pub(in super::super) fn static_member(&mut self, p: usize) -> Option<usize> {
+    pub(in crate::php::matchers) fn static_member(&mut self, p: usize) -> Option<usize> {
         let colons = self.lit(p, b"::")?;
         let at = self.space_end(colons);
         self.capture(1, p, colons);

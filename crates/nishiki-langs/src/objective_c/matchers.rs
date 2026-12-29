@@ -8,13 +8,16 @@
 //! `\w`, `\s` and `\d` take non-ASCII characters, as in Oniguruma, through
 //! [`Chars`] and [`crate::classes`].
 
-use crate::objective_c::matchers::declarations::CloseParen;
-use crate::objective_c::matchers::directives::Header;
-use crate::objective_c::matchers::keywords::Dash;
-use crate::objective_c::matchers::operators::LineEnd;
-use crate::objective_c::matchers::strings::Literal;
-use crate::objective_c::preproc::MarkGroups;
-use crate::word_set::WordSet;
+use crate::{
+    objective_c::{
+        matchers::{
+            declarations::CloseParen, directives::Header, keywords::Dash, operators::LineEnd,
+            strings::Literal,
+        },
+        preproc::MarkGroups,
+    },
+    word_set::WordSet,
+};
 mod declarations;
 mod directives;
 mod keywords;
@@ -26,11 +29,13 @@ use keywords::{
     SYSTEM_TYPES,
 };
 
-use super::c_lang::Last;
-use super::engine::ObjcMemory;
-use super::grammar::Rx;
-use super::preproc::{ELSE_ELIF_ENDIF, ELSE_ENDIF, IF_WORDS, Truth};
-use super::words;
+use super::{
+    c_lang::Last,
+    engine::ObjcMemory,
+    grammar::Rx,
+    preproc::{ELSE_ELIF_ENDIF, ELSE_ENDIF, IF_WORDS, Truth},
+    words,
+};
 use crate::rules::{Chars, Grammar, Lexer};
 
 #[cfg_attr(

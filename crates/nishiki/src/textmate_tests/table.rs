@@ -1,10 +1,14 @@
 //! A linked `TextMate` grammar table wrapped as a [`Syntax`] for tests.
 
-use nishiki_core::__internal::arena::Arena;
-use nishiki_core::__internal::highlighter::{SealedSyntax, lex_line};
+use nishiki_core::__internal::{
+    arena::Arena,
+    highlighter::{SealedSyntax, lex_line},
+};
 use nishiki_langs::__internal::TABLES;
-use nishiki_textmate::__internal::table::Grammar;
-use nishiki_textmate::__internal::tokenizer::{self, TextMateScratch, lex_linked};
+use nishiki_textmate::__internal::{
+    table::Grammar,
+    tokenizer::{self, TextMateScratch, lex_linked},
+};
 
 use crate::{Highlighter, LineReport, State, Syntax, Token};
 

@@ -19,8 +19,10 @@ use std::sync::OnceLock;
 
 use nishiki_core::HandOffTarget;
 
-use crate::regex::{Programs, Regex, Sketch};
-use crate::scanner::Scanner;
+use crate::{
+    regex::{Programs, Regex, Sketch},
+    scanner::Scanner,
+};
 
 /// The index that stands for no rule, pattern or name.
 pub const NONE: usize = usize::MAX;

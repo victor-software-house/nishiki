@@ -4,8 +4,11 @@ use std::iter;
 
 use nishiki_textmate::__internal::regex::ast::{Anchor, Class, Member, Node, Polarity};
 
-use super::bytes::{Analysis, Bytes, Kept, Reading};
-use super::{BackrefStart, repeats_or_calls, single};
+use super::{
+    BackrefStart,
+    bytes::{Analysis, Bytes, Kept, Reading},
+    repeats_or_calls, single,
+};
 
 /// The characters `(?i)` adds to an ASCII letter's class: the long s and the
 /// Kelvin sign.
@@ -57,11 +60,20 @@ impl Reader {
             Node::Sequence(items) => return self.sequence(items),
             Node::Empty
             | Node::Char(_)
-            | Node::Any { .. }
+            | Node::Any { newline: _ }
             | Node::Class(_)
-            | Node::Repeat { .. }
-            | Node::Group { .. }
-            | Node::Lookaround { .. }
+            | Node::Repeat {
+                node: _,
+                min: _,
+                max: _,
+                greediness: _,
+            }
+            | Node::Group { index: _, node: _ }
+            | Node::Lookaround {
+                ahead: _,
+                negative: _,
+                node: _,
+            }
             | Node::Atomic(_)
             | Node::BackReference(..)
             | Node::NamedBackReference(..)
@@ -150,7 +162,13 @@ impl Reader {
         let mut inner = node;
         let mut optional = false;
         let mut unbounded = false;
-        while let Node::Repeat { node, min, max, .. } = inner {
+        while let Node::Repeat {
+            node,
+            min,
+            max,
+            greediness: _,
+        } = inner
+        {
             optional |= *min == 0;
             unbounded |= max.is_none();
             inner = node;
@@ -184,11 +202,16 @@ impl Reader {
         match node {
             Node::Empty => self.sequence(iter::empty()),
             Node::Char(c) => Analysis::taking(self.char_bytes(*c)),
-            Node::Any { .. } => Analysis::taking(Bytes::of(b'\n').complement()),
+            Node::Any { newline: _ } => Analysis::taking(Bytes::of(b'\n').complement()),
             Node::Class(class) => Analysis::taking(self.class_bytes(class)),
             Node::Sequence(_) | Node::Alternation(_) | Node::Folds(_) => self.alternation(node),
-            Node::Repeat { .. } => self.quantified(node),
-            Node::Group { node, .. } | Node::Atomic(node) => self.alternation(node),
+            Node::Repeat {
+                node: _,
+                min: _,
+                max: _,
+                greediness: _,
+            } => self.quantified(node),
+            Node::Group { node, index: _ } | Node::Atomic(node) => self.alternation(node),
             Node::Lookaround {
                 ahead,
                 negative,
@@ -342,7 +365,15 @@ fn lead_byte(c: char) -> u8 {
 /// Whether `node` stands for one character, perhaps in one group: a literal,
 /// a class or `.`.
 fn one_char(node: &Node) -> bool {
-    let inner = if let Node::Group { node: inner, .. } = node { inner } else { node };
+    let inner = if let Node::Group {
+        node: inner,
+        index: _,
+    } = node
+    {
+        inner
+    } else {
+        node
+    };
     single(inner)
 }
 
@@ -363,12 +394,21 @@ fn one_char_behind(node: &Node) -> bool {
             Anchor::LastMatchEnd | Anchor::NotWordBoundary => false,
         },
         Node::Empty
-        | Node::Any { .. }
+        | Node::Any { newline: _ }
         | Node::Sequence(_)
         | Node::Alternation(_)
-        | Node::Repeat { .. }
-        | Node::Group { .. }
-        | Node::Lookaround { .. }
+        | Node::Repeat {
+            node: _,
+            min: _,
+            max: _,
+            greediness: _,
+        }
+        | Node::Group { index: _, node: _ }
+        | Node::Lookaround {
+            ahead: _,
+            negative: _,
+            node: _,
+        }
         | Node::Atomic(_)
         | Node::NamedBackReference(..)
         | Node::Subroutine(_)
@@ -386,12 +426,21 @@ fn holds_word_class(node: &Node) -> bool {
         Node::Folds(alternatives) => alternatives.first().is_some_and(holds_word_class),
         Node::Empty
         | Node::Char(_)
-        | Node::Any { .. }
+        | Node::Any { newline: _ }
         | Node::Sequence(_)
         | Node::Alternation(_)
-        | Node::Repeat { .. }
-        | Node::Group { .. }
-        | Node::Lookaround { .. }
+        | Node::Repeat {
+            node: _,
+            min: _,
+            max: _,
+            greediness: _,
+        }
+        | Node::Group { index: _, node: _ }
+        | Node::Lookaround {
+            ahead: _,
+            negative: _,
+            node: _,
+        }
         | Node::Atomic(_)
         | Node::BackReference(..)
         | Node::NamedBackReference(..)

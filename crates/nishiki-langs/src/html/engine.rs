@@ -28,9 +28,7 @@ mod search;
 mod step;
 mod vue;
 
-use std::cell::Cell;
-use std::cmp::Ordering;
-use std::mem;
+use std::{cell::Cell, cmp::Ordering, mem};
 
 pub(crate) use frames::Scratch;
 pub(super) use frames::{Frame, packed};
@@ -38,27 +36,23 @@ use nishiki_core::Stack;
 pub(super) use pattern::{Document, Hit, Part, Pattern};
 pub(crate) use search::GiveBack;
 
-use super::scope::S;
-use super::state::{self, Injection, ROOT_DERIVATIVE_FIRST, ROOT_EMBEDDED, ROOT_SVELTE, Rule};
-use crate::Token;
-use crate::arena::{Arena, ROOT};
-use crate::language::{Context, Line};
-use crate::limits::{Finished, Limit, Limits, LineReport, Steps};
-use crate::scratch::Scratches;
+use super::{
+    scope::S,
+    state::{self, Injection, ROOT_DERIVATIVE_FIRST, ROOT_EMBEDDED, ROOT_SVELTE, Rule},
+};
+use crate::{
+    Token,
+    arena::ROOT,
+    language::{Context, Line},
+    limits::{Finished, Limit, Steps},
+};
 
 /// Lexes one line.
 pub(super) struct Lexer<'a> {
     pub(super) s: &'a [u8],
     /// The same text, for the CSS and JavaScript lexers.
     pub(super) text: &'a str,
-    scratch: &'a mut Scratches,
-    pub(super) arena: &'a mut Arena,
-    limits: &'a Limits,
-    out: &'a mut Vec<Token>,
-    report: &'a mut LineReport,
-    /// Where the physical line's tokens start in `out`
-    /// ([`Context::first_token`]).
-    first_token: usize,
+    pub(super) cx: Context<'a>,
     /// The text ends here: the line, or the capture group being lexed.
     pub(super) lim: usize,
     /// Whether a line feed follows the text, where the line ends.
@@ -111,7 +105,8 @@ impl<'a> Lexer<'a> {
         state: u32,
         document: Document,
     ) -> Self {
-        let s = line.text.as_bytes();
+        let (text, start, embedded) = (line.text, line.start, line.embedded);
+        let s = text.as_bytes();
         let steps = Steps::new(cx.limits, s.len());
         let mut frames = mem::take(&mut cx.scratch.html.frames);
         #[cfg(any(feature = "lang-blade", feature = "lang-vue"))]
@@ -119,21 +114,18 @@ impl<'a> Lexer<'a> {
             frames = cx.scratch.html.spare_frames();
         }
         frames.clear();
+        let cx = Context::new(cx.scratch, cx.arena, cx.limits, cx.out, cx.report)
+            .with_first_token(cx.first_token);
         let mut lexer = Lexer {
             s,
-            text: line.text,
-            scratch: &mut *cx.scratch,
-            arena: &mut *cx.arena,
-            limits: cx.limits,
-            out: &mut *cx.out,
-            report: &mut *cx.report,
-            first_token: cx.first_token,
+            text,
+            cx,
             lim: s.len(),
             lf: true,
             steps,
-            last: line.start,
-            pos: line.start,
-            anchor: line.embedded.then_some(line.start),
+            last: start,
+            pos: start,
+            anchor: embedded.then_some(start),
             frames,
             next_lt: Cell::new((usize::MAX, None)),
             document,
@@ -142,11 +134,11 @@ impl<'a> Lexer<'a> {
             applied: false,
             given_back: None,
         };
-        let mut chain = mem::take(&mut lexer.scratch.html.chain);
+        let mut chain = mem::take(&mut lexer.cx.scratch.html.chain);
         chain.clear();
         let mut id = state;
         loop {
-            let frame = lexer.arena.frame(id);
+            let frame = lexer.cx.arena.frame(id);
             chain.push((id, frame));
             if Rule::from_code(frame.rule) == Rule::Root || frame.parent == ROOT {
                 break;
@@ -155,23 +147,24 @@ impl<'a> Lexer<'a> {
         }
         for (index, &(id, frame)) in chain.iter().rev().enumerate() {
             if index == 0 {
-                if matches!(frame.carried, ROOT_DERIVATIVE_FIRST | ROOT_SVELTE) {
+                let (stack, carried) = (frame.stack, frame.carried);
+                if matches!(carried, ROOT_DERIVATIVE_FIRST | ROOT_SVELTE) {
                     lexer.document = lexer.document.derivative_first();
                 }
                 lexer.frames.push(Frame {
                     rule: Rule::Root,
                     enter: None,
                     anchor: None,
-                    name: frame.stack,
-                    content: frame.stack,
+                    name: stack,
+                    content: stack,
                     state: id,
-                    carried: frame.carried,
+                    carried,
                     no_inject: matches!(
-                        frame.carried,
+                        carried,
                         ROOT_EMBEDDED | ROOT_DERIVATIVE_FIRST | ROOT_SVELTE
                     ),
                     injection: if matches!(
-                        frame.carried,
+                        carried,
                         state::ROOT_BLADE_HEREDOC | state::ROOT_BLADE_HEREDOC_SEALED
                     ) {
                         Injection::ShutOut
@@ -198,7 +191,7 @@ impl<'a> Lexer<'a> {
                 injection,
             });
         }
-        lexer.scratch.html.chain = chain;
+        lexer.cx.scratch.html.chain = chain;
         lexer
     }
 
@@ -267,8 +260,8 @@ impl<'a> Lexer<'a> {
     pub(super) fn path(&mut self, base: u32, scopes: &[S]) -> u32 {
         let mut stack = base;
         for scope in scopes {
-            let Some(child) = self.arena.child(stack, scope.scope()) else {
-                self.report.record(Limit::Nodes);
+            let Some(child) = self.cx.arena.child(stack, scope.scope()) else {
+                self.cx.report.record(Limit::Nodes);
                 break;
             };
             stack = child;
@@ -279,22 +272,22 @@ impl<'a> Lexer<'a> {
     /// The stack `base` with the scope `meta.tag.…` and the like on top,
     /// named by `parts` joined: made at run time from the text matched.
     pub(super) fn dynamic(&mut self, base: u32, parts: &[Part<'_>]) -> u32 {
-        let mut buffer = mem::take(&mut self.scratch.html.name);
+        let mut buffer = mem::take(&mut self.cx.scratch.html.name);
         buffer.clear();
         for part in parts {
             match *part {
                 Part::Lit(text) => buffer.push_str(text),
-                Part::Name(id) => buffer.push_str(self.arena.string(id)),
+                Part::Name(id) => buffer.push_str(self.cx.arena.string(id)),
             }
         }
-        let scope = self.arena.named_scope(&buffer);
-        self.scratch.html.name = buffer;
+        let scope = self.cx.arena.named_scope(&buffer);
+        self.cx.scratch.html.name = buffer;
         let Some(scope) = scope else {
-            self.report.record(Limit::Nodes);
+            self.cx.report.record(Limit::Nodes);
             return base;
         };
-        let Some(child) = self.arena.child(base, scope) else {
-            self.report.record(Limit::Nodes);
+        let Some(child) = self.cx.arena.child(base, scope) else {
+            self.cx.report.record(Limit::Nodes);
             return base;
         };
         child
@@ -302,14 +295,16 @@ impl<'a> Lexer<'a> {
 
     /// The text of an interned name, copied out of the arena.
     pub(super) fn word(&self, id: u32) -> &str {
-        self.arena.string(id)
+        self.cx.arena.string(id)
     }
 
     /// Ends a token at `to` with `stack`.
     pub(super) fn tok(&mut self, stack: u32, to: usize) {
         let to = to.min(self.lim);
         if to > self.last {
-            self.out.push(Token::from_parts(to, Stack::from_raw(stack)));
+            self.cx
+                .out
+                .push(Token::from_parts(to, Stack::from_raw(stack)));
             self.last = to;
         }
     }
@@ -342,10 +337,10 @@ impl<'a> Lexer<'a> {
     /// The interned id of the text `from..to`, which a frame can carry.
     pub(super) fn intern(&mut self, from: usize, to: usize) -> u32 {
         let text = self.text.get(from..to).unwrap_or("");
-        match self.arena.intern(text) {
+        match self.cx.arena.intern(text) {
             Some(id) if id < 1 << 24 => id,
             _ => {
-                self.report.record(Limit::Nodes);
+                self.cx.report.record(Limit::Nodes);
                 0
             }
         }

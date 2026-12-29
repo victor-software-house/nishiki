@@ -15,15 +15,16 @@ mod less;
 mod python;
 mod sql;
 
-use std::collections::BTreeSet;
-use std::path::Path;
+use std::{collections::BTreeSet, path::Path};
 
 use nishiki::unstable::regex::{Class, Dialect, Greediness, Member, Node, parse};
 
-use crate::File;
-use crate::error::Error;
-use crate::numbers::fill;
-use crate::source::{Source, has_name};
+use crate::{
+    File,
+    error::Error,
+    numbers::fill,
+    source::{Source, has_name},
+};
 
 /// Every word file, generated.
 pub(crate) fn files(root: &Path) -> Result<Vec<File>, Error> {
@@ -66,7 +67,11 @@ impl Cut {
         };
         found.ok_or_else(|| {
             let opening: String = pattern.chars().take(60).collect();
-            Error::Shape(format!("{self:?} does not hold a list in {opening}"))
+            Error::GrammarShape {
+                language: format!("{self:?}"),
+                subject: opening,
+                detail: "does not hold a list",
+            }
         })
     }
 }
@@ -77,7 +82,11 @@ impl Cut {
 fn replace_branch(body: &str, branch: &str, with: &str) -> Result<String, Error> {
     let found = format!("|{branch}");
     if !body.contains(&found) {
-        return Err(Error::Shape(format!("no branch {branch}")));
+        return Err(Error::GrammarShape {
+            language: "words".to_owned(),
+            subject: branch.to_owned(),
+            detail: "missing branch",
+        });
     }
     let replacement = if with.is_empty() { String::new() } else { format!("|{with}") };
     Ok(body.replacen(&found, &replacement, 1))
@@ -172,8 +181,11 @@ pub(crate) fn expand(list: &str) -> Result<Vec<Word>, Error> {
         pattern: list.to_owned(),
         source,
     })?;
-    let spellings = spell(&parsed.root)
-        .ok_or_else(|| Error::Shape(format!("{list} is not a finite list of words")))?;
+    let spellings = spell(&parsed.root).ok_or_else(|| Error::GrammarShape {
+        language: "words".to_owned(),
+        subject: list.to_owned(),
+        detail: "is not a finite list of words",
+    })?;
     Ok(spellings.into_iter().flat_map(Spelling::settle).collect())
 }
 

@@ -2,10 +2,11 @@
 
 use memchr::memrchr;
 
-use super::super::engine::{self, Lexer};
-use crate::case_fold;
-use crate::latex::engine::Star;
-use crate::rules::Chars;
+use crate::{
+    case_fold,
+    latex::engine::{self, Lexer, Star},
+    rules::Chars,
+};
 
 /// The languages a `minted` or `lstlisting` argument names, in the
 /// alternation's order, by the pattern that names them.

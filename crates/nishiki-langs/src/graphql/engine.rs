@@ -13,17 +13,19 @@
 
 use std::cell::Cell;
 
-use super::rules::{Pattern, patterns};
-use super::scope::S;
-use super::state::Rule;
-use crate::Language;
-use crate::arena::Arena;
-use crate::language::{Halts, NO_HALTS};
-use crate::rules::{
-    self, Act, Captures, CarriedState, Embedding, Embeds, FnHalt, Grammar, ScopeName,
+use super::{
+    rules::{Pattern, patterns},
+    scope::S,
+    state::Rule,
 };
-use crate::scope::{Scope, Scopes};
-use crate::utf8::{char_len, is_continuation};
+use crate::{
+    Language,
+    arena::Arena,
+    language::{Halts, NO_HALTS},
+    rules::{self, Act, Captures, CarriedState, Embedding, Embeds, FnHalt, Grammar, ScopeName},
+    scope::{Scope, Scopes},
+    utf8::{char_len, is_continuation},
+};
 
 /// The GraphQL lexer for one line.
 pub(super) type Lexer<'a> = rules::Lexer<'a, GraphQl>;
@@ -192,15 +194,18 @@ impl Lexer<'_> {
         let patterns = patterns(rule);
         let end = self.lim() + usize::from(self.nl);
         let mut p = self.pos;
-        'search: while p <= end {
+        'search: loop {
+            if p > end {
+                break None;
+            }
             self.spend(1);
             if self.over_budget() {
-                return None;
+                break None;
             }
             let boundary = p >= self.lim() || !is_continuation(self.s.get(p).copied().unwrap_or(0));
             if HALTING && boundary && halts.0.holds(self.s, p) {
                 self.halt_here(p);
-                return None;
+                break None;
             }
             if boundary
                 && let Some((pattern, start, hit_end)) = self.first_at(rule, order, patterns, p)
@@ -216,15 +221,14 @@ impl Lexer<'_> {
                     p = self.pos;
                     continue 'search;
                 }
-                return Some((start, pattern, hit_end));
+                break Some((start, pattern, hit_end));
             }
             if HALTING && boundary && halts.1.is_some_and(|after| after.holds(self.s, p)) {
                 self.halt_here(p);
-                return None;
+                break None;
             }
             p += 1;
         }
-        None
     }
 }
 

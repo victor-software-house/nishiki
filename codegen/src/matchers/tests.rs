@@ -4,11 +4,14 @@ use nishiki::unstable::regex::{Anchor, Dialect, parse};
 use quote::{format_ident, quote};
 use rstest::rstest;
 
-use super::chars::Chars;
-use super::patterns::BeginBackref;
-use super::shape::{drop_covered_arms, leading_anchor, one_character_set, scan_skip};
-use super::writer::{Options, Refusal, matcher};
-use super::{LANGUAGES, language};
+use super::{
+    LANGUAGES,
+    chars::Chars,
+    language,
+    patterns::BeginBackref,
+    shape::{drop_covered_arms, leading_anchor, one_character_set, scan_skip},
+    writer::{Options, Refusal, matcher},
+};
 
 /// The most characters a written line applies, as `check:line-width` allows.
 const WIDTH: usize = 100;

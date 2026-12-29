@@ -1,13 +1,17 @@
 //! Opening and closing containers, carried frame state, and depth limits.
 
-use super::super::block;
-use super::super::captures::Captures;
-use super::super::rules::{self, End, Pattern};
-use super::super::state::Container;
 use super::{Frame, Hit, Lexer, Rule};
-use crate::Language;
-use crate::arena::ROOT;
-use crate::limits::Limit;
+use crate::{
+    Language,
+    arena::ROOT,
+    limits::Limit,
+    markdown::{
+        block,
+        captures::Captures,
+        rules::{self, End, Pattern},
+        state::Container,
+    },
+};
 
 impl Lexer<'_> {
     /// The container a rule opens, or none for a rule that only scopes text.
@@ -109,7 +113,7 @@ impl Lexer<'_> {
         self.emit(hit.start, parent);
         let opened = self.opened.take();
         if self.at_depth_limit() {
-            self.report.record(Limit::Depth);
+            self.parts.report.record(Limit::Depth);
             self.refuse(hit, parent);
             return;
         }
@@ -137,13 +141,13 @@ impl Lexer<'_> {
             let state = if in_capture {
                 None
             } else {
-                let Some(state) = self.arena.push(
+                let Some(state) = self.parts.arena.push(
                     parent_state.unwrap_or(ROOT),
                     container.code(),
                     carried,
                     content,
                 ) else {
-                    self.report.record(Limit::Nodes);
+                    self.parts.report.record(Limit::Nodes);
                     self.refuse(hit, parent);
                     return;
                 };
@@ -189,21 +193,23 @@ impl Lexer<'_> {
                 opened.map_or(0, |open| open.fence.carried())
             }
             Container::Body(lang) if lang != Language::Markdown => {
-                lang.start_embedded(self.arena, content)
+                lang.start_embedded(self.parts.arena, content)
             }
             #[cfg(feature = "lang-html")]
             Container::FencePhp => opened.map_or(0, |open| open.fence.carried()),
             #[cfg(feature = "lang-html")]
-            Container::BodyPhp => Language::Html.start_embedded(self.arena, content),
+            Container::BodyPhp => Language::Html.start_embedded(self.parts.arena, content),
             #[cfg(feature = "lang-yaml")]
-            Container::FrontMatterBody => Language::Yaml.start_embedded(self.arena, content),
+            Container::FrontMatterBody => Language::Yaml.start_embedded(self.parts.arena, content),
             #[cfg(not(feature = "lang-yaml"))]
             Container::FrontMatterBody => 0,
             #[cfg(feature = "lang-html-derivative")]
             Container::HtmlRawBody
             | Container::HtmlBlock
             | Container::HtmlInline
-            | Container::HtmlWrap => Language::HtmlDerivative.start_embedded(self.arena, content),
+            | Container::HtmlWrap => {
+                Language::HtmlDerivative.start_embedded(self.parts.arena, content)
+            }
             #[cfg(not(feature = "lang-html-derivative"))]
             Container::HtmlRawBody
             | Container::HtmlBlock

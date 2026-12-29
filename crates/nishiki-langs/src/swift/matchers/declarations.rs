@@ -7,9 +7,8 @@ mod operators;
 
 use std::cell::Cell;
 
-use super::super::engine::Lexer;
 use super::names::{Dots, is_op_ascii, is_op_continue, is_op_head};
-use crate::rules::Chars;
+use crate::{rules::Chars, swift::engine::Lexer};
 
 /// What the matchers of this file remember about a line: the last run of
 /// white space, as `(from, to)`.

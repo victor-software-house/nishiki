@@ -6,14 +6,18 @@
 //! Executable [`HandOffTarget`] descriptors attach scope tables and lexer entry
 //! hooks on top of [`SyntaxIdentity`].
 
-use std::any::Any;
-use std::fmt;
-use std::hash::{Hash, Hasher};
+use std::{
+    any::Any,
+    fmt,
+    hash::{Hash, Hasher},
+};
 
-use crate::Token;
-use crate::arena::Arena;
-use crate::context::{CoreScratch, Halt, Line, Stopped};
-use crate::limits::{Finished, Limits, LineReport};
+use crate::{
+    Token,
+    arena::Arena,
+    context::{CoreScratch, Halt, Line, Stopped},
+    limits::{Finished, Limits, LineReport},
+};
 
 /// Type-erased per-highlighter scratch storage for handed-off lexers.
 ///

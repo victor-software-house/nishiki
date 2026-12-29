@@ -54,9 +54,11 @@ use state::{ROOT_DERIVATIVE_FIRST, ROOT_EMBEDDED, Rule};
 #[cfg(all(feature = "lang-vue", feature = "lang-markdown"))]
 use vue::Lang;
 
-use crate::arena::{Arena, ROOT};
-use crate::language::{Context, Halt, Line, Stopped};
-use crate::limits::Finished;
+use crate::{
+    arena::{Arena, ROOT},
+    language::{Context, Halt, Line, Stopped},
+    limits::Finished,
+};
 
 /// The state at the start of an HTML document whose scopes sit on the stack
 /// `base`: one rule with `text.html.basic` on top of it.

@@ -2,11 +2,15 @@ use indoc::indoc;
 #[cfg(feature = "lang-c")]
 use nishiki_core::{Limit, Limits, Work};
 
-use crate::Language;
-use crate::test_support::leaves::{LeafRow, leaf_in, merge_by_leaf};
-use crate::test_support::rows;
 #[cfg(feature = "lang-c")]
 use crate::{Highlighter, State};
+use crate::{
+    Language,
+    test_support::{
+        leaves::{LeafRow, leaf_in, merge_by_leaf},
+        rows,
+    },
+};
 
 /// Lexes the lines of `text` in order from one start state.
 fn lex_lines(text: &str) -> Vec<LeafRow> {
@@ -249,9 +253,10 @@ fn a_long_cdef_body_under_a_tight_work_limit_still_covers_its_lines() {
 
 #[cfg(feature = "json")]
 mod probe {
-    use crate::lua::engine::Lua;
-    use crate::lua::grammar::Pattern;
-    use crate::test_support::probe::{answer_cases, lexer};
+    use crate::{
+        lua::{engine::Lua, grammar::Pattern},
+        test_support::probe::{answer_cases, lexer},
+    };
 
     /// Answers the cases of `oracle/onig.ts` with Lua's matchers (see
     /// [`answer_cases`]). The text of a case is the start of a document.
@@ -269,10 +274,10 @@ mod probe {
 }
 
 mod generated {
-    use crate::lua::engine::Lua;
-    use crate::lua::grammar::Pattern;
-    use crate::lua::matchers::EXPRESSIONS;
-    use crate::test_support::differential::read_groups;
+    use crate::{
+        lua::{engine::Lua, grammar::Pattern, matchers::EXPRESSIONS},
+        test_support::differential::read_groups,
+    };
 
     /// The table lists every pattern once, in the enum's order.
     #[test]

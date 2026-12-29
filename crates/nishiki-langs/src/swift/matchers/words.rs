@@ -8,9 +8,7 @@ mod properties;
 mod stdlib_protocols;
 mod stdlib_structs;
 
-use super::super::engine::Lexer;
-use crate::classes::is_letter;
-use crate::rules::Chars;
+use crate::{classes::is_letter, rules::Chars, swift::engine::Lexer};
 
 impl Lexer<'_> {
     /// `\b` and then one of `list`, as the whole word.

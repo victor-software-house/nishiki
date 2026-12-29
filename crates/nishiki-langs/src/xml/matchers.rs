@@ -8,12 +8,16 @@
 
 use memchr::memchr;
 
-use super::engine::{Hit, Lexer};
-use super::rules::Pattern;
-use super::scope::S;
-use super::state::Rule;
-use crate::classes::{self, is_ascii_space};
-use crate::utf8::char_at;
+use super::{
+    engine::{Hit, Lexer},
+    rules::Pattern,
+    scope::S,
+    state::Rule,
+};
+use crate::{
+    classes::{self, is_ascii_space},
+    utf8::char_at,
+};
 
 /// How the parts of a name are scoped.
 #[derive(Clone, Copy)]

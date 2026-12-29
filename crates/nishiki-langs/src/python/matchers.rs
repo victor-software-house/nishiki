@@ -14,8 +14,10 @@ mod fstrings;
 mod regexp;
 mod strings;
 
-use super::engine::Lexer;
-use super::grammar::{Pattern, Split};
+use super::{
+    engine::Lexer,
+    grammar::{Pattern, Split},
+};
 
 /// Whether a string's quotes are one character or three.
 /// The grammar writes the two as separate rules.

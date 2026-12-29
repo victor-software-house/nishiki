@@ -2,9 +2,11 @@
 
 use nishiki_core::HandOffTarget;
 
-use super::super::{Repository, RuleId, UnlinkedCapture, UnlinkedGrammar};
 use super::{Builder, Entry, MAX_DEPTH, PendingCapture, PendingRule, Source};
-use crate::table::{Matching, NONE};
+use crate::{
+    compile::{Repository, RuleId, UnlinkedCapture, UnlinkedGrammar},
+    table::{Matching, NONE},
+};
 
 /// The repositories an include can name, innermost last.
 type Repositories<'a> = [&'a Repository];
@@ -110,33 +112,37 @@ impl<'a> Builder<'a> {
         if let Some(&(_, language)) = self.handed.iter().find(|&&(s, _)| s == target) {
             return Some(self.hand_off(language));
         }
-        if target == "$self" {
-            let scope = &*self.grammar(source).scope;
-            return self.root(scope).map(Entry::Rule);
+        match target {
+            "$self" => {
+                let scope = &*self.grammar(source).scope;
+                self.root(scope).map(Entry::Rule)
+            }
+            "$base" => {
+                let scope = &*self.root.scope;
+                self.root(scope).map(Entry::Rule)
+            }
+            _ => {
+                if let Some(name) = target.strip_prefix('#') {
+                    let rule = env
+                        .iter()
+                        .rev()
+                        .find_map(|repository| lookup(repository, name))?;
+                    Some(Entry::Rule(self.entry(source, rule, env)))
+                } else if let Some((other, name)) = target.split_once('#') {
+                    let other = self
+                        .docs
+                        .iter()
+                        .chain(&self.fragments)
+                        .find(|&&(s, _)| s == other)?
+                        .1;
+                    let grammar = self.grammar(other);
+                    let rule = lookup(&grammar.repository, name)?;
+                    Some(Entry::Rule(self.entry(other, rule, &[&grammar.repository])))
+                } else {
+                    self.root(target).map(Entry::Rule)
+                }
+            }
         }
-        if target == "$base" {
-            let scope = &*self.root.scope;
-            return self.root(scope).map(Entry::Rule);
-        }
-        if let Some(name) = target.strip_prefix('#') {
-            let rule = env
-                .iter()
-                .rev()
-                .find_map(|repository| lookup(repository, name))?;
-            return Some(Entry::Rule(self.entry(source, rule, env)));
-        }
-        if let Some((other, name)) = target.split_once('#') {
-            let other = self
-                .docs
-                .iter()
-                .chain(&self.fragments)
-                .find(|&&(s, _)| s == other)?
-                .1;
-            let grammar = self.grammar(other);
-            let rule = lookup(&grammar.repository, name)?;
-            return Some(Entry::Rule(self.entry(other, rule, &[&grammar.repository])));
-        }
-        self.root(target).map(Entry::Rule)
     }
 
     /// The entries of a list of rule objects, and whether the list lost any.

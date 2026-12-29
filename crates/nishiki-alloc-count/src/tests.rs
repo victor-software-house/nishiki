@@ -1,5 +1,4 @@
-use std::hint::black_box;
-use std::thread;
+use std::{hint::black_box, thread};
 
 use super::{CountingAllocator, Usage, count, measure};
 

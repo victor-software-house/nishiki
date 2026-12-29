@@ -199,15 +199,10 @@ pub(in crate::haml) fn attributes_end_at(s: &[u8], p: usize) -> Option<usize> {
     }
     let after = close + 1;
     let next = blanks_end(s, after);
-    if matches!(s.get(next), Some(b',' | b'|')) {
-        return None;
-    }
-    if s.get(after..).is_some_and(|rest| rest.starts_with(b"#{"))
-        && s.get(after + 2..).is_some_and(|rest| rest.contains(&b'}'))
-    {
-        return None;
-    }
-    Some(after)
+    let blocked = matches!(s.get(next), Some(b',' | b'|'))
+        || (s.get(after..).is_some_and(|rest| rest.starts_with(b"#{"))
+            && s.get(after + 2..).is_some_and(|rest| rest.contains(&b'}')));
+    (!blocked).then_some(after)
 }
 
 /// Whether an attribute hash closes at `p`.

@@ -11,10 +11,11 @@
 
 use std::sync::OnceLock;
 
-use super::engine::{Coffee, SVELTE};
-use super::grammar::{Pattern, Rule};
-use crate::rules;
-use crate::rules::{Tables, blank_runs};
+use super::{
+    engine::{Coffee, SVELTE},
+    grammar::{Pattern, Rule},
+};
+use crate::rules::{self, Tables, blank_runs};
 
 impl rules::Tabled for Coffee<SVELTE> {
     const WORDS_AT_START: bool = Pattern::WORDS_AT_START;
@@ -39,17 +40,23 @@ impl rules::Tabled for Coffee<SVELTE> {
 /// The definition of `rule`, with Svelte's patterns first.
 /// The list lives as long as the program, as the tables built from it do.
 fn injected(rule: Rule) -> rules::RuleDefinition<Coffee<SVELTE>> {
-    let definition = rule.definition();
+    let rules::RuleDefinition {
+        name,
+        content,
+        end,
+        backref,
+        patterns,
+    } = rule.definition();
     let patterns: Vec<Pattern> = Pattern::SVELTE
         .into_iter()
-        .chain(definition.end)
-        .chain(definition.patterns.iter().copied())
+        .chain(end)
+        .chain(patterns.iter().copied())
         .collect();
     rules::RuleDefinition {
-        name: definition.name,
-        content: definition.content,
+        name,
+        content,
         end: None,
-        backref: definition.backref,
+        backref,
         patterns: Box::leak(patterns.into_boxed_slice()),
     }
 }

@@ -2,8 +2,7 @@
 
 use indoc::formatdoc;
 use nishiki_langs::__internal::HAND_OFF_TARGETS;
-use nishiki_textmate::__internal::compile::compile;
-use nishiki_textmate::__internal::compile::link::link;
+use nishiki_textmate::__internal::compile::{compile, link::link};
 
 use crate::{HandOff, Language};
 
@@ -37,16 +36,20 @@ fn every_language_takes_the_hand_off_of_its_grammar_scope() {
 
 /// The linker against `oracle/engine-tables.ts`, table for table.
 mod survey {
-    use std::collections::BTreeSet;
-    use std::fmt::Write as _;
-    use std::path::{Path, PathBuf};
-    use std::time::{Duration, Instant};
-    use std::{env, fs};
+    use std::{
+        collections::BTreeSet,
+        env,
+        fmt::Write as _,
+        fs,
+        path::{Path, PathBuf},
+        time::{Duration, Instant},
+    };
 
     use nishiki_langs::__internal::HAND_OFF_TARGETS;
-    use nishiki_textmate::__internal::compile::link::link;
-    use nishiki_textmate::__internal::compile::{UnlinkedGrammar, compile};
-    use nishiki_textmate::__internal::table::{Capture, Grammar, Matching, NONE};
+    use nishiki_textmate::__internal::{
+        compile::{UnlinkedGrammar, compile, link::link},
+        table::{Capture, Grammar, Matching, NONE},
+    };
     use serde_json::{Value, json};
 
     use crate::{HandOff, Language};

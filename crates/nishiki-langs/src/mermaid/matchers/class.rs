@@ -1,9 +1,11 @@
 //! The class diagram.
 
-use super::super::engine::Lexer;
 use super::is_name;
-use crate::classes::{is_digit, is_word};
-use crate::rules::Chars;
+use crate::{
+    classes::{is_digit, is_word},
+    mermaid::engine::Lexer,
+    rules::Chars,
+};
 
 /// Which of the grammar's three `class` heads a pattern is.
 #[derive(Clone, Copy, Debug)]
@@ -285,23 +287,16 @@ impl Lexer<'_> {
     /// `(?i)^\s*(map)(~)([^,~]+)(,)([^~]+)(~)\s*$`.
     /// `[^~]+` can take the line feed, but a `~` must follow it.
     pub(super) fn map_field(&mut self, p: usize) -> Option<usize> {
-        if p != 0 {
-            return None;
-        }
-        let start = self.ws(p);
+        let start = (p == 0).then(|| self.ws(p))?;
         let word = self.ci(start, b"map")?;
         let open = self.lit(word, b"~")?;
         let key = self.class_run1(open, |c| c != ',' && c != '~')?;
         let comma = self.lit(key, b",")?;
-        let value = self.class_run1(comma, |c| c != '~')?;
-        if value > self.lim() {
-            return None;
-        }
+        let value = self
+            .class_run1(comma, |c| c != '~')
+            .filter(|&value| value <= self.lim())?;
         let close = self.lit(value, b"~")?;
-        let end = self.ws(close);
-        if !self.at_eol(end) {
-            return None;
-        }
+        let end = Some(self.ws(close)).filter(|&end| self.at_eol(end))?;
         for (group, from, to) in [
             (1, start, word),
             (2, word, open),

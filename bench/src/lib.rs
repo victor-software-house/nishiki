@@ -5,9 +5,11 @@
 //! language and the tier then come from the path. A document's lines are
 //! split once, before any timing, as an editor contains them.
 
-use std::io::{Error, ErrorKind};
-use std::path::{Path, PathBuf};
-use std::{fmt, fs, io};
+use std::{
+    fmt, fs,
+    io::{self, Error, ErrorKind},
+    path::{Path, PathBuf},
+};
 
 use nishiki::Language;
 

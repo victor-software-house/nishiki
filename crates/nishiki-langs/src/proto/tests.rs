@@ -1,6 +1,10 @@
-use crate::Language;
-use crate::test_support::leaves::{LeafRow, leaf_in, merge_by_leaf};
-use crate::test_support::rows;
+use crate::{
+    Language,
+    test_support::{
+        leaves::{LeafRow, leaf_in, merge_by_leaf},
+        rows,
+    },
+};
 
 fn lex(line: &str) -> LeafRow {
     merge_by_leaf(rows::lex(Language::Proto, line)).remove(0)
@@ -75,9 +79,10 @@ fn a_number_before_a_letter_ends_at_its_dot() {
 
 #[cfg(feature = "json")]
 mod probe {
-    use crate::proto::engine::Proto;
-    use crate::proto::grammar::Pattern;
-    use crate::test_support::probe::{answer_cases, lexer};
+    use crate::{
+        proto::{engine::Proto, grammar::Pattern},
+        test_support::probe::{answer_cases, lexer},
+    };
 
     /// Answers the cases of `oracle/onig.ts` with Protobuf's matchers (see
     /// [`answer_cases`]). The text of a case is the start of a document.
@@ -95,10 +100,10 @@ mod probe {
 }
 
 mod generated {
-    use crate::proto::engine::Proto;
-    use crate::proto::grammar::Pattern;
-    use crate::proto::matchers::EXPRESSIONS;
-    use crate::test_support::differential::read_groups;
+    use crate::{
+        proto::{engine::Proto, grammar::Pattern, matchers::EXPRESSIONS},
+        test_support::differential::read_groups,
+    };
 
     /// The table lists every pattern once, in the enum's order.
     #[test]
@@ -139,9 +144,11 @@ mod generated {
     /// (`field-pattern-fixes` design, section 3.3).
     #[test]
     fn a_skip_keeps_a_match_inside_the_failed_run() {
-        use crate::arena::Arena;
-        use crate::scope::TABLES;
-        use crate::test_support::probe::{After, Anchor, Case, lexer};
+        use crate::{
+            arena::Arena,
+            scope::TABLES,
+            test_support::probe::{After, Anchor, Case, lexer},
+        };
 
         let text = "xoptional foo bar = 1";
         let case = Case {
