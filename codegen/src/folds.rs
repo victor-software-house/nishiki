@@ -51,14 +51,8 @@ struct Tables {
     /// Each canonical fold of more than one character, with the characters
     /// that fold to it, by fold.
     unfold: Vec<(Vec<u32>, Vec<u32>)>,
-    /// Per byte, one more than the index in `wide_tails` of the characters
-    /// whose UTF-8 form it starts, or 0.
-    wide_lead: Vec<u8>,
-    /// Per first byte, the second bytes its characters can have, as a bit per
-    /// value of the low six bits.
-    wide_second: Vec<u64>,
-    /// Per first byte, the bytes after it of each character, ascending.
-    wide_tails: Vec<Vec<u16>>,
+    /// The tables for non-ASCII characters involved in multi-character folds.
+    wide: WideTables,
 }
 
 /// The folds file, generated from the facts under `root`.
@@ -130,7 +124,7 @@ pub(crate) fn file(root: &Path) -> Result<File, Error> {
             "Every other byte holds 0.",
         ],
         "pub(super) static WIDE_LEAD: [u8; 256] = [",
-        tables.wide_lead.iter().map(u8::to_string),
+        tables.wide.lead.iter().map(u8::to_string),
     );
     table(
         &mut text,
@@ -139,7 +133,7 @@ pub(crate) fn file(root: &Path) -> Result<File, Error> {
             "have, as a bit per value of the second byte's low six bits.",
         ],
         "pub(super) static WIDE_SECOND: &[u64] = &[",
-        tables.wide_second.iter().map(|&mask| hex_grouped(mask)),
+        tables.wide.second.iter().map(|&mask| hex_grouped(mask)),
     );
     declaration(
         &mut text,
@@ -150,7 +144,7 @@ pub(crate) fn file(root: &Path) -> Result<File, Error> {
         ],
         "pub(super) static WIDE_TAILS: &[&[u16]] = &[",
     );
-    for tails in &tables.wide_tails {
+    for tails in &tables.wide.tails {
         tail_group(&mut text, tails);
     }
     text.push_str("];\n");
@@ -269,25 +263,26 @@ fn tables(folds: &Folds) -> Result<Tables, Error> {
             wide.extend(members.iter().copied().filter(|&member| member > 0x7f));
         }
     }
-    let WideTables {
-        lead: wide_lead,
-        second: wide_second,
-        tails: wide_tails,
-    } = build_wide_tables(wide)?;
+    let wide = build_wide_tables(wide)?;
     Ok(Tables {
         largest,
         next,
         multi,
         unfold,
-        wide_lead,
-        wide_second,
-        wide_tails,
+        wide,
     })
 }
 
+/// Tables for non-ASCII characters involved in multi-character folds.
+#[derive(Debug, PartialEq, Eq)]
 struct WideTables {
+    /// Per byte, one more than the index in `tails` of the characters
+    /// whose UTF-8 form it starts, or 0.
     lead: Vec<u8>,
+    /// Per first byte, the second bytes its characters can have, as a bit per
+    /// value of the low six bits.
     second: Vec<u64>,
+    /// Per first byte, the bytes after it of each character, ascending.
     tails: Vec<Vec<u16>>,
 }
 

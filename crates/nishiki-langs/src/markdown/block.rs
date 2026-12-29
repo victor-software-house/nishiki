@@ -348,6 +348,7 @@ pub(crate) fn vue_fence_later(cx: &Cx<'_>, from: usize) -> bool {
     not(feature = "lang-vue"),
     expect(
         unused_variables,
+        clippy::needless_pass_by_ref_mut,
         reason = "without Vue, no text takes the injection's fence"
     )
 )]

@@ -186,6 +186,10 @@ impl Lexer<'_> {
 
     /// Without Vue, no frame is a Vue body.
     #[cfg(not(feature = "lang-vue"))]
+    #[expect(
+        clippy::needless_pass_by_ref_mut,
+        reason = "takes `&mut self` as the Vue build's method does, so call sites need no cfg"
+    )]
     pub(super) fn vue_embedded(&mut self) -> Option<Hit> {
         self.search()
     }

@@ -11,7 +11,15 @@ depends = ["codegen:format"]
 wait_for = ["check:unstable"]
 run = [
   "cargo clippy --locked --manifest-path codegen/Cargo.toml --bins -- -D warnings",
-  "cargo clippy --locked --manifest-path codegen/Cargo.toml --tests -- -A clippy::indexing_slicing -A clippy::string_slice -A clippy::exit -A clippy::mem_forget -A unfulfilled_lint_expectations -D warnings",
+  """
+cargo clippy --locked --manifest-path codegen/Cargo.toml --tests -- \
+  -A clippy::indexing_slicing \
+  -A clippy::string_slice \
+  -A clippy::exit \
+  -A clippy::mem_forget \
+  -A unfulfilled_lint_expectations \
+  -D warnings
+""",
 ]
 
 ["codegen:check"]

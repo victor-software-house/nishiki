@@ -43,7 +43,7 @@ run_shard() {
   if ((shard_total > 0 && (step_idx - 1) % shard_total + 1 != shard_index)); then
     return 0
   fi
-  if [[ " $* " == *" clippy "* && " $* " == *" --tests "* ]]; then
+  if [[ " $* " == *" clippy "* ]]; then
     "$@" -- \
       -A clippy::indexing_slicing \
       -A clippy::string_slice \

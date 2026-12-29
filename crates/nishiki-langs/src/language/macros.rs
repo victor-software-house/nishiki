@@ -34,14 +34,17 @@
 /// - its field in `src/scratch.rs` when it keeps buffers;
 /// - its `lang-*` feature in `Cargo.toml`, with a `cfg` on each of these.
 #[cfg_attr(
-    not(all(
+    not(any(
         feature = "lang-json",
-        feature = "lang-markdown",
-        feature = "lang-rust"
+        feature = "lang-yaml",
+        feature = "lang-toml",
+        feature = "lang-ini",
+        feature = "lang-diff",
+        feature = "lang-dockerfile"
     )),
     expect(
         unused_macro_rules,
-        reason = "macro arms are exercised across feature combinations"
+        reason = "from_start and inlined arms are exercised by line-start lexers"
     )
 )]
 macro_rules! languages {

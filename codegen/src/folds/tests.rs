@@ -1,4 +1,4 @@
-use super::{Folds, Tables, hex_grouped, tables, utf8_split};
+use super::{Error, Folds, Tables, WideTables, hex_grouped, tables, utf8_split};
 
 /// A mask's hex digits split into fours, counted from the right.
 #[test]
@@ -14,7 +14,14 @@ fn a_mask_groups_its_digits_by_four() {
 fn a_wide_character_splits_into_its_lead_and_tail() {
     assert!(matches!(utf8_split(0xdf), Ok((0xc3, 0x9f))));
     assert!(matches!(utf8_split(0x1e9e), Ok((0xe1, 0xba9e))));
-    let _ = utf8_split(0x1_f600).unwrap_err();
+    let err = utf8_split(0x1_f600).unwrap_err();
+    assert!(matches!(
+        err,
+        Error::CodePoint {
+            code_point: 0x1_f600,
+            detail: _,
+        }
+    ));
 }
 
 /// ß and ẞ fold to `ss`.
@@ -46,9 +53,11 @@ fn the_tables_follow_the_orbits_and_folds() {
         ],
         multi: vec![(0xdf, vec![0x53, 0x53]), (0x1e9e, vec![0x53, 0x53])],
         unfold: vec![(vec![0x53, 0x53], vec![0xdf, 0x1e9e])],
-        wide_lead,
-        wide_second: vec![1 << (0x9f & 0x3f), 1 << (0xbf & 0x3f), 1 << (0xba & 0x3f)],
-        wide_tails: vec![vec![0x9f], vec![0xbf], vec![0xba9e]],
+        wide: WideTables {
+            lead: wide_lead,
+            second: vec![1 << (0x9f & 0x3f), 1 << (0xbf & 0x3f), 1 << (0xba & 0x3f)],
+            tails: vec![vec![0x9f], vec![0xbf], vec![0xba9e]],
+        },
     };
     assert_eq!(tables(&folds).ok(), Some(expected));
 }
