@@ -37,7 +37,7 @@ struct Row {
 }
 
 impl From<Start> for Row {
-    fn from(start: Start) -> Row {
+    fn from(start: Start) -> Self {
         let places = [
             (start.places.away, "Away"),
             (start.places.line_start, "LineStart"),
@@ -47,7 +47,7 @@ impl From<Start> for Row {
         .filter(|&(holds, _)| holds)
         .map(|(_, name)| name.to_owned())
         .collect();
-        Row {
+        Self {
             bytes: start.bytes,
             places,
             matches_at_end: start.matches_at_end,
@@ -69,13 +69,13 @@ struct Computed {
 
 impl Computed {
     /// The starts of the patterns flattened for `language`.
-    fn read(root: &Path, language: &str) -> Result<Computed, Error> {
+    fn read(root: &Path, language: &str) -> Result<Self, Error> {
         let backref = if ANY_BACKREF.contains(&language) {
             BackrefStart::Any
         } else {
             BackrefStart::Quote
         };
-        let mut computed = Computed {
+        let mut computed = Self {
             starts: BTreeMap::new(),
             words_at_start: false,
             one_blank: BTreeSet::new(),
@@ -141,7 +141,7 @@ struct Table {
 
 impl Table {
     /// The table in `src/<language>/grammar.rs`.
-    fn read(root: &Path, language: &str) -> Result<Table, Error> {
+    fn read(root: &Path, language: &str) -> Result<Self, Error> {
         let path = root
             .join("crates/nishiki-langs/src")
             .join(language)
@@ -158,7 +158,7 @@ impl Table {
             context: path.display().to_string(),
             source,
         })?;
-        let mut table = Table {
+        let mut table = Self {
             rows: BTreeMap::new(),
             words_at_start: false,
             one_blank: None,
@@ -221,7 +221,8 @@ fn rows(block: &syn::Block) -> Option<BTreeMap<String, Row>> {
             .iter()
             .map(|word| {
                 if let Expr::Lit(syn::ExprLit {
-                    lit: Lit::Int(int), ..
+                    lit: Lit::Int(int),
+                    attrs: _,
                 }) = word
                 {
                     int.base10_parse::<u64>().ok()
@@ -277,7 +278,7 @@ fn places(expr: &Expr) -> Option<BTreeSet<String>> {
 }
 
 /// The variant names an arm's pattern lists, such as `A` in `Pattern::A`.
-fn alternatives(pat: &syn::Pat) -> Vec<String> {
+fn alternatives(pat: &Pat) -> Vec<String> {
     if let Pat::Or(or) = pat {
         return or.cases.iter().flat_map(alternatives).collect();
     }
@@ -314,7 +315,7 @@ fn listed(block: &syn::Block) -> BTreeSet<String> {
 fn boolean(expr: &Expr) -> Option<bool> {
     if let Expr::Lit(syn::ExprLit {
         lit: Lit::Bool(value),
-        ..
+        attrs: _,
     }) = expr
     {
         Some(value.value)

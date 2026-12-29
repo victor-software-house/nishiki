@@ -174,6 +174,12 @@ fn an_impl_takes_const_parameters_and_refuses_the_others() {
             "T<D>".to_owned()
         ))
     );
-    assert!(parts("struct T<U>(U);").is_err());
-    assert!(parts("struct T<'a>(&'a str);").is_err());
+    assert!(matches!(
+        parts("struct T<U>(U);"),
+        Err(message) if message.ends_with("takes a type or a lifetime parameter")
+    ));
+    assert!(matches!(
+        parts("struct T<'a>(&'a str);"),
+        Err(message) if message.ends_with("takes a type or a lifetime parameter")
+    ));
 }

@@ -128,12 +128,13 @@ fn css_units(language: &str, tables: &Tables) -> Result<Vec<String>, Error> {
             subject: target.to_owned(),
             detail: "missing pattern",
         })?;
-    let start = regex.rfind("(?:(").ok_or_else(|| Error::GrammarShape {
-        language: language.to_owned(),
-        subject: target.to_owned(),
-        detail: "missing unit alternation",
-    })?;
-    let rest = &regex[start + 4..];
+    let (_, rest) = regex
+        .rsplit_once("(?:(")
+        .ok_or_else(|| Error::GrammarShape {
+            language: language.to_owned(),
+            subject: target.to_owned(),
+            detail: "missing unit alternation",
+        })?;
     let body = rest
         .strip_suffix(")\\b)")
         .ok_or_else(|| Error::GrammarShape {
@@ -292,15 +293,14 @@ fn perl_words_file(tables: &Tables) -> Result<File, Error> {
             matches.push((pattern.id.as_str(), body));
         }
     }
-    if matches.len() != 1 {
+    let &[(pat_id, body)] = matches.as_slice() else {
         return Err(Error::BoundsExceeded {
             context: "perl".to_owned(),
             what: "expected 1 long word list",
             actual: matches.len(),
             limit: 1,
         });
-    }
-    let (pat_id, body) = matches[0];
+    };
     let mut list: Vec<String> = words::expand(body)
         .map_err(|source| Error::WithContext {
             context: format!("perl {pat_id}"),
@@ -363,7 +363,9 @@ fn swift_dispatch_file(tables: &Tables) -> Result<File, Error> {
     let mut by_regex: HashMap<&str, usize> = HashMap::new();
     for pattern in &tables.patterns {
         if let Some(&slot) = by_regex.get(pattern.regex.as_str()) {
-            raw_groups[slot].1.push(pattern.id.as_str());
+            if let Some((_, ids)) = raw_groups.get_mut(slot) {
+                ids.push(pattern.id.as_str());
+            }
         } else {
             let slot = raw_groups.len();
             by_regex.insert(pattern.regex.as_str(), slot);
@@ -402,19 +404,18 @@ fn swift_dispatch_file(tables: &Tables) -> Result<File, Error> {
 /// Converts a `PascalCase` pattern id to `snake_case`, splitting letter-digit
 /// boundaries as `swift-grammar.ts` did.
 fn to_snake(id: &str) -> String {
-    let bytes = id.as_bytes();
     let mut out = String::with_capacity(id.len() + 8);
-    for (i, &b) in bytes.iter().enumerate() {
-        if i > 0 {
-            let prev = bytes[i - 1];
-            let camel =
-                (prev.is_ascii_lowercase() || prev.is_ascii_digit()) && b.is_ascii_uppercase();
-            let digit = prev.is_ascii_alphabetic() && b.is_ascii_digit();
+    let mut prev: Option<u8> = None;
+    for b in id.bytes() {
+        if let Some(p) = prev {
+            let camel = (p.is_ascii_lowercase() || p.is_ascii_digit()) && b.is_ascii_uppercase();
+            let digit = p.is_ascii_alphabetic() && b.is_ascii_digit();
             if camel || digit {
                 out.push('_');
             }
         }
         out.push(char::from(b.to_ascii_lowercase()));
+        prev = Some(b);
     }
     out
 }

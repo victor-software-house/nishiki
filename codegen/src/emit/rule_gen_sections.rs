@@ -44,6 +44,19 @@ const BASE_SLOT_VARIANT: &str = indoc!(
     "
 );
 
+/// Resolves `(rule, backref)` pairs for `order`, skipping out-of-bounds
+/// indices.
+fn ordered_rules<'a>(
+    tables: &'a Tables,
+    order: &[usize],
+    backrefs: &[Option<u8>],
+) -> Vec<(&'a Rule, Option<u8>)> {
+    order
+        .iter()
+        .filter_map(|&idx| Some((tables.rules.get(idx)?, backrefs.get(idx).copied().flatten())))
+        .collect()
+}
+
 /// Writes `enum Rule`, `Rule::ALL`, and `Rule::definition`.
 pub(super) fn write_rg_rules(
     out: &mut String,
@@ -53,37 +66,29 @@ pub(super) fn write_rg_rules(
     backrefs: &[Option<u8>],
     spec: &RuleGenSpec,
 ) {
+    let entries = ordered_rules(tables, order, backrefs);
     out.push_str(RG_RULE_ENUM_HEADER);
-    for &idx in order {
-        let _ = writeln!(out, "    {},", tables.rules[idx].id);
+    for &(rule, _) in &entries {
+        let _ = writeln!(out, "    {},", rule.id);
     }
-    let len = order.len();
+    let len = entries.len();
     close_block(out);
     out.push_str(indoc! {"
         impl Rule {
             /// Every rule, in code order.
     "});
     let _ = writeln!(out, "    pub(crate) const ALL: [Self; {len}] = [");
-    for &idx in order {
-        let _ = writeln!(out, "        Self::{},", tables.rules[idx].id);
+    for &(rule, _) in &entries {
+        let _ = writeln!(out, "        Self::{},", rule.id);
     }
     let _ = writeln!(out, "    ];\n");
     let def_arms = build_arms(
         "Self",
-        order,
-        |&idx| tables.rules[idx].id.as_str(),
+        &entries,
+        |(rule, _)| rule.id.as_str(),
         |_| None,
-        |_, &idx, buf| {
-            let rule = &tables.rules[idx];
-            write_rg_rule_def(
-                buf,
-                rule,
-                &rule.patterns,
-                tables,
-                scopes,
-                backrefs[idx],
-                spec,
-            );
+        |_, &(rule, backref), buf| {
+            write_rg_rule_def(buf, rule, &rule.patterns, tables, scopes, backref, spec);
         },
     );
     write_match_method(
@@ -141,19 +146,19 @@ pub(super) fn write_base_definitions(
     backrefs: &[Option<u8>],
     spec: &RuleGenSpec,
 ) {
+    let entries = ordered_rules(tables, order, backrefs);
     let arms = build_arms(
         "Self",
-        order,
-        |&idx| tables.rules[idx].id.as_str(),
+        &entries,
+        |(rule, _)| rule.id.as_str(),
         |_| None,
-        |_, &idx, buf| {
-            let rule = &tables.rules[idx];
+        |_, &(rule, backref), buf| {
             let Some(base_pats) = rule.base_patterns.as_deref() else {
                 buf.push_str("None");
                 return;
             };
             buf.push_str("Some(");
-            write_rg_rule_def(buf, rule, base_pats, tables, scopes, backrefs[idx], spec);
+            write_rg_rule_def(buf, rule, base_pats, tables, scopes, backref, spec);
             buf.push(')');
         },
     );
@@ -181,59 +186,47 @@ pub(super) fn write_rg_embed_tables(
     backrefs: &[Option<u8>],
     spec: &RuleGenSpec,
 ) {
-    let has_embed = order.iter().any(|&idx| {
-        tables.rules[idx].end.is_some()
-            && resolve_rule_gen_embed(
-                &tables.rules[idx],
-                spec.embeds,
-                Includes::after(backrefs[idx]),
-            )
-            .is_some()
+    let entries = ordered_rules(tables, order, backrefs);
+    let has_embed = entries.iter().any(|&(rule, backref)| {
+        rule.end.is_some()
+            && resolve_rule_gen_embed(rule, spec.embeds, Includes::after(backref)).is_some()
     });
-    let has_deferred = order.iter().any(|&idx| {
-        tables.rules[idx].end.is_none()
-            && resolve_rule_gen_embed(&tables.rules[idx], spec.embeds, Includes::Transitive)
-                .is_some()
+    let has_deferred = entries.iter().any(|&(rule, _)| {
+        rule.end.is_none()
+            && resolve_rule_gen_embed(rule, spec.embeds, Includes::Transitive).is_some()
     });
     if !has_embed && !has_deferred {
         return;
     }
     out.push_str("impl Rule {\n");
     if has_embed {
-        write_rg_carried(out, tables, order, backrefs, spec);
+        write_rg_carried(out, &entries, spec);
     }
     if has_deferred {
-        write_rg_deferred(out, tables, order, spec);
+        write_rg_deferred(out, &entries, spec);
     }
-    write_rg_after_own(out, tables, order, backrefs, spec);
+    write_rg_after_own(out, &entries, spec);
     close_block(out);
 }
 
 /// Writes `Rule::carried_state` inside `impl Rule`.
-fn write_rg_carried(
-    out: &mut String,
-    tables: &Tables,
-    order: &[usize],
-    backrefs: &[Option<u8>],
-    spec: &RuleGenSpec,
-) {
+fn write_rg_carried(out: &mut String, entries: &[(&Rule, Option<u8>)], spec: &RuleGenSpec) {
     let arms = build_arms(
         "Self",
-        order,
-        |&idx| tables.rules[idx].id.as_str(),
+        entries,
+        |(rule, _)| rule.id.as_str(),
         |_| None,
-        |_, &idx, buf| {
-            let rule = &tables.rules[idx];
+        |_, &(rule, backref), buf| {
             if rule.end.is_some()
                 && let Some(embed) =
-                    resolve_rule_gen_embed(rule, spec.embeds, Includes::after(backrefs[idx]))
+                    resolve_rule_gen_embed(rule, spec.embeds, Includes::after(backref))
             {
                 let (engine, feature) = (embed.engine, embed.feature);
                 let _ = writeln!(buf, r#"rules::embedded!({engine}, "{feature}")"#);
                 push_embed_map_or(buf);
                 return;
             }
-            match backrefs[idx] {
+            match backref {
                 None => buf.push_str("rules::CarriedState::None"),
                 Some(group) => {
                     let _ = write!(buf, "rules::CarriedState::Backref({group})");
@@ -255,14 +248,13 @@ fn write_rg_carried(
 }
 
 /// Writes `Rule::deferred` inside `impl Rule`.
-fn write_rg_deferred(out: &mut String, tables: &Tables, order: &[usize], spec: &RuleGenSpec) {
+fn write_rg_deferred(out: &mut String, entries: &[(&Rule, Option<u8>)], spec: &RuleGenSpec) {
     let arms = build_arms(
         "Self",
-        order,
-        |&idx| tables.rules[idx].id.as_str(),
+        entries,
+        |(rule, _)| rule.id.as_str(),
         |_| None,
-        |_, &idx, buf| {
-            let rule = &tables.rules[idx];
+        |_, &(rule, _), buf| {
             if rule.end.is_none()
                 && let Some(embed) = resolve_rule_gen_embed(rule, spec.embeds, Includes::Transitive)
             {
@@ -287,22 +279,15 @@ fn write_rg_deferred(out: &mut String, tables: &Tables, order: &[usize], spec: &
 }
 
 /// Writes `Rule::embeds_after_own` inside `impl Rule` when any rule needs it.
-fn write_rg_after_own(
-    out: &mut String,
-    tables: &Tables,
-    order: &[usize],
-    backrefs: &[Option<u8>],
-    spec: &RuleGenSpec,
-) {
-    let after_own: Vec<&str> = order
+fn write_rg_after_own(out: &mut String, entries: &[(&Rule, Option<u8>)], spec: &RuleGenSpec) {
+    let after_own: Vec<&str> = entries
         .iter()
-        .filter(|&&idx| {
-            let r = &tables.rules[idx];
-            r.end.is_some()
-                && r.embeds_after_own
-                && resolve_rule_gen_embed(r, spec.embeds, Includes::after(backrefs[idx])).is_some()
+        .filter(|&&(rule, backref)| {
+            rule.end.is_some()
+                && rule.embeds_after_own
+                && resolve_rule_gen_embed(rule, spec.embeds, Includes::after(backref)).is_some()
         })
-        .map(|&idx| tables.rules[idx].id.as_str())
+        .map(|&(rule, _)| rule.id.as_str())
         .collect();
     if after_own.is_empty() {
         return;
@@ -408,76 +393,83 @@ fn write_rg_pattern_def(
         .map(|(group, names)| (*group, names.as_slice()))
         .collect();
     let plain_caps = plain_captures(pattern);
-    if plain_caps.is_empty() {
-        buf.push_str("                captures: &[],\n");
-    } else if plain_caps.len() == 1 {
-        let (group, names) = plain_caps[0];
-        let mut single = String::new();
-        let _ = write!(single, "                captures: &[({group}, ");
-        write_sc_list(&mut single, names, scopes, spec, 0, "");
-        single.push_str(")],");
-        if single.len() <= 100 && !single.contains('\n') {
-            buf.push_str(&single);
-            buf.push('\n');
-        } else {
+    match plain_caps.as_slice() {
+        [] => buf.push_str("                captures: &[],\n"),
+        &[(group, names)] => {
+            let mut single = String::new();
+            let _ = write!(single, "                captures: &[({group}, ");
+            write_sc_list(&mut single, names, scopes, spec, 0, "");
+            single.push_str(")],");
+            if single.len() <= 100 && !single.contains('\n') {
+                buf.push_str(&single);
+                buf.push('\n');
+            } else {
+                buf.push_str("                captures: &[\n");
+                let _ = write!(buf, "                    ({group}, ");
+                write_sc_list(buf, names, scopes, spec, 26, "                    ");
+                buf.push_str("),\n");
+                let _ = writeln!(buf, "                ],");
+            }
+        }
+        many => {
             buf.push_str("                captures: &[\n");
-            let _ = write!(buf, "                    ({group}, ");
-            write_sc_list(buf, names, scopes, spec, 26, "                    ");
-            buf.push_str("),\n");
-            let _ = writeln!(buf, "                ],");
+            for (group, names) in many {
+                let _ = write!(buf, "                    ({group}, ");
+                write_sc_list(buf, names, scopes, spec, 26, "                    ");
+                buf.push_str("),\n");
+            }
+            buf.push_str("                ],\n");
         }
-    } else {
-        buf.push_str("                captures: &[\n");
-        for (group, names) in &plain_caps {
-            let _ = write!(buf, "                    ({group}, ");
-            write_sc_list(buf, names, scopes, spec, 26, "                    ");
-            buf.push_str("),\n");
-        }
-        buf.push_str("                ],\n");
     }
-    if pattern.nested.is_empty() {
-        buf.push_str("                nested: &[],\n");
-    } else if pattern.nested.len() == 1 {
-        let (group, rule_idx) = pattern.nested[0];
-        let names = cap_map.get(&group).copied().unwrap_or(&[]);
-        let rule_id = tables.rules[rule_idx].id.as_str();
-        buf.push_str("                nested: &[(\n");
-        let _ = writeln!(buf, "                    {group},");
-        buf.push_str("                    Nested {\n");
-        let _ = writeln!(buf, "                        rule: Rule::{rule_id},");
-        buf.push_str("                        scopes: ");
-        write_sc_list(buf, names, scopes, spec, 33, "                        ");
-        buf.push_str(",\n");
-        write_indented(
-            buf,
-            16,
-            indoc! {"
-                    },
-                )],
-            "},
-        );
-    } else {
-        buf.push_str("                nested: &[\n");
-        for &(group, rule_idx) in &pattern.nested {
-            let names = cap_map.get(&group).copied().unwrap_or(&[]);
-            let rule_id = tables.rules[rule_idx].id.as_str();
-            buf.push_str("                    (\n");
-            let _ = writeln!(buf, "                        {group},");
-            buf.push_str("                        Nested {\n");
-            let _ = writeln!(buf, "                            rule: Rule::{rule_id},");
-            buf.push_str("                            scopes: ");
-            write_sc_list(buf, names, scopes, spec, 37, "                            ");
-            buf.push_str(",\n");
-            write_indented(
-                buf,
-                20,
-                indoc! {"
-                        },
-                    ),
-                "},
-            );
+    match pattern.nested.as_slice() {
+        [] => buf.push_str("                nested: &[],\n"),
+        &[(group, rule_idx)] => {
+            if let Some(rule) = tables.rules.get(rule_idx) {
+                let names = cap_map.get(&group).copied().unwrap_or(&[]);
+                let rule_id = rule.id.as_str();
+                buf.push_str("                nested: &[(\n");
+                let _ = writeln!(buf, "                    {group},");
+                buf.push_str("                    Nested {\n");
+                let _ = writeln!(buf, "                        rule: Rule::{rule_id},");
+                buf.push_str("                        scopes: ");
+                write_sc_list(buf, names, scopes, spec, 33, "                        ");
+                buf.push_str(",\n");
+                write_indented(
+                    buf,
+                    16,
+                    indoc! {"
+                            },
+                        )],
+                    "},
+                );
+            }
         }
-        buf.push_str("                ],\n");
+        many => {
+            buf.push_str("                nested: &[\n");
+            for &(group, rule_idx) in many {
+                let Some(rule) = tables.rules.get(rule_idx) else {
+                    continue;
+                };
+                let names = cap_map.get(&group).copied().unwrap_or(&[]);
+                let rule_id = rule.id.as_str();
+                buf.push_str("                    (\n");
+                let _ = writeln!(buf, "                        {group},");
+                buf.push_str("                        Nested {\n");
+                let _ = writeln!(buf, "                            rule: Rule::{rule_id},");
+                buf.push_str("                            scopes: ");
+                write_sc_list(buf, names, scopes, spec, 37, "                            ");
+                buf.push_str(",\n");
+                write_indented(
+                    buf,
+                    20,
+                    indoc! {"
+                            },
+                        ),
+                    "},
+                );
+            }
+            buf.push_str("                ],\n");
+        }
     }
     buf.push_str("            }");
 }

@@ -196,17 +196,26 @@ fn can_match_empty(pattern: &str) -> bool {
 fn empty(node: &Node) -> bool {
     match node {
         Node::Empty
-        | Node::Lookaround { .. }
+        | Node::Lookaround {
+            ahead: _,
+            negative: _,
+            node: _,
+        }
         | Node::Anchor(_)
         | Node::BackReference(..)
         | Node::NamedBackReference(..)
         | Node::Subroutine(_)
         | Node::NamedSubroutine(_) => true,
-        Node::Char(_) | Node::Any { .. } | Node::Class(_) => false,
+        Node::Char(_) | Node::Any { newline: _ } | Node::Class(_) => false,
         Node::Sequence(items) => items.iter().all(empty),
         Node::Alternation(items) | Node::Folds(items) => items.iter().any(empty),
-        Node::Repeat { node, min, .. } => *min == 0 || empty(node),
-        Node::Group { node, .. } | Node::Atomic(node) => empty(node),
+        Node::Repeat {
+            node,
+            min,
+            max: _,
+            greediness: _,
+        } => *min == 0 || empty(node),
+        Node::Group { node, index: _ } | Node::Atomic(node) => empty(node),
     }
 }
 

@@ -188,7 +188,8 @@ pub(super) fn write_starts_and_footer(
                 CompAct::Begin(r) => walker
                     .rule_index
                     .get(r)
-                    .and_then(|&slot| walker.rules[slot].backref)
+                    .and_then(|&slot| walker.rules.get(slot))
+                    .and_then(|rule| rule.backref)
                     .map(usize::from),
                 CompAct::Match(_) | CompAct::End | CompAct::While => None,
             };
@@ -276,20 +277,20 @@ pub(super) fn scope_ident(name: &str, suffix: &str) -> String {
 }
 
 pub(super) fn has_dollar_digit(text: &str) -> bool {
-    let bytes = text.as_bytes();
-    (0..bytes.len().saturating_sub(1)).any(|i| bytes[i] == b'$' && bytes[i + 1].is_ascii_digit())
+    text.as_bytes()
+        .windows(2)
+        .any(|w| matches!(w, [b'$', d] if d.is_ascii_digit()))
 }
 
 pub(super) fn split_dollar_digit(text: &str) -> Option<(&str, u8, &str)> {
     let bytes = text.as_bytes();
-    for i in 0..bytes.len().saturating_sub(1) {
-        if bytes[i] == b'$' && bytes[i + 1].is_ascii_digit() {
-            let digits = bytes[i + 1..]
-                .iter()
-                .take_while(|&&b| b.is_ascii_digit())
-                .count();
-            let group: u8 = text[i + 1..i + 1 + digits].parse().ok()?;
-            return Some((&text[..i], group, &text[i + 1 + digits..]));
+    for (i, pair) in bytes.windows(2).enumerate() {
+        if matches!(pair, [b'$', d] if d.is_ascii_digit()) {
+            let after_dollar = text.get(i + 1..)?;
+            let digits = after_dollar.bytes().take_while(u8::is_ascii_digit).count();
+            let (digits_str, tail) = after_dollar.split_at_checked(digits)?;
+            let group: u8 = digits_str.parse().ok()?;
+            return Some((text.get(..i)?, group, tail));
         }
     }
     None

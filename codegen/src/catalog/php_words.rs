@@ -1,7 +1,7 @@
 //! Word-table extraction and rule-pattern collapsing for the PHP family
 //! (`php`, `blade`, `hack`).
 
-use std::collections::{self, BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use nishiki::unstable::codegen::tables::Tables;
 
@@ -40,7 +40,7 @@ pub(super) struct ResolvedTable {
 
 impl ResolvedTable {
     /// Maps each word in the table to the earliest list slot that owns it.
-    pub(super) fn first_slots(&self) -> collections::BTreeMap<&str, usize> {
+    pub(super) fn first_slots(&self) -> BTreeMap<&str, usize> {
         let mut first = BTreeMap::new();
         for (slot, list_words) in self.words.iter().enumerate() {
             for word in list_words {
@@ -88,7 +88,7 @@ pub(super) fn plan_word_tables(
             ) {
                 continue;
             }
-            if let Some(list) = &parsed[pat_idx]
+            if let Some(Some(list)) = parsed.get(pat_idx)
                 && list.fold == spec.fold
                 && list.slash == spec.slash
             {
@@ -114,7 +114,7 @@ pub(super) fn plan_word_tables(
         });
     }
     if let Some(expected) = expected_support_lists {
-        let actual = resolved[0].pattern_indices.len();
+        let actual = resolved.first().map_or(0, |t| t.pattern_indices.len());
         if actual != expected {
             return Err(Error::BoundsExceeded {
                 context: language.to_owned(),
@@ -125,20 +125,64 @@ pub(super) fn plan_word_tables(
         }
     }
     collapse_and_validate(language, tables, &resolved, &by_pattern)?;
-    let mut start_regex_overrides = HashMap::new();
-    for table in &resolved {
-        let head_idx = table.pattern_indices[0];
-        let head = &tables.patterns[head_idx];
-        let lead_len = head.regex.len() - table.bodies[0].len() - 2;
-        let lead = &head.regex[..lead_len];
-        let joined = table.bodies.join("|");
-        start_regex_overrides.insert(head.id.clone(), format!(r"{lead}(?:{joined})\b"));
-    }
+    let start_regex_overrides = build_start_regex_overrides(language, tables, &resolved)?;
     Ok(PhpWordPlan {
         tables: resolved,
         by_pattern,
         start_regex_overrides,
     })
+}
+
+fn build_start_regex_overrides(
+    language: &str,
+    tables: &Tables,
+    resolved: &[ResolvedTable],
+) -> Result<HashMap<String, String>, Error> {
+    let mut overrides = HashMap::new();
+    for table in resolved {
+        let &head_idx = table
+            .pattern_indices
+            .first()
+            .ok_or_else(|| Error::GrammarShape {
+                language: language.to_owned(),
+                subject: table.spec.name.to_owned(),
+                detail: "word table has no patterns",
+            })?;
+        let head = tables
+            .patterns
+            .get(head_idx)
+            .ok_or_else(|| Error::BoundsExceeded {
+                context: language.to_owned(),
+                what: "head pattern index out of bounds",
+                actual: head_idx,
+                limit: tables.patterns.len(),
+            })?;
+        let head_body = table.bodies.first().ok_or_else(|| Error::GrammarShape {
+            language: language.to_owned(),
+            subject: table.spec.name.to_owned(),
+            detail: "word table has no bodies",
+        })?;
+        let lead_len = head
+            .regex
+            .len()
+            .checked_sub(head_body.len() + 2)
+            .ok_or_else(|| Error::GrammarShape {
+                language: language.to_owned(),
+                subject: head.id.clone(),
+                detail: "word table regex shorter than body",
+            })?;
+        let lead = head
+            .regex
+            .get(..lead_len)
+            .ok_or_else(|| Error::GrammarShape {
+                language: language.to_owned(),
+                subject: head.id.clone(),
+                detail: "word table lead not on UTF-8 boundary",
+            })?;
+        let joined = table.bodies.join("|");
+        overrides.insert(head.id.clone(), format!(r"{lead}(?:{joined})\b"));
+    }
+    Ok(overrides)
 }
 
 /// Collapses consecutive table lists in every rule and checks standalone lists
@@ -151,12 +195,16 @@ fn collapse_and_validate(
 ) -> Result<(), Error> {
     for (table_idx, table) in resolved.iter().enumerate() {
         let ids = &table.pattern_indices;
-        let head = ids[0];
+        let &head = ids.first().ok_or_else(|| Error::GrammarShape {
+            language: language.to_owned(),
+            subject: table.spec.name.to_owned(),
+            detail: "word table has no patterns",
+        })?;
         let first = table.first_slots();
         for rule in &mut tables.rules {
             if let Some(from) = rule.patterns.iter().position(|&idx| idx == head) {
                 let end = from + ids.len();
-                if end > rule.patterns.len() || &rule.patterns[from..end] != ids.as_slice() {
+                if rule.patterns.get(from..end) != Some(ids.as_slice()) {
                     return Err(Error::GrammarShape {
                         language: language.to_owned(),
                         subject: rule.id.clone(),
@@ -172,10 +220,10 @@ fn collapse_and_validate(
                 if t != table_idx || pat_idx == head {
                     continue;
                 }
-                if let Some(word) = table.words[slot]
-                    .iter()
-                    .find(|word| first.get(word.as_str()) != Some(&slot))
-                {
+                if let Some(word) = table.words.get(slot).and_then(|list| {
+                    list.iter()
+                        .find(|word| first.get(word.as_str()) != Some(&slot))
+                }) {
                     return Err(Error::GrammarShape {
                         language: language.to_owned(),
                         subject: word.clone(),
@@ -185,15 +233,14 @@ fn collapse_and_validate(
             }
         }
         for word in first.keys() {
-            if let Some(sep) = word.find(['\\', '-']) {
-                let prefix = &word[..sep];
-                if first.contains_key(prefix) {
-                    return Err(Error::GrammarShape {
-                        language: language.to_owned(),
-                        subject: (*word).to_owned(),
-                        detail: "starts with an earlier word",
-                    });
-                }
+            if let Some((prefix, _)) = word.split_once(['\\', '-'])
+                && first.contains_key(prefix)
+            {
+                return Err(Error::GrammarShape {
+                    language: language.to_owned(),
+                    subject: (*word).to_owned(),
+                    detail: "starts with an earlier word",
+                });
             }
         }
     }
@@ -217,11 +264,11 @@ fn matches_key_id(id: &str, prefix: &str, depth: KeyDepth) -> bool {
     };
     let mut segments = 0_usize;
     while let Some(after_at) = rest.strip_prefix("At") {
-        let digits = after_at.bytes().take_while(u8::is_ascii_digit).count();
-        if digits == 0 {
+        let after_digits = after_at.trim_start_matches(|c: char| c.is_ascii_digit());
+        if after_digits.len() == after_at.len() {
             return false;
         }
-        rest = &after_at[digits..];
+        rest = after_digits;
         segments += 1;
         if depth == KeyDepth::One && segments > 1 {
             return false;
@@ -233,14 +280,12 @@ fn matches_key_id(id: &str, prefix: &str, depth: KeyDepth) -> bool {
 /// Parses `^(\(\?i\))?(\(\\\\\)\?)?\\b(.*)\\b$` into its deduplicated word
 /// list.
 fn parse_word_list(regex: &str) -> Option<ParsedWordList> {
-    let (fold, rest) = match regex.strip_prefix("(?i)") {
-        Some(rest) => (true, rest),
-        None => (false, regex),
-    };
-    let (slash, rest) = match rest.strip_prefix(r"(\\)?") {
-        Some(rest) => (true, rest),
-        None => (false, rest),
-    };
+    let (fold, rest) = regex
+        .strip_prefix("(?i)")
+        .map_or((false, regex), |rest| (true, rest));
+    let (slash, rest) = rest
+        .strip_prefix(r"(\\)?")
+        .map_or((false, rest), |rest| (true, rest));
     let body = rest.strip_prefix(r"\b")?.strip_suffix(r"\b")?;
     let expanded = expand_php_words(body)?;
     if expanded.iter().any(|word| !is_php_word(word)) {
@@ -268,14 +313,14 @@ fn is_php_word(word: &str) -> bool {
     let is_word_byte = |b: u8| b.is_ascii_alphanumeric() || b == b'_';
     let first = bytes.iter().take_while(|&&b| is_word_byte(b)).count();
     if first == 0 {
-        false
-    } else if first == bytes.len() {
-        true
-    } else {
-        let tail = &bytes[first + 1..];
-        matches!(bytes[first], b'\\' | b'-')
-            && !tail.is_empty()
-            && tail.iter().all(|&b| is_word_byte(b))
+        return false;
+    }
+    match bytes.get(first..) {
+        Some([]) => true,
+        Some([b'\\' | b'-', tail @ ..]) => {
+            !tail.is_empty() && tail.iter().all(|&b| is_word_byte(b))
+        }
+        _ => false,
     }
 }
 
@@ -362,23 +407,24 @@ impl WordParser<'_> {
 
     fn char_class(&mut self) -> Option<Vec<String>> {
         let start = self.pos + 1;
-        let rel = self.bytes[start..].iter().position(|&b| b == b']')?;
-        let body = &self.bytes[start..start + rel];
+        let rest = self.bytes.get(start..)?;
+        let rel = rest.iter().position(|&b| b == b']')?;
+        let body = rest.get(..rel)?;
         self.pos = start + rel + 1;
         if body.iter().any(|&b| b == b'\\' || b == b'^') {
             return None;
         }
         let mut out = Vec::new();
-        let mut k = 0;
-        while k < body.len() {
-            if k + 2 < body.len() && body[k + 1] == b'-' {
-                for c in body[k]..=body[k + 2] {
+        let mut slice = body;
+        while let Some((&first, tail)) = slice.split_first() {
+            if let [b'-', end, after @ ..] = tail {
+                for c in first..=*end {
                     out.push(char::from(c).to_string());
                 }
-                k += 3;
+                slice = after;
             } else {
-                out.push(char::from(body[k]).to_string());
-                k += 1;
+                out.push(char::from(first).to_string());
+                slice = tail;
             }
         }
         Some(out)

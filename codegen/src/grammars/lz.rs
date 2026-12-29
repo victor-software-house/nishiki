@@ -14,19 +14,31 @@ pub(super) fn compress(src: &[u8]) -> Vec<u8> {
     let limit = src.len().saturating_sub(5);
 
     while pos < limit {
-        let word = u32::from_le_bytes([src[pos], src[pos + 1], src[pos + 2], src[pos + 3]]);
+        let Some(bytes) = src
+            .get(pos..pos + 4)
+            .and_then(|window| <[u8; 4]>::try_from(window).ok())
+        else {
+            break;
+        };
+        let word = u32::from_le_bytes(bytes);
         let hash = usize::try_from(word.wrapping_mul(2_654_435_761) >> 18).unwrap_or(0) & 16_383;
-        let prev = table[hash];
-        table[hash] = u32::try_from(pos).unwrap_or(u32::MAX);
+        let Some(slot) = table.get_mut(hash) else {
+            pos += 1;
+            continue;
+        };
+        let prev = *slot;
+        *slot = u32::try_from(pos).unwrap_or(u32::MAX);
 
         if let Some(prev_usize) = (prev != u32::MAX)
             .then(|| usize::try_from(prev).ok())
             .flatten()
             && let Ok(offset) = u16::try_from(pos - prev_usize)
-            && src[prev_usize..prev_usize + 4] == src[pos..pos + 4]
+            && src.get(prev_usize..prev_usize + 4) == Some(bytes.as_slice())
         {
             let mut match_len = 4_usize;
-            while pos + match_len < src.len() && src[prev_usize + match_len] == src[pos + match_len]
+            while let (Some(a), Some(b)) =
+                (src.get(prev_usize + match_len), src.get(pos + match_len))
+                && a == b
             {
                 match_len += 1;
             }
@@ -38,7 +50,9 @@ pub(super) fn compress(src: &[u8]) -> Vec<u8> {
             if lit_len >= 15 {
                 push_extra(&mut out, lit_len - 15);
             }
-            out.extend_from_slice(&src[anchor..pos]);
+            if let Some(lit) = src.get(anchor..pos) {
+                out.extend_from_slice(lit);
+            }
             out.extend_from_slice(&offset.to_le_bytes());
             if match_extra >= 15 {
                 push_extra(&mut out, match_extra - 15);
@@ -57,7 +71,9 @@ pub(super) fn compress(src: &[u8]) -> Vec<u8> {
         if tail_len >= 15 {
             push_extra(&mut out, tail_len - 15);
         }
-        out.extend_from_slice(&src[anchor..]);
+        if let Some(tail) = src.get(anchor..) {
+            out.extend_from_slice(tail);
+        }
     }
     out
 }

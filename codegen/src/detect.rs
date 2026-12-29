@@ -109,11 +109,7 @@ fn missing(field: &str) -> Error {
     }
 }
 
-fn read_text_or_bytes(
-    row: &serde_json::Value,
-    text_key: &str,
-    bytes_key: &str,
-) -> Result<String, Error> {
+fn read_text_or_bytes(row: &Value, text_key: &str, bytes_key: &str) -> Result<String, Error> {
     if let Some(val) = row.get(text_key) {
         return Ok(facts::string(INPUT, val)?.to_owned());
     }

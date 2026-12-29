@@ -177,10 +177,15 @@ impl Embeds {
     #[must_use]
     pub(crate) const fn is_empty(self) -> bool {
         match self {
-            Embeds::None => true,
-            Embeds::Direct { entries, .. } | Embeds::Transitive { entries, .. } => {
-                entries.is_empty()
+            Self::None => true,
+            Self::Direct {
+                entries,
+                after_own: _,
             }
+            | Self::Transitive {
+                entries,
+                after_own: _,
+            } => entries.is_empty(),
         }
     }
 
@@ -188,8 +193,15 @@ impl Embeds {
     #[must_use]
     pub(crate) const fn emits_after_own(self) -> bool {
         match self {
-            Embeds::None => false,
-            Embeds::Direct { after_own, .. } | Embeds::Transitive { after_own, .. } => after_own,
+            Self::None => false,
+            Self::Direct {
+                after_own,
+                entries: _,
+            }
+            | Self::Transitive {
+                after_own,
+                entries: _,
+            } => after_own,
         }
     }
 }

@@ -77,10 +77,9 @@ pub(super) fn tables(root: &Path) -> Result<Tables, Error> {
 }
 
 fn julia_scope_ident(name: &str) -> String {
-    let (stripped, suffix) = match name.strip_suffix(".julia") {
-        Some(head) => (head, ""),
-        None => (name, "Bare"),
-    };
+    let (stripped, suffix) = name
+        .strip_suffix(".julia")
+        .map_or((name, "Bare"), |head| (head, ""));
     let mut out = scope_ident_parts(stripped);
     out.push_str(suffix);
     out
@@ -143,8 +142,12 @@ fn write_rules_section(
             pub(crate) enum Rule {
         "
     ));
-    for &idx in &order {
-        let _ = writeln!(out, "    {},", tables.rules[idx].id);
+    let ordered_rules: Vec<&_> = order
+        .iter()
+        .filter_map(|&idx| tables.rules.get(idx))
+        .collect();
+    for rule in &ordered_rules {
+        let _ = writeln!(out, "    {},", rule.id);
     }
     out.push_str(indoc! {"
         }
@@ -153,8 +156,8 @@ fn write_rules_section(
             /// Every rule, in code order.
     "});
     let _ = writeln!(out, "    pub(crate) const ALL: [Self; {}] = [", order.len());
-    for &idx in &order {
-        let _ = writeln!(out, "        Self::{},", tables.rules[idx].id);
+    for rule in &ordered_rules {
+        let _ = writeln!(out, "        Self::{},", rule.id);
     }
     let _ = writeln!(out, "    ];\n");
     write_rule_definition_method(out, &order, tables, |buf, rule| {
@@ -163,10 +166,10 @@ fn write_rules_section(
     let mut bad_embed: Option<String> = None;
     let carried_arms = build_arms(
         "Self",
-        &order,
-        |&idx| tables.rules[idx].id.as_str(),
+        &ordered_rules,
+        |rule| rule.id.as_str(),
         |_| None,
-        |_, &idx, buf| match tables.rules[idx].embed.as_deref() {
+        |_, rule, buf| match rule.embed.as_deref() {
             None | Some("source.cpp#root_context") => buf.push_str("rules::CarriedState::None"),
             Some("source.python") => {
                 buf.push_str("rules::CarriedState::Embed(crate::Language::Python)");
@@ -280,14 +283,13 @@ fn emit_classes_file(root: &Path) -> Result<String, Error> {
             .ok_or_else(|| Error::Shape("julia-classes.json: missing ranges".to_owned()))?;
         let mut tokens = Vec::with_capacity(ranges.len());
         for pair in ranges {
-            let arr = pair
-                .as_array()
-                .filter(|a| a.len() == 2)
-                .ok_or_else(|| Error::Shape("julia-classes.json: invalid range".to_owned()))?;
-            let lo = arr[0]
+            let Some([lo_val, hi_val]) = pair.as_array().map(Vec::as_slice) else {
+                return Err(Error::Shape("julia-classes.json: invalid range".to_owned()));
+            };
+            let lo = lo_val
                 .as_u64()
                 .ok_or_else(|| Error::Shape("julia-classes.json: invalid lo".to_owned()))?;
-            let hi = arr[1]
+            let hi = hi_val
                 .as_u64()
                 .ok_or_else(|| Error::Shape("julia-classes.json: invalid hi".to_owned()))?;
             tokens.push(format!("(0x{lo:x}, 0x{hi:x}),"));

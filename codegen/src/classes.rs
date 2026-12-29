@@ -174,7 +174,7 @@ struct Sets(Vec<(String, Vec<Range>)>);
 
 impl Sets {
     /// The sets of the facts file `value`, read from `path`.
-    fn read(path: &str, value: &Value) -> Result<Sets, Error> {
+    fn read(path: &str, value: &Value) -> Result<Self, Error> {
         let mut sets = Vec::new();
         for set in array(path, value, "sets")? {
             let key = set
@@ -187,7 +187,7 @@ impl Sets {
             let ranges = ranges(path, array(path, set, "ranges")?)?;
             sets.push((key.to_owned(), ranges));
         }
-        Ok(Sets(sets))
+        Ok(Self(sets))
     }
 
     /// The ranges of the set with `key`.

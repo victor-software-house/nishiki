@@ -98,18 +98,15 @@ pub(crate) fn write_inline_or_packed(
 ) {
     let inline_len: usize =
         items.iter().map(String::len).sum::<usize>() + items.len().saturating_sub(1) * 2;
+    out.push_str(prefix);
     if items.is_empty() || prefix.len() + inline_len + close.len() <= 100 {
-        out.push_str(prefix);
         for (i, item) in items.iter().enumerate() {
             if i > 0 {
                 out.push_str(", ");
             }
             out.push_str(item);
         }
-        out.push_str(close);
-        out.push('\n');
     } else {
-        out.push_str(prefix);
         out.push('\n');
         pack_tokens(
             out,
@@ -118,9 +115,9 @@ pub(crate) fn write_inline_or_packed(
             items.iter().map(|item| format!("{item},")),
         );
         out.push_str(close_indent);
-        out.push_str(close);
-        out.push('\n');
     }
+    out.push_str(close);
+    out.push('\n');
 }
 
 /// Converts a `PascalCase` identifier such as `SemanticSm4` to `SEMANTIC_SM4`.

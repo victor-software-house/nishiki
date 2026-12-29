@@ -5,20 +5,7 @@
 pub(crate) use nishiki_core::__internal::limits::Steps;
 #[cfg(feature = "_language")]
 pub(crate) use nishiki_core::Limit;
-#[cfg(any(
-    feature = "_rule-engine",
-    feature = "lang-dockerfile",
-    feature = "lang-html",
-    feature = "lang-ini",
-    feature = "lang-javascript",
-    feature = "lang-jsx",
-    feature = "lang-markdown",
-    feature = "lang-rust",
-    feature = "lang-shell",
-    feature = "lang-tsx",
-    feature = "lang-typescript",
-    feature = "lang-xml"
-))]
+#[cfg(any(feature = "_rule-engine", all(test, feature = "lang-markdown"),))]
 pub(crate) use nishiki_core::Limits;
 pub(crate) use nishiki_core::{__internal::limits::Finished, LineReport};
 

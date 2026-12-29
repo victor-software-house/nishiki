@@ -119,7 +119,7 @@ fn missing(field: &str) -> Error {
     }
 }
 
-fn hydrate_theme_scopes(raw: &serde_json::Value) -> Result<serde_json::Value, Error> {
+fn hydrate_theme_scopes(raw: &Value) -> Result<Value, Error> {
     let mut cloned = raw.clone();
     for key in ["settings", "tokenColors"] {
         let Some(rules) = cloned.get_mut(key).and_then(Value::as_array_mut) else {
@@ -150,7 +150,7 @@ fn hydrate_theme_scopes(raw: &serde_json::Value) -> Result<serde_json::Value, Er
     Ok(cloned)
 }
 
-fn decode_byte_array(val: &serde_json::Value) -> Result<String, Error> {
+fn decode_byte_array(val: &Value) -> Result<String, Error> {
     let Some(arr) = val.as_array() else {
         return Err(Error::FactShape {
             path: INPUT.to_owned(),
@@ -243,12 +243,11 @@ fn render_themes_rs(entries: &[ThemeMeta]) -> Result<String, Error> {
 }
 
 fn fmt_u64_hex(value: u64) -> String {
-    let raw = format!("{value:016x}");
     format!(
-        "0x{}_{}_{}_{}",
-        &raw[0..4],
-        &raw[4..8],
-        &raw[8..12],
-        &raw[12..16]
+        "0x{:04x}_{:04x}_{:04x}_{:04x}",
+        (value >> 48) & 0xffff,
+        (value >> 32) & 0xffff,
+        (value >> 16) & 0xffff,
+        value & 0xffff,
     )
 }

@@ -1,7 +1,10 @@
 //! Rust codegen for Astro
 //! (`crates/nishiki-langs/src/astro/{scope,grammar}.rs`).
 
-use std::{collections::HashSet, path::Path};
+use std::{
+    collections::{BTreeSet, HashSet},
+    path::Path,
+};
 
 use nishiki::unstable::codegen::tables::Tables;
 use serde_json::{Value, json};
@@ -152,8 +155,8 @@ const ASTRO_NESTED_RENAMES: &[(&str, &str)] = &[
 
 /// Generates `astro/scope.rs` and `astro/grammar.rs`.
 pub(super) fn files(root: &Path) -> Result<Vec<File>, Error> {
-    let mut grammar = prepare_astro_json(root)?;
-    let (walker, hides, yields) = build_astro(&mut grammar)?;
+    let grammar = prepare_astro_json(root)?;
+    let (walker, hides, yields) = build_astro(&grammar)?;
     let opts = CompEmitOpts {
         generator: "codegen/src/catalog/astro.rs",
         grammar: "astro",
@@ -184,8 +187,8 @@ pub(super) fn files(root: &Path) -> Result<Vec<File>, Error> {
 
 /// Flattened Astro pattern tables for `blank_runs` and `starts` checks.
 pub(super) fn tables(root: &Path) -> Result<Tables, Error> {
-    let mut grammar = prepare_astro_json(root)?;
-    let (walker, _, _) = build_astro(&mut grammar)?;
+    let grammar = prepare_astro_json(root)?;
+    let (walker, _, _) = build_astro(&grammar)?;
     Ok(walker.to_pattern_tables())
 }
 
@@ -237,7 +240,7 @@ fn verify_events_rule(
         .ok_or_else(|| Error::Shape("astro: missing html attribute[2].begin".to_owned()))?;
     let html_body = html_events
         .rfind("(?!")
-        .map(|pos| &html_events[..pos])
+        .and_then(|pos| html_events.get(..pos))
         .ok_or_else(|| Error::Shape("astro: html events missing lookahead".to_owned()))?;
     if events != format!(r"({html_body})(?![-:\\w])") {
         return Err(Error::Shape(
@@ -310,15 +313,14 @@ fn make_non_capturing(body: &str) -> (String, usize) {
     let mut out = String::with_capacity(body.len() + 2048);
     let mut count = 0_usize;
     let mut i = 0;
-    while i < bytes.len() {
-        if bytes[i] == b'(' && bytes.get(i + 1) != Some(&b'?') {
+    while let Some(&b) = bytes.get(i) {
+        if b == b'(' && bytes.get(i + 1) != Some(&b'?') {
             out.push_str("(?:");
             count += 1;
-            i += 1;
         } else {
-            out.push(char::from(bytes[i]));
-            i += 1;
+            out.push(char::from(b));
         }
+        i += 1;
     }
     (out, count)
 }
@@ -342,7 +344,11 @@ fn edit_tags_lang(repo: &mut serde_json::Map<String, Value>) -> Result<(), Error
         .and_then(|c| c.get("patterns"))
         .and_then(Value::as_array);
     let ok_start = start_pats.is_some_and(|a| {
-        a.len() == 1 && a[0].get("include").and_then(Value::as_str) == Some("#tags-start-node")
+        a.len() == 1
+            && a.first()
+                .and_then(|v| v.get("include"))
+                .and_then(Value::as_str)
+                == Some("#tags-start-node")
     });
     if !ok_start {
         return Err(Error::Shape(
@@ -467,14 +473,13 @@ fn register_astro_bodies(
                 subject: selector.clone(),
                 detail: "missing patterns",
             })?;
-        if forms.len() != 1 {
+        let [node] = forms.as_slice() else {
             return Err(Error::GrammarShape {
                 language: "astro".to_owned(),
                 subject: selector.clone(),
                 detail: "more than one form",
             });
-        }
-        let node = &forms[0];
+        };
         let inc =
             component_patterns::first_pattern_include(node).ok_or_else(|| Error::GrammarShape {
                 language: "astro".to_owned(),
@@ -502,7 +507,7 @@ fn register_astro_bodies(
 }
 
 fn build_astro(
-    grammar: &mut Value,
+    grammar: &Value,
 ) -> Result<(CompWalker<'_>, HashSet<String>, HashSet<String>), Error> {
     let scope_name = grammar
         .get("scopeName")
@@ -547,7 +552,9 @@ fn build_astro(
         }
     }
     let root_slot = walker.push_bare_rule("Root");
-    walker.rules[root_slot].patterns = root_ids;
+    if let Some(root_rule) = walker.rules.get_mut(root_slot) {
+        root_rule.patterns = root_ids;
+    }
 
     let hides: HashSet<String> = walker
         .rules
@@ -555,7 +562,7 @@ fn build_astro(
         .filter(|r| r.raw_names.iter().any(|n| n.starts_with("source.")))
         .map(|r| r.id.clone())
         .collect();
-    let mut inside: HashSet<String> = HashSet::new();
+    let mut inside: BTreeSet<String> = BTreeSet::new();
     let mut queue = vec!["TagsLangScript".to_owned(), "TagsLangStyle".to_owned()];
     while let Some(id) = queue.pop() {
         if !inside.insert(id.clone()) {
@@ -579,8 +586,13 @@ fn build_astro(
         if body_set.contains(id) || hides.contains(id) {
             continue;
         }
-        let slot = walker.rule_index[id];
-        if walker.rules[slot].embed.is_some() && id != "AttributeLiteral" {
+        let Some(&slot) = walker.rule_index.get(id) else {
+            continue;
+        };
+        let Some(rule) = walker.rules.get_mut(slot) else {
+            continue;
+        };
+        if rule.embed.is_some() && id != "AttributeLiteral" {
             return Err(Error::GrammarShape {
                 language: "astro".to_owned(),
                 subject: id.clone(),
@@ -588,9 +600,9 @@ fn build_astro(
             });
         }
         let mut combined = body_ids.clone();
-        combined.extend(walker.rules[slot].patterns.iter().cloned());
-        walker.rules[slot].patterns = combined;
-        if let Some(end_id) = &walker.rules[slot].end {
+        combined.extend(rule.patterns.iter().cloned());
+        rule.patterns = combined;
+        if let Some(end_id) = &rule.end {
             yields.insert(end_id.clone());
         }
     }

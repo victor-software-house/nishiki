@@ -37,7 +37,8 @@ fn resolve_end_halt_expr(
     }
     let end_regex = rule
         .end
-        .map_or_default(|end_idx| tables.patterns[end_idx].regex.as_str());
+        .and_then(|end_idx| tables.patterns.get(end_idx))
+        .map_or("", |pattern| pattern.regex.as_str());
     halts
         .by_rule
         .iter()
@@ -73,21 +74,22 @@ pub(super) fn write_end_halt(
     halts: EmitEndHalt,
 ) -> Result<(), GenerateError> {
     let mut missing: Option<String> = None;
+    let rules: Vec<&Rule> = order
+        .iter()
+        .filter_map(|&idx| tables.rules.get(idx))
+        .collect();
     let arms = build_arms(
         "Self",
-        order,
-        |&idx| tables.rules[idx].id.as_str(),
+        &rules,
+        |rule| rule.id.as_str(),
         |_| None,
-        |_, &idx, buf| {
-            let rule = &tables.rules[idx];
-            match resolve_end_halt_expr(rule, tables, spec, halts) {
-                Ok(expr) => buf.push_str(expr),
-                Err(msg) => {
-                    if missing.is_none() {
-                        missing = Some(msg);
-                    }
-                    buf.push_str(halts.otherwise);
+        |_, rule, buf| match resolve_end_halt_expr(rule, tables, spec, halts) {
+            Ok(expr) => buf.push_str(expr),
+            Err(msg) => {
+                if missing.is_none() {
+                    missing = Some(msg);
                 }
+                buf.push_str(halts.otherwise);
             }
         },
     );
@@ -118,13 +120,17 @@ pub(super) fn write_end_halt_map(
     map: &HashMap<String, String>,
 ) -> Result<(), GenerateError> {
     let mut missing: Option<String> = None;
+    let rules: Vec<&Rule> = order
+        .iter()
+        .filter_map(|&idx| tables.rules.get(idx))
+        .collect();
     let arms = build_arms(
         "Self",
-        order,
-        |&idx| tables.rules[idx].id.as_str(),
+        &rules,
+        |rule| rule.id.as_str(),
         |_| None,
-        |_, &idx, buf| {
-            let id = &tables.rules[idx].id;
+        |_, rule, buf| {
+            let id = &rule.id;
             if let Some(expr) = map.get(id) {
                 buf.push_str(expr);
             } else if missing.is_none() {
@@ -172,7 +178,7 @@ pub(super) fn write_embeds_after_own(
     let after: Vec<&str> = order
         .iter()
         .filter_map(|&idx| {
-            let rule = &tables.rules[idx];
+            let rule = tables.rules.get(idx)?;
             (rule.embeds_after_own && resolve_spec_embed(rule, spec).is_some())
                 .then_some(rule.id.as_str())
         })
@@ -248,9 +254,17 @@ pub(super) fn write_pattern_nested(
         NestedCaptures::Rule | NestedCaptures::RuleAlias => pattern
             .nested
             .iter()
-            .map(|&(group, rule_idx)| (group, format!("Rule::{}", tables.rules[rule_idx].id)))
+            .filter_map(|&(group, rule_idx)| {
+                tables
+                    .rules
+                    .get(rule_idx)
+                    .map(|rule| (group, format!("Rule::{}", rule.id)))
+            })
             .collect(),
-        NestedCaptures::Hand { variants, .. } => pattern
+        NestedCaptures::Hand {
+            variants,
+            collect_child_scopes: _,
+        } => pattern
             .hand_nested
             .iter()
             .filter_map(|hand| {
@@ -270,14 +284,11 @@ pub(super) fn write_pattern_nested(
             let mut combined: Vec<(u8, String)> = pattern
                 .nested
                 .iter()
-                .map(|&(group, rule_idx)| {
-                    (
-                        group,
-                        format!(
-                            "Nested::{rule_variant}(Rule::{})",
-                            tables.rules[rule_idx].id
-                        ),
-                    )
+                .filter_map(|&(group, rule_idx)| {
+                    tables
+                        .rules
+                        .get(rule_idx)
+                        .map(|rule| (group, format!("Nested::{rule_variant}(Rule::{})", rule.id)))
                 })
                 .collect();
             for hand in &pattern.hand_nested {

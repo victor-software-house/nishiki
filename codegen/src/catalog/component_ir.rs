@@ -140,12 +140,14 @@ impl<'a> CompWalker<'a> {
     /// Returns the `CompAct::Begin` target rule ids listed in
     /// `self.rules[slot]`.
     pub(super) fn begin_targets(&self, slot: usize) -> Vec<String> {
-        self.rules[slot]
-            .patterns
+        let Some(rule) = self.rules.get(slot) else {
+            return Vec::new();
+        };
+        rule.patterns
             .iter()
             .filter_map(|pid| {
-                let pslot = self.pattern_index[pid];
-                match &self.patterns[pslot].act {
+                let &pslot = self.pattern_index.get(pid)?;
+                match &self.patterns.get(pslot)?.act {
                     CompAct::Begin(target) => Some(target.clone()),
                     CompAct::Match(_) | CompAct::End | CompAct::While => None,
                 }
@@ -198,8 +200,25 @@ impl<'a> CompWalker<'a> {
         let Some(at) = parts.iter().position(|p| has_dollar_digit(p)) else {
             return Ok(None);
         };
+        let (before_parts, rest_parts) =
+            parts
+                .split_at_checked(at)
+                .ok_or_else(|| Error::BoundsExceeded {
+                    context: self.cfg.language.to_owned(),
+                    what: "dynamic scope position out of bounds",
+                    actual: at,
+                    limit: parts.len(),
+                })?;
+        let (&at_part, after_parts) =
+            rest_parts
+                .split_first()
+                .ok_or_else(|| Error::GrammarShape {
+                    language: self.cfg.language.to_owned(),
+                    subject: name.to_owned(),
+                    detail: "invalid dynamic name",
+                })?;
         let (prefix, group, suffix) =
-            split_dollar_digit(parts[at]).ok_or_else(|| Error::GrammarShape {
+            split_dollar_digit(at_part).ok_or_else(|| Error::GrammarShape {
                 language: self.cfg.language.to_owned(),
                 subject: name.to_owned(),
                 detail: "invalid dynamic name",
@@ -210,7 +229,7 @@ impl<'a> CompWalker<'a> {
                 subject: name.to_owned(),
                 detail: "two groups in dynamic name",
             })
-        } else if parts[at + 1..].iter().any(|p| has_dollar_digit(p)) {
+        } else if after_parts.iter().any(|p| has_dollar_digit(p)) {
             Err(Error::GrammarShape {
                 language: self.cfg.language.to_owned(),
                 subject: name.to_owned(),
@@ -220,11 +239,11 @@ impl<'a> CompWalker<'a> {
             Ok(())
         }?;
         let mut before = Vec::new();
-        for &part in &parts[..at] {
+        for &part in before_parts {
             before.push(CompScope::Fixed(self.scope(part)?));
         }
         let mut after = Vec::new();
-        for &part in &parts[at + 1..] {
+        for &part in after_parts {
             after.push(CompScope::Fixed(self.scope(part)?));
         }
         Ok(Some(DynamicName {
@@ -293,22 +312,25 @@ impl<'a> CompWalker<'a> {
         patterns: &[Value],
         context: &str,
     ) -> Result<String, Error> {
-        let only_inc = (patterns.len() == 1)
-            .then(|| patterns[0].get("include").and_then(Value::as_str))
-            .flatten();
-        let key = match only_inc {
-            Some(inc) => inc.to_owned(),
-            None => patterns
-                .iter()
-                .map(|p| {
-                    p.get("match")
-                        .or_else(|| p.get("include"))
-                        .and_then(Value::as_str)
-                        .unwrap_or("?")
-                })
-                .collect::<Vec<_>>()
-                .join(" | "),
+        let only_inc = match patterns {
+            [only] => only.get("include").and_then(Value::as_str),
+            _ => None,
         };
+        let key = only_inc.map_or_else(
+            || {
+                patterns
+                    .iter()
+                    .map(|p| {
+                        p.get("match")
+                            .or_else(|| p.get("include"))
+                            .and_then(Value::as_str)
+                            .unwrap_or("?")
+                    })
+                    .collect::<Vec<_>>()
+                    .join(" | ")
+            },
+            str::to_owned,
+        );
         if let Some(known) = self.nested_names.get(&key) {
             return Ok(known.clone());
         }
@@ -318,13 +340,10 @@ impl<'a> CompWalker<'a> {
                 .iter()
                 .find_map(|&(k, v)| (k == inc).then_some(v))
         });
-        let raw_name = if let Some(inc) = only_inc.and_then(|s| s.strip_prefix('#')) {
-            format!("Nested{}", pascal_key(inc))
-        } else if let Some(def) = deferred {
-            def.to_owned()
-        } else {
-            format!("Nested{context}Group{group}")
-        };
+        let raw_name = only_inc.and_then(|s| s.strip_prefix('#')).map_or_else(
+            || deferred.map_or_else(|| format!("Nested{context}Group{group}"), str::to_owned),
+            |inc| format!("Nested{}", pascal_key(inc)),
+        );
         let name = self
             .cfg
             .nested_renames
@@ -350,7 +369,9 @@ impl<'a> CompWalker<'a> {
                 }
             }
         }
-        self.rules[rule_slot].patterns = pat_ids;
+        if let Some(rule) = self.rules.get_mut(rule_slot) {
+            rule.patterns = pat_ids;
+        }
         Ok(name)
     }
 
@@ -386,7 +407,9 @@ impl<'a> CompWalker<'a> {
             .or_else(|| node.get("begin"))
             .and_then(Value::as_str);
         if let Some(&slot) = self.pattern_index.get(id) {
-            if Some(self.patterns[slot].regex.as_str()) == regex_opt {
+            if let Some(pat) = self.patterns.get(slot)
+                && Some(pat.regex.as_str()) == regex_opt
+            {
                 Ok(id.to_owned())
             } else {
                 Err(Error::GrammarShape {
@@ -486,14 +509,24 @@ impl<'a> CompWalker<'a> {
             .map(str::to_owned)
             .collect();
         let slot = self.push_bare_rule(id);
-        self.rules[slot].name = rule_name;
-        self.rules[slot].dynamic = dynamic;
-        self.rules[slot].content = content;
-        self.rules[slot].raw_names = raw_names;
-        self.rules[slot].end = is_end.then_some(close_id.clone());
-        self.rules[slot].while_pat = (!is_end).then_some(close_id);
-        self.rules[slot].end_backref = end_backref;
-        self.rules[slot].backref = backref;
+        let rules_len = self.rules.len();
+        let rule = self
+            .rules
+            .get_mut(slot)
+            .ok_or_else(|| Error::BoundsExceeded {
+                context: self.cfg.language.to_owned(),
+                what: "rule slot out of bounds",
+                actual: slot,
+                limit: rules_len,
+            })?;
+        rule.name = rule_name;
+        rule.dynamic = dynamic;
+        rule.content = content;
+        rule.raw_names = raw_names;
+        rule.end = is_end.then_some(close_id.clone());
+        rule.while_pat = (!is_end).then_some(close_id);
+        rule.end_backref = end_backref;
+        rule.backref = backref;
 
         let inner = node
             .get("patterns")
@@ -535,8 +568,18 @@ impl<'a> CompWalker<'a> {
                 }
             }
         }
-        self.rules[slot].embed = embed;
-        self.rules[slot].patterns = pat_ids;
+        let rules_len = self.rules.len();
+        let rule = self
+            .rules
+            .get_mut(slot)
+            .ok_or_else(|| Error::BoundsExceeded {
+                context: self.cfg.language.to_owned(),
+                what: "rule slot out of bounds",
+                actual: slot,
+                limit: rules_len,
+            })?;
+        rule.embed = embed;
+        rule.patterns = pat_ids;
         Ok(())
     }
 

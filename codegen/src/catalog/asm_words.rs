@@ -203,7 +203,10 @@ fn write_spellings_section(out: &mut String, merged: &[(String, Vec<usize>)]) {
         "pub(super) const SPELLING_OWNERS: [u8; {}] = [",
         merged.len()
     );
-    let owners: Vec<usize> = merged.iter().map(|(_, list)| list[0]).collect();
+    let owners: Vec<usize> = merged
+        .iter()
+        .filter_map(|(_, list)| list.first().copied())
+        .collect();
     pack_tokens(out, "    ", 100, owners.iter().map(|v| format!("{v},")));
     out.push_str(indoc! {r#"
         ];
@@ -330,20 +333,21 @@ fn rewrite_exact_counts(body: &str) -> String {
     let bytes = body.as_bytes();
     let mut out = String::with_capacity(body.len() + 8);
     let mut i = 0;
-    while i < bytes.len() {
-        if bytes[i] == b'{' {
-            let digits = bytes[i + 1..]
-                .iter()
-                .take_while(|&&b| b.is_ascii_digit())
-                .count();
-            if digits > 0 && bytes.get(i + 1 + digits) == Some(&b'}') {
-                let num = &body[i + 1..i + 1 + digits];
+    while let Some(&b) = bytes.get(i) {
+        if b == b'{'
+            && let Some(after) = bytes.get(i + 1..)
+        {
+            let digits = after.iter().take_while(|&&c| c.is_ascii_digit()).count();
+            if digits > 0
+                && after.get(digits) == Some(&b'}')
+                && let Some(num) = body.get(i + 1..i + 1 + digits)
+            {
                 let _ = write!(out, "{{{num},{num}}}");
                 i += digits + 2;
                 continue;
             }
         }
-        out.push(char::from(bytes[i]));
+        out.push(char::from(b));
         i += 1;
     }
     out
@@ -415,15 +419,15 @@ fn support_list(regex: &str) -> Result<Option<(&'static str, Vec<String>)>, Erro
 fn is_support_word_body(body: &str) -> bool {
     let bytes = body.as_bytes();
     let mut i = 0;
-    while i < bytes.len() {
-        if bytes[i] == b'\\' {
+    while let Some(&b) = bytes.get(i) {
+        if b == b'\\' {
             if bytes.get(i + 1) != Some(&b'?') {
                 return false;
             }
             i += 2;
-        } else if bytes[i].is_ascii_alphanumeric()
+        } else if b.is_ascii_alphanumeric()
             || matches!(
-                bytes[i],
+                b,
                 b'_' | b'|' | b'(' | b')' | b'?' | b':' | b'[' | b']' | b'-'
             )
         {

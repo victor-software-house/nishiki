@@ -194,8 +194,8 @@ pub(super) fn lex_ruby(
 
 /// Without the ERB feature no ERB document is lexed, so no code is open.
 #[cfg(not(feature = "lang-erb"))]
-pub(super) fn ruby_start(_arena: &mut Arena, _base: u32) -> u32 {
-    unreachable!("ERB code opens only in an ERB document")
+pub(super) fn ruby_start(_arena: &mut Arena, base: u32) -> u32 {
+    base
 }
 
 /// Without the ERB feature no ERB document is lexed, so no code is open.
@@ -203,8 +203,8 @@ pub(super) fn ruby_start(_arena: &mut Arena, _base: u32) -> u32 {
 pub(super) fn lex_ruby(
     _cx: &mut Context<'_>,
     _line: Line<'_>,
-    _state: u32,
+    state: u32,
     _halt: &dyn Halt,
 ) -> (Finished, Option<Stopped>) {
-    unreachable!("ERB code opens only in an ERB document")
+    (Finished::unspent(state), None)
 }

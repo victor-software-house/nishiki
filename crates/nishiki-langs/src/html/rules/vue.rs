@@ -28,6 +28,7 @@ impl Lexer<'_> {
     #[cfg(not(feature = "lang-vue"))]
     #[expect(
         clippy::unused_self,
+        clippy::needless_pass_by_ref_mut,
         reason = "it takes `self` as the Vue build's method does, so the call sites need no cfg"
     )]
     pub(super) fn vue_name_stack(&mut self, base: u32, _rule: Rule, _carried: u32) -> u32 {
@@ -104,6 +105,7 @@ impl Lexer<'_> {
     #[cfg(not(feature = "lang-vue"))]
     #[expect(
         clippy::unused_self,
+        clippy::needless_pass_by_ref_mut,
         reason = "it takes `self` as the Vue build's method does, so the call sites need no cfg"
     )]
     pub(super) fn vue_content_stack(&mut self, name: u32, _rule: Rule, _carried: u32) -> u32 {
@@ -128,6 +130,7 @@ impl Lexer<'_> {
     #[cfg(not(feature = "lang-vue"))]
     #[expect(
         clippy::unused_self,
+        clippy::needless_pass_by_ref_mut,
         reason = "it takes `self` as the Vue build's method does, so the call sites need no cfg"
     )]
     pub(super) fn vue_end_captures(&mut self, _top: &Frame, _hit: &Hit) {}

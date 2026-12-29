@@ -91,12 +91,12 @@ impl Writer {
                 }
                 Ok(runs)
             }
-            Node::Group { node, .. } => self.behind(node),
+            Node::Group { node, index: _ } => self.behind(node),
             Node::Repeat {
                 node,
                 min,
                 max: Some(max),
-                ..
+                greediness: _,
             } if min == max => {
                 let one = self.behind(node)?;
                 let mut runs = vec![Vec::new()];
@@ -106,10 +106,19 @@ impl Writer {
                 Ok(runs)
             }
             Node::Char(_)
-            | Node::Any { .. }
+            | Node::Any { newline: _ }
             | Node::Class(_)
-            | Node::Repeat { .. }
-            | Node::Lookaround { .. }
+            | Node::Repeat {
+                node: _,
+                min: _,
+                max: _,
+                greediness: _,
+            }
+            | Node::Lookaround {
+                ahead: _,
+                negative: _,
+                node: _,
+            }
             | Node::Atomic(_)
             | Node::BackReference(..)
             | Node::NamedBackReference(..)

@@ -68,13 +68,13 @@ pub(super) fn tables(root: &Path) -> Result<Tables, Error> {
 
 /// Parses `part` as a dynamic `$N` scope or a fixed scope name.
 fn parse_cpp_scope(part: &str) -> CppScope<'_> {
-    if let Some(pos) = part.find('$') {
-        let rest = &part[pos + 1..];
+    if let Some((before, rest)) = part.split_once('$') {
         let digits = rest.bytes().take_while(u8::is_ascii_digit).count();
         if digits > 0
-            && let Ok(group) = rest[..digits].parse::<u8>()
+            && let Some((digits_str, after)) = rest.split_at_checked(digits)
+            && let Ok(group) = digits_str.parse::<u8>()
         {
-            return CppScope::Group(&part[..pos], group, &rest[digits..]);
+            return CppScope::Group(before, group, after);
         }
     }
     CppScope::Fixed(part)
@@ -252,7 +252,7 @@ fn write_rules_section(
     // Rules that can be open across lines (those with an end) come first so
     // their indices fit the low 9 bits of a frame's rule code.
     let mut order: Vec<usize> = (0..tables.rules.len()).collect();
-    order.sort_by_key(|&idx| tables.rules[idx].end.is_none());
+    order.sort_by_key(|&idx| tables.rules.get(idx).is_none_or(|r| r.end.is_none()));
     out.push_str(indoc!(
         r"
             /// A rule of the grammar.
@@ -263,8 +263,8 @@ fn write_rules_section(
             pub(crate) enum Rule {
         "
     ));
-    for &idx in &order {
-        let _ = writeln!(out, "    {},", tables.rules[idx].id);
+    for rule in order.iter().filter_map(|&idx| tables.rules.get(idx)) {
+        let _ = writeln!(out, "    {},", rule.id);
     }
     out.push_str(indoc! {"
         }
@@ -273,8 +273,8 @@ fn write_rules_section(
             /// Every rule, in code order.
     "});
     let _ = writeln!(out, "    pub(crate) const ALL: [Self; {}] = [", order.len());
-    for &idx in &order {
-        let _ = writeln!(out, "        Self::{},", tables.rules[idx].id);
+    for rule in order.iter().filter_map(|&idx| tables.rules.get(idx)) {
+        let _ = writeln!(out, "        Self::{},", rule.id);
     }
     let _ = writeln!(out, "    ];\n");
     write_rule_definition_method(out, &order, tables, |buf, rule| {
@@ -390,7 +390,10 @@ fn write_pattern_def(
     } else {
         buf.push_str("                nested: &[\n");
         for &(group, rule_idx) in &pattern.nested {
-            let rule_id = &tables.rules[rule_idx].id;
+            let Some(rule) = tables.rules.get(rule_idx) else {
+                continue;
+            };
+            let rule_id = &rule.id;
             let names = caps_by_group.get(&group).copied().unwrap_or(&[]);
             let mut inline_sc = String::new();
             write_sc_list(&mut inline_sc, names, scopes);
@@ -444,7 +447,10 @@ fn write_sc_list(buf: &mut String, names: &[String], scopes: &HashMap<&str, Stri
     let formatted: Vec<String> = names
         .iter()
         .map(|name| match parse_cpp_scope(name) {
-            CppScope::Fixed(fixed) => format!("Sc::S(S::{})", scopes[fixed]),
+            CppScope::Fixed(fixed) => {
+                let ident = scopes.get(fixed).map_or("", String::as_str);
+                format!("Sc::S(S::{ident})")
+            }
             CppScope::Group(prefix, group, suffix) => {
                 format!("Sc::Group({prefix:?}, {group}, {suffix:?})")
             }

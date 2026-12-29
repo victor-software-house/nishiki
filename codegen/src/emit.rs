@@ -238,8 +238,14 @@ pub(super) fn resolve_embed<'a>(rule: &Rule, embeds: &'a [EmbedSpec]) -> Option<
 pub(super) fn resolve_spec_embed<'a>(rule: &Rule, spec: &'a EmitSpec) -> Option<&'a EmbedSpec> {
     let (entries, transitive) = match spec.embeds {
         Embeds::None => return None,
-        Embeds::Direct { entries, .. } => (entries, false),
-        Embeds::Transitive { entries, .. } => (entries, true),
+        Embeds::Direct {
+            entries,
+            after_own: _,
+        } => (entries, false),
+        Embeds::Transitive {
+            entries,
+            after_own: _,
+        } => (entries, true),
     };
     if let Some(direct) = resolve_embed(rule, entries) {
         return Some(direct);
@@ -254,9 +260,13 @@ pub(super) fn resolve_spec_embed<'a>(rule: &Rule, spec: &'a EmitSpec) -> Option<
 /// hand captures.
 fn validate_hand_nested(tables: &Tables, spec: &EmitSpec) -> Result<(), GenerateError> {
     let variants = match spec.nested {
-        NestedCaptures::Hand { variants, .. } => variants,
+        NestedCaptures::Hand {
+            variants,
+            collect_child_scopes: _,
+        } => variants,
         NestedCaptures::RuleOrIncluded {
-            included_variants, ..
+            included_variants,
+            nested_enum: _,
         } => included_variants,
         NestedCaptures::Omitted
         | NestedCaptures::Empty
@@ -311,10 +321,8 @@ fn collect_backrefs(tables: &Tables, spec: &EmitSpec) -> Result<Vec<Option<u8>>,
             if rule.end.is_some() && resolve_spec_embed(rule, spec).is_some() {
                 return Ok(None);
             }
-            match rule.end {
-                Some(end_idx) if tables.patterns[end_idx].act == Act::End => {
-                    end_backref(&tables.patterns[end_idx].regex, &rule.id)
-                }
+            match rule.end.and_then(|end_idx| tables.patterns.get(end_idx)) {
+                Some(pattern) if pattern.act == Act::End => end_backref(&pattern.regex, &rule.id),
                 _ => Ok(None),
             }
         })
@@ -324,24 +332,21 @@ fn collect_backrefs(tables: &Tables, spec: &EmitSpec) -> Result<Vec<Option<u8>>,
 /// Returns the single `\1`..`\9` backreference in `regex`, or fails when more
 /// than one distinct group is referenced.
 pub(crate) fn end_backref(regex: &str, id: &str) -> Result<Option<u8>, GenerateError> {
-    let bytes = regex.as_bytes();
     let mut found: Option<u8> = None;
-    let mut i = 0;
-    while i + 1 < bytes.len() {
-        if bytes[i] == b'\\' {
-            if (b'1'..=b'9').contains(&bytes[i + 1]) {
-                let group = bytes[i + 1] - b'0';
-                match found {
-                    None => found = Some(group),
-                    Some(prev) if prev == group => {}
-                    Some(_) => {
-                        return Err(GenerateError::MultipleBackrefs { id: id.to_owned() });
-                    }
+    let mut bytes = regex.bytes();
+    while let Some(b) = bytes.next() {
+        if b == b'\\'
+            && let Some(next) = bytes.next()
+            && (b'1'..=b'9').contains(&next)
+        {
+            let group = next - b'0';
+            match found {
+                None => found = Some(group),
+                Some(prev) if prev == group => {}
+                Some(_) => {
+                    return Err(GenerateError::MultipleBackrefs { id: id.to_owned() });
                 }
             }
-            i += 2;
-        } else {
-            i += 1;
         }
     }
     Ok(found)
@@ -394,7 +399,10 @@ fn write_grammar_header(
                 "
             ));
         }
-        NestedCaptures::Hand { variants, .. } => {
+        NestedCaptures::Hand {
+            variants,
+            collect_child_scopes: _,
+        } => {
             out.push_str(indoc!(
                 r"
                     /// The patterns a capture group is tokenized with.
@@ -408,7 +416,10 @@ fn write_grammar_header(
             }
             close_block(out);
         }
-        NestedCaptures::RuleOrIncluded { nested_enum, .. } => {
+        NestedCaptures::RuleOrIncluded {
+            nested_enum,
+            included_variants: _,
+        } => {
             render_template(out, &nested_enum, "nested_enum")?;
             out.push('\n');
         }

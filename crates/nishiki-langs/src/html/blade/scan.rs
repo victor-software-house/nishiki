@@ -244,8 +244,8 @@ pub(in crate::html) fn lex_php(
 
 /// Without the Blade feature no Blade document is lexed, so no PHP is open.
 #[cfg(not(feature = "lang-blade"))]
-pub(in crate::html) fn php_start(_arena: &mut Arena, _base: u32) -> u32 {
-    unreachable!("Blade's PHP opens only in a Blade document")
+pub(in crate::html) fn php_start(_arena: &mut Arena, base: u32) -> u32 {
+    base
 }
 
 /// Without the Blade feature no Blade document is lexed, so no PHP is open.
@@ -253,8 +253,8 @@ pub(in crate::html) fn php_start(_arena: &mut Arena, _base: u32) -> u32 {
 pub(in crate::html) fn lex_php(
     _cx: &mut Context<'_>,
     _line: Line<'_>,
-    _state: u32,
+    state: u32,
     _halts: Halts<'_>,
 ) -> (Finished, Option<Stopped>) {
-    unreachable!("Blade's PHP opens only in a Blade document")
+    (Finished::unspent(state), None)
 }

@@ -134,13 +134,13 @@ fn svelte_script(host_scope: &str, language: Language) -> Option<SvelteScript> {
     if host_scope != "source.svelte" {
         return None;
     }
-    match language {
+    match language.id() {
         #[cfg(feature = "lang-typescript")]
-        Language::TypeScript => Some(SvelteScript::TypeScript(Dialect::TypeScript)),
+        "typescript" => Some(SvelteScript::TypeScript(Dialect::TypeScript)),
         #[cfg(feature = "lang-javascript")]
-        Language::JavaScript => Some(SvelteScript::TypeScript(Dialect::JavaScript)),
+        "javascript" => Some(SvelteScript::TypeScript(Dialect::JavaScript)),
         #[cfg(feature = "lang-coffee")]
-        Language::CoffeeScript => Some(SvelteScript::CoffeeScript),
+        "coffee" => Some(SvelteScript::CoffeeScript),
         _ => None,
     }
 }

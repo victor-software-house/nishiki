@@ -92,10 +92,22 @@ fn collect_merged_patterns<'a>(
         .len()
         .checked_sub(merged_root.patterns.len().saturating_sub(1))
         .ok_or_else(|| Error::Shape("asm: merged root grew past unmerged root".to_owned()))?;
-    Ok(unmerged_root.patterns[..count]
+    unmerged_root
+        .patterns
         .iter()
-        .map(|&idx| &unmerged.patterns[idx])
-        .collect())
+        .take(count)
+        .map(|&idx| {
+            unmerged
+                .patterns
+                .get(idx)
+                .ok_or_else(|| Error::BoundsExceeded {
+                    context: "asm".to_owned(),
+                    what: "unmerged pattern index out of bounds",
+                    actual: idx,
+                    limit: unmerged.patterns.len(),
+                })
+        })
+        .collect()
 }
 
 /// Derives an ASM scope identifier (drops `.x86_64`, appends `Part` for
@@ -115,10 +127,8 @@ fn asm_scope_ident(name: &str) -> String {
         );
         segment += 1;
     }
-    let bytes = out.as_bytes();
-    if bytes.len() >= 2
-        && bytes[bytes.len() - 1] == b'S'
-        && bytes[bytes.len() - 2].is_ascii_lowercase()
+    if let [.., prev, b'S'] = out.as_bytes()
+        && prev.is_ascii_lowercase()
     {
         out.push_str("Part");
     }
@@ -226,8 +236,8 @@ fn write_rules_section(
             pub(crate) enum Rule {
         "
     ));
-    for &idx in &order {
-        let _ = writeln!(out, "    {},", tables.rules[idx].id);
+    for rule in order.iter().filter_map(|&idx| tables.rules.get(idx)) {
+        let _ = writeln!(out, "    {},", rule.id);
     }
     out.push_str(indoc! {"
         }
@@ -236,8 +246,8 @@ fn write_rules_section(
             /// Every rule, in code order.
     "});
     let _ = writeln!(out, "    pub(crate) const ALL: [Self; {}] = [", order.len());
-    for &idx in &order {
-        let _ = writeln!(out, "        Self::{},", tables.rules[idx].id);
+    for rule in order.iter().filter_map(|&idx| tables.rules.get(idx)) {
+        let _ = writeln!(out, "        Self::{},", rule.id);
     }
     let _ = writeln!(out, "    ];\n");
     write_rule_definition_method(out, &order, tables, |buf, rule| {

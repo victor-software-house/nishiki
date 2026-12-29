@@ -371,5 +371,6 @@ fn optional_group_split_refuses_numbered_backreferences() {
         capture_names: CaptureNames::SplitsOptionalGroup,
         ..PLAIN
     };
-    assert!(tables(&json.to_string(), &splits).is_err());
+    let err = tables(&json.to_string(), &splits).unwrap_err();
+    assert!(matches!(err, super::Failure::Generate(_)), "{err:?}");
 }
