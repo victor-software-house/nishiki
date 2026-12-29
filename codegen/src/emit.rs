@@ -325,7 +325,7 @@ fn collect_backrefs(tables: &Tables, spec: &EmitSpec) -> Result<Vec<Option<u8>>,
                 Some(pattern) if pattern.act == Act::End => {
                     match end_backref(&pattern.regex, &rule.id) {
                         Ok(group) => Ok(group),
-                        Err(GenerateError::MultipleBackrefs { .. }) => Ok(Some(0)),
+                        Err(GenerateError::MultipleBackrefs { id: _ }) => Ok(Some(0)),
                         Err(err) => Err(err),
                     }
                 }
