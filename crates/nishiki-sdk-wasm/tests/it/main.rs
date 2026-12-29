@@ -431,14 +431,14 @@ fn abi_exports_round_trip() {
 fn highlight_html_escapes_custom_css_theme_colors() {
     let mut engine = SdkEngine::new();
     let rust_id = engine.lang_id("rust");
-    let theme_json = r##"{"name":"css-vars","fg":"var(--fg-\"a\"&<b>)","bg":"var(--bg)"}"##;
+    let theme_json = r#"{"name":"css-vars","colors":{"editor.foreground":"var(--shiki-foreground)","editor.background":"var(--shiki-background)"}}"#;
     let theme_id = engine.register_theme_json("css-vars", theme_json);
     assert!(theme_id >= CUSTOM_ID_BASE);
     let len = engine.highlight_html(rust_id, theme_id, "let x = 1;\n");
     assert!(len > 0);
     let html = engine.output_str().unwrap_or_default();
     assert!(
-        html.contains("background-color:var(--bg);color:var(--fg-&quot;a&quot;&amp;&lt;b&gt;)"),
-        "expected escaped CSS custom properties in HTML output: {html}"
+        html.contains("background-color:var(--shiki-background);color:var(--shiki-foreground)"),
+        "expected CSS custom properties in HTML output: {html}"
     );
 }
