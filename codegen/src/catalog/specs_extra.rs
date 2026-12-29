@@ -10,9 +10,9 @@ use crate::{
         RuleOrder, ScopeFormat, ScopeNaming, template::NestedEnumTemplate,
     },
     languages::{
-        cmake::CMAKE, css::CSS, cue::CUE, haml::HAML, haskell::HASKELL, hlsl::HLSL, kotlin::KOTLIN,
-        mermaid::MERMAID, nix::NIX, nushell::NUSHELL, pascal::PASCAL, perl::PERL, postcss::POSTCSS,
-        scss::SCSS, shaderlab::SHADERLAB, swift::SWIFT, zig::ZIG,
+        cmake::CMAKE, css::CSS, cue::CUE, dotenv::DOTENV, haml::HAML, haskell::HASKELL, hlsl::HLSL,
+        kotlin::KOTLIN, mermaid::MERMAID, nix::NIX, nushell::NUSHELL, pascal::PASCAL, perl::PERL,
+        postcss::POSTCSS, scss::SCSS, shaderlab::SHADERLAB, swift::SWIFT, zig::ZIG,
     },
 };
 
@@ -295,6 +295,20 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
             suffix: "cue",
             carried_state: true,
             pattern_all: Some(JSON_PROBE_CFG),
+            ..BASE_EMIT
+        },
+    },
+    Shipped {
+        tables: DOTENV,
+        emit: EmitSpec {
+            language: "dotenv",
+            grammar: "dotenv",
+            engine: "Dotenv",
+            table: "DOTENV",
+            suffix: "dotenv",
+            carried_state: true,
+            pattern_all: Some(JSON_PROBE_CFG),
+            nested: NestedCaptures::RuleAlias,
             ..BASE_EMIT
         },
     },

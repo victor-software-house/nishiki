@@ -312,6 +312,23 @@ macro_rules! rows_a_g {
         module: dockerfile,
         inlined: true,
     }
+    /// Dotenv, with the scopes of Shiki's `dotenv` grammar.
+    ///
+    /// # Behaviour kept from Shiki
+    ///
+    /// - Top-level comment lines carry the line feed when one is present,
+    ///   as in Shiki.
+    /// - Double-quoted strings, single-quoted strings and `${…}`
+    ///   interpolations are greedy across the line.
+    /// - `\w` and `\s` for non-ASCII characters come from the table measured
+    ///   for JSON (`oracle/classes.ts`).
+    Dotenv {
+        feature: "lang-dotenv",
+        names: ["dotenv", "env"],
+        scope: "source.dotenv",
+        module: dotenv,
+        reads_line_feed: true,
+    }
     /// Elixir, with the scopes of Shiki's `elixir` grammar. HTML in its `~H`
     /// and `~L` sigils goes to HTML's lexer.
     ///

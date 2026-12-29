@@ -127,6 +127,16 @@ impl super::WideSpaceLookbehind for Dart {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
+#[cfg(feature = "lang-dotenv")]
+pub(crate) const DOTENV: bool = false;
+
+#[cfg(feature = "lang-dotenv")]
+use crate::dotenv::engine::Dotenv;
+#[cfg(feature = "lang-dotenv")]
+impl super::WideSpaceLookbehind for Dotenv {
+    const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
+}
+
 #[cfg(feature = "lang-elixir")]
 pub(crate) const ELIXIR: bool = false;
 

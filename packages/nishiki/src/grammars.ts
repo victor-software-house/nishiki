@@ -17,7 +17,7 @@ export interface CustomGrammarRegistration {
   readonly grammar: string | Record<string, unknown>;
 }
 
-/** All 75 compiled built-in language IDs in alphabetical order. */
+/** All 76 compiled built-in language IDs in alphabetical order. */
 export const COMPILED_LANGUAGES = [
   "asm",
   "astro",
@@ -34,6 +34,7 @@ export const COMPILED_LANGUAGES = [
   "dart",
   "diff",
   "docker",
+  "dotenv",
   "elixir",
   "erb",
   "gdscript",
@@ -103,6 +104,7 @@ const COMPILED_LANGUAGE_SET = new Set<string>(COMPILED_LANGUAGES);
 
 const LEGACY_LANGUAGE_ALIASES = new Map<string, CompiledLanguageName>([
   ["dockerfile", "docker"],
+  ["env", "dotenv"],
   ["shell", "shellscript"],
 ]);
 

@@ -137,6 +137,7 @@ const codegenGrammars = [
   "c",
   "cmake",
   "cue",
+  "dotenv",
   "hack",
   "haskell",
   "hlsl",

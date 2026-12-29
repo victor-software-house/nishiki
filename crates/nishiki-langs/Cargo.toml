@@ -41,6 +41,7 @@ all = [
   "lang-dart",
   "lang-diff",
   "lang-dockerfile",
+  "lang-dotenv",
   "lang-elixir",
   "lang-erb",
   "lang-gdscript",
@@ -274,6 +275,13 @@ lang-dockerfile = [
   "_utf8",
   "_frame-rules",
   "_test-rows",
+]
+lang-dotenv = [
+  "_hand-lexers",
+  "_scope-table",
+  "_rule-tables",
+  "_classes",
+  "_test-leaves",
 ]
 lang-elixir = [
   "_hand-lexers",

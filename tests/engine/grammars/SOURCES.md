@@ -25,6 +25,7 @@ The grammars are test data: `Cargo.toml` leaves `tests/` out of the published cr
 | `dart` | [microsoft/vscode at af600487b1e94374d9f48f57cbf2cad24656b07f][dart-source] | [BSD-3-Clause][dart-licence] |
 | `diff` | [microsoft/vscode at 4549bd26c7b799284e0ebd8dc1e0310e6a8707a1][diff-source] | [TextMate bundle licence][diff-licence] |
 | `docker` | [microsoft/vscode at 8270a86019db7551da42b71d15c6080a414d8c81][docker-source] | [Apache-2.0][docker-licence] |
+| `dotenv` | [dotenv-org/dotenv-vscode at 3b4caf3398b3958b5fef8ef723c332eb1f30dfbb][dotenv-source] | [MIT][dotenv-licence] |
 | `elixir` | [elixir-editors/elixir-tmbundle at 43c8cd957d5ac6e1abbd8730fc7a08c81a6e76c9][elixir-source] | [Apache-2.0][elixir-licence] |
 | `erlang` | [erlang-ls/grammar at fe898becd3004bcb4947ab50d6b6b830fbfb9228][erlang-source] | [Apache-2.0][erlang-licence] |
 | `fsharp` | [microsoft/vscode at e6cffb21362b6d7addb977ff7db14f0681228780][fsharp-source] | [MIT][fsharp-licence] |
@@ -138,6 +139,8 @@ The grammars are test data: `Cargo.toml` leaves `tests/` out of the published cr
 [diff-licence]: https://github.com/textmate/diff.tmbundle/blob/HEAD/README.mdown
 [docker-source]: https://github.com/microsoft/vscode/tree/8270a86019db7551da42b71d15c6080a414d8c81
 [docker-licence]: https://github.com/moby/moby/blob/HEAD/LICENSE
+[dotenv-source]: https://github.com/dotenv-org/dotenv-vscode/tree/3b4caf3398b3958b5fef8ef723c332eb1f30dfbb
+[dotenv-licence]: https://github.com/dotenv-org/dotenv-vscode/blob/3b4caf3398b3958b5fef8ef723c332eb1f30dfbb/LICENSE
 [elixir-source]: https://github.com/elixir-editors/elixir-tmbundle/tree/43c8cd957d5ac6e1abbd8730fc7a08c81a6e76c9
 [elixir-licence]: https://github.com/elixir-editors/elixir-tmbundle/blob/43c8cd957d5ac6e1abbd8730fc7a08c81a6e76c9/LICENSE
 [erlang-source]: https://github.com/erlang-ls/grammar/tree/fe898becd3004bcb4947ab50d6b6b830fbfb9228

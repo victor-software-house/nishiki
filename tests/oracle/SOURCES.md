@@ -175,6 +175,7 @@ The fixtures are test data: `Cargo.toml` leaves `tests/` out of the published cr
 | `docker/prometheus` | [`Dockerfile`][prometheus-docker] in prometheus/prometheus | [Apache-2.0][prometheus-make-licence] |
 | `docker/python-slim-bookworm` | [`3.13/slim-bookworm/Dockerfile`][python-docker] in docker-library/python | [MIT][python-docker-licence] |
 | `docker/sample` | [`samples/docker.sample`][docker-sample] in shikijs/textmate-grammars-themes | [MIT][shiki-samples-licence] |
+| `dotenv/coverage` | `oracle/inputs/dotenv-coverage.env`, written for nishiki | MIT or Apache-2.0, as nishiki |
 | `elixir/coverage` | `oracle/inputs/elixir-coverage.ex`, written for nishiki | MIT or Apache-2.0, as nishiki |
 | `elixir/elixir-keyword` | [`lib/elixir/lib/keyword.ex`][elixir-keyword] in elixir-lang/elixir | [Apache-2.0][elixir-lang-licence] |
 | `elixir/elixir-map-set` | [`lib/elixir/lib/map_set.ex`][elixir-map-set] in elixir-lang/elixir | [Apache-2.0][elixir-lang-licence] |

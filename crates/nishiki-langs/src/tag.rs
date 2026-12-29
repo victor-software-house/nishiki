@@ -103,6 +103,9 @@ tags! {
     /// Dockerfiles.
     #[cfg(feature = "lang-dockerfile")]
     DOCKERFILE = 0x2000,
+    /// Dotenv.
+    #[cfg(feature = "lang-dotenv")]
+    DOTENV = 0x5700,
     /// Elixir.
     #[cfg(feature = "lang-elixir")]
     ELIXIR = 0x4300,

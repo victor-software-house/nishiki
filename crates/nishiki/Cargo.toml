@@ -42,6 +42,7 @@ all = [
   "lang-dart",
   "lang-diff",
   "lang-dockerfile",
+  "lang-dotenv",
   "lang-elixir",
   "lang-erb",
   "lang-gdscript",
@@ -193,6 +194,7 @@ lang-cue = ["nishiki-langs/lang-cue", "_rule-engine"]
 lang-dart = ["nishiki-langs/lang-dart", "_rule-engine"]
 lang-diff = ["nishiki-langs/lang-diff"]
 lang-dockerfile = ["nishiki-langs/lang-dockerfile"]
+lang-dotenv = ["nishiki-langs/lang-dotenv", "_rule-engine"]
 lang-elixir = ["nishiki-langs/lang-elixir", "_embedding"]
 lang-erb = ["nishiki-langs/lang-erb", "lang-html", "lang-ruby", "_embedding"]
 lang-gdscript = ["nishiki-langs/lang-gdscript", "_rule-engine"]

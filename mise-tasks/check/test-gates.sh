@@ -68,6 +68,8 @@ run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features json,lang-cue
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
+  --features json,lang-dotenv
+run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features json,lang-hack
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features json,lang-haml

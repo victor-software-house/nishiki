@@ -26,6 +26,7 @@ import cueCoverage from "./inputs/cue-coverage.cue" with { type: "text" };
 import dartCoverage from "./inputs/dart-coverage.dart" with { type: "text" };
 import diffCoverage from "./inputs/diff-coverage.diff" with { type: "text" };
 import dockerCoverage from "./inputs/docker-coverage.dockerfile" with { type: "text" };
+import dotenvCoverage from "./inputs/dotenv-coverage.env" with { type: "text" };
 import elixirCoverage from "./inputs/elixir-coverage.ex" with { type: "text" };
 import elixirEmbedded from "./inputs/elixir-embedded.ex" with { type: "text" };
 import erbCoverage from "./inputs/erb-coverage.erb" with { type: "text" };
@@ -1012,6 +1013,7 @@ export const inputs: Input[] = [
     url: `${dockerPython}/3.13/slim-bookworm/Dockerfile`,
   },
   { lang: "docker", name: "sample", url: `${samples}/docker.sample` },
+  { lang: "dotenv", name: "coverage", text: dotenvCoverage },
   // Elixir runs on the TextMate engine. Its `~H` and `~L` sigils hand HTML
   // to its lexer.
   { lang: "elixir", name: "coverage", text: elixirCoverage },
