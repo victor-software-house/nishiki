@@ -1,5 +1,19 @@
 # Changelog
 
+## nishiki [0.2.0-rc.6](https://github.com/victor-software-house/nishiki/compare/v0.2.0-rc.5...v0.2.0-rc.6) - 2026-12-29
+
+### Changed
+
+- Add the diff engine, zero-copy WebAssembly SDK, and CUE lexer ([`cdbb77d`](https://github.com/victor-software-house/nishiki/commit/cdbb77d78e169ecc8cc01037c5df0df0441199e2)):
+
+  - Add `nishiki-diff` with Histogram, Patience, and Myers algorithms, git-compatible indent sliding, intraline spans, moved-block detection, and strict unified patch parsing.
+  - Add the zero-copy `nishiki-sdk-wasm` crate and the in-repository `@victor-software-house/nishiki` and `@victor-software-house/diffs` TypeScript packages.
+  - Add first-class compiled `Language::Cue` support (`lang-cue`) and `nishiki-detect` coverage for 19 daily and weekly languages.
+
+### Breaking
+
+- Replace the six public `bool` options and builder setters on `AnsiOptions` and `HtmlOptions` with named `#[non_exhaustive]` enums (`SyncFrame`, `ProvisionalStyle`, `LineEndReset`, `LineWrapper`, `LineNumbers`, and `TokenBackgrounds`) ([`2b59c7d`](https://github.com/victor-software-house/nishiki/commit/2b59c7dc97ff3d6812bb96e5820106b3918fe86e)).
+
 ## nishiki [0.2.0-rc.5](https://github.com/victor-software-house/nishiki/compare/v0.2.0-rc.4...v0.2.0-rc.5) - 2026-12-22
 
 - Preserve chromatic hues under `ColorDepth::Ansi16` so pastel themes render in distinct 16-colour ANSI codes instead of collapsing into grey ([`057a828`](https://github.com/victor-software-house/nishiki/commit/057a8282869920a66b25651a924e892764cb1328)).
