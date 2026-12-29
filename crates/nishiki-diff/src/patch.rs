@@ -114,16 +114,14 @@ impl ActiveHunk {
         match line.as_bytes().first().copied() {
             Some(b'\\') => {
                 if let Some(last) = self.hunk.lines.last_mut()
-                    && line
-                        .strip_suffix('\r')
-                        .unwrap_or(line)
-                        .starts_with("\\ No newline at end of file")
+                    && line.starts_with("\\ ")
                 {
                     last.missing_newline = true;
                 }
                 return Ok(());
             }
             None => self.push_context(""),
+            Some(b'\r') if line == "\r" => self.push_context(line),
             Some(b' ') => self.push_context(rest),
             Some(b'-') => {
                 let line_no = self.hunk.old_start.saturating_add(self.actual_old);
@@ -220,7 +218,7 @@ fn classify_outside(line: &str) -> OutsideLine<'_> {
     match line {
         "" => OutsideLine::Ignore,
         "GIT binary patch" => OutsideLine::GitBinaryPatch,
-        s if s.starts_with("\\ No newline at end of file") => OutsideLine::NoNewlineMarker,
+        s if s.starts_with("\\ ") => OutsideLine::NoNewlineMarker,
         s if s.starts_with('\\') => OutsideLine::Ignore,
         s if s.starts_with("diff --git ") => OutsideLine::GitDiff,
         s if s.starts_with("@@ ") => OutsideLine::HunkHeader,

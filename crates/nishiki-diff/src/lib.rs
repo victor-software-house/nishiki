@@ -24,6 +24,8 @@
 //! );
 //! ```
 
+#![cfg_attr(docsrs, feature(doc_cfg))]
+
 mod histogram;
 mod hunk;
 mod intern;
@@ -81,8 +83,10 @@ pub fn diff_lines(old: &str, new: &str, options: &DiffOptions) -> DiffResult {
         }
     }
 
+    normalize_edit_runs(&mut edits);
     if options.slider == HunkSlider::Enabled {
         slide_edits(&mut edits, &old_ids, &new_ids, &old_lines, &new_lines);
+        normalize_edit_runs(&mut edits);
     }
 
     let moves = detect_moved_blocks(&edits, &old_ids, &new_ids, options.move_detection);
@@ -108,6 +112,41 @@ pub fn diff_lines(old: &str, new: &str, options: &DiffOptions) -> DiffResult {
 #[must_use]
 pub fn diff_hunks(old: &str, new: &str, options: &DiffOptions) -> Vec<Hunk> {
     diff_lines(old, new, options).hunks
+}
+
+/// Orders every contiguous non-`Equal` edit run with all `Delete`s before
+/// `Insert`s.
+fn normalize_edit_runs(edits: &mut [EditOp]) {
+    let mut start = 0;
+    while start < edits.len() {
+        if edits.get(start) == Some(&EditOp::Equal) {
+            start += 1;
+            continue;
+        }
+        let mut end = start;
+        let mut deletes = 0;
+        while let Some(&op) = edits.get(end) {
+            match op {
+                EditOp::Equal => break,
+                EditOp::Delete => {
+                    deletes += 1;
+                    end += 1;
+                }
+                EditOp::Insert => {
+                    end += 1;
+                }
+            }
+        }
+        if let Some(run) = edits.get_mut(start..end) {
+            if let Some(del_slice) = run.get_mut(..deletes) {
+                del_slice.fill(EditOp::Delete);
+            }
+            if let Some(ins_slice) = run.get_mut(deletes..) {
+                ins_slice.fill(EditOp::Insert);
+            }
+        }
+        start = end;
+    }
 }
 
 fn materialize_lines(

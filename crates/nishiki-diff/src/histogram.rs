@@ -59,7 +59,7 @@ fn diff_histogram_bounded(
             }
             (false, false) => {
                 if *splits_left == 0 {
-                    diff_myers(old_mid, new_mid, max_edit_distance, out);
+                    diff_patience(old_mid, new_mid, max_edit_distance, out);
                     pending_suffix = pending_suffix.saturating_add(suffix);
                     break;
                 }
