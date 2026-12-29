@@ -144,6 +144,8 @@ mod json;
 mod json5;
 #[cfg(feature = "lang-julia")]
 mod julia;
+#[cfg(feature = "lang-kdl")]
+mod kdl;
 #[cfg(feature = "lang-kotlin")]
 mod kotlin;
 mod language;

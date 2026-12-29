@@ -36,6 +36,7 @@ mod jinja;
 mod json;
 mod json5;
 mod julia;
+mod kdl;
 mod kotlin;
 mod latex;
 mod less;

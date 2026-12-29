@@ -413,6 +413,7 @@ The fixtures are test data: `Cargo.toml` leaves `tests/` out of the published cr
 | `julia/coverage` | `oracle/inputs/julia-coverage.jl`, written for nishiki | MIT or Apache-2.0, as nishiki |
 | `julia/sample` | [`samples/julia.sample`][julia-sample] in shikijs/textmate-grammars-themes | [MIT][shiki-samples-licence] |
 | `julia/strings-util` | [`base/strings/util.jl`][julia-strings-util] in JuliaLang/julia | [MIT][julia-licence] |
+| `kdl/coverage` | `oracle/inputs/kdl-coverage.kdl`, written for nishiki | MIT or Apache-2.0, as nishiki |
 | `kotlin/coroutines-produce` | [`Produce.kt`][coroutines-produce] in Kotlin/kotlinx.coroutines | [Apache-2.0][coroutines-licence] |
 | `kotlin/coroutines-state-flow` | [`StateFlow.kt`][coroutines-state-flow] in Kotlin/kotlinx.coroutines | [Apache-2.0][coroutines-licence] |
 | `kotlin/coverage` | `oracle/inputs/kotlin-coverage.kt`, written for nishiki | MIT or Apache-2.0, as nishiki |

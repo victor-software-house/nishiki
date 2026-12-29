@@ -99,6 +99,7 @@ const handLexed = new Map([
   ["jsonl", "JSON"],
   ["jsx", "TypeScript"],
   ["julia", "Julia"],
+  ["kdl", "KDL"],
   ["kotlin", "Kotlin"],
   ["latex", "LaTeX"],
   ["less", "Less"],

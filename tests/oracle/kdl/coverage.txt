@@ -1,0 +1,287 @@
+L // KDL coverage fixture covering every pattern in Shiki's kdl grammar.
+T 2 source.kdl comment.line.double-slash.kdl
+T 70 source.kdl comment.line.double-slash.kdl
+L 
+L // Booleans, null, float keywords, and forbidden bare identifiers
+T 2 source.kdl comment.line.double-slash.kdl
+T 65 source.kdl comment.line.double-slash.kdl
+L keywords #null #true #false #nan #inf #-inf
+T 8 source.kdl entity.name.tag
+T 9 source.kdl
+T 14 source.kdl constant.language.null.kdl
+T 15 source.kdl
+T 20 source.kdl constant.language.boolean.kdl
+T 21 source.kdl
+T 27 source.kdl constant.language.boolean.kdl
+T 28 source.kdl
+T 32 source.kdl constant.language.other.kdl
+T 33 source.kdl
+T 37 source.kdl constant.language.other.kdl
+T 38 source.kdl
+T 43 source.kdl constant.language.other.kdl
+L forbidden true false null nan inf -inf
+T 9 source.kdl entity.name.tag
+T 10 source.kdl
+T 14 source.kdl invalid.illegal.kdl.bad-ident
+T 15 source.kdl
+T 20 source.kdl invalid.illegal.kdl.bad-ident
+T 21 source.kdl
+T 25 source.kdl invalid.illegal.kdl.bad-ident
+T 26 source.kdl
+T 29 source.kdl invalid.illegal.kdl.bad-ident
+T 30 source.kdl
+T 33 source.kdl invalid.illegal.kdl.bad-ident
+T 34 source.kdl
+T 38 source.kdl invalid.illegal.kdl.bad-ident
+L 
+L // Numbers: float_fraction, float_exp, decimal, hex, octal, binary
+T 2 source.kdl comment.line.double-slash.kdl
+T 66 source.kdl comment.line.double-slash.kdl
+L numbers 3.14_15 0.25e-2 1_000.5E+3 1e10 2_0E-3 42 1_000_000 0xdead_beef 0o755 0b1010_0101
+T 7 source.kdl entity.name.tag
+T 8 source.kdl
+T 15 source.kdl constant.numeric.float.rust
+T 16 source.kdl
+T 23 source.kdl constant.numeric.float.rust
+T 24 source.kdl
+T 34 source.kdl constant.numeric.float.rust
+T 35 source.kdl
+T 39 source.kdl constant.numeric.float.rust
+T 40 source.kdl
+T 46 source.kdl constant.numeric.float.rust
+T 47 source.kdl
+T 49 source.kdl constant.numeric.integer.decimal.rust
+T 50 source.kdl
+T 59 source.kdl constant.numeric.integer.decimal.rust
+T 60 source.kdl
+T 71 source.kdl constant.numeric.integer.hexadecimal.rust
+T 72 source.kdl
+T 77 source.kdl constant.numeric.integer.octal.rust
+T 78 source.kdl
+T 89 source.kdl constant.numeric.integer.binary.rust
+L signed-boundary x-1.5 x+.5 123-abc a+7
+T 15 source.kdl entity.name.tag
+T 16 source.kdl
+T 21 source.kdl string.unquoted
+T 22 source.kdl
+T 26 source.kdl string.unquoted
+T 27 source.kdl
+T 30 source.kdl constant.numeric.integer.decimal.rust
+T 31 source.kdl constant.numeric.integer.decimal.rust
+T 34 source.kdl string.unquoted
+T 35 source.kdl
+T 38 source.kdl string.unquoted
+L 
+L // Attributes and unquoted identifier strings
+T 2 source.kdl comment.line.double-slash.kdl
+T 45 source.kdl comment.line.double-slash.kdl
+L server host="localhost" port=8080 tls=#true mode=fast-path $tag=v1.0
+T 6 source.kdl entity.name.tag
+T 7 source.kdl
+T 11 source.kdl entity.other.attribute-name.kdl
+T 12 source.kdl entity.other.attribute-name.kdl punctuation.separator.key-value.kdl
+T 13 source.kdl string.quoted.double.kdl
+T 22 source.kdl string.quoted.double.kdl
+T 23 source.kdl string.quoted.double.kdl
+T 24 source.kdl
+T 28 source.kdl entity.other.attribute-name.kdl
+T 29 source.kdl entity.other.attribute-name.kdl punctuation.separator.key-value.kdl
+T 33 source.kdl constant.numeric.integer.decimal.rust
+T 34 source.kdl
+T 37 source.kdl entity.other.attribute-name.kdl
+T 38 source.kdl entity.other.attribute-name.kdl punctuation.separator.key-value.kdl
+T 43 source.kdl constant.language.boolean.kdl
+T 44 source.kdl
+T 48 source.kdl entity.other.attribute-name.kdl
+T 49 source.kdl entity.other.attribute-name.kdl punctuation.separator.key-value.kdl
+T 58 source.kdl string.unquoted
+T 59 source.kdl
+T 63 source.kdl entity.other.attribute-name.kdl
+T 64 source.kdl entity.other.attribute-name.kdl punctuation.separator.key-value.kdl
+T 68 source.kdl string.unquoted
+L   child-node key=value; sibling-node { nested-node bare_ident }
+T 12 source.kdl entity.name.tag
+T 13 source.kdl
+T 16 source.kdl entity.other.attribute-name.kdl
+T 17 source.kdl entity.other.attribute-name.kdl punctuation.separator.key-value.kdl
+T 22 source.kdl string.unquoted
+T 23 source.kdl
+T 36 source.kdl entity.name.tag
+T 38 source.kdl
+T 50 source.kdl entity.name.tag
+T 51 source.kdl
+T 61 source.kdl string.unquoted
+T 63 source.kdl
+L 
+L // Single-line strings and escapes (including colon typo and unicode)
+T 2 source.kdl comment.line.double-slash.kdl
+T 69 source.kdl comment.line.double-slash.kdl
+L strings "hello \"world\" \\ \b \f \n \r \s \t \:n \u{41} \u{1F600}"
+T 7 source.kdl entity.name.tag
+T 8 source.kdl
+T 9 source.kdl string.quoted.double.kdl
+T 15 source.kdl string.quoted.double.kdl
+T 17 source.kdl string.quoted.double.kdl constant.character.escape.kdl
+T 22 source.kdl string.quoted.double.kdl
+T 24 source.kdl string.quoted.double.kdl constant.character.escape.kdl
+T 25 source.kdl string.quoted.double.kdl
+T 27 source.kdl string.quoted.double.kdl constant.character.escape.kdl
+T 28 source.kdl string.quoted.double.kdl
+T 30 source.kdl string.quoted.double.kdl constant.character.escape.kdl
+T 31 source.kdl string.quoted.double.kdl
+T 33 source.kdl string.quoted.double.kdl constant.character.escape.kdl
+T 34 source.kdl string.quoted.double.kdl
+T 36 source.kdl string.quoted.double.kdl constant.character.escape.kdl
+T 37 source.kdl string.quoted.double.kdl
+T 39 source.kdl string.quoted.double.kdl constant.character.escape.kdl
+T 40 source.kdl string.quoted.double.kdl
+T 42 source.kdl string.quoted.double.kdl constant.character.escape.kdl
+T 43 source.kdl string.quoted.double.kdl
+T 45 source.kdl string.quoted.double.kdl constant.character.escape.kdl
+T 46 source.kdl string.quoted.double.kdl
+T 49 source.kdl string.quoted.double.kdl constant.character.escape.kdl
+T 50 source.kdl string.quoted.double.kdl
+T 56 source.kdl string.quoted.double.kdl constant.character.escape.kdl
+T 57 source.kdl string.quoted.double.kdl
+T 66 source.kdl string.quoted.double.kdl constant.character.escape.kdl
+T 67 source.kdl string.quoted.double.kdl
+L 
+L // Multi-line strings and escapes
+T 2 source.kdl comment.line.double-slash.kdl
+T 33 source.kdl comment.line.double-slash.kdl
+L multiline """
+T 9 source.kdl entity.name.tag
+T 10 source.kdl
+T 13 source.kdl string.quoted.triple.kdl
+L     line one \n \r \t \\ \" \b \f \s \:t
+T 13 source.kdl string.quoted.triple.kdl
+T 15 source.kdl string.quoted.triple.kdl constant.character.escape.kdl
+T 16 source.kdl string.quoted.triple.kdl
+T 18 source.kdl string.quoted.triple.kdl constant.character.escape.kdl
+T 19 source.kdl string.quoted.triple.kdl
+T 21 source.kdl string.quoted.triple.kdl constant.character.escape.kdl
+T 22 source.kdl string.quoted.triple.kdl
+T 24 source.kdl string.quoted.triple.kdl constant.character.escape.kdl
+T 25 source.kdl string.quoted.triple.kdl
+T 27 source.kdl string.quoted.triple.kdl constant.character.escape.kdl
+T 28 source.kdl string.quoted.triple.kdl
+T 30 source.kdl string.quoted.triple.kdl constant.character.escape.kdl
+T 31 source.kdl string.quoted.triple.kdl
+T 33 source.kdl string.quoted.triple.kdl constant.character.escape.kdl
+T 34 source.kdl string.quoted.triple.kdl
+T 36 source.kdl string.quoted.triple.kdl constant.character.escape.kdl
+T 37 source.kdl string.quoted.triple.kdl
+T 40 source.kdl string.quoted.triple.kdl constant.character.escape.kdl
+L     unicode \u{0041} \u{10FFFF}
+T 12 source.kdl string.quoted.triple.kdl
+T 20 source.kdl string.quoted.triple.kdl constant.character.escape.kdl
+T 21 source.kdl string.quoted.triple.kdl
+T 31 source.kdl string.quoted.triple.kdl constant.character.escape.kdl
+L     """
+T 4 source.kdl string.quoted.triple.kdl
+T 7 source.kdl string.quoted.triple.kdl
+L 
+L // Raw strings: single and triple quotes with varying hash counts
+T 2 source.kdl comment.line.double-slash.kdl
+T 65 source.kdl comment.line.double-slash.kdl
+L raw-single #"raw "quoted" \n not escape"#
+T 10 source.kdl entity.name.tag
+T 11 source.kdl
+T 13 source.kdl string.quoted.other.raw.kdl
+T 39 source.kdl string.quoted.other.raw.kdl
+T 41 source.kdl string.quoted.other.raw.kdl
+L raw-multi-hash ###"contains "# and ""# inside"###
+T 14 source.kdl entity.name.tag
+T 15 source.kdl
+T 19 source.kdl string.quoted.other.raw.kdl
+T 45 source.kdl string.quoted.other.raw.kdl
+T 49 source.kdl string.quoted.other.raw.kdl
+L raw-triple #"""
+T 10 source.kdl entity.name.tag
+T 11 source.kdl
+T 15 source.kdl string.quoted.other.raw.kdl
+L     triple raw line
+T 19 source.kdl string.quoted.other.raw.kdl
+L     """#
+T 4 source.kdl string.quoted.other.raw.kdl
+T 8 source.kdl string.quoted.other.raw.kdl
+L raw-triple-two ##"""
+T 14 source.kdl entity.name.tag
+T 15 source.kdl
+T 20 source.kdl string.quoted.other.raw.kdl
+L     contains """# inside
+T 24 source.kdl string.quoted.other.raw.kdl
+L     """##
+T 4 source.kdl string.quoted.other.raw.kdl
+T 9 source.kdl string.quoted.other.raw.kdl
+L 
+L // Block comments and nested block doc comments
+T 2 source.kdl comment.line.double-slash.kdl
+T 47 source.kdl comment.line.double-slash.kdl
+L /* outer block comment
+T 2 source.kdl comment.block.kdl
+T 22 source.kdl comment.block.kdl
+L    /** nested doc comment
+T 3 source.kdl comment.block.kdl
+T 6 source.kdl comment.block.kdl comment.block.documentation.kdl
+T 25 source.kdl comment.block.kdl comment.block.documentation.kdl
+L       /* block inside doc */
+T 6 source.kdl comment.block.kdl comment.block.documentation.kdl
+T 8 source.kdl comment.block.kdl comment.block.documentation.kdl comment.block.kdl
+T 26 source.kdl comment.block.kdl comment.block.documentation.kdl comment.block.kdl
+T 28 source.kdl comment.block.kdl comment.block.documentation.kdl comment.block.kdl
+L       /*! bang doc inside doc */
+T 6 source.kdl comment.block.kdl comment.block.documentation.kdl
+T 9 source.kdl comment.block.kdl comment.block.documentation.kdl comment.block.documentation.kdl
+T 30 source.kdl comment.block.kdl comment.block.documentation.kdl comment.block.documentation.kdl
+T 32 source.kdl comment.block.kdl comment.block.documentation.kdl comment.block.documentation.kdl
+L    */
+T 3 source.kdl comment.block.kdl comment.block.documentation.kdl
+T 5 source.kdl comment.block.kdl comment.block.documentation.kdl
+L    /* nested plain block */
+T 3 source.kdl comment.block.kdl
+T 5 source.kdl comment.block.kdl comment.block.kdl
+T 25 source.kdl comment.block.kdl comment.block.kdl
+T 27 source.kdl comment.block.kdl comment.block.kdl
+L */
+T 2 source.kdl comment.block.kdl
+L 
+L // Slashdash comments: all four forms
+T 2 source.kdl comment.line.double-slash.kdl
+T 37 source.kdl comment.line.double-slash.kdl
+L /- {
+T 4 source.kdl comment.block.slashdash.kdl
+L     skipped-block 1 2
+T 21 source.kdl comment.block.slashdash.kdl
+L }
+T 1 source.kdl comment.block.slashdash.kdl
+L node /- skipped-arg kept-arg
+T 4 source.kdl entity.name.tag
+T 8 source.kdl comment.block.slashdash.kdl
+T 19 source.kdl comment.block.slashdash.kdl
+T 20 source.kdl comment.block.slashdash.kdl
+T 28 source.kdl string.unquoted
+L node /-
+T 4 source.kdl entity.name.tag
+T 7 source.kdl comment.block.slashdash.kdl
+L   after-eol-slashdash
+T 1 source.kdl comment.block.slashdash.kdl
+T 2 source.kdl
+T 21 source.kdl string.unquoted
+L /- skipped-node 1 2 3
+T 21 source.kdl comment.block.slashdash.kdl
+L   /- indented-skipped-node key="val"
+T 36 source.kdl comment.block.slashdash.kdl
+L /- skipped-with-semi; after-semi
+T 32 source.kdl comment.block.slashdash.kdl
+L /- skipped-with-backslash \
+T 27 source.kdl comment.block.slashdash.kdl
+L after-backslash
+T 15 source.kdl entity.name.tag
+L /- skipped-parent arg {
+T 23 source.kdl comment.block.slashdash.kdl
+L     skipped-child 1
+T 19 source.kdl comment.block.slashdash.kdl
+L }
+T 1 source.kdl comment.block.slashdash.kdl
+L 

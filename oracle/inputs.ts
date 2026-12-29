@@ -53,6 +53,7 @@ import json5Coverage from "./inputs/json5-coverage.json5" with { type: "text" };
 import jsoncCoverage from "./inputs/jsonc-coverage.jsonc" with { type: "text" };
 import jsonlCoverage from "./inputs/jsonl-coverage.jsonl" with { type: "text" };
 import juliaCoverage from "./inputs/julia-coverage.jl" with { type: "text" };
+import kdlCoverage from "./inputs/kdl-coverage.kdl" with { type: "text" };
 import kotlinCoverage from "./inputs/kotlin-coverage.kt" with { type: "text" };
 import latexCoverage from "./inputs/latex-coverage.tex" with { type: "text" };
 import lessCoverage from "./inputs/less-coverage.less" with { type: "text" };
@@ -1750,6 +1751,7 @@ export const inputs: Input[] = [
   { lang: "julia", name: "coverage", text: juliaCoverage },
   { lang: "julia", name: "sample", url: `${samples}/julia.sample` },
   { lang: "julia", name: "strings-util", url: `${julia}/base/strings/util.jl` },
+  { lang: "kdl", name: "coverage", text: kdlCoverage },
   {
     lang: "kotlin",
     name: "coroutines-produce",

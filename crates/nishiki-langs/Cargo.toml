@@ -63,6 +63,7 @@ all = [
   "lang-json5",
   "lang-jsx",
   "lang-julia",
+  "lang-kdl",
   "lang-kotlin",
   "lang-latex",
   "lang-less",
@@ -466,6 +467,13 @@ lang-julia = [
   "lang-r",
   "lang-sql",
   "_test-rows",
+]
+lang-kdl = [
+  "_hand-lexers",
+  "_scope-table",
+  "_rule-tables",
+  "_classes",
+  "_test-leaves",
 ]
 lang-kotlin = [
   "_hand-lexers",

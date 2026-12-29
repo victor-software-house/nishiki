@@ -58,6 +58,7 @@ export const COMPILED_LANGUAGES = [
   "jsonl",
   "jsx",
   "julia",
+  "kdl",
   "kotlin",
   "latex",
   "less",

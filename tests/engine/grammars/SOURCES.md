@@ -53,6 +53,7 @@ The grammars are test data: `Cargo.toml` leaves `tests/` out of the published cr
 | `jsonl` | [microsoft/vscode at 0adddd82816db666c52038e8277312dc55da2756][jsonl-source] | [MIT][jsonl-licence] |
 | `jsx` | [microsoft/vscode at 210541906e5a96ab39f9c753f921b1bd35f4138b][jsx-source] | [MIT][jsx-licence] |
 | `julia` | [microsoft/vscode at af600487b1e94374d9f48f57cbf2cad24656b07f][julia-source] | [MIT][julia-licence] |
+| `kdl` | [kdl-org/vscode-kdl at b986286d526d3dba7f5121956a52ce300c3418f0][kdl-source] | [Apache-2.0][kdl-licence] |
 | `kotlin` | [fwcd/vscode-kotlin at 626e20d5c51a4379c4c0ee293aa89e58b5232aec][kotlin-source] | [MIT][kotlin-licence] |
 | `latex` | [microsoft/vscode at af600487b1e94374d9f48f57cbf2cad24656b07f][latex-source] | [MIT][latex-licence] |
 | `less` | [microsoft/vscode at 03dc55030b3b2b5c4779d4ac1e2e46cd1f5a6b7c][less-source] | [MIT][less-licence] |
@@ -198,6 +199,8 @@ The grammars are test data: `Cargo.toml` leaves `tests/` out of the published cr
 [jsx-licence]: https://github.com/microsoft/TypeScript-TmLanguage/blob/HEAD/LICENSE.txt
 [julia-source]: https://github.com/microsoft/vscode/tree/af600487b1e94374d9f48f57cbf2cad24656b07f
 [julia-licence]: https://github.com/JuliaEditorSupport/atom-language-julia/blob/HEAD/LICENSE.md
+[kdl-source]: https://github.com/kdl-org/vscode-kdl/tree/b986286d526d3dba7f5121956a52ce300c3418f0
+[kdl-licence]: https://github.com/kdl-org/vscode-kdl/blob/b986286d526d3dba7f5121956a52ce300c3418f0/LICENSE
 [kotlin-source]: https://github.com/fwcd/vscode-kotlin/tree/626e20d5c51a4379c4c0ee293aa89e58b5232aec
 [kotlin-licence]: https://github.com/fwcd/vscode-kotlin/blob/626e20d5c51a4379c4c0ee293aa89e58b5232aec/LICENSE
 [latex-source]: https://github.com/microsoft/vscode/tree/af600487b1e94374d9f48f57cbf2cad24656b07f

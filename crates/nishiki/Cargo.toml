@@ -64,6 +64,7 @@ all = [
   "lang-json5",
   "lang-jsx",
   "lang-julia",
+  "lang-kdl",
   "lang-kotlin",
   "lang-latex",
   "lang-less",
@@ -245,6 +246,7 @@ lang-julia = [
   "lang-sql",
   "_embedding",
 ]
+lang-kdl = ["nishiki-langs/lang-kdl", "_rule-engine"]
 lang-kotlin = ["nishiki-langs/lang-kotlin", "_rule-engine"]
 lang-latex = ["nishiki-langs/lang-latex", "lang-tex", "_embedding"]
 lang-less = ["nishiki-langs/lang-less", "_rule-engine"]
