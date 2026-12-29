@@ -71,6 +71,7 @@ const handLexed = new Map([
   ["cpp-macro", "C++"],
   ["csharp", "C#"],
   ["css", "CSS"],
+  ["cue", "CUE"],
   ["dart", "Dart"],
   ["diff", "diff"],
   ["docker", "Dockerfile"],

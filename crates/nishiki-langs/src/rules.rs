@@ -34,6 +34,7 @@ mod tabled;
 mod tables;
 
 #[cfg(any(
+    test,
     feature = "lang-cmake",
     feature = "lang-coffee",
     feature = "lang-python",

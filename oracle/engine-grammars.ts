@@ -136,6 +136,7 @@ const codegenGrammars = [
   "blade",
   "c",
   "cmake",
+  "cue",
   "hack",
   "haskell",
   "hlsl",

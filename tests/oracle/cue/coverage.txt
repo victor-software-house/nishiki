@@ -1,0 +1,955 @@
+L // CUE coverage fixture exercising every rule and pattern of Shiki's cue grammar.
+T 2 source.cue comment.line punctuation.definition.comment
+T 81 source.cue comment.line
+L /* Multi-line
+T 2 source.cue comment.block punctuation.definition.comment
+T 13 source.cue comment.block
+L    block comment */
+T 17 source.cue comment.block
+T 19 source.cue comment.block punctuation.definition.comment
+L package schema
+T 7 source.cue keyword.other.package
+T 8 source.cue
+T 14 source.cue entity.name.namespace
+L 
+L import "strings"
+T 6 source.cue meta.import keyword.other.import
+T 7 source.cue meta.import
+T 8 source.cue meta.import punctuation.definition.string.begin
+T 15 source.cue meta.import string.quoted.double-import
+T 16 source.cue meta.import punctuation.definition.string.end
+L import alias "example.com/org/pkg:custom"
+T 6 source.cue meta.import keyword.other.import
+T 7 source.cue meta.import
+T 12 source.cue meta.import entity.name.namespace
+T 13 source.cue meta.import
+T 14 source.cue meta.import punctuation.definition.string.begin
+T 33 source.cue meta.import string.quoted.double-import
+T 34 source.cue meta.import punctuation.colon
+T 40 source.cue meta.import entity.name
+T 41 source.cue meta.import punctuation.definition.string.end
+L import (
+T 6 source.cue meta.imports keyword.other.import
+T 7 source.cue meta.imports
+T 8 source.cue meta.imports punctuation.section.parens.begin
+L 	"list";
+T 1 source.cue meta.imports
+T 2 source.cue meta.imports meta.import-spec punctuation.definition.string.begin
+T 6 source.cue meta.imports meta.import-spec string.quoted.double-import
+T 7 source.cue meta.imports meta.import-spec punctuation.definition.string.end
+T 8 source.cue meta.imports punctuation.separator
+L 	s "encoding/json:json"
+T 1 source.cue meta.imports
+T 2 source.cue meta.imports meta.import-spec entity.name.namespace
+T 3 source.cue meta.imports meta.import-spec
+T 4 source.cue meta.imports meta.import-spec punctuation.definition.string.begin
+T 17 source.cue meta.imports meta.import-spec string.quoted.double-import
+T 18 source.cue meta.imports meta.import-spec punctuation.colon
+T 22 source.cue meta.imports meta.import-spec entity.name
+T 23 source.cue meta.imports meta.import-spec punctuation.definition.string.end
+L 	/* comment inside imports */
+T 1 source.cue meta.imports
+T 3 source.cue meta.imports comment.block punctuation.definition.comment
+T 27 source.cue meta.imports comment.block
+T 29 source.cue meta.imports comment.block punctuation.definition.comment
+L 	@invalid_in_imports
+T 1 source.cue meta.imports
+T 20 source.cue meta.imports invalid
+L )
+T 1 source.cue meta.imports punctuation.section.parens.end
+L 
+L #Definition:: {
+T 11 source.cue variable.other
+T 13 source.cue punctuation.isa
+T 14 source.cue
+T 15 source.cue meta.struct punctuation.definition.struct.begin
+L 	@protobuf(1,name=config,nested(a=b,"str",#'raw'#,unquoted,=bad))
+T 1 source.cue meta.struct
+T 2 source.cue meta.struct meta.annotation punctuation.definition.annotation
+T 10 source.cue meta.struct meta.annotation variable.annotation
+T 11 source.cue meta.struct meta.annotation punctuation.attribute-elements.begin
+T 12 source.cue meta.struct meta.annotation string.unquoted
+T 13 source.cue meta.struct meta.annotation punctuation.separator
+T 17 source.cue meta.struct meta.annotation variable.other
+T 18 source.cue meta.struct meta.annotation punctuation.bind
+T 24 source.cue meta.struct meta.annotation string.unquoted
+T 25 source.cue meta.struct meta.annotation punctuation.separator
+T 31 source.cue meta.struct meta.annotation variable.other
+T 32 source.cue meta.struct meta.annotation punctuation.attribute-elements.begin
+T 33 source.cue meta.struct meta.annotation variable.other
+T 34 source.cue meta.struct meta.annotation punctuation.bind
+T 35 source.cue meta.struct meta.annotation string.unquoted
+T 36 source.cue meta.struct meta.annotation punctuation.separator
+T 37 source.cue meta.struct meta.annotation meta.string punctuation.definition.string.begin
+T 40 source.cue meta.struct meta.annotation meta.string string.quoted.double
+T 41 source.cue meta.struct meta.annotation meta.string punctuation.definition.string.end
+T 42 source.cue meta.struct meta.annotation punctuation.separator
+T 44 source.cue meta.struct meta.annotation meta.string punctuation.definition.string.begin
+T 47 source.cue meta.struct meta.annotation meta.string string.quoted.single
+T 49 source.cue meta.struct meta.annotation meta.string punctuation.definition.string.end
+T 50 source.cue meta.struct meta.annotation punctuation.separator
+T 58 source.cue meta.struct meta.annotation string.unquoted
+T 59 source.cue meta.struct meta.annotation punctuation.separator
+T 63 source.cue meta.struct meta.annotation invalid
+T 64 source.cue meta.struct meta.annotation punctuation.attribute-elements.end
+T 65 source.cue meta.struct meta.annotation punctuation.attribute-elements.end
+L 	bound = { x: 1 }
+T 1 source.cue meta.struct
+T 6 source.cue meta.struct variable.other
+T 7 source.cue meta.struct
+T 8 source.cue meta.struct punctuation.bind
+T 9 source.cue meta.struct
+T 10 source.cue meta.struct meta.struct punctuation.definition.struct.begin
+T 11 source.cue meta.struct meta.struct
+T 12 source.cue meta.struct meta.struct variable.other
+T 13 source.cue meta.struct meta.struct punctuation.colon
+T 14 source.cue meta.struct meta.struct
+T 15 source.cue meta.struct meta.struct constant.numeric.integer.decimal
+T 16 source.cue meta.struct meta.struct
+T 17 source.cue meta.struct meta.struct punctuation.definition.struct.end
+L 	required!: string & !=""
+T 1 source.cue meta.struct
+T 9 source.cue meta.struct variable.other
+T 10 source.cue meta.struct keyword.operator.logical
+T 11 source.cue meta.struct punctuation.colon
+T 12 source.cue meta.struct
+T 18 source.cue meta.struct support.type
+T 19 source.cue meta.struct
+T 20 source.cue meta.struct keyword.operator.set
+T 21 source.cue meta.struct
+T 23 source.cue meta.struct keyword.operator.comparison
+T 24 source.cue meta.struct meta.string punctuation.definition.string.begin
+T 25 source.cue meta.struct meta.string punctuation.definition.string.end
+L 	optional?: bool | *true
+T 1 source.cue meta.struct
+T 9 source.cue meta.struct variable.other
+T 10 source.cue meta.struct punctuation.option
+T 11 source.cue meta.struct punctuation.colon
+T 12 source.cue meta.struct
+T 16 source.cue meta.struct support.type
+T 17 source.cue meta.struct
+T 18 source.cue meta.struct keyword.operator.set
+T 19 source.cue meta.struct
+T 20 source.cue meta.struct keyword.operator
+T 24 source.cue meta.struct constant.language.bool
+L 	flag:      false | null | _ | _|_
+T 1 source.cue meta.struct
+T 5 source.cue meta.struct variable.other
+T 6 source.cue meta.struct punctuation.colon
+T 12 source.cue meta.struct
+T 17 source.cue meta.struct constant.language.bool
+T 18 source.cue meta.struct
+T 19 source.cue meta.struct keyword.operator.set
+T 20 source.cue meta.struct
+T 24 source.cue meta.struct constant.language.null
+T 25 source.cue meta.struct
+T 26 source.cue meta.struct keyword.operator.set
+T 27 source.cue meta.struct
+T 28 source.cue meta.struct constant.language.top
+T 29 source.cue meta.struct
+T 30 source.cue meta.struct keyword.operator.set
+T 31 source.cue meta.struct
+T 34 source.cue meta.struct constant.language.bottom
+L 	nums: {
+T 1 source.cue meta.struct
+T 5 source.cue meta.struct variable.other
+T 6 source.cue meta.struct punctuation.colon
+T 7 source.cue meta.struct
+T 8 source.cue meta.struct meta.struct punctuation.definition.struct.begin
+L 		f1:  1_000.25e+3
+T 2 source.cue meta.struct meta.struct
+T 4 source.cue meta.struct meta.struct variable.other
+T 5 source.cue meta.struct meta.struct punctuation.colon
+T 7 source.cue meta.struct meta.struct
+T 18 source.cue meta.struct meta.struct constant.numeric.float.decimal
+L 		f2:  12.
+T 2 source.cue meta.struct meta.struct
+T 4 source.cue meta.struct meta.struct variable.other
+T 5 source.cue meta.struct meta.struct punctuation.colon
+T 7 source.cue meta.struct meta.struct
+T 10 source.cue meta.struct meta.struct constant.numeric.float.decimal
+L 		f3:  42e-1
+T 2 source.cue meta.struct meta.struct
+T 4 source.cue meta.struct meta.struct variable.other
+T 5 source.cue meta.struct meta.struct punctuation.colon
+T 7 source.cue meta.struct meta.struct
+T 12 source.cue meta.struct meta.struct constant.numeric.float.decimal
+L 		f4:  .5e2
+T 2 source.cue meta.struct meta.struct
+T 4 source.cue meta.struct meta.struct variable.other
+T 5 source.cue meta.struct meta.struct punctuation.colon
+T 7 source.cue meta.struct meta.struct
+T 11 source.cue meta.struct meta.struct constant.numeric.float.decimal
+L 		si1: 1.5Gi
+T 2 source.cue meta.struct meta.struct
+T 5 source.cue meta.struct meta.struct variable.other
+T 6 source.cue meta.struct meta.struct punctuation.colon
+T 7 source.cue meta.struct meta.struct
+T 12 source.cue meta.struct meta.struct constant.numeric.integer.other
+L 		si2: 2M
+T 2 source.cue meta.struct meta.struct
+T 5 source.cue meta.struct meta.struct variable.other
+T 6 source.cue meta.struct meta.struct punctuation.colon
+T 7 source.cue meta.struct meta.struct
+T 9 source.cue meta.struct meta.struct constant.numeric.integer.other
+L 		si3: .5Ki
+T 2 source.cue meta.struct meta.struct
+T 5 source.cue meta.struct meta.struct variable.other
+T 6 source.cue meta.struct meta.struct punctuation.colon
+T 7 source.cue meta.struct meta.struct
+T 11 source.cue meta.struct meta.struct constant.numeric.integer.other
+L 		d1:  0
+T 2 source.cue meta.struct meta.struct
+T 4 source.cue meta.struct meta.struct variable.other
+T 5 source.cue meta.struct meta.struct punctuation.colon
+T 7 source.cue meta.struct meta.struct
+T 8 source.cue meta.struct meta.struct constant.numeric.integer.decimal
+L 		d2:  1_234_567
+T 2 source.cue meta.struct meta.struct
+T 4 source.cue meta.struct meta.struct variable.other
+T 5 source.cue meta.struct meta.struct punctuation.colon
+T 7 source.cue meta.struct meta.struct
+T 16 source.cue meta.struct meta.struct constant.numeric.integer.decimal
+L 		b1:  0b1010_0101
+T 2 source.cue meta.struct meta.struct
+T 4 source.cue meta.struct meta.struct variable.other
+T 5 source.cue meta.struct meta.struct punctuation.colon
+T 7 source.cue meta.struct meta.struct
+T 18 source.cue meta.struct meta.struct constant.numeric.integer.binary
+L 		h1:  0xDEAD_beef
+T 2 source.cue meta.struct meta.struct
+T 4 source.cue meta.struct meta.struct variable.other
+T 5 source.cue meta.struct meta.struct punctuation.colon
+T 7 source.cue meta.struct meta.struct
+T 18 source.cue meta.struct meta.struct constant.numeric.integer.hexadecimal
+L 		h2:  0X0f
+T 2 source.cue meta.struct meta.struct
+T 4 source.cue meta.struct meta.struct variable.other
+T 5 source.cue meta.struct meta.struct punctuation.colon
+T 7 source.cue meta.struct meta.struct
+T 11 source.cue meta.struct meta.struct constant.numeric.integer.hexadecimal
+L 		o1:  0o755
+T 2 source.cue meta.struct meta.struct
+T 4 source.cue meta.struct meta.struct variable.other
+T 5 source.cue meta.struct meta.struct punctuation.colon
+T 7 source.cue meta.struct meta.struct
+T 12 source.cue meta.struct meta.struct constant.numeric.integer.octal
+L 		o2:  07_7
+T 2 source.cue meta.struct meta.struct
+T 4 source.cue meta.struct meta.struct variable.other
+T 5 source.cue meta.struct meta.struct punctuation.colon
+T 7 source.cue meta.struct meta.struct
+T 11 source.cue meta.struct meta.struct constant.numeric.integer.octal
+L 	}
+T 1 source.cue meta.struct meta.struct
+T 2 source.cue meta.struct meta.struct punctuation.definition.struct.end
+L 	types: {
+T 1 source.cue meta.struct
+T 6 source.cue meta.struct variable.other
+T 7 source.cue meta.struct punctuation.colon
+T 8 source.cue meta.struct
+T 9 source.cue meta.struct meta.struct punctuation.definition.struct.begin
+L 		t1:  bool & int & int8 & int16 & int32 & int64 & int128
+T 2 source.cue meta.struct meta.struct
+T 4 source.cue meta.struct meta.struct variable.other
+T 5 source.cue meta.struct meta.struct punctuation.colon
+T 7 source.cue meta.struct meta.struct
+T 11 source.cue meta.struct meta.struct support.type
+T 12 source.cue meta.struct meta.struct
+T 13 source.cue meta.struct meta.struct keyword.operator.set
+T 14 source.cue meta.struct meta.struct
+T 17 source.cue meta.struct meta.struct support.type
+T 18 source.cue meta.struct meta.struct
+T 19 source.cue meta.struct meta.struct keyword.operator.set
+T 20 source.cue meta.struct meta.struct
+T 24 source.cue meta.struct meta.struct support.type
+T 25 source.cue meta.struct meta.struct
+T 26 source.cue meta.struct meta.struct keyword.operator.set
+T 27 source.cue meta.struct meta.struct
+T 32 source.cue meta.struct meta.struct support.type
+T 33 source.cue meta.struct meta.struct
+T 34 source.cue meta.struct meta.struct keyword.operator.set
+T 35 source.cue meta.struct meta.struct
+T 40 source.cue meta.struct meta.struct support.type
+T 41 source.cue meta.struct meta.struct
+T 42 source.cue meta.struct meta.struct keyword.operator.set
+T 43 source.cue meta.struct meta.struct
+T 48 source.cue meta.struct meta.struct support.type
+T 49 source.cue meta.struct meta.struct
+T 50 source.cue meta.struct meta.struct keyword.operator.set
+T 51 source.cue meta.struct meta.struct
+T 57 source.cue meta.struct meta.struct support.type
+L 		t2:  uint & uint8 & uint16 & uint32 & uint64 & uint128
+T 2 source.cue meta.struct meta.struct
+T 4 source.cue meta.struct meta.struct variable.other
+T 5 source.cue meta.struct meta.struct punctuation.colon
+T 7 source.cue meta.struct meta.struct
+T 11 source.cue meta.struct meta.struct support.type
+T 12 source.cue meta.struct meta.struct
+T 13 source.cue meta.struct meta.struct keyword.operator.set
+T 14 source.cue meta.struct meta.struct
+T 19 source.cue meta.struct meta.struct support.type
+T 20 source.cue meta.struct meta.struct
+T 21 source.cue meta.struct meta.struct keyword.operator.set
+T 22 source.cue meta.struct meta.struct
+T 28 source.cue meta.struct meta.struct support.type
+T 29 source.cue meta.struct meta.struct
+T 30 source.cue meta.struct meta.struct keyword.operator.set
+T 31 source.cue meta.struct meta.struct
+T 37 source.cue meta.struct meta.struct support.type
+T 38 source.cue meta.struct meta.struct
+T 39 source.cue meta.struct meta.struct keyword.operator.set
+T 40 source.cue meta.struct meta.struct
+T 46 source.cue meta.struct meta.struct support.type
+T 47 source.cue meta.struct meta.struct
+T 48 source.cue meta.struct meta.struct keyword.operator.set
+T 49 source.cue meta.struct meta.struct
+T 56 source.cue meta.struct meta.struct support.type
+L 		t3:  float & float32 & float64 & string & bytes & number & rune
+T 2 source.cue meta.struct meta.struct
+T 4 source.cue meta.struct meta.struct variable.other
+T 5 source.cue meta.struct meta.struct punctuation.colon
+T 7 source.cue meta.struct meta.struct
+T 12 source.cue meta.struct meta.struct support.type
+T 13 source.cue meta.struct meta.struct
+T 14 source.cue meta.struct meta.struct keyword.operator.set
+T 15 source.cue meta.struct meta.struct
+T 22 source.cue meta.struct meta.struct support.type
+T 23 source.cue meta.struct meta.struct
+T 24 source.cue meta.struct meta.struct keyword.operator.set
+T 25 source.cue meta.struct meta.struct
+T 32 source.cue meta.struct meta.struct support.type
+T 33 source.cue meta.struct meta.struct
+T 34 source.cue meta.struct meta.struct keyword.operator.set
+T 35 source.cue meta.struct meta.struct
+T 41 source.cue meta.struct meta.struct support.type
+T 42 source.cue meta.struct meta.struct
+T 43 source.cue meta.struct meta.struct keyword.operator.set
+T 44 source.cue meta.struct meta.struct
+T 49 source.cue meta.struct meta.struct support.type
+T 50 source.cue meta.struct meta.struct
+T 51 source.cue meta.struct meta.struct keyword.operator.set
+T 52 source.cue meta.struct meta.struct
+T 58 source.cue meta.struct meta.struct support.type
+T 59 source.cue meta.struct meta.struct
+T 60 source.cue meta.struct meta.struct keyword.operator.set
+T 61 source.cue meta.struct meta.struct
+T 65 source.cue meta.struct meta.struct support.type
+L 	}
+T 1 source.cue meta.struct meta.struct
+T 2 source.cue meta.struct meta.struct punctuation.definition.struct.end
+L 	ops: {
+T 1 source.cue meta.struct
+T 4 source.cue meta.struct variable.other
+T 5 source.cue meta.struct punctuation.colon
+T 6 source.cue meta.struct
+T 7 source.cue meta.struct meta.struct punctuation.definition.struct.begin
+L 		a: 1 + 2 - 3 * 4 / 5
+T 2 source.cue meta.struct meta.struct
+T 3 source.cue meta.struct meta.struct variable.other
+T 4 source.cue meta.struct meta.struct punctuation.colon
+T 5 source.cue meta.struct meta.struct
+T 6 source.cue meta.struct meta.struct constant.numeric.integer.decimal
+T 7 source.cue meta.struct meta.struct
+T 8 source.cue meta.struct meta.struct keyword.operator
+T 9 source.cue meta.struct meta.struct
+T 10 source.cue meta.struct meta.struct constant.numeric.integer.decimal
+T 11 source.cue meta.struct meta.struct
+T 12 source.cue meta.struct meta.struct keyword.operator
+T 13 source.cue meta.struct meta.struct
+T 14 source.cue meta.struct meta.struct constant.numeric.integer.decimal
+T 15 source.cue meta.struct meta.struct
+T 16 source.cue meta.struct meta.struct keyword.operator
+T 17 source.cue meta.struct meta.struct
+T 18 source.cue meta.struct meta.struct constant.numeric.integer.decimal
+T 19 source.cue meta.struct meta.struct
+T 20 source.cue meta.struct meta.struct keyword.operator
+T 21 source.cue meta.struct meta.struct
+T 22 source.cue meta.struct meta.struct constant.numeric.integer.decimal
+L 		w: 10 div 3 + 10 mod 3 + 10 quo 3 + 10 rem 3
+T 2 source.cue meta.struct meta.struct
+T 3 source.cue meta.struct meta.struct variable.other
+T 4 source.cue meta.struct meta.struct punctuation.colon
+T 5 source.cue meta.struct meta.struct
+T 7 source.cue meta.struct meta.struct constant.numeric.integer.decimal
+T 8 source.cue meta.struct meta.struct
+T 11 source.cue meta.struct meta.struct keyword.operator.word
+T 12 source.cue meta.struct meta.struct
+T 13 source.cue meta.struct meta.struct constant.numeric.integer.decimal
+T 14 source.cue meta.struct meta.struct
+T 15 source.cue meta.struct meta.struct keyword.operator
+T 16 source.cue meta.struct meta.struct
+T 18 source.cue meta.struct meta.struct constant.numeric.integer.decimal
+T 19 source.cue meta.struct meta.struct
+T 22 source.cue meta.struct meta.struct keyword.operator.word
+T 23 source.cue meta.struct meta.struct
+T 24 source.cue meta.struct meta.struct constant.numeric.integer.decimal
+T 25 source.cue meta.struct meta.struct
+T 26 source.cue meta.struct meta.struct keyword.operator
+T 27 source.cue meta.struct meta.struct
+T 29 source.cue meta.struct meta.struct constant.numeric.integer.decimal
+T 30 source.cue meta.struct meta.struct
+T 33 source.cue meta.struct meta.struct keyword.operator.word
+T 34 source.cue meta.struct meta.struct
+T 35 source.cue meta.struct meta.struct constant.numeric.integer.decimal
+T 36 source.cue meta.struct meta.struct
+T 37 source.cue meta.struct meta.struct keyword.operator
+T 38 source.cue meta.struct meta.struct
+T 40 source.cue meta.struct meta.struct constant.numeric.integer.decimal
+T 41 source.cue meta.struct meta.struct
+T 44 source.cue meta.struct meta.struct keyword.operator.word
+T 45 source.cue meta.struct meta.struct
+T 46 source.cue meta.struct meta.struct constant.numeric.integer.decimal
+L 		c: (1 == 1) && (1 != 2) || !(1 <= 2) && (2 >= 1) && (1 < 2) && (2 > 1)
+T 2 source.cue meta.struct meta.struct
+T 3 source.cue meta.struct meta.struct variable.other
+T 4 source.cue meta.struct meta.struct punctuation.colon
+T 5 source.cue meta.struct meta.struct
+T 6 source.cue meta.struct meta.struct meta.parens punctuation.section.parens.begin
+T 7 source.cue meta.struct meta.struct meta.parens constant.numeric.integer.decimal
+T 8 source.cue meta.struct meta.struct meta.parens
+T 10 source.cue meta.struct meta.struct meta.parens keyword.operator.comparison
+T 11 source.cue meta.struct meta.struct meta.parens
+T 12 source.cue meta.struct meta.struct meta.parens constant.numeric.integer.decimal
+T 13 source.cue meta.struct meta.struct meta.parens punctuation.section.parens.end
+T 14 source.cue meta.struct meta.struct
+T 16 source.cue meta.struct meta.struct keyword.operator.logical
+T 17 source.cue meta.struct meta.struct
+T 18 source.cue meta.struct meta.struct meta.parens punctuation.section.parens.begin
+T 19 source.cue meta.struct meta.struct meta.parens constant.numeric.integer.decimal
+T 20 source.cue meta.struct meta.struct meta.parens
+T 22 source.cue meta.struct meta.struct meta.parens keyword.operator.comparison
+T 23 source.cue meta.struct meta.struct meta.parens
+T 24 source.cue meta.struct meta.struct meta.parens constant.numeric.integer.decimal
+T 25 source.cue meta.struct meta.struct meta.parens punctuation.section.parens.end
+T 26 source.cue meta.struct meta.struct
+T 28 source.cue meta.struct meta.struct keyword.operator.logical
+T 29 source.cue meta.struct meta.struct
+T 30 source.cue meta.struct meta.struct keyword.operator.logical
+T 31 source.cue meta.struct meta.struct meta.parens punctuation.section.parens.begin
+T 32 source.cue meta.struct meta.struct meta.parens constant.numeric.integer.decimal
+T 33 source.cue meta.struct meta.struct meta.parens
+T 35 source.cue meta.struct meta.struct meta.parens keyword.operator.comparison
+T 36 source.cue meta.struct meta.struct meta.parens
+T 37 source.cue meta.struct meta.struct meta.parens constant.numeric.integer.decimal
+T 38 source.cue meta.struct meta.struct meta.parens punctuation.section.parens.end
+T 39 source.cue meta.struct meta.struct
+T 41 source.cue meta.struct meta.struct keyword.operator.logical
+T 42 source.cue meta.struct meta.struct
+T 43 source.cue meta.struct meta.struct meta.parens punctuation.section.parens.begin
+T 44 source.cue meta.struct meta.struct meta.parens constant.numeric.integer.decimal
+T 45 source.cue meta.struct meta.struct meta.parens
+T 47 source.cue meta.struct meta.struct meta.parens keyword.operator.comparison
+T 48 source.cue meta.struct meta.struct meta.parens
+T 49 source.cue meta.struct meta.struct meta.parens constant.numeric.integer.decimal
+T 50 source.cue meta.struct meta.struct meta.parens punctuation.section.parens.end
+T 51 source.cue meta.struct meta.struct
+T 53 source.cue meta.struct meta.struct keyword.operator.logical
+T 54 source.cue meta.struct meta.struct
+T 55 source.cue meta.struct meta.struct meta.parens punctuation.section.parens.begin
+T 56 source.cue meta.struct meta.struct meta.parens constant.numeric.integer.decimal
+T 57 source.cue meta.struct meta.struct meta.parens
+T 58 source.cue meta.struct meta.struct meta.parens keyword.operator.comparison
+T 59 source.cue meta.struct meta.struct meta.parens
+T 60 source.cue meta.struct meta.struct meta.parens constant.numeric.integer.decimal
+T 61 source.cue meta.struct meta.struct meta.parens punctuation.section.parens.end
+T 62 source.cue meta.struct meta.struct
+T 64 source.cue meta.struct meta.struct keyword.operator.logical
+T 65 source.cue meta.struct meta.struct
+T 66 source.cue meta.struct meta.struct meta.parens punctuation.section.parens.begin
+T 67 source.cue meta.struct meta.struct meta.parens constant.numeric.integer.decimal
+T 68 source.cue meta.struct meta.struct meta.parens
+T 69 source.cue meta.struct meta.struct meta.parens keyword.operator.comparison
+T 70 source.cue meta.struct meta.struct meta.parens
+T 71 source.cue meta.struct meta.struct meta.parens constant.numeric.integer.decimal
+T 72 source.cue meta.struct meta.struct meta.parens punctuation.section.parens.end
+L 		r: "abc" =~ "a.*" && "abc" !~ "z.*"
+T 2 source.cue meta.struct meta.struct
+T 3 source.cue meta.struct meta.struct variable.other
+T 4 source.cue meta.struct meta.struct punctuation.colon
+T 5 source.cue meta.struct meta.struct
+T 6 source.cue meta.struct meta.struct meta.string punctuation.definition.string.begin
+T 9 source.cue meta.struct meta.struct meta.string string.quoted.double
+T 10 source.cue meta.struct meta.struct meta.string punctuation.definition.string.end
+T 11 source.cue meta.struct meta.struct
+T 13 source.cue meta.struct meta.struct keyword.operator.comparison
+T 14 source.cue meta.struct meta.struct
+T 15 source.cue meta.struct meta.struct meta.string punctuation.definition.string.begin
+T 18 source.cue meta.struct meta.struct meta.string string.quoted.double
+T 19 source.cue meta.struct meta.struct meta.string punctuation.definition.string.end
+T 20 source.cue meta.struct meta.struct
+T 22 source.cue meta.struct meta.struct keyword.operator.logical
+T 23 source.cue meta.struct meta.struct
+T 24 source.cue meta.struct meta.struct meta.string punctuation.definition.string.begin
+T 27 source.cue meta.struct meta.struct meta.string string.quoted.double
+T 28 source.cue meta.struct meta.struct meta.string punctuation.definition.string.end
+T 29 source.cue meta.struct meta.struct
+T 31 source.cue meta.struct meta.struct keyword.operator.comparison
+T 32 source.cue meta.struct meta.struct
+T 33 source.cue meta.struct meta.struct meta.string punctuation.definition.string.begin
+T 36 source.cue meta.struct meta.struct meta.string string.quoted.double
+T 37 source.cue meta.struct meta.struct meta.string punctuation.definition.string.end
+L 		s: a & b | c
+T 2 source.cue meta.struct meta.struct
+T 3 source.cue meta.struct meta.struct variable.other
+T 4 source.cue meta.struct meta.struct punctuation.colon
+T 5 source.cue meta.struct meta.struct
+T 6 source.cue meta.struct meta.struct variable.other
+T 7 source.cue meta.struct meta.struct
+T 8 source.cue meta.struct meta.struct keyword.operator.set
+T 9 source.cue meta.struct meta.struct
+T 10 source.cue meta.struct meta.struct variable.other
+T 11 source.cue meta.struct meta.struct
+T 12 source.cue meta.struct meta.struct keyword.operator.set
+T 13 source.cue meta.struct meta.struct
+T 14 source.cue meta.struct meta.struct variable.other
+L 		m: cfg.member._hidden
+T 2 source.cue meta.struct meta.struct
+T 3 source.cue meta.struct meta.struct variable.other
+T 4 source.cue meta.struct meta.struct punctuation.colon
+T 5 source.cue meta.struct meta.struct
+T 8 source.cue meta.struct meta.struct variable.other
+T 9 source.cue meta.struct meta.struct punctuation.accessor
+T 15 source.cue meta.struct meta.struct variable.other.member
+T 16 source.cue meta.struct meta.struct punctuation.accessor
+T 23 source.cue meta.struct meta.struct variable.other.member
+L 	}
+T 1 source.cue meta.struct meta.struct
+T 2 source.cue meta.struct meta.struct punctuation.definition.struct.end
+L 	calls: {
+T 1 source.cue meta.struct
+T 6 source.cue meta.struct variable.other
+T 7 source.cue meta.struct punctuation.colon
+T 8 source.cue meta.struct
+T 9 source.cue meta.struct meta.struct punctuation.definition.struct.begin
+L 		n: len(items) + close({}) + and([true]) + or([false])
+T 2 source.cue meta.struct meta.struct
+T 3 source.cue meta.struct meta.struct variable.other
+T 4 source.cue meta.struct meta.struct punctuation.colon
+T 5 source.cue meta.struct meta.struct
+T 8 source.cue meta.struct meta.struct meta.function-call support.function
+T 9 source.cue meta.struct meta.struct meta.function-call punctuation.section.parens.begin
+T 14 source.cue meta.struct meta.struct meta.function-call variable.other
+T 15 source.cue meta.struct meta.struct meta.function-call punctuation.section.parens.end
+T 16 source.cue meta.struct meta.struct
+T 17 source.cue meta.struct meta.struct keyword.operator
+T 18 source.cue meta.struct meta.struct
+T 23 source.cue meta.struct meta.struct meta.function-call support.function
+T 24 source.cue meta.struct meta.struct meta.function-call punctuation.section.parens.begin
+T 25 source.cue meta.struct meta.struct meta.function-call meta.struct punctuation.definition.struct.begin
+T 26 source.cue meta.struct meta.struct meta.function-call meta.struct punctuation.definition.struct.end
+T 27 source.cue meta.struct meta.struct meta.function-call punctuation.section.parens.end
+T 28 source.cue meta.struct meta.struct
+T 29 source.cue meta.struct meta.struct keyword.operator
+T 30 source.cue meta.struct meta.struct
+T 33 source.cue meta.struct meta.struct meta.function-call support.function
+T 34 source.cue meta.struct meta.struct meta.function-call punctuation.section.parens.begin
+T 35 source.cue meta.struct meta.struct meta.function-call meta.brackets punctuation.section.brackets.begin
+T 39 source.cue meta.struct meta.struct meta.function-call meta.brackets constant.language.bool
+T 40 source.cue meta.struct meta.struct meta.function-call meta.brackets punctuation.section.brackets.end
+T 41 source.cue meta.struct meta.struct meta.function-call punctuation.section.parens.end
+T 42 source.cue meta.struct meta.struct
+T 43 source.cue meta.struct meta.struct keyword.operator
+T 44 source.cue meta.struct meta.struct
+T 46 source.cue meta.struct meta.struct meta.function-call support.function
+T 47 source.cue meta.struct meta.struct meta.function-call punctuation.section.parens.begin
+T 48 source.cue meta.struct meta.struct meta.function-call meta.brackets punctuation.section.brackets.begin
+T 53 source.cue meta.struct meta.struct meta.function-call meta.brackets constant.language.bool
+T 54 source.cue meta.struct meta.struct meta.function-call meta.brackets punctuation.section.brackets.end
+T 55 source.cue meta.struct meta.struct meta.function-call punctuation.section.parens.end
+L 		u: strings.ToUpper("hello")
+T 2 source.cue meta.struct meta.struct
+T 3 source.cue meta.struct meta.struct variable.other
+T 4 source.cue meta.struct meta.struct punctuation.colon
+T 5 source.cue meta.struct meta.struct
+T 12 source.cue meta.struct meta.struct meta.function-call support.module
+T 13 source.cue meta.struct meta.struct meta.function-call punctuation
+T 20 source.cue meta.struct meta.struct meta.function-call support.function
+T 21 source.cue meta.struct meta.struct meta.function-call punctuation.section.parens.begin
+T 22 source.cue meta.struct meta.struct meta.function-call meta.string punctuation.definition.string.begin
+T 27 source.cue meta.struct meta.struct meta.function-call meta.string string.quoted.double
+T 28 source.cue meta.struct meta.struct meta.function-call meta.string punctuation.definition.string.end
+T 29 source.cue meta.struct meta.struct meta.function-call punctuation.section.parens.end
+L 		p: (1 + 2)
+T 2 source.cue meta.struct meta.struct
+T 3 source.cue meta.struct meta.struct variable.other
+T 4 source.cue meta.struct meta.struct punctuation.colon
+T 5 source.cue meta.struct meta.struct
+T 6 source.cue meta.struct meta.struct meta.parens punctuation.section.parens.begin
+T 7 source.cue meta.struct meta.struct meta.parens constant.numeric.integer.decimal
+T 8 source.cue meta.struct meta.struct meta.parens
+T 9 source.cue meta.struct meta.struct meta.parens keyword.operator
+T 10 source.cue meta.struct meta.struct meta.parens
+T 11 source.cue meta.struct meta.struct meta.parens constant.numeric.integer.decimal
+T 12 source.cue meta.struct meta.struct meta.parens punctuation.section.parens.end
+L 		bad_paren: (1 + ~)
+T 2 source.cue meta.struct meta.struct
+T 11 source.cue meta.struct meta.struct variable.other
+T 12 source.cue meta.struct meta.struct punctuation.colon
+T 13 source.cue meta.struct meta.struct
+T 14 source.cue meta.struct meta.struct meta.parens punctuation.section.parens.begin
+T 15 source.cue meta.struct meta.struct meta.parens constant.numeric.integer.decimal
+T 16 source.cue meta.struct meta.struct meta.parens
+T 17 source.cue meta.struct meta.struct meta.parens keyword.operator
+T 18 source.cue meta.struct meta.struct meta.parens
+T 19 source.cue meta.struct meta.struct meta.parens invalid
+T 20 source.cue meta.struct meta.struct meta.parens punctuation.section.parens.end
+L 	}
+T 1 source.cue meta.struct meta.struct
+T 2 source.cue meta.struct meta.struct punctuation.definition.struct.end
+L 	comp: {
+T 1 source.cue meta.struct
+T 5 source.cue meta.struct variable.other
+T 6 source.cue meta.struct punctuation.colon
+T 7 source.cue meta.struct
+T 8 source.cue meta.struct meta.struct punctuation.definition.struct.begin
+L 		for k, v in items if v > 0 {
+T 2 source.cue meta.struct meta.struct
+T 5 source.cue meta.struct meta.struct keyword.control.for
+T 6 source.cue meta.struct meta.struct
+T 7 source.cue meta.struct meta.struct variable.other
+T 8 source.cue meta.struct meta.struct punctuation.separator
+T 9 source.cue meta.struct meta.struct
+T 10 source.cue meta.struct meta.struct variable.other
+T 11 source.cue meta.struct meta.struct
+T 13 source.cue meta.struct meta.struct keyword.control.in
+T 14 source.cue meta.struct meta.struct
+T 19 source.cue meta.struct meta.struct variable.other
+T 20 source.cue meta.struct meta.struct
+T 22 source.cue meta.struct meta.struct keyword.control.conditional
+T 23 source.cue meta.struct meta.struct
+T 24 source.cue meta.struct meta.struct variable.other
+T 25 source.cue meta.struct meta.struct
+T 26 source.cue meta.struct meta.struct keyword.operator.comparison
+T 27 source.cue meta.struct meta.struct
+T 28 source.cue meta.struct meta.struct constant.numeric.integer.decimal
+T 29 source.cue meta.struct meta.struct
+T 30 source.cue meta.struct meta.struct meta.struct punctuation.definition.struct.begin
+L 			let doubled = v * 2
+T 3 source.cue meta.struct meta.struct meta.struct
+T 6 source.cue meta.struct meta.struct meta.struct keyword.control.let
+T 7 source.cue meta.struct meta.struct meta.struct
+T 14 source.cue meta.struct meta.struct meta.struct variable.other
+T 15 source.cue meta.struct meta.struct meta.struct
+T 16 source.cue meta.struct meta.struct meta.struct punctuation.bind
+T 17 source.cue meta.struct meta.struct meta.struct
+T 18 source.cue meta.struct meta.struct meta.struct variable.other
+T 19 source.cue meta.struct meta.struct meta.struct
+T 20 source.cue meta.struct meta.struct meta.struct keyword.operator
+T 21 source.cue meta.struct meta.struct meta.struct
+T 22 source.cue meta.struct meta.struct meta.struct constant.numeric.integer.decimal
+L 			"\(k)": doubled
+T 3 source.cue meta.struct meta.struct meta.struct
+T 4 source.cue meta.struct meta.struct meta.struct meta.string punctuation.definition.string.begin
+T 6 source.cue meta.struct meta.struct meta.struct meta.string string.quoted.double meta.interpolation punctuation.section.interpolation.begin
+T 7 source.cue meta.struct meta.struct meta.struct meta.string string.quoted.double meta.interpolation source.cue.embedded variable.other
+T 8 source.cue meta.struct meta.struct meta.struct meta.string string.quoted.double meta.interpolation punctuation.section.interpolation.end
+T 9 source.cue meta.struct meta.struct meta.struct meta.string punctuation.definition.string.end
+T 10 source.cue meta.struct meta.struct meta.struct punctuation.colon
+T 11 source.cue meta.struct meta.struct meta.struct
+T 18 source.cue meta.struct meta.struct meta.struct variable.other
+L 		}
+T 2 source.cue meta.struct meta.struct meta.struct
+T 3 source.cue meta.struct meta.struct meta.struct punctuation.definition.struct.end
+L 		for x in items {
+T 2 source.cue meta.struct meta.struct
+T 5 source.cue meta.struct meta.struct keyword.control.for
+T 6 source.cue meta.struct meta.struct
+T 7 source.cue meta.struct meta.struct variable.other
+T 8 source.cue meta.struct meta.struct
+T 10 source.cue meta.struct meta.struct keyword.control.in
+T 11 source.cue meta.struct meta.struct
+T 16 source.cue meta.struct meta.struct variable.other
+T 17 source.cue meta.struct meta.struct
+T 18 source.cue meta.struct meta.struct meta.struct punctuation.definition.struct.begin
+L 			(x): x
+T 3 source.cue meta.struct meta.struct meta.struct
+T 4 source.cue meta.struct meta.struct meta.struct meta.parens punctuation.section.parens.begin
+T 5 source.cue meta.struct meta.struct meta.struct meta.parens variable.other
+T 6 source.cue meta.struct meta.struct meta.struct meta.parens punctuation.section.parens.end
+T 7 source.cue meta.struct meta.struct meta.struct punctuation.colon
+T 8 source.cue meta.struct meta.struct meta.struct
+T 9 source.cue meta.struct meta.struct meta.struct variable.other
+L 		}
+T 2 source.cue meta.struct meta.struct meta.struct
+T 3 source.cue meta.struct meta.struct meta.struct punctuation.definition.struct.end
+L 		[alias = string]: int
+T 2 source.cue meta.struct meta.struct
+T 3 source.cue meta.struct meta.struct meta.brackets punctuation.section.brackets.begin
+T 8 source.cue meta.struct meta.struct meta.brackets variable.other
+T 9 source.cue meta.struct meta.struct meta.brackets
+T 10 source.cue meta.struct meta.struct meta.brackets punctuation.alias
+T 11 source.cue meta.struct meta.struct meta.brackets
+T 17 source.cue meta.struct meta.struct meta.brackets support.type
+T 18 source.cue meta.struct meta.struct meta.brackets punctuation.section.brackets.end
+T 19 source.cue meta.struct meta.struct punctuation.colon
+T 20 source.cue meta.struct meta.struct
+T 23 source.cue meta.struct meta.struct support.type
+L 		list: [1, 2, ..., ~]
+T 2 source.cue meta.struct meta.struct
+T 6 source.cue meta.struct meta.struct variable.other
+T 7 source.cue meta.struct meta.struct punctuation.colon
+T 8 source.cue meta.struct meta.struct
+T 9 source.cue meta.struct meta.struct meta.brackets punctuation.section.brackets.begin
+T 10 source.cue meta.struct meta.struct meta.brackets constant.numeric.integer.decimal
+T 11 source.cue meta.struct meta.struct meta.brackets punctuation.separator
+T 12 source.cue meta.struct meta.struct meta.brackets
+T 13 source.cue meta.struct meta.struct meta.brackets constant.numeric.integer.decimal
+T 14 source.cue meta.struct meta.struct meta.brackets punctuation.separator
+T 15 source.cue meta.struct meta.struct meta.brackets
+T 18 source.cue meta.struct meta.struct meta.brackets punctuation.ellipsis
+T 19 source.cue meta.struct meta.struct meta.brackets punctuation.separator
+T 20 source.cue meta.struct meta.struct meta.brackets
+T 21 source.cue meta.struct meta.struct meta.brackets invalid
+T 22 source.cue meta.struct meta.struct meta.brackets punctuation.section.brackets.end
+L 	}
+T 1 source.cue meta.struct meta.struct
+T 2 source.cue meta.struct meta.struct punctuation.definition.struct.end
+L 	arrow: a <- b
+T 1 source.cue meta.struct
+T 6 source.cue meta.struct variable.other
+T 7 source.cue meta.struct punctuation.colon
+T 8 source.cue meta.struct
+T 9 source.cue meta.struct variable.other
+T 10 source.cue meta.struct
+T 12 source.cue meta.struct punctuation.arrow
+T 13 source.cue meta.struct
+T 14 source.cue meta.struct variable.other
+L 	strings: {
+T 1 source.cue meta.struct
+T 8 source.cue meta.struct variable.other
+T 9 source.cue meta.struct punctuation.colon
+T 10 source.cue meta.struct
+T 11 source.cue meta.struct meta.struct punctuation.definition.struct.begin
+L 		s1: "double \" \n \u0041 \U00000041 \012 \x41 \z \(alias)"
+T 2 source.cue meta.struct meta.struct
+T 4 source.cue meta.struct meta.struct variable.other
+T 5 source.cue meta.struct meta.struct punctuation.colon
+T 6 source.cue meta.struct meta.struct
+T 7 source.cue meta.struct meta.struct meta.string punctuation.definition.string.begin
+T 14 source.cue meta.struct meta.struct meta.string string.quoted.double
+T 16 source.cue meta.struct meta.struct meta.string string.quoted.double constant.character.escape
+T 17 source.cue meta.struct meta.struct meta.string string.quoted.double
+T 19 source.cue meta.struct meta.struct meta.string string.quoted.double constant.character.escape
+T 20 source.cue meta.struct meta.struct meta.string string.quoted.double
+T 26 source.cue meta.struct meta.struct meta.string string.quoted.double constant.character.escape
+T 27 source.cue meta.struct meta.struct meta.string string.quoted.double
+T 37 source.cue meta.struct meta.struct meta.string string.quoted.double constant.character.escape
+T 38 source.cue meta.struct meta.struct meta.string string.quoted.double
+T 42 source.cue meta.struct meta.struct meta.string string.quoted.double invalid.illegal
+T 43 source.cue meta.struct meta.struct meta.string string.quoted.double
+T 47 source.cue meta.struct meta.struct meta.string string.quoted.double invalid.illegal
+T 48 source.cue meta.struct meta.struct meta.string string.quoted.double
+T 50 source.cue meta.struct meta.struct meta.string string.quoted.double invalid.illegal
+T 51 source.cue meta.struct meta.struct meta.string string.quoted.double
+T 53 source.cue meta.struct meta.struct meta.string string.quoted.double meta.interpolation punctuation.section.interpolation.begin
+T 58 source.cue meta.struct meta.struct meta.string string.quoted.double meta.interpolation source.cue.embedded variable.other
+T 59 source.cue meta.struct meta.struct meta.string string.quoted.double meta.interpolation punctuation.section.interpolation.end
+T 60 source.cue meta.struct meta.struct meta.string punctuation.definition.string.end
+L 		s2: """
+T 2 source.cue meta.struct meta.struct
+T 4 source.cue meta.struct meta.struct variable.other
+T 5 source.cue meta.struct meta.struct punctuation.colon
+T 6 source.cue meta.struct meta.struct
+T 9 source.cue meta.struct meta.struct meta.string punctuation.definition.string.begin
+L 			multiline \""" \t \u0042 \U00000042 \012 \x42 \q \(alias)
+T 13 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline
+T 17 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline constant.character.escape
+T 18 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline
+T 20 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline constant.character.escape
+T 21 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline
+T 27 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline constant.character.escape
+T 28 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline
+T 38 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline constant.character.escape
+T 39 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline
+T 43 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline invalid.illegal
+T 44 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline
+T 48 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline invalid.illegal
+T 49 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline
+T 51 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline invalid.illegal
+T 52 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline
+T 54 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline meta.interpolation punctuation.section.interpolation.begin
+T 59 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline meta.interpolation source.cue.embedded variable.other
+T 60 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline meta.interpolation punctuation.section.interpolation.end
+L 			"""
+T 3 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline
+T 6 source.cue meta.struct meta.struct meta.string punctuation.definition.string.end
+L 		s3: 'single \' \n \u0041 \U00000041 \012 \x41 \z \(alias)'
+T 2 source.cue meta.struct meta.struct
+T 4 source.cue meta.struct meta.struct variable.other
+T 5 source.cue meta.struct meta.struct punctuation.colon
+T 6 source.cue meta.struct meta.struct
+T 7 source.cue meta.struct meta.struct meta.string punctuation.definition.string.begin
+T 14 source.cue meta.struct meta.struct meta.string string.quoted.single
+T 16 source.cue meta.struct meta.struct meta.string string.quoted.single constant.character.escape
+T 17 source.cue meta.struct meta.struct meta.string string.quoted.single
+T 19 source.cue meta.struct meta.struct meta.string string.quoted.single constant.character.escape
+T 20 source.cue meta.struct meta.struct meta.string string.quoted.single
+T 26 source.cue meta.struct meta.struct meta.string string.quoted.single constant.character.escape
+T 27 source.cue meta.struct meta.struct meta.string string.quoted.single
+T 37 source.cue meta.struct meta.struct meta.string string.quoted.single constant.character.escape
+T 38 source.cue meta.struct meta.struct meta.string string.quoted.single
+T 42 source.cue meta.struct meta.struct meta.string string.quoted.single constant.character.escape
+T 43 source.cue meta.struct meta.struct meta.string string.quoted.single
+T 47 source.cue meta.struct meta.struct meta.string string.quoted.single constant.character.escape
+T 48 source.cue meta.struct meta.struct meta.string string.quoted.single
+T 50 source.cue meta.struct meta.struct meta.string string.quoted.single invalid.illegal
+T 51 source.cue meta.struct meta.struct meta.string string.quoted.single
+T 53 source.cue meta.struct meta.struct meta.string string.quoted.single meta.interpolation punctuation.section.interpolation.begin
+T 58 source.cue meta.struct meta.struct meta.string string.quoted.single meta.interpolation source.cue.embedded variable.other
+T 59 source.cue meta.struct meta.struct meta.string string.quoted.single meta.interpolation punctuation.section.interpolation.end
+T 60 source.cue meta.struct meta.struct meta.string punctuation.definition.string.end
+L 		s4: '''
+T 2 source.cue meta.struct meta.struct
+T 4 source.cue meta.struct meta.struct variable.other
+T 5 source.cue meta.struct meta.struct punctuation.colon
+T 6 source.cue meta.struct meta.struct
+T 9 source.cue meta.struct meta.struct meta.string punctuation.definition.string.begin
+L 			single multi \''' \r \u0042 \U00000042 \012 \x42 \q \(alias)
+T 16 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline
+T 20 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline constant.character.escape
+T 21 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline
+T 23 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline constant.character.escape
+T 24 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline
+T 30 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline constant.character.escape
+T 31 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline
+T 41 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline constant.character.escape
+T 42 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline
+T 46 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline constant.character.escape
+T 47 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline
+T 51 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline constant.character.escape
+T 52 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline
+T 54 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline invalid.illegal
+T 55 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline
+T 57 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline meta.interpolation punctuation.section.interpolation.begin
+T 62 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline meta.interpolation source.cue.embedded variable.other
+T 63 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline meta.interpolation punctuation.section.interpolation.end
+L 			'''
+T 3 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline
+T 6 source.cue meta.struct meta.struct meta.string punctuation.definition.string.end
+L 		r1: #"raw \#" \#n \#u0041 \#U00000041 \#012 \#x41 \#z \#(alias)"#
+T 2 source.cue meta.struct meta.struct
+T 4 source.cue meta.struct meta.struct variable.other
+T 5 source.cue meta.struct meta.struct punctuation.colon
+T 6 source.cue meta.struct meta.struct
+T 8 source.cue meta.struct meta.struct meta.string punctuation.definition.string.begin
+T 12 source.cue meta.struct meta.struct meta.string string.quoted.double
+T 15 source.cue meta.struct meta.struct meta.string string.quoted.double constant.character.escape
+T 16 source.cue meta.struct meta.struct meta.string string.quoted.double
+T 19 source.cue meta.struct meta.struct meta.string string.quoted.double constant.character.escape
+T 20 source.cue meta.struct meta.struct meta.string string.quoted.double
+T 27 source.cue meta.struct meta.struct meta.string string.quoted.double constant.character.escape
+T 28 source.cue meta.struct meta.struct meta.string string.quoted.double
+T 39 source.cue meta.struct meta.struct meta.string string.quoted.double constant.character.escape
+T 40 source.cue meta.struct meta.struct meta.string string.quoted.double
+T 45 source.cue meta.struct meta.struct meta.string string.quoted.double invalid.illegal
+T 46 source.cue meta.struct meta.struct meta.string string.quoted.double
+T 51 source.cue meta.struct meta.struct meta.string string.quoted.double invalid.illegal
+T 52 source.cue meta.struct meta.struct meta.string string.quoted.double
+T 55 source.cue meta.struct meta.struct meta.string string.quoted.double invalid.illegal
+T 56 source.cue meta.struct meta.struct meta.string string.quoted.double
+T 59 source.cue meta.struct meta.struct meta.string string.quoted.double meta.interpolation punctuation.section.interpolation.begin
+T 64 source.cue meta.struct meta.struct meta.string string.quoted.double meta.interpolation source.cue.embedded variable.other
+T 65 source.cue meta.struct meta.struct meta.string string.quoted.double meta.interpolation punctuation.section.interpolation.end
+T 67 source.cue meta.struct meta.struct meta.string punctuation.definition.string.end
+L 		r2: #"""
+T 2 source.cue meta.struct meta.struct
+T 4 source.cue meta.struct meta.struct variable.other
+T 5 source.cue meta.struct meta.struct punctuation.colon
+T 6 source.cue meta.struct meta.struct
+T 10 source.cue meta.struct meta.struct meta.string punctuation.definition.string.begin
+L 			raw multi \#""" \#t \#u0042 \#U00000042 \#012 \#x42 \#q \#(alias)
+T 13 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline
+T 18 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline constant.character.escape
+T 19 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline
+T 22 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline constant.character.escape
+T 23 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline
+T 30 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline constant.character.escape
+T 31 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline
+T 42 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline constant.character.escape
+T 43 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline
+T 48 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline invalid.illegal
+T 49 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline
+T 54 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline invalid.illegal
+T 55 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline
+T 58 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline invalid.illegal
+T 59 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline
+T 62 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline meta.interpolation punctuation.section.interpolation.begin
+T 67 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline meta.interpolation source.cue.embedded variable.other
+T 68 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline meta.interpolation punctuation.section.interpolation.end
+L 			"""#
+T 3 source.cue meta.struct meta.struct meta.string string.quoted.double-multiline
+T 7 source.cue meta.struct meta.struct meta.string punctuation.definition.string.end
+L 		r3: #'raw single \#' \#n \#u0041 \#U00000041 \#012 \#x41 \#z \#(alias)'#
+T 2 source.cue meta.struct meta.struct
+T 4 source.cue meta.struct meta.struct variable.other
+T 5 source.cue meta.struct meta.struct punctuation.colon
+T 6 source.cue meta.struct meta.struct
+T 8 source.cue meta.struct meta.struct meta.string punctuation.definition.string.begin
+T 19 source.cue meta.struct meta.struct meta.string string.quoted.single
+T 22 source.cue meta.struct meta.struct meta.string string.quoted.single constant.character.escape
+T 23 source.cue meta.struct meta.struct meta.string string.quoted.single
+T 26 source.cue meta.struct meta.struct meta.string string.quoted.single constant.character.escape
+T 27 source.cue meta.struct meta.struct meta.string string.quoted.single
+T 34 source.cue meta.struct meta.struct meta.string string.quoted.single constant.character.escape
+T 35 source.cue meta.struct meta.struct meta.string string.quoted.single
+T 46 source.cue meta.struct meta.struct meta.string string.quoted.single constant.character.escape
+T 47 source.cue meta.struct meta.struct meta.string string.quoted.single
+T 52 source.cue meta.struct meta.struct meta.string string.quoted.single constant.character.escape
+T 53 source.cue meta.struct meta.struct meta.string string.quoted.single
+T 58 source.cue meta.struct meta.struct meta.string string.quoted.single constant.character.escape
+T 59 source.cue meta.struct meta.struct meta.string string.quoted.single
+T 62 source.cue meta.struct meta.struct meta.string string.quoted.single invalid.illegal
+T 63 source.cue meta.struct meta.struct meta.string string.quoted.single
+T 66 source.cue meta.struct meta.struct meta.string string.quoted.single meta.interpolation punctuation.section.interpolation.begin
+T 71 source.cue meta.struct meta.struct meta.string string.quoted.single meta.interpolation source.cue.embedded variable.other
+T 72 source.cue meta.struct meta.struct meta.string string.quoted.single meta.interpolation punctuation.section.interpolation.end
+T 74 source.cue meta.struct meta.struct meta.string punctuation.definition.string.end
+L 		r4: #'''
+T 2 source.cue meta.struct meta.struct
+T 4 source.cue meta.struct meta.struct variable.other
+T 5 source.cue meta.struct meta.struct punctuation.colon
+T 6 source.cue meta.struct meta.struct
+T 10 source.cue meta.struct meta.struct meta.string punctuation.definition.string.begin
+L 			raw single multi \#''' \#r \#u0042 \#U00000042 \#012 \#x42 \#q \#(alias)
+T 20 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline
+T 25 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline constant.character.escape
+T 26 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline
+T 29 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline constant.character.escape
+T 30 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline
+T 37 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline constant.character.escape
+T 38 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline
+T 49 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline constant.character.escape
+T 50 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline
+T 55 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline constant.character.escape
+T 56 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline
+T 61 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline constant.character.escape
+T 62 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline
+T 65 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline invalid.illegal
+T 66 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline
+T 69 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline meta.interpolation punctuation.section.interpolation.begin
+T 74 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline meta.interpolation source.cue.embedded variable.other
+T 75 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline meta.interpolation punctuation.section.interpolation.end
+L 			'''#
+T 3 source.cue meta.struct meta.struct meta.string string.quoted.single-multiline
+T 7 source.cue meta.struct meta.struct meta.string punctuation.definition.string.end
+L 		bt: `backtick raw`
+T 2 source.cue meta.struct meta.struct
+T 4 source.cue meta.struct meta.struct variable.other
+T 5 source.cue meta.struct meta.struct punctuation.colon
+T 6 source.cue meta.struct meta.struct
+T 7 source.cue meta.struct meta.struct meta.string punctuation.definition.string.begin
+T 19 source.cue meta.struct meta.struct meta.string string.quoted.backtick
+T 20 source.cue meta.struct meta.struct meta.string punctuation.definition.string.end
+L 	}
+T 1 source.cue meta.struct meta.struct
+T 2 source.cue meta.struct meta.struct punctuation.definition.struct.end
+L 	...
+T 1 source.cue meta.struct
+T 4 source.cue meta.struct punctuation.ellipsis
+L 	~invalid_in_braces
+T 1 source.cue meta.struct
+T 19 source.cue meta.struct invalid
+L }
+T 1 source.cue meta.struct punctuation.definition.struct.end
+L 

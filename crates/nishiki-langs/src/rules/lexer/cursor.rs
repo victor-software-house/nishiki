@@ -73,6 +73,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
         feature = "lang-go",
         feature = "lang-hack",
         feature = "lang-haskell",
+        feature = "lang-cue",
         feature = "lang-jinja",
         feature = "lang-lua",
         feature = "lang-make",

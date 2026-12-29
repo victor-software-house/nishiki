@@ -244,6 +244,20 @@ macro_rules! rows_a_g {
     ///   The grammar's end pattern `^(?<!\G)` never matches again.
     /// - A Markdown fence names the languages `css` and `css.erb`.
     Css { feature: "lang-css", names: ["css"], scope: "source.css", module: css, halts: true }
+    /// CUE, with the scopes of Shiki's `cue` grammar.
+    ///
+    /// # Behaviour kept from Shiki
+    ///
+    /// - Line comments carry the line feed when one is present, as in Shiki.
+    /// - `\p{L}`, `\p{Lu}` and `\d` for non-ASCII characters follow Unicode
+    ///   general categories.
+    Cue {
+        feature: "lang-cue",
+        names: ["cue"],
+        scope: "source.cue",
+        module: cue,
+        reads_line_feed: true,
+    }
     /// Dart, with the scopes of Shiki's `dart` grammar.
     ///
     /// # Behaviour kept from Shiki

@@ -37,6 +37,7 @@ all = [
   "lang-cpp",
   "lang-csharp",
   "lang-css",
+  "lang-cue",
   "lang-dart",
   "lang-diff",
   "lang-dockerfile",
@@ -497,6 +498,13 @@ lang-mermaid = [
   "_classes",
   "_blank-runs-to-last",
   "_test-rows",
+]
+lang-cue = [
+  "_hand-lexers",
+  "_scope-table",
+  "_rule-tables",
+  "_classes",
+  "_test-leaves",
 ]
 lang-nix = [
   "_hand-lexers",

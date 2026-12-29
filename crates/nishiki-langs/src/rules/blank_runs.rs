@@ -107,6 +107,16 @@ impl super::WideSpaceLookbehind for Css {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
 }
 
+#[cfg(feature = "lang-cue")]
+pub(crate) const CUE: bool = false;
+
+#[cfg(feature = "lang-cue")]
+use crate::cue::engine::Cue;
+#[cfg(feature = "lang-cue")]
+impl super::WideSpaceLookbehind for Cue {
+    const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
+}
+
 #[cfg(feature = "lang-dart")]
 pub(crate) const DART: bool = true;
 

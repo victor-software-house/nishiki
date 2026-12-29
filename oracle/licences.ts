@@ -96,6 +96,12 @@ export const allowed: Record<string, Allowed> = {
     licence: "MIT",
     file: "LICENSE.txt",
   },
+  cue: {
+    bundled: "cue-lang/vscode-cue@a9ee96a7e61fb8acd39f7403144d0b6f45652987",
+    origin: "cue-lang/vscode-cue",
+    licence: "MIT",
+    file: "LICENSE",
+  },
   dart: {
     bundled: "microsoft/vscode@af600487b1e94374d9f48f57cbf2cad24656b07f",
     origin: "dart-lang/dart-syntax-highlight",

@@ -84,6 +84,8 @@ tables! {
     CSHARP = csharp;
     #[cfg(feature = "lang-css")]
     CSS = css;
+    #[cfg(feature = "lang-cue")]
+    CUE = cue;
     #[cfg(feature = "lang-dart")]
     DART = dart;
     #[cfg(feature = "lang-diff")]

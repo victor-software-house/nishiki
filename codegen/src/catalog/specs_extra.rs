@@ -10,7 +10,7 @@ use crate::{
         RuleOrder, ScopeFormat, ScopeNaming, template::NestedEnumTemplate,
     },
     languages::{
-        cmake::CMAKE, css::CSS, haml::HAML, haskell::HASKELL, hlsl::HLSL, kotlin::KOTLIN,
+        cmake::CMAKE, css::CSS, cue::CUE, haml::HAML, haskell::HASKELL, hlsl::HLSL, kotlin::KOTLIN,
         mermaid::MERMAID, nix::NIX, pascal::PASCAL, perl::PERL, postcss::POSTCSS, scss::SCSS,
         shaderlab::SHADERLAB, swift::SWIFT, zig::ZIG,
     },
@@ -282,6 +282,19 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
             rule_order: RuleOrder::RootFirst,
             pattern_all: Some(JSON_PROBE_CFG),
             nested: NestedCaptures::Empty,
+            ..BASE_EMIT
+        },
+    },
+    Shipped {
+        tables: CUE,
+        emit: EmitSpec {
+            language: "cue",
+            grammar: "cue",
+            engine: "Cue",
+            table: "CUE",
+            suffix: "cue",
+            carried_state: true,
+            pattern_all: Some(JSON_PROBE_CFG),
             ..BASE_EMIT
         },
     },

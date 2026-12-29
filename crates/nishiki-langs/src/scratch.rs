@@ -41,6 +41,8 @@ use crate::cpp;
 use crate::csharp;
 #[cfg(feature = "lang-css")]
 use crate::css;
+#[cfg(feature = "lang-cue")]
+use crate::cue;
 #[cfg(feature = "lang-dart")]
 use crate::dart;
 #[cfg(feature = "lang-elixir")]
@@ -198,6 +200,10 @@ pub struct Scratches {
     /// It is boxed and allocated by the first CSS line, as Dart's is.
     #[cfg(feature = "lang-css")]
     pub(crate) css: Option<Box<css::Scratch>>,
+    /// The CUE lexer's, for CUE documents.
+    /// It is boxed and allocated by the first CUE line, as Nix's is.
+    #[cfg(feature = "lang-cue")]
+    pub(crate) cue: Option<Box<cue::Scratch>>,
     /// The Dart lexer's, for Dart documents and Markdown Dart fences.
     /// It is boxed and allocated by the first Dart line, as GraphQL's is.
     #[cfg(feature = "lang-dart")]

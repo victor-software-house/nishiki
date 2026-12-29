@@ -12,6 +12,7 @@ mod common_lisp;
 mod cpp;
 mod csharp;
 mod css;
+mod cue;
 mod dart;
 mod diff;
 mod dockerfile;
