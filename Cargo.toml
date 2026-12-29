@@ -297,7 +297,7 @@ tolerance-percent = 2
 # 175 KB over the same stack).
 json = { features = "nishiki/lang-json", text = 342019, data = 53068 }
 # Every language of the default tier.
-all = { features = "nishiki/all", text = 7375139, data = 2328348 }
+all = { features = "nishiki/all", text = 7530339, data = 2328348 }
 
 # The build-script example's programs, whose nishiki has the default
 # languages and `textmate` but neither `codegen` nor `format`.

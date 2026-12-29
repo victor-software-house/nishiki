@@ -133,6 +133,7 @@ impl Lexer<'_> {
         while i < p {
             let (c, next) = self.char_at(i)?;
             if !(c == 'p' || classes::is_space(c) || classes::is_digit(c)) {
+                self.spend(next);
                 return None;
             }
             i = next;
@@ -531,6 +532,7 @@ impl Lexer<'_> {
             return None;
         }
         let first_dot = self.scan_dash_word(p)?;
+        self.spend(first_dot - p);
         if self.s.get(first_dot) != Some(&b'.') {
             return None;
         }
@@ -541,7 +543,7 @@ impl Lexer<'_> {
             };
             end = next;
         }
-        self.spend(end - p);
+        self.spend(end - first_dot);
         let mut q = end;
         while q > first_dot + 1 {
             if !self.prev_is(q, b'.') && !self.is_path_or_word_at(q) {
