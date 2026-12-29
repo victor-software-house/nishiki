@@ -84,9 +84,13 @@ describe("@victor-software-house/nishiki core API", () => {
     expect(getThemeInfo("nonexistent")).toBeUndefined();
     expect(() => normalizeThemeJson("   ")).toThrow();
 
-    expect(COMPILED_LANGUAGES.length).toBe(72);
+    expect(COMPILED_LANGUAGES.length).toBe(74);
     expect(isCompiledLanguage("Rust")).toBe(true);
     expect(isCompiledLanguage("cue")).toBe(true);
+    expect(isCompiledLanguage("docker")).toBe(true);
+    expect(isCompiledLanguage("shellscript")).toBe(true);
+    expect(isCompiledLanguage("jsonc")).toBe(true);
+    expect(isCompiledLanguage("jsonl")).toBe(true);
     expect(getLanguageInfo("typescript")).toEqual({ id: "typescript", tier: "compiled" });
     expect(() => normalizeGrammarJson({ patterns: [] })).toThrow(/scopeName/);
   });

@@ -199,7 +199,6 @@ function isWasmExports(
     typeof candidate["nk_abi_version"] === "function" &&
     typeof candidate["nk_input_a_ptr"] === "function" &&
     typeof candidate["nk_input_b_ptr"] === "function" &&
-    typeof candidate["nk_lang_name"] === "function" &&
     typeof candidate["nk_tokens_ptr"] === "function" &&
     typeof candidate["nk_diff_lines_ptr"] === "function"
   );

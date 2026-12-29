@@ -17,7 +17,7 @@ export interface CustomGrammarRegistration {
   readonly grammar: string | Record<string, unknown>;
 }
 
-/** All 72 compiled built-in language IDs in alphabetical order. */
+/** All 74 compiled built-in language IDs in alphabetical order. */
 export const COMPILED_LANGUAGES = [
   "asm",
   "astro",
@@ -33,7 +33,7 @@ export const COMPILED_LANGUAGES = [
   "cue",
   "dart",
   "diff",
-  "dockerfile",
+  "docker",
   "elixir",
   "erb",
   "gdscript",
@@ -51,6 +51,8 @@ export const COMPILED_LANGUAGES = [
   "javascript",
   "jinja",
   "json",
+  "jsonc",
+  "jsonl",
   "jsx",
   "julia",
   "kotlin",
@@ -78,7 +80,7 @@ export const COMPILED_LANGUAGES = [
   "scala",
   "scss",
   "shaderlab",
-  "shell",
+  "shellscript",
   "sql",
   "svelte",
   "swift",
