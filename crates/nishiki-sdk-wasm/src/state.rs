@@ -248,10 +248,10 @@ impl SdkEngine {
         let is_new_source = !self.custom_grammar_sources.contains(json);
         (!is_new_source || self.custom_grammar_sources.len() < MAX_CUSTOM_GRAMMARS).then_some(())?;
         let grammar = Grammar::from_json(json).ok()?;
-        let hl = Highlighter::for_grammar(grammar, &Grammars::new()).ok()?;
         if is_new_source {
             self.custom_grammar_sources.insert(json.to_owned());
         }
+        let hl = Highlighter::for_grammar(grammar, &Grammars::new()).ok()?;
         let idx = existing.unwrap_or_else(|| {
             let idx = self.custom_grammar_names.len();
             self.custom_grammar_names.push(name.to_owned());
