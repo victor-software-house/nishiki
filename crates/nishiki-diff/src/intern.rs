@@ -170,6 +170,11 @@ impl<'a> LineInterner<'a> {
         if self.entries.len().saturating_mul(2) >= self.slots.len() {
             self.grow();
         }
+        let trailing = if self.mode == WhitespaceMode::Exact {
+            trailing
+        } else {
+            TrailingNewline::Present
+        };
         let hash = hash_line(line, self.mode, trailing);
         let mask = self.slots.len().saturating_sub(1);
         let mut slot_idx = hash_to_slot(hash, mask);
