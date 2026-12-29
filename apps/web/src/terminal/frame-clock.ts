@@ -15,28 +15,28 @@ export type FrameCallback = (now: number) => void;
 const PHASES: ReadonlyArray<FramePhase> = ["stream", "scroll", "fx"];
 
 const queued: Record<FramePhase, Set<FrameCallback>> = {
-  stream: new Set(),
-  scroll: new Set(),
-  fx: new Set(),
+	stream: new Set(),
+	scroll: new Set(),
+	fx: new Set(),
 };
 
 let raf: number | null = null;
 
 function run(now: number): void {
-  raf = null;
-  for (const phase of PHASES) {
-    const due = [...queued[phase]];
-    queued[phase].clear();
-    for (const callback of due) {
-      try {
-        callback(now);
-      } catch (error) {
-        queueMicrotask(() => {
-          throw error;
-        });
-      }
-    }
-  }
+	raf = null;
+	for (const phase of PHASES) {
+		const due = [...queued[phase]];
+		queued[phase].clear();
+		for (const callback of due) {
+			try {
+				callback(now);
+			} catch (error) {
+				queueMicrotask(() => {
+					throw error;
+				});
+			}
+		}
+	}
 }
 
 /**
@@ -47,9 +47,9 @@ function run(now: number): void {
  * The returned function cancels the request.
  */
 export function requestFrame(phase: FramePhase, callback: FrameCallback): () => void {
-  queued[phase].add(callback);
-  raf ??= requestAnimationFrame(run);
-  return () => {
-    queued[phase].delete(callback);
-  };
+	queued[phase].add(callback);
+	raf ??= requestAnimationFrame(run);
+	return () => {
+		queued[phase].delete(callback);
+	};
 }

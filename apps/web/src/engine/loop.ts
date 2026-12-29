@@ -10,30 +10,30 @@ let asked = false;
 export const costs: Array<number> = [];
 
 function run(now: number): void {
-  const began = performance.now();
-  const dt = last ? Math.min(0.1, Math.max(0, (now - last) / 1000)) : 0;
-  last = now;
-  asked = false;
-  for (const tick of order) {
-    if (awake.has(tick) && !tick(now, dt)) {
-      awake.delete(tick);
-    }
-  }
-  if (awake.size) {
-    ask();
-  } else {
-    last = 0;
-  }
-  if (costs.push(performance.now() - began) > 600) {
-    costs.shift();
-  }
+	const began = performance.now();
+	const dt = last ? Math.min(0.1, Math.max(0, (now - last) / 1000)) : 0;
+	last = now;
+	asked = false;
+	for (const tick of order) {
+		if (awake.has(tick) && !tick(now, dt)) {
+			awake.delete(tick);
+		}
+	}
+	if (awake.size) {
+		ask();
+	} else {
+		last = 0;
+	}
+	if (costs.push(performance.now() - began) > 600) {
+		costs.shift();
+	}
 }
 function ask(): void {
-  if (asked) {
-    return;
-  }
-  asked = true;
-  requestAnimationFrame(run);
+	if (asked) {
+		return;
+	}
+	asked = true;
+	requestAnimationFrame(run);
 }
 
 /**
@@ -41,9 +41,9 @@ function ask(): void {
  * is made of one instant. It stops when nothing moves; the function returned here wakes it.
  */
 export function join(tick: Tick): () => void {
-  order.push(tick);
-  return () => {
-    awake.add(tick);
-    ask();
-  };
+	order.push(tick);
+	return () => {
+		awake.add(tick);
+		ask();
+	};
 }
