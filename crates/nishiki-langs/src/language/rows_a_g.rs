@@ -244,6 +244,16 @@ macro_rules! rows_a_g {
     ///   The grammar's end pattern `^(?<!\G)` never matches again.
     /// - A Markdown fence names the languages `css` and `css.erb`.
     Css { feature: "lang-css", names: ["css"], scope: "source.css", module: css, halts: true }
+    /// CSV, with the scopes of Shiki's `csv` grammar.
+    ///
+    /// # Behaviour kept from Shiki
+    ///
+    /// - Columns cycle through ten rainbow scopes (`rainbow1` to
+    ///   `invalid.rainbow10`), repeating from `rainbow1` after the tenth.
+    /// - Quoted fields accept literal ASCII spaces around the quotes and
+    ///   doubled `""` escapes; unterminated or trailing-text quotes fall
+    ///   back to unquoted comma splitting.
+    Csv { feature: "lang-csv", names: ["csv"], scope: "text.csv", module: csv }
     /// CUE, with the scopes of Shiki's `cue` grammar.
     ///
     /// # Behaviour kept from Shiki

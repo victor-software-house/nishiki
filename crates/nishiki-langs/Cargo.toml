@@ -37,6 +37,7 @@ all = [
   "lang-cpp",
   "lang-csharp",
   "lang-css",
+  "lang-csv",
   "lang-cue",
   "lang-dart",
   "lang-diff",
@@ -248,6 +249,12 @@ lang-css = [
   "_scope-table",
   "_rule-tables",
   "_classes",
+  "_test-leaves",
+]
+lang-csv = [
+  "_hand-lexers",
+  "_scope-table",
+  "_rule-tables",
   "_test-leaves",
 ]
 lang-cue = [

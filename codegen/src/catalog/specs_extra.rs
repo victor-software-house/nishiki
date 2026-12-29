@@ -10,10 +10,10 @@ use crate::{
         RuleOrder, ScopeFormat, ScopeNaming, template::NestedEnumTemplate,
     },
     languages::{
-        cmake::CMAKE, css::CSS, cue::CUE, dotenv::DOTENV, haml::HAML, haskell::HASKELL, hlsl::HLSL,
-        json5::JSON5, kotlin::KOTLIN, log::LOG, mermaid::MERMAID, nix::NIX, nushell::NUSHELL,
-        pascal::PASCAL, perl::PERL, postcss::POSTCSS, scss::SCSS, shaderlab::SHADERLAB,
-        swift::SWIFT, zig::ZIG,
+        cmake::CMAKE, css::CSS, csv::CSV, cue::CUE, dotenv::DOTENV, haml::HAML, haskell::HASKELL,
+        hlsl::HLSL, json5::JSON5, kotlin::KOTLIN, log::LOG, mermaid::MERMAID, nix::NIX,
+        nushell::NUSHELL, pascal::PASCAL, perl::PERL, postcss::POSTCSS, scss::SCSS,
+        shaderlab::SHADERLAB, swift::SWIFT, zig::ZIG,
     },
 };
 
@@ -283,6 +283,20 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
             rule_order: RuleOrder::RootFirst,
             pattern_all: Some(JSON_PROBE_CFG),
             nested: NestedCaptures::Empty,
+            ..BASE_EMIT
+        },
+    },
+    Shipped {
+        tables: CSV,
+        emit: EmitSpec {
+            language: "csv",
+            grammar: "csv",
+            engine: "Csv",
+            table: "CSV",
+            suffix: "csv",
+            root_scope: "Text",
+            carried_state: true,
+            pattern_all: Some(JSON_PROBE_CFG),
             ..BASE_EMIT
         },
     },

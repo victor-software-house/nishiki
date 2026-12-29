@@ -153,6 +153,7 @@ The fixtures are test data: `Cargo.toml` leaves `tests/` out of the published cr
 | `css/normalize` | [`normalize.css`][normalize-css] in necolas/normalize.css | [MIT][normalize-licence] |
 | `css/sample` | [`samples/css.sample`][css-sample] in shikijs/textmate-grammars-themes | [MIT][shiki-samples-licence] |
 | `css/tailwind-preflight` | [`packages/tailwindcss/preflight.css`][tailwind-preflight] in tailwindlabs/tailwindcss | [MIT][tailwind-licence] |
+| `csv/coverage` | `oracle/inputs/csv-coverage.csv`, written for nishiki | MIT or Apache-2.0, as nishiki |
 | `cue/coverage` | `oracle/inputs/cue-coverage.cue`, written for nishiki | MIT or Apache-2.0, as nishiki |
 | `dart/collection-algorithms` | [`pkgs/collection/lib/src/algorithms.dart`][dart-collection-algorithms] in dart-lang/core | [BSD-3-Clause][dart-core-licence] |
 | `dart/coverage` | `oracle/inputs/dart-coverage.dart`, written for nishiki | MIT or Apache-2.0, as nishiki |

@@ -91,6 +91,9 @@ tags! {
     /// CSS.
     #[cfg(feature = "lang-css")]
     CSS = 0x2600,
+    /// CSV.
+    #[cfg(feature = "lang-csv")]
+    CSV = 0x5a00,
     /// CUE.
     #[cfg(feature = "lang-cue")]
     CUE = 0x5500,

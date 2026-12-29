@@ -2678,6 +2678,7 @@ export const complete: string[] = [
   "cpp-macro",
   "csharp",
   "css",
+  "csv",
   "cue",
   "dart",
   "diff",

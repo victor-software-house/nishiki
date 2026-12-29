@@ -1,0 +1,101 @@
+L c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11,c12,c13,c14,c15,c16,c17,c18,c19,c20,c21
+T 3 text.csv rainbowgroup rainbow1
+T 6 text.csv rainbowgroup keyword.rainbow2
+T 9 text.csv rainbowgroup entity.name.function.rainbow3
+T 12 text.csv rainbowgroup comment.rainbow4
+T 15 text.csv rainbowgroup string.rainbow5
+T 18 text.csv rainbowgroup variable.parameter.rainbow6
+T 21 text.csv rainbowgroup constant.numeric.rainbow7
+T 24 text.csv rainbowgroup entity.name.type.rainbow8
+T 27 text.csv rainbowgroup markup.bold.rainbow9
+T 31 text.csv rainbowgroup invalid.rainbow10
+T 35 text.csv rainbowgroup rainbow1
+T 39 text.csv rainbowgroup keyword.rainbow2
+T 43 text.csv rainbowgroup entity.name.function.rainbow3
+T 47 text.csv rainbowgroup comment.rainbow4
+T 51 text.csv rainbowgroup string.rainbow5
+T 55 text.csv rainbowgroup variable.parameter.rainbow6
+T 59 text.csv rainbowgroup constant.numeric.rainbow7
+T 63 text.csv rainbowgroup entity.name.type.rainbow8
+T 67 text.csv rainbowgroup markup.bold.rainbow9
+T 71 text.csv rainbowgroup invalid.rainbow10
+T 74 text.csv rainbowgroup rainbow1
+L "quoted, with comma","escaped ""quote"" inside","""""","","a""b""","  spaced  ",plain
+T 21 text.csv rainbowgroup rainbow1
+T 48 text.csv rainbowgroup keyword.rainbow2
+T 55 text.csv rainbowgroup entity.name.function.rainbow3
+T 58 text.csv rainbowgroup comment.rainbow4
+T 67 text.csv rainbowgroup string.rainbow5
+T 80 text.csv rainbowgroup variable.parameter.rainbow6
+T 85 text.csv rainbowgroup constant.numeric.rainbow7
+L   "leading spaces, and comma"  ,  "trailing spaces"  ,"exact",  "only leading","only trailing"  
+T 32 text.csv rainbowgroup rainbow1
+T 54 text.csv rainbowgroup keyword.rainbow2
+T 62 text.csv rainbowgroup entity.name.function.rainbow3
+T 79 text.csv rainbowgroup comment.rainbow4
+T 96 text.csv rainbowgroup string.rainbow5
+L   "not a valid quoted, field" extra,"two" "quoted",	"tab before, quoted","tab after, quoted"	,a"b
+T 22 text.csv rainbowgroup rainbow1
+T 36 text.csv rainbowgroup keyword.rainbow2
+T 51 text.csv rainbowgroup entity.name.function.rainbow3
+T 64 text.csv rainbowgroup comment.rainbow4
+T 73 text.csv rainbowgroup string.rainbow5
+T 84 text.csv rainbowgroup variable.parameter.rainbow6
+T 94 text.csv rainbowgroup constant.numeric.rainbow7
+T 97 text.csv rainbowgroup entity.name.type.rainbow8
+L "unterminated,quote,falls,back,"second""unterminated,tail
+T 14 text.csv rainbowgroup rainbow1
+T 20 text.csv rainbowgroup keyword.rainbow2
+T 26 text.csv rainbowgroup entity.name.function.rainbow3
+T 31 text.csv rainbowgroup comment.rainbow4
+T 53 text.csv rainbowgroup string.rainbow5
+T 57 text.csv rainbowgroup variable.parameter.rainbow6
+L ,
+T 1 text.csv rainbowgroup rainbow1
+L ,,
+T 1 text.csv rainbowgroup rainbow1
+T 2 text.csv rainbowgroup keyword.rainbow2
+L ,,,
+T 1 text.csv rainbowgroup rainbow1
+T 2 text.csv rainbowgroup keyword.rainbow2
+T 3 text.csv rainbowgroup entity.name.function.rainbow3
+L a,
+T 2 text.csv rainbowgroup rainbow1
+L ,b
+T 1 text.csv rainbowgroup rainbow1
+T 2 text.csv rainbowgroup keyword.rainbow2
+L a,,c
+T 2 text.csv rainbowgroup rainbow1
+T 3 text.csv rainbowgroup keyword.rainbow2
+T 4 text.csv rainbowgroup entity.name.function.rainbow3
+L only_one
+T 8 text.csv rainbowgroup rainbow1
+L "only,one,quoted"
+T 17 text.csv rainbowgroup rainbow1
+L    
+T 3 text.csv rainbowgroup rainbow1
+L 
+L café,"東京,日本","naïve ""quote""",12345,-3.14,true,false,null,end,ten,eleven,
+T 6 text.csv rainbowgroup rainbow1
+T 22 text.csv rainbowgroup keyword.rainbow2
+T 41 text.csv rainbowgroup entity.name.function.rainbow3
+T 47 text.csv rainbowgroup comment.rainbow4
+T 53 text.csv rainbowgroup string.rainbow5
+T 58 text.csv rainbowgroup variable.parameter.rainbow6
+T 64 text.csv rainbowgroup constant.numeric.rainbow7
+T 69 text.csv rainbowgroup entity.name.type.rainbow8
+T 73 text.csv rainbowgroup markup.bold.rainbow9
+T 77 text.csv rainbowgroup invalid.rainbow10
+T 84 text.csv rainbowgroup rainbow1
+L c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,
+T 3 text.csv rainbowgroup rainbow1
+T 6 text.csv rainbowgroup keyword.rainbow2
+T 9 text.csv rainbowgroup entity.name.function.rainbow3
+T 12 text.csv rainbowgroup comment.rainbow4
+T 15 text.csv rainbowgroup string.rainbow5
+T 18 text.csv rainbowgroup variable.parameter.rainbow6
+T 21 text.csv rainbowgroup constant.numeric.rainbow7
+T 24 text.csv rainbowgroup entity.name.type.rainbow8
+T 27 text.csv rainbowgroup markup.bold.rainbow9
+T 31 text.csv rainbowgroup invalid.rainbow10
+L 

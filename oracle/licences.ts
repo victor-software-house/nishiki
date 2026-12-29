@@ -96,6 +96,12 @@ export const allowed: Record<string, Allowed> = {
     licence: "MIT",
     file: "LICENSE.txt",
   },
+  csv: {
+    bundled: "mechatroner/vscode_rainbow_csv@3bdafafa12940a75166089b64bdd80b1d3b071db",
+    origin: "mechatroner/vscode_rainbow_csv",
+    licence: "MIT",
+    file: "LICENSE",
+  },
   cue: {
     bundled: "cue-lang/vscode-cue@a9ee96a7e61fb8acd39f7403144d0b6f45652987",
     origin: "cue-lang/vscode-cue",

@@ -107,6 +107,16 @@ impl super::WideSpaceLookbehind for Css {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
 }
 
+#[cfg(feature = "lang-csv")]
+pub(crate) const CSV: bool = false;
+
+#[cfg(feature = "lang-csv")]
+use crate::csv::engine::Csv;
+#[cfg(feature = "lang-csv")]
+impl super::WideSpaceLookbehind for Csv {
+    const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
+}
+
 #[cfg(feature = "lang-cue")]
 pub(crate) const CUE: bool = false;
 

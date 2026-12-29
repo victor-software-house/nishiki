@@ -88,6 +88,8 @@ mod cpp;
 mod csharp;
 #[cfg(feature = "lang-css")]
 mod css;
+#[cfg(feature = "lang-csv")]
+mod csv;
 #[cfg(feature = "lang-cue")]
 mod cue;
 #[cfg(feature = "lang-dart")]

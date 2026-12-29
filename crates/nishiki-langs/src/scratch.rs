@@ -41,6 +41,8 @@ use crate::cpp;
 use crate::csharp;
 #[cfg(feature = "lang-css")]
 use crate::css;
+#[cfg(feature = "lang-csv")]
+use crate::csv;
 #[cfg(feature = "lang-cue")]
 use crate::cue;
 #[cfg(feature = "lang-dart")]
@@ -208,6 +210,10 @@ pub struct Scratches {
     /// It is boxed and allocated by the first CSS line, as Dart's is.
     #[cfg(feature = "lang-css")]
     pub(crate) css: Option<Box<css::Scratch>>,
+    /// The CSV lexer's, for CSV documents.
+    /// It is boxed and allocated by the first CSV line, as CUE's is.
+    #[cfg(feature = "lang-csv")]
+    pub(crate) csv: Option<Box<csv::Scratch>>,
     /// The CUE lexer's, for CUE documents.
     /// It is boxed and allocated by the first CUE line, as Nix's is.
     #[cfg(feature = "lang-cue")]

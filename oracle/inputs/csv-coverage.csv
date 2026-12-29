@@ -1,0 +1,17 @@
+c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11,c12,c13,c14,c15,c16,c17,c18,c19,c20,c21
+"quoted, with comma","escaped ""quote"" inside","""""","","a""b""","  spaced  ",plain
+  "leading spaces, and comma"  ,  "trailing spaces"  ,"exact",  "only leading","only trailing"  
+  "not a valid quoted, field" extra,"two" "quoted",	"tab before, quoted","tab after, quoted"	,a"b
+"unterminated,quote,falls,back,"second""unterminated,tail
+,
+,,
+,,,
+a,
+,b
+a,,c
+only_one
+"only,one,quoted"
+   
+
+café,"東京,日本","naïve ""quote""",12345,-3.14,true,false,null,end,ten,eleven,
+c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,

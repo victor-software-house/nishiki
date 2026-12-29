@@ -38,6 +38,7 @@ all = [
   "lang-cpp",
   "lang-csharp",
   "lang-css",
+  "lang-csv",
   "lang-cue",
   "lang-dart",
   "lang-diff",
@@ -192,6 +193,7 @@ lang-common-lisp = ["nishiki-langs/lang-common-lisp", "_rule-engine"]
 lang-cpp = ["nishiki-langs/lang-cpp", "_rule-engine"]
 lang-csharp = ["nishiki-langs/lang-csharp", "_rule-engine"]
 lang-css = ["nishiki-langs/lang-css", "_rule-engine"]
+lang-csv = ["nishiki-langs/lang-csv", "_rule-engine"]
 lang-cue = ["nishiki-langs/lang-cue", "_rule-engine"]
 lang-dart = ["nishiki-langs/lang-dart", "_rule-engine"]
 lang-diff = ["nishiki-langs/lang-diff"]
