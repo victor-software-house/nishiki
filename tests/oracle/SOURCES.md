@@ -372,11 +372,11 @@ The fixtures are test data: `Cargo.toml` leaves `tests/` out of the published cr
 | `jinja/mkdocs-material-nav-item` | [`src/templates/partials/nav-item.html`][mkdocs-material-nav-item] in squidfunk/mkdocs-material | [MIT][mkdocs-material-licence] |
 | `jinja/sample` | [`samples/jinja.sample`][jinja-sample] in shikijs/textmate-grammars-themes | [MIT][shiki-samples-licence] |
 | `json/coverage` | `oracle/inputs/json-coverage.json`, written for nishiki | MIT or Apache-2.0, as nishiki |
-| `json5/coverage` | `oracle/inputs/json5-coverage.json5`, written for nishiki | MIT or Apache-2.0, as nishiki |
 | `json/sample` | [`samples/json.sample`][json-sample] in shikijs/textmate-grammars-themes | [MIT][shiki-samples-licence] |
 | `json/vscode-typescript-grammar` | [`extensions/typescript-basics/syntaxes/TypeScript.tmLanguage.json`][vscode-ts-grammar] in microsoft/vscode | [MIT][vscode-licence] |
 | `json/vue-package` | [`package.json`][vue-package] in vuejs/core | [MIT][vue-licence] |
 | `json/zod-package` | [`packages/zod/package.json`][zod-package] in colinhacks/zod | [MIT][zod-licence] |
+| `json5/coverage` | `oracle/inputs/json5-coverage.json5`, written for nishiki | MIT or Apache-2.0, as nishiki |
 | `jsonc/coverage` | `oracle/inputs/jsonc-coverage.jsonc`, written for nishiki | MIT or Apache-2.0, as nishiki |
 | `jsonc/sample` | [`samples/jsonc.sample`][jsonc-sample] in shikijs/textmate-grammars-themes | [MIT][shiki-samples-licence] |
 | `jsonc/vscode-launch` | [`.vscode/launch.json`][vscode-launch] in microsoft/vscode | [MIT][vscode-licence] |
