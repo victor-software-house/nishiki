@@ -76,28 +76,24 @@ pub enum LineEndReset {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, bok::Builder, bok::With)]
 #[bok(
     builder(const, default, overwritable, exact, no_setter_prefix),
-    with(const, exact)
+    with(const, exact),
+    on(_, default)
 )]
 #[non_exhaustive]
 pub struct AnsiOptions {
     /// Terminal colour depth (`Ansi16`, `Ansi256`, or `TrueColor`).
-    #[bok(default = ColorDepth::TrueColor)]
     pub color_depth: ColorDepth,
     /// How ANSI background colours and line fills are emitted.
-    #[bok(default = AnsiBackground::None)]
     pub background: AnsiBackground,
     /// Whether whole-document renders wrap output in `DEC 2026` synchronized
     /// update framing.
-    #[bok(default = SyncFrame::None)]
     pub sync_frame: SyncFrame,
     /// How unstable tail bytes of
     /// [`Freshness::Provisional`](nishiki_core::Freshness::Provisional) are
     /// styled.
-    #[bok(default = ProvisionalStyle::Dim)]
     pub provisional: ProvisionalStyle,
     /// Whether `\x1b[0m` is appended at line end whenever any SGR attribute is
     /// active.
-    #[bok(default = LineEndReset::Reset)]
     pub line_end_reset: LineEndReset,
 }
 

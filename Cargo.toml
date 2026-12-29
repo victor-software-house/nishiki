@@ -28,7 +28,7 @@ repository = "https://github.com/victor-software-house/nishiki"
 
 # The dependencies shared across workspace members.
 [workspace.dependencies]
-bok = { version = "0.0.4", default-features = false, features = [
+bok = { version = "0.0.5", default-features = false, features = [
   "builder",
   "with",
 ] }
@@ -37,7 +37,7 @@ clap = { version = "4.6.10", default-features = false, features = [
   "derive",
   "usage",
 ] }
-ctl-core = { version = "0.9.0-rc.13", default-features = false, features = [
+ctl-core = { version = "0.9.0-rc.25", default-features = false, features = [
   "cli",
   "help",
   "render",
@@ -290,3 +290,5 @@ lto = "fat"
 codegen-units = 1
 panic = "abort"
 strip = true
+overflow-checks = true
+trim-paths = "object"
