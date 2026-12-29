@@ -94,11 +94,12 @@ export function playgroundTab(
 					return;
 				}
 				const style = look(token.startUtf16);
+				const bold = style?.bold === true ? ";font-weight:650" : "";
+				const italic = style?.italic === true ? ";font-style:italic" : "";
+				const underline = style?.underline === true ? ";text-decoration:underline" : "";
 				const span = h(
 					"span",
-					{
-						style: `color:${token.fg}${style?.bold === true ? ";font-weight:650" : ""}${style?.italic === true ? ";font-style:italic" : ""}${style?.underline === true ? ";text-decoration:underline" : ""}`,
-					},
+					{ style: `color:${token.fg}${bold}${italic}${underline}` },
 					plain.slice(token.startUtf16, to),
 				);
 				span.dataset["at"] = `${n},${t}`;

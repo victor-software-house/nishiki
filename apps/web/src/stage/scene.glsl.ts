@@ -33,7 +33,10 @@ float dawn(vec2 p) { return smoothstep(0., 1., clamp(turned * 1.4 - .4 * p.y / v
 vec3 rich(vec3 c, float k) { return max(vec3(0.), mix(vec3(dot(c, LUM)), c, k)); }
 vec3 dusk(vec3 c) { return rich(c * c * .42 + c * .6, 1.18); }
 /** Morning: warm where the light falls, cool in the shade. */
-vec3 morning(vec3 c) { float l = dot(c, LUM); return rich(c, 1.4) * mix(vec3(.94, .98, 1.06), vec3(1.035, 1., .955), smoothstep(.35, .85, l)); }
+vec3 morning(vec3 c) {
+  float l = dot(c, LUM);
+  return rich(c, 1.4) * mix(vec3(.94, .98, 1.06), vec3(1.035, 1., .955), smoothstep(.35, .85, l));
+}
 
 vec3 place(vec2 p, float l) {
   float h = dawn(p);
@@ -74,7 +77,12 @@ void main() {
   vec3 c;
   if (d < 0.) {
     vec2 e = vec2(.5, 0.);
-    vec2 n = normalize(vec2(box(p + e, pane, round_) - box(p - e, pane, round_), box(p + e.yx, pane, round_) - box(p - e.yx, pane, round_)) + 1e-5);
+    vec2 n = normalize(
+      vec2(
+        box(p + e, pane, round_) - box(p - e, pane, round_),
+        box(p + e.yx, pane, round_) - box(p - e.yx, pane, round_)
+      ) + 1e-5
+    );
     // The rim is a rounded edge: it bends what stands behind it, and stays clear where the face is frosted.
     float rim = smoothstep(-9., 0., d);
     vec2 bent = p + n * 30. * rim * rim;
@@ -100,7 +108,10 @@ void main() {
     if (solid > .01) {
       vec3 skin = rock(p, lod);
       float s = 1.6;
-      vec2 g = vec2(dot(rock(p + vec2(s, 0.), lod + .5) - rock(p - vec2(s, 0.), lod + .5), LUM), dot(rock(p + vec2(0., s), lod + .5) - rock(p - vec2(0., s), lod + .5), LUM));
+      vec2 g = vec2(
+        dot(rock(p + vec2(s, 0.), lod + .5) - rock(p - vec2(s, 0.), lod + .5), LUM),
+        dot(rock(p + vec2(0., s), lod + .5) - rock(p - vec2(0., s), lod + .5), LUM)
+      );
       vec3 n = normalize(vec3(-g * 7., 1.));
       float glow = 0., wet = 0.;
       for (int i = 0; i < ${LIGHTS}; i++) {
