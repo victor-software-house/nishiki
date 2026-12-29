@@ -8,53 +8,109 @@ use crate::{
 };
 
 const MAX_HISTOGRAM_CHAIN: usize = 64;
+const MAX_HISTOGRAM_SPLITS: usize = 128;
 
 /// Computes an edit script using Histogram diff, falling back to Myers when no
-/// low-frequency common anchor exists.
+/// low-frequency common anchor exists or the split budget is exhausted.
 pub(crate) fn diff_histogram(
     old_ids: &[u32],
     new_ids: &[u32],
     max_edit_distance: usize,
     out: &mut Vec<EditOp>,
 ) {
-    let prefix = common_prefix_len(old_ids, new_ids);
-    let old_rem = old_ids.get(prefix..).unwrap_or_default();
-    let new_rem = new_ids.get(prefix..).unwrap_or_default();
-    let suffix = common_suffix_len(old_rem, new_rem);
+    let mut splits_left = MAX_HISTOGRAM_SPLITS;
+    diff_histogram_bounded(old_ids, new_ids, max_edit_distance, &mut splits_left, out);
+}
 
-    let old_mid = old_rem
-        .get(..old_rem.len().saturating_sub(suffix))
-        .unwrap_or_default();
-    let new_mid = new_rem
-        .get(..new_rem.len().saturating_sub(suffix))
-        .unwrap_or_default();
+fn diff_histogram_bounded(
+    mut old_ids: &[u32],
+    mut new_ids: &[u32],
+    max_edit_distance: usize,
+    splits_left: &mut usize,
+    out: &mut Vec<EditOp>,
+) {
+    let mut pending_suffix: usize = 0;
 
-    push_repeated(out, EditOp::Equal, prefix);
+    loop {
+        let prefix = common_prefix_len(old_ids, new_ids);
+        let old_rem = old_ids.get(prefix..).unwrap_or_default();
+        let new_rem = new_ids.get(prefix..).unwrap_or_default();
+        let suffix = common_suffix_len(old_rem, new_rem);
 
-    match (old_mid.is_empty(), new_mid.is_empty()) {
-        (true, _) => push_repeated(out, EditOp::Insert, new_mid.len()),
-        (false, true) => push_repeated(out, EditOp::Delete, old_mid.len()),
-        (false, false) => {
-            if let Some(region) = find_histogram_lcs(old_mid, new_mid) {
-                let old_left = old_mid.get(..region.old_start).unwrap_or_default();
-                let new_left = new_mid.get(..region.new_start).unwrap_or_default();
-                let old_right = old_mid.get(region.old_end..).unwrap_or_default();
-                let new_right = new_mid.get(region.new_end..).unwrap_or_default();
+        let old_mid = old_rem
+            .get(..old_rem.len().saturating_sub(suffix))
+            .unwrap_or_default();
+        let new_mid = new_rem
+            .get(..new_rem.len().saturating_sub(suffix))
+            .unwrap_or_default();
 
-                diff_histogram(old_left, new_left, max_edit_distance, out);
-                push_repeated(
-                    out,
-                    EditOp::Equal,
-                    region.old_end.saturating_sub(region.old_start),
-                );
-                diff_histogram(old_right, new_right, max_edit_distance, out);
-            } else {
-                diff_myers(old_mid, new_mid, max_edit_distance, out);
+        push_repeated(out, EditOp::Equal, prefix);
+
+        match (old_mid.is_empty(), new_mid.is_empty()) {
+            (true, _) => {
+                push_repeated(out, EditOp::Insert, new_mid.len());
+                pending_suffix = pending_suffix.saturating_add(suffix);
+                break;
+            }
+            (false, true) => {
+                push_repeated(out, EditOp::Delete, old_mid.len());
+                pending_suffix = pending_suffix.saturating_add(suffix);
+                break;
+            }
+            (false, false) => {
+                if *splits_left == 0 {
+                    diff_myers(old_mid, new_mid, max_edit_distance, out);
+                    pending_suffix = pending_suffix.saturating_add(suffix);
+                    break;
+                }
+                match find_histogram_lcs(old_mid, new_mid) {
+                    HistogramSearch::Found(region) => {
+                        *splits_left = splits_left.saturating_sub(1);
+                        let old_left = old_mid.get(..region.old_start).unwrap_or_default();
+                        let new_left = new_mid.get(..region.new_start).unwrap_or_default();
+                        let old_right = old_mid.get(region.old_end..).unwrap_or_default();
+                        let new_right = new_mid.get(region.new_end..).unwrap_or_default();
+
+                        diff_histogram_bounded(
+                            old_left,
+                            new_left,
+                            max_edit_distance,
+                            splits_left,
+                            out,
+                        );
+                        push_repeated(
+                            out,
+                            EditOp::Equal,
+                            region.old_end.saturating_sub(region.old_start),
+                        );
+                        pending_suffix = pending_suffix.saturating_add(suffix);
+                        old_ids = old_right;
+                        new_ids = new_right;
+                    }
+                    HistogramSearch::TooFrequent => {
+                        diff_myers(old_mid, new_mid, max_edit_distance, out);
+                        pending_suffix = pending_suffix.saturating_add(suffix);
+                        break;
+                    }
+                    HistogramSearch::NoCommonLines => {
+                        push_repeated(out, EditOp::Delete, old_mid.len());
+                        push_repeated(out, EditOp::Insert, new_mid.len());
+                        pending_suffix = pending_suffix.saturating_add(suffix);
+                        break;
+                    }
+                }
             }
         }
     }
 
-    push_repeated(out, EditOp::Equal, suffix);
+    push_repeated(out, EditOp::Equal, pending_suffix);
+}
+
+#[derive(Clone, Copy, Debug)]
+enum HistogramSearch {
+    Found(LcsRegion),
+    TooFrequent,
+    NoCommonLines,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -115,9 +171,10 @@ impl OccurrenceTable {
     }
 }
 
-fn find_histogram_lcs(old_ids: &[u32], new_ids: &[u32]) -> Option<LcsRegion> {
+fn find_histogram_lcs(old_ids: &[u32], new_ids: &[u32]) -> HistogramSearch {
     let table = OccurrenceTable::build(old_ids);
     let mut best: Option<LcsRegion> = None;
+    let mut has_common_line = false;
     let mut b_pos = 0;
 
     while b_pos < new_ids.len() {
@@ -129,6 +186,7 @@ fn find_histogram_lcs(old_ids: &[u32], new_ids: &[u32]) -> Option<LcsRegion> {
             b_pos = next_b;
             continue;
         };
+        has_common_line = true;
         let limit = best.map_or(MAX_HISTOGRAM_CHAIN, |r| {
             r.min_count.min(MAX_HISTOGRAM_CHAIN)
         });
@@ -156,7 +214,11 @@ fn find_histogram_lcs(old_ids: &[u32], new_ids: &[u32]) -> Option<LcsRegion> {
         b_pos = next_b;
     }
 
-    best
+    match (best, has_common_line) {
+        (Some(region), _) => HistogramSearch::Found(region),
+        (None, true) => HistogramSearch::TooFrequent,
+        (None, false) => HistogramSearch::NoCommonLines,
+    }
 }
 
 fn extend_match(
@@ -208,8 +270,9 @@ fn extend_match(
     }
 }
 
-/// Computes an edit script using Patience diff (unique line anchors + LIS),
-/// falling back to Myers when no unique common line exists.
+/// Computes an edit script using Patience diff (unique line anchors and
+/// longest increasing subsequence), falling back to Myers when no unique
+/// common line exists.
 pub(crate) fn diff_patience(
     old_ids: &[u32],
     new_ids: &[u32],

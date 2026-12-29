@@ -8,8 +8,32 @@ const FNV_OFFSET_BASIS: u64 = 0xcbf2_9ce4_8422_2325;
 const FNV_PRIME: u64 = 0x0100_0000_01b3;
 const EMPTY_SLOT: u32 = u32::MAX;
 
-/// Splits `text` into lines using `memchr` on `\n`, stripping trailing `\n`
-/// and optional `\r`.
+/// Whether a line ended with a trailing `\n` in its source text.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum TrailingNewline {
+    /// Line was terminated by `\n` (or source was empty).
+    Present,
+    /// Final line of the source lacked a trailing `\n`.
+    Missing,
+}
+
+impl TrailingNewline {
+    #[inline]
+    pub(crate) const fn from_text(text: &str) -> Self {
+        if matches!(text.as_bytes().last(), None | Some(&b'\n')) {
+            Self::Present
+        } else {
+            Self::Missing
+        }
+    }
+
+    #[inline]
+    pub(crate) const fn is_present(self) -> bool {
+        matches!(self, Self::Present)
+    }
+}
+
+/// Splits `text` into lines using `memchr` on `\n`, preserving any `\r` bytes.
 #[must_use]
 pub(crate) fn split_lines(text: &str) -> Vec<&str> {
     if text.is_empty() {
@@ -21,7 +45,7 @@ pub(crate) fn split_lines(text: &str) -> Vec<&str> {
 
     for nl in memchr_iter(b'\n', bytes) {
         if let Some(raw) = text.get(start..nl) {
-            lines.push(raw.strip_suffix('\r').unwrap_or(raw));
+            lines.push(raw);
         }
         start = nl + 1;
     }
@@ -29,17 +53,17 @@ pub(crate) fn split_lines(text: &str) -> Vec<&str> {
     if start < text.len()
         && let Some(raw) = text.get(start..)
     {
-        lines.push(raw.strip_suffix('\r').unwrap_or(raw));
+        lines.push(raw);
     }
 
     lines
 }
 
-/// Computes FNV-1a 64-bit hash of `line` under `mode`.
+/// Computes FNV-1a 64-bit hash of `line` under `mode` and `trailing`.
 #[inline]
 #[must_use]
-pub(crate) fn hash_line(line: &str, mode: WhitespaceMode) -> u64 {
-    match mode {
+pub(crate) fn hash_line(line: &str, mode: WhitespaceMode, trailing: TrailingNewline) -> u64 {
+    let base = match mode {
         WhitespaceMode::Exact => fnv1a_bytes(line.as_bytes()),
         WhitespaceMode::IgnoreTrailing => fnv1a_bytes(trim_trailing_ws(line.as_bytes())),
         WhitespaceMode::IgnoreAll => {
@@ -52,7 +76,12 @@ pub(crate) fn hash_line(line: &str, mode: WhitespaceMode) -> u64 {
             }
             hash
         }
-    }
+    };
+    let tag: u64 = match trailing {
+        TrailingNewline::Present => 0,
+        TrailingNewline::Missing => 1,
+    };
+    (base ^ tag).wrapping_mul(FNV_PRIME)
 }
 
 /// Checks whether two lines are equal under `mode`.
@@ -103,6 +132,7 @@ fn trim_trailing_ws(mut bytes: &[u8]) -> &[u8] {
 struct InternedEntry<'a> {
     hash: u64,
     text: &'a str,
+    trailing: TrailingNewline,
 }
 
 /// Open-addressed line interner mapping normalized lines to dense `u32` IDs.
@@ -129,12 +159,18 @@ impl<'a> LineInterner<'a> {
         }
     }
 
-    /// Interns `line` and returns its compact `u32` ID.
+    /// Interns `line` assuming a trailing newline is present.
     pub(crate) fn intern(&mut self, line: &'a str) -> u32 {
+        self.intern_with_eof(line, TrailingNewline::Present)
+    }
+
+    /// Interns `line` with its [`TrailingNewline`] state and returns its
+    /// compact `u32` ID.
+    pub(crate) fn intern_with_eof(&mut self, line: &'a str, trailing: TrailingNewline) -> u32 {
         if self.entries.len().saturating_mul(2) >= self.slots.len() {
             self.grow();
         }
-        let hash = hash_line(line, self.mode);
+        let hash = hash_line(line, self.mode, trailing);
         let mask = self.slots.len().saturating_sub(1);
         let mut slot_idx = hash_to_slot(hash, mask);
 
@@ -143,7 +179,11 @@ impl<'a> LineInterner<'a> {
                 None => return 0,
                 Some(EMPTY_SLOT) => {
                     let new_id = u32::try_from(self.entries.len()).unwrap_or(u32::MAX - 1);
-                    self.entries.push(InternedEntry { hash, text: line });
+                    self.entries.push(InternedEntry {
+                        hash,
+                        text: line,
+                        trailing,
+                    });
                     if let Some(slot) = self.slots.get_mut(slot_idx) {
                         *slot = new_id;
                     }
@@ -154,7 +194,9 @@ impl<'a> LineInterner<'a> {
                         .ok()
                         .and_then(|idx| self.entries.get(idx))
                         .is_some_and(|entry| {
-                            entry.hash == hash && lines_equal(entry.text, line, self.mode)
+                            entry.hash == hash
+                                && entry.trailing == trailing
+                                && lines_equal(entry.text, line, self.mode)
                         });
                     if matched {
                         return existing;
@@ -165,12 +207,19 @@ impl<'a> LineInterner<'a> {
         }
     }
 
-    /// Interns every line in `lines` into a vector of `u32` IDs.
+    /// Interns every line in `lines`, applying `last_trailing` to the final
+    /// line.
     #[must_use]
-    pub(crate) fn intern_all(&mut self, lines: &[&'a str]) -> Vec<u32> {
+    pub(crate) fn intern_all(
+        &mut self,
+        lines: &[&'a str],
+        last_trailing: TrailingNewline,
+    ) -> Vec<u32> {
         let mut ids = Vec::with_capacity(lines.len());
-        for &line in lines {
-            ids.push(self.intern(line));
+        let last_idx = lines.len().saturating_sub(1);
+        for (idx, &line) in lines.iter().enumerate() {
+            let trailing = if idx == last_idx { last_trailing } else { TrailingNewline::Present };
+            ids.push(self.intern_with_eof(line, trailing));
         }
         ids
     }

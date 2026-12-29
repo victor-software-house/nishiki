@@ -112,7 +112,17 @@ impl ActiveHunk {
     fn push_body_line(&mut self, line: &str, line_num: usize) -> Result<(), ParsePatchError> {
         let rest = line.get(1..).unwrap_or_default();
         match line.as_bytes().first().copied() {
-            Some(b'\\') => return Ok(()),
+            Some(b'\\') => {
+                if let Some(last) = self.hunk.lines.last_mut()
+                    && line
+                        .strip_suffix('\r')
+                        .unwrap_or(line)
+                        .starts_with("\\ No newline at end of file")
+                {
+                    last.missing_newline = true;
+                }
+                return Ok(());
+            }
             None => self.push_context(""),
             Some(b' ') => self.push_context(rest),
             Some(b'-') => {
@@ -123,6 +133,8 @@ impl ActiveHunk {
                     old_line: Some(line_no),
                     new_line: None,
                     text: rest.to_owned(),
+                    old_text: None,
+                    missing_newline: false,
                     highlights: Vec::new(),
                 });
             }
@@ -134,6 +146,8 @@ impl ActiveHunk {
                     old_line: None,
                     new_line: Some(line_no),
                     text: rest.to_owned(),
+                    old_text: None,
+                    missing_newline: false,
                     highlights: Vec::new(),
                 });
             }
@@ -160,6 +174,8 @@ impl ActiveHunk {
             old_line: Some(old_no),
             new_line: Some(new_no),
             text: text.to_owned(),
+            old_text: None,
+            missing_newline: false,
             highlights: Vec::new(),
         });
     }
@@ -181,9 +197,18 @@ const fn hunk_count_mismatch(
     }
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum SectionMode {
+    #[default]
+    Normal,
+    BinaryPatch,
+}
+
 enum OutsideLine<'a> {
     Ignore,
+    NoNewlineMarker,
     GitDiff,
+    GitBinaryPatch,
     OldPath(&'a str),
     NewPath(&'a str),
     HunkHeader,
@@ -194,6 +219,8 @@ enum OutsideLine<'a> {
 fn classify_outside(line: &str) -> OutsideLine<'_> {
     match line {
         "" => OutsideLine::Ignore,
+        "GIT binary patch" => OutsideLine::GitBinaryPatch,
+        s if s.starts_with("\\ No newline at end of file") => OutsideLine::NoNewlineMarker,
         s if s.starts_with('\\') => OutsideLine::Ignore,
         s if s.starts_with("diff --git ") => OutsideLine::GitDiff,
         s if s.starts_with("@@ ") => OutsideLine::HunkHeader,
@@ -211,6 +238,7 @@ struct PatchParser {
     patches: Vec<FilePatch>,
     current: Option<FilePatch>,
     active_hunk: Option<ActiveHunk>,
+    section: SectionMode,
 }
 
 impl PatchParser {
@@ -228,17 +256,41 @@ impl PatchParser {
             self.push_completed_hunk(hunk.finish(line_num)?);
         }
 
-        self.feed_outside_hunk(line, line_num)
+        let header_line = line.strip_suffix('\r').unwrap_or(line);
+        if self.section == SectionMode::BinaryPatch {
+            if header_line.starts_with("diff --git ") {
+                self.section = SectionMode::Normal;
+            } else {
+                return Ok(());
+            }
+        }
+
+        self.feed_outside_hunk(header_line, line_num)
     }
 
     fn feed_outside_hunk(&mut self, line: &str, line_num: usize) -> Result<(), ParsePatchError> {
         match classify_outside(line) {
             OutsideLine::Ignore => Ok(()),
+            OutsideLine::NoNewlineMarker => {
+                if let Some(patch) = self.current.as_mut()
+                    && let Some(hunk) = patch.hunks.last_mut()
+                    && let Some(last) = hunk.lines.last_mut()
+                {
+                    last.missing_newline = true;
+                }
+                Ok(())
+            }
             OutsideLine::GitDiff => {
                 self.flush_current();
                 let mut patch = empty_file_patch();
                 patch.header.metadata.push(line.to_owned());
                 self.current = Some(patch);
+                Ok(())
+            }
+            OutsideLine::GitBinaryPatch => {
+                let patch = self.current.get_or_insert_with(empty_file_patch);
+                patch.header.metadata.push(line.to_owned());
+                self.section = SectionMode::BinaryPatch;
                 Ok(())
             }
             OutsideLine::OldPath(path) => {
@@ -309,9 +361,8 @@ impl PatchParser {
 ///
 /// # Errors
 ///
-/// Returns [`ParsePatchError`] if `input` is empty, has a malformed `@@` hunk
-/// header, has unexpected lines outside hunk bodies, or has hunk line counts
-/// that do not match the declared header ranges.
+/// Returns [`ParsePatchError`] when `input` is empty or malformed.
+/// Also fails on bad `@@` headers, stray lines, or mismatched hunk counts.
 pub fn parse_unified_diff(input: &str) -> Result<Vec<FilePatch>, ParsePatchError> {
     let lines = split_lines(input);
     let mut parser = PatchParser::default();
@@ -381,7 +432,7 @@ fn parse_hunk_header(line: &str, line_num: usize) -> Result<Hunk, ParsePatchErro
         old_count,
         new_start,
         new_count,
-        lines: Vec::with_capacity(old_count.saturating_add(new_count)),
+        lines: Vec::new(),
     })
 }
 

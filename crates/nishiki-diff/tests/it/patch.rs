@@ -111,4 +111,79 @@ fn parse_unified_diff_reports_errors() {
         ),
         "garbage outside hunk must report UnexpectedLine"
     );
+
+    let malicious_huge_count = indoc! {"
+        --- a/f
+        +++ b/f
+        @@ -1,18446744073709551615 +1,1 @@
+        -only one line
+        +replacement
+    "};
+    assert!(
+        matches!(
+            parse_unified_diff(malicious_huge_count),
+            Err(ParsePatchError::HunkCountMismatch {
+                line: _,
+                expected_old: 18_446_744_073_709_551_615,
+                actual_old: 1,
+                expected_new: 1,
+                actual_new: 1,
+            })
+        ),
+        "huge hunk count must return HunkCountMismatch without OOM"
+    );
+}
+
+#[test]
+fn parse_unified_diff_skips_git_binary_patch_and_preserves_crlf_body() {
+    let patch_text = indoc! {"
+        diff --git a/logo.png b/logo.png
+        index 0000000..1111111 100644
+        GIT binary patch
+        literal 12
+        TcmZQzU|<0R002M$0003100000
+
+        literal 0
+        HcmV?d00001
+
+        diff --git a/hello.txt b/hello.txt
+        --- a/hello.txt
+        +++ b/hello.txt
+        @@ -1,1 +1,1 @@
+        -old
+        +new
+    "};
+
+    let patches = parse_unified_diff(patch_text).expect("binary + text diff should parse");
+    assert_eq!(patches.len(), 2, "binary file and text file both parsed");
+    assert!(
+        patches[0]
+            .header
+            .metadata
+            .iter()
+            .any(|m| m == "GIT binary patch"),
+        "binary patch metadata recorded"
+    );
+    assert!(
+        patches[0].hunks.is_empty(),
+        "binary patch has no text hunks"
+    );
+    assert_eq!(
+        patches[1].header.new_path.as_deref(),
+        Some("b/hello.txt"),
+        "following text patch parsed cleanly"
+    );
+    assert_eq!(patches[1].hunks.len(), 1, "text patch has one hunk");
+
+    let crlf_patch = "--- a/win.txt\r\n+++ b/win.txt\r\n@@ -1,1 +1,1 @@\r\n-old\r\n+new\r\n";
+    let crlf_patches = parse_unified_diff(crlf_patch).expect("CRLF patch should parse");
+    assert_eq!(
+        crlf_patches[0].header.old_path.as_deref(),
+        Some("a/win.txt"),
+        "header strips CR"
+    );
+    assert_eq!(
+        crlf_patches[0].hunks[0].lines[0].text, "old\r",
+        "hunk body preserves CR"
+    );
 }

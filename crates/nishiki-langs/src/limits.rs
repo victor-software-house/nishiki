@@ -5,15 +5,14 @@
 pub(crate) use nishiki_core::__internal::limits::Steps;
 #[cfg(feature = "_language")]
 pub(crate) use nishiki_core::Limit;
-#[cfg(any(
-    feature = "_rule-engine",
-    feature = "lang-javascript",
-    feature = "lang-jsx",
-    feature = "lang-rust",
-    feature = "lang-tsx",
-    feature = "lang-typescript",
-    all(test, feature = "lang-markdown"),
-))]
+#[expect(
+    clippy::allow_attributes,
+    reason = "Limits is used only by a subset of language lexers and tests"
+)]
+#[allow(
+    unused_imports,
+    reason = "Limits is used only by a subset of language lexers and tests"
+)]
 pub(crate) use nishiki_core::Limits;
 pub(crate) use nishiki_core::{__internal::limits::Finished, LineReport};
 

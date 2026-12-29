@@ -1,5 +1,6 @@
 //! Integration tests for `nishiki-diff`.
 
+mod edge_cases;
 mod patch;
 
 use indoc::indoc;

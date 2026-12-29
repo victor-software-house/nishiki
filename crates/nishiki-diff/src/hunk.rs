@@ -12,9 +12,9 @@ use serde::{Deserialize, Serialize};
 pub enum EditOp {
     /// Line is unchanged between the old and new inputs.
     Equal,
-    /// Line appears only in the old input.
+    /// Line removed from the old input.
     Delete,
-    /// Line appears only in the new input.
+    /// Line added in the new input.
     Insert,
 }
 
@@ -61,8 +61,13 @@ pub struct DiffLine {
     pub old_line: Option<usize>,
     /// 1-based line number in the new input, if present.
     pub new_line: Option<usize>,
-    /// Line contents without trailing line endings.
+    /// Line contents without the trailing `\n`.
     pub text: String,
+    /// Original old-side line text when `op` is [`EditOp::Equal`] and
+    /// whitespace normalization matched two lines with different raw bytes.
+    pub old_text: Option<String>,
+    /// Whether this final line lacked a trailing `\n` in its source.
+    pub missing_newline: bool,
     /// Intraline changed byte spans within `text`.
     pub highlights: Vec<ByteSpan>,
 }
@@ -71,11 +76,13 @@ pub struct DiffLine {
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 pub struct Hunk {
-    /// 1-based start line in the old input (`0` when `old_count == 0` at BOF).
+    /// 1-based start line in the old input (`0` when `old_count == 0` at start
+    /// of file).
     pub old_start: usize,
     /// Number of old-input lines covered by this hunk.
     pub old_count: usize,
-    /// 1-based start line in the new input (`0` when `new_count == 0` at BOF).
+    /// 1-based start line in the new input (`0` when `new_count == 0` at start
+    /// of file).
     pub new_start: usize,
     /// Number of new-input lines covered by this hunk.
     pub new_count: usize,
@@ -129,6 +136,10 @@ pub struct DiffResult {
     pub stats: DiffStats,
     /// Detected moved blocks (empty when move detection is off).
     pub moves: Vec<MovedBlock>,
+    /// Whether the old input ended with `\n` (or was empty).
+    pub old_trailing_newline: bool,
+    /// Whether the new input ended with `\n` (or was empty).
+    pub new_trailing_newline: bool,
 }
 
 impl DiffResult {
@@ -246,7 +257,8 @@ fn preceding_new_line(lines: &[DiffLine], before: usize) -> usize {
 
 /// Pairs `lines` into side-by-side [`SplitRow`]s.
 ///
-/// Unchanged lines appear on both sides.
+/// Unchanged lines appear on both sides, using [`DiffLine::old_text`] on the
+/// left side when whitespace normalization matched differing raw lines.
 /// Adjacent delete and insert runs are paired 1-to-1 in order, with surplus
 /// lines on either side paired against `None`.
 #[must_use]
@@ -259,9 +271,15 @@ pub fn build_split_rows(lines: &[DiffLine]) -> Vec<SplitRow> {
             break;
         };
         if line.op == EditOp::Equal {
+            let mut left = line.clone();
+            if let Some(old_text) = left.old_text.take() {
+                left.text = old_text;
+            }
+            let mut right = line.clone();
+            right.old_text = None;
             rows.push(SplitRow {
-                left: Some(line.clone()),
-                right: Some(line.clone()),
+                left: Some(left),
+                right: Some(right),
             });
             idx += 1;
             continue;
@@ -295,6 +313,8 @@ pub fn build_split_rows(lines: &[DiffLine]) -> Vec<SplitRow> {
 
 /// Formats `hunks` as a standard unified diff string.
 ///
+/// Emits `\ No newline at end of file` after any line with
+/// [`DiffLine::missing_newline`] set.
 /// Returns an empty string when `hunks` is empty.
 #[must_use]
 pub fn to_unified_string(hunks: &[Hunk], old_label: &str, new_label: &str) -> String {
@@ -319,6 +339,9 @@ pub fn to_unified_string(hunks: &[Hunk], old_label: &str, new_label: &str) -> St
                 EditOp::Insert => '+',
             };
             let _ = writeln!(out, "{prefix}{}", line.text);
+            if line.missing_newline {
+                let _ = writeln!(out, "\\ No newline at end of file");
+            }
         }
     }
 

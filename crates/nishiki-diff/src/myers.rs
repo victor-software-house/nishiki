@@ -111,7 +111,11 @@ fn find_middle_snake(
     let delta = n_isize.checked_sub(m_isize)?;
     let parity = if (delta & 1) == 0 { DeltaParity::Even } else { DeltaParity::Odd };
 
-    let max_d = n.saturating_add(m).div_ceil(2).min(max_edit_distance);
+    let depth_cap = match parity {
+        DeltaParity::Even => max_edit_distance / 2,
+        DeltaParity::Odd => max_edit_distance.div_ceil(2),
+    };
+    let max_d = n.saturating_add(m).div_ceil(2).min(depth_cap);
     let offset = max_d.saturating_add(1);
     let buf_len = offset.saturating_mul(2).saturating_add(1);
 

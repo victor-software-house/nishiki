@@ -42,6 +42,7 @@ fi
 for crate in \
   nishiki-core \
   nishiki-detect \
+  nishiki-diff \
   nishiki-grammars \
   nishiki-langs \
   nishiki-render \

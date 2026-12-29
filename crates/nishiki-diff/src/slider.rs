@@ -3,6 +3,8 @@
 use crate::hunk::EditOp;
 
 const MAX_INDENT: i32 = 200;
+const MAX_BLANKS: i32 = 20;
+const MAX_SLIDING: usize = 100;
 const START_OF_FILE_PENALTY: i32 = 1;
 const END_OF_FILE_PENALTY: i32 = 21;
 const TOTAL_BLANK_WEIGHT: i32 = -30;
@@ -127,11 +129,12 @@ fn relocate_group(
         return None;
     }
 
+    let scan_start = earliest.max(latest.saturating_sub(MAX_SLIDING));
     let mut best_start = latest;
     let mut best_score = split_score(lines, positions, latest, len);
-    for cand in earliest..latest {
+    for cand in scan_start..latest {
         let score = split_score(lines, positions, cand, len);
-        if score < best_score {
+        if score.is_better_than(best_score) {
             best_score = score;
             best_start = cand;
         }
@@ -173,12 +176,31 @@ fn relocate_group(
     }
 }
 
-fn split_score(lines: &[&str], positions: &[usize], start: usize, len: usize) -> i32 {
+#[derive(Clone, Copy, Debug)]
+struct SplitScore {
+    indent: i32,
+    penalty: i32,
+}
+
+impl SplitScore {
+    #[inline]
+    const fn is_better_than(self, other: Self) -> bool {
+        let indent_term =
+            INDENT_WEIGHT.saturating_mul(self.indent.saturating_sub(other.indent).signum());
+        let penalty_term = self.penalty.saturating_sub(other.penalty);
+        indent_term.saturating_add(penalty_term) < 0
+    }
+}
+
+fn split_score(lines: &[&str], positions: &[usize], start: usize, len: usize) -> SplitScore {
     let top_line = positions.get(start).copied().unwrap_or(0);
     let bottom_line = top_line.saturating_add(len);
-    let top = measure_split(lines, top_line);
-    let bottom = measure_split(lines, bottom_line);
-    score_measurement(top).saturating_add(score_measurement(bottom))
+    let top = score_measurement(measure_split(lines, top_line));
+    let bottom = score_measurement(measure_split(lines, bottom_line));
+    SplitScore {
+        indent: top.indent.saturating_add(bottom.indent),
+        penalty: top.penalty.saturating_add(bottom.penalty),
+    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -195,7 +217,7 @@ fn measure_split(lines: &[&str], split: usize) -> SplitMeasure {
     let mut pre_blank: i32 = 0;
     let mut pre_indent: i32 = -1;
     let mut idx = split;
-    while idx > 0 {
+    while idx > 0 && pre_blank < MAX_BLANKS {
         idx -= 1;
         let Some(&line) = lines.get(idx) else {
             break;
@@ -224,6 +246,9 @@ fn measure_split(lines: &[&str], split: usize) -> SplitMeasure {
             break;
         }
         post_blank = post_blank.saturating_add(1);
+        if post_blank >= MAX_BLANKS {
+            break;
+        }
     }
 
     SplitMeasure {
@@ -236,7 +261,7 @@ fn measure_split(lines: &[&str], split: usize) -> SplitMeasure {
     }
 }
 
-fn score_measurement(m: SplitMeasure) -> i32 {
+fn score_measurement(m: SplitMeasure) -> SplitScore {
     let mut penalty = 0;
     if m.pre_indent == -1 && m.pre_blank == 0 {
         penalty += START_OF_FILE_PENALTY;
@@ -280,7 +305,10 @@ fn score_measurement(m: SplitMeasure) -> i32 {
         };
     }
 
-    penalty.saturating_add(INDENT_WEIGHT.saturating_mul(effective_indent))
+    SplitScore {
+        indent: effective_indent,
+        penalty,
+    }
 }
 
 fn line_indent(line: &str) -> i32 {
