@@ -325,6 +325,27 @@ macro_rules! rows_g_l {
         halts: true,
         inlined: true,
     }
+    /// JSON5, with the scopes of Shiki's `json5` grammar.
+    ///
+    /// # Behaviour kept from Shiki
+    ///
+    /// - Single-line (`//`), block (`/* */`) and documentation (`/** */`) comments are read.
+    /// - Hexadecimal numbers follow `(0x)[0-9A-f]*`, so ASCII bytes from `A` through `f`
+    ///   (including `[`, `\`, `]`, `^`, `_` and `` ` ``) continue a hex literal.
+    /// - Decimal numbers allow a leading byte from `+` through `.` (`+`, `,`, `-`, `.`) as in
+    ///   the grammar's `[+-.]?`.
+    /// - Unquoted object keys match `[-0-9A-Z_a-z]` one byte at a time.
+    /// - Stray characters in arrays, objects and object values get the grammar's `invalid.illegal`
+    ///   scopes.
+    /// - A Markdown `json5` fence uses `source.json` (`Language::Json`), as in Shiki.
+    /// - Vue's `<i18n lang="json5">` embeds JSON5 when `lang-json5` is enabled.
+    Json5 {
+        feature: "lang-json5",
+        names: ["json5"],
+        scope: "source.json5",
+        module: json5,
+        halts: true,
+    }
     /// `JSX`, with the scopes of Shiki's `jsx` grammar.
     ///
     /// [`Language::TypeScript`] lists the behaviour it keeps from Shiki.

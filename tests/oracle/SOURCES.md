@@ -372,6 +372,7 @@ The fixtures are test data: `Cargo.toml` leaves `tests/` out of the published cr
 | `jinja/mkdocs-material-nav-item` | [`src/templates/partials/nav-item.html`][mkdocs-material-nav-item] in squidfunk/mkdocs-material | [MIT][mkdocs-material-licence] |
 | `jinja/sample` | [`samples/jinja.sample`][jinja-sample] in shikijs/textmate-grammars-themes | [MIT][shiki-samples-licence] |
 | `json/coverage` | `oracle/inputs/json-coverage.json`, written for nishiki | MIT or Apache-2.0, as nishiki |
+| `json5/coverage` | `oracle/inputs/json5-coverage.json5`, written for nishiki | MIT or Apache-2.0, as nishiki |
 | `json/sample` | [`samples/json.sample`][json-sample] in shikijs/textmate-grammars-themes | [MIT][shiki-samples-licence] |
 | `json/vscode-typescript-grammar` | [`extensions/typescript-basics/syntaxes/TypeScript.tmLanguage.json`][vscode-ts-grammar] in microsoft/vscode | [MIT][vscode-licence] |
 | `json/vue-package` | [`package.json`][vue-package] in vuejs/core | [MIT][vue-licence] |
@@ -980,6 +981,9 @@ The `markdownlint-*` and `coverage` inputs of `markdown` are held out: they were
 `json/zod-package`, `json/vscode-typescript-grammar`, `jsonc/vscode-launch` and `jsonl/rag-output-50` are held out.
 
 `json/coverage`, `jsonc/coverage` and `jsonl/coverage` are held out too: they were added to exercise the rest of the grammars, as [`COVERAGE.md`](COVERAGE.md) counts it.
+`json5/coverage` is JSON5's development input.
+
+Shiki's Markdown grammar maps `json5` fences to `source.json`, and Vue's `<i18n lang="json5">` embeds JSON5.
 `markdown/eslint-no-restricted-imports` is the development input for JSON fences and `markdown/eslint-mcp` is held out.
 
 No input has a `jsonc` or `jsonl` fence, so those two spellings are covered by unit tests only.

@@ -17,6 +17,8 @@ use crate::html::scope::S;
 use crate::html::vue::{self as vue_rules, Lexed};
 #[cfg(all(feature = "lang-vue", feature = "lang-json"))]
 use crate::json;
+#[cfg(all(feature = "lang-vue", feature = "lang-json5"))]
+use crate::json5;
 #[cfg(all(
     feature = "lang-vue",
     any(feature = "lang-sass", feature = "lang-coffee")
@@ -216,6 +218,8 @@ fn vue_start(arena: &mut Arena, lexed: Lexed, base: u32) -> u32 {
         Lexed::Markdown => markdown::start_embedded(arena, base),
         #[cfg(feature = "lang-json")]
         Lexed::Json(_) => json::start_embedded(arena, base),
+        #[cfg(feature = "lang-json5")]
+        Lexed::Json5 => json5::start_embedded(arena, base),
         #[cfg(feature = "lang-toml")]
         Lexed::Toml => toml::start_embedded(arena, base),
         Lexed::Expression => typescript::start_expression(arena, base),
@@ -252,6 +256,8 @@ fn vue_lex(
         Lexed::Markdown => markdown::lex_until(cx, line, state, &end, None),
         #[cfg(feature = "lang-json")]
         Lexed::Json(dialect) => json::lex_until(cx, dialect, line, state, &end, None),
+        #[cfg(feature = "lang-json5")]
+        Lexed::Json5 => json5::lex_until(cx, line, state, &end, None),
         #[cfg(feature = "lang-toml")]
         Lexed::Toml => toml::lex_until(cx, line, state, &end),
         Lexed::TypeParameters => {

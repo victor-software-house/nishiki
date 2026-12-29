@@ -57,6 +57,7 @@ The [oracle-coverage design](../../openspec/changes/archive/2026-11-10-oracle-co
 | TypeScript | `javascript` | 532 of 534 | 99.6% | 600 of 605 | 99.2% | 7 | 0 | yes |
 | Jinja | `jinja` | 37 of 37 | 100.0% | 49 of 49 | 100.0% | 0 | 0 | yes |
 | JSON | `json` | 23 of 23 | 100.0% | 15 of 15 | 100.0% | 0 | 0 | yes |
+| JSON5 | `json5` | 28 of 28 | 100.0% | 14 of 14 | 100.0% | 0 | 0 | yes |
 | JSON | `jsonc` | 23 of 23 | 100.0% | 15 of 15 | 100.0% | 0 | 0 | yes |
 | JSON | `jsonl` | 23 of 23 | 100.0% | 15 of 15 | 100.0% | 0 | 0 | yes |
 | TypeScript | `jsx` | 532 of 534 | 99.6% | 600 of 605 | 99.2% | 7 | 0 | yes |
@@ -97,7 +98,7 @@ The [oracle-coverage design](../../openspec/changes/archive/2026-11-10-oracle-co
 | TypeScript | `tsx` | 532 of 534 | 99.6% | 600 of 605 | 99.2% | 7 | 0 | yes |
 | TypeScript | `typescript` | 513 of 515 | 99.6% | 571 of 576 | 99.1% | 7 | 0 | yes |
 | Visual Basic | `vb` | 35 of 36 | 97.2% | 15 of 20 | 75.0% | 6 | 0 | yes |
-| Vue | `vue` | 184 of 197 | 93.4% | 128 of 128 | 100.0% | 13 | 0 | yes |
+| Vue | `vue` | 186 of 197 | 94.4% | 128 of 128 | 100.0% | 11 | 0 | yes |
 | XML | `xml` | 32 of 32 | 100.0% | 55 of 66 | 83.3% | 11 | 0 | yes |
 | YAML | `yaml` | 60 of 62 | 96.8% | 51 of 55 | 92.7% | 6 | 0 | yes |
 | Zig | `zig` | 54 of 56 | 96.4% | 5 of 5 | 100.0% | 2 | 0 | yes |
@@ -3063,12 +3064,6 @@ patterns[2].patterns[4].patterns[1].begin  (?<=>)
 patterns[2].patterns[4].patterns[1].end  (?=</)
   waived: the rule's only pattern includes `source.postcss`, which no grammar provides: PostCSS's
     grammar is `source.css.postcss`, so vscode-textmate drops the rule
-patterns[2].patterns[16].patterns[1].begin  (?<=>)
-  waived: the rule's only pattern includes `source.json5`, which the oracle does not load, so
-    vscode-textmate drops the rule
-patterns[2].patterns[16].patterns[1].end  (?=</)
-  waived: the rule's only pattern includes `source.json5`, which the oracle does not load, so
-    vscode-textmate drops the rule
 #multi-line-style-tag-stuff.patterns[2].patterns[1].begin  (?<=>)
   waived: the rule's only pattern includes `source.stylus`, which the oracle does not load, so
     vscode-textmate drops the rule

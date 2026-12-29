@@ -60,6 +60,7 @@ all = [
   "lang-javascript",
   "lang-jinja",
   "lang-json",
+  "lang-json5",
   "lang-jsx",
   "lang-julia",
   "lang-kotlin",
@@ -230,6 +231,7 @@ lang-java = ["nishiki-langs/lang-java", "_rule-engine"]
 lang-javascript = ["nishiki-langs/lang-javascript"]
 lang-jinja = ["nishiki-langs/lang-jinja", "_rule-engine"]
 lang-json = ["nishiki-langs/lang-json"]
+lang-json5 = ["nishiki-langs/lang-json5", "_rule-engine"]
 lang-jsx = ["nishiki-langs/lang-jsx"]
 lang-julia = [
   "nishiki-langs/lang-julia",

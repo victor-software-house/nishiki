@@ -47,6 +47,7 @@ The grammars are test data: `Cargo.toml` leaves `tests/` out of the published cr
 | `jinja` | [samuelcolvin/jinjahtml-vscode at be729c88f723602e7b5df2e9dc5e8c016c31c38f][jinja-source] | [MIT][jinja-licence] |
 | `jinja-html` | [samuelcolvin/jinjahtml-vscode at be729c88f723602e7b5df2e9dc5e8c016c31c38f][jinja-html-source] | [MIT][jinja-html-licence] |
 | `json` | [microsoft/vscode at d6af4893ed9a3545163a4cb748fa5548bd1e51a5][json-source] | [MIT][json-licence] |
+| `json5` | [mrmlnc/vscode-json5 at e884b89929103ff009322c393080ff45a4544e88][json5-source] | [MIT][json5-licence] |
 | `jsonc` | [microsoft/vscode at 0adddd82816db666c52038e8277312dc55da2756][jsonc-source] | [MIT][jsonc-licence] |
 | `jsonl` | [microsoft/vscode at 0adddd82816db666c52038e8277312dc55da2756][jsonl-source] | [MIT][jsonl-licence] |
 | `jsx` | [microsoft/vscode at 210541906e5a96ab39f9c753f921b1bd35f4138b][jsx-source] | [MIT][jsx-licence] |
@@ -183,6 +184,8 @@ The grammars are test data: `Cargo.toml` leaves `tests/` out of the published cr
 [jinja-html-licence]: https://github.com/samuelcolvin/jinjahtml-vscode/blob/be729c88f723602e7b5df2e9dc5e8c016c31c38f/LICENSE
 [json-source]: https://github.com/microsoft/vscode/tree/d6af4893ed9a3545163a4cb748fa5548bd1e51a5
 [json-licence]: https://github.com/microsoft/vscode-JSON.tmLanguage/blob/HEAD/LICENSE
+[json5-source]: https://github.com/mrmlnc/vscode-json5/tree/e884b89929103ff009322c393080ff45a4544e88
+[json5-licence]: https://github.com/mrmlnc/vscode-json5/blob/e884b89929103ff009322c393080ff45a4544e88/LICENSE
 [jsonc-source]: https://github.com/microsoft/vscode/tree/0adddd82816db666c52038e8277312dc55da2756
 [jsonc-licence]: https://github.com/microsoft/vscode-JSON.tmLanguage/blob/HEAD/LICENSE
 [jsonl-source]: https://github.com/microsoft/vscode/tree/0adddd82816db666c52038e8277312dc55da2756

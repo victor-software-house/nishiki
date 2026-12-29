@@ -33,6 +33,7 @@ mod ini;
 mod java;
 mod jinja;
 mod json;
+mod json5;
 mod julia;
 mod kotlin;
 mod latex;

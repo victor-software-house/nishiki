@@ -20,9 +20,10 @@ use crate::{catalog, error::Error};
 
 /// The grammars whose back references start at any byte.
 /// The others start at a quote.
-const ANY_BACKREF: [&str; 22] = [
-    "blade", "cue", "elixir", "gdscript", "haml", "hack", "haskell", "jinja", "latex", "lua",
-    "nix", "nushell", "perl", "php", "postcss", "proto", "r", "ruby", "sass", "tex", "vb", "zig",
+const ANY_BACKREF: [&str; 23] = [
+    "blade", "cue", "elixir", "gdscript", "haml", "hack", "haskell", "jinja", "json5", "latex",
+    "lua", "nix", "nushell", "perl", "php", "postcss", "proto", "r", "ruby", "sass", "tex", "vb",
+    "zig",
 ];
 
 /// A pattern's start as its grammar's table contains it.

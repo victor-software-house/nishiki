@@ -2638,7 +2638,6 @@ export const waivers: Waiver[] = [
         "#multi-line-style-tag-stuff.patterns[2].patterns[1]",
         "`source.stylus`, which the oracle does not load",
       ],
-      ["patterns[2].patterns[16].patterns[1]", "`source.json5`, which the oracle does not load"],
       [
         "patterns[2].patterns[4].patterns[1]",
         "`source.postcss`, which no grammar provides: PostCSS's grammar is `source.css.postcss`",
@@ -2702,6 +2701,7 @@ export const complete: string[] = [
   "javascript",
   "jinja",
   "json",
+  "json5",
   "jsonc",
   "jsonl",
   "jsx",

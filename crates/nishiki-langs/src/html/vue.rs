@@ -123,19 +123,20 @@ impl Lang {
     }
 
     /// Whether the grammar of the language exists here.
-    /// nishiki does not lex Pug, Stylus, `PostCSS` or JSON5.
-    /// It lexes Sass, `CoffeeScript`, Markdown, JSON and TOML only with their
-    /// features.
+    /// nishiki does not lex Pug, Stylus or `PostCSS`.
+    /// It lexes Sass, `CoffeeScript`, Markdown, JSON, JSON5 and TOML only with
+    /// their features.
     /// vscode-textmate skips a rule whose only pattern includes a missing
     /// grammar, so such a block opens no body.
     /// Its text stays the block's.
     pub(crate) const fn has_grammar(self) -> bool {
         match self {
-            Self::Pug | Self::Stylus | Self::Postcss | Self::Json5 => false,
+            Self::Pug | Self::Stylus | Self::Postcss => false,
             Self::Sass => cfg!(feature = "lang-sass"),
             Self::Coffee => cfg!(feature = "lang-coffee"),
             Self::Md => cfg!(feature = "lang-markdown"),
             Self::Json | Self::Jsonc => cfg!(feature = "lang-json"),
+            Self::Json5 => cfg!(feature = "lang-json5"),
             Self::Toml => cfg!(feature = "lang-toml"),
             Self::Html
             | Self::Css

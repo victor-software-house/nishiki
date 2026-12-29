@@ -151,6 +151,7 @@ The crate bundles no grammar for this; the caller brings each one.
 | JavaScript | `Language::JavaScript` | `lang-javascript` | `all` | `javascript`, `js`, `cjs`, `mjs` |
 | Jinja | `Language::Jinja` | `lang-jinja` | `all` | `jinja` |
 | JSON | `Language::Json` | `lang-json` | `all` | `json` |
+| JSON5 | `Language::Json5` | `lang-json5` | `all` | `json5` |
 | JSON with comments | `Language::Jsonc` | `lang-json` | `all` | `jsonc` |
 | JSON Lines | `Language::Jsonl` | `lang-json` | `all` | `jsonl` |
 | JSX | `Language::Jsx` | `lang-jsx` | `all` | `jsx` |

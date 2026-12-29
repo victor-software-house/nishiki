@@ -124,6 +124,9 @@ pub(in crate::html) enum Lexed {
     /// JSON or JSONC.
     #[cfg(feature = "lang-json")]
     Json(JsonDialect),
+    /// JSON5.
+    #[cfg(feature = "lang-json5")]
+    Json5,
     #[cfg(feature = "lang-toml")]
     Toml,
     /// A TypeScript expression: a directive's value.
@@ -161,15 +164,19 @@ fn lexed(lang: Lang) -> Option<Lexed> {
         Lang::Json => Some(Lexed::Json(JsonDialect::Json)),
         #[cfg(feature = "lang-json")]
         Lang::Jsonc => Some(Lexed::Json(JsonDialect::Jsonc)),
+        #[cfg(feature = "lang-json5")]
+        Lang::Json5 => Some(Lexed::Json5),
         #[cfg(feature = "lang-toml")]
         Lang::Toml => Some(Lexed::Toml),
         #[cfg(not(feature = "lang-markdown"))]
         Lang::Md => None,
         #[cfg(not(feature = "lang-json"))]
         Lang::Json | Lang::Jsonc => None,
+        #[cfg(not(feature = "lang-json5"))]
+        Lang::Json5 => None,
         #[cfg(not(feature = "lang-toml"))]
         Lang::Toml => None,
-        Lang::Vue | Lang::Html | Lang::Pug | Lang::Stylus | Lang::Postcss | Lang::Json5 => None,
+        Lang::Vue | Lang::Html | Lang::Pug | Lang::Stylus | Lang::Postcss => None,
     }
 }
 

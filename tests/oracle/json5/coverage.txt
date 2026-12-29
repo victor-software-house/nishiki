@@ -1,0 +1,535 @@
+L // Single-line comment
+T 22 source.json5 comment.single.json5
+L /**
+T 3 source.json5 comment.block.documentation.json5 punctuation.definition.comment.json5
+L  * Documentation block comment
+T 30 source.json5 comment.block.documentation.json5
+L  */
+T 1 source.json5 comment.block.documentation.json5
+T 3 source.json5 comment.block.documentation.json5 punctuation.definition.comment.json5
+L /* Regular block comment
+T 2 source.json5 comment.block.json5 punctuation.definition.comment.json5
+T 24 source.json5 comment.block.json5
+L    spanning multiple lines */
+T 27 source.json5 comment.block.json5
+T 29 source.json5 comment.block.json5 punctuation.definition.comment.json5
+L /**/
+T 2 source.json5 comment.block.json5 punctuation.definition.comment.json5
+T 4 source.json5 comment.block.json5 punctuation.definition.comment.json5
+L {
+T 1 source.json5 meta.structure.dictionary.json5 punctuation.definition.dictionary.begin.json5
+L   // Unquoted, single-quoted, and double-quoted keys
+T 2 source.json5 meta.structure.dictionary.json5
+T 52 source.json5 meta.structure.dictionary.json5 comment.single.json5
+L   unquoted_key-1: true,
+T 2 source.json5 meta.structure.dictionary.json5
+T 3 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 4 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 5 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 6 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 7 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 8 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 9 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 10 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 11 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 12 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 13 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 14 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 15 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 16 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 17 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.key-value.json5
+T 18 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 22 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 constant.language.json5
+T 23 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.pair.json5
+L   'single-key': false,
+T 2 source.json5 meta.structure.dictionary.json5
+T 3 source.json5 meta.structure.dictionary.json5 string.quoted.json5 punctuation.definition.string.begin.json5
+T 13 source.json5 meta.structure.dictionary.json5 string.quoted.json5
+T 14 source.json5 meta.structure.dictionary.json5 string.quoted.json5 punctuation.definition.string.end.json5
+T 15 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.key-value.json5
+T 16 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 21 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 constant.language.json5
+T 22 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.pair.json5
+L   "double-key": null,
+T 2 source.json5 meta.structure.dictionary.json5
+T 3 source.json5 meta.structure.dictionary.json5 string.quoted.json5 punctuation.definition.string.begin.json5
+T 13 source.json5 meta.structure.dictionary.json5 string.quoted.json5
+T 14 source.json5 meta.structure.dictionary.json5 string.quoted.json5 punctuation.definition.string.end.json5
+T 15 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.key-value.json5
+T 16 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 20 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 constant.language.json5
+T 21 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.pair.json5
+L 
+L   // Constants and signed infinities
+T 2 source.json5 meta.structure.dictionary.json5
+T 36 source.json5 meta.structure.dictionary.json5 comment.single.json5
+L   posInf: Infinity,
+T 2 source.json5 meta.structure.dictionary.json5
+T 3 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 4 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 5 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 6 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 7 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 8 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 9 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.key-value.json5
+T 10 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 18 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 constant.language.json5
+T 19 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.pair.json5
+L   negInf: -Infinity,
+T 2 source.json5 meta.structure.dictionary.json5
+T 3 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 4 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 5 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 6 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 7 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 8 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 9 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.key-value.json5
+T 10 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 19 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 constant.language.json5
+T 20 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.pair.json5
+L   doubleNegInf: --Infinity,
+T 2 source.json5 meta.structure.dictionary.json5
+T 3 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 4 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 5 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 6 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 7 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 8 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 9 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 10 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 11 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 12 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 13 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 14 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 15 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.key-value.json5
+T 16 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 26 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 constant.language.json5
+T 27 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.pair.json5
+L   notANumber: NaN,
+T 2 source.json5 meta.structure.dictionary.json5
+T 3 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 4 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 5 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 6 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 7 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 8 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 9 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 10 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 11 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 12 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 13 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.key-value.json5
+T 14 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 17 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 constant.language.json5
+T 18 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.pair.json5
+L   negNaN: -NaN,
+T 2 source.json5 meta.structure.dictionary.json5
+T 3 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 4 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 5 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 6 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 7 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 8 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 9 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.key-value.json5
+T 10 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 14 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 constant.language.json5
+T 15 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.pair.json5
+L 
+L   // Hexadecimal and decimal numbers (including grammar quirks)
+T 2 source.json5 meta.structure.dictionary.json5
+T 63 source.json5 meta.structure.dictionary.json5 comment.single.json5
+L   hexBasic: 0xdecaf,
+T 2 source.json5 meta.structure.dictionary.json5
+T 3 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 4 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 5 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 6 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 7 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 8 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 9 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 10 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 11 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.key-value.json5
+T 12 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 19 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 constant.hex.numeric.json5
+T 20 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.pair.json5
+L   hexUpperAndBracket: 0x09AF_a,
+T 2 source.json5 meta.structure.dictionary.json5
+T 3 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 4 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 5 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 6 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 7 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 8 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 9 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 10 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 11 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 12 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 13 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 14 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 15 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 16 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 17 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 18 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 19 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 20 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 21 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.key-value.json5
+T 22 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 30 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 constant.hex.numeric.json5
+T 31 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.pair.json5
+L   hexEmpty: 0x,
+T 2 source.json5 meta.structure.dictionary.json5
+T 3 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 4 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 5 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 6 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 7 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 8 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 9 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 10 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 11 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.key-value.json5
+T 12 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 14 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 constant.hex.numeric.json5
+T 15 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.pair.json5
+L   decZero: 0,
+T 2 source.json5 meta.structure.dictionary.json5
+T 3 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 4 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 5 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 6 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 7 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 8 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 9 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 10 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.key-value.json5
+T 11 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 12 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 constant.dec.numeric.json5
+T 13 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.pair.json5
+L   decInt: 42,
+T 2 source.json5 meta.structure.dictionary.json5
+T 3 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 4 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 5 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 6 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 7 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 8 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 9 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.key-value.json5
+T 10 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 12 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 constant.dec.numeric.json5
+T 13 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.pair.json5
+L   decPlus: +12,
+T 2 source.json5 meta.structure.dictionary.json5
+T 3 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 4 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 5 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 6 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 7 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 8 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 9 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 10 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.key-value.json5
+T 11 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 14 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 constant.dec.numeric.json5
+T 15 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.pair.json5
+L   decMinus: -3.14,
+T 2 source.json5 meta.structure.dictionary.json5
+T 3 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 4 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 5 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 6 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 7 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 8 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 9 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 10 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 11 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.key-value.json5
+T 12 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 17 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 constant.dec.numeric.json5
+T 18 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.pair.json5
+L   decLeadingDot: .5,
+T 2 source.json5 meta.structure.dictionary.json5
+T 3 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 4 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 5 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 6 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 7 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 8 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 9 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 10 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 11 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 12 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 13 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 14 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 15 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 16 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.key-value.json5
+T 17 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 19 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 constant.dec.numeric.json5
+T 20 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.pair.json5
+L   decExpLower: 1.25e+10,
+T 2 source.json5 meta.structure.dictionary.json5
+T 3 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 4 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 5 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 6 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 7 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 8 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 9 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 10 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 11 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 12 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 13 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 14 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.key-value.json5
+T 15 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 23 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 constant.dec.numeric.json5
+T 24 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.pair.json5
+L   decExpUpper: 2E-4,
+T 2 source.json5 meta.structure.dictionary.json5
+T 3 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 4 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 5 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 6 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 7 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 8 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 9 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 10 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 11 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 12 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 13 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 14 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.key-value.json5
+T 15 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 19 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 constant.dec.numeric.json5
+T 20 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.pair.json5
+L 
+L   // Single-quoted and double-quoted strings with valid and invalid escapes
+T 2 source.json5 meta.structure.dictionary.json5
+T 75 source.json5 meta.structure.dictionary.json5 comment.single.json5
+L   singleValid: 'escapes: \" \/ \\ \b \f \n \r \t \u0041',
+T 2 source.json5 meta.structure.dictionary.json5
+T 3 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 4 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 5 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 6 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 7 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 8 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 9 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 10 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 11 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 12 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 13 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 14 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.key-value.json5
+T 15 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 16 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 punctuation.definition.string.begin.json5
+T 25 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5
+T 27 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 constant.character.escape.json5
+T 28 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5
+T 30 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 constant.character.escape.json5
+T 31 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5
+T 33 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 constant.character.escape.json5
+T 34 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5
+T 36 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 constant.character.escape.json5
+T 37 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5
+T 39 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 constant.character.escape.json5
+T 40 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5
+T 42 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 constant.character.escape.json5
+T 43 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5
+T 45 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 constant.character.escape.json5
+T 46 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5
+T 48 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 constant.character.escape.json5
+T 49 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5
+T 55 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 constant.character.escape.json5
+T 56 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 punctuation.definition.string.end.json5
+T 57 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.pair.json5
+L   singleInvalid: 'bad: \x \q',
+T 2 source.json5 meta.structure.dictionary.json5
+T 3 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 4 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 5 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 6 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 7 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 8 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 9 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 10 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 11 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 12 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 13 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 14 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 15 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 16 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.key-value.json5
+T 17 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 18 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 punctuation.definition.string.begin.json5
+T 23 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5
+T 25 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 invalid.illegal.unrecognized-string-escape.json5
+T 26 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5
+T 28 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 invalid.illegal.unrecognized-string-escape.json5
+T 29 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 punctuation.definition.string.end.json5
+T 30 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.pair.json5
+L   doubleValid: "escapes: \" \/ \\ \b \f \n \r \t \u00ff",
+T 2 source.json5 meta.structure.dictionary.json5
+T 3 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 4 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 5 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 6 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 7 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 8 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 9 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 10 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 11 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 12 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 13 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 14 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.key-value.json5
+T 15 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 16 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 punctuation.definition.string.begin.json5
+T 25 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5
+T 27 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 constant.character.escape.json5
+T 28 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5
+T 30 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 constant.character.escape.json5
+T 31 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5
+T 33 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 constant.character.escape.json5
+T 34 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5
+T 36 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 constant.character.escape.json5
+T 37 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5
+T 39 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 constant.character.escape.json5
+T 40 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5
+T 42 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 constant.character.escape.json5
+T 43 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5
+T 45 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 constant.character.escape.json5
+T 46 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5
+T 48 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 constant.character.escape.json5
+T 49 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5
+T 55 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 constant.character.escape.json5
+T 56 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 punctuation.definition.string.end.json5
+T 57 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.pair.json5
+L   doubleInvalid: "bad: \x \z",
+T 2 source.json5 meta.structure.dictionary.json5
+T 3 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 4 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 5 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 6 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 7 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 8 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 9 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 10 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 11 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 12 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 13 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 14 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 15 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 16 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.key-value.json5
+T 17 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 18 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 punctuation.definition.string.begin.json5
+T 23 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5
+T 25 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 invalid.illegal.unrecognized-string-escape.json5
+T 26 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5
+T 28 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 invalid.illegal.unrecognized-string-escape.json5
+T 29 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 punctuation.definition.string.end.json5
+T 30 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.pair.json5
+L 
+L   // Arrays with comments, trailing commas, nested values, and stray tokens
+T 2 source.json5 meta.structure.dictionary.json5
+T 75 source.json5 meta.structure.dictionary.json5 comment.single.json5
+L   array: [
+T 2 source.json5 meta.structure.dictionary.json5
+T 3 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 4 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 5 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 6 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 7 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 8 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.key-value.json5
+T 9 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 10 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 punctuation.definition.array.begin.json5
+L     // item comment
+T 4 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5
+T 19 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 comment.single.json5
+L     /** doc */
+T 4 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5
+T 7 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 comment.block.documentation.json5 punctuation.definition.comment.json5
+T 12 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 comment.block.documentation.json5
+T 14 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 comment.block.documentation.json5 punctuation.definition.comment.json5
+L     /* block */
+T 4 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5
+T 6 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 comment.block.json5 punctuation.definition.comment.json5
+T 13 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 comment.block.json5
+T 15 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 comment.block.json5 punctuation.definition.comment.json5
+L     1,
+T 4 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5
+T 5 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 constant.dec.numeric.json5
+T 6 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 punctuation.separator.array.json5
+L     [true, false],
+T 4 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5
+T 5 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 meta.structure.array.json5 punctuation.definition.array.begin.json5
+T 9 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 meta.structure.array.json5 constant.language.json5
+T 10 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 meta.structure.array.json5 punctuation.separator.array.json5
+T 11 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 meta.structure.array.json5
+T 16 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 meta.structure.array.json5 constant.language.json5
+T 17 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 meta.structure.array.json5 punctuation.definition.array.end.json5
+T 18 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 punctuation.separator.array.json5
+L     { nested: 'ok' },
+T 4 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5
+T 5 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 meta.structure.dictionary.json5 punctuation.definition.dictionary.begin.json5
+T 6 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 meta.structure.dictionary.json5
+T 7 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 meta.structure.dictionary.json5 string.key.json5
+T 8 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 meta.structure.dictionary.json5 string.key.json5
+T 9 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 meta.structure.dictionary.json5 string.key.json5
+T 10 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 meta.structure.dictionary.json5 string.key.json5
+T 11 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 meta.structure.dictionary.json5 string.key.json5
+T 12 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 meta.structure.dictionary.json5 string.key.json5
+T 13 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.key-value.json5
+T 14 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 15 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 punctuation.definition.string.begin.json5
+T 17 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5
+T 18 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 punctuation.definition.string.end.json5
+T 19 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 20 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 meta.structure.dictionary.json5 punctuation.definition.dictionary.end.json5
+T 21 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 punctuation.separator.array.json5
+L     1 @ 2,
+T 4 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5
+T 5 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 constant.dec.numeric.json5
+T 6 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5
+T 7 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 invalid.illegal.expected-array-separator.json5
+T 8 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5
+T 9 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 constant.dec.numeric.json5
+T 10 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 punctuation.separator.array.json5
+L   ],
+T 2 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5
+T 3 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 meta.structure.array.json5 punctuation.definition.array.end.json5
+T 4 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.pair.json5
+L 
+L   // Stray token inside an object value before comma
+T 2 source.json5 meta.structure.dictionary.json5
+T 52 source.json5 meta.structure.dictionary.json5 comment.single.json5
+L   badValue: 1 @,
+T 2 source.json5 meta.structure.dictionary.json5
+T 3 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 4 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 5 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 6 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 7 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 8 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 9 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 10 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 11 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.key-value.json5
+T 12 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 13 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 constant.dec.numeric.json5
+T 14 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 15 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 invalid.illegal.expected-dictionary-separator.json5
+T 16 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.pair.json5
+L 
+L   // Stray token inside an object before closing brace
+T 2 source.json5 meta.structure.dictionary.json5
+T 54 source.json5 meta.structure.dictionary.json5 comment.single.json5
+L   @
+T 2 source.json5 meta.structure.dictionary.json5
+T 3 source.json5 meta.structure.dictionary.json5 invalid.illegal.expected-dictionary-separator.json5
+L 
+L   // Last property ending right before closing brace (zero-width end)
+T 2 source.json5 meta.structure.dictionary.json5
+T 69 source.json5 meta.structure.dictionary.json5 comment.single.json5
+L   last: 'done'
+T 2 source.json5 meta.structure.dictionary.json5
+T 3 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 4 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 5 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 6 source.json5 meta.structure.dictionary.json5 string.key.json5
+T 7 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 punctuation.separator.dictionary.key-value.json5
+T 8 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5
+T 9 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 punctuation.definition.string.begin.json5
+T 13 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5
+T 14 source.json5 meta.structure.dictionary.json5 meta.structure.dictionary.value.json5 string.quoted.json5 punctuation.definition.string.end.json5
+L }
+T 1 source.json5 meta.structure.dictionary.json5 punctuation.definition.dictionary.end.json5
+L 
