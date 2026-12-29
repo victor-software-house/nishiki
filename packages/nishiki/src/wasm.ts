@@ -92,6 +92,9 @@ export interface DiffWasmExports {
   nk_diff_unified(oldLen: number, newLen: number, flags: number, contextLines: number): number;
 }
 
+/** Full WebAssembly exports combining core, highlight, and diff capabilities. */
+export type FullWasmExports = CoreWasmExports & HighlightWasmExports & DiffWasmExports;
+
 /**
  * Raw WebAssembly exports for a full, highlight-only, or diff-only
  * `nishiki-sdk-wasm` binary.

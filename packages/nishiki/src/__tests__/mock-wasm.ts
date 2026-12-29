@@ -10,12 +10,12 @@ import {
   STYLE_FLAG_BOLD,
   STYLE_FLAG_ITALIC,
   TOKEN_STRIDE,
-  type WasmExports,
+  type FullWasmExports,
 } from "../wasm.ts";
 
 export interface MockWasmState {
   readonly memory: WebAssembly.Memory;
-  readonly exports: WasmExports;
+  readonly exports: FullWasmExports;
   lastDiffFlags: number;
   lastDiffContext: number;
   highlightTokensCalls: number;

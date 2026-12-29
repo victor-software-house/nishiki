@@ -67,6 +67,8 @@ bun = "1.5.0"
 node = "26.15.1"
 taplo = "0.10.0"
 "aqua:oxc-project/oxc/oxfmt" = "0.84.0"
+"aqua:WebAssembly/binaryen" = "133"
+nushell = "0.118.0"
 
 # The shared Rust tasks read their toolchains from here and name none.
 [env]
