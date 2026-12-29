@@ -30,8 +30,6 @@ struct Tag {
 /// Each language's row is on only when its feature is.
 /// So the overlap check below counts the languages that are built.
 macro_rules! tags {
-    (@mask) => { 0xff00 };
-    (@mask $mask:literal) => { $mask };
     ($(
         $(#[doc = $doc:literal])*
         $(#[cfg($($cfg:tt)*)])*
@@ -47,7 +45,13 @@ macro_rules! tags {
         const CLAIMED: &[Tag] = &[
             $(
                 $(#[cfg($($cfg)*)])*
-                Tag { code: $name, mask: tags!(@mask $($mask)?) },
+                Tag {
+                    code: $name,
+                    mask: match [$($mask)?].as_slice() {
+                        [m] => *m,
+                        [] | [_, _, ..] => 0xff00,
+                    },
+                },
             )*
         ];
     };

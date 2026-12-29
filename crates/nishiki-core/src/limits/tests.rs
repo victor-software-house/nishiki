@@ -60,7 +60,7 @@ fn depth_counts_the_contexts_above_the_root() {
 
 #[test]
 fn a_budget_sets_only_what_it_names() {
-    let limits = Limits::for_budget(Budget::new().with_memory(Some(6_400)));
+    let limits = Limits::for_budget(Budget::new().with_memory(6_400));
     assert_eq!(limits.nodes, Some(100));
     assert_eq!(limits.work, Limits::default().work);
 }

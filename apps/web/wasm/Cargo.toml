@@ -13,6 +13,7 @@ crate-type = ["cdylib", "rlib"]
 workspace = true
 
 [dependencies]
+bok = { workspace = true, features = ["enum-str"] }
 clap.workspace = true
 ctl-core.workspace = true
 nishiki = { workspace = true, features = [

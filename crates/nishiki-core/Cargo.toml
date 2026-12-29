@@ -36,6 +36,7 @@ _resume-check = []
 _test-counts = []
 
 [dependencies]
+bok = { workspace = true }
 memchr = { workspace = true }
 serde = { workspace = true, features = ["derive"], optional = true }
 serde_json = { workspace = true, optional = true }

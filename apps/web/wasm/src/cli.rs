@@ -33,28 +33,21 @@ const EXAMPLES: &str = indoc! {"
     nishiki --langs
 "};
 
-#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, ValueEnum)]
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, ValueEnum, bok::EnumStr)]
 enum CliDepth {
     /// 24-bit truecolor ANSI escape sequences.
     #[default]
     #[value(name = "truecolor")]
+    #[bok(rename = "truecolor")]
     TrueColor,
     /// 256-color indexed ANSI palette.
     #[value(name = "256", alias = "ansi256")]
+    #[bok(rename = "256")]
     Ansi256,
     /// 16-color standard ANSI palette.
     #[value(name = "16", alias = "ansi16")]
+    #[bok(rename = "16")]
     Ansi16,
-}
-
-impl CliDepth {
-    const fn as_str(self) -> &'static str {
-        match self {
-            Self::TrueColor => "truecolor",
-            Self::Ansi256 => "256",
-            Self::Ansi16 => "16",
-        }
-    }
 }
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq, ValueEnum)]

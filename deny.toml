@@ -57,6 +57,50 @@ crate = "codespan-reporting"
 reason = "use annotate-snippets (shares anstyle)"
 
 [[bans.deny]]
+crate = "bon"
+reason = "use bok (builder feature, syn 3)"
+
+[[bans.deny]]
+crate = "typed-builder"
+reason = "use bok (builder feature, syn 3)"
+
+[[bans.deny]]
+crate = "derive_builder"
+reason = "use bok (builder feature, syn 3)"
+
+[[bans.deny]]
+crate = "strum"
+reason = "use bok (enum-str feature, syn 3)"
+
+[[bans.deny]]
+crate = "strum_macros"
+reason = "use bok (enum-str feature, syn 3)"
+
+[[bans.deny]]
+crate = "getset"
+reason = "use bok (getter feature, syn 3)"
+
+[[bans.deny]]
+crate = "derive-getters"
+reason = "use bok (getter feature, syn 3)"
+
+[[bans.deny]]
+crate = "o2o"
+reason = "compose structs or use bok::Partial instead of shadow DTO mappers"
+
+[[bans.deny]]
+crate = "structural-convert"
+reason = "compose structs or use bok::Partial instead of shadow DTO mappers"
+
+[[bans.deny]]
+crate = "struct-mapper"
+reason = "compose structs or use bok::Partial instead of shadow DTO mappers"
+
+[[bans.deny]]
+crate = "frunk"
+reason = "compose structs or use bok::Partial instead of shadow DTO mappers"
+
+[[bans.deny]]
 crate = "regex-automata"
 wrappers = ["nishiki-textmate", "regex"]
 reason = "only nishiki-textmate runs TextMate regex engines"

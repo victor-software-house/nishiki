@@ -305,6 +305,7 @@ dependencies = [
 name = "nishiki-core"
 version = "0.2.0-rc.5"
 dependencies = [
+ "bok",
  "indoc",
  "memchr",
  "nishiki-alloc-count",
@@ -407,6 +408,7 @@ dependencies = [
 name = "nishiki-wasm"
 version = "0.0.0"
 dependencies = [
+ "bok",
  "clap",
  "ctl-core",
  "insta",

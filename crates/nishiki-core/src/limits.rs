@@ -258,7 +258,8 @@ impl Finished {
 
 /// Resources a caller grants a highlighter, from which
 /// [`Limits::for_budget`] derives the limits.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, bok::With)]
+#[bok(with(const))]
 #[non_exhaustive]
 pub struct Budget {
     /// Memory for interned scope stacks and states, in bytes.
@@ -286,27 +287,6 @@ impl Budget {
             line_time: None,
             steps_per_second: Self::REFERENCE_STEPS_PER_SECOND,
         }
-    }
-
-    /// Sets [`Budget::memory`].
-    #[must_use]
-    pub const fn with_memory(mut self, memory: Option<usize>) -> Self {
-        self.memory = memory;
-        self
-    }
-
-    /// Sets [`Budget::line_time`].
-    #[must_use]
-    pub const fn with_line_time(mut self, line_time: Option<Duration>) -> Self {
-        self.line_time = line_time;
-        self
-    }
-
-    /// Sets [`Budget::steps_per_second`].
-    #[must_use]
-    pub const fn with_steps_per_second(mut self, steps_per_second: u64) -> Self {
-        self.steps_per_second = steps_per_second;
-        self
     }
 }
 
@@ -393,7 +373,7 @@ impl Limits {
     /// use nishiki_core::{Budget, Limits};
     ///
     /// let budget = Budget::new()
-    ///     .with_line_time(Some(Duration::from_millis(4)))
+    ///     .with_line_time(Duration::from_millis(4))
     ///     .with_steps_per_second(100_000_000);
     /// let limits = Limits::for_budget(budget);
     /// assert_eq!(limits.work.map(|work| work.base), Some(400_000));

@@ -82,6 +82,7 @@ test.describe("nishiki shore web workbench", () => {
 		await expect(sceneButtons.nth(2)).toHaveAccessibleName("Dunes");
 		await expect(sceneButtons.nth(3)).toHaveAccessibleName("High ridge");
 		await page.keyboard.press("Escape");
+		await expect(themeDialog).toBeHidden();
 
 		// Playground tab activates and highlights code via nishiki_wasm.
 		await page.locator("#tab-playground").click();

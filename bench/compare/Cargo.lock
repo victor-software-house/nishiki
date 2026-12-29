@@ -490,6 +490,7 @@ dependencies = [
 name = "nishiki-core"
 version = "0.2.0-rc.5"
 dependencies = [
+ "bok",
  "memchr",
  "serde_json",
 ]

@@ -59,19 +59,23 @@ pub enum RuleScope {
 /// Non-hex CSS colour strings such as `var(--...)` or `color(display-p3 ...)`
 /// are preserved and read through [`Theme::foreground_css`] and
 /// [`Theme::background_css`].
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, bok::With)]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[non_exhaustive]
 pub struct ThemeRule {
     /// The rule's name, which Shiki uses to find the defaults rule.
+    #[bok(into)]
     pub name: Option<String>,
     /// What the rule applies to.
     pub scope: RuleScope,
     /// The text colour.
+    #[bok(into)]
     pub foreground: Option<String>,
     /// The background colour.
+    #[bok(into)]
     pub background: Option<String>,
     /// The font styles, such as `"italic bold"`.
+    #[bok(into)]
     pub font_style: Option<String>,
 }
 
@@ -81,55 +85,23 @@ impl ThemeRule {
     pub fn new() -> Self {
         Self::default()
     }
-
-    /// Sets [`ThemeRule::name`].
-    #[must_use]
-    pub fn with_name(mut self, name: impl Into<String>) -> Self {
-        self.name = Some(name.into());
-        self
-    }
-
-    /// Sets [`ThemeRule::scope`].
-    #[must_use]
-    pub fn with_scope(mut self, scope: RuleScope) -> Self {
-        self.scope = scope;
-        self
-    }
-
-    /// Sets [`ThemeRule::foreground`].
-    #[must_use]
-    pub fn with_foreground(mut self, foreground: impl Into<String>) -> Self {
-        self.foreground = Some(foreground.into());
-        self
-    }
-
-    /// Sets [`ThemeRule::background`].
-    #[must_use]
-    pub fn with_background(mut self, background: impl Into<String>) -> Self {
-        self.background = Some(background.into());
-        self
-    }
-
-    /// Sets [`ThemeRule::font_style`].
-    #[must_use]
-    pub fn with_font_style(mut self, font_style: impl Into<String>) -> Self {
-        self.font_style = Some(font_style.into());
-        self
-    }
 }
 
 /// A theme as a theme file states it, before its rules are resolved.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, bok::With)]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[non_exhaustive]
 pub struct ThemeSource {
     /// The theme's name.
+    #[bok(into)]
     pub name: Option<String>,
     /// Light or dark; dark when unset.
     pub color_scheme: Option<ColorScheme>,
     /// The editor's text colour, `colors["editor.foreground"]` in the file.
+    #[bok(into)]
     pub editor_foreground: Option<String>,
     /// The editor's background, `colors["editor.background"]` in the file.
+    #[bok(into)]
     pub editor_background: Option<String>,
     /// The rules, `tokenColors` or `settings` in the file.
     pub rules: Vec<ThemeRule>,
@@ -140,41 +112,6 @@ impl ThemeSource {
     #[must_use]
     pub fn new() -> Self {
         Self::default()
-    }
-
-    /// Sets [`ThemeSource::name`].
-    #[must_use]
-    pub fn with_name(mut self, name: impl Into<String>) -> Self {
-        self.name = Some(name.into());
-        self
-    }
-
-    /// Sets [`ThemeSource::color_scheme`].
-    #[must_use]
-    pub fn with_color_scheme(mut self, color_scheme: ColorScheme) -> Self {
-        self.color_scheme = Some(color_scheme);
-        self
-    }
-
-    /// Sets [`ThemeSource::editor_foreground`].
-    #[must_use]
-    pub fn with_editor_foreground(mut self, color: impl Into<String>) -> Self {
-        self.editor_foreground = Some(color.into());
-        self
-    }
-
-    /// Sets [`ThemeSource::editor_background`].
-    #[must_use]
-    pub fn with_editor_background(mut self, color: impl Into<String>) -> Self {
-        self.editor_background = Some(color.into());
-        self
-    }
-
-    /// Sets [`ThemeSource::rules`].
-    #[must_use]
-    pub fn with_rules(mut self, rules: Vec<ThemeRule>) -> Self {
-        self.rules = rules;
-        self
     }
 }
 
