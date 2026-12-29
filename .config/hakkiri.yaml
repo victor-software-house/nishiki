@@ -34,6 +34,7 @@ ignore:
       - "bench/compare/results/**"
     reason: A record of finished work or of a measurement, kept as written.
   - paths:
-      - "apps/web/src/playground/fixtures/**"
+      - "apps/web/src/samples/**"
+      - "apps/web/src/linux/**"
       - "apps/web/wasm/src/assets/**"
     reason: Sample text that the playground and the streaming demo show.

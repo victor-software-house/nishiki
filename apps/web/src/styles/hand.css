@@ -1,0 +1,445 @@
+/* A phone is not a small desk. The screen is the window, the heading is the first thing on the page
+   and scrolls away as code arrives, and everything to press sits in one dock under the thumb. */
+[data-mode="hand"] {
+	--side: 18px;
+	--top: calc(50px + env(safe-area-inset-top));
+	--dock-gap: max(8px, env(safe-area-inset-bottom));
+	--dock: calc(var(--dock-gap) + 114px);
+	--card: 100px;
+
+	main {
+		display: block;
+		padding: 0;
+		height: 100dvh;
+		inset: 0 0 auto;
+		overflow: clip;
+	}
+	.tabs {
+		margin: 0;
+	}
+	.top {
+		position: fixed;
+		height: var(--top);
+		padding: env(safe-area-inset-top) 6px 0 var(--side);
+		display: flex;
+		justify-content: space-between;
+	}
+	.top .slot {
+		flex: none;
+		max-width: 60vw;
+		justify-items: end;
+	}
+	.top .group {
+		justify-content: flex-end;
+	}
+	.top .pick,
+	.top .title {
+		font: 14px var(--mono);
+		color: var(--soft);
+		font-weight: 400;
+	}
+	.top .title {
+		visibility: hidden;
+	}
+	.now {
+		display: none;
+	}
+	.out {
+		margin: 2px 0 0 -14px;
+	}
+	.aside > .install {
+		margin-right: 4px;
+	}
+	.out a {
+		padding: 0 10px;
+	}
+
+	.mark {
+		height: 44px;
+		align-items: center;
+	}
+
+	.window {
+		position: absolute;
+		inset: 0;
+		--strip: 0px;
+		--bar: 0px;
+	}
+	.window.window {
+		animation: none;
+	}
+	/* The glass starts under the heading and rises with the text, until it has the whole screen. */
+	.pane {
+		inset: 0;
+		transform: translateY(var(--rise, 0px));
+		border-radius: var(--corner, 0px) var(--corner, 0px) 0 0;
+		box-shadow: 0 -0.5px 0 var(--edge);
+	}
+	&:not([data-tab="stream"]) .pane {
+		transform: none;
+		border-radius: 0;
+		transition: transform var(--slow);
+	}
+	.bodies {
+		inset: 0;
+	}
+	.strip {
+		display: none;
+	}
+	.scroller {
+		inset: 0;
+		padding-top: var(--top);
+		scrollbar-width: none;
+		border-radius: 0;
+		-webkit-mask: linear-gradient(#0000 calc(var(--top) - 8px), #000 calc(var(--top) + 6px));
+		mask: linear-gradient(#0000 calc(var(--top) - 8px), #000 calc(var(--top) + 6px));
+	}
+	.scroller::-webkit-scrollbar {
+		display: none;
+	}
+
+	.hero {
+		position: relative;
+		inset: auto;
+		width: auto;
+		display: block;
+		padding: 14px var(--side) 26px;
+	}
+	h1 {
+		font-size: clamp(38px, 12.3vw, 60px);
+		line-height: 0.95;
+		white-space: normal;
+	}
+	h1 .line {
+		display: inline;
+	}
+	.aside {
+		padding: 0;
+	}
+	.lede {
+		margin-top: 16px;
+		font-size: 16px;
+		line-height: 1.48;
+	}
+	.install {
+		height: 44px;
+		width: auto;
+		margin: 16px 0 0;
+		padding: 0 12px 0 14px;
+	}
+	.install b {
+		display: none;
+	}
+	.aside {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: end;
+	}
+	.lede {
+		width: 100%;
+	}
+
+	.foot {
+		position: fixed;
+		inset: auto 8px var(--dock-gap);
+		height: auto;
+		padding: 6px;
+		border-radius: 22px;
+		display: grid;
+		grid-template-rows: 48px 48px;
+		background-color: rgb(var(--ground) / var(--menu-tint));
+		-webkit-backdrop-filter: blur(16px) saturate(1.2);
+		backdrop-filter: blur(16px) saturate(1.2);
+		box-shadow:
+			0 0 0 0.5px var(--edge),
+			0 16px 40px -16px rgb(4 7 12 / 0.5);
+		transition: background-color var(--turn);
+	}
+	.foot .group {
+		grid-area: 1 / 1;
+		gap: 0;
+	}
+	.icon {
+		width: 44px;
+		height: 44px;
+		border-radius: 14px;
+	}
+	.pick {
+		height: 44px;
+		padding: 0 12px;
+		border-radius: 14px;
+	}
+	.timeline {
+		margin: 0 6px;
+	}
+	.cloth {
+		height: 26px;
+	}
+	.playhead {
+		height: 34px;
+		margin-top: -17px;
+	}
+	.bubble {
+		bottom: calc(100% + 6px);
+	}
+	[data-for="stream"] > .time {
+		display: none;
+	}
+	.speed {
+		padding: 0 6px 0 10px;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.tabs {
+		grid-row: 2;
+		align-items: center;
+	}
+	.tabs [role="tab"] {
+		height: 48px;
+		padding: 0 12px;
+	}
+	.tab-mark {
+		bottom: 7px;
+	}
+	.tab-mark::before {
+		width: calc(100% - 24px);
+	}
+	.theme {
+		margin-left: auto;
+		padding: 0 14px;
+		height: 44px;
+	}
+	.theme .label,
+	.theme .chev {
+		display: none;
+	}
+	.theme .dots i {
+		width: 9px;
+		height: 9px;
+	}
+
+	.follow {
+		bottom: calc(var(--dock-gap) + 122px);
+		height: 44px;
+		border-radius: 22px;
+	}
+
+	.terminal {
+		inset: calc(var(--top) + 2px) 0 calc(var(--dock) + 10px);
+		padding: 0 var(--side);
+	}
+	.nk-vt-scrollbar {
+		display: none;
+	}
+
+	/* Playground: the code has the screen, the answer sits over the dock. */
+	.tools {
+		display: flex;
+		min-width: 0;
+	}
+	#took,
+	#facts {
+		display: none;
+	}
+	.foot .group[data-for="playground"] {
+		justify-content: space-between;
+	}
+	.foot #pick-language {
+		color: var(--ink);
+	}
+	#edit {
+		display: grid;
+	}
+	#edit[aria-pressed="true"] {
+		color: var(--accent);
+	}
+	.desk {
+		display: block;
+	}
+	.code {
+		position: absolute;
+		inset: 0;
+		--gutter: 22.5px;
+		--size: 16px;
+		--row: 25.6px;
+		scrollbar-width: none;
+		--fade: linear-gradient(
+			#0000 calc(var(--top) - 8px),
+			#000 calc(var(--top) + 8px),
+			#000 calc(100% - var(--dock) - var(--card) - 14px),
+			#0000 calc(100% - var(--dock) - var(--card))
+		);
+		-webkit-mask: var(--fade);
+		mask: var(--fade);
+	}
+	.code::-webkit-scrollbar {
+		display: none;
+	}
+	.code :is(pre, textarea) {
+		padding-right: 18px;
+	}
+	/* 16 px keeps Safari from zooming into the field; the sheet is drawn at 12.8. */
+	.sheet {
+		transform: scale(0.8);
+		transform-origin: 0 0;
+		padding: 0;
+	}
+	.code[data-wrap] .sheet {
+		width: calc(100% / 0.8);
+		min-height: 0;
+	}
+	.code::before {
+		content: "";
+		display: block;
+		height: calc(var(--top) + 10px);
+	}
+	.code::after {
+		content: "";
+		display: block;
+		height: calc(var(--dock) + 150px);
+	}
+	.code textarea {
+		inset: 0;
+		height: 100%;
+	}
+	.l::before {
+		display: none;
+	}
+	.token {
+		position: absolute;
+		left: 8px;
+		right: 8px;
+		bottom: calc(var(--dock-gap) + 114px);
+		overflow: hidden;
+		padding: 12px 16px 14px;
+		border-radius: 20px;
+		background-color: rgb(var(--ground) / var(--menu-tint));
+		-webkit-backdrop-filter: blur(16px) saturate(1.2);
+		backdrop-filter: blur(16px) saturate(1.2);
+		box-shadow: 0 0 0 0.5px var(--edge);
+	}
+	.token .word {
+		font-size: 17px;
+		-webkit-line-clamp: 1;
+		min-height: 0;
+	}
+	.token dl {
+		margin-top: 6px;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 8px;
+	}
+	.token dt,
+	.token .where {
+		display: none;
+	}
+	.token .rule dd span {
+		flex-basis: auto;
+	}
+	.token .scopes {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 10px;
+		height: 21px;
+		overflow: hidden;
+	}
+	.token .hint {
+		padding: 0;
+	}
+
+	.out .find {
+		width: 44px;
+		height: 44px;
+		padding: 0;
+		margin: 0;
+		justify-content: center;
+	}
+	.out .find kbd {
+		display: none;
+	}
+	.out .find .ic {
+		display: block;
+		color: var(--soft);
+	}
+	.menu[data-middle] {
+		translate: 0;
+	}
+	.menu {
+		left: 8px !important;
+		right: 8px;
+		top: auto !important;
+		bottom: calc(var(--dock-gap) + 116px) !important;
+		width: auto;
+		max-height: min(58dvh, 460px);
+		border-radius: 20px;
+	}
+	.row {
+		height: 46px;
+		font-size: 16px;
+	}
+	.row .hint {
+		font-size: 14px;
+	}
+	.glow {
+		border-radius: 14px;
+	}
+	.menu input {
+		height: 44px;
+		font-size: 16px;
+		border-radius: 14px;
+	}
+	.own button {
+		height: 44px;
+		border-radius: 14px;
+	}
+	.scenes button {
+		height: 60px;
+		border-radius: 14px;
+	}
+
+	&[data-flat="true"] {
+		--dock: calc(var(--dock-gap) + 66px);
+		--card: 0px;
+		.foot {
+			grid-template-rows: 48px;
+		}
+		.tabs [role="tab"] {
+			height: 44px;
+		}
+		.theme {
+			margin-left: 4px;
+		}
+		.follow {
+			bottom: calc(var(--dock-gap) + 74px);
+		}
+		.menu {
+			left: auto !important;
+			right: 8px;
+			width: 360px;
+			bottom: calc(var(--dock-gap) + 68px) !important;
+			max-height: calc(100dvh - 130px);
+		}
+		.token {
+			left: auto;
+			width: 320px;
+			bottom: calc(var(--dock-gap) + 66px);
+		}
+		.hero {
+			display: grid;
+			grid-template-columns: auto minmax(0, 372px);
+			justify-content: space-between;
+			align-items: end;
+			gap: 24px;
+			padding: 6px var(--side) 14px;
+		}
+		h1 {
+			font-size: 46px;
+		}
+		.lede {
+			margin: 0;
+			font-size: 15px;
+		}
+		.install {
+			margin-top: 10px;
+		}
+	}
+}

@@ -1,0 +1,406 @@
+/* One pane of glass for all three tabs. Its top edge moves (--cut); nothing inside is laid out again. */
+.window {
+	position: relative;
+	z-index: 2;
+	min-width: 0;
+	--strip: 52px;
+	--bar: 68px;
+	pointer-events: none;
+}
+.window > :not(.bodies) {
+	pointer-events: auto;
+}
+[data-plain] .pane {
+	background: rgb(var(--ground) / 0.62);
+	-webkit-backdrop-filter: blur(16px);
+	backdrop-filter: blur(16px);
+	box-shadow:
+		0 0 0 0.5px var(--edge),
+		var(--shade);
+}
+.pane {
+	position: absolute;
+	inset: var(--cut, 0px) 0 0;
+	border-radius: var(--round);
+}
+
+.strip {
+	position: absolute;
+	inset: 0 0 auto;
+	height: var(--strip);
+	z-index: 3;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 0 12px 0 14px;
+	transform: translateY(var(--cut, 0px));
+}
+.slot,
+.foot,
+.one {
+	display: grid;
+}
+.one > * {
+	grid-area: 1 / 1;
+}
+.tools {
+	display: none;
+}
+.slot {
+	flex: 1;
+	min-width: 0;
+}
+.group {
+	grid-area: 1 / 1;
+	display: flex;
+	align-items: center;
+	min-width: 0;
+}
+[data-for],
+.icon[data-for] {
+	transition:
+		opacity 160ms ease-out 60ms,
+		visibility 0s;
+}
+[data-for][inert],
+.icon[data-for][inert] {
+	opacity: 0;
+	visibility: hidden;
+	transition:
+		opacity 100ms ease-in,
+		visibility 0s 100ms;
+}
+
+.pick {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: 36px;
+	padding: 0 10px;
+	border-radius: 10px;
+	white-space: nowrap;
+	transition: background-color var(--fast);
+	min-width: 0;
+}
+.pick .label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.pick .chev {
+	width: 14px;
+	height: 14px;
+	margin-left: -3px;
+	color: var(--dim);
+	transition: transform var(--mid);
+}
+.pick .up {
+	rotate: 180deg;
+}
+.pick[aria-expanded="true"] .chev {
+	transform: rotate(180deg);
+}
+.pick:hover,
+.icon:hover,
+.pick[aria-expanded="true"] {
+	background: var(--fill);
+}
+.pick:active,
+.icon:active {
+	background: var(--fill-2);
+}
+.slot .pick:first-child {
+	font-weight: 550;
+}
+.pick.quiet,
+.pick.theme {
+	color: var(--soft);
+}
+.pick.quiet:hover,
+.pick.theme:hover {
+	color: var(--ink);
+}
+.title {
+	padding: 0 10px;
+	font-weight: 550;
+}
+.now {
+	padding: 0 8px;
+	font: 13px var(--mono);
+	color: var(--dim);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.meter {
+	display: flex;
+	gap: 18px;
+	padding: 0 14px;
+	font-size: 13px;
+	color: var(--dim);
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+.meter span:last-child {
+	min-width: 52px;
+	text-align: right;
+}
+
+.icon {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 36px;
+	height: 36px;
+	border-radius: 10px;
+	color: var(--soft);
+	transition: background-color var(--fast);
+}
+.icon:hover {
+	color: var(--ink);
+}
+#pick-sound[data-wait]:not([data-on]) .ic {
+	opacity: 0.5;
+}
+.icon[aria-pressed="true"] {
+	color: var(--accent);
+}
+
+.bodies {
+	position: absolute;
+	inset: var(--strip) 0 var(--bar);
+	z-index: 1;
+}
+.body {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+.body:not([inert]) > * {
+	pointer-events: auto;
+}
+.text {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+.body:not([inert]) > .text {
+	pointer-events: none;
+}
+
+.scroller {
+	position: absolute;
+	inset: var(--cut, 0px) 0 0;
+	overflow: hidden auto;
+	overscroll-behavior: contain;
+	outline-offset: -4px;
+	border-radius: 8px;
+}
+.scroller::-webkit-scrollbar,
+.code::-webkit-scrollbar,
+.list::-webkit-scrollbar {
+	width: 12px;
+	height: 12px;
+}
+.scroller::-webkit-scrollbar-thumb,
+.code::-webkit-scrollbar-thumb,
+.list::-webkit-scrollbar-thumb {
+	border: 4px solid transparent;
+	border-radius: 9px;
+	background: transparent padding-box;
+	min-height: 40px;
+	transition: background-color var(--mid);
+}
+:is(.scroller, .code, .list):hover::-webkit-scrollbar-thumb {
+	background-color: var(--fill-2);
+}
+.scroller::-webkit-scrollbar-thumb:hover,
+.code::-webkit-scrollbar-thumb:hover,
+.list::-webkit-scrollbar-thumb:hover {
+	background-color: color-mix(in srgb, var(--ink) 34%, transparent);
+}
+.scroller::-webkit-scrollbar-corner,
+.code::-webkit-scrollbar-corner {
+	background: none;
+}
+
+.follow {
+	position: absolute;
+	left: 50%;
+	bottom: 30px;
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 38px;
+	padding: 0 16px 0 13px;
+	border-radius: 19px;
+	font-weight: 550;
+	font-size: 14px;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+	--tint: 0.62;
+	--shade: 0 12px 30px -14px rgb(4 7 12 / 0.6);
+	opacity: 0;
+	visibility: hidden;
+	transform: translate(-50%, 8px);
+	transition:
+		opacity 120ms ease-in,
+		transform 120ms ease-in,
+		visibility 0s 120ms;
+}
+.follow[data-on] {
+	opacity: 1;
+	visibility: visible;
+	transform: translate(-50%, 0);
+	transition:
+		opacity var(--mid),
+		transform var(--slow),
+		visibility 0s;
+}
+.follow .ic {
+	color: var(--accent);
+	stroke-width: 1.8;
+}
+.follow:hover {
+	background-color: rgb(var(--ground) / 0.8);
+}
+
+.foot {
+	position: absolute;
+	inset: auto 0 0;
+	height: var(--bar);
+	z-index: 3;
+	padding: 0 16px;
+}
+.foot .group {
+	gap: 8px;
+}
+.play {
+	color: var(--ink);
+}
+.play .ic {
+	width: 18px;
+	height: 18px;
+}
+.time {
+	flex: none;
+	font-size: 13px;
+	color: var(--soft);
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+[data-for="stream"] > .time {
+	min-width: 104px;
+	padding-left: 8px;
+	text-align: right;
+}
+
+/* The timeline is the document itself: a wave in the colours of its code. */
+.timeline {
+	position: relative;
+	flex: 1;
+	align-self: stretch;
+	margin: 0 8px;
+	display: flex;
+	align-items: center;
+	cursor: pointer;
+	touch-action: none;
+	outline-offset: -8px;
+	border-radius: 14px;
+}
+.cloth {
+	position: relative;
+	container-type: inline-size;
+	flex: 1;
+	height: 28px;
+}
+.cloth canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+.timeline canvas:first-child {
+	opacity: 0.34;
+	transition: opacity var(--mid);
+}
+.timeline:hover canvas:first-child,
+.timeline[data-held] canvas:first-child {
+	opacity: 0.55;
+}
+.timeline canvas + canvas {
+	clip-path: inset(0 calc(100% - 100% * var(--played, 0)) 0 0);
+}
+.tick {
+	position: absolute;
+	top: -5px;
+	width: 1px;
+	height: 3px;
+	background: var(--dim);
+}
+.playhead {
+	position: absolute;
+	left: 0;
+	translate: calc(100cqw * var(--played, 0));
+	top: 50%;
+	width: 2.5px;
+	height: 40px;
+	margin: -20px 0 0 -1.25px;
+	border-radius: 2px;
+	background: var(--accent);
+	transition: scale var(--mid);
+}
+.timeline:hover .playhead,
+.timeline[data-held] .playhead {
+	scale: 1.34 1;
+}
+.bubble {
+	position: absolute;
+	bottom: calc(100% - 8px);
+	left: calc(100% * var(--at, 0));
+	translate: clamp(-100%, calc(-100% * var(--at, 0)), 0%) 0;
+	padding: 5px 10px;
+	border-radius: 8px;
+	background: rgb(var(--ground) / 0.9);
+	box-shadow: 0 0 0 0.5px var(--edge);
+	font-size: 13px;
+	line-height: 18px;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+	opacity: 0;
+	transition: opacity var(--fast);
+	pointer-events: none;
+}
+.timeline[data-held] .bubble {
+	opacity: 1;
+}
+@media (hover: hover) {
+	.timeline:hover .bubble {
+		opacity: 1;
+	}
+}
+
+.failed {
+	padding: 90px 30px;
+	color: var(--soft);
+}
+
+/* The other tabs have no edge of their own, so the pane's edge crops them while it moves. */
+[data-mode="desk"] .body:not([data-for="stream"]) {
+	clip-path: inset(var(--cut, 0px) 0 0);
+}
+
+/* Narrow windows drop what is said elsewhere first. */
+@media (max-width: 1500px) {
+	.now {
+		display: none;
+	}
+}
+@media (max-width: 1240px) {
+	.meter span:first-child {
+		display: none;
+	}
+}

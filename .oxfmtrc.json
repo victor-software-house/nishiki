@@ -17,6 +17,7 @@
     "*.toml",
     "*.html",
     "*.json",
+    "apps/web/**",
     "bench/corpus/**",
     "oracle/inputs/**",
     "tests/**"

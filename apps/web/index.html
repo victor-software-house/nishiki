@@ -1,19 +1,118 @@
 <!doctype html>
-<html lang="en" class="dark">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#141a21" />
-    <title>nishiki 錦</title>
-    <style>
-      @layer theme, base, components, utilities;
-      html {
-        background: #141a21;
-      }
-    </style>
-  </head>
-  <body>
-    <div id="app"></div>
-    <script type="module" src="/src/entry.ts"></script>
-  </body>
+<html lang="en" data-scheme="dark" data-tab="stream" data-scene="open">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#4a5465">
+<meta name="description" content="nishiki is a syntax highlighter written in Rust. Its colours match Shiki, and it is built for streaming code. This page runs it in your browser.">
+<title>nishiki 錦</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23262c36'/%3E%3Crect x='13' y='7' width='6' height='18' rx='1' fill='%23e3b341'/%3E%3C/svg%3E">
+<link rel="preload" href="./fonts/bricolage-grotesque-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<style>html{background:#3a4350}body{margin:0}</style>
+</head>
+<body>
+<canvas class="scenery" aria-hidden="true"></canvas>
+
+<header class="top">
+  <a class="mark" href="./">nishiki<span lang="ja">錦</span></a>
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button type="button" role="tab" id="tab-stream" data-to="stream" aria-controls="body-stream" aria-selected="true">Stream</button>
+    <button type="button" role="tab" id="tab-playground" data-to="playground" aria-controls="body-playground" aria-selected="false" tabindex="-1">Playground</button>
+    <button type="button" role="tab" id="tab-sandbox" data-to="sandbox" aria-controls="body-sandbox" aria-selected="false" tabindex="-1">Sandbox</button>
+    <i class="tab-mark" aria-hidden="true"></i>
+  </nav>
+  <div class="out">
+    <button type="button" class="find" id="find" aria-label="Commands" title="Commands"><kbd aria-hidden="true">⌘K</kbd><svg class="ic"><use href="#i-search"/></svg></button>
+    <button type="button" class="icon" id="pick-sound" title="Sound"><span class="swap"><svg class="ic"><use href="#i-sound"/></svg><svg class="ic"><use href="#i-mute"/></svg></span></button>
+    <a href="https://docs.rs/nishiki" target="_blank" rel="noopener">Docs</a>
+    <a href="https://github.com/victor-software-house/nishiki" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-label="About nishiki">
+    <h1><span class="line">Perfect</span> <span class="line">highlighting</span> <span class="line">at <span class="struck">lightning<i aria-hidden="true">lightning</i></span></span> <span class="line">speed<span class="struck">.<i aria-hidden="true">.</i></span></span></h1>
+    <div class="aside">
+      <p class="lede">A syntax highlighter in Rust, written from scratch. Colours that match Shiki, built to keep up with streaming code.</p>
+      <button type="button" class="install" id="install"><b aria-hidden="true">$</b><code>cargo add nishiki</code><span class="swap" aria-hidden="true"><svg class="ic"><use href="#i-copy"/></svg><svg class="ic"><use href="#i-check"/></svg></span><span class="sr" aria-live="polite"></span></button>
+    </div>
+  </section>
+
+  <section class="window" aria-label="nishiki, running in this page">
+    <div class="pane" aria-hidden="true"></div>
+
+    <div class="strip">
+      <div class="slot">
+        <div class="group" data-for="stream">
+          <button type="button" class="pick" id="pick-file"><span class="label"></span><svg class="ic chev"><use href="#i-chevron"/></svg></button>
+          <span class="now" id="now"></span>
+        </div>
+        <div class="group" data-for="playground">
+          <button type="button" class="pick" id="pick-sample"><span class="label"></span><svg class="ic chev"><use href="#i-chevron"/></svg></button>
+          <button type="button" class="pick quiet" id="pick-language"><span class="label"></span><svg class="ic chev"><use href="#i-chevron"/></svg></button>
+        </div>
+        <div class="group" data-for="sandbox"><span class="title">Linux in your browser</span></div>
+      </div>
+      <div class="meter" id="meter" data-for="stream"></div>
+      <div class="one">
+        <button type="button" class="icon" id="wrap" data-for="playground" aria-pressed="true" aria-label="Wrap long lines" title="Wrap long lines"><svg class="ic"><use href="#i-wrap"/></svg></button>
+      </div>
+      <button type="button" class="pick theme" id="pick-theme" aria-label="Theme and scene"><span class="dots" aria-hidden="true"></span><span class="label"></span><svg class="ic chev"><use href="#i-chevron"/></svg></button>
+    </div>
+
+    <div class="bodies">
+      <div class="body" id="body-stream" role="tabpanel" aria-labelledby="tab-stream" data-for="stream">
+        <div class="scroller" id="scroller" tabindex="0" role="region" aria-label="Streaming code. Scroll up to read; the stream goes on."></div>
+        <button type="button" class="follow glass" id="follow" tabindex="-1"><svg class="ic"><use href="#i-down"/></svg><span></span></button>
+      </div>
+      <div class="body" id="body-playground" role="tabpanel" aria-labelledby="tab-playground" data-for="playground">
+        <div class="desk">
+          <div class="code" id="code"><div class="sheet"><i class="spot" aria-hidden="true"></i><pre aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Code to highlight" aria-describedby="token"></textarea></div></div>
+          <aside class="token" id="token" aria-live="polite"></aside>
+        </div>
+      </div>
+      <div class="body" id="body-sandbox" role="tabpanel" aria-labelledby="tab-sandbox" data-for="sandbox"><div class="door" id="door"></div><div class="terminal" id="terminal"></div><textarea id="keys" aria-label="Terminal keyboard" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" tabindex="-1"></textarea></div>
+    </div>
+
+    <div class="foot">
+      <div class="group" data-for="stream">
+        <button type="button" class="icon play" id="play" aria-label="Play"><span class="swap"><svg class="ic"><use href="#i-play"/></svg><svg class="ic"><use href="#i-pause"/></svg></span></button>
+        <button type="button" class="icon" id="restart" aria-label="Start over" title="Start over (R)"><svg class="ic"><use href="#i-restart"/></svg></button>
+        <div class="timeline" id="timeline" role="slider" tabindex="0" aria-label="Position in the stream" aria-valuemin="0"><div class="cloth"><canvas></canvas><canvas></canvas><i class="playhead"></i></div><output class="bubble"></output></div>
+        <span class="time" id="time"></span>
+        <button type="button" class="pick speed" id="pick-speed"><span class="label"></span><svg class="ic chev up"><use href="#i-chevron"/></svg></button>
+      </div>
+      <div class="group" data-for="playground">
+        <div class="tools" id="tools"></div>
+        <span class="time" id="took"></span>
+        <span class="time" id="facts"></span>
+      </div>
+      <div class="group" data-for="sandbox"><button type="button" class="icon" id="reboot" aria-label="Restart Linux" title="Restart Linux" hidden><svg class="ic"><use href="#i-restart"/></svg></button><div class="tries" id="tries" role="group" aria-label="Commands to try" hidden></div><span class="time" id="door-note"></span></div>
+    </div>
+  </section>
+</main>
+
+<canvas class="sky" aria-hidden="true"></canvas>
+<div id="layers"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8" height="8" rx="2"/><path d="M10.5 3.2A1.7 1.7 0 0 0 9 2.5H4.2A1.7 1.7 0 0 0 2.5 4.2V9c0 .7.3 1.2.7 1.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.6l3.2 3.2L13 4.6"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 16 16"><path d="M4.5 6.3 8 9.8l3.5-3.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M4.7 2.9v10.2L13 8z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 16 16"><path d="M5.2 3.5v9M10.8 3.5v9" stroke-width="2.6"/></symbol>
+  <symbol id="i-restart" viewBox="0 0 16 16"><path d="M3.2 8a4.9 4.9 0 1 0 1.7-3.7L3.2 5.8M3.2 2.7v3.1h3.1"/></symbol>
+  <symbol id="i-down" viewBox="0 0 16 16"><path d="M8 3v9.5M4 8.8l4 4 4-4"/></symbol>
+  <symbol id="i-wrap" viewBox="0 0 16 16"><path d="M2.5 3.5h11M2.5 8h8.7a2.3 2.3 0 0 1 0 4.6H8M9.7 10.9 8 12.6l1.7 1.7M2.5 12.6h2.6"/></symbol>
+  <symbol id="i-grow" viewBox="0 0 16 16"><path d="M9.5 3H13v3.5M13 3 9.2 6.8M6.5 13H3V9.5M3 13l3.8-3.8"/></symbol>
+  <symbol id="i-shrink" viewBox="0 0 16 16"><path d="M13 6.7H9.3V3M9.3 6.7 13 3M3 9.3h3.7V13M6.7 9.3 3 13"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.4"/><path d="m10.4 10.4 3.1 3.1"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 16 16"><path d="M2.5 6.2v3.6h2.3L8 12.6V3.4L4.8 6.2zM10.6 5.8a3.2 3.2 0 0 1 0 4.4M12.6 3.9a5.9 5.9 0 0 1 0 8.2"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 16 16"><path d="M2.5 6.2v3.6h2.3L8 12.6V3.4L4.8 6.2zM10.8 6.4l3 3.2M13.8 6.4l-3 3.2"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 16 16"><path d="M10.7 3.1 12.9 5.3 5.6 12.6l-2.9.7.7-2.9z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 16 16"><path d="m4.3 4.3 7.4 7.4M11.7 4.3l-7.4 7.4"/></symbol>
+</svg>
+<script type="module" src="/src/main.ts"></script>
+</body>
 </html>

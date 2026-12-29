@@ -1,18 +1,13 @@
+[env]
+# The CLIs in node_modules/.bin (vp, knip, cf, playwright, ...) run bare.
+_.path = ["{{config_root}}/node_modules/.bin"]
+
+# Installs node_modules from bun.lock before every mise run and mise exec.
+# Lock drift fails the install instead of rewriting bun.lock. Hooks disable it
+# with MISE_DEPS_AUTO=0.
 [deps.bun]
 auto = true
 run = "bun install --frozen-lockfile"
-
-[env]
-_.path = ["{{config_root}}/node_modules/.bin"]
-
-[tasks.dev]
-description = "Run Vite dev server with hot module replacement"
-interactive = true
-run = "vite"
-
-[tasks.typecheck]
-description = "Type-check TypeScript project references with tsrs"
-run = "bun check -b"
 
 [tasks.wasm]
 description = "Compile nishiki-wasm for the browser workbench"
@@ -40,17 +35,28 @@ description = "Verify compiled nishiki_wasm.wasm exports, themes, and live strea
 run = "bun tests/smoke-wasm.ts"
 
 [tasks.build]
-description = "Build production static bundle"
+description = "Build production static bundle and Cloudflare output"
 sources = [
   "src/**/*",
+  "public/**/*",
   "index.html",
+  "cloudflare.config.ts",
   "vite.config.ts",
   "wasm/target/wasm32-unknown-unknown/wasm-release/nishiki_wasm.wasm",
 ]
-outputs = ["dist/**/*"]
-run = "vite build"
+outputs = [".cloudflare/output/**/*"]
+run = "cf build --mode production"
+
+[tasks."deploy:prebuilt"]
+description = "Deploy prebuilt Cloudflare Workers static assets to nishiki.vsh.dev"
+run = "cf deploy --prebuilt --mode production"
+
+[tasks.deploy]
+description = "Verify, build, and deploy static assets to Cloudflare Workers on nishiki.vsh.dev"
+depends = ["verify"]
+run = [{ task = "deploy:prebuilt" }]
 
 [tasks.verify]
-description = "Run web format, lint, typecheck, deps, tests, wasm smoke test, and production build"
-depends = ["format:check", "lint", "typecheck", "deps", "test", "smoke"]
+description = "Every check CI runs: vp:check, dependencies, tests, wasm smoke, build"
+depends = ["vp:check", "deps", "test", "smoke"]
 run = [{ task = "build" }]

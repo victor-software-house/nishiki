@@ -1,0 +1,233 @@
+.menu {
+	position: fixed;
+	z-index: 20;
+	width: var(--menu, 280px);
+	border-radius: 14px;
+	padding: 6px;
+	overflow: clip;
+	background-color: rgb(var(--ground) / var(--menu-tint));
+	display: flex;
+	flex-direction: column;
+	max-height: var(--room, 520px);
+	--shade: 0 24px 60px -20px rgb(4 7 12 / 0.5);
+	-webkit-backdrop-filter: blur(18px) saturate(1.2);
+	backdrop-filter: blur(18px) saturate(1.2);
+}
+.list {
+	position: relative;
+	overflow: hidden auto;
+	outline: none;
+	overscroll-behavior: contain;
+	scrollbar-width: none;
+	border-radius: 9px;
+}
+.list::-webkit-scrollbar {
+	display: none;
+}
+/* A long list fades where it goes on. */
+.list[data-more] {
+	-webkit-mask: linear-gradient(#000 calc(100% - 36px), #0000);
+	mask: linear-gradient(#000 calc(100% - 36px), #0000);
+}
+.glow {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	border-radius: 9px;
+	background: var(--fill-2);
+	opacity: 0;
+	transition:
+		transform 80ms ease-out,
+		height 80ms ease-out,
+		opacity 60ms;
+	pointer-events: none;
+}
+.glow[data-on] {
+	opacity: 1;
+}
+.row {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	height: 36px;
+	padding: 0 10px;
+	color: var(--soft);
+	cursor: pointer;
+	font-size: 14px;
+	white-space: nowrap;
+}
+.row[data-active],
+.row[aria-selected="true"] {
+	color: var(--ink);
+}
+.row .name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.row .hint {
+	margin-left: auto;
+	color: var(--dim);
+	font-size: 13px;
+}
+.row > .ic {
+	margin-left: auto;
+	opacity: 0;
+	color: var(--accent);
+}
+.row .hint + .ic {
+	margin-left: 0;
+}
+.row[aria-selected="true"] > .ic {
+	opacity: 1;
+}
+.group-label {
+	padding: 12px 10px 6px;
+	font-size: 13px;
+	color: var(--dim);
+}
+.list > .group-label:first-of-type {
+	padding-top: 6px;
+}
+.row ~ .group-label {
+	margin-top: 8px;
+	box-shadow: 0 -0.5px 0 var(--hair);
+}
+.none {
+	padding: 14px 10px;
+	color: var(--dim);
+	font-size: 14px;
+}
+.search {
+	padding: 0 0 6px;
+}
+.menu input {
+	width: 100%;
+	height: 36px;
+	padding: 0 12px;
+	border: 0;
+	border-radius: 9px;
+	background: var(--fill);
+	color: var(--ink);
+	font: 14px var(--sans);
+	outline: none;
+	caret-color: var(--accent);
+	transition: background-color var(--fast);
+	appearance: textfield;
+	-moz-appearance: textfield;
+}
+.menu input:focus {
+	background: var(--fill-2);
+}
+.menu input::placeholder {
+	color: var(--dim);
+	opacity: 1;
+}
+.menu input::-webkit-inner-spin-button {
+	display: none;
+}
+.scenes {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 6px;
+	padding: 0 0 8px;
+}
+.scenes button {
+	height: 46px;
+	border-radius: 9px;
+	background: center / cover;
+	opacity: 0.78;
+	transition:
+		opacity var(--fast),
+		box-shadow var(--fast);
+}
+.scenes button[data-flip] {
+	transform: scaleX(-1);
+}
+.scenes button:hover {
+	opacity: 1;
+}
+.scenes button[aria-pressed="true"] {
+	opacity: 1;
+	box-shadow: 0 0 0 2px var(--accent);
+}
+.own {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 6px;
+	padding-top: 6px;
+	box-shadow: 0 -0.5px 0 var(--hair);
+	font-size: 14px;
+	color: var(--dim);
+}
+.own input {
+	flex: 1;
+	min-width: 0;
+}
+.own button {
+	height: 36px;
+	padding: 0 12px;
+	border-radius: 9px;
+	color: var(--ink);
+	background: var(--fill);
+}
+.own button:hover {
+	background: var(--fill-2);
+}
+
+/* The command menu: the same list, in the middle of the page. */
+.menu[data-middle] {
+	left: 50%;
+	top: min(20vh, 180px);
+	translate: -50% 0;
+	width: min(560px, calc(100vw - 32px));
+	max-height: min(480px, 62vh);
+	border-radius: 18px;
+	padding: 8px;
+	--shade: 0 40px 90px -24px rgb(4 7 12 / 0.6);
+}
+.menu[data-middle] input {
+	height: 46px;
+	font-size: 17px;
+	background: none;
+	padding: 0 12px;
+}
+.menu[data-middle] .search {
+	padding: 0 0 8px;
+	margin: 0 0 6px;
+	box-shadow: 0 0.5px 0 var(--hair);
+}
+.menu[data-middle] .row {
+	height: 40px;
+	font-size: 15px;
+	border-radius: 10px;
+}
+.menu[data-middle] .glow {
+	border-radius: 10px;
+}
+kbd {
+	font: 500 12px/1 var(--sans);
+	letter-spacing: 0.04em;
+	color: var(--dim);
+}
+.out .find {
+	display: flex;
+	align-items: center;
+	height: 36px;
+	padding: 0 12px;
+	margin-right: 2px;
+	border-radius: 10px;
+	transition: background-color var(--fast);
+}
+.out .find:hover,
+.out .find[aria-expanded="true"] {
+	background: var(--fill);
+}
+.out .find:hover kbd {
+	color: var(--ink);
+}
+.out .find .ic {
+	display: none;
+}
