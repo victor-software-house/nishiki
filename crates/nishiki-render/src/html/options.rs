@@ -75,22 +75,25 @@ pub enum TokenBackgrounds {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, bok::Builder, bok::With)]
 #[bok(
     builder(const, default, overwritable, exact, no_setter_prefix),
-    with(const, exact),
-    on(_, default)
+    with(const, exact)
 )]
 #[non_exhaustive]
 pub struct HtmlOptions {
     /// Outer wrapper element (`<pre><code>`, `<code>`, or none).
+    #[bok(default = HtmlWrapper::Pre)]
     pub wrapper: HtmlWrapper,
     /// How token styles are emitted (`Inline`, `Classes`, or `CssVariables`).
+    #[bok(default = HtmlStyleMode::Inline)]
     pub style_mode: HtmlStyleMode,
     /// Prefix for generated CSS classes and custom properties (default
     /// `"nk-"`).
     #[bok(default = "nk-")]
     pub class_prefix: &'static str,
     /// Per-line wrapper markup (`None` or `Shiki`).
+    #[bok(default = LineWrapper::None)]
     pub line_wrapper: LineWrapper,
     /// Whether line numbers are emitted on each line.
+    #[bok(default = LineNumbers::Hide)]
     pub line_numbers: LineNumbers,
     /// CSS class applied to unstable tail bytes of
     /// [`Freshness::Provisional`](nishiki_core::Freshness::Provisional).
@@ -105,6 +108,7 @@ pub struct HtmlOptions {
     ///
     /// Shiki draws no token backgrounds, so the default matches its output.
     /// The editor background on `<pre>` is drawn either way.
+    #[bok(default = TokenBackgrounds::Omit)]
     pub token_backgrounds: TokenBackgrounds,
 }
 
