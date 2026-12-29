@@ -1,7 +1,11 @@
 //! Thread-local WebAssembly state, scratch buffers, caches, and custom
 //! runtime registration.
 
-use std::{cell::RefCell, collections::HashMap, str};
+use std::{
+    cell::RefCell,
+    collections::{HashMap, HashSet},
+    str,
+};
 
 use nishiki::{
     Grammar, Grammars, Highlighter, HtmlOptions, HtmlRenderer, Language, Theme, Token, grammars,
@@ -63,7 +67,7 @@ pub struct SdkEngine {
     pub(crate) builtin_themes: Vec<Option<Theme>>,
     pub(crate) custom_themes: Vec<CustomTheme>,
     pub(crate) custom_grammar_names: Vec<String>,
-    pub(crate) custom_grammar_loads: usize,
+    pub(crate) custom_grammar_sources: HashSet<String>,
     pub(crate) line_tokens: Vec<Token>,
     pub(crate) html_renderer: HtmlRenderer,
     pub(crate) html_scratch: String,
@@ -92,7 +96,7 @@ impl SdkEngine {
             builtin_themes: Vec::new(),
             custom_themes: Vec::new(),
             custom_grammar_names: Vec::new(),
-            custom_grammar_loads: 0,
+            custom_grammar_sources: HashSet::new(),
             line_tokens: Vec::new(),
             html_renderer: HtmlRenderer::new(HtmlOptions::shiki().build()),
             html_scratch: String::new(),
@@ -241,10 +245,13 @@ impl SdkEngine {
         })?;
         (existing.is_some() || self.custom_grammar_names.len() < MAX_CUSTOM_GRAMMARS)
             .then_some(())?;
-        (self.custom_grammar_loads < MAX_CUSTOM_GRAMMARS).then_some(())?;
-        self.custom_grammar_loads += 1;
+        let is_new_source = !self.custom_grammar_sources.contains(json);
+        (!is_new_source || self.custom_grammar_sources.len() < MAX_CUSTOM_GRAMMARS).then_some(())?;
         let grammar = Grammar::from_json(json).ok()?;
         let hl = Highlighter::for_grammar(grammar, &Grammars::new()).ok()?;
+        if is_new_source {
+            self.custom_grammar_sources.insert(json.to_owned());
+        }
         let idx = existing.unwrap_or_else(|| {
             let idx = self.custom_grammar_names.len();
             self.custom_grammar_names.push(name.to_owned());

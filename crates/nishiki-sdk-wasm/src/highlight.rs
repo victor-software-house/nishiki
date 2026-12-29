@@ -150,11 +150,19 @@ fn render_html_checked<S: Syntax>(
 ) {
     out.clear();
     let defaults = theme.defaults();
-    let _ = write!(
-        out,
-        r#"<pre class="shiki" style="background-color:{};color:{}"><code>"#,
-        defaults.background, defaults.foreground
-    );
+    out.push_str(r#"<pre class="shiki" style="background-color:"#);
+    if let Some(css) = theme.background_css(defaults) {
+        escape_attr_into(css, out);
+    } else {
+        let _ = write!(out, "{}", defaults.background);
+    }
+    out.push_str(";color:");
+    if let Some(css) = theme.foreground_css(defaults) {
+        escape_attr_into(css, out);
+    } else {
+        let _ = write!(out, "{}", defaults.foreground);
+    }
+    out.push_str(r#""><code>"#);
     let bytes = text.as_bytes();
     let trailing_nl = text.ends_with('\n');
     let mut state = State::default();
@@ -177,6 +185,18 @@ fn render_html_checked<S: Syntax>(
     out.push_str("</code></pre>");
     if arena_exhausted {
         *highlighter = Highlighter::with_lexer(highlighter.lexer(), highlighter.limits());
+    }
+}
+
+fn escape_attr_into(value: &str, out: &mut String) {
+    for ch in value.chars() {
+        match ch {
+            '&' => out.push_str("&amp;"),
+            '"' => out.push_str("&quot;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            _ => out.push(ch),
+        }
     }
 }
 
