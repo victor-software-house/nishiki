@@ -88,7 +88,11 @@ describe("@victor-software-house/nishiki core API", () => {
     expect(isCompiledLanguage("Rust")).toBe(true);
     expect(isCompiledLanguage("cue")).toBe(true);
     expect(isCompiledLanguage("docker")).toBe(true);
+    expect(isCompiledLanguage("dockerfile")).toBe(true);
+    expect(getLanguageInfo("dockerfile")).toEqual({ id: "docker", tier: "compiled" });
     expect(isCompiledLanguage("shellscript")).toBe(true);
+    expect(isCompiledLanguage("shell")).toBe(true);
+    expect(getLanguageInfo("shell")).toEqual({ id: "shellscript", tier: "compiled" });
     expect(isCompiledLanguage("jsonc")).toBe(true);
     expect(isCompiledLanguage("jsonl")).toBe(true);
     expect(getLanguageInfo("typescript")).toEqual({ id: "typescript", tier: "compiled" });
