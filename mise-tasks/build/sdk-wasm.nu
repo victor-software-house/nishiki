@@ -6,11 +6,11 @@
 def build-variant [
   name: string
   out_dir: path
-  wasm_rustflags: string
-  cargo_args: list<string>
+  --rustflags: string
+  --cargo-args: list<string> = []
 ]: nothing -> nothing {
   let target_dir = $env.CARGO_TARGET_DIR? | default "target/sdk-wasm"
-  with-env { CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS: $wasm_rustflags } {
+  with-env { CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS: $rustflags } {
     ^cargo build --locked --release -p nishiki-sdk-wasm --target wasm32-unknown-unknown ...$cargo_args
   }
   let src = ($target_dir | path join "wasm32-unknown-unknown" "release" "nishiki_sdk_wasm.wasm")
@@ -34,6 +34,6 @@ def main [out_dir?: path]: nothing -> nothing {
     $"($existing) -C target-feature=+simd128"
   }
 
-  build-variant "nishiki-sdk" $dest $wasm_rustflags []
-  build-variant "nishiki-diff" $dest $wasm_rustflags [--no-default-features --features diff]
+  build-variant "nishiki-sdk" $dest --rustflags $wasm_rustflags
+  build-variant "nishiki-diff" $dest --rustflags $wasm_rustflags --cargo-args [--no-default-features --features diff]
 }
