@@ -23,12 +23,14 @@ export interface HighlightRangeOffset {
   readonly end: number;
 }
 
-/** Tokens grouped by `(fgRgba, styleFlags)` for one `CSS.highlights` entry. */
+/** Tokens grouped by `(fgRgba, bgRgba, styleFlags)` for one `CSS.highlights` entry. */
 export interface HighlightGroup {
   readonly name: string;
   readonly fgRgba: number;
+  readonly bgRgba: number;
   readonly styleFlags: number;
   readonly color?: string;
+  readonly bgColor?: string;
   readonly ranges: readonly HighlightRangeOffset[];
 }
 
@@ -36,6 +38,7 @@ export interface HighlightGroup {
 export interface HighlightStyleSpec {
   readonly name: string;
   readonly fgRgba: number;
+  readonly bgRgba?: number;
   readonly styleFlags: number;
 }
 
@@ -58,13 +61,17 @@ export interface HighlightElementResult {
   readonly stylesheet: string;
 }
 
+interface HighlightLike {
+  add(range: unknown): unknown;
+}
+
 interface HighlightRegistryLike {
   keys(): IterableIterator<string>;
   set(name: string, value: unknown): unknown;
   delete(name: string): boolean;
 }
 
-type HighlightConstructorLike = new (...ranges: unknown[]) => unknown;
+type HighlightConstructorLike = new () => HighlightLike;
 type StaticRangeConstructorLike = new (init: {
   startContainer: Node;
   startOffset: number;
@@ -72,8 +79,14 @@ type StaticRangeConstructorLike = new (init: {
   endOffset: number;
 }) => unknown;
 
-const DEFAULT_PREFIX = "nk";
+const DEFAULT_PREFIX = "nk-hl";
 const DEFAULT_STYLE_ELEMENT_ID = "nishiki-highlight-styles";
+
+let nextElementId = 0;
+const elementNamespaces = new WeakMap<
+  Element,
+  { readonly prefix: string; readonly styleElementId: string }
+>();
 
 function getHighlightRegistry(): HighlightRegistryLike | undefined {
   const cssObj = (globalThis as { CSS?: { highlights?: HighlightRegistryLike } }).CSS;
@@ -97,20 +110,27 @@ export function isCssHighlightApiSupported(): boolean {
   );
 }
 
-/** Builds a deterministic CSS custom highlight name for `(fgRgba, styleFlags)`. */
+/** Builds a deterministic CSS custom highlight name for `(fgRgba, styleFlags, bgRgba)`. */
 export function highlightGroupName(
   fgRgba: number,
   styleFlags: number,
   prefix = DEFAULT_PREFIX,
+  bgRgba = 0,
 ): string {
-  const hex = (fgRgba >>> 0).toString(16).padStart(8, "0");
+  const fgHex = (fgRgba >>> 0).toString(16).padStart(8, "0");
   const flags = (styleFlags >>> 0).toString(16);
-  return `${prefix}-${hex}-${flags}`;
+  const bgUnsigned = bgRgba >>> 0;
+  if (bgUnsigned !== 0) {
+    const bgHex = bgUnsigned.toString(16).padStart(8, "0");
+    return `${prefix}-${fgHex}-${flags}-${bgHex}`;
+  }
+  return `${prefix}-${fgHex}-${flags}`;
 }
 
 /**
- * Groups packed `u32` tokens by `(fg_rgba, style_flags)` and translates
- * document-relative UTF-8 byte offsets into UTF-16 `Text` node offsets.
+ * Groups packed `u32` tokens by `(fg_rgba, bg_rgba, style_flags)` and
+ * translates document-relative UTF-8 byte offsets into UTF-16 `Text` node
+ * offsets.
  */
 export function groupTokensForHighlights(
   tokens: Uint32Array,
@@ -124,6 +144,7 @@ export function groupTokensForHighlights(
     {
       readonly name: string;
       readonly fgRgba: number;
+      readonly bgRgba: number;
       readonly styleFlags: number;
       readonly ranges: HighlightRangeOffset[];
     }
@@ -135,8 +156,9 @@ export function groupTokensForHighlights(
     const byteEnd = tokens[base + 1] ?? byteStart;
     const fgRgba = (tokens[base + 2] ?? 0) >>> 0;
     const styleFlags = (tokens[base + 3] ?? 0) >>> 0;
+    const bgRgba = (tokens[base + 4] ?? 0) >>> 0;
 
-    if (fgRgba === 0 && styleFlags === 0) {
+    if (fgRgba === 0 && bgRgba === 0 && styleFlags === 0) {
       continue;
     }
 
@@ -146,10 +168,10 @@ export function groupTokensForHighlights(
       continue;
     }
 
-    const name = highlightGroupName(fgRgba, styleFlags, prefix);
+    const name = highlightGroupName(fgRgba, styleFlags, prefix, bgRgba);
     let bucket = byKey.get(name);
     if (bucket === undefined) {
-      bucket = { name, fgRgba, styleFlags, ranges: [] };
+      bucket = { name, fgRgba, bgRgba, styleFlags, ranges: [] };
       byKey.set(name, bucket);
     }
     bucket.ranges.push({ start, end });
@@ -157,28 +179,21 @@ export function groupTokensForHighlights(
 
   const groups: HighlightGroup[] = [];
   for (const entry of byKey.values()) {
-    if (entry.fgRgba !== 0) {
-      groups.push({
-        name: entry.name,
-        fgRgba: entry.fgRgba,
-        styleFlags: entry.styleFlags,
-        color: rgbaToCssHex(entry.fgRgba),
-        ranges: entry.ranges,
-      });
-    } else {
-      groups.push({
-        name: entry.name,
-        fgRgba: entry.fgRgba,
-        styleFlags: entry.styleFlags,
-        ranges: entry.ranges,
-      });
-    }
+    groups.push({
+      name: entry.name,
+      fgRgba: entry.fgRgba,
+      bgRgba: entry.bgRgba,
+      styleFlags: entry.styleFlags,
+      ...(entry.fgRgba !== 0 ? { color: rgbaToCssHex(entry.fgRgba) } : {}),
+      ...(entry.bgRgba !== 0 ? { bgColor: rgbaToCssHex(entry.bgRgba) } : {}),
+      ranges: entry.ranges,
+    });
   }
   return groups;
 }
 
 /**
- * Generates minimal `::highlight(nk-...)` CSS rules for the given highlight
+ * Generates minimal `::highlight(nk-hl-...)` CSS rules for the given highlight
  * groups. Pure and deterministic for server rendering or unit testing.
  */
 export function buildHighlightStylesheet(groups: readonly HighlightStyleSpec[]): string {
@@ -194,6 +209,10 @@ export function buildHighlightStylesheet(groups: readonly HighlightStyleSpec[]):
     const decls: string[] = [];
     if (group.fgRgba !== 0) {
       decls.push(`color:${rgbaToCssHex(group.fgRgba)}`);
+    }
+    const bgRgba = (group.bgRgba ?? 0) >>> 0;
+    if (bgRgba !== 0) {
+      decls.push(`background-color:${rgbaToCssHex(bgRgba)}`);
     }
 
     const decorations: string[] = [];
@@ -222,8 +241,8 @@ export function buildHighlightStylesheet(groups: readonly HighlightStyleSpec[]):
 }
 
 /**
- * Removes registered highlights whose names start with `prefix` (default `"nk-"`).
- * Returns the number of entries removed.
+ * Removes registered highlights whose names start with `prefix` (default
+ * `"nk-hl-"`). Returns the number of entries removed.
  */
 export function clearHighlights(prefix = `${DEFAULT_PREFIX}-`): number {
   const registry = getHighlightRegistry();
@@ -254,6 +273,28 @@ function upsertStyleElement(doc: Document, id: string, cssText: string): void {
   styleEl.textContent = cssText;
 }
 
+function resolveElementNamespace(
+  element: Element,
+  options: HighlightElementOptions,
+): { readonly prefix: string; readonly styleElementId: string } {
+  const existing = elementNamespaces.get(element);
+  if (
+    existing !== undefined &&
+    options.prefix === undefined &&
+    options.styleElementId === undefined
+  ) {
+    return existing;
+  }
+  const id = nextElementId;
+  nextElementId += 1;
+  const ns = {
+    prefix: options.prefix ?? `${DEFAULT_PREFIX}-${id}`,
+    styleElementId: options.styleElementId ?? `${DEFAULT_STYLE_ELEMENT_ID}-${id}`,
+  };
+  elementNamespaces.set(element, ns);
+  return ns;
+}
+
 /**
  * Highlights `code` inside `element` using the CSS Custom Highlight API
  * (zero `<span>` nodes), automatically falling back to `codeToHtml` when
@@ -264,7 +305,6 @@ export function highlightElement(
   code: string,
   options: HighlightElementOptions,
 ): HighlightElementResult {
-  const prefix = options.prefix ?? DEFAULT_PREFIX;
   const registry = getHighlightRegistry();
   const HighlightCtor = getHighlightCtor();
   const StaticRangeCtor = getStaticRangeCtor();
@@ -283,11 +323,14 @@ export function highlightElement(
     };
   }
 
+  const { prefix, styleElementId } = resolveElementNamespace(element, options);
+  clearHighlights(`${prefix}-`);
+
   const langId = options.highlighter.resolveLangId(options.lang);
   const themeId = options.highlighter.resolveThemeId(options.theme);
   const bridge = options.highlighter.getBridge();
-  const raw = bridge.highlightTokensRaw(langId, themeId, code);
   const colors = bridge.themeColors(themeId);
+  const raw = bridge.highlightTokensRaw(langId, themeId, code);
 
   element.textContent = code;
   if (colors !== undefined && "style" in element) {
@@ -313,23 +356,25 @@ export function highlightElement(
   let rangeCount = 0;
 
   for (const group of groups) {
-    const ranges = group.ranges.map(
-      (range) =>
+    const highlight = new HighlightCtor();
+    for (const range of group.ranges) {
+      highlight.add(
         new StaticRangeCtor({
           startContainer: textNode,
           startOffset: range.start,
           endContainer: textNode,
           endOffset: range.end,
         }),
-    );
-    registry.set(group.name, new HighlightCtor(...ranges));
+      );
+      rangeCount += 1;
+    }
+    registry.set(group.name, highlight);
     highlightNames.push(group.name);
-    rangeCount += ranges.length;
   }
 
   const doc = options.document ?? element.ownerDocument;
   if (doc !== null) {
-    upsertStyleElement(doc, options.styleElementId ?? DEFAULT_STYLE_ELEMENT_ID, stylesheet);
+    upsertStyleElement(doc, styleElementId, stylesheet);
   }
 
   return {

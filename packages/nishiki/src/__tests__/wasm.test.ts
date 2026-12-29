@@ -4,6 +4,7 @@ import {
   buildUtf8ToUtf16Map,
   byteOffsetToUtf16,
   CUSTOM_ID_BASE,
+  DIFF_LINE_STRIDE,
   NishikiWasmBridge,
   rgbaToCssHex,
   STYLE_FLAG_BOLD,
@@ -43,12 +44,16 @@ describe("NishikiWasmBridge", () => {
     expect(raw.lineCount).toBe(1);
     expect(raw.tokens.buffer).toBe(mock.memory.buffer);
     expect(raw.lineOffsets.buffer).toBe(mock.memory.buffer);
+    expect(TOKEN_STRIDE).toBe(5);
+    expect(DIFF_LINE_STRIDE).toBe(9);
     expect(raw.tokens.length).toBe(3 * TOKEN_STRIDE);
     expect(raw.tokens[0]).toBe(0);
     expect(raw.tokens[1]).toBe(2);
     expect(raw.tokens[2]).toBe(0xbb9af7ff);
     expect(raw.tokens[3]).toBe(STYLE_FLAG_BOLD);
+    expect(raw.tokens[4]).toBe(0);
     expect(raw.tokens[2 * TOKEN_STRIDE + 3]).toBe(STYLE_FLAG_ITALIC);
+    expect(raw.tokens[2 * TOKEN_STRIDE + 4]).toBe(0x283457ff);
   });
 
   test("unpacks theme colors from 64-bit bigint", () => {

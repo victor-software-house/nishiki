@@ -29,7 +29,7 @@
     "@victor-software-house/nishiki": "0.2.0-rc.5"
   },
   "scripts": {
-    "build": "vp build",
+    "build": "vp build && tsc -p tsconfig.build.json",
     "check": "vp check",
     "test": "bun test",
     "typecheck": "tsc --noEmit"

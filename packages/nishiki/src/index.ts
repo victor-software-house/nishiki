@@ -27,7 +27,9 @@ export interface ThemedToken {
   readonly byteStart: number;
   readonly byteEnd: number;
   readonly color?: string;
+  readonly bgColor?: string;
   readonly fgRgba: number;
+  readonly bgRgba: number;
   readonly fontStyle: number;
   readonly hasBg: boolean;
 }
@@ -85,9 +87,6 @@ export class NishikiHighlighter {
     if (id === undefined) {
       throw new Error(`Unknown nishiki language: "${lang}"`);
     }
-    if (!this.#langNameById.has(id)) {
-      this.#langNameById.set(id, lang);
-    }
     return id;
   }
 
@@ -133,8 +132,8 @@ export class NishikiHighlighter {
   codeToTokens(code: string, options: CodeToTokensOptions): TokensResult {
     const langId = this.resolveLangId(options.lang);
     const themeId = this.resolveThemeId(options.theme);
-    const raw = this.#bridge.highlightTokensRaw(langId, themeId, code);
     const colors = this.#bridge.themeColors(themeId);
+    const raw = this.#bridge.highlightTokensRaw(langId, themeId, code);
     const fg = colors?.fg ?? "#000000";
     const bg = colors?.bg ?? "#ffffff";
 
@@ -162,6 +161,7 @@ export class NishikiHighlighter {
       const byteEnd = raw.tokens[base + 1] ?? byteStart;
       const fgRgba = (raw.tokens[base + 2] ?? 0) >>> 0;
       const styleFlags = (raw.tokens[base + 3] ?? 0) >>> 0;
+      const bgRgba = (raw.tokens[base + 4] ?? 0) >>> 0;
 
       while (
         lineIdx + 1 < raw.lineCount &&
@@ -174,29 +174,20 @@ export class NishikiHighlighter {
       const utf16End = byteOffsetToUtf16(byteEnd, utf16Map, code.length);
       const content = code.slice(utf16Start, utf16End);
       const fontStyle = styleFlags & ~STYLE_FLAG_HAS_BG;
-      const hasBg = (styleFlags & STYLE_FLAG_HAS_BG) !== 0;
+      const hasBg = bgRgba !== 0 || (styleFlags & STYLE_FLAG_HAS_BG) !== 0;
 
-      const token: ThemedToken =
-        fgRgba !== 0
-          ? {
-              content,
-              offset: utf16Start,
-              byteStart,
-              byteEnd,
-              color: rgbaToCssHex(fgRgba),
-              fgRgba,
-              fontStyle,
-              hasBg,
-            }
-          : {
-              content,
-              offset: utf16Start,
-              byteStart,
-              byteEnd,
-              fgRgba,
-              fontStyle,
-              hasBg,
-            };
+      const token: ThemedToken = {
+        content,
+        offset: utf16Start,
+        byteStart,
+        byteEnd,
+        ...(fgRgba !== 0 ? { color: rgbaToCssHex(fgRgba) } : {}),
+        ...(bgRgba !== 0 ? { bgColor: rgbaToCssHex(bgRgba) } : {}),
+        fgRgba,
+        bgRgba,
+        fontStyle,
+        hasBg,
+      };
 
       const lineBucket = lines[lineIdx];
       if (lineBucket !== undefined) {

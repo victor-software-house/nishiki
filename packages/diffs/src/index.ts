@@ -81,6 +81,7 @@ export interface DiffLine {
   readonly oldLine?: number;
   readonly newLine?: number;
   readonly text: string;
+  readonly oldText?: string;
   readonly byteStart: number;
   readonly byteLen: number;
   readonly highlights: readonly IntralineSpan[];
@@ -223,7 +224,8 @@ export function buildSplitRows(lines: readonly DiffLine[]): SplitRow[] {
     }
 
     if (current.op === "equal") {
-      rows.push({ left: current, right: current });
+      const left = current.oldText !== undefined ? { ...current, text: current.oldText } : current;
+      rows.push({ left, right: current });
       index += 1;
       continue;
     }
@@ -287,6 +289,8 @@ export function diffLines(oldText: string, newText: string, options?: DiffOption
     const byteLen = raw.lines[base + 4] ?? 0;
     const spanStartIdx = raw.lines[base + 5] ?? 0;
     const spanCount = raw.lines[base + 6] ?? 0;
+    const oldByteStart = raw.lines[base + 7] ?? 0;
+    const oldByteLen = raw.lines[base + 8] ?? 0;
 
     const highlights: IntralineSpan[] = [];
     for (let s = 0; s < spanCount; s += 1) {
@@ -302,11 +306,20 @@ export function diffLines(oldText: string, newText: string, options?: DiffOption
         ? sliceLineText(oldText, oldMap, byteStart, byteLen)
         : sliceLineText(newText, newMap, byteStart, byteLen);
 
+    let rawOldText: string | undefined;
+    if (op === "equal" && oldByteLen > 0) {
+      const candidate = sliceLineText(oldText, oldMap, oldByteStart, oldByteLen);
+      if (candidate !== text) {
+        rawOldText = candidate;
+      }
+    }
+
     const line: DiffLine = {
       op,
       ...(oldLineRaw > 0 ? { oldLine: oldLineRaw } : {}),
       ...(newLineRaw > 0 ? { newLine: newLineRaw } : {}),
       text,
+      ...(rawOldText !== undefined ? { oldText: rawOldText } : {}),
       byteStart,
       byteLen,
       highlights,

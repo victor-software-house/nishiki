@@ -11,14 +11,18 @@ export const NOT_FOUND = 0xffff_ffff;
 /** Base ID assigned to custom runtime-registered themes and grammars. */
 export const CUSTOM_ID_BASE = 0x8000_0000;
 
-/** Number of `u32` words per token record: `[byte_start, byte_end, fg_rgba, style_flags]`. */
-export const TOKEN_STRIDE = 4;
+/**
+ * Number of `u32` words per token record:
+ * `[byte_start, byte_end, fg_rgba, style_flags, bg_rgba]`.
+ */
+export const TOKEN_STRIDE = 5;
 
 /**
  * Number of `u32` words per diff line record:
- * `[op, old_line, new_line, byte_start, byte_len, span_start_idx, span_count]`.
+ * `[op, old_line, new_line, byte_start, byte_len, span_start_idx, span_count,
+ * old_byte_start, old_byte_len]`.
  */
-export const DIFF_LINE_STRIDE = 7;
+export const DIFF_LINE_STRIDE = 9;
 
 /**
  * Number of `u32` words per diff hunk record:

@@ -6,7 +6,7 @@ It writes flat `u32` buffers and skips JSON on hot paths.
 ## Design
 
 - Input buffers (`nk_input_a_ptr`, `nk_input_b_ptr`) stay in linear memory and reuse space across calls.
-- Highlighting writes packed `u32` tokens (`[byte_start, byte_end, fg_rgba, style_flags]`) and line offsets.
+- Highlighting writes packed `u32` tokens (`[byte_start, byte_end, fg_rgba, style_flags, bg_rgba]`) and line offsets.
 - Diffing writes packed `u32` rows for lines, hunks, intraline spans, moved blocks, and counts.
 - Languages and themes map to dense `u32` IDs and cache on first use.
 - Custom themes and `TextMate` grammars register once and get IDs from `0x8000_0000`.

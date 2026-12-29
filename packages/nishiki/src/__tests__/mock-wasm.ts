@@ -201,11 +201,13 @@ export function createMockWasm(abiVersion = ABI_VERSION): MockWasmState {
           }
           const fgRgba = isSpace ? 0 : wordIdx === 0 ? 0xbb9af7ff : 0x7aa2f7ff;
           const styleFlags = isSpace ? 0 : wordIdx === 0 ? STYLE_FLAG_BOLD : STYLE_FLAG_ITALIC;
+          const bgRgba = !isSpace && wordIdx === 1 ? 0x283457ff : 0;
           const base = tokCount * TOKEN_STRIDE;
           tokensBuf[base] = cursor;
           tokensBuf[base + 1] = wordEnd;
           tokensBuf[base + 2] = fgRgba;
           tokensBuf[base + 3] = styleFlags;
+          tokensBuf[base + 4] = bgRgba;
           tokCount += 1;
           if (!isSpace) {
             wordIdx += 1;
@@ -283,11 +285,19 @@ export function createMockWasm(abiVersion = ABI_VERSION): MockWasmState {
       let deletions = 0;
       let unchanged = 0;
 
+      const ignoreTrailing = (flags & (1 << 4)) !== 0;
+      const linesMatch = (a: string, b: string): boolean =>
+        ignoreTrailing ? a.trimEnd() === b.trimEnd() : a === b;
+
       const maxLen = Math.max(oldLines.length, newLines.length);
       for (let i = 0; i < maxLen; i += 1) {
         const oldEntry = oldLines[i];
         const newEntry = newLines[i];
-        if (oldEntry !== undefined && newEntry !== undefined && oldEntry.text === newEntry.text) {
+        if (
+          oldEntry !== undefined &&
+          newEntry !== undefined &&
+          linesMatch(oldEntry.text, newEntry.text)
+        ) {
           const base = outLines * DIFF_LINE_STRIDE;
           linesBuf[base] = 0;
           linesBuf[base + 1] = i + 1;
@@ -296,6 +306,8 @@ export function createMockWasm(abiVersion = ABI_VERSION): MockWasmState {
           linesBuf[base + 4] = newEntry.len;
           linesBuf[base + 5] = spanCountTotal;
           linesBuf[base + 6] = 0;
+          linesBuf[base + 7] = oldEntry.start;
+          linesBuf[base + 8] = oldEntry.len;
           outLines += 1;
           unchanged += 1;
         } else {
@@ -309,6 +321,8 @@ export function createMockWasm(abiVersion = ABI_VERSION): MockWasmState {
             linesBuf[base + 4] = oldEntry.len;
             linesBuf[base + 5] = spanCountTotal;
             linesBuf[base + 6] = hasSpan ? 1 : 0;
+            linesBuf[base + 7] = 0;
+            linesBuf[base + 8] = 0;
             if (hasSpan) {
               const sb = spanCountTotal * DIFF_SPAN_STRIDE;
               spansBuf[sb] = 0;
@@ -328,6 +342,8 @@ export function createMockWasm(abiVersion = ABI_VERSION): MockWasmState {
             linesBuf[base + 4] = newEntry.len;
             linesBuf[base + 5] = spanCountTotal;
             linesBuf[base + 6] = hasSpan ? 1 : 0;
+            linesBuf[base + 7] = 0;
+            linesBuf[base + 8] = 0;
             if (hasSpan) {
               const sb = spanCountTotal * DIFF_SPAN_STRIDE;
               spansBuf[sb] = 0;

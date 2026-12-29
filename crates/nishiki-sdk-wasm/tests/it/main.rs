@@ -3,8 +3,9 @@
 use indoc::indoc;
 use nishiki_sdk_wasm::{
     ABI_VERSION, CUSTOM_ID_BASE, DIFF_FLAG_ALGORITHM_MYERS, DIFF_FLAG_ALGORITHM_PATIENCE,
-    DIFF_FLAG_ENABLE_MOVES, DIFF_HUNK_STRIDE, DIFF_LINE_STRIDE, DIFF_MOVE_STRIDE, DIFF_SPAN_STRIDE,
-    NOT_FOUND, SdkEngine, TOKEN_STRIDE, abi::nk_abi_version,
+    DIFF_FLAG_ENABLE_MOVES, DIFF_FLAG_WHITESPACE_TRAILING, DIFF_HUNK_STRIDE, DIFF_LINE_STRIDE,
+    DIFF_MOVE_STRIDE, DIFF_SPAN_STRIDE, NOT_FOUND, STYLE_FLAG_HAS_BG, SdkEngine, TOKEN_STRIDE,
+    abi::nk_abi_version,
 };
 use rstest::rstest;
 
@@ -81,7 +82,7 @@ fn highlight_tokens_packs_offsets_colors_and_lines() {
     );
 
     let mut has_colored = false;
-    for &[start_u32, end_u32, fg, _flags] in engine.tokens().as_chunks::<TOKEN_STRIDE>().0 {
+    for &[start_u32, end_u32, fg, _flags, _bg] in engine.tokens().as_chunks::<TOKEN_STRIDE>().0 {
         let start = usize::try_from(start_u32).unwrap_or(usize::MAX);
         let end = usize::try_from(end_u32).unwrap_or(usize::MAX);
         assert!(start <= end, "token start must not exceed token end");
@@ -137,6 +138,17 @@ fn detect_lang_from_filename_and_shebang() {
         engine.lang_id("python"),
         "shebang detection should resolve python3 to python"
     );
+
+    let tmpl_shell = indoc! {"
+        #!/bin/bash
+        echo hi
+    "};
+    let by_fallback = engine.detect_lang(Some("install.sh.tmpl"), tmpl_shell);
+    assert_eq!(
+        by_fallback,
+        engine.lang_id("shellscript"),
+        "unsupported filename language should fall back to content shebang detection"
+    );
 }
 
 #[test]
@@ -152,7 +164,11 @@ fn custom_theme_and_grammar_registration() {
             "tokenColors": [
                 {
                     "scope": "keyword.demo",
-                    "settings": { "foreground": "#ff0000", "fontStyle": "bold" }
+                    "settings": {
+                        "foreground": "#ff0000",
+                        "background": "#00ff00",
+                        "fontStyle": "bold"
+                    }
                 }
             ]
         }
@@ -193,6 +209,16 @@ fn custom_theme_and_grammar_registration() {
         engine.tokens().get(2).copied(),
         Some(0xff00_00ff),
         "first token should receive custom theme foreground #ff0000ff"
+    );
+    assert_ne!(
+        engine.tokens().get(3).copied().unwrap_or(0) & STYLE_FLAG_HAS_BG,
+        0,
+        "first token should set STYLE_FLAG_HAS_BG"
+    );
+    assert_eq!(
+        engine.tokens().get(4).copied(),
+        Some(0x00ff_00ff),
+        "first token should receive custom theme background #00ff00ff"
     );
 }
 
@@ -282,5 +308,20 @@ fn diff_unified_writes_patch_text() {
         engine.output_str(),
         Some(expected),
         "unified diff output should match standard patch format"
+    );
+}
+
+#[test]
+fn diff_lines_preserves_old_range_on_equal_under_ignore_trailing() {
+    let mut engine = SdkEngine::new();
+    let old = "hello   \n";
+    let new = "hello\n";
+    let count = engine.diff_lines(old, new, DIFF_FLAG_WHITESPACE_TRAILING, 3);
+    assert_eq!(count, 1, "trailing-whitespace-only change should be Equal");
+    let expected = [0, 1, 1, 0, 5, 0, 0, 0, 8];
+    assert_eq!(
+        engine.diff_lines_buf(),
+        &expected,
+        "Equal row should carry new range (0, 5) and old range (0, 8)"
     );
 }

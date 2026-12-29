@@ -38,38 +38,49 @@ class FakeStaticRange implements MockStaticRange {
 }
 
 class FakeHighlight {
-  readonly ranges: unknown[];
-  constructor(...ranges: unknown[]) {
-    this.ranges = ranges;
+  readonly ranges: unknown[] = [];
+  add(range: unknown): this {
+    this.ranges.push(range);
+    return this;
   }
 }
 
-function makeFakeElement(): {
+function makeFakeElement(sharedDoc?: {
+  readonly doc: Document;
+  readonly headChildren: Element[];
+}): {
   readonly element: Element;
   readonly headChildren: Element[];
   readonly doc: Document;
 } {
   const textNode = { nodeType: 3, textContent: "" } as unknown as Node;
-  const headChildren: Element[] = [];
-  const stylesById = new Map<string, Element>();
+  let doc: Document;
+  let headChildren: Element[];
 
-  const doc = {
-    head: {
-      appendChild(child: Element) {
-        headChildren.push(child);
-        if (child.id.length > 0) {
-          stylesById.set(child.id, child);
-        }
-        return child;
+  if (sharedDoc !== undefined) {
+    doc = sharedDoc.doc;
+    headChildren = sharedDoc.headChildren;
+  } else {
+    headChildren = [];
+    const stylesById = new Map<string, Element>();
+    doc = {
+      head: {
+        appendChild(child: Element) {
+          headChildren.push(child);
+          if (child.id.length > 0) {
+            stylesById.set(child.id, child);
+          }
+          return child;
+        },
       },
-    },
-    getElementById(id: string) {
-      return stylesById.get(id) ?? null;
-    },
-    createElement(tag: string) {
-      return { tagName: tag.toUpperCase(), id: "", textContent: "" } as unknown as Element;
-    },
-  } as unknown as Document;
+      getElementById(id: string) {
+        return stylesById.get(id) ?? null;
+      },
+      createElement(tag: string) {
+        return { tagName: tag.toUpperCase(), id: "", textContent: "" } as unknown as Element;
+      },
+    } as unknown as Document;
+  }
 
   let textContentValue = "";
   let innerHtmlValue = "";
@@ -104,24 +115,28 @@ afterEach(() => {
 });
 
 describe("@victor-software-house/nishiki/highlight", () => {
-  test("groups tokens by (fg_rgba, style_flags) and builds minimal CSS rules", () => {
+  test("groups tokens by (fg_rgba, bg_rgba, style_flags) and emits CSS rules", () => {
     const tokens = new Uint32Array([
       0,
       2,
       0xbb9af7ff,
       STYLE_FLAG_BOLD,
+      0,
       2,
       3,
+      0,
       0,
       0,
       3,
       7,
       0x7aa2f7ff,
       STYLE_FLAG_UNDERLINE | STYLE_FLAG_STRIKETHROUGH | STYLE_FLAG_ITALIC,
+      0x283457ff,
       8,
       10,
       0xbb9af7ff,
       STYLE_FLAG_BOLD,
+      0,
     ]);
 
     const groups = groupTokensForHighlights(tokens, 4, "fn main fn");
@@ -131,17 +146,20 @@ describe("@victor-software-house/nishiki/highlight", () => {
       { start: 0, end: 2 },
       { start: 8, end: 10 },
     ]);
+    expect(groups[1]?.bgColor).toBe("#283457");
 
     const css = buildHighlightStylesheet(groups);
-    expect(css).toContain("::highlight(nk-bb9af7ff-2){color:#bb9af7;font-weight:700}");
+    expect(css).toContain("::highlight(nk-hl-bb9af7ff-2){color:#bb9af7;font-weight:700}");
     const expectedRule =
-      "::highlight(nk-7aa2f7ff-d)" +
-      "{color:#7aa2f7;text-decoration:underline line-through;font-style:italic}";
+      "::highlight(nk-hl-7aa2f7ff-d-283457ff)" +
+      "{color:#7aa2f7;background-color:#283457;" +
+      "text-decoration:underline line-through;font-style:italic}";
     expect(css).toContain(expectedRule);
   });
 
-  test("highlightElement registers StaticRanges on CSS.highlights with zero span nodes", () => {
+  test("isolates multiple highlightElement calls and preserves diff highlights on clear", () => {
     const registry = new Map<string, FakeHighlight>();
+    registry.set("nk-diff-0-bb9af7ff-2", new FakeHighlight());
     Object.assign(globalThis, {
       CSS: { highlights: registry },
       Highlight: FakeHighlight,
@@ -150,27 +168,31 @@ describe("@victor-software-house/nishiki/highlight", () => {
 
     const mock = createMockWasm();
     const hl = new NishikiHighlighter(new NishikiWasmBridge(mock.exports));
-    const { element, headChildren, doc } = makeFakeElement();
+    const first = makeFakeElement();
+    const second = makeFakeElement({ doc: first.doc, headChildren: first.headChildren });
 
-    const result = highlightElement(element, "fn main", {
+    const r1 = highlightElement(first.element, "fn main", {
       lang: "rust",
       theme: "tokyo-night",
       highlighter: hl,
-      document: doc,
+      document: first.doc,
+    });
+    const r2 = highlightElement(second.element, "let value", {
+      lang: "rust",
+      theme: "tokyo-night",
+      highlighter: hl,
+      document: first.doc,
     });
 
-    expect(result.mode).toBe("css-highlight");
-    expect(result.groupCount).toBe(2);
-    expect(result.rangeCount).toBe(2);
-    expect(element.textContent).toBe("fn main");
-    expect(element.innerHTML).toBe("");
-    expect(registry.size).toBe(2);
-    expect(headChildren).toHaveLength(1);
-    expect(headChildren[0]?.textContent).toContain("::highlight(nk-");
+    expect(r1.mode).toBe("css-highlight");
+    expect(r2.mode).toBe("css-highlight");
+    expect(r1.highlightNames[0]).not.toBe(r2.highlightNames[0]);
+    expect(first.headChildren).toHaveLength(2);
+    expect(registry.size).toBe(5);
 
-    const cleared = clearHighlights("nk-");
-    expect(cleared).toBe(2);
-    expect(registry.size).toBe(0);
+    const cleared = clearHighlights();
+    expect(cleared).toBe(4);
+    expect(registry.has("nk-diff-0-bb9af7ff-2")).toBe(true);
   });
 
   test("highlightElement falls back to codeToHtml when CSS.highlights is unavailable", () => {

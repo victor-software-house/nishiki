@@ -63,6 +63,7 @@ pub struct SdkEngine {
     pub(crate) builtin_themes: Vec<Option<Theme>>,
     pub(crate) custom_themes: Vec<CustomTheme>,
     pub(crate) custom_grammar_names: Vec<String>,
+    pub(crate) custom_grammar_loads: usize,
     pub(crate) line_tokens: Vec<Token>,
     pub(crate) html_renderer: HtmlRenderer,
     pub(crate) html_scratch: String,
@@ -91,6 +92,7 @@ impl SdkEngine {
             builtin_themes: Vec::new(),
             custom_themes: Vec::new(),
             custom_grammar_names: Vec::new(),
+            custom_grammar_loads: 0,
             line_tokens: Vec::new(),
             html_renderer: HtmlRenderer::new(HtmlOptions::shiki().build()),
             html_scratch: String::new(),
@@ -109,7 +111,7 @@ impl SdkEngine {
         str::from_utf8(&self.output_bytes).ok()
     }
 
-    /// Returns the latest packed token buffer (`4` `u32` words per token).
+    /// Returns the latest packed token buffer (`5` `u32` words per token).
     #[must_use]
     pub fn tokens(&self) -> &[u32] {
         &self.tokens_u32
@@ -128,7 +130,7 @@ impl SdkEngine {
         self.line_offsets_u32.len()
     }
 
-    /// Returns the latest packed diff lines buffer (`7` `u32` words per line).
+    /// Returns the latest packed diff lines buffer (`9` `u32` words per line).
     #[must_use]
     pub fn diff_lines_buf(&self) -> &[u32] {
         &self.diff_lines_u32
@@ -239,6 +241,8 @@ impl SdkEngine {
         })?;
         (existing.is_some() || self.custom_grammar_names.len() < MAX_CUSTOM_GRAMMARS)
             .then_some(())?;
+        (self.custom_grammar_loads < MAX_CUSTOM_GRAMMARS).then_some(())?;
+        self.custom_grammar_loads += 1;
         let grammar = Grammar::from_json(json).ok()?;
         let hl = Highlighter::for_grammar(grammar, &Grammars::new()).ok()?;
         let idx = existing.unwrap_or_else(|| {
@@ -283,6 +287,26 @@ impl SdkEngine {
             }
             Some(loaded)
         }
+    }
+
+    /// Clears the token and line-offset buffers.
+    pub(crate) fn clear_tokens(&mut self) {
+        self.tokens_u32.clear();
+        self.line_offsets_u32.clear();
+    }
+
+    /// Clears the UTF-8 output buffer.
+    pub(crate) fn clear_output(&mut self) {
+        self.output_bytes.clear();
+    }
+
+    /// Clears all packed diff buffers and zeroes summary stats.
+    pub(crate) fn clear_diff(&mut self) {
+        self.diff_lines_u32.clear();
+        self.diff_hunks_u32.clear();
+        self.diff_spans_u32.clear();
+        self.diff_moves_u32.clear();
+        self.diff_stats_u32.fill(0);
     }
 
     /// Ensures a highlighter for `lang_id` is present in `self.highlighters`.

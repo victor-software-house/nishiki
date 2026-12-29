@@ -35,6 +35,8 @@ describe("@victor-software-house/nishiki core API", () => {
     expect(result.lines[0]?.[2]?.offset).toBe(3);
     expect(result.lines[0]?.[2]?.byteStart).toBe(3);
     expect(result.lines[0]?.[2]?.byteEnd).toBe(7);
+    expect(result.lines[0]?.[2]?.bgColor).toBe("#283457");
+    expect(result.lines[0]?.[2]?.hasBg).toBe(true);
     expect(result.lines[1]?.map((t) => t.content)).toEqual(["let", " ", "x"]);
 
     setDefaultHighlighter(undefined);
@@ -47,6 +49,9 @@ describe("@victor-software-house/nishiki core API", () => {
     const html = codeToHtml("let a = 1 < 2;", { lang: "rust", theme: "tokyo-night" });
     expect(html).toContain("&lt;");
     expect(html).toContain('class="shiki"');
+
+    // Highlighting with alias "ts" must not pollute canonical detectLanguage("app.ts").
+    hl.codeToHtml("const x = 1;", { lang: "ts", theme: "tokyo-night" });
 
     expect(detectLanguage("main.rs", "fn main() {}")).toBe("rust");
     expect(detectLanguage("app.ts", "const x = 1;")).toBe("typescript");

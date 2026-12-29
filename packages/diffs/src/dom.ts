@@ -7,11 +7,15 @@ import type { NishikiHighlighter } from "@victor-software-house/nishiki";
 import {
   buildHighlightStylesheet,
   clearHighlights,
-  groupTokensForHighlights,
+  highlightGroupName,
   type HighlightStyleSpec,
   isCssHighlightApiSupported,
 } from "@victor-software-house/nishiki/highlight";
-import { buildUtf8ToUtf16Map, byteOffsetToUtf16 } from "@victor-software-house/nishiki/wasm";
+import {
+  buildUtf8ToUtf16Map,
+  byteOffsetToUtf16,
+  TOKEN_STRIDE,
+} from "@victor-software-house/nishiki/wasm";
 import type { DiffHunk, DiffLine, DiffResult, MovedBlock, SplitRow } from "./index.ts";
 
 /** Supported diff layout modes. */
@@ -51,11 +55,15 @@ export interface MountedDiffHandle {
   destroy(): void;
 }
 
+interface HighlightLike {
+  add(range: unknown): unknown;
+}
+
 interface HighlightRegistryLike {
   set(name: string, value: unknown): unknown;
 }
 
-type HighlightConstructorLike = new (...ranges: unknown[]) => unknown;
+type HighlightConstructorLike = new () => HighlightLike;
 type StaticRangeConstructorLike = new (init: {
   startContainer: Node;
   startOffset: number;
@@ -63,9 +71,25 @@ type StaticRangeConstructorLike = new (init: {
   endOffset: number;
 }) => unknown;
 
+interface LineStyleToken {
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+  readonly fgRgba: number;
+  readonly bgRgba: number;
+  readonly styleFlags: number;
+}
+
+interface TextSlice {
+  readonly node: Node;
+  readonly start: number;
+  readonly end: number;
+}
+
 const DEFAULT_CLASS_PREFIX = "nk-diff";
-const DEFAULT_HIGHLIGHT_PREFIX = "nk-diff-hl";
+const DEFAULT_HIGHLIGHT_PREFIX = "nk-diff";
 const DEFAULT_STYLE_ID = "nishiki-diff-highlight-styles";
+
+let nextMountId = 0;
 
 function escapeHtml(text: string): string {
   return text
@@ -188,19 +212,24 @@ function renderUnifiedRows(result: DiffResult, options: RenderDiffOptions): stri
     const moved = showMoveBadges ? moveBadgeForLine(line, result.moves) : undefined;
     const movedAttr = moved !== undefined ? ` data-moved="${moved.kind}"` : "";
     const badgeHtml =
-      moved !== undefined ? `<span class="${prefix}-move">${escapeHtml(moved.label)}</span>` : "";
+      moved !== undefined
+        ? `<span class="${prefix}-move" data-diff-move-badge="1">${escapeHtml(moved.label)}</span>`
+        : "";
 
     const lineNums = showLineNumbers
       ? `<td class="${prefix}-ln">${line.oldLine ?? ""}</td>` +
         `<td class="${prefix}-ln">${line.newLine ?? ""}</td>`
       : "";
     const content = renderLineTextWithMarks(line, prefix);
+    const side = line.op === "delete" ? "old" : "new";
+    const sideLine = line.op === "delete" ? (line.oldLine ?? 0) : (line.newLine ?? 0);
 
     rows.push(
       `<tr class="${prefix}-row ${prefix}-${line.op}" data-row-index="${i}"${movedAttr}>` +
         `${lineNums}` +
         `<td class="${prefix}-sign">${opMarker(line.op)}</td>` +
-        `<td class="${prefix}-code" data-diff-code="1">${content}${badgeHtml}</td>` +
+        `<td class="${prefix}-code" data-diff-code="1" data-diff-side="${side}"` +
+        ` data-diff-line="${sideLine}">${content}${badgeHtml}</td>` +
         `</tr>`,
     );
   }
@@ -226,12 +255,17 @@ function renderSplitSide(
   const moved = showMoveBadges ? moveBadgeForLine(line, moves) : undefined;
   const movedAttr = moved !== undefined ? ` data-moved="${moved.kind}"` : "";
   const badgeHtml =
-    moved !== undefined ? `<span class="${prefix}-move">${escapeHtml(moved.label)}</span>` : "";
+    moved !== undefined
+      ? `<span class="${prefix}-move" data-diff-move-badge="1">${escapeHtml(moved.label)}</span>`
+      : "";
   const content = renderLineTextWithMarks(line, prefix);
+  const docSide = side === "left" ? "old" : "new";
+  const docLine = side === "left" ? (line.oldLine ?? 0) : (line.newLine ?? 0);
 
   return (
     `${numCell}` +
-    `<td class="${prefix}-code ${prefix}-${line.op}" data-diff-code="1"${movedAttr}>` +
+    `<td class="${prefix}-code ${prefix}-${line.op}" data-diff-code="1"` +
+    ` data-diff-side="${docSide}" data-diff-line="${docLine}"${movedAttr}>` +
     `${content}${badgeHtml}` +
     `</td>`
   );
@@ -243,10 +277,17 @@ function renderSplitRows(result: DiffResult, options: RenderDiffOptions): string
   const showHunkHeaders = options.showHunkHeaders ?? true;
   const showMoveBadges = options.showMoveBadges ?? true;
 
-  const hunkHeaderByOldLine = new Map<number, DiffHunk>();
+  const hunkByLineIndex = new Map<number, DiffHunk>();
+  const lineIndexByRef = new Map<DiffLine, number>();
   if (showHunkHeaders) {
+    for (let idx = 0; idx < result.lines.length; idx += 1) {
+      const line = result.lines[idx];
+      if (line !== undefined) {
+        lineIndexByRef.set(line, idx);
+      }
+    }
     for (const hunk of result.hunks) {
-      hunkHeaderByOldLine.set(hunk.oldStart, hunk);
+      hunkByLineIndex.set(hunk.lineStartIndex, hunk);
     }
   }
 
@@ -260,9 +301,12 @@ function renderSplitRows(result: DiffResult, options: RenderDiffOptions): string
       continue;
     }
 
-    const oldLine = row.left?.oldLine;
-    if (oldLine !== undefined) {
-      const hunk = hunkHeaderByOldLine.get(oldLine);
+    if (showHunkHeaders) {
+      const leftIdx = row.left !== undefined ? lineIndexByRef.get(row.left) : undefined;
+      const rightIdx = row.right !== undefined ? lineIndexByRef.get(row.right) : undefined;
+      const hunk =
+        (leftIdx !== undefined ? hunkByLineIndex.get(leftIdx) : undefined) ??
+        (rightIdx !== undefined ? hunkByLineIndex.get(rightIdx) : undefined);
       if (hunk !== undefined && !emittedHunks.has(hunk)) {
         emittedHunks.add(hunk);
         const colSpan = showLineNumbers ? 4 : 2;
@@ -303,8 +347,115 @@ export function renderDiffToHtml(result: DiffResult, options: RenderDiffOptions 
   return mode === "split" ? renderSplitRows(result, options) : renderUnifiedRows(result, options);
 }
 
+function tokenizeDocumentByLine(
+  highlighter: NishikiHighlighter,
+  langId: number,
+  themeId: number,
+  lines: readonly { readonly lineNum: number; readonly text: string }[],
+): Map<number, LineStyleToken[]> {
+  const byLine = new Map<number, LineStyleToken[]>();
+  if (lines.length === 0) {
+    return byLine;
+  }
+
+  const docText = lines.map((entry) => entry.text).join("\n");
+  const bridge = highlighter.getBridge();
+  const raw = bridge.highlightTokensRaw(langId, themeId, docText);
+  const utf16Map = buildUtf8ToUtf16Map(docText);
+
+  let lineIdx = 0;
+  for (let t = 0; t < raw.tokenCount; t += 1) {
+    const base = t * TOKEN_STRIDE;
+    const byteStart = raw.tokens[base] ?? 0;
+    const byteEnd = raw.tokens[base + 1] ?? byteStart;
+    const fgRgba = (raw.tokens[base + 2] ?? 0) >>> 0;
+    const styleFlags = (raw.tokens[base + 3] ?? 0) >>> 0;
+    const bgRgba = (raw.tokens[base + 4] ?? 0) >>> 0;
+
+    if (fgRgba === 0 && bgRgba === 0 && styleFlags === 0) {
+      continue;
+    }
+
+    while (
+      lineIdx + 1 < raw.lineCount &&
+      byteStart >= (raw.lineOffsets[lineIdx + 1] ?? Number.MAX_SAFE_INTEGER)
+    ) {
+      lineIdx += 1;
+    }
+
+    const lineEntry = lines[lineIdx];
+    if (lineEntry === undefined) {
+      continue;
+    }
+
+    const lineByteStart = raw.lineOffsets[lineIdx] ?? 0;
+    const lineUtf16Start = byteOffsetToUtf16(lineByteStart, utf16Map, docText.length);
+    const startUtf16 = byteOffsetToUtf16(byteStart, utf16Map, docText.length) - lineUtf16Start;
+    const endUtf16 = byteOffsetToUtf16(byteEnd, utf16Map, docText.length) - lineUtf16Start;
+    if (endUtf16 <= startUtf16) {
+      continue;
+    }
+
+    let bucket = byLine.get(lineEntry.lineNum);
+    if (bucket === undefined) {
+      bucket = [];
+      byLine.set(lineEntry.lineNum, bucket);
+    }
+    bucket.push({ startUtf16, endUtf16, fgRgba, bgRgba, styleFlags });
+  }
+
+  return byLine;
+}
+
+function collectCodeTextSlices(root: Node): TextSlice[] {
+  const slices: TextSlice[] = [];
+  let offset = 0;
+
+  const visit = (node: Node): void => {
+    const children = (node as { readonly childNodes?: ArrayLike<Node> }).childNodes;
+    if (children === undefined || children.length === 0) {
+      const first = (node as { readonly firstChild?: Node | null }).firstChild;
+      if (first !== undefined && first !== null && first.nodeType === 3) {
+        const len = (first.textContent ?? "").length;
+        if (len > 0) {
+          slices.push({ node: first, start: offset, end: offset + len });
+          offset += len;
+        }
+      }
+      return;
+    }
+
+    for (let i = 0; i < children.length; i += 1) {
+      const child = children[i];
+      if (child === undefined) {
+        continue;
+      }
+      if (child.nodeType === 3) {
+        const len = (child.textContent ?? "").length;
+        if (len > 0) {
+          slices.push({ node: child, start: offset, end: offset + len });
+          offset += len;
+        }
+      } else if (child.nodeType === 1) {
+        const el = child as Element;
+        if (
+          typeof el.getAttribute === "function" &&
+          el.getAttribute("data-diff-move-badge") === "1"
+        ) {
+          continue;
+        }
+        visit(child);
+      }
+    }
+  };
+
+  visit(root);
+  return slices;
+}
+
 function applySyntaxHighlightsToDiffDom(
   container: Element,
+  result: DiffResult,
   highlighter: NishikiHighlighter,
   lang: string,
   theme: string,
@@ -326,51 +477,84 @@ function applySyntaxHighlightsToDiffDom(
 
   const langId = highlighter.resolveLangId(lang);
   const themeId = highlighter.resolveThemeId(theme);
-  const bridge = highlighter.getBridge();
+
+  const oldSideLines: { readonly lineNum: number; readonly text: string }[] = [];
+  const newSideLines: { readonly lineNum: number; readonly text: string }[] = [];
+  for (const line of result.lines) {
+    if ((line.op === "delete" || line.op === "equal") && line.oldLine !== undefined) {
+      oldSideLines.push({ lineNum: line.oldLine, text: line.oldText ?? line.text });
+    }
+    if ((line.op === "insert" || line.op === "equal") && line.newLine !== undefined) {
+      newSideLines.push({ lineNum: line.newLine, text: line.text });
+    }
+  }
+
+  const oldTokensByLine = tokenizeDocumentByLine(highlighter, langId, themeId, oldSideLines);
+  const newTokensByLine = tokenizeDocumentByLine(highlighter, langId, themeId, newSideLines);
 
   const codeCells = container.querySelectorAll('[data-diff-code="1"]');
   const rangesByName = new Map<string, unknown[]>();
   const styleSpecs = new Map<string, HighlightStyleSpec>();
 
   for (const cell of codeCells) {
-    const firstChild = cell.firstChild;
-    if (firstChild === null || firstChild.nodeType !== 3) {
+    const side =
+      typeof cell.getAttribute === "function" ? cell.getAttribute("data-diff-side") : null;
+    const lineAttr =
+      typeof cell.getAttribute === "function" ? cell.getAttribute("data-diff-line") : null;
+    const lineNum = lineAttr !== null ? Number.parseInt(lineAttr, 10) : Number.NaN;
+    if (Number.isNaN(lineNum)) {
       continue;
     }
-    const text = firstChild.textContent ?? "";
-    if (text.length === 0) {
+
+    const lineTokens = side === "old" ? oldTokensByLine.get(lineNum) : newTokensByLine.get(lineNum);
+    if (lineTokens === undefined || lineTokens.length === 0) {
       continue;
     }
-    const raw = bridge.highlightTokensRaw(langId, themeId, text);
-    const groups = groupTokensForHighlights(raw.tokens, raw.tokenCount, text, prefix);
-    for (const group of groups) {
-      if (!styleSpecs.has(group.name)) {
-        styleSpecs.set(group.name, {
-          name: group.name,
-          fgRgba: group.fgRgba,
-          styleFlags: group.styleFlags,
+
+    const textSlices = collectCodeTextSlices(cell);
+    if (textSlices.length === 0) {
+      continue;
+    }
+
+    for (const token of lineTokens) {
+      const name = highlightGroupName(token.fgRgba, token.styleFlags, prefix, token.bgRgba);
+      if (!styleSpecs.has(name)) {
+        styleSpecs.set(name, {
+          name,
+          fgRgba: token.fgRgba,
+          bgRgba: token.bgRgba,
+          styleFlags: token.styleFlags,
         });
       }
-      let bucket = rangesByName.get(group.name);
+      let bucket = rangesByName.get(name);
       if (bucket === undefined) {
         bucket = [];
-        rangesByName.set(group.name, bucket);
+        rangesByName.set(name, bucket);
       }
-      for (const range of group.ranges) {
-        bucket.push(
-          new StaticRangeCtor({
-            startContainer: firstChild,
-            startOffset: range.start,
-            endContainer: firstChild,
-            endOffset: range.end,
-          }),
-        );
+
+      for (const slice of textSlices) {
+        const overlapStart = Math.max(token.startUtf16, slice.start);
+        const overlapEnd = Math.min(token.endUtf16, slice.end);
+        if (overlapEnd > overlapStart) {
+          bucket.push(
+            new StaticRangeCtor({
+              startContainer: slice.node,
+              startOffset: overlapStart - slice.start,
+              endContainer: slice.node,
+              endOffset: overlapEnd - slice.start,
+            }),
+          );
+        }
       }
     }
   }
 
   for (const [name, ranges] of rangesByName.entries()) {
-    registry.set(name, new HighlightCtor(...ranges));
+    const highlight = new HighlightCtor();
+    for (const range of ranges) {
+      highlight.add(range);
+    }
+    registry.set(name, highlight);
   }
 
   if (doc !== null && styleSpecs.size > 0) {
@@ -400,15 +584,18 @@ export function mountDiff(
 ): MountedDiffHandle {
   const mode = options.mode ?? "unified";
   const rowCount = mode === "split" ? result.splitRows.length : result.lines.length;
-  const highlightPrefix = options.highlightPrefix ?? DEFAULT_HIGHLIGHT_PREFIX;
-  const styleElementId = options.styleElementId ?? DEFAULT_STYLE_ID;
+  const instanceId = nextMountId;
+  nextMountId += 1;
+  const highlightPrefix = options.highlightPrefix ?? `${DEFAULT_HIGHLIGHT_PREFIX}-${instanceId}`;
+  const styleElementId = options.styleElementId ?? `${DEFAULT_STYLE_ID}-${instanceId}`;
   const doc = options.document ?? container.ownerDocument;
+  const { visibleRange: _initialRange, ...baseOptions } = options;
   let currentHighlightMode: "css-highlight" | "none" = "none";
 
   const renderWindow = (visibleRange: VisibleRange | undefined): void => {
     clearHighlights(`${highlightPrefix}-`);
     const renderOptions: RenderDiffOptions = {
-      ...options,
+      ...baseOptions,
       ...(visibleRange !== undefined ? { visibleRange } : {}),
     };
     container.innerHTML = renderDiffToHtml(result, renderOptions);
@@ -420,6 +607,7 @@ export function mountDiff(
     ) {
       currentHighlightMode = applySyntaxHighlightsToDiffDom(
         container,
+        result,
         options.highlighter,
         options.lang,
         options.theme,
@@ -444,6 +632,12 @@ export function mountDiff(
     },
     destroy(): void {
       clearHighlights(`${highlightPrefix}-`);
+      if (doc !== null) {
+        const styleEl = doc.getElementById(styleElementId);
+        if (styleEl !== null && typeof styleEl.remove === "function") {
+          styleEl.remove();
+        }
+      }
       container.innerHTML = "";
     },
   };

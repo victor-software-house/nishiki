@@ -111,6 +111,17 @@ gamma`;
     expect(unified).toContain("-old");
     expect(unified).toContain("+new");
 
+    // Equal lines with differing trailing whitespace preserve oldText on the left split side.
+    const wsResult = diffLines("alpha   ", "alpha", {
+      bridge,
+      whitespace: "ignore-trailing",
+    });
+    expect(wsResult.lines[0]?.op).toBe("equal");
+    expect(wsResult.lines[0]?.text).toBe("alpha");
+    expect(wsResult.lines[0]?.oldText).toBe("alpha   ");
+    expect(wsResult.splitRows[0]?.left?.text).toBe("alpha   ");
+    expect(wsResult.splitRows[0]?.right?.text).toBe("alpha");
+
     setDefaultDiffBridge(undefined);
   });
 });

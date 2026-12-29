@@ -250,7 +250,13 @@ pub extern "C" fn nk_highlight_tokens(lang_id: u32, theme_id: u32, len: usize) -
             input_b: _,
             engine,
         } = &mut *state;
-        input_str(input_a, len).map_or(0, |text| engine.highlight_tokens(lang_id, theme_id, text))
+        input_str(input_a, len).map_or_else(
+            || {
+                engine.clear_tokens();
+                0
+            },
+            |text| engine.highlight_tokens(lang_id, theme_id, text),
+        )
     })
 }
 
@@ -267,7 +273,13 @@ pub extern "C" fn nk_highlight_html(lang_id: u32, theme_id: u32, len: usize) -> 
             input_b: _,
             engine,
         } = &mut *state;
-        input_str(input_a, len).map_or(0, |text| engine.highlight_html(lang_id, theme_id, text))
+        input_str(input_a, len).map_or_else(
+            || {
+                engine.clear_output();
+                0
+            },
+            |text| engine.highlight_html(lang_id, theme_id, text),
+        )
     })
 }
 
@@ -291,7 +303,10 @@ pub extern "C" fn nk_diff_lines(
         } = &mut *state;
         match (input_str(input_a, old_len), input_str(input_b, new_len)) {
             (Some(old), Some(new)) => engine.diff_lines(old, new, flags, context_lines),
-            _ => 0,
+            _ => {
+                engine.clear_diff();
+                0
+            }
         }
     })
 }
@@ -316,7 +331,10 @@ pub extern "C" fn nk_diff_unified(
         } = &mut *state;
         match (input_str(input_a, old_len), input_str(input_b, new_len)) {
             (Some(old), Some(new)) => engine.diff_unified(old, new, flags, context_lines),
-            _ => 0,
+            _ => {
+                engine.clear_output();
+                0
+            }
         }
     })
 }

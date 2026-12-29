@@ -34,7 +34,7 @@
     }
   },
   "scripts": {
-    "build": "vp build",
+    "build": "vp build && tsc -p tsconfig.build.json",
     "check": "vp check",
     "test": "bun test",
     "typecheck": "tsc --noEmit"
