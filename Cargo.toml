@@ -6,6 +6,7 @@ members = [
   "crates/nishiki-alloc-count",
   "crates/nishiki-core",
   "crates/nishiki-detect",
+  "crates/nishiki-diff",
   "crates/nishiki-grammars",
   "crates/nishiki-langs",
   "crates/nishiki-render",
@@ -69,6 +70,7 @@ syn = { version = "3.0.10", default-features = false, features = [
   "full",
   "parsing",
 ] }
+thiserror = { version = "2.0.27", default-features = false }
 nishiki-alloc-count = { path = "crates/nishiki-alloc-count" }
 
 [workspace.dependencies.nishiki-core]
@@ -78,6 +80,11 @@ default-features = false
 
 [workspace.dependencies.nishiki-detect]
 path = "crates/nishiki-detect"
+version = "=0.2.0-rc.5"
+default-features = false
+
+[workspace.dependencies.nishiki-diff]
+path = "crates/nishiki-diff"
 version = "=0.2.0-rc.5"
 default-features = false
 

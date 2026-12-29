@@ -66,6 +66,12 @@ run_shard env RUSTFLAGS="-D warnings" cargo clippy --locked -p nishiki-detect \
   --tests --no-default-features
 run_shard env RUSTFLAGS="-D warnings" cargo clippy --locked -p nishiki-detect \
   --tests --all-features
+run_shard env RUSTFLAGS="-D warnings" cargo clippy --locked -p nishiki-diff \
+  --tests --no-default-features
+run_shard env RUSTFLAGS="-D warnings" cargo clippy --locked -p nishiki-diff \
+  --tests --all-features
+run_shard env RUSTFLAGS="-D warnings" cargo clippy --locked -p nishiki \
+  --tests --no-default-features --features diff
 run_shard env RUSTFLAGS="-D warnings" cargo clippy --locked -p nishiki-render \
   --tests --no-default-features
 run_shard env RUSTFLAGS="-D warnings" cargo clippy --locked -p nishiki-render \
