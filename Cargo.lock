@@ -381,6 +381,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "nishiki-sdk-wasm"
+version = "0.0.0"
+dependencies = [
+ "indoc",
+ "nishiki",
+ "rstest",
+]
+
+[[package]]
 name = "nishiki-tests"
 version = "0.0.0"
 dependencies = [

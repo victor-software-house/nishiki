@@ -1,0 +1,250 @@
+//! Language and theme registries, packed token highlighting, HTML rendering,
+//! and language detection.
+
+use nishiki::{
+    Color, Detector, Highlighter, Language, State, Syntax, Theme, Token, grammars, themes,
+};
+
+use crate::{
+    CUSTOM_ID_BASE, NOT_FOUND, TOKEN_STRIDE,
+    state::{CachedHighlighter, SdkEngine},
+};
+
+/// Style flag bit for italic font style (`1 << 0`).
+pub const STYLE_FLAG_ITALIC: u32 = 1 << 0;
+
+/// Style flag bit for bold font style (`1 << 1`).
+pub const STYLE_FLAG_BOLD: u32 = 1 << 1;
+
+/// Style flag bit for underline text decoration (`1 << 2`).
+pub const STYLE_FLAG_UNDERLINE: u32 = 1 << 2;
+
+/// Style flag bit for strikethrough text decoration (`1 << 3`).
+pub const STYLE_FLAG_STRIKETHROUGH: u32 = 1 << 3;
+
+/// Style flag bit indicating the token carries a non-default background colour
+/// (`1 << 4`).
+pub const STYLE_FLAG_HAS_BG: u32 = 1 << 4;
+
+/// Packs an sRGB [`Color`] into `0xRRGGBBAA`.
+#[inline]
+pub(crate) const fn pack_color(color: Color) -> u32 {
+    u32::from_be_bytes([color.r, color.g, color.b, color.a])
+}
+
+#[inline]
+fn to_u32(value: usize) -> u32 {
+    u32::try_from(value).unwrap_or(u32::MAX)
+}
+
+fn builtin_lang_id(name: &str) -> Option<u32> {
+    Language::from_name(name)
+        .and_then(|language| Language::ALL.iter().position(|&item| item == language))
+        .and_then(|pos| u32::try_from(pos).ok())
+        .or_else(|| {
+            grammars::NAMES
+                .iter()
+                .position(|known| known.eq_ignore_ascii_case(name))
+                .and_then(|pos| Language::ALL.len().checked_add(pos))
+                .and_then(|id| u32::try_from(id).ok())
+        })
+}
+
+fn lex_into_packed<S: Syntax>(
+    highlighter: &mut Highlighter<S>,
+    theme: &Theme,
+    text: &str,
+    line_tokens: &mut Vec<Token>,
+    tokens_u32: &mut Vec<u32>,
+    line_offsets_u32: &mut Vec<u32>,
+) -> usize {
+    tokens_u32.clear();
+    line_offsets_u32.clear();
+    if text.is_empty() {
+        return 0;
+    }
+
+    let defaults = theme.defaults();
+    let default_fg = defaults.foreground;
+    let theme_bg = defaults.background;
+    let bytes = text.as_bytes();
+    let mut state = State::default();
+    let mut line_start = 0_usize;
+
+    while line_start < bytes.len() {
+        let rest = bytes.get(line_start..).unwrap_or_default();
+        let (line_end, next_start) = rest.iter().position(|&b| b == b'\n').map_or_else(
+            || {
+                let abs_end = bytes.len();
+                let end = if abs_end > line_start && bytes.get(abs_end - 1) == Some(&b'\r') {
+                    abs_end - 1
+                } else {
+                    abs_end
+                };
+                (end, abs_end)
+            },
+            |rel_nl| {
+                let abs_nl = line_start + rel_nl;
+                let end = if abs_nl > line_start && bytes.get(abs_nl - 1) == Some(&b'\r') {
+                    abs_nl - 1
+                } else {
+                    abs_nl
+                };
+                (end, abs_nl + 1)
+            },
+        );
+
+        line_offsets_u32.push(to_u32(line_start));
+        let line_text = text.get(line_start..line_end).unwrap_or_default();
+        line_tokens.clear();
+        let _ = highlighter.line(line_text, &mut state, line_tokens);
+
+        let mut tok_start = 0_usize;
+        for token in line_tokens.iter() {
+            let tok_end = token.end().min(line_text.len());
+            let style = highlighter.style(theme, token.stack());
+            let fg_rgba =
+                if style.foreground == default_fg { 0 } else { pack_color(style.foreground) };
+            let has_bg = if style.background != theme_bg && style.background.a > 0 {
+                STYLE_FLAG_HAS_BG
+            } else {
+                0
+            };
+            let style_flags = u32::from(style.font.bits()) | has_bg;
+            tokens_u32.extend([
+                to_u32(line_start.saturating_add(tok_start)),
+                to_u32(line_start.saturating_add(tok_end)),
+                fg_rgba,
+                style_flags,
+            ]);
+            tok_start = tok_end;
+        }
+
+        line_start = next_start;
+    }
+
+    tokens_u32.len() / TOKEN_STRIDE
+}
+
+impl SdkEngine {
+    /// Resolves a language name or alias to a dense `u32` ID, or [`NOT_FOUND`].
+    #[must_use]
+    pub fn lang_id(&self, name: &str) -> u32 {
+        self.custom_grammar_names
+            .iter()
+            .position(|known| known.eq_ignore_ascii_case(name))
+            .and_then(|pos| u32::try_from(pos).ok())
+            .and_then(|offset| CUSTOM_ID_BASE.checked_add(offset))
+            .or_else(|| builtin_lang_id(name))
+            .or_else(|| Detector::new().canonical_id(name).and_then(builtin_lang_id))
+            .unwrap_or(NOT_FOUND)
+    }
+
+    /// Resolves a bundled or custom theme name to a dense `u32` ID, or
+    /// [`NOT_FOUND`].
+    #[must_use]
+    pub fn theme_id(&self, name: &str) -> u32 {
+        if let Some(pos) = self
+            .custom_themes
+            .iter()
+            .position(|entry| entry.name.eq_ignore_ascii_case(name))
+        {
+            return u32::try_from(pos)
+                .ok()
+                .and_then(|offset| CUSTOM_ID_BASE.checked_add(offset))
+                .unwrap_or(NOT_FOUND);
+        }
+        themes::NAMES
+            .iter()
+            .position(|known| known.eq_ignore_ascii_case(name))
+            .and_then(|pos| u32::try_from(pos).ok())
+            .unwrap_or(NOT_FOUND)
+    }
+
+    /// Detects the language of `filename` and `content`, returning its `u32`
+    /// ID or [`NOT_FOUND`].
+    #[must_use]
+    pub fn detect_lang(&self, filename: Option<&str>, content: &str) -> u32 {
+        let Some(hit) = Detector::new().detect(filename, content) else {
+            return NOT_FOUND;
+        };
+        self.lang_id(hit.language)
+    }
+
+    /// Highlights `text` into packed `u32` token records and line offsets.
+    ///
+    /// Each token writes `4` `u32` words:
+    /// `[byte_start, byte_end, fg_rgba, style_flags]`, where byte offsets are
+    /// document-relative UTF-8 offsets.
+    /// Returns the token count (`0` when `lang_id` or `theme_id` is invalid).
+    pub fn highlight_tokens(&mut self, lang_id: u32, theme_id: u32, text: &str) -> usize {
+        let ready = self
+            .resolve_theme(theme_id)
+            .filter(|_| self.ensure_highlighter(lang_id));
+        match (ready, self.highlighters.get_mut(&lang_id)) {
+            (Some(theme), Some(CachedHighlighter::Compiled(hl))) => lex_into_packed(
+                hl,
+                &theme,
+                text,
+                &mut self.line_tokens,
+                &mut self.tokens_u32,
+                &mut self.line_offsets_u32,
+            ),
+            (Some(theme), Some(CachedHighlighter::Grammar(hl))) => lex_into_packed(
+                hl,
+                &theme,
+                text,
+                &mut self.line_tokens,
+                &mut self.tokens_u32,
+                &mut self.line_offsets_u32,
+            ),
+            _ => {
+                self.tokens_u32.clear();
+                self.line_offsets_u32.clear();
+                0
+            }
+        }
+    }
+
+    /// Renders `text` to Shiki-compatible HTML in [`Self::output_bytes`].
+    ///
+    /// Returns the UTF-8 byte length written (`0` when `lang_id` or `theme_id`
+    /// is invalid).
+    pub fn highlight_html(&mut self, lang_id: u32, theme_id: u32, text: &str) -> usize {
+        let ready = self
+            .resolve_theme(theme_id)
+            .filter(|_| self.ensure_highlighter(lang_id));
+        match (ready, self.highlighters.get_mut(&lang_id)) {
+            (Some(theme), Some(CachedHighlighter::Compiled(hl))) => {
+                self.html_scratch.clear();
+                self.html_renderer.highlight_with_highlighter_into(
+                    text,
+                    hl,
+                    &theme,
+                    &mut self.html_scratch,
+                );
+                self.output_bytes.clear();
+                self.output_bytes
+                    .extend_from_slice(self.html_scratch.as_bytes());
+                self.output_bytes.len()
+            }
+            (Some(theme), Some(CachedHighlighter::Grammar(hl))) => {
+                self.html_scratch.clear();
+                self.html_renderer.highlight_with_highlighter_into(
+                    text,
+                    hl,
+                    &theme,
+                    &mut self.html_scratch,
+                );
+                self.output_bytes.clear();
+                self.output_bytes
+                    .extend_from_slice(self.html_scratch.as_bytes());
+                self.output_bytes.len()
+            }
+            _ => {
+                self.output_bytes.clear();
+                0
+            }
+        }
+    }
+}

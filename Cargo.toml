@@ -10,6 +10,7 @@ members = [
   "crates/nishiki-grammars",
   "crates/nishiki-langs",
   "crates/nishiki-render",
+  "crates/nishiki-sdk-wasm",
   "crates/nishiki-textmate",
   "crates/nishiki-themes",
   "apps/web/wasm",
