@@ -431,7 +431,15 @@ fn abi_exports_round_trip() {
 fn highlight_html_escapes_custom_css_theme_colors() {
     let mut engine = SdkEngine::new();
     let rust_id = engine.lang_id("rust");
-    let theme_json = r#"{"name":"css-vars","colors":{"editor.foreground":"var(--shiki-foreground)","editor.background":"var(--shiki-background)"}}"#;
+    let theme_json = indoc! {r#"
+        {
+            "name": "css-vars",
+            "colors": {
+                "editor.foreground": "var(--shiki-foreground)",
+                "editor.background": "var(--shiki-background)"
+            }
+        }
+    "#};
     let theme_id = engine.register_theme_json("css-vars", theme_json);
     assert!(theme_id >= CUSTOM_ID_BASE);
     let len = engine.highlight_html(rust_id, theme_id, "let x = 1;\n");
