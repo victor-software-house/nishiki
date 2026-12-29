@@ -33,20 +33,7 @@
 /// - its fence names in `src/markdown/fence.rs`;
 /// - its field in `src/scratch.rs` when it keeps buffers;
 /// - its `lang-*` feature in `Cargo.toml`, with a `cfg` on each of these.
-#[cfg_attr(
-    not(any(
-        feature = "lang-json",
-        feature = "lang-yaml",
-        feature = "lang-toml",
-        feature = "lang-ini",
-        feature = "lang-diff",
-        feature = "lang-dockerfile"
-    )),
-    expect(
-        unused_macro_rules,
-        reason = "from_start and inlined arms are exercised by line-start lexers"
-    )
-)]
+#[allow(unused_macro_rules)]
 macro_rules! languages {
     (@start [$module:ident] [$($dialect:expr)?] $arena:ident $base:ident) => {
         crate::$module::start($arena, $base $(, $dialect)?)

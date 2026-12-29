@@ -43,7 +43,7 @@ run_shard() {
   if ((shard_total > 0 && (step_idx - 1) % shard_total + 1 != shard_index)); then
     return 0
   fi
-  if [[ " $* " == *" clippy "* ]]; then
+  if [[ " $* " == *" clippy "* ]] && [[ " $* " == *" --tests "* || " $* " == *" --all-targets "* ]]; then
     "$@" -- \
       -A clippy::indexing_slicing \
       -A clippy::string_slice \
@@ -51,6 +51,8 @@ run_shard() {
       -A clippy::mem_forget \
       -A unused_macro_rules \
       -A unfulfilled_lint_expectations
+  elif [[ " $* " == *" clippy "* ]]; then
+    "$@" -- -A unused_macro_rules -A unfulfilled_lint_expectations
   else
     "$@"
   fi
