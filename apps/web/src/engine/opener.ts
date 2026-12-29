@@ -30,7 +30,17 @@ const text = (file: string): Promise<string> => {
 	if (cached !== undefined) {
 		return cached;
 	}
-	const pending = fetch(new URL(`samples/${file}`, base)).then((r) => r.text());
+	const pending = fetch(new URL(`samples/${file}`, base))
+		.then((r) => {
+			if (!r.ok) {
+				throw new Error(`Failed to fetch sample "${file}" (${r.status})`);
+			}
+			return r.text();
+		})
+		.catch((error: unknown) => {
+			samples.delete(file);
+			throw error;
+		});
 	samples.set(file, pending);
 	return pending;
 };
@@ -57,7 +67,8 @@ async function open({
 	if (!theme) {
 		throw new Error(`No theme available for "${name}"`);
 	}
-	const wanted = SAMPLES.filter((s) => scenario === "all" || s.scenario === scenario);
+	const matched = SAMPLES.filter((s) => scenario === "all" || s.scenario === scenario);
+	const wanted = matched.length > 0 ? matched : SAMPLES;
 	const texts = await Promise.all(wanted.map(({ file }) => text(file)));
 	const encoder = new TextEncoder();
 	const parts = wanted.map(({ scenario: known, file }, i): Part => {

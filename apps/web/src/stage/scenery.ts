@@ -300,13 +300,18 @@ export class Scenery {
 			loading = Promise.all([
 				this.texture(picture(scene, "dark", size)),
 				this.texture(picture(scene, "light", size)),
-			]).then(([night, day]) => ({
-				place,
-				night: night.texture,
-				day: day.texture,
-				width: day.width,
-				height: day.height,
-			}));
+			])
+				.then(([night, day]) => ({
+					place,
+					night: night.texture,
+					day: day.texture,
+					width: day.width,
+					height: day.height,
+				}))
+				.catch((error: unknown) => {
+					this.pictures.delete(key);
+					throw error;
+				});
 			this.pictures.set(key, loading);
 		}
 		const loaded = await loading;

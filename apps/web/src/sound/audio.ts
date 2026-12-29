@@ -27,7 +27,14 @@ export const SCORES: ReadonlyArray<Choice<Score>> = [
 
 const KEY = "nishiki-sound-kept";
 const HEARD = "nishiki-heard";
-const [material, tune, score] = (localStorage.getItem(KEY) ?? "").split(" ");
+const readStoredSound = (): string => {
+	try {
+		return localStorage.getItem(KEY) ?? "";
+	} catch {
+		return "";
+	}
+};
+const [material, tune, score] = readStoredSound().split(" ");
 /** A pause this long starts the tune again. */
 const PAUSE_MS = 1500;
 /** With nothing to play for this long, the sound device is let go. */

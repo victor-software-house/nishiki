@@ -110,18 +110,24 @@ export async function boot(spec: BootSpec): Promise<Shell> {
 		void kernel.stop();
 		throw signal.reason;
 	}
-	const pty = await kernel.spawn("sh", ["-l"], {
-		cols: terminal.cols,
-		rows: terminal.rows,
-		cwd: "/work",
-		env: {
-			ENV: "/etc/nishiki/shrc",
-			TERM: "xterm-256color",
-			COLORTERM: "truecolor",
-			CLICOLOR: "1",
-			LANG: "C.UTF-8",
-		},
-	});
+	let pty: Awaited<ReturnType<typeof kernel.spawn>>;
+	try {
+		pty = await kernel.spawn("sh", ["-l"], {
+			cols: terminal.cols,
+			rows: terminal.rows,
+			cwd: "/work",
+			env: {
+				ENV: "/etc/nishiki/shrc",
+				TERM: "xterm-256color",
+				COLORTERM: "truecolor",
+				CLICOLOR: "1",
+				LANG: "C.UTF-8",
+			},
+		});
+	} catch (error: unknown) {
+		void kernel.stop();
+		throw error;
+	}
 	let open = true;
 	void pty.output
 		.pipeTo(

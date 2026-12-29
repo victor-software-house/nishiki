@@ -79,7 +79,11 @@ class Store {
 			["sparks", sparks ? "on" : "off"],
 		];
 		const own = Object.fromEntries(all.filter(([name, value]) => value !== DEFAULTS[name]));
-		localStorage.setItem(KEY, JSON.stringify(own));
+		try {
+			localStorage.setItem(KEY, JSON.stringify(own));
+		} catch {
+			// Ignore storage quota or privacy-mode errors.
+		}
 		const query = new URLSearchParams(own).toString();
 		history.replaceState(
 			null,

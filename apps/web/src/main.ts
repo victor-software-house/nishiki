@@ -282,10 +282,10 @@ function showTab(tab: Tab, before?: Tab): void {
 		playground.open();
 	}
 	if (before === "stream") {
-		playingBefore = stream.reading?.playing === true;
+		playingBefore = stream.reading?.playing === true || stream.reading?.done === true;
 		stream.pause();
 	}
-	if (tab === "stream" && before && playingBefore && stream.reading?.done !== true) {
+	if (tab === "stream" && before && playingBefore) {
 		stream.play();
 	}
 	measure();
@@ -403,7 +403,12 @@ const install = $("#install");
 let copied = 0;
 install.addEventListener("click", () => {
 	void (async () => {
-		await navigator.clipboard.writeText("cargo add nishiki").catch(() => undefined);
+		try {
+			await navigator.clipboard.writeText("cargo add nishiki");
+		} catch {
+			write($(".sr", install), "Copy failed");
+			return;
+		}
 		install.dataset["on"] = "";
 		sound.done();
 		const at = $(".swap", install).getBoundingClientRect();

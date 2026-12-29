@@ -485,7 +485,6 @@ export function playgroundTab(
 				if (!restore()) {
 					load(sample);
 				}
-				paint();
 				return;
 			}
 			if (theme !== store.now.theme) {

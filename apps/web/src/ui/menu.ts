@@ -264,7 +264,19 @@ export function menu(trigger: HTMLElement, spec: MenuSpec): { readonly toggle: (
 				return;
 			}
 			if (event.key === "Tab") {
-				close(false);
+				if (!pop) {
+					close(false);
+					return;
+				}
+				const focusables = [
+					...pop.querySelectorAll<HTMLElement>(
+						'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+					),
+				];
+				const edge = event.shiftKey ? focusables[0] : focusables.at(-1);
+				if (focusables.length === 0 || document.activeElement === edge) {
+					close(false);
+				}
 				return;
 			}
 			if (isElement(event.target) && event.target.closest("[data-own-keys]")) {
@@ -334,6 +346,7 @@ export function menu(trigger: HTMLElement, spec: MenuSpec): { readonly toggle: (
 			() =>
 				setTimeout(() => {
 					pressing = false;
+					handled = false;
 				}),
 			{ once: true },
 		);

@@ -253,9 +253,9 @@ export function streamTab(stream: Stream): void {
 		const share = r.ms / r.totalMs;
 		timeline.style.setProperty("--played", share.toFixed(5));
 		const running = r.playing && !r.done;
-		if (running !== playing || play.dataset["set"] === undefined || play.dataset["set"] === "") {
+		if (running !== playing || play.dataset["set"] === undefined) {
 			playing = running;
-			play.dataset["set"] = "";
+			play.dataset["set"] = "1";
 			play.toggleAttribute("data-on", running || (dragging && resume));
 			play.setAttribute("aria-label", running ? "Pause" : "Play");
 			play.title = running ? "Pause (Space)" : "Play (Space)";
@@ -283,12 +283,18 @@ export function streamTab(stream: Stream): void {
 			);
 		}
 
+		const roundedMs = Math.round(r.ms / 1000);
+		if (
+			timeline.getAttribute("aria-valuenow") !== String(roundedMs) ||
+			timeline.getAttribute("aria-valuemax") !== String(Math.round(r.totalMs / 1000))
+		) {
+			timeline.setAttribute("aria-valuemax", String(Math.round(r.totalMs / 1000)));
+			timeline.setAttribute("aria-valuenow", String(roundedMs));
+			timeline.setAttribute("aria-valuetext", `${seconds(r.ms)} of ${seconds(r.totalMs)} seconds`);
+		}
 		const clock = performance.now();
 		if (clock - meteredAt > 500 && running) {
 			meteredAt = clock;
-			timeline.setAttribute("aria-valuemax", String(Math.round(r.totalMs / 1000)));
-			timeline.setAttribute("aria-valuenow", String(Math.round(r.ms / 1000)));
-			timeline.setAttribute("aria-valuetext", `${seconds(r.ms)} of ${seconds(r.totalMs)} seconds`);
 			if (!meter.firstChild) {
 				meter.append(
 					h("span", {

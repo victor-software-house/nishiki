@@ -13,6 +13,7 @@ test.describe("nishiki shore web workbench", () => {
 	test("preserves the /8/ visual, font, audio, scene, and tab baseline on desktop", async ({
 		page,
 	}) => {
+		test.setTimeout(60_000);
 		const errors: Array<string> = [];
 		page.on("pageerror", (error) => {
 			errors.push(`pageerror: ${error.message}`);

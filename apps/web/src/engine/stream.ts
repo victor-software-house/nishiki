@@ -125,21 +125,41 @@ export class Stream {
 			this.began = resolve;
 		});
 		this.ready = new Promise((resolve, reject) => {
-			this.opener.onerror = (event) => reject(new Error(event.message));
+			let settled = false;
+			this.opener.onerror = (event) => {
+				if (!settled) {
+					settled = true;
+					reject(new Error(event.message));
+				}
+			};
 			this.opener.onmessage = ({ data }: MessageEvent<FromOpener>) => {
 				if (data.kind === "error") {
-					reject(new Error(data.message));
+					if (!settled) {
+						settled = true;
+						reject(new Error(data.message));
+					} else {
+						this.began();
+					}
 				} else if (data.kind === "document") {
 					this.show(data);
 				} else {
 					void Promise.all([
 						Nishiki.from(data.module),
 						document.fonts.load('400 14px "Fira Code"'),
-					]).then(([nishiki]) => {
-						this.player = new Player(nishiki);
-						this.open();
-						resolve({ catalog: data.catalog, nishiki });
-					}, reject);
+					]).then(
+						([nishiki]) => {
+							this.player = new Player(nishiki);
+							this.open();
+							settled = true;
+							resolve({ catalog: data.catalog, nishiki });
+						},
+						(error: unknown) => {
+							if (!settled) {
+								settled = true;
+								reject(error instanceof Error ? error : new Error(String(error)));
+							}
+						},
+					);
 				}
 			};
 		});
