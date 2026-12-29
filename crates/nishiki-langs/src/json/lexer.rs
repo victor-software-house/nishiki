@@ -2,14 +2,14 @@
 
 use memchr::{memchr2, memmem};
 
-use super::Dialect;
-use super::scope::S;
-use super::state::Rule;
-use crate::classes::{digit_width, is_ascii_space, space_width, word_before, word_width};
-use crate::emit::Emitter;
-use crate::language::{Context, Halt};
-use crate::limits::{Finished, Limit, Steps};
-use crate::utf8::char_at;
+use super::{Dialect, scope::S, state::Rule};
+use crate::{
+    classes::{digit_width, is_ascii_space, space_width, word_before, word_width},
+    emit::Emitter,
+    language::{Context, Halt},
+    limits::{Finished, Limit, Steps},
+    utf8::char_at,
+};
 
 /// Lexes one line.
 /// `pos` is the end of the last token.
@@ -194,18 +194,18 @@ impl<'a, H: Mode<'a>> Lexer<'a, H> {
             };
             if let Some(halt) = halt {
                 self.mode.halt(halt - halts.start);
-                return None;
+                None
+            } else {
+                Some(next)
             }
-            return Some(next);
-        }
-        if let Some(end) = self.value(p, b) {
-            return Some(end);
-        }
-        if halts.after.is_some_and(|after| after.holds(halts.line, at)) {
+        } else if let Some(end) = self.value(p, b) {
+            Some(end)
+        } else if halts.after.is_some_and(|after| after.holds(halts.line, at)) {
             self.mode.halt(p);
-            return None;
+            None
+        } else {
+            Some(p + self.width_at(p))
         }
-        Some(p + self.width_at(p))
     }
 
     // Bytes.
@@ -272,24 +272,23 @@ impl<'a, H: Mode<'a>> Lexer<'a, H> {
     /// a depth or node limit applies.
     fn quoted(&mut self, p: usize, rule: Rule, open_leaf: S, close_leaf: S) -> usize {
         let open = usize::try_from(self.em.frame.depth.saturating_sub(1)).unwrap_or(usize::MAX);
-        if self.em.limits.depth_reached(open) {
-            return self.begin(p, p + 1, rule, open_leaf);
-        }
         let body = p + 1;
-        let Some(offset) = memchr2(b'"', b'\\', self.s.get(body..).unwrap_or_default()) else {
+        let fast = (!self.em.limits.depth_reached(open))
+            .then(|| memchr2(b'"', b'\\', self.s.get(body..).unwrap_or_default()))
+            .flatten()
+            .filter(|&offset| self.at(body + offset) == b'"')
+            .and_then(|offset| {
+                let mut inner = Some(self.em.frame.stack);
+                for &scope in rule.scopes() {
+                    inner = inner
+                        .and_then(|stack| self.em.arena.child(stack, scope.scope(self.dialect)));
+                }
+                inner.map(|inner| (offset, inner))
+            });
+        let Some((offset, inner)) = fast else {
             return self.begin(p, body, rule, open_leaf);
         };
         let q = body + offset;
-        if self.at(q) != b'"' {
-            return self.begin(p, body, rule, open_leaf);
-        }
-        let mut inner = Some(self.em.frame.stack);
-        for &scope in rule.scopes() {
-            inner = inner.and_then(|stack| self.em.arena.child(stack, scope.scope(self.dialect)));
-        }
-        let Some(inner) = inner else {
-            return self.begin(p, body, rule, open_leaf);
-        };
         self.gap(p);
         self.em.tok_from(body, inner, open_leaf.scope(self.dialect));
         self.em.push_token(q, inner);
@@ -359,18 +358,17 @@ impl<'a, H: Mode<'a>> Lexer<'a, H> {
     }
 
     fn in_array(&mut self, p: usize, b: u8) -> usize {
-        if b == b']' {
-            return self.finish(p, p + 1, S::PunctArrayEnd);
+        match b {
+            b']' => self.finish(p, p + 1, S::PunctArrayEnd),
+            b',' => {
+                self.gap(p);
+                self.tok(p + 1, &[S::PunctArraySep]);
+                p + 1
+            }
+            _ => self
+                .value(p, b)
+                .unwrap_or_else(|| self.invalid(p, S::InvalidArraySep)),
         }
-        if let Some(end) = self.value(p, b) {
-            return end;
-        }
-        if b == b',' {
-            self.gap(p);
-            self.tok(p + 1, &[S::PunctArraySep]);
-            return p + 1;
-        }
-        self.invalid(p, S::InvalidArraySep)
     }
 
     fn in_object(&mut self, p: usize, b: u8) -> usize {
@@ -500,20 +498,23 @@ impl<'a, H: Mode<'a>> Lexer<'a, H> {
         self.steps.spend(offset);
         if self.at(q) == b'"' {
             let leaf = if self.top() == Rule::Key { S::PunctKeyEnd } else { S::PunctStrEnd };
-            return self.finish(q, q + 1, leaf);
+            self.finish(q, q + 1, leaf)
+        } else {
+            let escape = match self.at(q + 1) {
+                b'"' | b'/' | b'\\' | b'b' | b'f' | b'n' | b'r' | b't' => Some((2, S::Escape)),
+                b'u' if (2..6).all(|k| self.at(q + k).is_ascii_hexdigit()) => Some((6, S::Escape)),
+                _ if q + 1 < self.s.len() => Some((1 + self.width_at(q + 1), S::InvalidEscape)),
+                _ => None,
+            };
+            match escape {
+                Some((len, scope)) => {
+                    self.gap(q);
+                    self.tok(q + len, &[scope]);
+                    q + len
+                }
+                None => self.s.len(),
+            }
         }
-        let escape = match self.at(q + 1) {
-            b'"' | b'/' | b'\\' | b'b' | b'f' | b'n' | b'r' | b't' => Some((2, S::Escape)),
-            b'u' if (2..6).all(|k| self.at(q + k).is_ascii_hexdigit()) => Some((6, S::Escape)),
-            _ if q + 1 < self.s.len() => Some((1 + self.width_at(q + 1), S::InvalidEscape)),
-            _ => None,
-        };
-        let Some((len, scope)) = escape else {
-            return self.s.len();
-        };
-        self.gap(q);
-        self.tok(q + len, &[scope]);
-        q + len
     }
 
     /// Takes the text of a block comment up to its `*/`.

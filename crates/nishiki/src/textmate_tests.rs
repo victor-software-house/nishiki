@@ -22,25 +22,28 @@ mod parallel;
 mod shiki;
 mod table;
 
-use std::collections::BTreeSet;
-use std::fs;
-use std::path::{Path, PathBuf};
-use std::sync::{Mutex, OnceLock, PoisonError};
+use std::{
+    collections::BTreeSet,
+    fs,
+    path::{Path, PathBuf},
+    sync::{Mutex, OnceLock, PoisonError},
+};
 
 use nishiki_core::__internal::arena::{Arena, ROOT};
 use nishiki_langs::__internal::{HAND_OFF_TARGETS, TABLES};
-use nishiki_textmate::__internal::compile::link::link;
-use nishiki_textmate::__internal::compile::{UnlinkedGrammar, compile};
-use nishiki_textmate::__internal::regex::{
-    Context, Programs, Regex, Scratch as RegexScratch, Sketch,
+use nishiki_textmate::__internal::{
+    compile::{UnlinkedGrammar, compile, link::link},
+    regex::{Context, Programs, Regex, Scratch as RegexScratch, Sketch},
+    table::Grammar,
+    tokenizer::{self, Scratch, Text},
 };
-use nishiki_textmate::__internal::table::Grammar;
-use nishiki_textmate::__internal::tokenizer::{self, Scratch, Text};
 use serde_json::Value;
 
-use self::comparison::compare;
-use self::fences::{Embedding, unknown_fences};
-use self::table::Table;
+use self::{
+    comparison::compare,
+    fences::{Embedding, unknown_fences},
+    table::Table,
+};
 use crate::{HandOff, Highlighter, Language, Limits, LineReport};
 
 /// The tables the engine's tests run, one cell per table name.

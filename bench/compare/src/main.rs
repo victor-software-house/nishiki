@@ -25,14 +25,18 @@ mod ferriki;
 mod giallo;
 mod irosashi;
 
-use std::path::{Path, PathBuf};
-use std::process::{Command, ExitCode};
-use std::time::{Duration, Instant};
-use std::{env, fs};
+use std::{
+    env, fs,
+    path::{Path, PathBuf},
+    process::{Command, ExitCode},
+    time::{Duration, Instant},
+};
 
 use nishiki::{Highlighter, Language, State};
-use nishiki_bench::report::{Align, table_head};
-use nishiki_bench::{Document, Tier, corpus};
+use nishiki_bench::{
+    Document, Tier, corpus,
+    report::{Align, table_head},
+};
 
 use crate::engines::{Colours, NAMES, lines, pierre_theme, setup};
 

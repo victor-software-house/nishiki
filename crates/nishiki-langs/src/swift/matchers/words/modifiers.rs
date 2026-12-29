@@ -1,8 +1,7 @@
 //! Matchers for Swift declaration, accessibility, ownership, and accessor
 //! keywords.
 
-use crate::rules::Chars;
-use crate::swift::engine::Lexer;
+use crate::{rules::Chars, swift::engine::Lexer};
 
 /// The plain words of `KeywordsAt16`'s third alternative.
 const KEYWORDS_AT_16: &[&[u8]] = &[

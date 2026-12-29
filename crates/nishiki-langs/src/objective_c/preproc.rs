@@ -7,8 +7,10 @@
 use memchr::memchr;
 
 use super::engine::ObjcMemory;
-use crate::rules::{Chars, Grammar, Lexer};
-use crate::{bytes, classes};
+use crate::{
+    bytes, classes,
+    rules::{Chars, Grammar, Lexer},
+};
 
 /// The words `if(?:n?def)?` accepts before `\b`.
 pub(super) const IF_WORDS: &[&[u8]] = &[b"if", b"ifdef", b"ifndef"];
@@ -73,17 +75,10 @@ where
     /// `0*1` or `0`: where the `#` stands and where the number starts and
     /// ends.
     pub(super) fn interface_if(&self, p: usize, truth: Truth) -> Option<(usize, usize, usize)> {
-        if p != 0 {
-            return None;
-        }
-        let hash = self.blank_end(0);
-        if !self.starts(hash, b"#if") {
-            return None;
-        }
-        let digits = self.space_end(hash + 3);
-        if digits == hash + 3 {
-            return None;
-        }
+        let hash = (p == 0)
+            .then(|| self.blank_end(0))
+            .filter(|&hash| self.starts(hash, b"#if"))?;
+        let digits = Some(self.space_end(hash + 3)).filter(|&digits| digits > hash + 3)?;
         let end = match truth {
             Truth::One => {
                 let ones = self.skip(digits, |b| b == b'0');
@@ -203,25 +198,14 @@ where
     /// With [`MarkGroups::Nested`], C's `^\s*(((#)\s*pragma\s+mark)\s+(.*))`,
     /// whose groups nest one more level and give `#` a group of its own.
     pub(super) fn pragma_mark(&mut self, p: usize, groups: MarkGroups) -> Option<usize> {
-        if p != 0 {
-            return None;
-        }
-        let hash = self.blank_end(0);
-        if self.at(hash) != b'#' {
-            return None;
-        }
-        let pragma = self.blank_end(hash + 1);
-        if !self.starts(pragma, b"pragma") {
-            return None;
-        }
-        let mark = self.space_end(pragma + 6);
-        if mark == pragma + 6 || !self.starts(mark, b"mark") {
-            return None;
-        }
-        let rest = self.space_end(mark + 4);
-        if rest == mark + 4 {
-            return None;
-        }
+        let hash = (p == 0)
+            .then(|| self.blank_end(0))
+            .filter(|&hash| self.at(hash) == b'#')?;
+        let pragma =
+            Some(self.blank_end(hash + 1)).filter(|&pragma| self.starts(pragma, b"pragma"))?;
+        let mark = Some(self.space_end(pragma + 6))
+            .filter(|&mark| mark > pragma + 6 && self.starts(mark, b"mark"))?;
+        let rest = Some(self.space_end(mark + 4)).filter(|&rest| rest > mark + 4)?;
         let text_end = rest.max(self.lim());
         self.capture(1, hash, text_end);
         if groups == MarkGroups::Nested {
@@ -246,11 +230,11 @@ where
         let mut q = self.blank_end(end);
         q = self.skip(q, |b| b == b'(');
         q = self.blank_end(q);
-        if self.keyword(q, b"defined").is_some() {
-            return None;
-        }
         let first = self.at(q);
-        if !(first == b'$' || first == b'_' || first.is_ascii_alphabetic()) || q >= self.lim() {
+        if self.keyword(q, b"defined").is_some()
+            || !(first == b'$' || first == b'_' || first.is_ascii_alphabetic())
+            || q >= self.lim()
+        {
             return None;
         }
         let mut i = q + 1;

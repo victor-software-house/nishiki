@@ -1,9 +1,10 @@
 //! Matchers for Mermaid Gantt, pie and user-journey diagrams.
 
-use super::super::super::engine::Lexer;
-use super::super::is_text;
-use crate::classes::{is_digit, is_space, is_word};
-use crate::rules::Chars;
+use crate::{
+    classes::{is_digit, is_space, is_word},
+    mermaid::{engine::Lexer, matchers::is_text},
+    rules::Chars,
+};
 
 /// What separates a title's keyword from its text.
 #[derive(Clone, Copy, Debug)]

@@ -1,11 +1,11 @@
 //! Selectors: the rule that finds them, their parts, attribute selectors and
 //! pseudo-classes.
 
-use super::super::ahead::Find;
-use super::super::engine::CssLike;
-use super::super::words::List;
 use super::chars::{Letters, Words};
-use crate::rules::{Chars, Lexer};
+use crate::{
+    css::{ahead::Find, engine::CssLike, words::List},
+    rules::{Chars, Lexer},
+};
 
 /// The characters that end a name in a selector: `[#\&)+,.:>\[{|~\s]`.
 fn selector_stop(b: u8) -> bool {
@@ -88,24 +88,27 @@ impl<G: CssLike> Lexer<'_, G> {
         let Some(&b) = self.s.get(p) else {
             return false;
         };
-        if matches!(b, b'&' | b'*' | b'+' | b'>' | b'[' | b'|' | b'~')
-            || b.is_ascii_alphabetic()
-            || b >= 0x80
-        {
-            return true;
+        match b {
+            b'&'
+            | b'*'
+            | b'+'
+            | b'>'
+            | b'['
+            | b'|'
+            | b'~'
+            | b'A'..=b'Z'
+            | b'a'..=b'z'
+            | 0x80..=0xff => true,
+            b'\\' => self.escape_end(p).is_some(),
+            b'#' | b'.' => {
+                (self.wordish_at(p + 1) && self.at(p + 1) != 0) || self.escape_end(p + 1).is_some()
+            }
+            b':' => {
+                let next = if self.at(p + 1) == b':' { p + 2 } else { p + 1 };
+                self.letters_ci(next, Letters::Dashed) > next
+            }
+            _ => false,
         }
-        if b == b'\\' {
-            return self.escape_end(p).is_some();
-        }
-        if b == b'#' || b == b'.' {
-            return self.wordish_at(p + 1) && self.at(p + 1) != 0
-                || self.escape_end(p + 1).is_some();
-        }
-        if b == b':' {
-            let next = if self.at(p + 1) == b':' { p + 2 } else { p + 1 };
-            return self.letters_ci(next, Letters::Dashed) > next;
-        }
-        false
     }
 
     /// The negative lookahead `(?![-\w]*:+\s|[^{]*;|[^{]*}|[^:]+(::):+)` at
@@ -463,10 +466,10 @@ impl<G: CssLike> Lexer<'_, G> {
     /// The custom element
     /// `(?<![-@\w])(?=[a-z]\w*-)(?:(?![A-Z])[-\w])+(?![-(\w])`.
     pub(in crate::css) fn selector_innards_at15(&self, p: usize) -> Option<usize> {
-        if self.wordish_before(p) || self.char_before(p) == Some('@') {
-            return None;
-        }
-        if !self.s.get(p).is_some_and(u8::is_ascii_lowercase) {
+        let starts = !self.wordish_before(p)
+            && self.char_before(p) != Some('@')
+            && self.s.get(p).is_some_and(u8::is_ascii_lowercase);
+        if !starts {
             return None;
         }
         let word = self.word_run(p + 1);

@@ -1,10 +1,8 @@
 //! Word-table lookup, short alternations, function heads and out-of-line
 //! matchers shared across Less rules.
 
-use super::super::engine::Lexer;
 use super::chars::{Class, Escape};
-use crate::case_fold;
-use crate::rules::Chars;
+use crate::{case_fold, less::engine::Lexer, rules::Chars};
 
 /// The longest word of any table in `words`, in bytes;
 /// `codegen/src/words/less.rs` fails on a longer one.

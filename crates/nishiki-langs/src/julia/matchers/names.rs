@@ -2,11 +2,12 @@
 
 use memchr::memchr;
 
-use super::super::chars::is_macro_operator;
-use super::super::engine::Lexer;
 use super::operators::ends_operand;
-use crate::classes::is_space;
-use crate::rules::Chars;
+use crate::{
+    classes::is_space,
+    julia::{chars::is_macro_operator, engine::Lexer},
+    rules::Chars,
+};
 
 /// The words of `keyword.control`.
 /// `else` comes before `elseif`, which the `\b` after it lets through.
@@ -120,16 +121,16 @@ impl Lexer<'_> {
             return None;
         }
         if self.at(p + 1) == b'.' {
-            return Some(p + 2);
+            Some(p + 2)
+        } else if let Some(end) = self.ident(p + 1) {
+            Some(end)
+        } else {
+            let mut q = p + 1;
+            while let Some(end) = self.class_char(q, is_macro_operator) {
+                q = end;
+            }
+            (q > p + 1).then_some(q)
         }
-        if let Some(end) = self.ident(p + 1) {
-            return Some(end);
-        }
-        let mut q = p + 1;
-        while let Some(end) = self.class_char(q, is_macro_operator) {
-            q = end;
-        }
-        (q > p + 1).then_some(q)
     }
 
     /// A function defined by assignment, such as `f(x) = x`.
@@ -324,17 +325,14 @@ impl Lexer<'_> {
     pub(super) fn type_decl(&mut self, p: usize) -> Option<usize> {
         let keyword = self.lit(p, b"!:_")?;
         let keyword_end = self.first_word_unbounded(keyword, DECLARED)?;
-        let start = self.space_end(keyword_end);
-        if start == keyword_end {
-            return None;
-        }
+        let start = Some(self.space_end(keyword_end)).filter(|&s| s > keyword_end)?;
         let name = self.ident(start)?;
         self.capture(1, start, name);
         let op = self.space_end(name);
-        let Some(after_op) = self.lit(op, b"<:") else {
-            return Some(name);
-        };
-        let Some(supertype) = self.ident(self.space_end(after_op)) else {
+        let Some((after_op, supertype)) = self
+            .lit(op, b"<:")
+            .and_then(|after_op| self.ident(self.space_end(after_op)).map(|s| (after_op, s)))
+        else {
             return Some(name);
         };
         let end = match self.at(supertype) {

@@ -1,14 +1,18 @@
 //! HAML on the shared rule engine ([`rules`]): the grammar's types, and
 //! where an embedded language hands the line back.
 
-use super::grammar::{Nested, Pattern, Rule};
-use super::matchers::halts;
-use super::scope::S;
-use crate::arena::Arena;
-use crate::language::Halt;
+use super::{
+    grammar::{Nested, Pattern, Rule},
+    matchers::halts,
+    scope::S,
+};
 pub(crate) use crate::rules::embedded;
-use crate::rules::{self, Act, Captures, CarriedState, EndText, Grammar, ScopeName, table_scan};
-use crate::scope::{Scope, Scopes};
+use crate::{
+    arena::Arena,
+    language::Halt,
+    rules::{self, Act, Captures, CarriedState, EndText, Grammar, ScopeName, table_scan},
+    scope::{Scope, Scopes},
+};
 
 /// The HAML lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Haml>;

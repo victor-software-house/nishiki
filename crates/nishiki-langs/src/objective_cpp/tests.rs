@@ -1,6 +1,10 @@
-use crate::Language;
-use crate::test_support::leaves::{LeafRow, leaf_in, merge_by_leaf};
-use crate::test_support::rows;
+use crate::{
+    Language,
+    test_support::{
+        leaves::{LeafRow, leaf_in, merge_by_leaf},
+        rows,
+    },
+};
 
 fn lex(line: &str) -> LeafRow {
     merge_by_leaf(rows::lex(Language::ObjectiveCpp, line)).remove(0)
@@ -57,9 +61,10 @@ fn a_bracket_after_a_namespace_keeps_the_literal_name() {
 
 #[cfg(feature = "json")]
 mod probe {
-    use crate::objective_cpp::engine::ObjectiveCpp;
-    use crate::objective_cpp::grammar::Rx;
-    use crate::test_support::probe::{answer_cases, lexer};
+    use crate::{
+        objective_cpp::{engine::ObjectiveCpp, grammar::Rx},
+        test_support::probe::{answer_cases, lexer},
+    };
 
     /// Answers the cases of `oracle/onig.ts` with Objective-C++'s own
     /// matchers (see [`answer_cases`]).

@@ -3,9 +3,11 @@
 
 use std::iter;
 
-use super::super::folds::NEXT;
-use super::fold::{class_folds, orbit};
-use super::{Class, Member, Node, Polarity, Property};
+use super::{
+    Class, Member, Node, Polarity, Property,
+    fold::{class_folds, orbit},
+};
+use crate::regex::folds::NEXT;
 
 impl Member {
     /// The item's members below 128, one bit per code point.
@@ -64,7 +66,7 @@ impl Class {
     }
 
     /// The class's members when it is one union of ranges, not negated.
-    pub(in super::super) fn ranges(&self) -> Option<&[Member]> {
+    pub(in crate::regex) fn ranges(&self) -> Option<&[Member]> {
         match self.unions.as_slice() {
             [union]
                 if !self.negated && union.iter().all(|item| matches!(item, Member::Range(..))) =>
@@ -82,7 +84,7 @@ impl Class {
     /// as Oniguruma does.
     /// For example, `(?i)[\w]x` takes `ssx` from its start.
     /// `(?i)[a-z]x` matches one character later.
-    pub(in super::super) fn insensitive_node(self) -> Node {
+    pub(in crate::regex) fn insensitive_node(self) -> Node {
         class_folds(self.insensitive(), |_| true)
     }
 

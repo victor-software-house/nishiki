@@ -14,8 +14,7 @@ mod scan;
 
 use std::cell::{Cell, RefCell};
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{rules::Chars, swift::engine::Lexer};
 
 /// A scan for the first position at or after `from` that satisfies a test:
 /// `(key, from, found)`.

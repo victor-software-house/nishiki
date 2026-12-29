@@ -3,9 +3,11 @@
 
 use memchr::memchr;
 
-use super::super::engine::Lexer;
-use crate::classes::{is_connector, is_digit, is_letter, is_letter_number, is_nonenclosing_mark};
-use crate::rules::Chars;
+use crate::{
+    classes::{is_connector, is_digit, is_letter, is_letter_number, is_nonenclosing_mark},
+    r::engine::Lexer,
+    rules::Chars,
+};
 
 /// The control keywords after `\\`, in the grammar's order:
 /// `(?:\\|function|if|else|in|break|next|repeat|for|while)\b`.

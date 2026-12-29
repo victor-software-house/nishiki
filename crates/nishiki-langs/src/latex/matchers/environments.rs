@@ -4,10 +4,11 @@ use std::str;
 
 use memchr::{memchr, memrchr};
 
-use super::super::engine::{self, Lexer};
-use crate::classes::is_alpha;
-use crate::latex::engine::Star;
-use crate::rules::Chars;
+use crate::{
+    classes::is_alpha,
+    latex::engine::{self, Lexer, Star},
+    rules::Chars,
+};
 
 /// The math environments `AllBalancedEnvAt0` names, other than the
 /// `matrix` and `NiceMatrix` families.

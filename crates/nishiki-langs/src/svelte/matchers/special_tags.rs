@@ -1,9 +1,11 @@
 //! Svelte template block and special-tag matchers (`{#if}`, `{#each}`,
 //! `{#await}`, `{#snippet}`, `{@const}` and `{@debug}`).
 
-use crate::classes::{is_alnum, is_alpha};
-use crate::rules::Chars;
-use crate::svelte::engine::Lexer;
+use crate::{
+    classes::{is_alnum, is_alpha},
+    rules::Chars,
+    svelte::engine::Lexer,
+};
 
 /// The words before `\G` that pick the first mode, which embeds TypeScript:
 /// `(?<=(if|key|then|catch|html|render).*?)\G`.

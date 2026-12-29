@@ -4,20 +4,21 @@
 //! bundles under `crates/nishiki-grammars/src/data/` plus
 //! `crates/nishiki-grammars/src/grammars.rs`.
 
-use std::collections::{BTreeMap, BTreeSet};
-use std::fs;
-use std::path::Path;
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fs,
+    path::Path,
+};
 
 use askama::Template;
 use nishiki_textmate::Grammar;
 
 mod lz;
 
-use crate::emit::template::render_template;
-use crate::error::Error;
-use crate::format::fmt_usize_sep;
-use crate::header::header;
-use crate::{BinaryFile, File};
+use crate::{
+    BinaryFile, File, emit::template::render_template, error::Error, format::fmt_usize_sep,
+    header::header,
+};
 
 const INPUT: &str = "oracle/facts/shiki-grammars.bin";
 const OUTPUT_RS: &str = "crates/nishiki-grammars/src/grammars.rs";
@@ -76,35 +77,40 @@ pub(crate) fn files(root: &Path) -> Result<(Vec<File>, Vec<BinaryFile>), Error> 
 
     let mut entries = Vec::with_capacity(grammars.len());
     for (idx, grammar) in grammars.iter().enumerate() {
-        let id = u16::try_from(idx)
-            .map_err(|err| Error::Shape(format!("{INPUT}: grammar id overflow: {err}")))?;
-        let compiled = Grammar::from_json(&grammar.json).map_err(|err| {
-            Error::Shape(format!(
-                "{INPUT}: compile grammar `{}`: {err}",
-                grammar.name
-            ))
+        let id = u16::try_from(idx).map_err(|source| Error::IntOverflow {
+            context: INPUT.to_owned(),
+            what: "grammar id overflow",
+            source,
         })?;
+        let compiled =
+            Grammar::from_json(&grammar.json).map_err(|source| Error::CompileGrammar {
+                input: INPUT,
+                name: grammar.name.clone(),
+                source,
+            })?;
         let compiled_bytes = compiled.to_bytes();
         let compressed = lz::compress(&compiled_bytes);
-        let roundtrip = lz::decompress(&compressed).ok_or_else(|| {
-            Error::Shape(format!(
-                "{INPUT}: LZ roundtrip decode failed for `{}`",
-                grammar.name
-            ))
+        let roundtrip = lz::decompress(&compressed).ok_or_else(|| Error::FactEntry {
+            path: INPUT.to_owned(),
+            key: grammar.name.clone(),
+            detail: "LZ roundtrip decode failed",
         })?;
         if roundtrip != compiled_bytes {
-            return Err(Error::Shape(format!(
-                "{INPUT}: LZ roundtrip mismatch for `{}`",
-                grammar.name
-            )));
+            return Err(Error::FactEntry {
+                path: INPUT.to_owned(),
+                key: grammar.name.clone(),
+                detail: "LZ roundtrip mismatch",
+            });
         }
         let bucket = match users[idx].len() {
             1 => users[idx].iter().next().copied().unwrap_or("shared"),
             _ => "shared",
         };
-        let buf = bundles
-            .get_mut(bucket)
-            .ok_or_else(|| Error::Shape(format!("{INPUT}: missing bundle `{bucket}`")))?;
+        let buf = bundles.get_mut(bucket).ok_or_else(|| Error::FactEntry {
+            path: INPUT.to_owned(),
+            key: bucket.to_owned(),
+            detail: "missing bundle",
+        })?;
         let start = buf.len();
         buf.extend_from_slice(&compressed);
         let end = buf.len();
@@ -140,17 +146,18 @@ fn collect_group_users(
     let mut users: Vec<BTreeSet<&str>> = vec![BTreeSet::new(); grammar_count];
     for lang in langs {
         if !GROUPS.contains(&lang.group.as_str()) {
-            return Err(Error::Shape(format!(
-                "{INPUT}: unknown feature group `{}` for `{}`",
-                lang.group, lang.id
-            )));
+            return Err(Error::GrammarShape {
+                language: lang.id.clone(),
+                subject: lang.group.clone(),
+                detail: "unknown feature group",
+            });
         }
         for &dep in &lang.deps {
-            let slot = users.get_mut(dep).ok_or_else(|| {
-                Error::Shape(format!(
-                    "{INPUT}: dep index {dep} out of range for `{}`",
-                    lang.id
-                ))
+            let slot = users.get_mut(dep).ok_or_else(|| Error::BoundsExceeded {
+                context: lang.id.clone(),
+                what: "dep index out of range",
+                actual: dep,
+                limit: grammar_count,
             })?;
             slot.insert(lang.group.as_str());
         }
@@ -276,10 +283,17 @@ fn render_grammars_rs(langs: &[FactLang], entries: &[PackedEntry]) -> Result<Str
 
 fn parse_facts(raw: &[u8]) -> Result<(Vec<FactLang>, Vec<FactGrammar>), Error> {
     if raw.get(..MAGIC.len()) != Some(MAGIC.as_slice()) {
-        return Err(Error::Shape(format!("{INPUT}: bad magic header")));
+        return Err(Error::FactShape {
+            path: INPUT.to_owned(),
+            detail: "bad magic header",
+        });
     }
-    let plain = lz::decompress(raw.get(MAGIC.len()..).unwrap_or_default())
-        .ok_or_else(|| Error::Shape(format!("{INPUT}: corrupt LZ payload")))?;
+    let plain = lz::decompress(raw.get(MAGIC.len()..).unwrap_or_default()).ok_or_else(|| {
+        Error::FactShape {
+            path: INPUT.to_owned(),
+            detail: "corrupt LZ payload",
+        }
+    })?;
     let mut reader = FactReader {
         bytes: &plain,
         pos: 0,
@@ -311,7 +325,10 @@ fn parse_facts(raw: &[u8]) -> Result<(Vec<FactLang>, Vec<FactGrammar>), Error> {
         grammars.push(FactGrammar { name, scope, json });
     }
     if reader.pos != plain.len() {
-        return Err(Error::Shape(format!("{INPUT}: trailing bytes")));
+        return Err(Error::FactShape {
+            path: INPUT.to_owned(),
+            detail: "trailing bytes",
+        });
     }
     Ok((langs, grammars))
 }
@@ -323,35 +340,47 @@ struct FactReader<'a> {
 
 impl FactReader<'_> {
     fn u32(&mut self) -> Result<u32, Error> {
-        let end = self
-            .pos
-            .checked_add(4)
-            .ok_or_else(|| Error::Shape(format!("{INPUT}: offset overflow")))?;
+        let end = self.pos.checked_add(4).ok_or_else(|| Error::FactShape {
+            path: INPUT.to_owned(),
+            detail: "offset overflow",
+        })?;
         let slice = self
             .bytes
             .get(self.pos..end)
-            .ok_or_else(|| Error::Shape(format!("{INPUT}: unexpected EOF reading u32")))?;
+            .ok_or_else(|| Error::FactShape {
+                path: INPUT.to_owned(),
+                detail: "unexpected EOF reading u32",
+            })?;
         self.pos = end;
         Ok(u32::from_le_bytes([slice[0], slice[1], slice[2], slice[3]]))
     }
 
     fn usize(&mut self) -> Result<usize, Error> {
-        usize::try_from(self.u32()?)
-            .map_err(|err| Error::Shape(format!("{INPUT}: integer overflow: {err}")))
+        usize::try_from(self.u32()?).map_err(|source| Error::IntOverflow {
+            context: INPUT.to_owned(),
+            what: "integer overflow",
+            source,
+        })
     }
 
     fn string(&mut self) -> Result<String, Error> {
         let len = self.usize()?;
-        let end = self
-            .pos
-            .checked_add(len)
-            .ok_or_else(|| Error::Shape(format!("{INPUT}: string offset overflow")))?;
+        let end = self.pos.checked_add(len).ok_or_else(|| Error::FactShape {
+            path: INPUT.to_owned(),
+            detail: "string offset overflow",
+        })?;
         let slice = self
             .bytes
             .get(self.pos..end)
-            .ok_or_else(|| Error::Shape(format!("{INPUT}: unexpected EOF reading string")))?;
+            .ok_or_else(|| Error::FactShape {
+                path: INPUT.to_owned(),
+                detail: "unexpected EOF reading string",
+            })?;
         self.pos = end;
-        String::from_utf8(slice.to_vec())
-            .map_err(|err| Error::Shape(format!("{INPUT}: invalid UTF-8 string: {err}")))
+        String::from_utf8(slice.to_vec()).map_err(|source| Error::Utf8 {
+            context: INPUT.to_owned(),
+            field: "string".to_owned(),
+            source,
+        })
     }
 }

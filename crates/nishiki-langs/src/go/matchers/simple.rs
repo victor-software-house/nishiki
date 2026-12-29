@@ -1,9 +1,11 @@
 //! The short expressions: keywords, operators, punctuation, literals and
 //! the names the nested rules of captures use.
 
-use super::super::engine::Lexer;
-use crate::rules::{CachedRuns, Chars};
-use crate::word_set::WordSet;
+use crate::{
+    go::engine::Lexer,
+    rules::{CachedRuns, Chars},
+    word_set::WordSet,
+};
 
 /// The words of the grammar's `keywords` that stand for themselves.
 const CONTROL: &[&[u8]] = &[

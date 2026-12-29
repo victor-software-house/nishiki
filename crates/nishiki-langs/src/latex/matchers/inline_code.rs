@@ -2,9 +2,7 @@
 
 use memchr::{memchr, memchr2, memmem, memrchr};
 
-use super::super::engine::Lexer;
-use crate::classes::is_space;
-use crate::rules::Chars;
+use crate::{classes::is_space, latex::engine::Lexer, rules::Chars};
 
 /// What one code argument of an inline code command contains: a delimited
 /// body, or a braced one.

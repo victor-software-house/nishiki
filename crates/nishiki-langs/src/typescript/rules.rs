@@ -1,10 +1,12 @@
 //! The rules of each context, in the grammar's priority order.
 
-use super::Dialect;
-use super::declarations::{Binding, DeclarationKeyword, Pattern};
-use super::lexer::Lexer;
-use super::scope::S;
-use super::state::Rule;
+use super::{
+    Dialect,
+    declarations::{Binding, DeclarationKeyword, Pattern},
+    lexer::Lexer,
+    scope::S,
+    state::Rule,
+};
 
 /// The entry of TypeScript's grammar that a Svelte expression starts at.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -32,10 +34,7 @@ impl<const D: u8> Lexer<'_, D> {
             return Some(next);
         }
         let rule = self.top();
-        if let Some(next) = self.end(rule, p) {
-            return Some(next);
-        }
-        self.rules(rule, p)
+        self.end(rule, p).or_else(|| self.rules(rule, p))
     }
 
     #[expect(
@@ -352,17 +351,13 @@ impl<const D: u8> Lexer<'_, D> {
     }
 
     fn object_binding_property_rules(&mut self, p: usize) -> Option<usize> {
-        if let Some(r) = self.string(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.array_literal(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.numeric_literal(p) {
-            return Some(r);
-        }
-        let e = self.ident(p)?;
-        self.token_rule(p, e, S::VariableObjectProperty)
+        self.string(p)
+            .or_else(|| self.array_literal(p))
+            .or_else(|| self.numeric_literal(p))
+            .or_else(|| {
+                let e = self.ident(p)?;
+                self.token_rule(p, e, S::VariableObjectProperty)
+            })
     }
 
     fn indexer_mapped_rules(&mut self, p: usize) -> Option<usize> {

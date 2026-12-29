@@ -1,12 +1,14 @@
 //! Embedding entry points for a grammar whose rules hand text to another
 //! language.
 
-#[cfg(feature = "_halting-embedding")]
-use super::super::embed::Stop;
-use super::super::{CarriedState, Embedding, Grammar};
 use super::Lexer;
-use crate::arena::Arena;
-use crate::limits::Finished;
+#[cfg(feature = "_halting-embedding")]
+use crate::rules::embed::Stop;
+use crate::{
+    arena::Arena,
+    limits::Finished,
+    rules::{CarriedState, Embedding, Grammar},
+};
 
 /// Where an embedding line enters the rule engine.
 #[derive(Clone, Copy, Debug)]
@@ -140,7 +142,7 @@ impl<G: Grammar> Lexer<'_, G> {
                 anchored,
                 language,
                 state: top.carried,
-                base: top.content,
+                base: top.resolved.content,
                 parent: self
                     .frames
                     .len()

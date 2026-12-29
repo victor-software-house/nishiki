@@ -1,11 +1,12 @@
 //! Matchers for Swift call, subscript, closure, availability, and member
 //! expressions.
 
-use super::super::names::Ident;
 use super::is_platform;
-use crate::classes::{is_letter, is_mark, is_number};
-use crate::rules::Chars;
-use crate::swift::engine::Lexer;
+use crate::{
+    classes::{is_letter, is_mark, is_number},
+    rules::Chars,
+    swift::{engine::Lexer, matchers::names::Ident},
+};
 
 impl Lexer<'_> {
     /// The end of the `[^),\s]*` from `i`, kept for the run it ends.
@@ -105,18 +106,12 @@ impl Lexer<'_> {
         p: usize,
     ) -> Option<usize> {
         let start = self.spaces(p);
-        if !self.boundary(start) {
-            return None;
-        }
-        let e = self.word_end(start);
-        if !is_platform(self.text(start, e)) {
-            return None;
-        }
+        let e = self
+            .boundary(start)
+            .then(|| self.word_end(start))
+            .filter(|&e| is_platform(self.text(start, e)))?;
         let q = self.spaces(e);
-        if q == e {
-            return None;
-        }
-        let v = self.version_end(q)?;
+        let v = (q > e).then(|| self.version_end(q)).flatten()?;
         self.capture(1, start, e);
         self.capture(2, q, v);
         Some(v)

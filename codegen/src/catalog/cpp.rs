@@ -1,31 +1,35 @@
 //! Rust codegen for C++
 //! (`crates/nishiki-langs/src/cpp/{scope,grammar,types}.rs`).
 
-use std::collections::{BTreeMap, HashMap};
-use std::fmt::Write as _;
-use std::path::Path;
+use std::{
+    collections::{BTreeMap, HashMap},
+    fmt::Write as _,
+    path::Path,
+};
 
 use indoc::indoc;
-use nishiki::unstable::codegen::starts::BackrefStart;
-use nishiki::unstable::codegen::tables::{Act, Pattern, Rule, Tables};
+use nishiki::unstable::codegen::{
+    starts::BackrefStart,
+    tables::{Act, Pattern, Rule, Tables},
+};
 
 use super::{cpp_types, flatten_shipped};
-use crate::File;
-use crate::emit::simple::{
-    CaptureScan, ListLayout, ScopeRow, ScopeTemplate, max_capture_group, plain_captures,
-    render_scope_file, write_end_and_backref, write_pattern_slice_field,
-    write_rule_definition_method, write_simple_starts,
+use crate::{
+    File,
+    emit::{
+        After, OneBlank, build_arms, ordered_rule_ids,
+        simple::{
+            CaptureScan, ListLayout, ScopeRow, ScopeTemplate, max_capture_group, plain_captures,
+            render_scope_file, write_end_and_backref, write_pattern_slice_field,
+            write_rule_definition_method, write_simple_starts,
+        },
+        template::{ScImplTemplate, close_block, push_field, render_template, write_indented},
+        write_groups_assert_const, write_match_method, write_rule_codes_bits,
+    },
+    error::Error,
+    format::scope_ident_split,
+    languages::cpp::CPP,
 };
-use crate::emit::template::{
-    ScImplTemplate, close_block, push_field, render_template, write_indented,
-};
-use crate::emit::{
-    After, OneBlank, build_arms, ordered_rule_ids, write_groups_assert_const, write_match_method,
-    write_rule_codes_bits,
-};
-use crate::error::Error;
-use crate::format::scope_ident_split;
-use crate::languages::cpp::CPP;
 
 /// A C++ scope reference: either a fixed `S` variant or a dynamic `Sc::Group`.
 enum CppScope<'a> {

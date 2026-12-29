@@ -1,7 +1,6 @@
 //! The script line, the import directives, keywords and constants.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{dart::engine::Lexer, rules::Chars};
 
 /// The words of `keyword.control.catch-exception.dart`.
 pub(super) const EXCEPTIONS: &[&[u8]] =

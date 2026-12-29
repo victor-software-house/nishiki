@@ -14,8 +14,10 @@
 //! The [`halts`] are the same tests over the line's bytes alone, for the
 //! languages HAML embeds, which stop where they hold.
 
-use super::engine::{Filter, Lexer};
-use super::grammar::Pattern;
+use super::{
+    engine::{Filter, Lexer},
+    grammar::Pattern,
+};
 use crate::rules::Chars;
 
 pub(super) mod halts;

@@ -1,7 +1,7 @@
 //! Match scopes and capture-group actions for Markdown rules.
 
-use super::super::scope::S;
 use super::{End, List, Pattern};
+use crate::markdown::scope::S;
 
 /// The scope of a rule that matches text and opens no container.
 pub(crate) fn match_name(rule: Pattern) -> Option<S> {

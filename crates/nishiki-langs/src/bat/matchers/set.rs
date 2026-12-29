@@ -1,8 +1,7 @@
 //! The inside of a `set` command: assignments, `/a` arithmetic and `/p`
 //! prompts.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{bat::engine::Lexer, rules::Chars};
 
 impl Lexer<'_> {
     /// The end of the character at `i`, the line feed included, when one

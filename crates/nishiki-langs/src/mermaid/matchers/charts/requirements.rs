@@ -1,9 +1,10 @@
 //! Matchers for Mermaid mind map and requirement diagrams.
 
-use super::super::super::engine::Lexer;
-use super::super::is_text;
-use crate::classes::{is_space, is_word};
-use crate::rules::Chars;
+use crate::{
+    classes::{is_space, is_word},
+    mermaid::{engine::Lexer, matchers::is_text},
+    rules::Chars,
+};
 
 /// `low|medium|high`.
 pub(in crate::mermaid) const RISKS: &[&[u8]] = &[b"low", b"medium", b"high"];

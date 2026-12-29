@@ -3,9 +3,7 @@
 mod inline;
 mod tags;
 
-use super::lexer::Lexer;
-use super::scope::S;
-use super::state::Rule;
+use super::{lexer::Lexer, scope::S, state::Rule};
 use crate::classes;
 
 const TAG: S = S::StorageTypeClassJsdoc;
@@ -112,50 +110,33 @@ impl<const D: u8> Lexer<'_, D> {
                 }
             }
         }
-        if let Some(r) = self.doc_author(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.doc_borrows(p) {
-            return Some(r);
-        }
-        if let Some(e) = self.tag_end(p, "example") {
-            let j = self.ws(e);
-            if j > e && !self.full() {
-                self.doc_tag_tokens_in(Rule::JsDocExample, p, e);
-                self.finish(Rule::JsDocExample, j);
-                self.push(Rule::JsDocExample);
-                return Some(j);
-            }
-        }
-        if let Some(r) = self.doc_kind_tag(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.doc_see(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.doc_template(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.doc_parameter(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.doc_typed_tags(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.doc_named_tags(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.doc_default(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.doc_known_tag(p) {
-            return Some(r);
-        }
-        let e = self.ident(p + 1)?;
-        self.space_at(e).then(|| {
-            self.doc_tag_tokens(p, e);
-            Some(e)
-        })?
+        self.doc_author(p)
+            .or_else(|| self.doc_borrows(p))
+            .or_else(|| {
+                let e = self.tag_end(p, "example")?;
+                let j = self.ws(e);
+                (j > e && !self.full()).then(|| {
+                    self.doc_tag_tokens_in(Rule::JsDocExample, p, e);
+                    self.finish(Rule::JsDocExample, j);
+                    self.push(Rule::JsDocExample);
+                    j
+                })
+            })
+            .or_else(|| self.doc_kind_tag(p))
+            .or_else(|| self.doc_see(p))
+            .or_else(|| self.doc_template(p))
+            .or_else(|| self.doc_parameter(p))
+            .or_else(|| self.doc_typed_tags(p))
+            .or_else(|| self.doc_named_tags(p))
+            .or_else(|| self.doc_default(p))
+            .or_else(|| self.doc_known_tag(p))
+            .or_else(|| {
+                let e = self.ident(p + 1)?;
+                self.space_at(e).then(|| {
+                    self.doc_tag_tokens(p, e);
+                    e
+                })
+            })
     }
 
     #[expect(
@@ -215,19 +196,10 @@ impl<const D: u8> Lexer<'_, D> {
     fn doc_borrows(&mut self, p: usize) -> Option<usize> {
         let e = self.tag_end(p, "borrows")?;
         let j = self.ws(e);
-        if j == e {
-            return None;
-        }
-        let a = self.doc_word(j)?;
+        let a = (j > e).then(|| self.doc_word(j)).flatten()?;
         let k = self.ws(a);
-        if k == a || !self.starts(k, "as") {
-            return None;
-        }
-        let m = self.ws(k + 2);
-        if m == k + 2 {
-            return None;
-        }
-        let z = self.doc_word(m)?;
+        let m = (k > a && self.starts(k, "as")).then(|| self.ws(k + 2))?;
+        let z = (m > k + 2).then(|| self.doc_word(m)).flatten()?;
         self.doc_tag_tokens(p, e);
         self.capture(Rule::Top, j, a, &[INSTANCE]);
         self.capture(Rule::Top, k, k + 2, &[S::KeywordOperatorControlJsdoc]);
@@ -302,9 +274,7 @@ impl<const D: u8> Lexer<'_, D> {
     fn doc_template(&mut self, p: usize) -> Option<usize> {
         let e = self.tag_end(p, "template")?;
         let j = self.ws(e);
-        if j == e {
-            return None;
-        }
+        (j > e).then_some(())?;
         if let Some(n) = self.doc_name(j) {
             let mut end = n;
             loop {
@@ -320,15 +290,15 @@ impl<const D: u8> Lexer<'_, D> {
             }
             self.doc_tag_tokens(p, e);
             self.capture(Rule::Top, j, end, &[VARIABLE]);
-            return Some(end);
-        }
-        if self.byte(j) == b'{' && !self.full() {
+            Some(end)
+        } else if self.byte(j) == b'{' && !self.full() {
             self.doc_tag_tokens(p, e);
             self.finish(Rule::Top, j);
             self.push(Rule::JsDocTypeTag);
-            return Some(j);
+            Some(j)
+        } else {
+            None
         }
-        None
     }
 
     fn doc_parameter(&mut self, p: usize) -> Option<usize> {

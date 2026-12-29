@@ -22,9 +22,7 @@ pub(super) use lookup::Word;
 use parens::{ahead_close_paren_patterns, close_paren_patterns, open_paren_patterns};
 use values::Spaces;
 
-use super::engine::Lexer;
-use super::grammar::Pattern;
-use super::words;
+use super::{engine::Lexer, grammar::Pattern, words};
 use crate::rules::Chars;
 
 impl Lexer<'_> {

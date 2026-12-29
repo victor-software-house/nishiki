@@ -190,64 +190,60 @@ pub(super) fn directive(s: &[u8], p: usize) -> Option<(Blade, usize)> {
     let word = s.get(name..letters).unwrap_or_default();
     let paren = blanks_end(s, letters);
     let opens = s.get(paren) == Some(&b'(');
+    let bounded = !word_at(s, letters);
+    let ends_php = word.eq_ignore_ascii_case(b"endphp") || word.eq_ignore_ascii_case(b"endsetup");
     if opens && listed(&ARGS_PHP, word, LetterCase::Folded) {
-        return Some((Blade::Directive(paren), paren + 1));
-    }
-    if opens && listed(&ARGS_COMMENT, word, LetterCase::Folded) {
-        return Some((
+        Some((Blade::Directive(paren), paren + 1))
+    } else if opens && listed(&ARGS_COMMENT, word, LetterCase::Folded) {
+        Some((
             Blade::ArgumentsComment {
                 paren,
                 ends_php: false,
             },
             paren + 1,
-        ));
-    }
-    let bounded = !word_at(s, letters);
-    if bounded && listed(&KEYWORDS, word, LetterCase::Exact) {
-        return Some((Blade::Keyword, letters));
-    }
-    if bounded
-        && (listed(&BLOCKS, word, LetterCase::Folded)
+        ))
+    } else if bounded
+        && (listed(&KEYWORDS, word, LetterCase::Exact)
+            || listed(&BLOCKS, word, LetterCase::Folded)
             || word
                 .strip_prefix(b"end")
                 .is_some_and(|rest| listed(&BLOCKS, rest, LetterCase::Folded)))
     {
-        return Some((Blade::Keyword, letters));
-    }
-    if bounded && (word.eq_ignore_ascii_case(b"php") || word.eq_ignore_ascii_case(b"setup")) {
-        return Some((Blade::PhpSection, letters));
-    }
-    let ends_php = word.eq_ignore_ascii_case(b"endphp") || word.eq_ignore_ascii_case(b"endsetup");
-    if ends_php && opens {
-        return Some((
+        Some((Blade::Keyword, letters))
+    } else if bounded && (word.eq_ignore_ascii_case(b"php") || word.eq_ignore_ascii_case(b"setup"))
+    {
+        Some((Blade::PhpSection, letters))
+    } else if ends_php && opens {
+        Some((
             Blade::ArgumentsComment {
                 paren,
                 ends_php: true,
             },
             paren + 1,
-        ));
+        ))
+    } else if ends_php && bounded {
+        Some((Blade::EndPhp, letters))
+    } else {
+        let mut end = word_run(s, name);
+        if end == name {
+            return None;
+        }
+        if s.get(end..end + 3) == Some(b"::w") {
+            end = end
+                + 2
+                + s.get(end + 2..)
+                    .unwrap_or_default()
+                    .iter()
+                    .take_while(|&&b| b == b'w')
+                    .count();
+        }
+        let paren = blanks_end(s, end);
+        if s.get(paren) == Some(&b'(') {
+            Some((Blade::Custom(paren), paren + 1))
+        } else {
+            (!word_at(s, end)).then_some((Blade::Function, end))
+        }
     }
-    if ends_php && bounded {
-        return Some((Blade::EndPhp, letters));
-    }
-    let mut end = word_run(s, name);
-    if end == name {
-        return None;
-    }
-    if s.get(end..end + 3) == Some(b"::w") {
-        end = end
-            + 2
-            + s.get(end + 2..)
-                .unwrap_or_default()
-                .iter()
-                .take_while(|&&b| b == b'w')
-                .count();
-    }
-    let paren = blanks_end(s, end);
-    if s.get(paren) == Some(&b'(') {
-        return Some((Blade::Custom(paren), paren + 1));
-    }
-    (!word_at(s, end)).then_some((Blade::Function, end))
 }
 
 /// `(?<![0-9@-Z_a-z])(?=@(?i:end(?:php|setup))\b)`: the end of an `@php`

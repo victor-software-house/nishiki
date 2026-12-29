@@ -17,10 +17,12 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use crate::File;
-use crate::error::Error;
-use crate::facts::{Range, array, ranges, read};
-use crate::header::header;
+use crate::{
+    File,
+    error::Error,
+    facts::{Range, array, ranges, read},
+    header::header,
+};
 
 /// The file this module writes, from the repository root.
 const PATH: &str = "crates/nishiki-core/src/classes/table.rs";
@@ -178,7 +180,10 @@ impl Sets {
             let key = set
                 .get("key")
                 .and_then(Value::as_str)
-                .ok_or_else(|| Error::Shape(format!("{path}: a set has no key")))?;
+                .ok_or_else(|| Error::FactShape {
+                    path: path.to_owned(),
+                    detail: "a set has no key",
+                })?;
             let ranges = ranges(path, array(path, set, "ranges")?)?;
             sets.push((key.to_owned(), ranges));
         }
@@ -191,7 +196,11 @@ impl Sets {
             .iter()
             .find(|(name, _)| name == key)
             .map(|(_, ranges)| ranges.as_slice())
-            .ok_or_else(|| Error::Shape(format!("{path}: no set {key}")))
+            .ok_or_else(|| Error::FactEntry {
+                path: path.to_owned(),
+                key: key.to_owned(),
+                detail: "missing set",
+            })
     }
 }
 

@@ -1,9 +1,11 @@
 //! Operators, keywords, hashtable keys and type names.
 
-use super::super::engine::Lexer;
-use crate::classes::{is_digit, is_letter, is_number, is_space};
-use crate::rules::Chars;
-use crate::word_set::WordSet;
+use crate::{
+    classes::{is_digit, is_letter, is_number, is_space},
+    powershell::engine::Lexer,
+    rules::Chars,
+    word_set::WordSet,
+};
 
 /// The control keywords, lowercase.
 const CONTROL: WordSet = WordSet::new(&[
@@ -214,24 +216,19 @@ impl Lexer<'_> {
     /// Giving back characters of the key cannot help.
     /// A word character follows, which is no quote, blank or `=`.
     pub(super) fn key_assignment(&mut self, p: usize) -> Option<usize> {
-        if !self.boundary(p) {
-            return None;
-        }
-        let key_at = if matches!(self.at(p), b'"' | b'\'') { p + 1 } else { p };
+        self.boundary(p).then_some(())?;
+        let key_at = p + usize::from(matches!(self.at(p), b'"' | b'\''));
         let key = self.word_end(key_at);
-        if key == key_at {
-            return None;
-        }
-        let quoted = if matches!(self.at(key), b'"' | b'\'') { key + 1 } else { key };
+        let quoted =
+            (key > key_at).then(|| key + usize::from(matches!(self.at(key), b'"' | b'\'')))?;
         let equals = self.space_end(quoted);
-        if self.at(equals) != b'=' {
-            return None;
-        }
-        self.capture(1, p, key_at);
-        self.capture(2, key_at, key);
-        self.capture(3, key, quoted);
-        self.capture(4, equals, equals + 1);
-        Some(self.space_end(equals + 1))
+        (self.at(equals) == b'=').then(|| {
+            self.capture(1, p, key_at);
+            self.capture(2, key_at, key);
+            self.capture(3, key, quoted);
+            self.capture(4, equals, equals + 1);
+            self.space_end(equals + 1)
+        })
     }
 
     /// `(?!\d+|\.)[.\p{L}\p{N}]+`: a type's name, which does not start with a

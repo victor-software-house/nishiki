@@ -9,16 +9,18 @@
 mod scan;
 mod statements;
 
-use super::engine::{Closer, Hit, Lexer};
-use super::rules::Pattern;
-use super::scope::S;
-use super::state::Rule;
-use super::words::{FUNCTIONS, GLOBALS, KEYWORDS};
-use crate::case_fold;
-use crate::classes::{
-    digit_width, is_ascii_space, is_ascii_word, space_width, word_before, word_width,
+use super::{
+    engine::{Closer, Hit, Lexer},
+    rules::Pattern,
+    scope::S,
+    state::Rule,
+    words::{FUNCTIONS, GLOBALS, KEYWORDS},
 };
-use crate::utf8::char_len;
+use crate::{
+    case_fold,
+    classes::{digit_width, is_ascii_space, is_ascii_word, space_width, word_before, word_width},
+    utf8::char_len,
+};
 
 /// The length of the longest word of the keyword, function and global
 /// tables.

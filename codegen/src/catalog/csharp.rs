@@ -1,30 +1,38 @@
 //! Rust codegen for C# (`crates/nishiki-langs/src/csharp/{scope,grammar}.rs`).
 
-use std::collections::{BTreeMap, HashMap};
-use std::fmt::Write as _;
-use std::path::Path;
+use std::{
+    collections::{BTreeMap, HashMap},
+    fmt::Write as _,
+    path::Path,
+};
 
 use indoc::indoc;
-use nishiki::unstable::codegen::starts::BackrefStart;
-use nishiki::unstable::codegen::tables::{Act, Pattern, Rule, Tables};
+use nishiki::unstable::codegen::{
+    starts::BackrefStart,
+    tables::{Act, Pattern, Rule, Tables},
+};
 
-use super::csharp_how::{How, format_how, how_of};
-use super::flatten_shipped;
-use crate::File;
-use crate::emit::simple::{
-    CaptureScan, ListLayout, ScopeRow, ScopeTemplate, collect_simple_scopes, max_capture_group,
-    render_scope_file, root_first_order, write_end_and_backref, write_pattern_slice_field,
-    write_rule_definition_method, write_simple_captures_field, write_simple_scopes,
-    write_simple_starts,
+use super::{
+    csharp_how::{How, format_how, how_of},
+    flatten_shipped,
 };
-use crate::emit::template::{close_block, push_field, write_indented};
-use crate::emit::{
-    After, OneBlank, build_arms, ordered_rule_ids, write_groups_assert_const, write_match_method,
-    write_rule_codes, write_while_pattern,
+use crate::{
+    File,
+    emit::{
+        After, OneBlank, build_arms, ordered_rule_ids,
+        simple::{
+            CaptureScan, ListLayout, ScopeRow, ScopeTemplate, collect_simple_scopes,
+            max_capture_group, render_scope_file, root_first_order, write_end_and_backref,
+            write_pattern_slice_field, write_rule_definition_method, write_simple_captures_field,
+            write_simple_scopes, write_simple_starts,
+        },
+        template::{close_block, push_field, write_indented},
+        write_groups_assert_const, write_match_method, write_rule_codes, write_while_pattern,
+    },
+    error::Error,
+    format::{DocCharset, scope_ident_parts, short_doc},
+    languages::csharp::CSHARP,
 };
-use crate::error::Error;
-use crate::format::{DocCharset, scope_ident_parts, short_doc};
-use crate::languages::csharp::CSHARP;
 
 /// Generates `csharp/scope.rs` and `csharp/grammar.rs`.
 pub(super) fn files(root: &Path) -> Result<Vec<File>, Error> {
@@ -87,10 +95,12 @@ fn emit_scope_file(scopes: &HashMap<&str, String>) -> Result<String, Error> {
 /// Renders `crates/nishiki-langs/src/csharp/grammar.rs`.
 fn emit_grammar_file(tables: &Tables, scopes: &HashMap<&str, String>) -> Result<String, Error> {
     if tables.rules.len() > 256 {
-        return Err(Error::Shape(format!(
-            "csharp: {} rules do not fit u8",
-            tables.rules.len()
-        )));
+        return Err(Error::BoundsExceeded {
+            context: "csharp".to_owned(),
+            what: "rules do not fit u8",
+            actual: tables.rules.len(),
+            limit: 256,
+        });
     }
     let nested_rules: Vec<(&str, &str)> = tables
         .rules

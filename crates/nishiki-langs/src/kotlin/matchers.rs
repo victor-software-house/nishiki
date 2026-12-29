@@ -19,8 +19,7 @@ mod words;
 
 use annotations::SiteForm;
 
-use super::engine::Lexer;
-use super::grammar::Pattern;
+use super::{engine::Lexer, grammar::Pattern};
 use crate::rules::Chars;
 
 impl Lexer<'_> {

@@ -13,12 +13,16 @@
 
 use std::cell::Cell;
 
-use super::lists::{EOT, Pattern, Table, blank_run_live, place};
-use super::scope::S;
-use super::state::Rule;
-use crate::language::{Halts, NO_HALTS};
-use crate::rules::{self, Act, Captures, Grammar, ScopeName};
-use crate::scope::{Scope, Scopes};
+use super::{
+    lists::{EOT, Pattern, Table, blank_run_live, place},
+    scope::S,
+    state::Rule,
+};
+use crate::{
+    language::{Halts, NO_HALTS},
+    rules::{self, Act, Captures, Grammar, ScopeName},
+    scope::{Scope, Scopes},
+};
 
 /// The C lexer for one line.
 pub(super) type Lexer<'a> = rules::Lexer<'a, C>;
@@ -285,16 +289,16 @@ impl Lexer<'_> {
         loop {
             self.spend(1);
             if self.over_budget() {
-                return None;
+                break None;
             }
             if HALTING && halts.0.holds(self.s, p) {
                 self.halt_here(p);
-                return None;
+                break None;
             }
             let index = if p >= top { EOT } else { usize::from(self.b(p)) };
             self.clear_spans();
             if self.try_end(rule, p) {
-                return Some((self.x.start, Pattern::End, self.x.end));
+                break Some((self.x.start, Pattern::End, self.x.end));
             }
             let lead = self.b(p);
             let letter = lead.is_ascii_alphabetic() || lead == b'_';
@@ -343,7 +347,7 @@ impl Lexer<'_> {
             }
             if HALTING && halts.1.is_some_and(|after| after.holds(self.s, p)) {
                 self.halt_here(p);
-                return None;
+                break None;
             }
             blank_dead |= blank;
             if p >= word_scan && letter && p < top {
@@ -354,7 +358,7 @@ impl Lexer<'_> {
                 }
             }
             if p >= top {
-                return None;
+                break None;
             }
             p += self.width_at(p);
         }

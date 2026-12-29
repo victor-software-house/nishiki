@@ -13,13 +13,13 @@
 use memchr::memchr;
 use nishiki_core::__internal::context::LineFeed;
 
-use super::super::engine::Lexer;
-use super::super::few::Few;
-use super::super::limits::MAX_COMMENT_RUNS;
 use super::chars::{is_space, is_word};
-use crate::classes::{is_ascii_word, space_width};
-use crate::limits::Limit;
-use crate::rules::Chars;
+use crate::{
+    classes::{is_ascii_word, space_width},
+    cpp::{engine::Lexer, few::Few, limits::MAX_COMMENT_RUNS},
+    limits::Limit,
+    rules::Chars,
+};
 
 /// One way the block matches at a position.
 #[derive(Clone, Copy, Debug, Default)]

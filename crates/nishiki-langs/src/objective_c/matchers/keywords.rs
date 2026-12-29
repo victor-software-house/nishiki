@@ -1,9 +1,10 @@
 //! Word lists and keyword matchers for Objective-C and C.
 
-use crate::bytes;
-use crate::objective_c::engine::ObjcMemory;
-use crate::objective_c::words;
-use crate::rules::{Chars, Grammar, Lexer};
+use crate::{
+    bytes,
+    objective_c::{engine::ObjcMemory, words},
+    rules::{Chars, Grammar, Lexer},
+};
 
 /// The property attributes of `PropertiesAt0At0`.
 pub(super) const PROPERTY_ATTRIBUTES: &[&[u8]] = &[
@@ -214,17 +215,11 @@ where
     /// `AppleFoundationFunctionalMacros`: an availability macro followed by
     /// `(`.
     pub(super) fn availability_macro(&mut self, p: usize) -> Option<usize> {
-        if !self.boundary(p) || self.word_at(p).is_none() {
-            return None;
-        }
-        let end = self.word_end(p);
-        if !bytes::contains(AVAILABILITY, self.text(p, end)) {
-            return None;
-        }
-        let paren = self.space_end(end);
-        if self.at(paren) != b'(' || paren >= self.lim() {
-            return None;
-        }
+        let end = (self.boundary(p) && self.word_at(p).is_some())
+            .then(|| self.word_end(p))
+            .filter(|&end| bytes::contains(AVAILABILITY, self.text(p, end)))?;
+        let paren = Some(self.space_end(end))
+            .filter(|&paren| self.at(paren) == b'(' && paren < self.lim())?;
         self.capture(1, p, end);
         self.capture(2, paren, paren + 1);
         Some(paren + 1)

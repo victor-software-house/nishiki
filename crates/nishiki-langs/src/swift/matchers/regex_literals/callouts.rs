@@ -2,8 +2,7 @@
 //! and callouts.
 
 use super::Spans;
-use crate::rules::Chars;
-use crate::swift::engine::Lexer;
+use crate::{rules::Chars, swift::engine::Lexer};
 
 /// The PCRE verbs of `(*VERB)` and `(*VERB:name)`, in the grammar's order.
 /// The empty one is `(?=:)`: a name with no verb.
@@ -244,29 +243,25 @@ impl Lexer<'_> {
     /// It is atomic and keeps the first way the recursion found.
     fn code_callout(&self, p: usize, spans: &mut Spans) -> Option<usize> {
         let open = p + 2;
-        if self.at(open) != b'{' {
-            return None;
-        }
-        let depth = self.skip(open, |b| b == b'{') - open;
-        let close = self.braces_from(open + depth, depth);
-        if close >= self.lim() {
-            return None;
-        }
+        let depth = (self.at(open) == b'{').then(|| self.skip(open, |b| b == b'{') - open)?;
+        let close = self
+            .braces_from(open + depth, depth)
+            .checked_sub(0)
+            .filter(|&close| close < self.lim())?;
         let (end, tag) = self.tag_end(close + depth);
         let keyword = matches!(self.at(end), b'<' | b'>' | b'X');
         let after = end + usize::from(keyword);
-        if self.at(after) != b')' {
-            return None;
-        }
-        spans.push(18, p, p + 1);
-        spans.push(19, p + 1, open);
-        if let Some((start, stop)) = tag {
-            spans.push(21, start, stop);
-        }
-        if keyword {
-            spans.push(22, end, after);
-        }
-        spans.push(23, after, after + 1);
-        Some(after + 1)
+        (self.at(after) == b')').then(|| {
+            spans.push(18, p, p + 1);
+            spans.push(19, p + 1, open);
+            if let Some((start, stop)) = tag {
+                spans.push(21, start, stop);
+            }
+            if keyword {
+                spans.push(22, end, after);
+            }
+            spans.push(23, after, after + 1);
+            after + 1
+        })
     }
 }

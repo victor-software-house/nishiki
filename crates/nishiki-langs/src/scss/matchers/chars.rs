@@ -1,7 +1,6 @@
 //! The character classes and runs the grammar's expressions are built from.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{rules::Chars, scss::engine::Lexer};
 
 impl Lexer<'_> {
     /// The end of the run of `[-\w]` from `p`, where `\w` is Oniguruma's.

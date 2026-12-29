@@ -2,18 +2,22 @@
 //! `crates/nishiki-themes/src/data/strings.txt`, and one packed `.bin` table
 //! per audited Shiki theme from `oracle/facts/shiki-themes.json`.
 
-use std::path::Path;
+use std::{
+    mem,
+    path::{Path, PathBuf},
+};
 
 use askama::Template;
-use nishiki_core::__internal::theme::{StringPool, bake};
-use nishiki_core::{ColorScheme, Theme};
+use nishiki_core::{
+    __internal::theme::{BakedTheme, StringPool, bake},
+    ColorScheme, Theme,
+};
 use serde_json::Value;
 
-use crate::emit::template::render_template;
-use crate::error::Error;
-use crate::format::fmt_usize_sep;
-use crate::header::header;
-use crate::{BinaryFile, File, facts};
+use crate::{
+    BinaryFile, File, emit::template::render_template, error::Error, facts, format::fmt_usize_sep,
+    header::header,
+};
 
 const INPUT: &str = "oracle/facts/shiki-themes.json";
 const OUTPUT_RS: &str = "crates/nishiki-themes/src/themes.rs";
@@ -40,24 +44,35 @@ pub(crate) fn files(root: &Path) -> Result<(Vec<File>, Vec<BinaryFile>), Error> 
         )?;
         let raw_theme = row.get("theme").ok_or_else(|| missing("theme"))?;
         let hydrated = hydrate_theme_scopes(raw_theme)?;
-        let json = serde_json::to_string(&hydrated)
-            .map_err(|err| Error::Shape(format!("{INPUT}: serialize theme `{id}`: {err}")))?;
-        let built = Theme::from_json(&json)
-            .map_err(|err| Error::Shape(format!("{INPUT}: parse theme `{id}`: {err}")))?;
-        let baked = bake(&built, &mut pool)
-            .map_err(|err| Error::Shape(format!("{INPUT}: bake theme `{id}`: {err}")))?;
+        let json = serde_json::to_string(&hydrated).map_err(|source| Error::Json {
+            path: PathBuf::from(INPUT),
+            source,
+        })?;
+        let built = Theme::from_json(&json).map_err(|source| Error::ThemeParse {
+            input: INPUT,
+            id: id.to_owned(),
+            source,
+        })?;
+        let mut baked = bake(&built, &mut pool).map_err(|source| Error::ThemeBake {
+            input: INPUT,
+            id: id.to_owned(),
+            source,
+        })?;
 
         let const_name = to_const_name(id);
         let static_name = format!("TABLE_{const_name}");
         let theme_name = built.name().unwrap_or("").to_owned();
         let scheme = built.color_scheme();
         let defaults = built.defaults();
-        let id_u64 = u64::try_from(index)
-            .map_err(|err| Error::Shape(format!("{INPUT}: theme index overflow: {err}")))?;
+        let id_u64 = u64::try_from(index).map_err(|source| Error::IntOverflow {
+            context: INPUT.to_owned(),
+            what: "theme index overflow",
+            source,
+        })?;
 
         bin_files.push(BinaryFile {
             path: format!("{DATA_DIR}/{id}.bin"),
-            bytes: baked.bytes,
+            bytes: mem::take(&mut baked.bytes),
         });
         entries.push(ThemeMeta {
             id: id.to_owned(),
@@ -68,10 +83,7 @@ pub(crate) fn files(root: &Path) -> Result<(Vec<File>, Vec<BinaryFile>), Error> 
             index: id_u64,
             scheme,
             defaults,
-            keys: baked.keys,
-            nodes_end: baked.nodes_end,
-            rules_end: baked.rules_end,
-            parents_end: baked.parents_end,
+            baked,
         });
     }
 
@@ -96,14 +108,15 @@ struct ThemeMeta {
     index: u64,
     scheme: ColorScheme,
     defaults: nishiki_core::Style,
-    keys: [u64; 3],
-    nodes_end: usize,
-    rules_end: usize,
-    parents_end: usize,
+    baked: BakedTheme,
 }
 
 fn missing(field: &str) -> Error {
-    Error::Shape(format!("{INPUT}: theme row lacks `{field}`"))
+    Error::FactEntry {
+        path: INPUT.to_owned(),
+        key: field.to_owned(),
+        detail: "theme row lacks field",
+    }
 }
 
 fn hydrate_theme_scopes(raw: &serde_json::Value) -> Result<serde_json::Value, Error> {
@@ -121,7 +134,10 @@ fn hydrate_theme_scopes(raw: &serde_json::Value) -> Result<serde_json::Value, Er
                 obj.insert("scope".to_owned(), Value::String(text));
             } else if let Some(list_val) = obj.remove("scopeListBytes") {
                 let Some(items) = list_val.as_array() else {
-                    return Err(Error::Shape(format!("{INPUT}: invalid scopeListBytes")));
+                    return Err(Error::FactShape {
+                        path: INPUT.to_owned(),
+                        detail: "invalid scopeListBytes",
+                    });
                 };
                 let mut scopes = Vec::with_capacity(items.len());
                 for item in items {
@@ -136,18 +152,27 @@ fn hydrate_theme_scopes(raw: &serde_json::Value) -> Result<serde_json::Value, Er
 
 fn decode_byte_array(val: &serde_json::Value) -> Result<String, Error> {
     let Some(arr) = val.as_array() else {
-        return Err(Error::Shape(format!("{INPUT}: expected byte array")));
+        return Err(Error::FactShape {
+            path: INPUT.to_owned(),
+            detail: "expected byte array",
+        });
     };
     let mut bytes = Vec::with_capacity(arr.len());
     for entry in arr {
         let byte = entry
             .as_u64()
             .and_then(|v| u8::try_from(v).ok())
-            .ok_or_else(|| Error::Shape(format!("{INPUT}: invalid byte in scopeBytes")))?;
+            .ok_or_else(|| Error::FactShape {
+                path: INPUT.to_owned(),
+                detail: "invalid byte in scopeBytes",
+            })?;
         bytes.push(byte);
     }
-    String::from_utf8(bytes)
-        .map_err(|err| Error::Shape(format!("{INPUT}: non-UTF-8 scopeBytes: {err}")))
+    String::from_utf8(bytes).map_err(|source| Error::Utf8 {
+        context: INPUT.to_owned(),
+        field: "scopeBytes".to_owned(),
+        source,
+    })
 }
 
 fn to_const_name(id: &str) -> String {
@@ -161,24 +186,11 @@ fn to_const_name(id: &str) -> String {
 }
 
 struct ThemeRow<'a> {
-    id: &'a str,
+    meta: &'a ThemeMeta,
     id_lit: String,
-    index: u64,
     theme_name_lit: String,
-    display_name: &'a str,
-    const_name: &'a str,
-    static_name: &'a str,
     scheme_str: &'static str,
     scheme_path: &'static str,
-    fg_r: u8,
-    fg_g: u8,
-    fg_b: u8,
-    fg_a: u8,
-    bg_r: u8,
-    bg_g: u8,
-    bg_b: u8,
-    bg_a: u8,
-    font_bits: u8,
     key0: String,
     key1: String,
     key2: String,
@@ -198,38 +210,23 @@ fn render_themes_rs(entries: &[ThemeMeta]) -> Result<String, Error> {
     let file_header = header("codegen/src/themes.rs", INPUT);
     let rows: Vec<ThemeRow<'_>> = entries
         .iter()
-        .map(|entry| {
-            let (scheme_str, scheme_path) = match entry.scheme {
+        .map(|meta| {
+            let (scheme_str, scheme_path) = match meta.scheme {
                 ColorScheme::Light => ("light", "ColorScheme::Light"),
                 ColorScheme::Dark => ("dark", "ColorScheme::Dark"),
             };
-            let fg = entry.defaults.foreground;
-            let bg = entry.defaults.background;
             ThemeRow {
-                id: &entry.id,
-                id_lit: format!("{:?}", entry.id),
-                index: entry.index,
-                theme_name_lit: format!("{:?}", entry.theme_name),
-                display_name: &entry.display_name,
-                const_name: &entry.const_name,
-                static_name: &entry.static_name,
+                meta,
+                id_lit: format!("{:?}", meta.id),
+                theme_name_lit: format!("{:?}", meta.theme_name),
                 scheme_str,
                 scheme_path,
-                fg_r: fg.r,
-                fg_g: fg.g,
-                fg_b: fg.b,
-                fg_a: fg.a,
-                bg_r: bg.r,
-                bg_g: bg.g,
-                bg_b: bg.b,
-                bg_a: bg.a,
-                font_bits: entry.defaults.font.bits(),
-                key0: fmt_u64_hex(entry.keys[0]),
-                key1: fmt_u64_hex(entry.keys[1]),
-                key2: fmt_u64_hex(entry.keys[2]),
-                nodes_end: fmt_usize_sep(entry.nodes_end),
-                rules_end: fmt_usize_sep(entry.rules_end),
-                parents_end: fmt_usize_sep(entry.parents_end),
+                key0: fmt_u64_hex(meta.baked.keys[0]),
+                key1: fmt_u64_hex(meta.baked.keys[1]),
+                key2: fmt_u64_hex(meta.baked.keys[2]),
+                nodes_end: fmt_usize_sep(meta.baked.nodes_end),
+                rules_end: fmt_usize_sep(meta.baked.rules_end),
+                parents_end: fmt_usize_sep(meta.baked.parents_end),
             }
         })
         .collect();

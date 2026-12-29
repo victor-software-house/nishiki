@@ -3,19 +3,25 @@
 
 use std::str;
 
-use super::grammar::{Pattern, Rule, Sc};
-use super::matchers::{Body, body_of};
-use super::scope::S;
-use crate::arena::Arena;
-use crate::astro::matchers::Element;
-use crate::language::{Context, Halt, Line};
-use crate::limits::Finished;
-use crate::rules::{
-    self, Act, Captures, CarriedState, Deferrals, Embedding, Embeds, FnHalt, Grammar, ScopeName,
-    table_scan,
+use super::{
+    grammar::{Pattern, Rule, Sc},
+    matchers::{Body, body_of},
+    scope::S,
 };
-use crate::scope::{Scope, Scopes};
-use crate::{Language, classes, typescript};
+use crate::{
+    Language,
+    arena::Arena,
+    astro::matchers::Element,
+    classes,
+    language::{Context, Halt, Line},
+    limits::Finished,
+    rules::{
+        self, Act, Captures, CarriedState, Deferrals, Embedding, Embeds, FnHalt, Grammar,
+        ScopeName, table_scan,
+    },
+    scope::{Scope, Scopes},
+    typescript,
+};
 
 /// The Astro lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Astro>;

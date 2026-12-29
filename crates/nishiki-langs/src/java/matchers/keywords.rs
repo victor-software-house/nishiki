@@ -1,8 +1,7 @@
 //! The matchers of keywords: the storage modifiers, and a keyword alone, as
 //! a group or before a blank.
 
-use crate::java::engine::Lexer;
-use crate::rules::Chars;
+use crate::{java::engine::Lexer, rules::Chars};
 
 /// The storage modifiers, in the grammar's order.
 const MODIFIERS: &[&[u8]] = &[

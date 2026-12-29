@@ -1,9 +1,10 @@
 //! At-rules.
 
-use super::super::ahead::Find;
-use super::super::engine::CssLike;
 use super::chars::{Letters, Words};
-use crate::rules::{Chars, Lexer};
+use crate::{
+    css::{ahead::Find, engine::CssLike},
+    rules::{Chars, Lexer},
+};
 
 #[cfg_attr(
     nishiki_unstable,

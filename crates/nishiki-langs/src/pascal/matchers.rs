@@ -14,11 +14,12 @@
 //! Their words are in [`words`].
 //! `(?i)` compares words through [`case_fold`].
 
-use super::engine::{LONGEST_WORD, Lexer, Lowered};
-use super::grammar::{Pattern, Rule};
-use super::words;
-use crate::rules::Chars;
-use crate::{bytes, case_fold};
+use super::{
+    engine::{LONGEST_WORD, Lexer, Lowered},
+    grammar::{Pattern, Rule},
+    words,
+};
+use crate::{bytes, case_fold, rules::Chars};
 
 /// Whether `b` is an ASCII `\w` character.
 fn is_word(b: u8) -> bool {
@@ -190,15 +191,13 @@ impl Lexer<'_> {
         }
         let fraction = self.lit(digits, b".")?;
         let fraction_end = self.digit_end(fraction);
-        if fraction_end == fraction {
-            return None;
-        }
-        if let Some(exponent) = self.exponent(fraction_end)
-            && self.boundary(exponent)
-        {
-            return Some(exponent);
-        }
-        self.boundary(fraction_end).then_some(fraction_end)
+        (fraction_end > fraction)
+            .then_some(fraction_end)
+            .and_then(|end| {
+                self.exponent(end)
+                    .filter(|&exponent| self.boundary(exponent))
+                    .or_else(|| self.boundary(end).then_some(end))
+            })
     }
 
     /// `[Ee][-+]?\d+` at `i`.

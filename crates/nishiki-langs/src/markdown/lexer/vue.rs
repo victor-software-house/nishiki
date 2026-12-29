@@ -2,22 +2,25 @@
 
 use nishiki_core::Stack;
 
-use super::super::block;
-use super::super::captures::Captures;
-#[cfg(feature = "lang-html-derivative")]
-use super::super::html;
-use super::super::scope::S;
-use super::super::state::{Container, Fence};
-use super::super::text::{Cx, LineFacts};
-use super::embed::embedded_language;
-use super::{Frame, Lexer, Rule};
-use crate::arena::{Arena, ROOT};
+use super::{Frame, Lexer, Rule, embed::embedded_language};
 #[cfg(any(feature = "lang-html", feature = "lang-html-derivative"))]
 use crate::html as html_lexer;
-use crate::language::{Context, Halt, Line, StopReason, Stopped};
-use crate::limits::Finished;
-use crate::vue::VueWhile;
-use crate::{Language, Token, vue};
+#[cfg(feature = "lang-html-derivative")]
+use crate::markdown::html;
+use crate::{
+    Language, Token,
+    arena::{Arena, ROOT},
+    language::{Context, Halt, Line, StopReason, Stopped},
+    limits::Finished,
+    markdown::{
+        block,
+        captures::Captures,
+        scope::S,
+        state::{Container, Fence},
+        text::{Cx, LineFacts},
+    },
+    vue::{self, VueWhile},
+};
 
 impl Lexer<'_> {
     /// Whether a fence run may start at `p`, where `^` or `\G` holds.
@@ -77,15 +80,15 @@ impl Lexer<'_> {
             return false;
         }
         let content = match lang {
-            Language::Vue => vue::innermost_stack(self.arena, state),
+            Language::Vue => vue::innermost_stack(self.parts.arena, state),
             #[cfg(feature = "lang-html")]
-            Language::Html => html_lexer::innermost_stack(self.arena, state),
+            Language::Html => html_lexer::innermost_stack(self.parts.arena, state),
             #[cfg(feature = "lang-html-derivative")]
             Language::HtmlDerivative if state != ROOT => {
-                html_lexer::innermost_stack(self.arena, state)
+                html_lexer::innermost_stack(self.parts.arena, state)
             }
             _ if state == ROOT => current,
-            _ => self.arena.frame(state).stack,
+            _ => self.parts.arena.frame(state).stack,
         };
         if let Some(body) = self.frames.last_mut() {
             body.content = content;
@@ -241,7 +244,7 @@ impl Halt for VueFence<'_> {
 ///
 /// The capture ends with the line, so the fence closes there and leaves the
 /// outer rule's state as it is.
-pub(in super::super) fn emit_vue_fence_capture(
+pub(in crate::markdown) fn emit_vue_fence_capture(
     facts: &LineFacts,
     arena: &mut Arena,
     out: &mut Vec<Token>,
@@ -380,27 +383,27 @@ pub(super) fn vue_body_line(
         *anchor = Some(pos);
     }
     if index + 1 < frames.len() {
-        return match vue_state_while(cx, arena, carried, pos) {
+        match vue_state_while(cx, arena, carried, pos) {
             WhileOutcome::None => VueLine::Keep,
             WhileOutcome::Matched(at) => VueLine::Advance(at),
             WhileOutcome::Failed => {
                 frames.truncate(index + 1);
                 VueLine::Keep
             }
-        };
-    }
-    if !vue::at_root(arena, carried) {
-        return VueLine::Keep;
-    }
-    let fence = index
-        .checked_sub(1)
-        .and_then(|outer| frames.get(outer))
-        .map_or(0, |outer| outer.carried);
-    let mut captures = Captures::new();
-    if block::fence_close(cx, pos, Fence::from_carried(fence), &mut captures).is_none() {
+        }
+    } else if !vue::at_root(arena, carried) {
         VueLine::Keep
     } else {
-        VueLine::Close
+        let fence = index
+            .checked_sub(1)
+            .and_then(|outer| frames.get(outer))
+            .map_or(0, |outer| outer.carried);
+        let mut captures = Captures::new();
+        if block::fence_close(cx, pos, Fence::from_carried(fence), &mut captures).is_none() {
+            VueLine::Keep
+        } else {
+            VueLine::Close
+        }
     }
 }
 
@@ -452,10 +455,8 @@ fn markdown_state_while(cx: &Cx<'_>, arena: &Arena, state: u32, pos: usize) -> W
     for (idx, frame) in chain.iter().enumerate() {
         let container = Container::from_code(frame.rule);
         let sub_cx = Cx {
-            line: cx.line,
-            end: cx.end,
             anchor: local_anchor,
-            facts: cx.facts,
+            ..*cx
         };
         captures.clear();
         let end = match container {

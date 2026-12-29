@@ -1,9 +1,13 @@
 //! Scala on the shared rule engine ([`rules`]): the grammar's types.
 
-use super::grammar::{Nested, Pattern, Rule};
-use super::scope::S;
-use crate::rules::{self, Act, BlankRuns, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::{Scope, Scopes};
+use super::{
+    grammar::{Nested, Pattern, Rule},
+    scope::S,
+};
+use crate::{
+    rules::{self, Act, BlankRuns, Captures, CarriedState, Grammar, ScopeName, table_scan},
+    scope::{Scope, Scopes},
+};
 
 /// The Scala lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Scala>;

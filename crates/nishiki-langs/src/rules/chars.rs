@@ -5,10 +5,12 @@
 //! literal and keyword tests built on them.
 
 use super::{Grammar, Lexer};
-use crate::bytes;
-use crate::classes::{is_ascii_word, is_digit, is_space, is_word};
 #[cfg(any(test, feature = "_word-set"))]
 use crate::word_set::WordSet;
+use crate::{
+    bytes,
+    classes::{is_ascii_word, is_digit, is_space, is_word},
+};
 
 /// The character classes and literal tests that the matchers of every grammar
 /// on the rule engine share.
@@ -126,12 +128,9 @@ impl<G: Grammar> Chars for Lexer<'_, G> {
     #[inline]
     fn word_end(&self, i: usize) -> usize {
         let bytes = self.s;
-        let Some(&first) = bytes.get(i) else {
+        let Some(&first) = bytes.get(i).filter(|&&b| b >= 0x80 || is_ascii_word(b)) else {
             return i;
         };
-        if first < 0x80 && !is_ascii_word(first) {
-            return i;
-        }
         let (memo_from, memo_to) = self.word_memo.get();
         if memo_from <= i && i < memo_to {
             self.spend(memo_to - i);

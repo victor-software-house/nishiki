@@ -12,8 +12,7 @@ mod command;
 mod declarations;
 mod literals;
 
-use super::engine::Lexer;
-use super::grammar::Rx;
+use super::{engine::Lexer, grammar::Rx};
 use crate::rules::Chars;
 
 /// The table of `bytes`: whether each byte is one of them.

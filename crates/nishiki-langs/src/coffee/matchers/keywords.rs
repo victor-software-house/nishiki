@@ -11,21 +11,13 @@ where
     /// A word branch needs a word at `p`, and the `own` branch a blank, so
     /// at most one of them can match.
     pub(super) fn keyword_control(&self, p: usize) -> Option<usize> {
-        if let Some(end) = self.unkeyed_word(p, words::KEYWORD_CONTROL) {
-            return Some(end);
-        }
-        if !self.boundary(p)
-            || matches!(self.prev(p), Some(b'$' | b'.'))
-            || !self.starts_before(p, b"for")
-        {
-            return None;
-        }
-        let own = self.space_end(p);
-        if own == p {
-            return None;
-        }
-        let end = self.keyword(own, b"own")?;
-        self.not_a_key(end).then_some(end)
+        self.unkeyed_word(p, words::KEYWORD_CONTROL).or_else(|| {
+            let ok = self.boundary(p)
+                && !matches!(self.prev(p), Some(b'$' | b'.'))
+                && self.starts_before(p, b"for");
+            let own = ok.then(|| self.space_end(p)).filter(|&own| own != p)?;
+            self.keyword(own, b"own").filter(|&end| self.not_a_key(end))
+        })
     }
 
     /// `\b(?<![$.])(words)(?!\s*:)\b`, with `words` sorted.
@@ -129,18 +121,15 @@ where
     /// The `.` of `plugins.refresh` takes any character but the line feed.
     /// No other word of the list starts with `plugins`.
     pub(super) fn support_method(&self, p: usize) -> Option<usize> {
-        if let Some(end) = self.listed(p, words::SUPPORT_METHODS) {
-            return Some(end);
-        }
-        if !self.boundary(p) {
-            return None;
-        }
-        let dot = self.lit(p, b"plugins")?;
-        if dot >= self.lim() {
-            return None;
-        }
-        let end = self.lit(self.char_end(dot), b"refresh")?;
-        self.word_at(end).is_none().then_some(end)
+        self.listed(p, words::SUPPORT_METHODS).or_else(|| {
+            let dot = self
+                .boundary(p)
+                .then(|| self.lit(p, b"plugins"))
+                .flatten()
+                .filter(|&dot| dot < self.lim())?;
+            self.lit(self.char_end(dot), b"refresh")
+                .filter(|&end| self.word_at(end).is_none())
+        })
     }
 
     /// `\b(debugger|\\)\b`.
@@ -249,26 +238,25 @@ where
     /// [$.A-Z_a-z][.\w]*))?`. Without a name, the blanks are all taken, and the
     /// `extends` clause cannot follow: its word would have been the name.
     pub(super) fn class(&mut self, p: usize) -> Option<usize> {
-        if !self.class_place(p) {
-            return None;
-        }
-        let class = self.keyword_end(p, b"class")?;
-        let name = self.space_end(class);
-        if name == class {
-            return None;
-        }
+        let class = self
+            .class_place(p)
+            .then(|| self.keyword_end(p, b"class"))
+            .flatten()?;
+        let name = Some(self.space_end(class)).filter(|&name| name != class)?;
         self.capture(1, p, class);
         let Some(named) = self.class_name(name, ClassName::Plain) else {
             return Some(name);
         };
         self.capture(2, name, named);
-        let Some((extends, end)) = self.extends_clause(named) else {
-            return Some(named);
-        };
-        let after = extends + 7;
-        self.capture(3, extends, after);
-        self.capture(4, self.space_end(after), end);
-        Some(end)
+        match self.extends_clause(named) {
+            None => Some(named),
+            Some((extends, end)) => {
+                let after = extends + 7;
+                self.capture(3, extends, after);
+                self.capture(4, self.space_end(after), end);
+                Some(end)
+            }
+        }
     }
 
     /// The end of `word` at `p` with `\b` after it, and no test before it.

@@ -4,9 +4,11 @@
 //! A label's characters are `[#$.?@_~[:alnum:]]`, and `[:alpha:]` and
 //! `[:alnum:]` read Unicode, as Oniguruma does.
 
-use super::super::engine::{LabelRun, Lexer};
-use crate::classes::{is_alnum, is_alpha};
-use crate::rules::Chars;
+use crate::{
+    asm::engine::{LabelRun, Lexer},
+    classes::{is_alnum, is_alpha},
+    rules::Chars,
+};
 
 /// What a label's first character may be.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

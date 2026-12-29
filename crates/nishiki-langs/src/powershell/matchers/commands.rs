@@ -1,9 +1,11 @@
 //! Commands, functions, attributes, `using` and `class`.
 
-use super::super::engine::Lexer;
-use crate::classes::{is_digit, is_letter};
-use crate::rules::Chars;
-use crate::word_set::WordSet;
+use crate::{
+    classes::{is_digit, is_letter},
+    powershell::engine::Lexer,
+    rules::Chars,
+    word_set::WordSet,
+};
 
 /// The verbs of a command's name, lowercase.
 const VERB_WORDS: &[&[u8]] = &[
@@ -298,19 +300,13 @@ impl Lexer<'_> {
     /// `(?<!\w)(?i:(using))\s+(?i:(namespace|module))\s+(?i:((?:\w+\.?)+))`:
     /// a `using` directive, groups 1 to 3 around its words.
     pub(super) fn using(&mut self, p: usize) -> Option<usize> {
-        if self.word_before(p) {
-            return None;
-        }
+        (!self.word_before(p)).then_some(())?;
         let using = self.folded(p, b"using")?;
         let keyword_at = self.space_end(using);
-        if keyword_at == using {
-            return None;
-        }
-        let keyword = self.first_folded(keyword_at, &[b"namespace", b"module"], |_, _| true)?;
+        let keyword = (keyword_at > using)
+            .then(|| self.first_folded(keyword_at, &[b"namespace", b"module"], |_, _| true))??;
         let name_at = self.space_end(keyword);
-        if name_at == keyword {
-            return None;
-        }
+        (name_at > keyword).then_some(())?;
         let mut name = name_at;
         loop {
             let word = self.word_end(name);
@@ -319,13 +315,12 @@ impl Lexer<'_> {
             }
             name = if self.at(word) == b'.' { word + 1 } else { word };
         }
-        if name == name_at {
-            return None;
-        }
-        self.capture(1, p, using);
-        self.capture(2, keyword_at, keyword);
-        self.capture(3, name_at, name);
-        Some(name)
+        (name > name_at).then(|| {
+            self.capture(1, p, using);
+            self.capture(2, keyword_at, keyword);
+            self.capture(3, name_at, name);
+            name
+        })
     }
 
     /// `^\s*+(?i)(function|filter|configuration|workflow)\s+(?:

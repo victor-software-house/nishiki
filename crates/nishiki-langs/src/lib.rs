@@ -30,8 +30,10 @@ use std::path::Path;
 
 #[cfg(feature = "_classes")]
 pub(crate) use nishiki_core::__internal::classes;
-pub(crate) use nishiki_core::__internal::{arena, highlighter};
-pub(crate) use nishiki_core::{State, Syntax, Token};
+pub(crate) use nishiki_core::{
+    __internal::{arena, highlighter},
+    State, Syntax, Token,
+};
 
 #[cfg(feature = "lang-asm")]
 mod asm;

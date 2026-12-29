@@ -10,10 +10,7 @@ mod declarations;
 
 use declarations::TypeStart;
 
-use super::declarations::DeclarationKeyword;
-use super::lexer::Lexer;
-use super::scope::S;
-use super::state::Rule;
+use super::{declarations::DeclarationKeyword, lexer::Lexer, scope::S, state::Rule};
 
 const BLOCK: S = S::PunctuationDefinitionBlock;
 const ROUND: S = S::MetaBraceRound;

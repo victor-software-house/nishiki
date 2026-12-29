@@ -1,8 +1,7 @@
 //! Class names, the primitive types and function names.
 
-use super::super::engine::Lexer;
 use super::is_ident;
-use crate::rules::Chars;
+use crate::{dart::engine::Lexer, rules::Chars};
 
 /// The deepest nesting of choices that the type arguments of a call explore
 /// before the matcher gives up and reports the depth limit.

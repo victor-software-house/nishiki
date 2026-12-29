@@ -3,9 +3,7 @@
 //! Each differs from PHP's in Blade's name class, `[_a-z\x7F-ÿ]`, or in an
 //! older form of the expression.
 
-use super::super::engine::Lexer;
-use crate::php_family::matchers::Spaces;
-use crate::rules::Chars;
+use crate::{blade::engine::Lexer, php_family::matchers::Spaces, rules::Chars};
 
 impl Lexer<'_> {
     /// `(?i)(\$+)NAME\b`.
@@ -40,10 +38,7 @@ impl Lexer<'_> {
     /// (?i)((\$)(?<name>NAME))(?:(->)(\g<name>)|(\[)(?:(\d+)|((\$)\g<name>)|(NAME))(]))?
     /// ```
     pub(super) fn interpolated_variable(&mut self, p: usize) -> Option<usize> {
-        if self.at(p) != b'$' {
-            return None;
-        }
-        let name = self.bname(p + 1)?;
+        let name = (self.at(p) == b'$').then(|| self.bname(p + 1)).flatten()?;
         self.capture(1, p, name);
         self.capture(2, p, p + 1);
         if let Some(arrow) = self.lit(name, b"->")
@@ -62,9 +57,8 @@ impl Lexer<'_> {
             self.capture(6, name, index);
             self.capture(7, index, digits);
             self.capture(11, digits, digits + 1);
-            return Some(digits + 1);
-        }
-        if self.at(index) == b'$'
+            Some(digits + 1)
+        } else if self.at(index) == b'$'
             && let Some(end) = self.bname(index + 1)
             && self.at(end) == b']'
         {
@@ -72,17 +66,17 @@ impl Lexer<'_> {
             self.capture(8, index, end);
             self.capture(9, index, index + 1);
             self.capture(11, end, end + 1);
-            return Some(end + 1);
-        }
-        if let Some(end) = self.bname(index)
+            Some(end + 1)
+        } else if let Some(end) = self.bname(index)
             && self.at(end) == b']'
         {
             self.capture(6, name, index);
             self.capture(10, index, end);
             self.capture(11, end, end + 1);
-            return Some(end + 1);
+            Some(end + 1)
+        } else {
+            Some(name)
         }
-        Some(name)
     }
 
     /// `(?i)((\$\{)(?<name>NAME)(}))`.

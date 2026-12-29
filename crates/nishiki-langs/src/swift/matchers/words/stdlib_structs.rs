@@ -1,7 +1,6 @@
 //! Matchers for Swift standard-library class, enum, and struct names.
 
-use crate::rules::Chars;
-use crate::swift::engine::Lexer;
+use crate::{rules::Chars, swift::engine::Lexer};
 
 /// The words of `BuiltinTypesBuiltinClassType`'s regex.
 const BUILTIN_TYPES_BUILTIN_CLASS_TYPE: &[&[u8]] = &[

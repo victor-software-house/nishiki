@@ -7,21 +7,29 @@
 
 mod root;
 
-use std::cell::{Cell, RefCell};
-use std::mem;
+use std::{
+    cell::{Cell, RefCell},
+    mem,
+};
 
-use nishiki_core::__internal::arena::ROOT;
-use nishiki_core::__internal::context::{CoreScratch, Halt, Line, StopReason, Stopped, cut_tokens};
-use nishiki_core::__internal::hand_off::{HandOffCall, HandOffScratch};
-use nishiki_core::__internal::limits::{Finished, Steps};
-use nishiki_core::__internal::utf8;
-use nishiki_core::{HandOffTarget, Limit, Limits, Work};
+use nishiki_core::{
+    __internal::{
+        arena::ROOT,
+        context::{CoreScratch, Halt, Line, StopReason, Stopped, cut_tokens},
+        hand_off::{HandOffCall, HandOffScratch},
+        limits::{Finished, Steps},
+        utf8,
+    },
+    HandOffTarget, Limit, Limits, Work,
+};
 use root::{RootQuery, RootStarts, TrackedStarts, has_base_slots};
 
-use super::frames::{Frame, HANDED, NEW};
-use super::search::{Best, SearchPattern};
-use super::step::Flow;
-use super::{DocStart, STEP, Tokenizer};
+use super::{
+    DocStart, STEP, Tokenizer,
+    frames::{Frame, HANDED, NEW},
+    search::{Best, SearchPattern},
+    step::Flow,
+};
 use crate::table::{HandOff, Matching, Rule};
 
 /// What a line of a grammar that hands off lends a target lexed by hand.
@@ -197,14 +205,16 @@ impl Tokenizer<'_> {
             allow_a: *allow_a,
             part: Part::Fresh,
         };
-        let Some(next) = self.run_language(frames, from, end) else {
-            return Flow::Done;
-        };
-        *pos = next.at;
-        *anchor = next.anchor;
-        *allow_a = next.allow_a;
-        self.s.part = next.part;
-        Flow::Next
+        match self.run_language(frames, from, end) {
+            None => Flow::Done,
+            Some(next) => {
+                *pos = next.at;
+                *anchor = next.anchor;
+                *allow_a = next.allow_a;
+                self.s.part = next.part;
+                Flow::Next
+            }
+        }
     }
 
     /// Invokes a handed-off language that has `$base` slots, pairing its
@@ -220,23 +230,32 @@ impl Tokenizer<'_> {
         (before, after): (&[usize], &[usize]),
         (end, allow_a): (usize, DocStart),
     ) -> Option<(Finished, Option<Stopped>, RootHits)> {
-        let hand = self.hand.as_mut()?;
+        let Self {
+            grammar,
+            cells,
+            s,
+            len,
+            steps,
+            stopped,
+            arena,
+            out,
+            report,
+            hand,
+            limits: _,
+            last: _,
+            out_start: _,
+            nested: _,
+            root_anchor: _,
+        } = self;
+        let hand = hand.as_mut()?;
         let first_token = hand.first_token;
+        let mut query = RootQuery::new(grammar, cells, s, *len, end, allow_a, *steps);
+        query.stopped = *stopped;
         let root_starts = RootStarts {
             before,
             hit_before: Cell::new(None),
             hit_root: Cell::new(None),
-            query: RefCell::new(RootQuery {
-                grammar: self.grammar,
-                cells: self.cells,
-                s: self.s,
-                line_len: self.len,
-                end,
-                allow_a,
-                steps: self.steps,
-                stopped: self.stopped,
-                last_origin: 0,
-            }),
+            query: RefCell::new(query),
         };
         let after_starts = TrackedStarts {
             starts: after,
@@ -245,12 +264,12 @@ impl Tokenizer<'_> {
         let (finished, halted) = (target.lex_handed)(HandOffCall {
             scratch: &mut *hand.scratch,
             core: &mut *hand.core,
-            arena: &mut *self.arena,
+            arena,
             limits: lent,
-            out: &mut *self.out,
-            report: &mut *self.report,
+            out,
+            report,
             first_token,
-            host_scope: self.grammar.scope,
+            host_scope: grammar.scope,
             line: part,
             state,
             before: &root_starts,
@@ -263,12 +282,12 @@ impl Tokenizer<'_> {
             root_starts.hit_root.get(),
         );
         let query = root_starts.query.into_inner();
-        self.steps = query.steps;
-        if query.stopped && !self.stopped {
-            self.stopped = true;
-            self.report.record(Limit::Work);
+        *steps = query.steps;
+        if query.stopped && !*stopped {
+            *stopped = true;
+            report.record(Limit::Work);
         }
-        self.s.current.next_epoch();
+        s.current.next_epoch();
         Some((finished, halted, hits))
     }
 

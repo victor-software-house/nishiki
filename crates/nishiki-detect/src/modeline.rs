@@ -1,8 +1,10 @@
 //! Editor modeline parsing (Vim, Emacs, and Kate) over the first and last
 //! five lines of a file without heap allocations.
 
-use crate::lookup::{canonical_id, scope_of};
-use crate::{Detection, DetectionSource};
+use crate::{
+    Detection, DetectionSource,
+    lookup::{canonical_id, scope_of},
+};
 
 /// Number of leading and trailing lines inspected for editor modelines.
 const WINDOW_LINES: usize = 5;
@@ -84,16 +86,15 @@ fn parse_vim(line: &str) -> Option<&'static str> {
             // Vim allows dotted composite filetypes like `javascript.jsx`;
             // try the full value, then the rightmost/leftmost component.
             let val = val.trim();
-            if let Some(id) = resolve_mode_name(val) {
-                return Some(id);
-            }
-            if let Some((_, right)) = val.rsplit_once('.')
-                && let Some(id) = resolve_mode_name(right)
-            {
-                return Some(id);
-            }
-            if let Some((left, _)) = val.split_once('.')
-                && let Some(id) = resolve_mode_name(left)
+            if let Some(id) = resolve_mode_name(val)
+                .or_else(|| {
+                    val.rsplit_once('.')
+                        .and_then(|(_, right)| resolve_mode_name(right))
+                })
+                .or_else(|| {
+                    val.split_once('.')
+                        .and_then(|(left, _)| resolve_mode_name(left))
+                })
             {
                 return Some(id);
             }
@@ -169,9 +170,7 @@ fn parse_kate(line: &str) -> Option<&'static str> {
 /// `sh-mode`, or `js2-mode`) to a canonical Shiki id.
 fn resolve_mode_name(raw: &str) -> Option<&'static str> {
     let trimmed = raw.trim().trim_matches(['\'', '"', ';', ':']);
-    if trimmed.is_empty() {
-        return None;
-    }
+    (!trimmed.is_empty()).then_some(())?;
     if let Some(id) = canonical_id(trimmed) {
         return Some(id);
     }
@@ -179,32 +178,19 @@ fn resolve_mode_name(raw: &str) -> Option<&'static str> {
         .strip_suffix("-ts-mode")
         .or_else(|| trimmed.strip_suffix("-mode"))
         .unwrap_or(trimmed);
-    if let Some(id) = canonical_id(stripped) {
-        return Some(id);
-    }
-    if stripped.eq_ignore_ascii_case("js2") || stripped.eq_ignore_ascii_case("rjsx") {
-        return Some("javascript");
-    }
-    if stripped.eq_ignore_ascii_case("web") {
-        return Some("html");
-    }
-    if stripped.eq_ignore_ascii_case("nxml") || stripped.eq_ignore_ascii_case("sgml") {
-        return Some("xml");
-    }
-    if stripped.eq_ignore_ascii_case("cperl") {
-        return Some("perl");
-    }
-    if stripped.eq_ignore_ascii_case("tuareg") {
-        return Some("ocaml");
-    }
-    if stripped.eq_ignore_ascii_case("shell-script") {
-        return Some("shellscript");
-    }
-    if stripped.eq_ignore_ascii_case("conf")
-        || stripped.eq_ignore_ascii_case("conf-unix")
-        || stripped.eq_ignore_ascii_case("dosini")
-    {
-        return Some("ini");
-    }
-    None
+    canonical_id(stripped).or_else(|| match stripped {
+        s if s.eq_ignore_ascii_case("js2") || s.eq_ignore_ascii_case("rjsx") => Some("javascript"),
+        s if s.eq_ignore_ascii_case("web") => Some("html"),
+        s if s.eq_ignore_ascii_case("nxml") || s.eq_ignore_ascii_case("sgml") => Some("xml"),
+        s if s.eq_ignore_ascii_case("cperl") => Some("perl"),
+        s if s.eq_ignore_ascii_case("tuareg") => Some("ocaml"),
+        s if s.eq_ignore_ascii_case("shell-script") => Some("shellscript"),
+        s if s.eq_ignore_ascii_case("conf")
+            || s.eq_ignore_ascii_case("conf-unix")
+            || s.eq_ignore_ascii_case("dosini") =>
+        {
+            Some("ini")
+        }
+        _ => None,
+    })
 }

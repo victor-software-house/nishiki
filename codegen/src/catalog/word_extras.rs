@@ -1,19 +1,20 @@
 //! Word-list constants embedded in `grammar.rs` (Batchfile, Elixir, GDScript,
 //! Visual Basic) and standalone `words.rs` tables (Common Lisp).
 
-use std::array;
-use std::collections::{BTreeSet, HashSet};
-use std::fmt::Write as _;
+use std::{
+    array,
+    collections::{BTreeSet, HashSet},
+    fmt::Write as _,
+};
 
 use askama::Template;
 use indoc::indoc;
-use nishiki::unstable::codegen::starts::{BackrefStart, takes_one_blank};
-use nishiki::unstable::codegen::tables::Tables;
+use nishiki::unstable::codegen::{
+    starts::{BackrefStart, takes_one_blank},
+    tables::Tables,
+};
 
-use crate::File;
-use crate::emit::template::render_template;
-use crate::error::Error;
-use crate::words::expand;
+use crate::{File, emit::template::render_template, error::Error, words::expand};
 
 const VB_BUCKETS_HEADER: &str = indoc!(
     r"
@@ -56,7 +57,11 @@ fn pattern_regex<'a>(tables: &'a Tables, id: &str) -> Result<&'a str, Error> {
         .iter()
         .find(|pattern| pattern.id == id)
         .map(|pattern| pattern.regex.as_str())
-        .ok_or_else(|| Error::Shape(format!("missing pattern {id}")))
+        .ok_or_else(|| Error::GrammarShape {
+            language: "word_extras".to_owned(),
+            subject: id.to_owned(),
+            detail: "missing pattern",
+        })
 }
 
 /// Extracts the substring of `id`'s regex bounded by `prefix` and `suffix`.
@@ -65,7 +70,11 @@ fn cut<'a>(tables: &'a Tables, id: &str, prefix: &str, suffix: &str) -> Result<&
     regex
         .strip_prefix(prefix)
         .and_then(|rest| rest.strip_suffix(suffix))
-        .ok_or_else(|| Error::Shape(format!("{id}: regex changed shape")))
+        .ok_or_else(|| Error::GrammarShape {
+            language: "word_extras".to_owned(),
+            subject: id.to_owned(),
+            detail: "regex changed shape",
+        })
 }
 
 /// Expands an alternation body in order, deduplicating while preserving first
@@ -165,7 +174,11 @@ fn bat_words(tables: &Tables) -> Result<String, Error> {
                 b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'_' | b'-' | b' ')
             });
         if !valid {
-            return Err(Error::Shape(format!("bat command {word} changed shape")));
+            return Err(Error::GrammarShape {
+                language: "bat".to_owned(),
+                subject: word.clone(),
+                detail: "command changed shape",
+            });
         }
     }
     let singles: Vec<String> = all
@@ -183,7 +196,11 @@ fn bat_words(tables: &Tables) -> Result<String, Error> {
         if let (Some(sp), Some(pp)) = (single_pos, pair_pos)
             && sp < pp
         {
-            return Err(Error::Shape(format!("bat: {first} hides {pair}")));
+            return Err(Error::ScopeClash {
+                language: "bat".to_owned(),
+                ident: "command hides pair".to_owned(),
+                names: Box::new((first.to_owned(), pair.clone())),
+            });
         }
     }
     let longest = all.iter().map(String::len).max().unwrap_or(0);
@@ -217,10 +234,11 @@ fn elixir_words(tables: &Tables) -> Result<String, Error> {
         if rule.embed.as_deref() == Some("text.html.basic") {
             let end_regex = rule.end.map(|idx| tables.patterns[idx].regex.as_str());
             if end_regex != Some(r#"\s*""""#) {
-                return Err(Error::Shape(format!(
-                    "{}: elixir HTML embedding rule has unexpected end",
-                    rule.id
-                )));
+                return Err(Error::GrammarShape {
+                    language: "elixir".to_owned(),
+                    subject: rule.id.clone(),
+                    detail: "HTML embedding rule has unexpected end",
+                });
             }
         }
     }
@@ -351,12 +369,20 @@ fn vb_words(tables: &Tables) -> Result<String, Error> {
                     .strip_prefix(r"(?i:\b(")
                     .and_then(|r| r.strip_suffix(r")\b)"))
             })
-            .ok_or_else(|| Error::Shape(format!("vb {id}: regex changed shape")))?;
+            .ok_or_else(|| Error::GrammarShape {
+                language: "vb".to_owned(),
+                subject: id.to_owned(),
+                detail: "regex changed shape",
+            })?;
         let mut winners: Vec<String> = Vec::new();
         for piece in body.split('|') {
             let expanded = if let Some(stem) = piece.strip_suffix("??") {
                 let Some((head, _)) = stem.char_indices().next_back() else {
-                    return Err(Error::Shape(format!("vb {id}: empty ?? stem")));
+                    return Err(Error::GrammarShape {
+                        language: "vb".to_owned(),
+                        subject: id.to_owned(),
+                        detail: "empty ?? stem",
+                    });
                 };
                 vec![stem[..head].to_ascii_lowercase(), stem.to_ascii_lowercase()]
             } else {
@@ -374,12 +400,18 @@ fn vb_words(tables: &Tables) -> Result<String, Error> {
         let mut buckets: [Vec<String>; 26] = array::from_fn(|_| Vec::new());
         for word in winners {
             let Some(&first) = word.as_bytes().first() else {
-                return Err(Error::Shape(format!("vb {id}: empty word")));
+                return Err(Error::GrammarShape {
+                    language: "vb".to_owned(),
+                    subject: id.to_owned(),
+                    detail: "empty word",
+                });
             };
             if !first.is_ascii_lowercase() {
-                return Err(Error::Shape(format!(
-                    "vb {id}: {word} starts with no letter"
-                )));
+                return Err(Error::GrammarShape {
+                    language: "vb".to_owned(),
+                    subject: word,
+                    detail: "starts with no letter",
+                });
             }
             buckets[usize::from(first - b'a')].push(word);
         }
@@ -395,57 +427,63 @@ fn vb_words(tables: &Tables) -> Result<String, Error> {
     Ok(out)
 }
 
+const COMMON_LISP_LOOKBEHINDS: &[&str] = &[
+    r"(?i)(?<=^|[(\s])",
+    r"(?i)(?<=^|[(\s]|,@|,\.?)",
+    r"(?i)(?<=^|[(\s]|#')",
+];
+const COMMON_LISP_DELIMITER: &str = r"(?=([()\s]))";
+const COMMON_LISP_WORD_PATS: &[(&str, &str)] = &[
+    ("CONSTANTS", "ConstantAt0"),
+    ("ACCESSORS", "FunctionAt0"),
+    ("SIDE_EFFECTS", "FunctionAt1"),
+    ("FUNCTIONS", "FunctionAt2"),
+    ("GENERICS", "FunctionAt3"),
+    ("REINITIALIZE", "FunctionAt4"),
+    ("TYPE_SPECIFIERS", "FunctionAt5"),
+    ("PURE_MACROS", "MacroAt0"),
+    ("MACROS", "MacroAt1"),
+    ("SPECIAL_FORMS", "MacroAt2"),
+    ("SYMBOLS", "Symbol"),
+    ("DECLARATIONS", "Declaration"),
+    ("TYPES", "Type"),
+    ("CLASSES", "Class"),
+    ("CONDITIONS", "ConditionType"),
+    ("GLOBALS", "VariableAt0"),
+    ("REPL", "VariableAt1"),
+];
+const COMMON_LISP_HEADS: &[(&str, &str)] = &[
+    ("DEF_FUNCTIONS", "DefNameAt0"),
+    ("DEF_TYPES", "DefNameAt1"),
+    ("DEF_CONSTANT", "DefNameAt2"),
+    ("DEF_VARIABLES", "DefNameAt3"),
+    ("DEF_STRUCT", "DefNameAt4"),
+    ("LOCAL_FUNCTIONS", "DefNameAt5"),
+];
+
 /// Common Lisp's standalone `crates/nishiki-langs/src/common_lisp/words.rs`.
 fn common_lisp_words(tables: &Tables) -> Result<File, Error> {
-    const LOOKBEHINDS: &[&str] = &[
-        r"(?i)(?<=^|[(\s])",
-        r"(?i)(?<=^|[(\s]|,@|,\.?)",
-        r"(?i)(?<=^|[(\s]|#')",
-    ];
-    const DELIMITER: &str = r"(?=([()\s]))";
-    const WORD_PATS: &[(&str, &str)] = &[
-        ("CONSTANTS", "ConstantAt0"),
-        ("ACCESSORS", "FunctionAt0"),
-        ("SIDE_EFFECTS", "FunctionAt1"),
-        ("FUNCTIONS", "FunctionAt2"),
-        ("GENERICS", "FunctionAt3"),
-        ("REINITIALIZE", "FunctionAt4"),
-        ("TYPE_SPECIFIERS", "FunctionAt5"),
-        ("PURE_MACROS", "MacroAt0"),
-        ("MACROS", "MacroAt1"),
-        ("SPECIAL_FORMS", "MacroAt2"),
-        ("SYMBOLS", "Symbol"),
-        ("DECLARATIONS", "Declaration"),
-        ("TYPES", "Type"),
-        ("CLASSES", "Class"),
-        ("CONDITIONS", "ConditionType"),
-        ("GLOBALS", "VariableAt0"),
-        ("REPL", "VariableAt1"),
-    ];
-    const HEADS: &[(&str, &str)] = &[
-        ("DEF_FUNCTIONS", "DefNameAt0"),
-        ("DEF_TYPES", "DefNameAt1"),
-        ("DEF_CONSTANT", "DefNameAt2"),
-        ("DEF_VARIABLES", "DefNameAt3"),
-        ("DEF_STRUCT", "DefNameAt4"),
-        ("LOCAL_FUNCTIONS", "DefNameAt5"),
-    ];
     for pattern in &tables.patterns {
         if takes_one_blank(&pattern.regex, BackrefStart::Quote) {
-            return Err(Error::Shape(format!(
-                "common_lisp {}: takes one blank; needs BlankRuns::ToLast",
-                pattern.id
-            )));
+            return Err(Error::GrammarShape {
+                language: "common_lisp".to_owned(),
+                subject: pattern.id.clone(),
+                detail: "takes one blank; needs BlankRuns::ToLast",
+            });
         }
     }
     let mut entries: Vec<(&str, &str, Vec<String>)> = Vec::with_capacity(24);
-    for &(const_name, id) in WORD_PATS {
+    for &(const_name, id) in COMMON_LISP_WORD_PATS {
         let regex = pattern_regex(tables, id)?;
-        let body = LOOKBEHINDS
+        let body = COMMON_LISP_LOOKBEHINDS
             .iter()
             .find_map(|prefix| regex.strip_prefix(prefix))
-            .and_then(|rest| rest.strip_suffix(DELIMITER))
-            .ok_or_else(|| Error::Shape(format!("common_lisp {id}: not a word pattern")))?;
+            .and_then(|rest| rest.strip_suffix(COMMON_LISP_DELIMITER))
+            .ok_or_else(|| Error::GrammarShape {
+                language: "common_lisp".to_owned(),
+                subject: id.to_owned(),
+                detail: "not a word pattern",
+            })?;
         entries.push((const_name, id, common_lisp_spelled(id, body)?));
     }
     let special_body = cut(tables, "SpecialOperator", r"(?i)(\(\s*)(", r")(?=([()\s]))")?;
@@ -454,12 +492,16 @@ fn common_lisp_words(tables: &Tables) -> Result<File, Error> {
         "SpecialOperator",
         common_lisp_spelled("SpecialOperator", special_body)?,
     ));
-    for &(const_name, id) in HEADS {
+    for &(const_name, id) in COMMON_LISP_HEADS {
         let regex = pattern_regex(tables, id)?;
         let body = regex
             .strip_prefix(r"(?i)(?<=^|[(\s])(")
             .and_then(|rest| rest.split_once(r")\s+").map(|(head, _)| head))
-            .ok_or_else(|| Error::Shape(format!("common_lisp {id}: head changed shape")))?;
+            .ok_or_else(|| Error::GrammarShape {
+                language: "common_lisp".to_owned(),
+                subject: id.to_owned(),
+                detail: "head changed shape",
+            })?;
         entries.push((const_name, id, common_lisp_spelled(id, body)?));
     }
     let longest = entries
@@ -503,9 +545,11 @@ fn common_lisp_spelled(id: &str, source: &str) -> Result<Vec<String>, Error> {
                     || matches!(c, '(' | ')' | '"' | '\'' | ';' | '`' | ',' | '|' | '\\')
             });
         if bad {
-            return Err(Error::Shape(format!(
-                "common_lisp {id}: delimiter in `{lower}`"
-            )));
+            return Err(Error::GrammarShape {
+                language: "common_lisp".to_owned(),
+                subject: format!("{id}: {lower}"),
+                detail: "delimiter in word",
+            });
         }
         set.insert(lower);
     }

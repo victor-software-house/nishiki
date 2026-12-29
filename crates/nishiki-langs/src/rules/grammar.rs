@@ -10,10 +10,12 @@ use super::BlankRuns;
 #[cfg(feature = "_embedding")]
 use super::Deferrals;
 use super::Lexer;
-use crate::Language;
 #[cfg(feature = "_embedding")]
 use crate::arena::Arena;
-use crate::scope::{Scope, Scopes};
+use crate::{
+    Language,
+    scope::{Scope, Scopes},
+};
 
 /// One language's grammar: its rules and patterns, by type, and the
 /// hand-written matchers that decide where each pattern matches.

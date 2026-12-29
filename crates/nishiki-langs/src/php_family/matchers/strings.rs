@@ -1,8 +1,10 @@
 //! Strings, regular expressions, SQL strings, heredocs and nowdocs.
 
-use super::super::PhpFamily;
 use super::is_flag;
-use crate::rules::{Chars, Lexer};
+use crate::{
+    php_family::PhpFamily,
+    rules::{Chars, Lexer},
+};
 
 #[cfg_attr(
     nishiki_unstable,

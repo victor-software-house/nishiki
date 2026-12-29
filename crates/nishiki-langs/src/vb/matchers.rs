@@ -21,10 +21,12 @@ mod names;
 mod numbers;
 mod words;
 
-use super::engine::Lexer;
-use super::grammar::{
-    ASP_CLASSES, ASP_COLLECTIONS, ASP_CONSTANTS, ASP_EVENTS, ASP_FUNCTIONS, CONTROL, FUNCTIONS,
-    MODIFIERS, OPERATORS, Pattern, VB_CONSTANTS,
+use super::{
+    engine::Lexer,
+    grammar::{
+        ASP_CLASSES, ASP_COLLECTIONS, ASP_CONSTANTS, ASP_EVENTS, ASP_FUNCTIONS, CONTROL, FUNCTIONS,
+        MODIFIERS, OPERATORS, Pattern, VB_CONSTANTS,
+    },
 };
 use crate::rules::Chars;
 

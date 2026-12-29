@@ -4,12 +4,12 @@
 //! Each expression numbers the groups of the head differently.
 //! The caller therefore gives a [`Shape`] with the numbers.
 
-use super::super::engine::Lexer;
-use super::directives::Reference;
-use super::gaps::{Gap, GapForm};
-use super::qualified::{Layout, TypeMatch};
-use crate::rules::Chars;
-use crate::word_set::WordSet;
+use super::{
+    directives::Reference,
+    gaps::{Gap, GapForm},
+    qualified::{Layout, TypeMatch},
+};
+use crate::{cpp::engine::Lexer, rules::Chars, word_set::WordSet};
 
 /// The storage words a head may begin with.
 pub(super) const STORAGE: &[&[u8]] = &[
@@ -118,26 +118,22 @@ impl Lexer<'_> {
         if lead >= self.lim() {
             return false;
         }
-        let first = self.at(lead);
-        if matches!(first, b'[' | b':' | b'\\') || self.starts(lead, b"/*") {
-            return true;
+        match self.at(lead) {
+            b'[' | b':' | b'\\' => true,
+            _ if self.starts(lead, b"/*") => true,
+            b'A'..=b'Z' | b'a'..=b'z' | b'_' => {
+                self.starts(lead, b"__") || self.starts(lead, b"alignas") || {
+                    let next = self.skip_space(self.word_end(lead));
+                    let c = self.at(next);
+                    next < self.lim()
+                        && (c.is_ascii_alphanumeric()
+                            || matches!(c, b'_' | b'<' | b':' | b'\\' | b'[')
+                            || self.starts(next, b"/*")
+                            || (pointers == Pointers::Continue && matches!(c, b'*' | b'&')))
+                }
+            }
+            _ => false,
         }
-        if !(first.is_ascii_alphabetic() || first == b'_') {
-            return false;
-        }
-        let end = self.word_end(lead);
-        if self.starts(lead, b"__") || self.starts(lead, b"alignas") {
-            return true;
-        }
-        let next = self.skip_space(end);
-        if next >= self.lim() {
-            return false;
-        }
-        let c = self.at(next);
-        c.is_ascii_alphanumeric()
-            || matches!(c, b'_' | b'<' | b':' | b'\\' | b'[')
-            || self.starts(next, b"/*")
-            || (pointers == Pointers::Continue && matches!(c, b'*' | b'&'))
     }
 
     /// `(?:GAP STORAGE\s+)+` at `p`, every way, the longest first: the first

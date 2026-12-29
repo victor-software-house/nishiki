@@ -1,8 +1,10 @@
 //! Matchers for Mermaid Git graph diagrams.
 
-use super::super::super::engine::Lexer;
-use crate::classes::{is_digit, is_space, is_word};
-use crate::rules::Chars;
+use crate::{
+    classes::{is_digit, is_space, is_word},
+    mermaid::engine::Lexer,
+    rules::Chars,
+};
 
 /// The value of a Git graph option.
 #[derive(Clone, Copy, Debug)]

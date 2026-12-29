@@ -1,9 +1,15 @@
 //! Anonymous functions, lambdas, parameters and declaration expressions.
 
-use super::super::super::engine::Lexer;
-use super::super::chars::Body;
-use super::super::types::{Shape, Ty};
-use crate::rules::Chars;
+use crate::{
+    csharp::{
+        engine::Lexer,
+        matchers::{
+            chars::Body,
+            types::{Shape, Ty},
+        },
+    },
+    rules::Chars,
+};
 
 /// The words that may lead an anonymous function's parameter list.
 const FUNCTION_MODIFIERS: &[&[u8]] = &[b"async", b"static"];

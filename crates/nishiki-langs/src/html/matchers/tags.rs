@@ -2,12 +2,17 @@
 
 use std::str;
 
-use super::super::engine::{Document, Hit, Lexer, Pattern};
-use super::super::state::{Category, Namespace, Rule, TagClass, TagRule};
-use super::super::words;
 use super::contains;
-use crate::classes::is_ascii_space;
-use crate::{case_fold, utf8};
+use crate::{
+    case_fold,
+    classes::is_ascii_space,
+    html::{
+        engine::{Document, Hit, Lexer, Pattern},
+        state::{Category, Namespace, Rule, TagClass, TagRule},
+        words,
+    },
+    utf8,
+};
 
 /// How a tag's category is told apart from the list that names it.
 #[derive(Clone, Copy)]
@@ -110,53 +115,46 @@ impl Lexer<'_> {
                 q += 1;
             }
             self.spend(q / 8);
-            if !self.may_open_wrapper(q) {
-                return None;
+            return if !self.may_open_wrapper(q) {
+                None
+            } else if self.wrapper_ahead(q, b"style") {
+                Some(Hit::new(Pattern::StyleWrap, 0, q))
+            } else if self.wrapper_ahead(q, b"script") {
+                Some(Hit::new(Pattern::ScriptWrap, 0, q))
+            } else {
+                None
+            };
+        }
+        match b {
+            b'&' => self.entity(p),
+            b'<' => {
+                if self.starts(p, b"<?xml") {
+                    Some(Hit::new(Pattern::Processing, p, p + 5))
+                } else if self.starts(p, b"<!--") {
+                    Some(Hit::new(Pattern::Comment, p, p + 4))
+                } else if self.starts(p, b"<!")
+                    && self
+                        .lit_ci(p + 2, b"doctype")
+                        .is_some_and(|end| self.ws_len(end) > 0)
+                {
+                    Some(Hit::new(Pattern::Doctype, p, p + 2))
+                } else if self.starts(p, b"<![CDATA[") {
+                    Some(Hit::new(Pattern::Cdata, p, p + 9))
+                } else if self.may_open_wrapper(p) && self.wrapper_ahead(p, b"style") {
+                    Some(Hit::new(Pattern::StyleWrap, p, p))
+                } else if self.may_open_wrapper(p) && self.wrapper_ahead(p, b"script") {
+                    Some(Hit::new(Pattern::ScriptWrap, p, p))
+                } else {
+                    self.html_tag(p)
+                        .or_else(|| self.element_root(p, Namespace::Math))
+                        .or_else(|| self.element_root(p, Namespace::Svg))
+                        .or_else(|| self.custom_tag(p))
+                        .or_else(|| self.derivative_tag(p))
+                        .or_else(|| self.invalid_tag(p, TagRule::Unrecognized))
+                }
             }
-            if self.wrapper_ahead(q, b"style") {
-                return Some(Hit::new(Pattern::StyleWrap, 0, q));
-            }
-            if self.wrapper_ahead(q, b"script") {
-                return Some(Hit::new(Pattern::ScriptWrap, 0, q));
-            }
-            return None;
+            _ => None,
         }
-        if b == b'&' {
-            return self.entity(p);
-        }
-        if b != b'<' {
-            return None;
-        }
-        if self.starts(p, b"<?xml") {
-            return Some(Hit::new(Pattern::Processing, p, p + 5));
-        }
-        if self.starts(p, b"<!--") {
-            return Some(Hit::new(Pattern::Comment, p, p + 4));
-        }
-        if self.starts(p, b"<!")
-            && self
-                .lit_ci(p + 2, b"doctype")
-                .is_some_and(|end| self.ws_len(end) > 0)
-        {
-            return Some(Hit::new(Pattern::Doctype, p, p + 2));
-        }
-        if self.starts(p, b"<![CDATA[") {
-            return Some(Hit::new(Pattern::Cdata, p, p + 9));
-        }
-        if self.may_open_wrapper(p) {
-            if self.wrapper_ahead(p, b"style") {
-                return Some(Hit::new(Pattern::StyleWrap, p, p));
-            }
-            if self.wrapper_ahead(p, b"script") {
-                return Some(Hit::new(Pattern::ScriptWrap, p, p));
-            }
-        }
-        self.html_tag(p)
-            .or_else(|| self.element_root(p, Namespace::Math))
-            .or_else(|| self.element_root(p, Namespace::Svg))
-            .or_else(|| self.custom_tag(p))
-            .or_else(|| self.derivative_tag(p))
-            .or_else(|| self.invalid_tag(p, TagRule::Unrecognized))
     }
 
     /// The name of a tag at `p` that the lists could hold, and where it ends:

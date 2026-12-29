@@ -9,8 +9,7 @@
 //! depend on.
 //!
 //! ```
-//! use nishiki::Grammar;
-//! use nishiki::unstable::grammar::unlinked;
+//! use nishiki::{Grammar, unstable::grammar::unlinked};
 //!
 //! let json = r#"{"scopeName": "source.demo", "patterns": [{"match": "if|else"}]}"#;
 //! let grammar = Grammar::from_json(json).expect("the grammar reads");

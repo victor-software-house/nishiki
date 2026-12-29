@@ -4,9 +4,8 @@
 mod declarations;
 mod expressions;
 
-use super::super::engine::Lexer;
 use super::{is_iletter, is_ipath, is_iword};
-use crate::rules::Chars;
+use crate::{hack::engine::Lexer, rules::Chars};
 
 /// Which declaration of a module a line opens.
 #[derive(Clone, Copy, Debug)]

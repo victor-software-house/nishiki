@@ -2,11 +2,12 @@
 //! variables, constructors and operators, type applications, and the lines
 //! and places a signature starts and ends.
 
-use super::super::engine::Lexer;
 use super::{is_name, is_op, is_var_start};
-use crate::classes::{is_symbol_or_punctuation, is_title_or_upper};
-use crate::haskell::matchers::Least;
-use crate::rules::Chars;
+use crate::{
+    classes::{is_symbol_or_punctuation, is_title_or_upper},
+    haskell::{engine::Lexer, matchers::Least},
+    rules::Chars,
+};
 
 /// The arrows that end a signature or a function's declaration, in the
 /// grammar's order: `<-|←`, `=`, `-<|↢`, `-<<|⤛`.
@@ -473,10 +474,7 @@ impl Lexer<'_> {
     /// The names run on while commas join them.
     /// Giving one back leaves a comma where the colons must stand.
     pub(super) fn fun_decl(&mut self, p: usize) -> Option<usize> {
-        if p != 0 {
-            return None;
-        }
-        let indent = self.space_end(0);
+        let indent = (p == 0).then(|| self.space_end(0))?;
         let mut names = self.function_name(indent)?;
         loop {
             let comma = self.space_end(names);
@@ -488,16 +486,11 @@ impl Lexer<'_> {
             };
             names = next;
         }
-        let colons = self.space_end(names);
-        if self.before_is(colons, is_close_op) {
-            return None;
-        }
+        let colons = Some(self.space_end(names)).filter(|&c| !self.before_is(c, is_close_op))?;
         let end = self
             .lit(colons, b"::")
-            .or_else(|| self.lit(colons, "∷".as_bytes()))?;
-        if self.here_is(end, is_open_op) {
-            return None;
-        }
+            .or_else(|| self.lit(colons, "∷".as_bytes()))
+            .filter(|&e| !self.here_is(e, is_open_op))?;
         self.capture(1, 0, indent);
         self.capture(2, indent, names);
         self.capture(3, colons, end);

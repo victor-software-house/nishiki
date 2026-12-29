@@ -1,8 +1,9 @@
 //! Numbers.
 
-use super::super::chars::is_ident_rest;
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{
+    julia::{chars::is_ident_rest, engine::Lexer},
+    rules::Chars,
+};
 
 /// The words of `constant.global`.
 pub(super) const GLOBALS: &[&[u8]] = &[

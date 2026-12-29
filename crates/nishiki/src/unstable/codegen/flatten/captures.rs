@@ -1,15 +1,21 @@
 //! Capture-list rule registration for [`Walk`]: `Rules`, `NamedRules`,
 //! `OwnerNamed`, and `IncludeNamed`.
 
-use std::collections::{HashMap, HashSet};
-use std::ptr;
+use std::{
+    collections::{HashMap, HashSet},
+    ptr,
+};
 
 use nishiki_textmate::__internal::compile::{RuleId, UnlinkedCapture, UnlinkedGrammar};
 
-use super::super::error::GenerateError;
-use super::super::tables::{CaptureLists, CaptureNames, External, HandCapture, RuleTables};
-use super::text::{entry, pascal, scope_parts, shape};
-use super::{Opened, Scope, Walk};
+use super::{
+    Opened, Scope, Walk,
+    text::{entry, pascal, scope_parts, shape},
+};
+use crate::unstable::codegen::{
+    error::GenerateError,
+    tables::{CaptureLists, CaptureNames, External, HandCapture, RuleTables},
+};
 
 /// One [`CaptureLists::OwnerNamed`] capture list recorded in pass 1 for pass 2
 /// re-expansion and re-deduplication.
@@ -152,23 +158,54 @@ impl<'a> Walk<'a> {
             && let Ok(group_u8) = u8::try_from(group)
             && self.owner_capture_seen.insert((pattern, group_u8))
         {
-            self.owner_captures.push(OwnerCapture {
+            let Self {
+                grammar,
+                prefix,
+                capture_lists_mode,
+                capture_names_mode,
+                repositories,
+                owner_captures,
+                own: _,
+                others: _,
+                language: _,
+                tables: _,
+                patterns: _,
+                capture_lists: _,
+                owner_contexts: _,
+                contents: _,
+                expanding: _,
+                expanding_top_level: _,
+                opened: _,
+                owner_capture_seen: _,
+                named_captures: _,
+                nested_ids: _,
+                rule_origins: _,
+                pattern_captures: _,
+                next_pending: _,
+                used_sentinels: _,
+                dropped_missing: _,
+                saw_base: _,
+                trace: _,
+                lost_cache: _,
+            } = self;
+            owner_captures.push(OwnerCapture {
                 pattern,
                 group: group_u8,
-                grammar: self.grammar,
-                prefix: self.prefix,
-                capture_lists_mode: self.capture_lists_mode,
-                capture_names_mode: self.capture_names_mode,
+                grammar,
+                prefix,
+                capture_lists_mode: *capture_lists_mode,
+                capture_names_mode: *capture_names_mode,
                 list,
                 name: ctx,
-                repositories: self.repositories.clone(),
+                repositories: repositories.clone(),
             });
         }
         Ok(index)
     }
 
-    /// Runs pass 2 of [`super::super::tables::Reentry::WithinWalk`]:
-    /// re-expands opened begin/end rules and re-expands + re-deduplicates
+    /// Runs pass 2 of
+    /// [`crate::unstable::codegen::tables::Reentry::WithinWalk`]: re-expands
+    /// opened begin/end rules and re-expands + re-deduplicates
     /// [`CaptureLists::OwnerNamed`] capture contexts.
     pub(super) fn run_second_pass(
         &mut self,
@@ -355,15 +392,45 @@ impl<'a> Walk<'a> {
         let id = named_id.unwrap_or_else(|| format!("Nested{}", self.capture_lists.len()));
         let index = self.put_rule(&id, None, None, None)?;
         self.capture_lists.insert(cache_key, index);
-        self.opened.push(Opened {
+        let Self {
+            grammar,
+            prefix,
+            capture_lists_mode,
+            capture_names_mode,
+            repositories,
+            opened,
+            own: _,
+            others: _,
+            language: _,
+            tables: _,
+            patterns: _,
+            capture_lists: _,
+            owner_contexts: _,
+            contents: _,
+            expanding: _,
+            expanding_top_level: _,
+            owner_captures: _,
+            owner_capture_seen: _,
+            named_captures: _,
+            nested_ids: _,
+            rule_origins: _,
+            pattern_captures: _,
+            next_pending: _,
+            used_sentinels: _,
+            dropped_missing: _,
+            saw_base: _,
+            trace: _,
+            lost_cache: _,
+        } = self;
+        opened.push(Opened {
             rule: index,
-            grammar: self.grammar,
-            prefix: self.prefix,
-            capture_lists_mode: self.capture_lists_mode,
-            capture_names_mode: self.capture_names_mode,
+            grammar,
+            prefix,
+            capture_lists_mode: *capture_lists_mode,
+            capture_names_mode: *capture_names_mode,
             list,
             id: id.clone(),
-            repositories: self.repositories.clone(),
+            repositories: repositories.clone(),
         });
         let (patterns, trace) = self.with_trace(|walk| walk.rule_list(list, &id))?;
         if let Some(rule) = self.tables.rules.get_mut(index) {

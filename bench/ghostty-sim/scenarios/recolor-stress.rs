@@ -13,7 +13,8 @@ pub const BANNER: &str = r##"fn looks_like_code(x: i32) -> i32 { /* not comment 
 #[inline]
 pub fn evaluate_wave<'a, T: AsRef<str>>(inputs: &'a [T]) -> Vec<(&'a str, usize)> {
     let mut out = Vec::with_capacity(inputs.len());
-    /* First inline block comment */ let seed = 0xDEAD_BEEF_u64;
+    /* First inline block comment */
+    let seed = 0xdead_beef_u64;
     for (idx, item) in inputs.iter().enumerate() {
         let text = item.as_ref();
         let bytes = b"\x1b[31mnot-real-escape\x1b[0m";
@@ -30,8 +31,8 @@ pub fn evaluate_wave<'a, T: AsRef<str>>(inputs: &'a [T]) -> Vec<(&'a str, usize)
 }
 
 /* Trailing unclosed-until-end block comment stress:
- * Line 1: struct Phantom { field: Vec<Option<Result<String, &'static str>>> }
- * Line 2: impl Phantom { pub const fn new() -> Self { Self { field: Vec::new() } } }
- * Line 3: fn main() { println!("done"); }
+ * Line 1: struct Phantom { field: Vec<Option<Result<String, &'static str>>>
+ * } Line 2: impl Phantom { pub const fn new() -> Self { Self { field:
+ * Vec::new() } } } Line 3: fn main() { println!("done"); }
  */
 pub const FINISHED: bool = true;

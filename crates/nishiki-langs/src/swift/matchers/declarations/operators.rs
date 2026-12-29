@@ -1,9 +1,10 @@
 //! Matchers for Swift operator, precedence-group, and macro declarations.
 
-use super::super::names::Dots;
-use crate::classes::is_space;
-use crate::rules::Chars;
-use crate::swift::engine::Lexer;
+use crate::{
+    classes::is_space,
+    rules::Chars,
+    swift::{engine::Lexer, matchers::names::Dots},
+};
 
 impl Lexer<'_> {
     /// The `\b(word)\s+` that several declarations start with.

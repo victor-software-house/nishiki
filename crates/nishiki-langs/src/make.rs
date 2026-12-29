@@ -25,10 +25,12 @@ use engine::Make;
 pub(crate) use engine::Scratch;
 pub(crate) use scope::NAMES;
 
-use crate::arena::Arena;
-use crate::language::{Context, Halt, Line, Stopped};
-use crate::limits::Finished;
-use crate::rules as rule_engine;
+use crate::{
+    arena::Arena,
+    language::{Context, Halt, Line, Stopped},
+    limits::Finished,
+    rules as rule_engine,
+};
 
 /// The state at the start of a Makefile whose scopes sit on the stack
 /// `base`.

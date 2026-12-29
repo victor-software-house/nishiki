@@ -1,20 +1,20 @@
 //! Footer emitters for `grammar.rs`: start tables, `takes_one_blank`, group
 //! bounds, and `Rule::code` / `rules::Tabled`.
 
-use std::collections::HashMap;
-use std::fmt::Write as _;
+use std::{collections::HashMap, fmt::Write as _};
 
 use askama::Template;
 use indoc::indoc;
-use nishiki::unstable::codegen::starts::{BackrefStart, Start, start, takes_one_blank};
-use nishiki::unstable::codegen::tables::Tables;
+use nishiki::unstable::codegen::{
+    starts::{BackrefStart, Start, start, takes_one_blank},
+    tables::Tables,
+};
 
-use super::template::{close_block, render_template, write_indented, write_match_method};
 use super::{
     EmitSpec, NestedCaptures, ScopeFormat, ScopeRef, build_arms, is_gated_pattern, parse_scope_ref,
+    template::{close_block, render_template, write_indented, write_match_method},
 };
-use crate::error::Error;
-use crate::format::fmt_hex_word;
+use crate::{error::Error, format::fmt_hex_word};
 
 #[derive(Debug, Template)]
 #[template(path = "words_at_start.rs.j2", escape = "none")]
@@ -349,7 +349,11 @@ pub(crate) fn write_groups_assert_const(
 ) -> Result<(), Error> {
     let rendered = GroupsAssertTemplate { needed, engine }
         .render()
-        .map_err(|err| Error::Shape(format!("groups_assert ({engine}): {err}")))?;
+        .map_err(|source| Error::Render {
+            context: "groups_assert".to_owned(),
+            detail: Some(engine.to_owned()),
+            source,
+        })?;
     out.push_str(&rendered);
     out.push('\n');
     if after == After::BlankLine {
@@ -428,7 +432,11 @@ pub(super) fn write_rule_codes_impl(
         slot_too_many_lines,
     }
     .render()
-    .map_err(|err| Error::Shape(format!("rule_codes ({engine}): {err}")))?;
+    .map_err(|source| Error::Render {
+        context: "rule_codes".to_owned(),
+        detail: Some(engine.to_owned()),
+        source,
+    })?;
     out.push_str(&rendered);
     out.push('\n');
     Ok(())
@@ -462,7 +470,11 @@ pub(crate) fn write_rule_codes_bits(
         slot_too_many_lines,
     }
     .render()
-    .map_err(|err| Error::Shape(format!("rule_codes ({engine}): {err}")))?;
+    .map_err(|source| Error::Render {
+        context: "rule_codes".to_owned(),
+        detail: Some(engine.to_owned()),
+        source,
+    })?;
     out.push_str(&rendered);
     out.push('\n');
     Ok(())

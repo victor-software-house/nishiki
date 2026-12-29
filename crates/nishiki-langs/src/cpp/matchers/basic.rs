@@ -2,12 +2,15 @@
 
 use memchr::memmem;
 
-use super::super::engine::Lexer;
-use super::RAW_DELIMITER_MAX;
-use super::chars::{is_space, is_word};
-use crate::cpp::types::PREDEFINED;
-use crate::rules::Chars;
-use crate::word_set::WordSet;
+use super::{
+    RAW_DELIMITER_MAX,
+    chars::{is_space, is_word},
+};
+use crate::{
+    cpp::{engine::Lexer, types::PREDEFINED},
+    rules::Chars,
+    word_set::WordSet,
+};
 
 impl Lexer<'_> {
     /// One of the bytes of `set`, a character class such as `[&^|~]`.
@@ -228,16 +231,11 @@ impl Lexer<'_> {
     }
 
     pub(super) fn predefined_probably(&mut self, p: usize) -> Option<usize> {
-        if self.boundary(p) && !self.starts(p, b"__") {
-            return None;
-        }
-        if !self.boundary(p) || !self.starts(p, b"__") {
-            return None;
-        }
-        let end = self.span_of(p + 2, |c| c.is_ascii_uppercase() || c == '_');
-        if end < p + 5 || !self.ends_with_at(end, b"__") || self.word_at(end).is_some() {
-            return None;
-        }
+        let end = (self.boundary(p) && self.starts(p, b"__"))
+            .then(|| self.span_of(p + 2, |c| c.is_ascii_uppercase() || c == '_'))
+            .filter(|&end| {
+                end >= p + 5 && self.ends_with_at(end, b"__") && self.word_at(end).is_none()
+            })?;
         self.capture(1, p + 2, end - 2);
         Some(end)
     }
@@ -259,17 +257,11 @@ impl Lexer<'_> {
 
     /// `^\s+{1,0}(//[!/]+)`: a documentation line comment, group 1.
     pub(super) fn doc_line_lead(&mut self, p: usize) -> Option<usize> {
-        if p != 0 {
-            return None;
-        }
-        let q = self.skip_space(0);
-        if !self.starts(q, b"//") {
-            return None;
-        }
-        let end = self.span_of(q + 2, |c| c == '!' || c == '/');
-        if end == q + 2 {
-            return None;
-        }
+        let q = (p == 0).then(|| self.skip_space(0))?;
+        let end = self
+            .starts(q, b"//")
+            .then(|| self.span_of(q + 2, |c| c == '!' || c == '/'))
+            .filter(|&end| end > q + 2)?;
         self.capture(1, q, end);
         Some(end)
     }
@@ -287,13 +279,10 @@ impl Lexer<'_> {
     /// The suffix: one letter or UCN (`_` for the second form), then word
     /// characters and UCNs.
     pub(super) fn raw_close(&mut self, p: usize) -> Option<usize> {
-        if self.at(p) != b')' || p >= self.lim() {
-            return None;
-        }
-        let name = self.lit(p + 1, self.begin_text().as_bytes())?;
-        if self.at(name) != b'"' || name >= self.lim() {
-            return None;
-        }
+        let name = (self.at(p) == b')' && p < self.lim())
+            .then(|| self.lit(p + 1, self.begin_text().as_bytes()))
+            .flatten()
+            .filter(|&name| self.at(name) == b'"' && name < self.lim())?;
         let quote = name + 1;
         self.capture(1, p, quote);
         if name - (p + 1) > RAW_DELIMITER_MAX {
@@ -390,19 +379,16 @@ impl Lexer<'_> {
     /// `.+` takes the line and gives back until `[!*]*\*/` fits: the last `*/`
     /// that leaves a character in the body.
     pub(super) fn doc_block_one(&mut self, p: usize) -> Option<usize> {
-        if !self.starts(p, b"/*") {
-            return None;
-        }
-        let marker = self.span_of(p + 2, |c| c == '!' || c == '*');
-        if marker == p + 2 || self.space_at(marker) == 0 {
-            return None;
-        }
-        let body = self.s.get(marker..)?;
-        let at = memmem::rfind(body, b"*/")?;
-        let close = marker + at;
-        if close == marker {
-            return None;
-        }
+        let marker = self
+            .starts(p, b"/*")
+            .then(|| self.span_of(p + 2, |c| c == '!' || c == '*'))
+            .filter(|&marker| marker > p + 2 && self.space_at(marker) != 0)?;
+        let close = self
+            .s
+            .get(marker..)
+            .and_then(|body| memmem::rfind(body, b"*/"))
+            .filter(|&at| at > 0)
+            .map(|at| marker + at)?;
         self.capture(1, p, marker);
         self.capture(2, marker, close);
         self.capture(3, close, close + 2);
@@ -508,25 +494,24 @@ impl Lexer<'_> {
     /// (arithmetic, bitwise or shift, plain `=`), counted from 0, and where
     /// it ends.
     pub(super) fn assign_op(&self, p: usize) -> Option<(usize, usize)> {
-        let lead = self.at(p);
         if p >= self.lim() {
             return None;
         }
+        let lead = self.at(p);
         let arithmetic = matches!(lead, b'-' | b'%' | b'*' | b'+')
             || (lead == b'/' && self.prev(p) != Some(b'('));
         if arithmetic && self.at(p + 1) == b'=' {
             return Some((0, p + 2));
         }
-        let len = if matches!(lead, b'&' | b'^' | b'|') {
-            1
-        } else if self.starts(p, b"<<") || self.starts(p, b">>") {
-            2
-        } else {
-            0
+        let len = match lead {
+            b'&' | b'^' | b'|' => 1,
+            _ if self.starts(p, b"<<") || self.starts(p, b">>") => 2,
+            _ => 0,
         };
         if len > 0 && self.at(p + len) == b'=' {
-            return Some((1, p + len + 1));
+            Some((1, p + len + 1))
+        } else {
+            (lead == b'=').then_some((2, p + 1))
         }
-        (lead == b'=').then_some((2, p + 1))
     }
 }

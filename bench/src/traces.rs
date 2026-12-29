@@ -1,11 +1,14 @@
 //! The delta traces of `bench/traces/`, as the stream program replays them.
 //! `bench/traces/README.md` has the format.
 
-use std::io::{Error, ErrorKind, Result};
-use std::ops::Range;
-use std::path::Path;
-use std::result::Result as StdResult;
-use std::{fs, str};
+use std::{
+    fs,
+    io::{Error, ErrorKind, Result},
+    ops::Range,
+    path::Path,
+    result::Result as StdResult,
+    str,
+};
 
 use nishiki::Language;
 

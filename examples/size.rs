@@ -13,9 +13,11 @@
 //!   --no-default-features --features nishiki/lang-json
 //! ```
 
-use std::hint::black_box;
-use std::io::{self, Read as _, Write as _};
-use std::process::ExitCode;
+use std::{
+    hint::black_box,
+    io::{self, Read as _, Write as _},
+    process::ExitCode,
+};
 
 use nishiki::{Highlighter, Language, State, Theme, ThemeSource};
 

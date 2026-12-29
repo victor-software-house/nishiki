@@ -1,20 +1,22 @@
 //! Rule and pattern emitters for `grammar.rs`.
 
-use std::collections::HashMap;
-use std::fmt::Write as _;
+use std::{collections::HashMap, fmt::Write as _};
 
 use indoc::indoc;
-use nishiki::unstable::codegen::GenerateError;
-use nishiki::unstable::codegen::tables::{Act, Pattern, Rule, Tables};
-
-use super::extras::{
-    write_embeds_after_own, write_end_halt, write_end_halt_map, write_included_pattern_fn,
-    write_pattern_nested,
+use nishiki::unstable::codegen::{
+    GenerateError,
+    tables::{Act, Pattern, Rule, Tables},
 };
-use super::template::{close_block, push_embed_map_or, write_indented, write_match_method};
+
 use super::{
-    EmitSpec, EnumLint, RuleOrder, ScopeFormat, build_arms, is_gated_pattern, resolve_spec_embed,
-    scope_list_len, simple, write_scope_list, write_scope_list_at,
+    EmitSpec, EnumLint, RuleOrder, ScopeFormat, build_arms,
+    extras::{
+        write_embeds_after_own, write_end_halt, write_end_halt_map, write_included_pattern_fn,
+        write_pattern_nested,
+    },
+    is_gated_pattern, resolve_spec_embed, scope_list_len, simple,
+    template::{close_block, push_embed_map_or, write_indented, write_match_method},
+    write_scope_list, write_scope_list_at,
 };
 use crate::format::{DocCharset, pack_variants, short_doc};
 

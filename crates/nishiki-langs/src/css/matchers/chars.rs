@@ -1,11 +1,15 @@
 //! The character classes the grammar's expressions are built from, and the
 //! runs of them that its lookaheads and lookbehinds look at.
 
-use super::super::ahead::Find;
-use super::super::engine::CssLike;
-use super::super::words::{List, WORDS};
-use crate::rules::{Chars, Lexer};
-use crate::{case_fold, classes};
+use crate::{
+    case_fold, classes,
+    css::{
+        ahead::Find,
+        engine::CssLike,
+        words::{List, WORDS},
+    },
+    rules::{Chars, Lexer},
+};
 
 /// The longest word of the generated lists, in bytes.
 const LONGEST: usize = 48;

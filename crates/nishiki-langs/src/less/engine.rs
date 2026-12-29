@@ -3,11 +3,15 @@
 
 use std::cell::{Cell, OnceCell};
 
-use super::grammar::{Pattern, Rule};
-use super::matchers::{Class, Escape};
-use super::scope::S;
-use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::{Scope, Scopes};
+use super::{
+    grammar::{Pattern, Rule},
+    matchers::{Class, Escape},
+    scope::S,
+};
+use crate::{
+    rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan},
+    scope::{Scope, Scopes},
+};
 
 /// The Less lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Less>;

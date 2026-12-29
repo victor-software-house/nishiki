@@ -1,10 +1,13 @@
 //! GADT constructors, ADT constructors and record syntax.
 
-use super::super::super::engine::Lexer;
-use super::super::{is_op, is_var_start};
-use crate::classes::{is_digit, is_lower, is_title, is_title_or_upper};
-use crate::haskell::matchers::Least;
-use crate::rules::Chars;
+use crate::{
+    classes::{is_digit, is_lower, is_title, is_title_or_upper},
+    haskell::{
+        engine::Lexer,
+        matchers::{Least, is_op, is_var_start},
+    },
+    rules::Chars,
+};
 
 /// `['._\p{Ll}\p{Lu}\p{Lt}\d]`: a character of a constructor's word.
 fn is_word_part(c: char) -> bool {

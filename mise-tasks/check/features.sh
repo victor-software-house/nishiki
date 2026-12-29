@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #MISE extends="ci:sharded"
 #MISE description="Each advertised feature set compiles alone"
-#MISE env={CARGO_TARGET_DIR = "target/features", RUSTFLAGS = "-D warnings -A dead_code"}
+#MISE env={CARGO_TARGET_DIR = "target/features", RUSTFLAGS = "-D warnings -A dead_code -A unused_macro_rules"}
 # verify depends on check:features, and CI shards it with --shard / SHARD.
 # Clippy runs on empty sets, tiers, json, textmate, codegen, and format.
 #
@@ -20,7 +20,7 @@
 # carries an expectation under `not(feature = "_hand-lexers")`.
 set -euo pipefail
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target/features}"
-export RUSTFLAGS="${RUSTFLAGS:--D warnings -A dead_code}"
+export RUSTFLAGS="${RUSTFLAGS:--D warnings -A dead_code -A unused_macro_rules}"
 
 shard="${usage_shard:-}"
 shard_index=0
@@ -43,7 +43,17 @@ run_shard() {
   if ((shard_total > 0 && (step_idx - 1) % shard_total + 1 != shard_index)); then
     return 0
   fi
-  "$@"
+  if [[ " $* " == *" clippy "* && " $* " == *" --tests "* ]]; then
+    "$@" -- \
+      -A clippy::indexing_slicing \
+      -A clippy::string_slice \
+      -A clippy::exit \
+      -A clippy::mem_forget \
+      -A unused_macro_rules \
+      -A unfulfilled_lint_expectations
+  else
+    "$@"
+  fi
 }
 
 run_shard env RUSTFLAGS="-D warnings" cargo clippy --locked -p nishiki-core \

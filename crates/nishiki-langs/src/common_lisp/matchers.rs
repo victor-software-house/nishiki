@@ -24,12 +24,16 @@ mod strings;
 use marks::{Number, Sharp};
 use strings::Directive;
 
-use super::engine::{Lexer, Lowered, Run};
-use super::grammar::{Pattern, Rule};
-use super::words;
-use crate::classes::{is_ascii_space, is_space};
-use crate::rules::Chars;
-use crate::{bytes, case_fold};
+use super::{
+    engine::{Lexer, Lowered, Run},
+    grammar::{Pattern, Rule},
+    words,
+};
+use crate::{
+    bytes, case_fold,
+    classes::{is_ascii_space, is_space},
+    rules::Chars,
+};
 
 /// Whether `b` is in the grammar's symbol class `[]!#-\&*+\--:<-\[^_a-{}~]`.
 fn symbol_byte(b: u8) -> bool {
@@ -331,13 +335,13 @@ impl Lexer<'_> {
         let end = self.class_end(p, self.lim(), package_byte);
         if end > p && self.at(end) == b':' {
             self.capture(2, p, end);
-            return Some(end);
-        }
-        if self.at(p) == b'#' && self.at(p + 1) == b':' {
+            Some(end)
+        } else if self.at(p) == b'#' && self.at(p + 1) == b':' {
             self.capture(3, p, p + 1);
-            return Some(p + 1);
+            Some(p + 1)
+        } else {
+            None
         }
-        None
     }
 
     /// `(?i)(\(\s*)(…)(?=([()\s]))`: an open parenthesis, blanks and a

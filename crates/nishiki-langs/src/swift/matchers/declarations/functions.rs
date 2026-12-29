@@ -1,9 +1,10 @@
 //! Matchers for Swift function, initializer, subscript, and parameter
 //! declarations, and code-block braces.
 
-use super::super::names::Dots;
-use crate::rules::Chars;
-use crate::swift::engine::Lexer;
+use crate::{
+    rules::Chars,
+    swift::{engine::Lexer, matchers::names::Dots},
+};
 
 impl Lexer<'_> {
     /// The `(?=[(<])` after `\s*`.

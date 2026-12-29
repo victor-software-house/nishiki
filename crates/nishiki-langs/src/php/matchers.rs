@@ -30,13 +30,19 @@ mod declarations;
 mod expressions;
 mod strings;
 
-use super::engine::Lexer;
-use super::grammar::{Pattern, table_patterns};
-use crate::classes::is_space;
-use crate::php::matchers::declarations::{Dollar, Static};
-use crate::php::matchers::expressions::Arguments;
-use crate::php_family::matchers::{NamespaceName, Spaces, is_name, is_name_start, is_qualified};
-use crate::rules::Chars;
+use super::{
+    engine::Lexer,
+    grammar::{Pattern, table_patterns},
+};
+use crate::{
+    classes::is_space,
+    php::matchers::{
+        declarations::{Dollar, Static},
+        expressions::Arguments,
+    },
+    php_family::matchers::{NamespaceName, Spaces, is_name, is_name_start, is_qualified},
+    rules::Chars,
+};
 
 /// How many parts a union still needs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

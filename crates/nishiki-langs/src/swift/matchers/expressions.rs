@@ -7,9 +7,8 @@ mod operators;
 
 use std::cell::Cell;
 
-use super::super::engine::Lexer;
 use super::names::Ident;
-use crate::rules::Chars;
+use crate::{rules::Chars, swift::engine::Lexer};
 
 /// What the matchers of this file remember about a line.
 ///

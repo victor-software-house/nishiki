@@ -1,10 +1,8 @@
 //! Preprocessor directives, access labels, memory operators and the
 //! qualifier chains that follow parameters.
 
-use super::super::engine::Lexer;
 use super::gaps::{Gap, GapForm};
-use crate::rules::Chars;
-use crate::word_set::WordSet;
+use crate::{cpp::engine::Lexer, rules::Chars, word_set::WordSet};
 
 /// The groups of `delete[]`, `delete` and `new`: the keyword and the brackets,
 /// the lone `delete`, and the `new`.

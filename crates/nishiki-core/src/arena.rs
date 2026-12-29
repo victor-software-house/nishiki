@@ -7,12 +7,15 @@
 //! Two equal stacks or states have the same id, so comparing them is one
 //! integer comparison.
 
-use std::collections::HashMap;
-use std::collections::hash_map::Entry;
-use std::hash::{BuildHasherDefault, Hasher};
+use std::{
+    collections::{HashMap, hash_map::Entry},
+    hash::{BuildHasherDefault, Hasher},
+};
 
-use crate::limits::{Limit, LineReport};
-use crate::scope::Scope;
+use crate::{
+    limits::{Limit, LineReport},
+    scope::Scope,
+};
 
 /// The id of the empty scope stack, and of the document-start state.
 pub const ROOT: u32 = 0;

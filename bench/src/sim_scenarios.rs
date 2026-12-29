@@ -1,8 +1,6 @@
 //! Built-in and audited permissive-corpus streaming scenarios for `stream-sim`.
 
-use std::fmt::Write as _;
-use std::path::Path;
-use std::{fs, io};
+use std::{fmt::Write as _, fs, io, path::Path};
 
 use nishiki::Language;
 
@@ -21,54 +19,47 @@ pub struct Scenario {
     pub text: String,
 }
 
-struct CorpusSpec {
-    name: &'static str,
-    description: &'static str,
-    language: Language,
-    rel: &'static [&'static str],
-}
-
-const CORPUS_SPECS: &[CorpusSpec] = &[
-    CorpusSpec {
-        name: "agent-uv-docker",
-        description: "20 KiB Markdown guide with Dockerfiles, Bash, TOML, and Python (MIT/Apache-2.0)",
-        language: Language::Markdown,
-        rel: &["markdown", "reply", "uv-docker.md"],
-    },
-    CorpusSpec {
-        name: "agent-deno-ffi",
-        description: "17 KiB Markdown FFI walkthrough with Rust, TypeScript, C, and Bash (MIT)",
-        language: Language::Markdown,
-        rel: &["markdown", "reply", "deno-ffi.md"],
-    },
-    CorpusSpec {
-        name: "agent-hono-workers",
-        description: "9 KiB Markdown Workers guide with TypeScript, JSON, and Bash (MIT)",
-        language: Language::Markdown,
-        rel: &["markdown", "reply", "hono-cloudflare-workers.md"],
-    },
-    CorpusSpec {
-        name: "rust-regex-dfa",
-        description: "26 KiB real regex-automata DFA determinizer in Rust (MIT/Apache-2.0)",
-        language: Language::Rust,
-        rel: &["rust", "medium", "regex-determinize.rs"],
-    },
-    CorpusSpec {
-        name: "ts-nest-injector",
-        description: "55 KiB real NestJS dependency injector in TypeScript (MIT)",
-        language: Language::TypeScript,
-        rel: &["typescript", "medium", "nest-injector.ts"],
-    },
-    CorpusSpec {
-        name: "diff-cmake-patch",
-        description: "22 KiB real multi-file unified diff patch (MIT)",
-        language: Language::Diff,
-        rel: &[
+const CORPUS_SPECS: &[(&str, &str, Language, &[&str])] = &[
+    (
+        "agent-uv-docker",
+        "20 KiB Markdown guide with Dockerfiles, Bash, TOML, and Python (MIT/Apache-2.0)",
+        Language::Markdown,
+        &["markdown", "reply", "uv-docker.md"],
+    ),
+    (
+        "agent-deno-ffi",
+        "17 KiB Markdown FFI walkthrough with Rust, TypeScript, C, and Bash (MIT)",
+        Language::Markdown,
+        &["markdown", "reply", "deno-ffi.md"],
+    ),
+    (
+        "agent-hono-workers",
+        "9 KiB Markdown Workers guide with TypeScript, JSON, and Bash (MIT)",
+        Language::Markdown,
+        &["markdown", "reply", "hono-cloudflare-workers.md"],
+    ),
+    (
+        "rust-regex-dfa",
+        "26 KiB real regex-automata DFA determinizer in Rust (MIT/Apache-2.0)",
+        Language::Rust,
+        &["rust", "medium", "regex-determinize.rs"],
+    ),
+    (
+        "ts-nest-injector",
+        "55 KiB real NestJS dependency injector in TypeScript (MIT)",
+        Language::TypeScript,
+        &["typescript", "medium", "nest-injector.ts"],
+    ),
+    (
+        "diff-cmake-patch",
+        "22 KiB real multi-file unified diff patch (MIT)",
+        Language::Diff,
+        &[
             "diff",
             "medium",
             "conan-center-index-ogre-cmake-fixes.patch",
         ],
-    },
+    ),
 ];
 
 /// Loads all built-in scenarios plus long real-world documents from the
@@ -88,16 +79,16 @@ pub fn load_scenarios() -> io::Result<Vec<Scenario>> {
 
 fn load_corpus_scenarios(corpus_dir: &Path) -> io::Result<Vec<Scenario>> {
     let mut out = Vec::with_capacity(CORPUS_SPECS.len());
-    for spec in CORPUS_SPECS {
+    for &(name, description, language, rel) in CORPUS_SPECS {
         let mut path = corpus_dir.to_path_buf();
-        for part in spec.rel {
+        for part in rel {
             path.push(part);
         }
         out.push(Scenario {
-            name: spec.name,
+            name,
             group: "corpus",
-            description: spec.description,
-            language: spec.language,
+            description,
+            language,
             text: fs::read_to_string(&path)?,
         });
     }

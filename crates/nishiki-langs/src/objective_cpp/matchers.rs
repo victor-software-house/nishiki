@@ -7,8 +7,7 @@
 //! These come from the grammar's `cpp_lang` entry.
 //! Each follows its expression as Oniguruma's backtracking would.
 
-use super::engine::Lexer;
-use super::grammar::Rx;
+use super::{engine::Lexer, grammar::Rx};
 use crate::rules::Chars;
 
 /// The longest delimiter that group 2 of a raw string's begin takes, in
@@ -420,34 +419,31 @@ impl Lexer<'_> {
         if let Some(end) = self.argument_end(stop) {
             self.capture(2, start, last);
             self.capture(3, last, stop);
-            return Some(end);
+            Some(end)
+        } else if let Some((dots, name, name_end, end)) =
+            self.lit(blanks, b"...").and_then(|dots| {
+                let name = self.space_end(dots);
+                let name_end = self.ascii_ident_end(name)?;
+                let end = self.argument_end(name_end)?;
+                Some((dots, name, name_end, end))
+            })
+        {
+            self.capture(4, start, first);
+            self.capture(5, blanks, dots);
+            self.capture(6, name, name_end);
+            Some(end)
+        } else {
+            let equals = Some(self.space_end(stop))
+                .filter(|&equals| self.at(equals) == b'=' && equals < self.lim())?;
+            let value = self.space_end(equals + 1);
+            let value_end = Some(self.word_end(value)).filter(|&end| end > value)?;
+            let end = self.argument_end(value_end)?;
+            self.capture(7, start, last);
+            self.capture(8, last, stop);
+            self.capture(9, equals, equals + 1);
+            self.capture(10, value, value_end);
+            Some(end)
         }
-        if let Some(dots) = self.lit(blanks, b"...") {
-            let name = self.space_end(dots);
-            if let Some(name_end) = self.ascii_ident_end(name)
-                && let Some(end) = self.argument_end(name_end)
-            {
-                self.capture(4, start, first);
-                self.capture(5, blanks, dots);
-                self.capture(6, name, name_end);
-                return Some(end);
-            }
-        }
-        let equals = self.space_end(stop);
-        if self.at(equals) != b'=' || equals >= self.lim() {
-            return None;
-        }
-        let value = self.space_end(equals + 1);
-        let value_end = self.word_end(value);
-        if value_end == value {
-            return None;
-        }
-        let end = self.argument_end(value_end)?;
-        self.capture(7, start, last);
-        self.capture(8, last, stop);
-        self.capture(9, equals, equals + 1);
-        self.capture(10, value, value_end);
-        Some(end)
     }
 
     /// The names from `start`, whose first ends at `first`, each after

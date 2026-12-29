@@ -1,9 +1,13 @@
 //! Comments, Haddock comments, pragmas and the C preprocessor.
 
-use super::super::engine::Lexer;
-use super::super::grammar::{DEPRECATED_EXTENSIONS, EXTENSIONS, PRAGMAS};
 use super::is_op;
-use crate::rules::Chars;
+use crate::{
+    haskell::{
+        engine::Lexer,
+        grammar::{DEPRECATED_EXTENSIONS, EXTENSIONS, PRAGMAS},
+    },
+    rules::Chars,
+};
 
 impl Lexer<'_> {
     /// `^(#).*$`: a C preprocessor line, with group 1 around the `#`.
@@ -104,13 +108,10 @@ impl Lexer<'_> {
     /// `(?i)\b(?<!')(SPECIALI[SZ]E)\b(?!')(?:\s+(INLINE)\b(?!'))?\s*(\[[^]\[]*
     /// ])?\s*`, with groups around the word, `INLINE` and the phase.
     pub(super) fn specialise(&mut self, p: usize) -> Option<usize> {
-        if self.prev_is(p, b'\'') || self.word_before(p) || self.word_at(p).is_none() {
-            return None;
-        }
-        let word = self.specialise_word(p)?;
-        if self.word_at(word).is_some() || self.at(word) == b'\'' {
-            return None;
-        }
+        let word = (!self.prev_is(p, b'\'') && !self.word_before(p) && self.word_at(p).is_some())
+            .then(|| self.specialise_word(p))
+            .flatten()
+            .filter(|&word| self.word_at(word).is_none() && self.at(word) != b'\'')?;
         self.capture(1, p, word);
         let mut at = word;
         let blanks = self.space_end(word);
@@ -121,11 +122,10 @@ impl Lexer<'_> {
             at = inline;
         }
         let blanks = self.space_end(at);
-        if let Some(phase) = self.phase(blanks) {
+        Some(self.phase(blanks).map_or(blanks, |phase| {
             self.capture(3, blanks, phase);
-            return Some(self.space_end(phase));
-        }
-        Some(blanks)
+            self.space_end(phase)
+        }))
     }
 
     /// `(?i)\b(?<!')(LANGUAGE|OPTIONS_GHC|…)\b(?!')`, with group 1 around the

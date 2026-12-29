@@ -1,16 +1,19 @@
 //! Generates `crates/nishiki-langs/src/cpp/types.rs` from C++'s distinct
 //! grammar expressions.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
-use std::fmt::Write as _;
+use std::{
+    collections::{BTreeMap, BTreeSet, HashMap},
+    fmt::Write as _,
+};
 
 use indoc::indoc;
 use nishiki::unstable::codegen::tables::Tables;
 
 use super::cpp::cpp_doc;
-use crate::emit::template::close_block;
-use crate::emit::{build_arms, write_match_method};
-use crate::error::Error;
+use crate::{
+    emit::{build_arms, template::close_block, write_match_method},
+    error::Error,
+};
 
 /// Appends `enum Rx`, `Rx::ALL`, `Rx::macro_base`, and `Pattern::rx` into
 /// `out`.
@@ -60,7 +63,11 @@ pub(super) fn write_rx_section(
                 .and_then(|r| r.strip_suffix(')'))
                 .and_then(|inner| rx_by_regex.get(inner).copied())
         });
-        let target = found.ok_or_else(|| Error::Shape(format!("cpp: no macro_base for {id}")))?;
+        let target = found.ok_or_else(|| Error::GrammarShape {
+            language: "cpp".to_owned(),
+            subject: id.to_owned(),
+            detail: "no macro_base",
+        })?;
         macro_entries.push((id, target));
     }
     let macro_arms = build_arms(
@@ -237,13 +244,17 @@ fn extract_after_until<'a>(
     start_pat: &str,
     end_pat: &str,
 ) -> Result<&'a str, Error> {
-    let pos = text
-        .find(start_pat)
-        .ok_or_else(|| Error::Shape(format!("cpp: missing {start_pat}")))?;
+    let pos = text.find(start_pat).ok_or_else(|| Error::GrammarShape {
+        language: "cpp".to_owned(),
+        subject: start_pat.to_owned(),
+        detail: "missing start pattern",
+    })?;
     let rest = &text[pos + start_pat.len()..];
-    let end = rest
-        .find(end_pat)
-        .ok_or_else(|| Error::Shape(format!("cpp: missing {end_pat}")))?;
+    let end = rest.find(end_pat).ok_or_else(|| Error::GrammarShape {
+        language: "cpp".to_owned(),
+        subject: end_pat.to_owned(),
+        detail: "missing end pattern",
+    })?;
     Ok(&rest[..end])
 }
 

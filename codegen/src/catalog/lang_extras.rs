@@ -8,10 +8,12 @@ use indoc::indoc;
 use nishiki::unstable::codegen::tables::Tables;
 
 use super::{bit_words, python_split, word_extras, word_files};
-use crate::emit::template::render_template;
-use crate::emit::{EmitSpec, scope_ident_for};
-use crate::error::Error;
-use crate::{File, format, words};
+use crate::{
+    File,
+    emit::{EmitSpec, scope_ident_for, template::render_template},
+    error::Error,
+    format, words,
+};
 
 /// Header import lines injected into `haml/grammar.rs`.
 const HAML_HEADER: &str = indoc!(
@@ -121,22 +123,34 @@ fn css_units(language: &str, tables: &Tables) -> Result<Vec<String>, Error> {
         .iter()
         .find(|pattern| pattern.id == target)
         .map(|pattern| pattern.regex.as_str())
-        .ok_or_else(|| Error::Shape(format!("{language}: missing {target} pattern")))?;
-    let start = regex
-        .rfind("(?:(")
-        .ok_or_else(|| Error::Shape(format!("{language}: {target} missing unit alternation")))?;
+        .ok_or_else(|| Error::GrammarShape {
+            language: language.to_owned(),
+            subject: target.to_owned(),
+            detail: "missing pattern",
+        })?;
+    let start = regex.rfind("(?:(").ok_or_else(|| Error::GrammarShape {
+        language: language.to_owned(),
+        subject: target.to_owned(),
+        detail: "missing unit alternation",
+    })?;
     let rest = &regex[start + 4..];
     let body = rest
         .strip_suffix(")\\b)")
-        .ok_or_else(|| Error::Shape(format!("{language}: {target} unexpected unit suffix")))?;
+        .ok_or_else(|| Error::GrammarShape {
+            language: language.to_owned(),
+            subject: target.to_owned(),
+            detail: "unexpected unit suffix",
+        })?;
     let mut units: Vec<String> = body.split('|').map(str::to_ascii_lowercase).collect();
     units.sort_unstable();
     units.dedup();
     for unit in &units {
         if unit.is_empty() || !unit.bytes().all(|b| b.is_ascii_lowercase()) {
-            return Err(Error::Shape(format!(
-                "{language}: unit `{unit}` is not ASCII letters only"
-            )));
+            return Err(Error::GrammarShape {
+                language: language.to_owned(),
+                subject: unit.clone(),
+                detail: "unit is not ASCII letters only",
+            });
         }
     }
     Ok(units)
@@ -241,11 +255,19 @@ fn haskell_words_section(tables: &Tables) -> Result<String, Error> {
             .iter()
             .find(|p| p.id == pat_id)
             .map(|p| p.regex.as_str())
-            .ok_or_else(|| Error::Shape(format!("haskell: missing {pat_id} pattern")))?;
+            .ok_or_else(|| Error::GrammarShape {
+                language: "haskell".to_owned(),
+                subject: pat_id.to_owned(),
+                detail: "missing pattern",
+            })?;
         let body = regex
             .strip_prefix(prefix)
             .and_then(|rest| rest.strip_suffix(suffix))
-            .ok_or_else(|| Error::Shape(format!("haskell {pat_id}: regex changed shape")))?;
+            .ok_or_else(|| Error::GrammarShape {
+                language: "haskell".to_owned(),
+                subject: pat_id.to_owned(),
+                detail: "regex changed shape",
+            })?;
         let list: Vec<String> = words::expand(body)?.into_iter().map(|w| w.text).collect();
         let _ = writeln!(out, "/// {doc}");
         word_files::write_const_bytes_vis(&mut out, "pub(crate)", const_name, &list);
@@ -271,14 +293,19 @@ fn perl_words_file(tables: &Tables) -> Result<File, Error> {
         }
     }
     if matches.len() != 1 {
-        return Err(Error::Shape(format!(
-            "perl: expected 1 long word list, found {}",
-            matches.len()
-        )));
+        return Err(Error::BoundsExceeded {
+            context: "perl".to_owned(),
+            what: "expected 1 long word list",
+            actual: matches.len(),
+            limit: 1,
+        });
     }
     let (pat_id, body) = matches[0];
     let mut list: Vec<String> = words::expand(body)
-        .map_err(|err| Error::Shape(format!("perl {pat_id}: {err}")))?
+        .map_err(|source| Error::WithContext {
+            context: format!("perl {pat_id}"),
+            source: Box::new(source),
+        })?
         .into_iter()
         .map(|w| w.text)
         .collect();
@@ -286,10 +313,12 @@ fn perl_words_file(tables: &Tables) -> Result<File, Error> {
     list.dedup();
     let blob: String = list.iter().map(String::as_str).collect();
     if blob.len() > usize::from(u16::MAX) {
-        return Err(Error::Shape(format!(
-            "perl: word blob ({} bytes) does not fit u16 ends",
-            blob.len()
-        )));
+        return Err(Error::BoundsExceeded {
+            context: "perl".to_owned(),
+            what: "word blob bytes do not fit u16 ends",
+            actual: blob.len(),
+            limit: usize::from(u16::MAX),
+        });
     }
     let mut end: usize = 0;
     let ends: Vec<String> = list

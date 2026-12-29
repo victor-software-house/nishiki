@@ -35,10 +35,10 @@ pub use grammar::{Grammar, GrammarError, GrammarErrorReason, Grammars};
 /// They are not part of the API and change in any release.
 #[doc(hidden)]
 pub mod __private {
-    pub use crate::compile::{
-        List, Repository, RuleId, Text, UnlinkedCapture, UnlinkedGrammar, UnlinkedRule,
+    pub use crate::{
+        compile::{List, Repository, RuleId, Text, UnlinkedCapture, UnlinkedGrammar, UnlinkedRule},
+        grammar::{FORMAT_1, static_grammar},
     };
-    pub use crate::grammar::{FORMAT_1, static_grammar};
 }
 
 /// Unstable parser and grammar model exports, compiled with
@@ -62,10 +62,10 @@ pub mod unstable {
 
     /// The Oniguruma regex parser used by the engine.
     pub mod regex {
-        pub use crate::regex::ast::{
-            Anchor, Case, Class, Greediness, Member, Node, Polarity, Property,
+        pub use crate::regex::{
+            ast::{Anchor, Case, Class, Greediness, Member, Node, Polarity, Property},
+            parse::{Dialect, Error, ParsedPattern, parse},
         };
-        pub use crate::regex::parse::{Dialect, Error, ParsedPattern, parse};
     }
 }
 
@@ -85,8 +85,10 @@ pub mod __internal {
         }
     }
     pub mod regex {
-        pub use crate::regex::{Context, Error, Programs, Regex, Scratch, Sketch};
-        pub use crate::tokenizer::fill_begin_backref;
+        pub use crate::{
+            regex::{Context, Error, Programs, Regex, Scratch, Sketch},
+            tokenizer::fill_begin_backref,
+        };
         pub mod ast {
             pub use crate::regex::ast::{
                 Anchor, Case, Class, Greediness, Member, Node, Polarity, Property,

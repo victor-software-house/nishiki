@@ -2,8 +2,7 @@
 
 use indoc::indoc;
 
-use crate::Language;
-use crate::test_support::rows;
+use crate::{Language, test_support::rows};
 
 /// One lexed line: each token's text and its innermost scope, or an empty
 /// string where the token has only the document's scope.
@@ -75,9 +74,10 @@ fn html_at_the_root_and_hack_between_tags() {
 
 #[cfg(feature = "json")]
 mod probe {
-    use crate::hack::engine::Hack;
-    use crate::hack::grammar::Pattern;
-    use crate::test_support::probe::{answer_cases, lexer};
+    use crate::{
+        hack::{engine::Hack, grammar::Pattern},
+        test_support::probe::{answer_cases, lexer},
+    };
 
     /// Answers the cases of `oracle/onig.ts` with Hack's matchers (see
     /// [`answer_cases`]).

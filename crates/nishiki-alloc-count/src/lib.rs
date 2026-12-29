@@ -40,9 +40,11 @@
 //! the one that allocated it lowers the live bytes of the thread that frees
 //! it, never below zero.
 
-use std::alloc::{GlobalAlloc, Layout, System};
-use std::cell::Cell;
-use std::thread::LocalKey;
+use std::{
+    alloc::{GlobalAlloc, Layout, System},
+    cell::Cell,
+    thread::LocalKey,
+};
 
 thread_local! {
     /// Allocations this thread has made since it started.

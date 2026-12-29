@@ -1,9 +1,7 @@
 //! `nishiki-core` trait implementations, formatting, parsing, and optional
 //! `serde` support for [`Language`].
 
-use std::error::Error;
-use std::fmt;
-use std::str::FromStr;
+use std::{error::Error, fmt, str::FromStr};
 
 #[cfg(feature = "_textmate")]
 use nishiki_core::{HandOff, HandOffTarget};
@@ -11,12 +9,14 @@ use nishiki_core::{HandOff, HandOffTarget};
 use serde::{Deserialize, Deserializer, Serialize, Serializer, de};
 
 use super::Language;
-use crate::arena::Arena;
-use crate::highlighter::{DirectSyntax, LanguageSyntax, SealedSyntax, lex_line};
-use crate::limits::LineReport;
-use crate::scope::TABLES;
-use crate::scratch::Scratches;
-use crate::{Highlighter, State, Syntax, Token};
+use crate::{
+    Highlighter, State, Syntax, Token,
+    arena::Arena,
+    highlighter::{DirectSyntax, LanguageSyntax, SealedSyntax, lex_line},
+    limits::LineReport,
+    scope::TABLES,
+    scratch::Scratches,
+};
 
 /// Error returned when [`Language::from_str`] does not recognize a language
 /// name or alias.

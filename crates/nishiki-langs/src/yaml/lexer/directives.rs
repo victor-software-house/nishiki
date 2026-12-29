@@ -1,8 +1,7 @@
 //! YAML directives, tags, anchors and aliases.
 
-use super::super::scope::S;
 use super::{Lexer, is_blank, is_flow_indicator};
-use crate::word_set::byte_table;
+use crate::{word_set::byte_table, yaml::scope::S};
 
 /// The directives the grammar distinguishes.
 #[derive(Clone, Copy, PartialEq, Eq)]

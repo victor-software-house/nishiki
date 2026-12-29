@@ -4,8 +4,7 @@
 use std::num::NonZeroU16;
 
 use super::Found;
-use crate::theme::style::CssPair;
-use crate::theme::{Color, Style};
+use crate::theme::{Color, Style, style::CssPair};
 
 /// Interns distinct non-hex CSS colour strings (such as `var(--...)` or
 /// `color(display-p3 ...)`) for a single [`Theme`](crate::Theme).

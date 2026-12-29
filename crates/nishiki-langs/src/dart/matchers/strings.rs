@@ -1,7 +1,6 @@
 //! Strings and their interpolations.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{dart::engine::Lexer, rules::Chars};
 
 impl Lexer<'_> {
     /// `(?<!r)"""` when `quotes` is `"""`, and `(?<!r)'''` when it is `'''`.

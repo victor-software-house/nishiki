@@ -1,9 +1,7 @@
 //! Known, typed, named and default-value `JSDoc` block tags.
 
-use super::super::lexer::Lexer;
-use super::super::scope::S;
-use super::super::state::Rule;
 use super::{AT, INSTANCE, TAG, VARIABLE};
+use crate::typescript::{lexer::Lexer, scope::S, state::Rule};
 
 /// The tags the grammar scopes as a bare tag word, as the final catch-all of
 /// its list spells them.

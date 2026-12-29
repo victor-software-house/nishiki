@@ -1,8 +1,7 @@
 //! Reference links, reference images and autolinks.
 
-use super::super::captures::Captures;
-use super::super::text::Cx;
 use super::links::label;
+use crate::markdown::{captures::Captures, text::Cx};
 
 /// `(!\[)(label)(]) ?(\[)(.*?)(])`
 pub(crate) fn image_reference(cx: &Cx<'_>, p: usize, captures: &mut Captures) -> Option<usize> {
@@ -36,9 +35,7 @@ pub(crate) fn image_reference(cx: &Cx<'_>, p: usize, captures: &mut Captures) ->
 /// `(<)((?:mailto:)?[!#-'*+\--9=?A-Z^-~]+@[-0-9A-Za-z]+(?:\.[-0-9A-Za-z]+)*
 /// )(>)`
 pub(crate) fn link_email(cx: &Cx<'_>, p: usize, captures: &mut Captures) -> Option<usize> {
-    if cx.get(p) != Some(b'<') {
-        return None;
-    }
+    (cx.get(p) == Some(b'<')).then_some(())?;
     let mut i = p + 1;
     if cx.starts(i, b"mailto:") {
         i += 7;
@@ -50,15 +47,9 @@ pub(crate) fn link_email(cx: &Cx<'_>, p: usize, captures: &mut Captures) -> Opti
                 | b'^'..=b'~'
         )
     };
-    let local = cx.skip(i, is_local);
-    if local == i || cx.get(local) != Some(b'@') {
-        return None;
-    }
+    let local = Some(cx.skip(i, is_local)).filter(|&l| l > i && cx.get(l) == Some(b'@'))?;
     let is_label = |b: u8| b == b'-' || b.is_ascii_alphanumeric();
-    let mut end = cx.skip(local + 1, is_label);
-    if end == local + 1 {
-        return None;
-    }
+    let mut end = Some(cx.skip(local + 1, is_label)).filter(|&e| e > local + 1)?;
     while cx.get(end) == Some(b'.') {
         let next = cx.skip(end + 1, is_label);
         if next == end + 1 {
@@ -66,12 +57,11 @@ pub(crate) fn link_email(cx: &Cx<'_>, p: usize, captures: &mut Captures) -> Opti
         }
         end = next;
     }
-    if cx.get(end) != Some(b'>') {
-        return None;
-    }
-    captures.set(1, p, p + 1);
-    captures.set(2, p + 1, end);
-    Some(end + 1)
+    (cx.get(end) == Some(b'>')).then(|| {
+        captures.set(1, p, p + 1);
+        captures.set(2, p + 1, end);
+        end + 1
+    })
 }
 
 /// `(<)((?:https?|ftp)://.*?)(>)`

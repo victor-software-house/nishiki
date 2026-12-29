@@ -25,12 +25,19 @@ pub(crate) struct ThemeEntry {
     pub(crate) swatches: [String; 4],
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Copy, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct ScenarioEntry {
+pub(crate) struct ScenarioMeta {
     pub(crate) id: &'static str,
     pub(crate) group: &'static str,
     pub(crate) label: &'static str,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ScenarioEntry {
+    #[serde(flatten)]
+    pub(crate) meta: ScenarioMeta,
     pub(crate) language: &'static str,
 }
 
@@ -43,17 +50,17 @@ pub(crate) struct MetaResponse {
 }
 
 pub(crate) struct BuiltinScenario {
-    pub(crate) id: &'static str,
-    pub(crate) group: &'static str,
-    pub(crate) label: &'static str,
+    pub(crate) meta: ScenarioMeta,
     pub(crate) language: Language,
     pub(crate) text: &'static str,
 }
 
 const FIRST_SCENARIO: BuiltinScenario = BuiltinScenario {
-    id: "agent-uv-docker",
-    group: "corpus",
-    label: "uv in Docker · Polyglot MD",
+    meta: ScenarioMeta {
+        id: "agent-uv-docker",
+        group: "corpus",
+        label: "uv in Docker · Polyglot MD",
+    },
     language: Language::Markdown,
     text: UV_DOCKER_MD,
 };
@@ -61,30 +68,38 @@ const FIRST_SCENARIO: BuiltinScenario = BuiltinScenario {
 pub(crate) const SCENARIOS: &[BuiltinScenario] = &[
     FIRST_SCENARIO,
     BuiltinScenario {
-        id: "agent-hono-workers",
-        group: "corpus",
-        label: "Hono Workers · Polyglot MD",
+        meta: ScenarioMeta {
+            id: "agent-hono-workers",
+            group: "corpus",
+            label: "Hono Workers · Polyglot MD",
+        },
         language: Language::Markdown,
         text: HONO_WORKERS_MD,
     },
     BuiltinScenario {
-        id: "polyglot-md",
-        group: "probe",
-        label: "Polyglot Markdown",
+        meta: ScenarioMeta {
+            id: "polyglot-md",
+            group: "probe",
+            label: "Polyglot Markdown",
+        },
         language: Language::Markdown,
         text: POLYGLOT_MD,
     },
     BuiltinScenario {
-        id: "recolor-stress",
-        group: "probe",
-        label: "Rust · Recolor Stress",
+        meta: ScenarioMeta {
+            id: "recolor-stress",
+            group: "probe",
+            label: "Rust · Recolor Stress",
+        },
         language: Language::Rust,
         text: RECOLOR_STRESS_RS,
     },
     BuiltinScenario {
-        id: "rust-deep",
-        group: "probe",
-        label: "Rust · Deep Generics",
+        meta: ScenarioMeta {
+            id: "rust-deep",
+            group: "probe",
+            label: "Rust · Deep Generics",
+        },
         language: Language::Rust,
         text: RUST_DEEP_RS,
     },
@@ -174,9 +189,7 @@ pub(crate) fn build_meta(
     let scenarios = SCENARIOS
         .iter()
         .map(|s| ScenarioEntry {
-            id: s.id,
-            group: s.group,
-            label: s.label,
+            meta: s.meta,
             language: s.language.id(),
         })
         .collect();
@@ -191,6 +204,6 @@ pub(crate) fn build_meta(
 pub(crate) fn find_scenario(id: &str) -> &'static BuiltinScenario {
     SCENARIOS
         .iter()
-        .find(|s| s.id == id)
+        .find(|s| s.meta.id == id)
         .unwrap_or(&FIRST_SCENARIO)
 }

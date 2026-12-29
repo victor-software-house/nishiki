@@ -1,8 +1,6 @@
 //! Operators, assignments and the small keyword expressions.
 
-use super::super::engine::Lexer;
-use crate::classes::is_space;
-use crate::rules::Chars;
+use crate::{classes::is_space, csharp::engine::Lexer, rules::Chars};
 
 impl Lexer<'_> {
     /// The first of `texts` found at `p`: the end of it.

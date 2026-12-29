@@ -1,9 +1,11 @@
 //! Rule transitions and begin-match captures for HTML, ERB, Blade, and Vue.
 
-use super::super::engine::{Frame, Hit, Lexer, Pattern, packed};
-use super::super::erb::Erb;
-use super::super::scope::S;
-use super::super::state::{AttributeRule, Rule, TagClass, TagRule, carried_bits};
+use crate::html::{
+    engine::{Frame, Hit, Lexer, Pattern, packed},
+    erb::Erb,
+    scope::S,
+    state::{AttributeRule, Rule, TagClass, TagRule, carried_bits},
+};
 
 impl Lexer<'_> {
     /// The rule that a begin match opens and what the rule carries.

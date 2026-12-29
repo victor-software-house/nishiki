@@ -10,11 +10,12 @@
 //! A rule for `string` keeps applying under `string.quoted` until a more
 //! specific one replaces what it set.
 
-use std::cmp::Ordering;
-use std::collections::HashMap;
+use std::{cmp::Ordering, collections::HashMap};
 
-use super::explain::explain_scope_step;
-use super::{Color, FontStyle, RuleScope, Style, ThemeRule, explain};
+use super::{
+    Color, FontStyle, RuleScope, Style, ThemeRule,
+    explain::{self, explain_scope_step},
+};
 use crate::bytes;
 
 pub(super) mod children;
@@ -354,27 +355,28 @@ impl Trie {
         let Some(target) = nodes.get_mut(node) else {
             return;
         };
-        let Some(parents) = &rule.parents else {
-            target.main.overwrite(depth, rule);
-            return;
-        };
-        if let Some(existing) = target
-            .with_parents
-            .iter_mut()
-            .find(|r| &r.parents == parents)
-        {
-            existing.overwrite(depth, rule);
-            return;
+        match &rule.parents {
+            None => target.main.overwrite(depth, rule),
+            Some(parents) => {
+                if let Some(existing) = target
+                    .with_parents
+                    .iter_mut()
+                    .find(|r| &r.parents == parents)
+                {
+                    existing.overwrite(depth, rule);
+                } else {
+                    target.with_parents.push(Rule {
+                        depth,
+                        parents: parents.clone(),
+                        font_style: rule.font_style.or(target.main.font_style),
+                        colors: RuleColors {
+                            foreground: rule.colors.foreground.or(target.main.colors.foreground),
+                            background: rule.colors.background.or(target.main.colors.background),
+                        },
+                    });
+                }
+            }
         }
-        target.with_parents.push(Rule {
-            depth,
-            parents: parents.clone(),
-            font_style: rule.font_style.or(target.main.font_style),
-            colors: RuleColors {
-                foreground: rule.colors.foreground.or(target.main.colors.foreground),
-                background: rule.colors.background.or(target.main.colors.background),
-            },
-        });
     }
 
     /// The child of `node` for `part`, created from a copy of `node`'s rules

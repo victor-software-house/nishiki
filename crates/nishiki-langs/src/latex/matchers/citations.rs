@@ -2,8 +2,7 @@
 
 use memchr::memchr3;
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{latex::engine::Lexer, rules::Chars};
 
 /// The prefixes a citation command takes before `cite`, the empty one first.
 const CITE_PREFIXES: &[&[u8]] = &[

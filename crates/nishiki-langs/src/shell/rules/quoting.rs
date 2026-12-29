@@ -1,12 +1,13 @@
 //! Rule definitions for strings, here-documents, expansions and grouping.
 
-use super::super::scope::S;
-use super::groups::{
-    DQ_ESCAPE, INITIAL_CONTEXT, INTERPOLATION, LOGICAL_CONTEXT, PAREN, STRING, VARIABLE,
-    definition, heredoc, lit,
+use super::{
+    Pattern, RuleDefinition,
+    groups::{
+        DQ_ESCAPE, INITIAL_CONTEXT, INTERPOLATION, LOGICAL_CONTEXT, PAREN, STRING, VARIABLE,
+        definition, heredoc, lit,
+    },
 };
-use super::{Pattern, RuleDefinition};
-use crate::scope::scopes;
+use crate::{scope::scopes, shell::scope::S};
 
 pub(super) fn continuation_double() -> RuleDefinition {
     lit(

@@ -2,8 +2,10 @@
 //! Each is a frame of the interned state.
 
 use super::scope::S;
-use crate::scope::{Scopes, scopes};
-use crate::tag;
+use crate::{
+    scope::{Scopes, scopes},
+    tag,
+};
 
 /// The high byte that marks a frame as one of the GraphQL lexer's.
 const TAG: u16 = tag::GRAPHQL;

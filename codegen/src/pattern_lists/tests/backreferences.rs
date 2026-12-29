@@ -1,8 +1,10 @@
 //! Rules whose end repeats a group of their begin.
 
 use indoc::indoc;
-use nishiki::unstable::codegen::GenerateError;
-use nishiki::unstable::codegen::tables::{Act, External, RuleTables};
+use nishiki::unstable::codegen::{
+    GenerateError,
+    tables::{Act, External, RuleTables},
+};
 
 use super::{Failure, PLAIN, expected, ids, tried};
 

@@ -2,20 +2,23 @@
 //! for custom-pipeline languages (`asm`, `julia`, `cpp`, `csharp`, `svelte`,
 //! `astro`).
 
-use std::collections::{BTreeMap, HashMap};
-use std::fmt::Write as _;
+use std::{
+    collections::{BTreeMap, HashMap},
+    fmt::Write as _,
+};
 
 use askama::Template;
 use indoc::indoc;
-use nishiki::unstable::codegen::starts::{BackrefStart, start};
-use nishiki::unstable::codegen::tables::{Act, Pattern, Rule, Tables};
+use nishiki::unstable::codegen::{
+    starts::{BackrefStart, start},
+    tables::{Act, Pattern, Rule, Tables},
+};
 
-use super::footer::{write_start, write_start_impl};
-use super::template;
-use super::template::{build_arms, push_field, write_indented};
-use crate::emit::OneBlank;
-use crate::error::Error;
-use crate::format::pack_variants;
+use super::{
+    footer::{write_start, write_start_impl},
+    template::{self, build_arms, push_field, write_indented},
+};
+use crate::{emit::OneBlank, error::Error, format::pack_variants};
 
 /// One row of a `scope_table! { ... }` block.
 #[derive(Debug)]
@@ -79,9 +82,11 @@ pub(crate) struct ScopeTemplate<'a> {
 /// Renders a `scope.rs` file via `codegen/templates/scope.rs.j2`, terminating
 /// with a single trailing newline.
 pub(crate) fn render_scope_file(template: &ScopeTemplate<'_>) -> Result<String, Error> {
-    let mut text = template
-        .render()
-        .map_err(|err| Error::Shape(format!("scope.rs ({}): {err}", template.table)))?;
+    let mut text = template.render().map_err(|source| Error::Render {
+        context: "scope.rs".to_owned(),
+        detail: Some(template.table.to_owned()),
+        source,
+    })?;
     text.push('\n');
     Ok(text)
 }
@@ -132,9 +137,11 @@ pub(crate) fn collect_simple_scopes<'a>(
         if let Some(&prev) = by_ident.get(&ident)
             && prev != name
         {
-            return Err(Error::Shape(format!(
-                "{language}: scope clash {ident}: {prev} and {name}"
-            )));
+            return Err(Error::ScopeClash {
+                language: language.to_owned(),
+                ident,
+                names: Box::new((prev.to_owned(), name.to_owned())),
+            });
         }
         by_ident.insert(ident.clone(), name);
         by_name.insert(name, ident);

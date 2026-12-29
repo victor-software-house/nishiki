@@ -1,10 +1,14 @@
 //! Declarations, parameters, calls, names, numbers, comments and line
 //! continuation.
 
-use super::super::engine::Lexer;
-use super::super::grammar::{ANNOTATIONS, BUILTIN_CLASSES};
-use crate::rules::Chars;
-use crate::word_set::WordSet;
+use crate::{
+    gdscript::{
+        engine::Lexer,
+        grammar::{ANNOTATIONS, BUILTIN_CLASSES},
+    },
+    rules::Chars,
+    word_set::WordSet,
+};
 
 /// What must follow a `case` or `match`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -367,13 +371,9 @@ impl Lexer<'_> {
     /// a property.
     /// The constant form gives way where a `\w` or a `(` follows it.
     pub(super) fn any_property(&mut self, p: usize) -> Option<usize> {
-        if !(self.starts(p, b".") && self.word_before(p)) {
-            return None;
-        }
-        let name = self.space_end(p + 1);
-        if matches!(self.prev(name), Some(b'#' | b'$' | b'%' | b'@')) {
-            return None;
-        }
+        let name = (self.starts(p, b".") && self.word_before(p))
+            .then(|| self.space_end(p + 1))
+            .filter(|&name| !matches!(self.prev(name), Some(b'#' | b'$' | b'%' | b'@')))?;
         let first = self.at(name);
         if name < self.lim() && (first == b'_' || first.is_ascii_uppercase()) {
             let end = self.skip(name + 1, |b| {
@@ -385,10 +385,9 @@ impl Lexer<'_> {
                 return Some(end);
             }
         }
-        let end = self.name(name)?;
-        if end < self.lim() && self.at(end) == b'(' {
-            return None;
-        }
+        let end = self
+            .name(name)
+            .filter(|&end| !(end < self.lim() && self.at(end) == b'('))?;
         self.capture(1, p, p + 1);
         self.capture(3, name, end);
         Some(end)

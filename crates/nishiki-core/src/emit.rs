@@ -1,10 +1,12 @@
 //! The token and frame bookkeeping the hand-written state machines share.
 
-use crate::arena::{Arena, Frame};
-use crate::context::Context;
-use crate::limits::{Limit, Limits, LineReport};
-use crate::scope::Scope;
-use crate::{Stack, Token};
+use crate::{
+    Stack, Token,
+    arena::{Arena, Frame},
+    context::Context,
+    limits::{Limit, Limits, LineReport},
+    scope::Scope,
+};
 
 /// Appends a line's tokens and opens and closes its contexts.
 #[derive(Debug)]

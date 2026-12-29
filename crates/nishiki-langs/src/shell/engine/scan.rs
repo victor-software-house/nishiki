@@ -3,16 +3,22 @@
 
 use std::str;
 
-use super::super::matchers;
-use super::super::rules::{Act, Pattern, SearchPlace, rule_definition};
-use super::super::scope::S;
-use super::super::state::Rule;
-use super::scratch::{Find, Lazy};
-use super::{Frame, Lexer};
-use crate::language::Halt;
-use crate::limits::{Limit, Progress};
-use crate::scope::Scopes;
-use crate::utf8::char_len;
+use super::{
+    Lexer,
+    scratch::{Find, Lazy},
+};
+use crate::{
+    language::Halt,
+    limits::{Limit, Progress},
+    scope::Scopes,
+    shell::{
+        matchers,
+        rules::{Act, Pattern, SearchPlace, rule_definition},
+        scope::S,
+        state::Rule,
+    },
+    utf8::char_len,
+};
 
 impl Lexer<'_> {
     // Bytes.
@@ -159,14 +165,14 @@ impl Lexer<'_> {
         loop {
             self.spend(1);
             if self.steps.exhausted() {
-                self.report.record(Limit::Work);
-                let node = self.top().content;
+                self.parts.report.record(Limit::Work);
+                let node = self.top().ids.content;
                 self.emit(line_length, node);
                 return;
             }
             self.g = self.anchor == Some(self.pos);
             let Some((start, pattern, end)) = self.scan() else {
-                let node = self.top().content;
+                let node = self.top().ids.content;
                 self.emit(self.halted.unwrap_or(line_length), node);
                 return;
             };
@@ -219,18 +225,17 @@ impl Lexer<'_> {
         line_length: usize,
     ) -> bool {
         let top = *self.top();
-        self.emit(start, top.content);
-        self.emit_spans(top.name);
-        self.emit(end, top.name);
+        self.emit(start, top.ids.content);
+        self.emit_spans(top.ids.name);
+        self.emit(end, top.ids.name);
         let popped = self.pop_frame();
         self.anchor = popped.anchor;
         if progress == Progress::Stalled && popped.enter == Some(self.pos) {
             self.flags.kept = true;
-            self.frames.push(Frame {
-                content: popped.name,
-                ..popped
-            });
-            self.emit(line_length, popped.name);
+            let mut kept = popped;
+            kept.ids.content = popped.ids.name;
+            self.frames.push(kept);
+            self.emit(line_length, popped.ids.name);
             return true;
         }
         false
@@ -246,27 +251,27 @@ impl Lexer<'_> {
         progress: Progress,
         line_length: usize,
     ) -> bool {
-        let top_content = self.top().content;
+        let top_content = self.top().ids.content;
         self.emit(start, top_content);
         let before = self.depth();
         let carried = if rule.is_heredoc() { self.carried } else { 0 };
         let anchor = self.anchor;
         self.push_frame(rule, Some(self.pos), anchor, carried);
-        let name = self.top().name;
-        let content = self.top().content;
+        let name = self.top().ids.name;
+        let content = self.top().ids.content;
         let top = self.frames.len() - 1;
         if let Some(frame) = self.frames.get_mut(top) {
-            frame.content = name;
+            frame.ids.content = name;
         }
         self.emit_spans(name);
         self.emit(end, name);
         self.anchor = Some(end);
         if let Some(frame) = self.frames.get_mut(top) {
-            frame.content = content;
+            frame.ids.content = content;
         }
         if progress == Progress::Stalled && self.loops_below(before, rule) {
             self.pop_frame();
-            let node = self.top().content;
+            let node = self.top().ids.content;
             self.emit(line_length, node);
             return true;
         }
@@ -298,7 +303,7 @@ impl Lexer<'_> {
         progress: Progress,
         line_length: usize,
     ) -> bool {
-        let top_content = self.top().content;
+        let top_content = self.top().ids.content;
         self.emit(start, top_content);
         let base = self.path(top_content, name);
         self.emit_spans(base);
@@ -307,7 +312,7 @@ impl Lexer<'_> {
             if self.depth() > 0 {
                 self.pop_frame();
             }
-            let node = self.top().content;
+            let node = self.top().ids.content;
             self.emit(line_length, node);
             return true;
         }
@@ -375,7 +380,7 @@ impl Lexer<'_> {
             for &pattern in list {
                 if full && matches!(pattern.act(), Act::Begin(_) | Act::BeginChosen) {
                     if self.try_pattern(pattern, p).is_some() {
-                        self.report.record(Limit::Depth);
+                        self.parts.report.record(Limit::Depth);
                     }
                     continue;
                 }
@@ -441,7 +446,7 @@ impl Lexer<'_> {
     /// Where the interned string `id` ends when the text at `i` starts with
     /// it.
     pub(crate) fn string_end(&self, i: usize, id: u32) -> Option<usize> {
-        let text = self.arena.string(id).as_bytes();
+        let text = self.parts.arena.string(id).as_bytes();
         let end = i.checked_add(text.len())?;
         self.spend(text.len());
         (end <= self.lim && self.s.get(i..end) == Some(text)).then_some(end)
@@ -453,11 +458,11 @@ impl Lexer<'_> {
     pub(crate) fn set_delimiter(&mut self, start: usize, end: usize) -> Option<()> {
         let s = self.s;
         let text = str::from_utf8(s.get(start..end)?).ok()?;
-        if let Some(id) = self.arena.intern(text) {
+        if let Some(id) = self.parts.arena.intern(text) {
             self.carried = id;
             Some(())
         } else {
-            self.report.record(Limit::Nodes);
+            self.parts.report.record(Limit::Nodes);
             None
         }
     }

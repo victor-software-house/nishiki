@@ -1,8 +1,10 @@
 //! Reading the line: bytes, regex classes, runs and word boundaries.
 
 use super::lexer::Lexer;
-use crate::classes::{digit_width, is_alnum, is_alpha, space_width, word_before, word_width};
-use crate::utf8::{char_len, char_start, multibyte_at};
+use crate::{
+    classes::{digit_width, is_alnum, is_alpha, space_width, word_before, word_width},
+    utf8::{char_len, char_start, multibyte_at},
+};
 
 impl<'a> Lexer<'a> {
     /// The byte at `i`, or 0 past the end.

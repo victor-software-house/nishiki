@@ -17,8 +17,7 @@ mod words;
 
 use names::Factory;
 
-use super::engine::Lexer;
-use super::grammar::Pattern;
+use super::{engine::Lexer, grammar::Pattern};
 use crate::rules::Chars;
 
 /// Whether `b` is in the grammar's `[$0-9A-Z_a-z]`.

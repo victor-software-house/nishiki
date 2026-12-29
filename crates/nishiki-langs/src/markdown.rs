@@ -109,11 +109,13 @@ pub(crate) use scope::NAMES;
 use scope::S;
 use state::Container;
 
-use crate::arena::{Arena, ROOT};
-use crate::language::{Context, Halt, Line, Stopped};
-use crate::limits::Finished;
 #[cfg(all(test, feature = "lang-html", feature = "lang-svelte"))]
 use crate::scope::Scope;
+use crate::{
+    arena::{Arena, ROOT},
+    language::{Context, Halt, Line, Stopped},
+    limits::Finished,
+};
 
 /// The scope that a Markdown document's stack starts with.
 /// HTML matches it by name; a test checks that name.
@@ -219,15 +221,15 @@ fn halt_after_block(
         return None;
     }
     let last = cx.out.len() - 1;
-    let rest = *cx.out.get(last)?;
+    let rest = cx
+        .out
+        .get(last)
+        .copied()
+        .filter(|rest| rest.stack().raw() == root.stack)?;
     let from = cx.out.get(last - 1)?.end();
-    if rest.stack().raw() != root.stack {
-        return None;
-    }
-    let halt = end.first(line.text.as_bytes(), from, rest.end())?;
-    if halt >= rest.end() {
-        return None;
-    }
+    let halt = end
+        .first(line.text.as_bytes(), from, rest.end())
+        .filter(|&halt| halt < rest.end())?;
     if halt > from {
         if let Some(token) = cx.out.get_mut(last) {
             token.set_end(halt);

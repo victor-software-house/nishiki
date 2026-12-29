@@ -4,12 +4,15 @@
 //! [`rebuild`] loads a state's frames when a line starts.
 //! [`Tokenizer::intern`] writes frames opened on the line back to the arena.
 
-use nishiki_core::__internal::arena::{Arena, ROOT};
-use nishiki_core::__internal::tag;
-use nishiki_core::Limit;
+use nishiki_core::{
+    __internal::{
+        arena::{Arena, Frame as ArenaFrame, ROOT},
+        tag,
+    },
+    Limit,
+};
 
-use super::scratch::KeptFrames;
-use super::{Halting, Tokenizer};
+use super::{Halting, Tokenizer, scratch::KeptFrames};
 use crate::table::{Grammar, Matching};
 
 /// The frame kind of the engine's states, tagged as the engine's.
@@ -85,24 +88,30 @@ pub(super) fn rebuild<H: Halting>(
     frames.clear();
     let mut at = state;
     while at != ROOT {
-        let f = arena.frame(at);
-        if H::HANDS_OFF && f.rule == HAND_OFF_TAG {
+        let ArenaFrame {
+            parent,
+            rule: frame_rule,
+            carried,
+            stack,
+            depth: _,
+        } = arena.frame(at);
+        if H::HANDS_OFF && frame_rule == HAND_OFF_TAG {
             frames.push(Frame {
                 rule: HANDED,
                 state: at,
                 enter: usize::MAX,
                 anchor: usize::MAX,
                 eol: false,
-                end: f.carried,
-                name: f.stack,
-                content: f.stack,
+                end: carried,
+                name: stack,
+                content: stack,
             });
-            at = f.parent;
+            at = parent;
             continue;
         }
-        let rule = usize::try_from(f.carried & 0xffff).unwrap_or(0);
+        let rule = usize::try_from(carried & 0xffff).unwrap_or(0);
         let rule = if rule < grammar.rules.len() { rule } else { grammar.root };
-        let mut name = f.stack;
+        let mut name = stack;
         if let Some(entry) = grammar.rules.get(rule) {
             for _ in 0..entry.content_name.len() {
                 name = arena.parent(name);
@@ -113,12 +122,12 @@ pub(super) fn rebuild<H: Halting>(
             state: at,
             enter: usize::MAX,
             anchor: usize::MAX,
-            eol: f.carried & EOL != 0,
-            end: f.carried >> END_SHIFT,
+            eol: carried & EOL != 0,
+            end: carried >> END_SHIFT,
             name,
-            content: f.stack,
+            content: stack,
         });
-        at = f.parent;
+        at = parent;
     }
     frames.reverse();
     let first = frames.first().is_some_and(|f| f.end == FIRST);

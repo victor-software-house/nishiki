@@ -1,11 +1,15 @@
 use nishiki_core::Limits;
 use rstest::rstest;
 
-use crate::language::Halt;
-use crate::test_support::embedded::Embedded;
-use crate::test_support::leaves::{LeafRow, leaf_row, merge_by_leaf};
-use crate::test_support::{embedded, rows};
-use crate::{Highlighter, Language, State};
+use crate::{
+    Highlighter, Language, State,
+    language::Halt,
+    test_support::{
+        embedded::{self, Embedded},
+        leaves::{LeafRow, leaf_row, merge_by_leaf},
+        rows,
+    },
+};
 
 /// Lexes `lines` in order from one start state.
 fn lex_lines(lines: &[&str]) -> Vec<LeafRow> {

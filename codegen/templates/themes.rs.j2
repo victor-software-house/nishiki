@@ -14,25 +14,25 @@ pub const NAMES: &[&str] = &[
 ];
 
 {% for entry in entries -%}
-static {{ entry.static_name }}: StaticTheme = StaticTheme {
-    id: {{ entry.index }},
+static {{ entry.meta.static_name }}: StaticTheme = StaticTheme {
+    id: {{ entry.meta.index }},
     name: {{ entry.theme_name_lit }},
     color_scheme: {{ entry.scheme_path }},
     defaults: Style::new(
-        Color { r: {{ entry.fg_r }}, g: {{ entry.fg_g }}, b: {{ entry.fg_b }}, a: {{ entry.fg_a }} },
-        Color { r: {{ entry.bg_r }}, g: {{ entry.bg_g }}, b: {{ entry.bg_b }}, a: {{ entry.bg_a }} },
-        font_style_from_bits({{ entry.font_bits }}),
+        Color { r: {{ entry.meta.defaults.foreground.r }}, g: {{ entry.meta.defaults.foreground.g }}, b: {{ entry.meta.defaults.foreground.b }}, a: {{ entry.meta.defaults.foreground.a }} },
+        Color { r: {{ entry.meta.defaults.background.r }}, g: {{ entry.meta.defaults.background.g }}, b: {{ entry.meta.defaults.background.b }}, a: {{ entry.meta.defaults.background.a }} },
+        font_style_from_bits({{ entry.meta.defaults.font.bits() }}),
     ),
     keys: [{{ entry.key0 }}, {{ entry.key1 }}, {{ entry.key2 }}],
     strings: STRINGS,
-    bytes: include_bytes!("data/{{ entry.id }}.bin"),
+    bytes: include_bytes!("data/{{ entry.meta.id }}.bin"),
     nodes_end: {{ entry.nodes_end }},
     rules_end: {{ entry.rules_end }},
     parents_end: {{ entry.parents_end }},
 };
 
-/// `{{ entry.display_name }}` ({{ entry.scheme_str }}, `{{ entry.id }}`).
-pub static {{ entry.const_name }}: Theme = from_static(&{{ entry.static_name }});
+/// `{{ entry.meta.display_name }}` ({{ entry.scheme_str }}, `{{ entry.meta.id }}`).
+pub static {{ entry.meta.const_name }}: Theme = from_static(&{{ entry.meta.static_name }});
 
 {% endfor -%}
 /// Returns the pre-baked bundled theme matching Shiki id `name`.
@@ -49,7 +49,7 @@ pub fn by_name(name: &str) -> Option<Theme> {
     let lower = str::from_utf8(dst).ok()?;
     let table = match lower {
 {%- for entry in entries %}
-        {{ entry.id_lit }} => &{{ entry.static_name }},
+        {{ entry.id_lit }} => &{{ entry.meta.static_name }},
 {%- endfor %}
         _ => return None,
     };

@@ -1,7 +1,6 @@
 //! Why a code generator could not build a language's tables.
 
-use std::error::Error;
-use std::fmt;
+use std::{error::Error, fmt};
 
 /// Why [`super::flatten::flatten`] could not build a language's tables.
 ///

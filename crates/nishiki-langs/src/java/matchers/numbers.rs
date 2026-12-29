@@ -7,8 +7,7 @@
 //! None of the expressions allows that character there, so a shorter run
 //! never matters.
 
-use crate::java::engine::Lexer;
-use crate::rules::Chars;
+use crate::{java::engine::Lexer, rules::Chars};
 
 /// The base of a number that starts with `0`.
 #[derive(Clone, Copy, PartialEq, Eq)]

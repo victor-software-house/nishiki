@@ -1,7 +1,6 @@
 //! Operators and punctuation.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{ruby::engine::Lexer, rules::Chars};
 
 /// The assignment operators of
 /// `<<=|%=|&{1,2}=|\*=|\*\*=|\+=|-=|\^=|\|{1,2}=|<<`, in the order the

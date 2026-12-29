@@ -19,15 +19,18 @@ mod strings;
 mod variables;
 
 use numbers::Dot;
-use variables::Members::{Kept, Never};
-use variables::Sigils::{Both, Dollar};
+use variables::{
+    Members::{Kept, Never},
+    Sigils::{Both, Dollar},
+};
 
-use super::engine::Lexer;
-use super::grammar::Pattern;
-use crate::case_fold;
-use crate::classes::{is_digit, is_letter};
-use crate::rules::Chars;
-use crate::word_set::WordSet;
+use super::{engine::Lexer, grammar::Pattern};
+use crate::{
+    case_fold,
+    classes::{is_digit, is_letter},
+    rules::Chars,
+    word_set::WordSet,
+};
 
 /// The longest word a case-insensitive word list contains, with room for the
 /// letters a ligature folds to.

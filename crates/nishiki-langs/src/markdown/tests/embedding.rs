@@ -3,9 +3,10 @@
 
 use nishiki_core::{Limits, LineReport};
 
-use crate::markdown;
-use crate::test_support::embedded;
-use crate::test_support::embedded::Embedded;
+use crate::{
+    markdown,
+    test_support::embedded::{self, Embedded},
+};
 
 /// Markdown as another language embeds it, from its start over that
 /// language's scopes.
@@ -84,10 +85,12 @@ fn never(_: &[u8], _: usize) -> bool {
 /// since no word character follows it either.
 #[test]
 fn a_lookbehind_at_an_embedded_start_reads_the_line_before_it() {
-    use crate::arena::{Arena, ROOT};
-    use crate::language::{Context, Line};
-    use crate::scope::TABLES;
-    use crate::scratch::Scratches;
+    use crate::{
+        arena::{Arena, ROOT},
+        language::{Context, Line},
+        scope::TABLES,
+        scratch::Scratches,
+    };
     let mut arena = Arena::new(None, &TABLES);
     let state = markdown::start_embedded(&mut arena, ROOT);
     let mut scratch = Scratches::default();

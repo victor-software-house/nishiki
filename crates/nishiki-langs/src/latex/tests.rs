@@ -1,8 +1,12 @@
 use indoc::indoc;
 
-use crate::Language;
-use crate::test_support::leaves::{LeafRow, leaf_in, merge_by_leaf};
-use crate::test_support::rows;
+use crate::{
+    Language,
+    test_support::{
+        leaves::{LeafRow, leaf_in, merge_by_leaf},
+        rows,
+    },
+};
 
 fn lex(text: &str) -> Vec<LeafRow> {
     merge_by_leaf(rows::lex(Language::Latex, text))
@@ -154,9 +158,10 @@ fn a_scala_code_environment_halts_at_its_end() {
 
 #[cfg(feature = "json")]
 mod probe {
-    use crate::latex::engine::Latex;
-    use crate::latex::grammar::Rx;
-    use crate::test_support::probe::{answer_cases, lexer};
+    use crate::{
+        latex::{engine::Latex, grammar::Rx},
+        test_support::probe::{answer_cases, lexer},
+    };
 
     /// Answers the cases of `oracle/onig.ts` with LaTeX's own matchers (see
     /// [`answer_cases`]).

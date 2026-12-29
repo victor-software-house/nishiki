@@ -5,9 +5,7 @@
 
 use memchr::memchr;
 
-use super::Dialect;
-use super::lexer::Lexer;
-use super::scope::S;
+use super::{Dialect, lexer::Lexer, scope::S};
 
 impl<const D: u8> Lexer<'_, D> {
     /// A `$` before a name, as in `$count`, or the `$$` of `$$props`,

@@ -44,10 +44,12 @@ mod themes;
 mod unicode;
 mod words;
 
-use std::collections::BTreeSet;
-use std::path::{Path, PathBuf};
-use std::process::ExitCode;
-use std::{env, fs};
+use std::{
+    collections::BTreeSet,
+    env, fs,
+    path::{Path, PathBuf},
+    process::ExitCode,
+};
 
 use error::Error;
 
@@ -234,5 +236,8 @@ fn root() -> Result<PathBuf, Error> {
     manifest
         .parent()
         .map(Path::to_path_buf)
-        .ok_or_else(|| Error::Shape(format!("{} has no parent", manifest.display())))
+        .ok_or_else(|| Error::FactShape {
+            path: manifest.display().to_string(),
+            detail: "has no parent",
+        })
 }

@@ -2,10 +2,6 @@
 //! checks.
 
 #[cfg(feature = "lang-vue")]
-use super::super::scope::S;
-#[cfg(feature = "lang-vue")]
-use super::super::vue::{self as vue_rules, Lexed};
-#[cfg(feature = "lang-vue")]
 use super::Pattern;
 use super::{Hit, Lexer};
 #[cfg(all(
@@ -15,6 +11,10 @@ use super::{Hit, Lexer};
 use crate::Language;
 #[cfg(feature = "lang-vue")]
 use crate::arena::Arena;
+#[cfg(feature = "lang-vue")]
+use crate::html::scope::S;
+#[cfg(feature = "lang-vue")]
+use crate::html::vue::{self as vue_rules, Lexed};
 #[cfg(all(feature = "lang-vue", feature = "lang-json"))]
 use crate::json;
 #[cfg(all(
@@ -80,9 +80,9 @@ impl Lexer<'_> {
             self.pos = at;
             return Some(Hit::new(Pattern::End, at, at));
         };
-        let mut inner = self.arena.frame(top.state).carried;
+        let mut inner = self.cx.arena.frame(top.state).carried;
         if inner == 0 {
-            inner = vue_start(self.arena, lexed, top.content);
+            inner = vue_start(self.cx.arena, lexed, top.content);
         }
         #[cfg(feature = "lang-markdown")]
         let runs_when_empty = matches!(lexed, Lexed::Markdown);
@@ -91,15 +91,15 @@ impl Lexer<'_> {
         if pos >= self.lim && !runs_when_empty {
             return None;
         }
-        let lent = self.steps.lend(self.limits);
+        let lent = self.steps.lend(self.cx.limits);
         let mut cx = Context::new(
-            &mut *self.scratch,
-            &mut *self.arena,
+            self.cx.scratch,
+            self.cx.arena,
             &lent,
-            &mut *self.out,
-            &mut *self.report,
+            self.cx.out,
+            self.cx.report,
         )
-        .with_first_token(self.first_token);
+        .with_first_token(self.cx.first_token);
         let line = Line::new(self.text, pos);
         let (next, stopped) = vue_lex(&mut cx, lexed, line, inner, end);
         let next = self.steps.take_back(next);
@@ -145,16 +145,16 @@ impl Lexer<'_> {
         }
         self.tok(base, from);
         let stack = self.path(base, &[S::TsEmbedded]);
-        let state = typescript::start_expression(self.arena, stack);
-        let lent = self.steps.lend(self.limits);
+        let state = typescript::start_expression(self.cx.arena, stack);
+        let lent = self.steps.lend(self.cx.limits);
         let mut cx = Context::new(
-            &mut *self.scratch,
-            &mut *self.arena,
+            self.cx.scratch,
+            self.cx.arena,
             &lent,
-            &mut *self.out,
-            &mut *self.report,
+            self.cx.out,
+            self.cx.report,
         )
-        .with_first_token(self.first_token);
+        .with_first_token(self.cx.first_token);
         let line = Line::new(self.text.get(..to).unwrap_or(self.text), from);
         let (next, _) = typescript::lex_until(
             &mut cx,
@@ -177,7 +177,7 @@ impl Lexer<'_> {
     #[cfg(feature = "lang-vue")]
     #[cold]
     fn pop_body(&mut self, at: usize) {
-        cut_tokens(self.out, self.first_token, at);
+        cut_tokens(self.cx.out, self.cx.first_token, at);
         self.last = at;
         self.frames.pop();
         self.finish();

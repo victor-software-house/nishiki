@@ -1,7 +1,9 @@
 use indoc::indoc;
 
-use crate::Language;
-use crate::test_support::rows::{self, Row};
+use crate::{
+    Language,
+    test_support::rows::{self, Row},
+};
 
 fn lex(text: &str) -> Vec<Row> {
     rows::lex(Language::Hlsl, text)
@@ -140,9 +142,10 @@ fn a_block_comment_and_a_string_run_across_lines() {
 
 #[cfg(feature = "json")]
 mod probe {
-    use crate::hlsl::engine::Hlsl;
-    use crate::hlsl::grammar::Pattern;
-    use crate::test_support::probe::{answer_cases, lexer};
+    use crate::{
+        hlsl::{engine::Hlsl, grammar::Pattern},
+        test_support::probe::{answer_cases, lexer},
+    };
 
     /// Answers the cases of `oracle/onig.ts` with HLSL's matchers
     /// (see [`answer_cases`]).

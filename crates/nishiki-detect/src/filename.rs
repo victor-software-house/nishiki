@@ -3,9 +3,11 @@
 //! All tables are sorted ASCII lowercase so lookups run in `O(log n)` time
 //! with zero heap allocations.
 
-use crate::lookup::{canonical_id, find_ci, scope_of};
-use crate::shiki_table::{COMPOUND_FILE_TYPES, FILE_TYPES, PATH_SUFFIXES};
-use crate::{Detection, DetectionSource};
+use crate::{
+    Detection, DetectionSource,
+    lookup::{canonical_id, find_ci, scope_of},
+    shiki_table::{COMPOUND_FILE_TYPES, FILE_TYPES, PATH_SUFFIXES},
+};
 
 /// Exact special filenames (ASCII lowercase, sorted) mapped to canonical Shiki
 /// language ids.
@@ -339,51 +341,33 @@ pub(crate) const CURATED_EXTENSIONS: &[(&str, &str)] = &[
 /// Resolves a file path or basename to a [`Detection`] without allocating.
 pub(crate) fn detect(path: &str) -> Option<Detection> {
     let base = basename(path);
-    if base.is_empty() {
-        return None;
-    }
+    (!base.is_empty()).then_some(())?;
 
     // 1. Path-shaped suffix (`~/.ssh/config` or `/etc/ssh/config` ->
     //    `ssh/config`) and exact special filename (including dotfiles such as
     //    `.bashrc` and multi-part names such as `Cargo.lock`).
-    if let Some(id) = match_path_suffix(path)
+    // 2. Compound extension: last two dot-separated components (`foo.d.ts` ->
+    //    `d.ts`, `view.blade.php` -> `blade.php`).
+    // 3. Single extension (`src/deploy.py` -> `py`).
+    let (id, source) = match_path_suffix(path)
         .or_else(|| find_ci(EXACT_FILENAMES, base))
         .or_else(|| find_ci(COMPOUND_FILE_TYPES, base))
         .or_else(|| prefix_filename_match(base))
-    {
-        return Some(Detection::deterministic(
-            id,
-            scope_of(id),
-            DetectionSource::Filename,
-        ));
-    }
-
-    // 2. Compound extension: last two dot-separated components (`foo.d.ts` ->
-    //    `d.ts`, `view.blade.php` -> `blade.php`).
-    if let Some(compound) = compound_extension(base)
-        && let Some(id) = find_ci(COMPOUND_EXTENSIONS, compound)
-            .or_else(|| find_ci(COMPOUND_FILE_TYPES, compound))
-    {
-        return Some(Detection::deterministic(
-            id,
-            scope_of(id),
-            DetectionSource::CompoundExtension,
-        ));
-    }
-
-    // 3. Single extension (`src/deploy.py` -> `py`).
-    let ext = single_extension(base)?;
-    if let Some(id) = find_ci(CURATED_EXTENSIONS, ext)
-        .or_else(|| find_ci(FILE_TYPES, ext))
-        .or_else(|| canonical_id(ext))
-    {
-        return Some(Detection::deterministic(
-            id,
-            scope_of(id),
-            DetectionSource::Extension,
-        ));
-    }
-    None
+        .map(|id| (id, DetectionSource::Filename))
+        .or_else(|| {
+            let compound = compound_extension(base)?;
+            find_ci(COMPOUND_EXTENSIONS, compound)
+                .or_else(|| find_ci(COMPOUND_FILE_TYPES, compound))
+                .map(|id| (id, DetectionSource::CompoundExtension))
+        })
+        .or_else(|| {
+            let ext = single_extension(base)?;
+            find_ci(CURATED_EXTENSIONS, ext)
+                .or_else(|| find_ci(FILE_TYPES, ext))
+                .or_else(|| canonical_id(ext))
+                .map(|id| (id, DetectionSource::Extension))
+        })?;
+    Some(Detection::deterministic(id, scope_of(id), source))
 }
 
 /// Extracts the final path component across both `/` and `\` separators.
@@ -431,23 +415,23 @@ fn match_path_suffix(path: &str) -> Option<&'static str> {
 /// `Containerfile.ci`, `Makefile.local`, or `.env.staging`.
 fn prefix_filename_match(base: &str) -> Option<&'static str> {
     let (head, _) = base.split_once('.')?;
-    if head.is_empty() {
-        if base.len() > 5
+    match head {
+        "" if base.len() > 5
             && base
                 .get(..5)
-                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(".env."))
+                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(".env.")) =>
         {
-            return Some("dotenv");
+            Some("dotenv")
         }
-        return None;
+        "" => None,
+        h if h.eq_ignore_ascii_case("dockerfile") || h.eq_ignore_ascii_case("containerfile") => {
+            Some("docker")
+        }
+        h if h.eq_ignore_ascii_case("makefile") || h.eq_ignore_ascii_case("gnumakefile") => {
+            Some("make")
+        }
+        _ => None,
     }
-    if head.eq_ignore_ascii_case("dockerfile") || head.eq_ignore_ascii_case("containerfile") {
-        return Some("docker");
-    }
-    if head.eq_ignore_ascii_case("makefile") || head.eq_ignore_ascii_case("gnumakefile") {
-        return Some("make");
-    }
-    None
 }
 
 /// Returns the last two dot-separated components of `base` (`foo.d.ts` ->

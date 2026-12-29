@@ -4,21 +4,22 @@
 //! Renders styled help, theme and language tables, and structured diagnostics
 //! with `ctl-core`, and highlights `/work` files or piped stdin with `nishiki`.
 
-use std::collections::HashMap;
-use std::ffi::OsString;
-use std::fmt::Write as _;
+use std::{collections::HashMap, ffi::OsString, fmt::Write as _};
 
-use clap::error::ErrorKind;
-use clap::{CommandFactory, FromArgMatches, Parser, ValueEnum};
-use ctl_core::color::ColorMode;
-use ctl_core::document::{Column, Document, Notice, NoticeLevel, Table};
-use ctl_core::render::RenderOptions;
-use ctl_core::{help, indoc, parser};
+use clap::{CommandFactory, FromArgMatches, Parser, ValueEnum, error::ErrorKind};
+use ctl_core::{
+    color::ColorMode,
+    document::{Column, Document, Notice, NoticeLevel, Table},
+    help, indoc, parser,
+    render::RenderOptions,
+};
 use nishiki::{Grammar, Theme};
 use serde::{Deserialize, Serialize};
 
-use crate::ansi::{AnsiRequest, render_ansi};
-use crate::catalog::build_meta;
+use crate::{
+    ansi::{AnsiRequest, render_ansi},
+    catalog::build_meta,
+};
 
 const DEFAULT_COLS: u16 = 80;
 const MIN_COLS: u16 = 40;
@@ -32,28 +33,21 @@ const EXAMPLES: &str = indoc! {"
     nishiki --langs
 "};
 
-#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, ValueEnum)]
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, ValueEnum, bok::EnumStr)]
 enum CliDepth {
     /// 24-bit truecolor ANSI escape sequences.
     #[default]
     #[value(name = "truecolor")]
+    #[bok(rename = "truecolor")]
     TrueColor,
     /// 256-color indexed ANSI palette.
     #[value(name = "256", alias = "ansi256")]
+    #[bok(rename = "256")]
     Ansi256,
     /// 16-color standard ANSI palette.
     #[value(name = "16", alias = "ansi16")]
+    #[bok(rename = "16")]
     Ansi16,
-}
-
-impl CliDepth {
-    const fn as_str(self) -> &'static str {
-        match self {
-            Self::TrueColor => "truecolor",
-            Self::Ansi256 => "256",
-            Self::Ansi16 => "16",
-        }
-    }
 }
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq, ValueEnum)]

@@ -7,9 +7,10 @@ mod numbers;
 mod statements;
 
 use super::chars;
-use crate::python::engine::Lexer;
-use crate::python::grammar::CodePattern;
-use crate::rules::Chars;
+use crate::{
+    python::{engine::Lexer, grammar::CodePattern},
+    rules::Chars,
+};
 
 /// Whether a keyword argument's `=` may be the first of `==`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

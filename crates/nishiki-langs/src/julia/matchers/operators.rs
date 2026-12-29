@@ -2,10 +2,14 @@
 
 use memchr::memchr;
 
-use super::super::chars::{is_arrow, is_ident_rest, is_plus, is_relation, is_times};
-use super::super::engine::Lexer;
-use crate::classes::{is_alpha, is_letter, is_space, is_word};
-use crate::rules::Chars;
+use crate::{
+    classes::{is_alpha, is_letter, is_space, is_word},
+    julia::{
+        chars::{is_arrow, is_ident_rest, is_plus, is_relation, is_times},
+        engine::Lexer,
+    },
+    rules::Chars,
+};
 
 /// The updates of `keyword.operator.update` before the plain `=`, in the
 /// grammar's order.
@@ -130,21 +134,18 @@ impl Lexer<'_> {
     pub(super) fn relation(&self, p: usize) -> Option<usize> {
         let q = p + usize::from(self.at(p) == b'.');
         let before = q.checked_sub(1).map(|k| self.at(k));
-        if self.starts(q, b"<=") && before != Some(b'<') {
-            return Some(q + 2);
+        if (self.starts(q, b"<=") && before != Some(b'<'))
+            || (self.starts(q, b">=") && before != Some(b'>'))
+            || self.starts(q, b"!=")
+        {
+            Some(q + 2)
+        } else if self.starts(q, b"==") {
+            Some(q + 2 + usize::from(self.at(q + 2) == b'='))
+        } else {
+            self.class_char(q, |c| {
+                matches!(c, '<' | '>' | '≤' | '≥' | '≡' | '≠') || is_relation(c)
+            })
         }
-        if self.starts(q, b">=") && before != Some(b'>') {
-            return Some(q + 2);
-        }
-        if self.starts(q, b"==") {
-            return Some(q + 2 + usize::from(self.at(q + 2) == b'='));
-        }
-        if self.starts(q, b"!=") {
-            return Some(q + 2);
-        }
-        self.class_char(q, |c| {
-            matches!(c, '<' | '>' | '≤' | '≥' | '≡' | '≠') || is_relation(c)
-        })
     }
 
     /// `(?<=\s)X(?=\s)`: `text` with white space on both sides.

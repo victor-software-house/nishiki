@@ -1,10 +1,11 @@
 //! Matchers for Mermaid quadrant and XY chart diagrams.
 
-use super::super::super::engine::Lexer;
-use super::super::is_text;
 use super::git::{GitValue, is_tag_word};
-use crate::classes::{is_digit, is_space, is_word};
-use crate::rules::Chars;
+use crate::{
+    classes::{is_digit, is_space, is_word},
+    mermaid::{engine::Lexer, matchers::is_text},
+    rules::Chars,
+};
 
 /// `[!#-'*-/=?\\\w\s]`: a quadrant chart's text.
 fn is_quadrant_text(c: char) -> bool {

@@ -4,8 +4,7 @@
 //! `(?>(\w+\.)*[A-Z_]+\w*))\b\s*(<[],.<>?\[\w\s]*>)?\s*((\[])*)?\s+`
 //! `[$A-Z_a-z][$\w]*([]$,\[\w][],\[\w\s]*)?\s*([:;=]))`
 
-use crate::java::engine::Lexer;
-use crate::rules::Chars;
+use crate::{java::engine::Lexer, rules::Chars};
 
 impl Lexer<'_> {
     /// Where the type at `p` ends: a primitive type, or dotted names ending
@@ -161,14 +160,15 @@ impl Lexer<'_> {
         }
         let plain = self.name_end(name + 1);
         if plain >= end || self.space_end(plain) >= end {
-            return true;
+            true
+        } else {
+            let group = match self.at(plain) {
+                b']' | b'[' | b',' => Some(plain),
+                _ if plain >= name + 2 => Some(plain - 1),
+                _ => None,
+            };
+            group.is_some_and(|group| dollar.is_none_or(|d| d <= group))
         }
-        let group = match self.at(plain) {
-            b']' | b'[' | b',' => plain,
-            _ if plain >= name + 2 => plain - 1,
-            _ => return false,
-        };
-        dollar.is_none_or(|d| d <= group)
     }
 
     /// The whole lookahead, at `p`.

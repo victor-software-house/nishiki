@@ -2,14 +2,20 @@
 //! and include-named capture lists, and C# expanded-word splitting.
 
 use indoc::indoc;
-use nishiki::Grammar;
-use nishiki::unstable::codegen::GenerateError;
-use nishiki::unstable::codegen::flatten::flatten;
-use nishiki::unstable::codegen::tables::{
-    Act, CaptureLists, CaptureNames, EmptyRules, External, HeredocForms, IncludedGrammar,
-    RuleTables, Split, Tables,
+use nishiki::{
+    Grammar,
+    unstable::{
+        codegen::{
+            GenerateError,
+            flatten::flatten,
+            tables::{
+                Act, CaptureLists, CaptureNames, EmptyRules, External, HeredocForms,
+                IncludedGrammar, RuleTables, Split, Tables,
+            },
+        },
+        grammar::unlinked,
+    },
 };
-use nishiki::unstable::grammar::unlinked;
 
 use super::{Failure, PLAIN, expected, ids, rule_ids, tables, tried};
 

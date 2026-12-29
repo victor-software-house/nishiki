@@ -8,11 +8,12 @@
 //! Their words are in [`words`].
 //! `(?i)` compares words through [`case_fold`].
 
-use super::engine::{LONGEST_WORD, Lexer, Lowered};
-use super::grammar::Pattern;
-use super::words::{self, Words};
-use crate::rules::Chars;
-use crate::{bytes, case_fold};
+use super::{
+    engine::{LONGEST_WORD, Lexer, Lowered},
+    grammar::Pattern,
+    words::{self, Words},
+};
+use crate::{bytes, case_fold, rules::Chars};
 
 impl Lexer<'_> {
     /// Whether `pattern` matches at `p`, and where its match ends.
@@ -116,27 +117,26 @@ impl Lexer<'_> {
     /// more word characters between each two, under `(?i)`.
     /// It reads the text, for a word whose letters do not lower.
     fn glob(&self, from: usize, end: usize, parts: &[&[u8]]) -> bool {
-        let Some((first, rest)) = parts.split_first() else {
-            return from == end;
-        };
-        let Some(after) = self
-            .s
-            .get(..end)
-            .and_then(|text| case_fold::literal_end(text, from, first))
-        else {
-            return false;
-        };
-        if rest.is_empty() {
-            return after == end;
+        match parts.split_first() {
+            None => from == end,
+            Some((first, rest)) => self
+                .s
+                .get(..end)
+                .and_then(|text| case_fold::literal_end(text, from, first))
+                .is_some_and(|after| {
+                    if rest.is_empty() {
+                        return after == end;
+                    }
+                    let mut gap = after;
+                    while gap < end {
+                        gap = self.char_end(gap);
+                        if self.glob(gap, end, rest) {
+                            return true;
+                        }
+                    }
+                    false
+                }),
         }
-        let mut gap = after;
-        while gap < end {
-            gap = self.char_end(gap);
-            if self.glob(gap, end, rest) {
-                return true;
-            }
-        }
-        false
     }
 
     /// `^\s*\b(?i:add_compile_options|…|write_file)\b`: a command at the

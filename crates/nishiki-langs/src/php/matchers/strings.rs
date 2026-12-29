@@ -1,37 +1,29 @@
 //! Strings, regular expressions in strings, SQL strings, interpolation,
 //! heredocs and nowdocs.
 
-use super::super::engine::Lexer;
-use crate::classes;
-use crate::php_family::matchers::is_name;
-use crate::rules::Chars;
+use crate::{classes, php::engine::Lexer, php_family::matchers::is_name, rules::Chars};
 
 impl Lexer<'_> {
     /// `(?i)(?<=^|\s)(#)\s(?=[-\t !,.0-9?_a-z\x7F-\x{10FFFF}[^\x00-\x7F]]*$)`:
     /// a comment in a heredoc's regular expression, whose text contains only
     /// words, digits, blanks and light punctuation.
     pub(super) fn regex_comment(&mut self, p: usize) -> Option<usize> {
-        if self.at(p) != b'#' || p >= self.lim() {
-            return None;
-        }
-        if p != 0 && !self.char_before(p).is_some_and(classes::is_space) {
-            return None;
-        }
-        let space = self.space_at(p + 1);
-        if space == 0 {
-            return None;
-        }
+        let valid_start = self.at(p) == b'#'
+            && p < self.lim()
+            && (p == 0 || self.char_before(p).is_some_and(classes::is_space));
+        let space = valid_start
+            .then(|| self.space_at(p + 1))
+            .filter(|&s| s > 0)?;
         let text = p + 1 + space;
         let plain = |b: u8| {
             matches!(b, b'-' | b'\t' | b' ' | b'!' | b',' | b'.' | b'?' | b'_')
                 || b.is_ascii_alphanumeric()
                 || b >= 0x7f
         };
-        if text < self.lim() && self.skip(text, plain) != self.lim() {
-            return None;
-        }
-        self.capture(1, p, p + 1);
-        Some(text)
+        (text >= self.lim() || self.skip(text, plain) == self.lim()).then(|| {
+            self.capture(1, p, p + 1);
+            text
+        })
     }
 
     /// `"\s*(?=(SELECT|INSERT|UPDATE|DELETE|CREATE|REPLACE|ALTER|AND|WITH)\b)`
@@ -115,19 +107,13 @@ impl Lexer<'_> {
     /// heredoc or a nowdoc, with the label as group 1.
     /// Without `label`, the label is the one the begin took, `\3` or `\2`.
     pub(super) fn label_line(&mut self, p: usize, label: Option<&'static [u8]>) -> Option<usize> {
-        if p != 0 {
-            return None;
-        }
+        (p == 0).then_some(())?;
         let at = self.space_end(0);
-        let label = label.map_or_else(|| self.begin_text().as_bytes(), |label| label);
-        if label.is_empty() {
-            return None;
-        }
-        let end = self.lit(at, label)?;
-        if end < self.lim() && is_name(self.at(end)) {
-            return None;
-        }
-        self.capture(1, at, end);
-        Some(end)
+        let label = label.unwrap_or_else(|| self.begin_text().as_bytes());
+        let end = (!label.is_empty()).then(|| self.lit(at, label))??;
+        (end >= self.lim() || !is_name(self.at(end))).then(|| {
+            self.capture(1, at, end);
+            end
+        })
     }
 }

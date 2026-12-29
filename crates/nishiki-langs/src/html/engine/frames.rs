@@ -2,12 +2,16 @@
 
 use std::mem;
 
-use super::super::blade::BladeRule;
-use super::super::scope::S;
-use super::super::state::{self, Injection, Rule};
 use super::{Document, Lexer};
-use crate::arena;
-use crate::limits::Limit;
+use crate::{
+    arena,
+    html::{
+        blade::BladeRule,
+        scope::S,
+        state::{self, Injection, Rule},
+    },
+    limits::Limit,
+};
 
 /// An open rule.
 #[derive(Clone, Copy, Debug)]
@@ -88,11 +92,11 @@ impl Lexer<'_> {
     pub(super) fn keep_frames(&mut self) {
         let frames = mem::take(&mut self.frames);
         #[cfg(any(feature = "lang-blade", feature = "lang-vue"))]
-        if self.scratch.html.frames.capacity() != 0 {
-            self.scratch.html.keep_spare(frames);
+        if self.cx.scratch.html.frames.capacity() != 0 {
+            self.cx.scratch.html.keep_spare(frames);
             return;
         }
-        self.scratch.html.frames = frames;
+        self.cx.scratch.html.frames = frames;
     }
 
     pub(in crate::html) fn top(&self) -> &Frame {
@@ -106,10 +110,11 @@ impl Lexer<'_> {
         let name = self.name_stack(base, rule, carried);
         let content = self.content_stack(name, rule, carried);
         let state = self
+            .cx
             .arena
             .push(top.state, rule.code(), carried, content)
             .unwrap_or_else(|| {
-                self.report.record(Limit::Nodes);
+                self.cx.report.record(Limit::Nodes);
                 top.state
             });
         self.frames.push(Frame {
@@ -193,9 +198,9 @@ impl Lexer<'_> {
     #[inline(never)]
     pub(in crate::html) fn blade_base(&self, rule: Rule, state: u32, content: u32) -> u32 {
         if rule.blade().is_some_and(BladeRule::holds_php) {
-            let inner = self.arena.frame(state).carried;
+            let inner = self.cx.arena.frame(state).carried;
             if inner != 0 {
-                return self.arena.frame(inner).stack;
+                return self.cx.arena.frame(inner).stack;
             }
         }
         content
@@ -235,10 +240,11 @@ impl Lexer<'_> {
             .and_then(|i| self.frames.get(i))
             .map_or(arena::ROOT, |frame| frame.state);
         let state = self
+            .cx
             .arena
             .push(parent, top.rule.code(), inner, top.content)
             .unwrap_or_else(|| {
-                self.report.record(Limit::Nodes);
+                self.cx.report.record(Limit::Nodes);
                 top.state
             });
         if let Some(last) = self.frames.last_mut() {

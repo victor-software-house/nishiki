@@ -2,8 +2,8 @@
 //! expression: `%`, an argument number, flags, a width, a precision, a length
 //! and a conversion.
 
-use super::super::engine::Lexer;
 use super::chars::is_digit;
+use crate::cpp::engine::Lexer;
 
 /// The number fields of a placeholder.
 /// Both take the same digits.

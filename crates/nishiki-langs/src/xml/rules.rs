@@ -3,8 +3,7 @@
 
 use memchr::{memchr, memchr2, memchr3};
 
-use super::scope::S;
-use super::state::Rule;
+use super::{scope::S, state::Rule};
 
 /// A pattern of the grammar: a rule it opens, or a match that adds a scope.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

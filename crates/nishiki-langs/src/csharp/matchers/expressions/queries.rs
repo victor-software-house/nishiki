@@ -1,8 +1,12 @@
 //! Query clauses and `as` type-conversion expressions.
 
-use super::super::super::engine::Lexer;
-use super::super::types::{Shape, Ty};
-use crate::rules::Chars;
+use crate::{
+    csharp::{
+        engine::Lexer,
+        matchers::types::{Shape, Ty},
+    },
+    rules::Chars,
+};
 
 impl Lexer<'_> {
     /// `\b(from|join)\b\s*T?\s+(\g<identifier>)\b\s*\b(in)\b\s*`: the head of

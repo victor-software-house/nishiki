@@ -7,10 +7,12 @@
 //!
 //! The HTML lexer runs it, in the grammar's derivative mode.
 
-use crate::arena::Arena;
-use crate::html::{self, GiveBack, Span};
-use crate::language::{Context, Halt, Line, Stopped};
-use crate::limits::Finished;
+use crate::{
+    arena::Arena,
+    html::{self, GiveBack, Span},
+    language::{Context, Halt, Line, Stopped},
+    limits::Finished,
+};
 
 /// The state at the start of an html-derivative document whose scopes sit on
 /// the stack `base`.

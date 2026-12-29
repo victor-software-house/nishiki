@@ -1,9 +1,11 @@
 //! Strings, interpolation and character literals.
 
-use super::super::engine::Lexer;
 use super::names::{is_name_rest, is_name_start};
-use crate::classes::{is_lower_or_other_letter, is_title_or_upper};
-use crate::rules::Chars;
+use crate::{
+    classes::{is_lower_or_other_letter, is_title_or_upper},
+    rules::Chars,
+    scala::engine::Lexer,
+};
 
 /// Whether an interpolated string's `$` may be followed by `c` without ending
 /// the string as an invalid escape:
@@ -57,24 +59,21 @@ impl Lexer<'_> {
     /// `\$\n` comes first.
     pub(super) fn interpolated_string_end(&mut self, p: usize, quote: &[u8]) -> Option<usize> {
         if let Some(end) = self.lit(p, quote) {
-            if quote.len() == 1 || self.at(end) != b'"' {
+            (quote.len() == 1 || self.at(end) != b'"').then(|| {
                 self.capture(1, p, end);
-                return Some(end);
-            }
-            return None;
+                end
+            })
+        } else if self.at(p) != b'$' {
+            None
+        } else if p + 1 == self.lim() {
+            self.nl.then_some(p + 2)
+        } else {
+            let (_, end) = self
+                .char_at(p + 1)
+                .filter(|&(c, _)| !may_follow_dollar(c))?;
+            self.capture(2, p, end);
+            Some(end)
         }
-        if self.at(p) != b'$' {
-            return None;
-        }
-        if p + 1 == self.lim() {
-            return self.nl.then_some(p + 2);
-        }
-        let (c, end) = self.char_at(p + 1)?;
-        if may_follow_dollar(c) {
-            return None;
-        }
-        self.capture(2, p, end);
-        Some(end)
     }
 
     /// `\$["$]`.

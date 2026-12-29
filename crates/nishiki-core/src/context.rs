@@ -6,9 +6,12 @@
 
 use std::fmt;
 
-use crate::arena::Arena;
-use crate::limits::{Finished, Limits, LineReport};
-use crate::{Token, utf8};
+use crate::{
+    Token,
+    arena::Arena,
+    limits::{Finished, Limits, LineReport},
+    utf8,
+};
 
 /// Shared per-highlighter scratch counters that do not depend on any
 /// language-specific buffer types.

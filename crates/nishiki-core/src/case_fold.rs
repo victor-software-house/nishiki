@@ -140,11 +140,9 @@ impl Iterator for Folded<'_> {
         let (c, width) = char_at(self.text, self.at)?;
         let own = self.text.get(self.at..self.at + width)?;
         self.at += width;
-        let [first, rest @ ..] = letters(c).unwrap_or(own) else {
-            return None;
-        };
+        let (&first, rest) = letters(c).unwrap_or(own).split_first()?;
         self.pending = rest;
-        Some(*first)
+        Some(first)
     }
 }
 

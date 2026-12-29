@@ -28,20 +28,23 @@ mod tests;
 mod word_extras;
 mod word_files;
 
-use std::collections::HashMap;
-use std::path::Path;
+use std::{collections::HashMap, path::Path};
 
-use nishiki::unstable::codegen::flatten::flatten;
-use nishiki::unstable::codegen::tables::{External, RuleTables, Tables};
-
-use crate::File;
-use crate::emit::{
-    EmitSpec, RuleGenSpec, grammar_file_with_extras, rule_gen_grammar_file, rule_gen_scope_file,
-    scope_file_with_extra,
+use nishiki::unstable::codegen::{
+    flatten::flatten,
+    tables::{External, RuleTables, Tables},
 };
-use crate::error::Error;
-use crate::licences::{ensure_shippable, test_data_grammars};
-use crate::source::Source;
+
+use crate::{
+    File,
+    emit::{
+        EmitSpec, RuleGenSpec, grammar_file_with_extras, rule_gen_grammar_file,
+        rule_gen_scope_file, scope_file_with_extra,
+    },
+    error::Error,
+    licences::{ensure_shippable, test_data_grammars},
+    source::Source,
+};
 
 /// Iterates over every standard shipped rule-table language.
 fn standard_shipped() -> impl Iterator<Item = &'static specs::Shipped> {
@@ -52,29 +55,31 @@ fn standard_shipped() -> impl Iterator<Item = &'static specs::Shipped> {
 /// are permitted for shipped tables.
 pub(crate) fn tables_of(root: &Path, language: &str) -> Result<Tables, Error> {
     match language {
-        "asm" => return asm::tables(root),
-        "astro" => return astro::tables(root),
-        "cpp" => return cpp::tables(root),
-        "csharp" => return csharp::tables(root),
-        "julia" => return julia::tables(root),
-        "svelte" => return svelte::tables(root),
-        _ => {}
+        "asm" => asm::tables(root),
+        "astro" => astro::tables(root),
+        "cpp" => cpp::tables(root),
+        "csharp" => csharp::tables(root),
+        "julia" => julia::tables(root),
+        "svelte" => svelte::tables(root),
+        _ => {
+            if let Some(item) = standard_shipped().find(|item| item.tables.language == language) {
+                Ok(flatten_shipped(root, &item.tables)?.1)
+            } else if let Some(item) = rule_gen_specs::RULE_GEN_SHIPPED
+                .iter()
+                .find(|item| item.tables.language == language)
+            {
+                Ok(flatten_shipped(root, &item.tables)?.1)
+            } else if let Some(tables) = php_family::tables_of(root, language)? {
+                Ok(tables)
+            } else {
+                Err(Error::GrammarShape {
+                    language: language.to_owned(),
+                    subject: String::new(),
+                    detail: "not a shipped rule-table language",
+                })
+            }
+        }
     }
-    if let Some(item) = standard_shipped().find(|item| item.tables.language == language) {
-        return Ok(flatten_shipped(root, &item.tables)?.1);
-    }
-    if let Some(item) = rule_gen_specs::RULE_GEN_SHIPPED
-        .iter()
-        .find(|item| item.tables.language == language)
-    {
-        return Ok(flatten_shipped(root, &item.tables)?.1);
-    }
-    if let Some(tables) = php_family::tables_of(root, language)? {
-        return Ok(tables);
-    }
-    Err(Error::Shape(format!(
-        "{language}: not a shipped rule-table language"
-    )))
 }
 
 /// Generates `scope.rs`, `grammar.rs`, and companion word files for every
@@ -97,12 +102,13 @@ pub(crate) fn files(root: &Path) -> Result<Vec<File>, Error> {
             .emit
             .shared_rx
             .map(|spec| {
-                rg_tables.get(spec.language).ok_or_else(|| {
-                    Error::Shape(format!(
-                        "{}: shared grammar {} must precede it in RULE_GEN_SHIPPED",
-                        item.emit.language, spec.language
-                    ))
-                })
+                rg_tables
+                    .get(spec.language)
+                    .ok_or_else(|| Error::GrammarShape {
+                        language: item.emit.language.to_owned(),
+                        subject: spec.language.to_owned(),
+                        detail: "shared grammar must precede it in RULE_GEN_SHIPPED",
+                    })
             })
             .transpose()?;
         out.extend(generate_rule_gen(

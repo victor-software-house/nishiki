@@ -1,8 +1,7 @@
 //! Numbers, the expression of
-//! [`Pattern::Numbers`](super::super::grammar::Pattern::Numbers).
+//! [`Pattern::Numbers`](crate::vb::grammar::Pattern::Numbers).
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{rules::Chars, vb::engine::Lexer};
 
 impl Lexer<'_> {
     /// A number at `p`, with its sign.

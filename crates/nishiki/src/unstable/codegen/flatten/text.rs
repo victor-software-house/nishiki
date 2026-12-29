@@ -6,9 +6,11 @@ use nishiki_textmate::__internal::compile::{
     RuleId, Text, UnlinkedCapture, UnlinkedGrammar, UnlinkedRule,
 };
 
-use super::super::error::GenerateError;
-use super::super::split::{Variant, substitute_scope};
-use super::super::tables::{Act, Pattern};
+use crate::unstable::codegen::{
+    error::GenerateError,
+    split::{Variant, substitute_scope},
+    tables::{Act, Pattern},
+};
 
 /// Closing expression, act, id suffix, and capture table for a begin rule.
 pub(super) struct CloseSpec<'a> {
@@ -104,11 +106,12 @@ pub(super) fn words(pattern: &Pattern) -> Option<&str> {
     let mut class = false;
     while let Some(c) = rest.chars().next() {
         if c == '{' {
-            let digits = rest[1..].bytes().take_while(u8::is_ascii_digit).count();
+            let after_open = rest.get(1..)?;
+            let digits = after_open.bytes().take_while(u8::is_ascii_digit).count();
             if digits == 0 || rest.as_bytes().get(1 + digits) != Some(&b'}') {
                 return None;
             }
-            rest = &rest[digits + 2..];
+            rest = rest.get(digits + 2..)?;
             continue;
         }
         if !(c.is_ascii_alphanumeric() || "_|()?:[]-".contains(c)) {
@@ -118,7 +121,8 @@ pub(super) fn words(pattern: &Pattern) -> Option<&str> {
             (true, ']') => class = false,
             (false, '[') => class = true,
             (false, '(') => {
-                if rest[1..].starts_with('?') && !rest[1..].starts_with("?:") {
+                let after = rest.get(1..).unwrap_or_default();
+                if after.starts_with('?') && !after.starts_with("?:") {
                     return None;
                 }
                 depth += 1;
@@ -127,7 +131,7 @@ pub(super) fn words(pattern: &Pattern) -> Option<&str> {
             (false, '|') if depth == 0 => return None,
             _ => {}
         }
-        rest = &rest[1..];
+        rest = rest.get(1..)?;
     }
     (!body.is_empty() && depth == 0 && !class).then_some(body)
 }
@@ -143,12 +147,18 @@ pub(super) fn one_backref(end: &str) -> bool {
             index += 1;
             continue;
         }
-        let digits = end[index + 1..]
+        let digits = end
+            .get(index + 1..)
+            .unwrap_or_default()
             .bytes()
             .take_while(u8::is_ascii_digit)
             .count();
         if digits > 0 {
-            let Ok(group) = end[index + 1..=index + digits].parse::<usize>() else {
+            let Ok(group) = end
+                .get(index + 1..=index + digits)
+                .unwrap_or_default()
+                .parse::<usize>()
+            else {
                 return false;
             };
             groups.push(group);

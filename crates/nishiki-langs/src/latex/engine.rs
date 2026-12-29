@@ -5,14 +5,18 @@
 
 use memchr::memchr;
 
-use super::grammar::{Expr, Nested, Pattern, Rule, Sc};
-use super::scope::S;
-use crate::arena::Arena;
-use crate::classes::space_width;
-use crate::language::{Context, Halt, Language, Line, StopReason, Stopped};
-use crate::limits::Finished;
-use crate::rules::{self, Act, Captures, CarriedState, FnHalt, Grammar, ScopeName, table_scan};
-use crate::scope::{Scope, Scopes};
+use super::{
+    grammar::{Expr, Nested, Pattern, Rule, Sc},
+    scope::S,
+};
+use crate::{
+    arena::Arena,
+    classes::space_width,
+    language::{Context, Halt, Language, Line, StopReason, Stopped},
+    limits::Finished,
+    rules::{self, Act, Captures, CarriedState, FnHalt, Grammar, ScopeName, table_scan},
+    scope::{Scope, Scopes},
+};
 
 /// The LaTeX lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Latex>;

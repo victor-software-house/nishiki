@@ -1,7 +1,9 @@
 //! Comments, escapes and strings.
 
-use super::super::engine::CssLike;
-use crate::rules::{Chars, Lexer};
+use crate::{
+    css::engine::CssLike,
+    rules::{Chars, Lexer},
+};
 
 #[cfg_attr(
     nishiki_unstable,

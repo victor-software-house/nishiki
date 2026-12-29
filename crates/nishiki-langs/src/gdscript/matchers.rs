@@ -14,14 +14,18 @@
 //! the line feed too.
 //! `\w`, `\s` and `\d` read Unicode, through [`crate::classes`].
 
-use crate::gdscript::matchers::declarations::{Exponent, Subject};
-use crate::word_set::WordSet;
+use crate::{
+    gdscript::matchers::declarations::{Exponent, Subject},
+    word_set::WordSet,
+};
 mod declarations;
 mod nodes;
 mod strings;
 
-use super::engine::Lexer;
-use super::grammar::{CONTROL_FLOW, KEYWORDS, Pattern, STATEMENT_KEYWORDS};
+use super::{
+    engine::Lexer,
+    grammar::{CONTROL_FLOW, KEYWORDS, Pattern, STATEMENT_KEYWORDS},
+};
 use crate::rules::Chars;
 
 impl Lexer<'_> {

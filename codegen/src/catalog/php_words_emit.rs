@@ -6,9 +6,11 @@ use askama::Template;
 use nishiki::unstable::codegen::tables::Tables;
 
 use super::php_words::{PhpWordPlan, ResolvedTable};
-use crate::emit::template::{build_arms, close_block, render_template, write_match_method};
-use crate::error::Error;
-use crate::format;
+use crate::{
+    emit::template::{build_arms, close_block, render_template, write_match_method},
+    error::Error,
+    format,
+};
 
 struct PhpTableMeta<'a> {
     key: &'a str,
@@ -157,26 +159,31 @@ fn write_words_static(
 ) -> Result<(), Error> {
     let first = table.first_slots();
     let total_bytes: usize = first.keys().map(|w| w.len()).sum();
-    if total_bytes > usize::from(u16::MAX) {
-        return Err(Error::Shape(format!(
-            "{language}: {}: {total_bytes} bytes do not fit a u16 end",
-            table.spec.name
-        )));
-    }
-    if table.pattern_indices.len() > usize::from(u8::MAX) {
-        return Err(Error::Shape(format!(
-            "{language}: {}: {} lists do not fit a u8",
-            table.spec.name,
-            table.pattern_indices.len()
-        )));
-    }
     let longest = first.keys().map(|w| w.len()).max().unwrap_or(0);
-    if longest > 90 {
-        return Err(Error::Shape(format!(
-            "{language}: {}: word of {longest} bytes exceeds lookup buffer",
-            table.spec.name
-        )));
-    }
+    if total_bytes > usize::from(u16::MAX) {
+        Err(Error::BoundsExceeded {
+            context: format!("{language}: {}", table.spec.name),
+            what: "bytes do not fit a u16 end",
+            actual: total_bytes,
+            limit: usize::from(u16::MAX),
+        })
+    } else if table.pattern_indices.len() > usize::from(u8::MAX) {
+        Err(Error::BoundsExceeded {
+            context: format!("{language}: {}", table.spec.name),
+            what: "lists do not fit a u8",
+            actual: table.pattern_indices.len(),
+            limit: usize::from(u8::MAX),
+        })
+    } else if longest > 90 {
+        Err(Error::BoundsExceeded {
+            context: format!("{language}: {}", table.spec.name),
+            what: "word exceeds lookup buffer",
+            actual: longest,
+            limit: 90,
+        })
+    } else {
+        Ok(())
+    }?;
     let mut text = String::with_capacity(total_bytes);
     let mut ends = Vec::with_capacity(first.len());
     let mut lists = Vec::with_capacity(first.len());

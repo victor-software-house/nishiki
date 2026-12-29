@@ -1,11 +1,15 @@
 //! TeX on the shared rule engine ([`rules`]): the grammar's types,
 //! and where R, which `\Sexpr{…}` embeds, hands the line back.
 
-use super::grammar::{Nested, Pattern, Rule, Sc};
-use super::scope::S;
-use crate::arena::Arena;
-use crate::rules::{self, Act, Captures, CarriedState, FnHalt, Grammar, ScopeName, table_scan};
-use crate::scope::{Scope, Scopes};
+use super::{
+    grammar::{Nested, Pattern, Rule, Sc},
+    scope::S,
+};
+use crate::{
+    arena::Arena,
+    rules::{self, Act, Captures, CarriedState, FnHalt, Grammar, ScopeName, table_scan},
+    scope::{Scope, Scopes},
+};
 
 /// The TeX lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Tex>;

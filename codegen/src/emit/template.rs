@@ -1,11 +1,14 @@
 //! Askama template helpers and match-arm builders for generated Rust.
 
-use std::collections::HashMap;
-use std::fmt::Write as _;
+use std::{collections::HashMap, fmt::Write as _};
 
 use askama::Template;
 use indoc::indoc;
 
+use super::{
+    rule_gen_spec::RuleGenSpec,
+    spec::{EmitSpec, ScopeFormat},
+};
 use crate::error::Error;
 
 /// Renders an Askama [`Template`] into `out`, ending with a trailing newline,
@@ -15,9 +18,11 @@ pub(crate) fn render_template(
     template: &impl Template,
     context: &str,
 ) -> Result<(), Error> {
-    template
-        .render_into(out)
-        .map_err(|err| Error::Shape(format!("{context}: {err}")))?;
+    template.render_into(out).map_err(|source| Error::Render {
+        context: context.to_owned(),
+        detail: None,
+        source,
+    })?;
     out.push('\n');
     Ok(())
 }
@@ -40,26 +45,75 @@ pub(crate) struct ScImplTemplate<'a> {
     pub(crate) as_reason: &'a str,
 }
 
+/// Source specification for [`GrammarHeaderTemplate`].
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum HeaderSource<'a> {
+    /// Standard table-driven emitter spec.
+    Emit(&'a EmitSpec),
+    /// Rule-gen emitter spec.
+    RuleGen(&'a RuleGenSpec),
+}
+
+impl<'a> HeaderSource<'a> {
+    /// Generator source file path in the `@generated` banner.
+    pub(crate) fn generator(self) -> &'a str {
+        match self {
+            Self::Emit(spec) => spec.generator,
+            Self::RuleGen(spec) => spec.generator,
+        }
+    }
+
+    /// Grammar filename stem under `tests/engine/grammars/`.
+    pub(crate) fn grammar(self) -> &'a str {
+        match self {
+            Self::Emit(spec) => spec.grammar,
+            Self::RuleGen(spec) => spec.grammar,
+        }
+    }
+
+    /// Engine type name imported from `super::engine`.
+    pub(crate) fn engine(self) -> &'a str {
+        match self {
+            Self::Emit(spec) => spec.engine,
+            Self::RuleGen(spec) => spec.engine,
+        }
+    }
+
+    /// Whether `embedded` is also imported from `super::engine`.
+    pub(crate) fn has_embeds(self) -> bool {
+        match self {
+            Self::Emit(spec) => !spec.embeds.is_empty(),
+            Self::RuleGen(_) => false,
+        }
+    }
+
+    /// Whether `Keyed` and `Scopes` are imported from `crate::scope`.
+    pub(crate) fn dynamic_scopes(self) -> bool {
+        match self {
+            Self::Emit(spec) => spec.scope_format == ScopeFormat::Dynamic,
+            Self::RuleGen(_) => true,
+        }
+    }
+
+    /// Optional `use <path> as SharedRx;` import.
+    pub(crate) fn shared_rx_path(self) -> Option<&'a str> {
+        match self {
+            Self::Emit(_) => None,
+            Self::RuleGen(spec) => spec.shared_rx.map(|shared| shared.path),
+        }
+    }
+}
+
 /// Shared grammar-module header Askama template (`emit.rs` and `rule_gen.rs`).
 #[derive(Debug, Template)]
 #[template(path = "grammar_header.rs.j2", escape = "none")]
 pub(crate) struct GrammarHeaderTemplate<'a> {
-    /// Generator source file path in the `@generated` banner.
-    pub(crate) generator: &'a str,
-    /// Grammar filename stem under `tests/engine/grammars/`.
-    pub(crate) grammar: &'a str,
-    /// Engine type name imported from `super::engine`.
-    pub(crate) engine: &'a str,
-    /// Whether `embedded` is also imported from `super::engine`.
-    pub(crate) has_embeds: bool,
-    /// Whether `Keyed` and `Scopes` are imported from `crate::scope`.
-    pub(crate) dynamic_scopes: bool,
-    /// Optional `use <path> as SharedRx;` import.
-    pub(crate) shared_rx_path: Option<&'a str>,
+    /// Emitter spec providing header fields.
+    pub(crate) source: HeaderSource<'a>,
 }
 
 /// Askama template for two-variant `enum Nested` (`RuleOrIncluded`).
-#[derive(Debug, Template)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Template)]
 #[template(path = "nested_enum.rs.j2", escape = "none")]
 pub(crate) struct NestedEnumTemplate<'a> {
     /// Doc comment on `enum Nested`.

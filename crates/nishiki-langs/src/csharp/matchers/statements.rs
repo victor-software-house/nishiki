@@ -1,10 +1,10 @@
 //! Statements, directives, attributes and patterns.
 
-use super::super::engine::Lexer;
-use super::chars::Body;
-use super::types::{Shape, Ty};
-use crate::classes;
-use crate::rules::Chars;
+use super::{
+    chars::Body,
+    types::{Shape, Ty},
+};
+use crate::{classes, csharp::engine::Lexer, rules::Chars};
 
 /// `[_[:alpha:]]`-led characters and the class `[]\&(),:;=@^_{|}[:alpha:]]`
 /// that ends a type pattern: the ASCII members of the class.

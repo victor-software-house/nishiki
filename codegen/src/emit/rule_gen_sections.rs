@@ -1,22 +1,23 @@
 //! Rule, base-definition, embed-table, and pattern section emitters for
 //! [`super::rule_gen`].
 
-use std::collections::HashMap;
-use std::fmt::Write as _;
+use std::{collections::HashMap, fmt::Write as _};
 
 use indoc::indoc;
 use nishiki::unstable::codegen::tables::{Act, Pattern, Rule, Tables};
 
-use super::build_arms;
-use super::extras::write_inline_rule_matches;
-use super::rule_gen::{format_doc_shown, resolve_rule_gen_embed, write_sc_list};
-use super::rule_gen_spec::RuleGenSpec;
-use super::simple::{plain_captures, write_end_and_backref, write_pattern_slice_field};
-use super::template::{
-    close_block, push_embed_map_or, push_field, write_indented, write_match_method,
+use super::{
+    build_arms,
+    extras::write_inline_rule_matches,
+    rule_gen::{format_doc_shown, resolve_rule_gen_embed, write_sc_list},
+    rule_gen_spec::RuleGenSpec,
+    simple::{plain_captures, write_end_and_backref, write_pattern_slice_field},
+    template::{close_block, push_embed_map_or, push_field, write_indented, write_match_method},
 };
-use crate::emit::rule_gen::{DocPosition, Includes};
-use crate::emit::simple::ListLayout;
+use crate::emit::{
+    rule_gen::{DocPosition, Includes},
+    simple::ListLayout,
+};
 
 const RG_RULE_ENUM_HEADER: &str = indoc!(
     r"

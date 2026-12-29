@@ -1,14 +1,16 @@
 //! Expressions: operators, literals, names, calls, arrow functions and
 //! object literals.
 
-use super::bytes::{
-    ARROW_START, BLANK, Bytes, CALL_START, COMMENT_START, DIGIT, LITERAL_START, OPERATOR_START,
-    STRING_START,
+use super::{
+    bytes::{
+        ARROW_START, BLANK, Bytes, CALL_START, COMMENT_START, DIGIT, LITERAL_START, OPERATOR_START,
+        STRING_START,
+    },
+    chars,
+    lexer::Lexer,
+    scope::S,
+    state::Rule,
 };
-use super::chars;
-use super::lexer::Lexer;
-use super::scope::S;
-use super::state::Rule;
 
 const E_JSX: u32 = 1 << 0;
 const E_STRING: u32 = 1 << 1;
@@ -282,87 +284,76 @@ impl<const D: u8> Lexer<'_, D> {
         let b1 = self.byte(p + 1);
         let b2 = self.byte(p + 2);
         let prev = if p > 0 { self.bytes.get(p - 1).copied() } else { None };
-        if self.starts(p, "...") {
-            return self.token_rule(p, p + 3, S::KeywordOperatorSpread);
-        }
-        if b1 == b'=' && matches!(b, b'*' | b'-' | b'%' | b'+') {
-            return self.token_rule(p, p + 2, S::KeywordOperatorAssignmentCompound);
-        }
-        if b == b'/' && b1 == b'=' && prev != Some(b'(') {
-            return self.token_rule(p, p + 2, S::KeywordOperatorAssignmentCompound);
-        }
-        if let Some(len) = self.bitwise_assign_len(p) {
-            return self.token_rule(p, p + len, S::KeywordOperatorAssignmentCompoundBitwise);
-        }
-        if self.starts(p, "<<") || self.starts(p, ">>>") || self.starts(p, ">>") {
-            let len = if self.starts(p, ">>>") { 3 } else { 2 };
-            return self.token_rule(p, p + len, S::KeywordOperatorBitwiseShift);
-        }
-        if matches!(b, b'!' | b'=') && b1 == b'=' {
-            let len = if b2 == b'=' { 3 } else { 2 };
-            return self.token_rule(p, p + len, S::KeywordOperatorComparison);
-        }
-        if (b == b'<' || b == b'>') && b1 == b'=' {
-            return self.token_rule(p, p + 2, S::KeywordOperatorRelational);
-        }
-        if b == b'<' && b1 == b'>' {
-            return self.token_rule(p, p + 2, S::KeywordOperatorRelational);
-        }
-        if b == b'<' || b == b'>' {
-            return self.token_rule(p, p + 1, S::KeywordOperatorRelational);
-        }
-        if b == b'!' && self.alnum_before(p) {
-            let j = self.ws(p + 1);
-            if self.starts(j, "/=") {
-                self.token(p, p + 1, &[S::KeywordOperatorLogical]);
-                self.capture(Rule::Top, j, j + 2, &[S::KeywordOperatorAssignmentCompound]);
-                return Some(j + 2);
+        match b {
+            b'.' if self.starts(p, "...") => self.token_rule(p, p + 3, S::KeywordOperatorSpread),
+            b'*' | b'%' | b'-' | b'+' | b'/' if b1 == b'=' && (b != b'/' || prev != Some(b'(')) => {
+                self.token_rule(p, p + 2, S::KeywordOperatorAssignmentCompound)
             }
-            if self.byte(j) == b'/' && !matches!(self.byte(j + 1), b'*' | b'/') {
-                self.token(p, p + 1, &[S::KeywordOperatorLogical]);
-                self.capture(Rule::Top, j, j + 1, &[S::KeywordOperatorArithmetic]);
-                return Some(j + 1);
+            b'-' if b1 == b'-' => self.token_rule(p, p + 2, S::KeywordOperatorDecrement),
+            b'+' if b1 == b'+' => self.token_rule(p, p + 2, S::KeywordOperatorIncrement),
+            b'*' | b'%' | b'-' | b'+' | b'/' => {
+                self.token_rule(p, p + 1, S::KeywordOperatorArithmetic)
             }
+            b'&' | b'^' | b'|' => {
+                if let Some(len) = self.bitwise_assign_len(p) {
+                    self.token_rule(p, p + len, S::KeywordOperatorAssignmentCompoundBitwise)
+                } else if b != b'^' && b1 == b {
+                    self.token_rule(p, p + 2, S::KeywordOperatorLogical)
+                } else {
+                    self.token_rule(p, p + 1, S::KeywordOperatorBitwise)
+                }
+            }
+            b'~' => self.token_rule(p, p + 1, S::KeywordOperatorBitwise),
+            b'?' if b1 == b'?' => self.token_rule(p, p + 2, S::KeywordOperatorLogical),
+            b'<' | b'>' => {
+                if let Some(len) = self.bitwise_assign_len(p) {
+                    self.token_rule(p, p + len, S::KeywordOperatorAssignmentCompoundBitwise)
+                } else if self.starts(p, "<<") || self.starts(p, ">>>") || self.starts(p, ">>") {
+                    let len = if self.starts(p, ">>>") { 3 } else { 2 };
+                    self.token_rule(p, p + len, S::KeywordOperatorBitwiseShift)
+                } else if b1 == b'=' || (b == b'<' && b1 == b'>') {
+                    self.token_rule(p, p + 2, S::KeywordOperatorRelational)
+                } else {
+                    self.token_rule(p, p + 1, S::KeywordOperatorRelational)
+                }
+            }
+            b'=' | b'!' if b1 == b'=' => {
+                let len = if b2 == b'=' { 3 } else { 2 };
+                self.token_rule(p, p + len, S::KeywordOperatorComparison)
+            }
+            b'=' => self.token_rule(p, p + 1, S::KeywordOperatorAssignment),
+            b'!' => {
+                if self.alnum_before(p) {
+                    let j = self.ws(p + 1);
+                    if self.starts(j, "/=") {
+                        self.token(p, p + 1, &[S::KeywordOperatorLogical]);
+                        self.capture(Rule::Top, j, j + 2, &[S::KeywordOperatorAssignmentCompound]);
+                        return Some(j + 2);
+                    }
+                    if self.byte(j) == b'/' && !matches!(self.byte(j + 1), b'*' | b'/') {
+                        self.token(p, p + 1, &[S::KeywordOperatorLogical]);
+                        self.capture(Rule::Top, j, j + 1, &[S::KeywordOperatorArithmetic]);
+                        return Some(j + 1);
+                    }
+                }
+                self.token_rule(p, p + 1, S::KeywordOperatorLogical)
+            }
+            _ if self.space_at(p) && self.divide_after_name(p) => Some(self.divide_with_blanks(p)),
+            _ => None,
         }
-        if b == b'!' {
-            return self.token_rule(p, p + 1, S::KeywordOperatorLogical);
-        }
-        if (b == b'&' && b1 == b'&') || (b == b'|' && b1 == b'|') || (b == b'?' && b1 == b'?') {
-            return self.token_rule(p, p + 2, S::KeywordOperatorLogical);
-        }
-        if matches!(b, b'&' | b'^' | b'|' | b'~') {
-            return self.token_rule(p, p + 1, S::KeywordOperatorBitwise);
-        }
-        if b == b'=' {
-            return self.token_rule(p, p + 1, S::KeywordOperatorAssignment);
-        }
-        if b == b'-' && b1 == b'-' {
-            return self.token_rule(p, p + 2, S::KeywordOperatorDecrement);
-        }
-        if b == b'+' && b1 == b'+' {
-            return self.token_rule(p, p + 2, S::KeywordOperatorIncrement);
-        }
-        if matches!(b, b'-' | b'%' | b'*' | b'+' | b'/') {
-            return self.token_rule(p, p + 1, S::KeywordOperatorArithmetic);
-        }
-        if self.space_at(p) && self.divide_after_name(p) {
-            return Some(self.divide_with_blanks(p));
-        }
-        None
     }
 
     fn bitwise_assign_len(&self, p: usize) -> Option<usize> {
         let b = self.byte(p);
         if matches!(b, b'&' | b'^' | b'|') && self.byte(p + 1) == b'=' {
-            return Some(2);
+            Some(2)
+        } else if self.starts(p, "<<=") || self.starts(p, ">>=") {
+            Some(3)
+        } else if self.starts(p, ">>>=") {
+            Some(4)
+        } else {
+            None
         }
-        if self.starts(p, "<<=") || self.starts(p, ">>=") {
-            return Some(3);
-        }
-        if self.starts(p, ">>>=") {
-            return Some(4);
-        }
-        None
     }
 
     /// `(?<=[]$)_[:alnum:]])\s*(?:(/=)|(/)(?![*/]))` starting at blanks.

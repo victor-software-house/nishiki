@@ -1,8 +1,7 @@
 //! The names of enum constants, record constructors and `catch` and
 //! `throws` types, and the ends of the rules that hold them.
 
-use crate::java::engine::Lexer;
-use crate::rules::Chars;
+use crate::{java::engine::Lexer, rules::Chars};
 
 impl Lexer<'_> {
     /// `\b(\w+)\b`: the name of an enum constant.

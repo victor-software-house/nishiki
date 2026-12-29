@@ -1,8 +1,7 @@
 //! Matchers for Swift enum declarations, cases, and associated values.
 
 use super::Tail;
-use crate::rules::Chars;
-use crate::swift::engine::Lexer;
+use crate::{rules::Chars, swift::engine::Lexer};
 
 impl Lexer<'_> {
     /// `(?!\G)(?!/[*/])(?=[^,\s])`: something other than a comma or a blank

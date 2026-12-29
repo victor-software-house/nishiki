@@ -12,9 +12,7 @@ use std::path::Path;
 use nishiki::unstable::grammar::RuleId;
 
 use super::{Cut, Source, bytes, replace_branch, sorted, table};
-use crate::File;
-use crate::error::Error;
-use crate::header::header;
+use crate::{File, error::Error, header::header};
 
 /// The pattern list a table's rule sits in.
 #[derive(Clone, Copy, Debug)]
@@ -184,7 +182,11 @@ pub(super) fn file(root: &Path) -> Result<File, Error> {
             .map(|word| format!("{}{word}", list.lead))
             .collect();
         if let Some(word) = words.iter().find(|word| !is_word(word)) {
-            return Err(Error::Shape(format!("{}: {word} is not \\w+", list.name)));
+            return Err(Error::GrammarShape {
+                language: list.name.to_owned(),
+                subject: word.clone(),
+                detail: "is not \\w+",
+            });
         }
         let declaration = format!("pub(super) const {}: &[&[u8]]", list.name);
         table(&mut text, &[list.doc], &declaration, bytes(&words));

@@ -1,7 +1,6 @@
 //! The `fmt` verbs inside string literals.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{go::engine::Lexer, rules::Chars};
 
 impl Lexer<'_> {
     /// The end of `\[\d+]` at `p`: an explicit argument index.

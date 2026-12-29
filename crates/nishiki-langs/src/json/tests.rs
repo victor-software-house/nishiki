@@ -2,11 +2,14 @@ use indoc::indoc;
 use rstest::rstest;
 
 use super::Dialect;
-use crate::Language;
-use crate::test_support::embedded::Embedded;
-use crate::test_support::rows::Row;
-use crate::test_support::scopes::scopes_of as shared_scopes_of;
-use crate::test_support::{embedded, rows};
+use crate::{
+    Language,
+    test_support::{
+        embedded::{self, Embedded},
+        rows::{self, Row},
+        scopes::scopes_of as shared_scopes_of,
+    },
+};
 
 fn lex_as(language: Language, text: &str) -> Vec<Row> {
     rows::lex(language, text)

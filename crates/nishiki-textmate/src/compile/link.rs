@@ -29,9 +29,7 @@ mod flatten;
 mod resolve;
 mod tables;
 
-use std::collections::HashMap;
-use std::error::Error;
-use std::fmt;
+use std::{collections::HashMap, error::Error, fmt};
 
 use nishiki_core::HandOffTarget;
 

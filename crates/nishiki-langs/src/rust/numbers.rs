@@ -1,7 +1,6 @@
 //! Numeric literals.
 
-use super::lexer::Lexer;
-use super::scope::S;
+use super::{lexer::Lexer, scope::S};
 use crate::classes::digit_width;
 
 /// Whether `word` is one of Rust's primitive numeric types.

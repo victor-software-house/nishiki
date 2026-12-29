@@ -1,9 +1,7 @@
 //! ferriki, a synchronous `TextMate` syntax highlighter in Rust
 //! (MIT OR Apache-2.0).
 
-use std::fs;
-use std::hint::black_box;
-use std::path::Path;
+use std::{fs, hint::black_box, path::Path};
 
 use ferriki::{Highlighter, TokenizeOptions};
 use nishiki::Language;

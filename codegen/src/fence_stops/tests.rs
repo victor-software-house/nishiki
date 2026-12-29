@@ -1,8 +1,7 @@
 use indoc::indoc;
 
 use super::{can_match_empty, check, compare, kebab, stops_at_root};
-use crate::root;
-use crate::source::Source;
+use crate::{root, source::Source};
 
 /// The committed grammars hold one fence grammar that can stop at its root,
 /// Less's, and `pops_host` names it.

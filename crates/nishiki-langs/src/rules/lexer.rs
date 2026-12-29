@@ -27,8 +27,7 @@ mod step;
 #[cfg(test)]
 mod tests;
 
-use std::cell::Cell;
-use std::{fmt, mem};
+use std::{cell::Cell, fmt, mem};
 
 #[cfg(feature = "_rule-tables")]
 pub(crate) use cursor::WideSpaces;
@@ -47,16 +46,18 @@ pub(crate) use frames::TextFrame;
 )]
 pub use scratch::Deferrals;
 pub(crate) use scratch::Scratch;
-use scratch::{Flags, Frame, PUSH_ENTRIES};
+use scratch::{Flags, Frame, FrameResolved, PUSH_ENTRIES};
 
-use super::{CarriedState, Grammar, Span, Text};
-use crate::arena::{Arena, Frame as ArenaFrame, ROOT};
-use crate::language::{Halts, Parts, Stopped};
-use crate::limits::{Finished, Limits, LineReport, Steps};
+use super::{CarriedState, Grammar, Span};
 #[cfg(test)]
 use crate::resume_check;
-use crate::scope::PATH_SLOTS;
-use crate::{Language, Token};
+use crate::{
+    Language,
+    arena::{Frame as ArenaFrame, ROOT},
+    language::{Halts, Line, Parts, Stopped},
+    limits::{Finished, LineReport, Steps},
+    scope::PATH_SLOTS,
+};
 
 /// The carried value of a frame whose begin match took the line feed.
 ///
@@ -91,10 +92,7 @@ pub struct Lexer<'a, G: Grammar> {
     /// The regular expressions of the grammar see one at the end of a line but
     /// not at the end of a capture.
     pub(crate) nl: bool,
-    out: &'a mut Vec<Token>,
-    arena: &'a mut Arena,
-    limits: &'a Limits,
-    report: &'a mut LineReport,
+    parts: Parts<'a>,
     /// Limits hit inside `&self` matchers, merged into `report` on line exit.
     limit_hits: Cell<LineReport>,
     /// Last scanned `\w+` run `(start, end)` (`(0, 0)` when empty).
@@ -189,12 +187,12 @@ impl<'a, G: Grammar> Lexer<'a, G> {
     #[inline(always)]
     pub(crate) fn new(
         parts: Parts<'a>,
-        text: Text<'a>,
+        line: Line<'a>,
         state: u32,
         scratch: &'a mut Scratch<G>,
     ) -> Self {
-        let steps = Steps::new(parts.limits, text.bytes.len());
-        Self::with_steps(parts, text, state, scratch, steps)
+        let steps = Steps::new(parts.limits, line.text.len());
+        Self::with_steps(parts, line, state, scratch, steps)
     }
 
     #[expect(
@@ -203,18 +201,13 @@ impl<'a, G: Grammar> Lexer<'a, G> {
     )]
     #[inline(always)]
     pub(crate) fn with_steps(
-        Parts {
-            arena,
-            limits,
-            out,
-            report,
-        }: Parts<'a>,
-        text: Text<'a>,
+        parts: Parts<'a>,
+        line: Line<'a>,
         state: u32,
         scratch: &'a mut Scratch<G>,
         steps: Steps,
     ) -> Self {
-        let (s, start) = (text.bytes, text.start);
+        let (s, start) = (line.text.as_bytes(), line.start);
         let mut frames = mem::take(&mut scratch.frames);
         let resumed = scratch.resume == Some(state);
         if resumed {
@@ -241,18 +234,15 @@ impl<'a, G: Grammar> Lexer<'a, G> {
         Lexer {
             s,
             nl: true,
-            out,
-            arena,
-            limits,
-            report,
+            parts,
             limit_hits: Cell::new(LineReport::default()),
             #[cfg(feature = "_rule-tables")]
             word_memo: Cell::new((0, 0)),
             steps,
             last: start,
             pos: start,
-            anchor: text.anchored.then_some(start),
-            anchored_at_root: text.anchored_at_root,
+            anchor: line.embedded.then_some(start),
+            anchored_at_root: line.anchored_at_root,
             g: false,
             first_line: false,
             frames,
@@ -344,7 +334,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
         chain.clear();
         let mut id = state;
         loop {
-            let frame = self.arena.frame(id);
+            let frame = self.parts.arena.frame(id);
             chain.push((id, frame));
             if G::rule_from_code(frame.rule) == G::ROOT || frame.parent == ROOT {
                 break;
@@ -359,6 +349,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
                 if frame.carried == FIRST_LINE {
                     self.first_line = true;
                     state = self
+                        .parts
                         .arena
                         .push(frame.parent, frame.rule, 0, frame.stack)
                         .unwrap_or(id);
@@ -367,9 +358,11 @@ impl<'a, G: Grammar> Lexer<'a, G> {
                     rule: G::rule_from_code(frame.rule),
                     enter: None,
                     anchor: None,
-                    name: frame.stack,
-                    content: frame.stack,
-                    state,
+                    resolved: FrameResolved {
+                        name: frame.stack,
+                        content: frame.stack,
+                        state,
+                    },
                     carried: 0,
                     next_while: 0,
                 });
@@ -377,18 +370,20 @@ impl<'a, G: Grammar> Lexer<'a, G> {
             }
             let rule = G::rule_from_code(frame.rule);
             let parent = if G::BEGIN_STACKS {
-                G::begin_stack(self, rule).unwrap_or_else(|| self.top().content)
+                G::begin_stack(self, rule).unwrap_or_else(|| self.top().resolved.content)
             } else {
-                self.top().content
+                self.top().resolved.content
             };
             let name = self.rule_name_path(parent, rule, frame.carried);
             self.frames.push(Frame {
                 rule,
                 enter: None,
                 anchor: None,
-                name,
-                content: frame.stack,
-                state: id,
+                resolved: FrameResolved {
+                    name,
+                    content: frame.stack,
+                    state: id,
+                },
                 carried: frame.carried,
                 next_while: 0,
             });
@@ -440,7 +435,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
     )]
     #[inline(always)]
     fn finish(mut self) -> Finished {
-        let state = self.top().state;
+        let state = self.top().resolved.state;
         let exact = !self.flags.shared;
         #[cfg(test)]
         let exact = exact && !resume_check::rebuilds();
@@ -449,7 +444,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
             if self.flags.kept
                 && let Some(top) = self.frames.last_mut()
             {
-                top.content = self.arena.frame(top.state).stack;
+                top.resolved.content = self.parts.arena.frame(top.resolved.state).stack;
             }
             let low = self.low.min(self.frames.len());
             let handed_over = self.embedding && self.yielded.is_some();
@@ -477,7 +472,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
         self.scratch.captures = self.captures;
         self.scratch.kept = G::keep(self.x);
         if G::TRACKS_LIMIT_HITS {
-            self.report.merge(self.limit_hits.get());
+            self.parts.report.merge(self.limit_hits.get());
         }
         self.steps.finish(state)
     }

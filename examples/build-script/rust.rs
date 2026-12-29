@@ -12,8 +12,10 @@
 
 mod highlight;
 
-use std::error::Error;
-use std::io::{self, BufWriter, Read as _, Write as _};
+use std::{
+    error::Error,
+    io::{self, BufWriter, Read as _, Write as _},
+};
 
 use crate::highlight::highlight;
 

@@ -1,8 +1,10 @@
 //! Shared oracle fixture loader for `nishiki-perf`.
 
-use std::hint::black_box;
-use std::path::{Path, PathBuf};
-use std::{env, fs};
+use std::{
+    env, fs,
+    hint::black_box,
+    path::{Path, PathBuf},
+};
 
 use nishiki::{Highlighter, Language, State, Theme, Token};
 

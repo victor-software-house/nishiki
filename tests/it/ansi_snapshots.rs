@@ -24,6 +24,10 @@ fn render_native(language: Language, source: &str, theme: &Theme, options: AnsiO
     visible_ansi(&renderer.highlight(source, language, theme))
 }
 
+#[expect(
+    clippy::literal_string_with_formatting_args,
+    reason = "shell parameter expansion fixture"
+)]
 #[test]
 fn ansi_truecolor_polyglot_github_dark_and_monokai() {
     let rust_src = indoc! {r##"

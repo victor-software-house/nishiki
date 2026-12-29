@@ -313,18 +313,11 @@ impl Detector {
     #[inline]
     #[must_use]
     pub fn detect(self, filename: Option<&str>, text: &str) -> Option<Detection> {
-        if let Some(path) = filename
-            && let Some(hit) = self.detect_filename(path)
-        {
-            return Some(hit);
-        }
-        if let Some(hit) = self.detect_shebang(text) {
-            return Some(hit);
-        }
-        if let Some(hit) = self.detect_modeline(text) {
-            return Some(hit);
-        }
-        self.detect_content(text)
+        filename
+            .and_then(|path| self.detect_filename(path))
+            .or_else(|| self.detect_shebang(text))
+            .or_else(|| self.detect_modeline(text))
+            .or_else(|| self.detect_content(text))
     }
 
     /// Like [`Detector::detect`], restricted to candidate language ids (or
@@ -337,23 +330,18 @@ impl Detector {
         text: &str,
         allowed: &[&str],
     ) -> Option<Detection> {
-        if let Some(path) = filename
-            && let Some(hit) = self.detect_filename(path)
-            && lookup::is_allowed(hit.language, allowed)
-        {
-            return Some(hit);
-        }
-        if let Some(hit) = self.detect_shebang(text)
-            && lookup::is_allowed(hit.language, allowed)
-        {
-            return Some(hit);
-        }
-        if let Some(hit) = self.detect_modeline(text)
-            && lookup::is_allowed(hit.language, allowed)
-        {
-            return Some(hit);
-        }
-        self.detect_content_in(text, allowed)
+        filename
+            .and_then(|path| self.detect_filename(path))
+            .filter(|hit| lookup::is_allowed(hit.language, allowed))
+            .or_else(|| {
+                self.detect_shebang(text)
+                    .filter(|hit| lookup::is_allowed(hit.language, allowed))
+            })
+            .or_else(|| {
+                self.detect_modeline(text)
+                    .filter(|hit| lookup::is_allowed(hit.language, allowed))
+            })
+            .or_else(|| self.detect_content_in(text, allowed))
     }
 }
 

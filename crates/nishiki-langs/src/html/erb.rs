@@ -20,12 +20,15 @@
 
 use memchr::{memchr, memmem};
 
-use crate::arena::Arena;
-use crate::language::{Context, Halt, Line, Stopped};
-use crate::limits::Finished;
 #[cfg(feature = "lang-erb")]
 use crate::ruby;
-use crate::{classes, space};
+use crate::{
+    arena::Arena,
+    classes,
+    language::{Context, Halt, Line, Stopped},
+    limits::Finished,
+    space,
+};
 
 /// One of the injection's patterns.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

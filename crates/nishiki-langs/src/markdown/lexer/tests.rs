@@ -1,10 +1,13 @@
 //! Unit tests for the Markdown per-line lexer.
 
-use super::super::rules::List;
-use super::super::state::Container;
-use super::Rule;
-use super::embed::{embedded_language, embeds};
-use crate::Language;
+use super::{
+    Rule,
+    embed::{embedded_language, embeds},
+};
+use crate::{
+    Language,
+    markdown::{rules::List, state::Container},
+};
 
 /// `step`'s guard and `embedded` give the same answer on every rule a
 /// frame can hold.
@@ -33,17 +36,21 @@ fn embeds_agrees_with_embedded_language() {
 mod root_slot {
     use nishiki_core::__internal::context::LineFeed;
 
-    use super::super::Lexer;
-    use crate::arena::{Arena, ROOT};
-    use crate::language::{Parts, RootStart};
-    use crate::limits::{Limits, LineReport};
-    use crate::markdown::captures::Captures;
-    use crate::markdown::root::{RootPatterns, TESTS};
-    use crate::markdown::rules::{self, Pattern};
-    use crate::markdown::state::Container;
-    use crate::markdown::text::LineFacts;
-    use crate::scope::TABLES;
-    use crate::scratch::Scratches;
+    use crate::{
+        arena::{Arena, ROOT},
+        language::{Parts, RootStart},
+        limits::{Limits, LineReport},
+        markdown::{
+            captures::Captures,
+            lexer::Lexer,
+            root::{RootPatterns, TESTS},
+            rules::{self, Pattern},
+            state::Container,
+            text::LineFacts,
+        },
+        scope::TABLES,
+        scratch::Scratches,
+    };
 
     /// A place for a slot: where the scan starts, and where `\G` holds.
     type Place = (usize, Option<usize>);

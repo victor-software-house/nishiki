@@ -1,10 +1,12 @@
 //! Match-rule and end-match capture emitters for HTML, ERB, Blade, and Vue.
 
-use super::super::engine::{Frame, Hit, Lexer, Part, Pattern};
-use super::super::scope::S;
-use super::super::state::Rule;
 #[cfg(feature = "lang-vue")]
-use super::super::vue::VuePattern;
+use crate::html::vue::VuePattern;
+use crate::html::{
+    engine::{Frame, Hit, Lexer, Part, Pattern},
+    scope::S,
+    state::Rule,
+};
 
 impl Lexer<'_> {
     /// Emits a match rule's text under its scopes.

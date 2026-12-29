@@ -10,9 +10,11 @@ mod tests;
 use std::fmt;
 
 use color::{ActiveSgr, TermColor, blend_toward_bg, push_sgr_transition};
-use nishiki_core::__internal::highlighter::{DirectSyntax, highlighter_id};
-use nishiki_core::__internal::theme::theme_id;
 use nishiki_core::{
+    __internal::{
+        highlighter::{DirectSyntax, highlighter_id},
+        theme::theme_id,
+    },
     Color, Document, FontStyle, Freshness, Highlighter, Stack, Style, Syntax, Theme, Token,
 };
 pub use options::{
@@ -447,28 +449,26 @@ impl AnsiRenderer {
                     push_sgr_transition(&mut active, target, out);
                     push_terminal_safe(text, out);
                 };
-                let Some(stable) = stable_limit else {
-                    emit(run.text, TextState::Stable);
-                    return;
-                };
-                if run.end <= stable {
-                    emit(run.text, TextState::Stable);
-                    return;
-                }
-                if run.start < stable
-                    && let Some(split_at) = stable.checked_sub(run.start)
-                    && let (Some(stable_part), Some(tail_part)) =
-                        (run.text.get(..split_at), run.text.get(split_at..))
-                {
-                    if !stable_part.is_empty() {
-                        emit(stable_part, TextState::Stable);
+                match stable_limit {
+                    None => emit(run.text, TextState::Stable),
+                    Some(stable) if run.end <= stable => emit(run.text, TextState::Stable),
+                    Some(stable) => {
+                        if run.start < stable
+                            && let Some(split_at) = stable.checked_sub(run.start)
+                            && let (Some(stable_part), Some(tail_part)) =
+                                (run.text.get(..split_at), run.text.get(split_at..))
+                        {
+                            if !stable_part.is_empty() {
+                                emit(stable_part, TextState::Stable);
+                            }
+                            if !tail_part.is_empty() {
+                                emit(tail_part, TextState::Provisional);
+                            }
+                        } else {
+                            emit(run.text, TextState::Provisional);
+                        }
                     }
-                    if !tail_part.is_empty() {
-                        emit(tail_part, TextState::Provisional);
-                    }
-                    return;
                 }
-                emit(run.text, TextState::Provisional);
             },
         );
 

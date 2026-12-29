@@ -2,8 +2,8 @@
 
 use std::mem;
 
-use super::super::ast::{Case, Folds, Greediness, Node};
 use super::{Parser, Result, err};
+use crate::regex::ast::{Case, Folds, Greediness, Node};
 
 impl Parser {
     /// The absent operator `(?~X)`, after its `(?`, read as [`absent`]
@@ -15,22 +15,24 @@ impl Parser {
     /// For example, Oniguruma's `^(?~a(?~b))` takes all of `bad cab`: the body
     /// never matches.
     fn absent_operator(&mut self) -> Result<Node> {
-        if self.chars.get(self.at + 1) == Some(&'|') {
-            return err("unsupported absent expression");
+        match (
+            self.chars.get(self.at + 1) == Some(&'|'),
+            self.folds == Folds::Simple,
+            self.absent,
+        ) {
+            (true, _, _) => err("unsupported absent expression"),
+            (_, true, _) => err("absent operator in a lookbehind"),
+            (_, _, true) => err("absent operator in another's body"),
+            (false, false, false) => {
+                self.at += 1;
+                self.absent = true;
+                let inner = self.alternation();
+                self.absent = false;
+                let inner = inner?;
+                self.expect_close()?;
+                Ok(absent(inner))
+            }
         }
-        if self.folds == Folds::Simple {
-            return err("absent operator in a lookbehind");
-        }
-        if self.absent {
-            return err("absent operator in another's body");
-        }
-        self.at += 1;
-        self.absent = true;
-        let inner = self.alternation();
-        self.absent = false;
-        let inner = inner?;
-        self.expect_close()?;
-        Ok(absent(inner))
     }
 
     /// Flags with no colon, such as `(?i)`, stay on until the

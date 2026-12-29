@@ -5,10 +5,7 @@ use std::collections::BTreeMap;
 use askama::Template;
 use nishiki::unstable::codegen::tables::Tables;
 
-use crate::File;
-use crate::emit::template::render_template;
-use crate::error::Error;
-use crate::words::expand;
+use crate::{File, emit::template::render_template, error::Error, words::expand};
 
 struct FlagConst<'a> {
     doc: &'a str,
@@ -88,10 +85,11 @@ pub(super) fn words_file(
                     .bytes()
                     .all(|b| b.is_ascii_alphanumeric() || b == b'_');
             if !valid {
-                return Err(Error::Shape(format!(
-                    "{}: `{}` is not one word",
-                    spec.name, word.text
-                )));
+                return Err(Error::GrammarShape {
+                    language: spec.name.to_owned(),
+                    subject: word.text,
+                    detail: "is not one word",
+                });
             }
             *masks.entry(word.text).or_insert(0) |= bit;
         }
@@ -110,20 +108,32 @@ fn extract<'a>(tables: &'a Tables, pattern_id: &str, slice: &Slice) -> Result<&'
         .iter()
         .find(|p| p.id == pattern_id)
         .map(|p| p.regex.as_str())
-        .ok_or_else(|| Error::Shape(format!("no expression {pattern_id}")))?;
+        .ok_or_else(|| Error::GrammarShape {
+            language: "rule_gen_words".to_owned(),
+            subject: pattern_id.to_owned(),
+            detail: "missing expression",
+        })?;
     match *slice {
         Slice::Inside(head, tail) => regex
             .strip_prefix(head)
             .and_then(|rest| rest.strip_suffix(tail))
-            .ok_or_else(|| Error::Shape(format!("{pattern_id}: not {head}…{tail}"))),
+            .ok_or_else(|| Error::GrammarShape {
+                language: pattern_id.to_owned(),
+                subject: head.to_owned(),
+                detail: "regex does not match expected head/tail",
+            }),
         Slice::Between(open, close) => {
-            let from = regex
-                .find(open)
-                .ok_or_else(|| Error::Shape(format!("{pattern_id}: no {open}")))?;
+            let from = regex.find(open).ok_or_else(|| Error::GrammarShape {
+                language: pattern_id.to_owned(),
+                subject: open.to_owned(),
+                detail: "missing opening delimiter",
+            })?;
             let after = &regex[from + open.len()..];
-            let to = after
-                .find(close)
-                .ok_or_else(|| Error::Shape(format!("{pattern_id}: no {close}")))?;
+            let to = after.find(close).ok_or_else(|| Error::GrammarShape {
+                language: pattern_id.to_owned(),
+                subject: close.to_owned(),
+                detail: "missing closing delimiter",
+            })?;
             Ok(&after[..to])
         }
     }
@@ -143,9 +153,12 @@ fn render_words_file(
     for (word, &mask) in masks {
         blob_len += word.len();
         let Ok(end_u16) = u16::try_from(blob_len) else {
-            return Err(Error::Shape(format!(
-                "{blob_len} bytes of words do not fit u16 ends"
-            )));
+            return Err(Error::BoundsExceeded {
+                context: grammar.to_owned(),
+                what: "word bytes do not fit u16 ends",
+                actual: blob_len,
+                limit: usize::from(u16::MAX),
+            });
         };
         ends.push(end_u16);
         list_masks.push(mask);

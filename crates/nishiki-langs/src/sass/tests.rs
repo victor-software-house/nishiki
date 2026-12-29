@@ -1,8 +1,12 @@
 use indoc::indoc;
 
-use crate::Language;
-use crate::test_support::leaves::{LeafRow, leaf_in, merge_by_leaf};
-use crate::test_support::rows;
+use crate::{
+    Language,
+    test_support::{
+        leaves::{LeafRow, leaf_in, merge_by_leaf},
+        rows,
+    },
+};
 
 /// Lexes the lines of `text` in order from one start state.
 fn lex_lines(text: &str) -> Vec<LeafRow> {
@@ -135,9 +139,10 @@ fn a_vue_style_closes_only_with_no_sass_rule_open() {
 
 #[cfg(feature = "json")]
 mod probe {
-    use crate::sass::engine::Sass;
-    use crate::sass::grammar::Pattern;
-    use crate::test_support::probe::{answer_cases, lexer};
+    use crate::{
+        sass::{engine::Sass, grammar::Pattern},
+        test_support::probe::{answer_cases, lexer},
+    };
 
     /// Answers the cases of `oracle/onig.ts` with Sass's matchers (see
     /// [`answer_cases`]). The text of a case is the start of a document.

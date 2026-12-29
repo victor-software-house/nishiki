@@ -1,14 +1,12 @@
 //! Read-only line views and token freshness for a [`Document`].
 
-use std::iter::FusedIterator;
-use std::slice;
+use std::{iter::FusedIterator, slice};
 
 #[cfg(feature = "serde")]
 use serde::{Deserialize, Serialize};
 
 use super::{Document, DocumentBody, Stream, stability};
-use crate::highlighter::Store;
-use crate::{LineReport, Style, Syntax, Theme, Token};
+use crate::{LineReport, Style, Syntax, Theme, Token, highlighter::Store};
 
 /// Iterator over a [`DocumentLine`]'s `(end_byte, Style)` pairs, returned by
 /// [`DocumentLine::styled`].

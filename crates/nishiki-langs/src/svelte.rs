@@ -28,13 +28,15 @@ pub(crate) use scope::NAMES;
 #[cfg(all(test, feature = "lang-html", feature = "lang-markdown"))]
 use scope::S;
 
-use crate::arena::Arena;
-use crate::language::{Context, Line};
-use crate::limits::Finished;
-use crate::rules;
 #[cfg(all(test, feature = "lang-html", feature = "lang-markdown"))]
 use crate::scope::Scope;
-use crate::scratch::Scratches;
+use crate::{
+    arena::Arena,
+    language::{Context, Line},
+    limits::Finished,
+    rules,
+    scratch::Scratches,
+};
 
 /// Svelte's buffers in the highlighter's scratch.
 /// The first Svelte line allocates them.

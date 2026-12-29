@@ -12,8 +12,7 @@
 
 use nishiki::unstable::grammar::{RuleId, UnlinkedCapture, UnlinkedRule};
 
-use crate::error::Error;
-use crate::source::Source;
+use crate::{error::Error, source::Source};
 
 /// How an end pattern's back-reference reads the text a begin pattern captured.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -100,12 +99,13 @@ impl Walk {
                         self.embed(&format!("{parent}At{index}"), embed, parent_backref)?;
                         continue;
                     }
-                    let key = include.strip_prefix('#').ok_or_else(|| {
-                        Error::Shape(format!(
-                            "{}: an outside include {include}",
-                            self.source.name
-                        ))
-                    })?;
+                    let key = include
+                        .strip_prefix('#')
+                        .ok_or_else(|| Error::GrammarShape {
+                            language: self.source.name.to_owned(),
+                            subject: include.to_owned(),
+                            detail: "outside include",
+                        })?;
                     self.rule(self.source.entry(key)?, &pascal(key), parent_backref)?;
                 }
                 None => self.rule(rule, &format!("{parent}At{index}"), parent_backref)?,
@@ -159,17 +159,14 @@ impl Walk {
             .chain(rule.content_name.iter())
             .any(|scope| scope.contains('$'))
         {
-            return Err(self.shape(name, "has a scope that reads a group"));
-        }
-        if let Some(regex) = rule.matched.as_deref() {
-            return self.add(name, regex, rule.captures.as_deref(), None, None);
-        }
-        if let Some(begin) = rule.begin.as_deref() {
-            let end = rule.end.as_deref().ok_or_else(|| {
-                Error::Shape(format!(
-                    "{}: {name} has a begin and no end",
-                    self.source.name
-                ))
+            Err(self.shape(name, "has a scope that reads a group"))
+        } else if let Some(regex) = rule.matched.as_deref() {
+            self.add(name, regex, rule.captures.as_deref(), None, None)
+        } else if let Some(begin) = rule.begin.as_deref() {
+            let end = rule.end.as_deref().ok_or_else(|| Error::GrammarShape {
+                language: self.source.name.to_owned(),
+                subject: name.to_owned(),
+                detail: "has a begin and no end",
             })?;
             if self.has(name, begin)? {
                 return Ok(());
@@ -194,20 +191,25 @@ impl Walk {
                 None,
                 carried.map(BeginBackref::Own),
             )?;
-            return self.list(&rule.patterns, name, carried);
+            self.list(&rule.patterns, name, carried)
+        } else if rule.patterns.is_empty() {
+            Err(Error::GrammarShape {
+                language: self.source.name.to_owned(),
+                subject: name.to_owned(),
+                detail: "is an empty rule",
+            })
+        } else {
+            self.list(&rule.patterns, name, parent_backref)
         }
-        if rule.patterns.is_empty() {
-            return Err(Error::Shape(format!(
-                "{}: {name} is an empty rule",
-                self.source.name
-            )));
-        }
-        self.list(&rule.patterns, name, parent_backref)
     }
 
     /// The error that the pattern `name` has a shape the writer does not cover.
-    fn shape(&self, name: &str, what: &str) -> Error {
-        Error::Shape(format!("{}: {name} {what}", self.source.name))
+    fn shape(&self, name: &str, what: &'static str) -> Error {
+        Error::GrammarShape {
+            language: self.source.name.to_owned(),
+            subject: name.to_owned(),
+            detail: what,
+        }
     }
 
     /// Whether a pattern named `name` was found, with the regex `regex`.
@@ -216,10 +218,11 @@ impl Walk {
         match self.found.iter().find(|pattern| pattern.name == name) {
             None => Ok(false),
             Some(pattern) if pattern.regex == regex => Ok(true),
-            Some(_) => Err(Error::Shape(format!(
-                "{}: {name} names two patterns",
-                self.source.name
-            ))),
+            Some(_) => Err(Error::GrammarShape {
+                language: self.source.name.to_owned(),
+                subject: name.to_owned(),
+                detail: "names two patterns",
+            }),
         }
     }
 

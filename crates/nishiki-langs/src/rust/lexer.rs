@@ -5,13 +5,15 @@ use std::cell::OnceCell;
 use memchr::memmem;
 use nishiki_core::Stack;
 
-use super::scope::S;
-use super::state::Rule;
-use crate::arena::{Arena, Frame};
-use crate::classes::{self, is_ascii_space, is_ascii_word};
-use crate::language::Halt;
-use crate::limits::{Finished, Limit, Limits, LineReport, Steps};
-use crate::{Token, space, utf8};
+use super::{scope::S, state::Rule};
+use crate::{
+    Token,
+    arena::{Arena, Frame},
+    classes::{self, is_ascii_space, is_ascii_word},
+    language::Halt,
+    limits::{Finished, Limit, Limits, LineReport, Steps},
+    space, utf8,
+};
 
 /// [`Lexer::ident_flags`] bit: ASCII uppercase letter in `p..ident_end`.
 pub(crate) const IDENT_UPPER: u8 = 1;

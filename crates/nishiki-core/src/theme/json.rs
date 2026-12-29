@@ -5,8 +5,7 @@
 //! type is ignored rather than rejected.
 //! Any theme VS Code or Shiki loads therefore loads here.
 
-use std::error::Error;
-use std::fmt;
+use std::{error::Error, fmt};
 
 use serde_json::{Map, Value};
 

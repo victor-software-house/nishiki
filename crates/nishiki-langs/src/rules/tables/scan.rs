@@ -6,8 +6,10 @@ use std::ops::ControlFlow;
 #[cfg(any(nishiki_unstable, feature = "_blank-runs-to-last"))]
 use super::CompiledTables;
 use super::{Place, Tables, WORD_BYTE, is_word_byte};
-use crate::language::{Halt, NO_HALTS};
-use crate::rules::{Act, BlankRuns, Lexer, Tabled, WideSpaceLookbehind, WideSpaces};
+use crate::{
+    language::{Halt, NO_HALTS},
+    rules::{Act, BlankRuns, Lexer, Tabled, WideSpaceLookbehind, WideSpaces},
+};
 
 /// The first pattern of the innermost rule that matches at or after the
 /// cursor.

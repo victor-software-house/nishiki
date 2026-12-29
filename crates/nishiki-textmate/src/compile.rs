@@ -25,9 +25,7 @@
 mod json;
 pub(crate) mod link;
 
-use std::borrow::Cow;
-use std::error::Error;
-use std::fmt;
+use std::{borrow::Cow, error::Error, fmt};
 
 use json::Json;
 
@@ -362,14 +360,11 @@ fn whole_number(key: &str) -> Option<i64> {
         return Some(0);
     }
     let (whole, fraction) = key.split_once('.').unwrap_or((key, ""));
-    if !fraction.bytes().all(|b| b == b'0') {
-        return None;
-    }
     let digits = whole.strip_prefix(['+', '-']).unwrap_or(whole);
-    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
-        return None;
-    }
-    whole.parse::<i64>().ok()
+    let valid = fraction.bytes().all(|b| b == b'0')
+        && !digits.is_empty()
+        && digits.bytes().all(|b| b.is_ascii_digit());
+    valid.then(|| whole.parse::<i64>().ok()).flatten()
 }
 
 #[cfg(test)]

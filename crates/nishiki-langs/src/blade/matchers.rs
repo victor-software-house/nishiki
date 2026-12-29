@@ -11,11 +11,11 @@
 //! Where a name follows a `\s*` or a `\s+`, the run gives back such spaces
 //! until a name starts ([`Lexer::after_spaces`]).
 
-use super::engine::Lexer;
-use super::grammar::{Pattern, table_patterns};
-use crate::php_family::matchers::NamespaceName;
-use crate::rules::Chars;
-use crate::utf8::char_at;
+use super::{
+    engine::Lexer,
+    grammar::{Pattern, table_patterns},
+};
+use crate::{php_family::matchers::NamespaceName, rules::Chars, utf8::char_at};
 
 mod declarations;
 mod expressions;

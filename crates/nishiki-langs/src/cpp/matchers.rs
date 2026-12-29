@@ -37,8 +37,7 @@ use scopes::Callee;
 use spaced::Paren;
 use variables::VariableForm;
 
-use super::engine::Lexer;
-use super::grammar::Rx;
+use super::{engine::Lexer, grammar::Rx};
 use crate::rules::Chars;
 
 /// Texts that some expressions always contain after where they start, paired

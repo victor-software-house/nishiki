@@ -1,8 +1,10 @@
 use indoc::indoc;
 use rstest::rstest;
 
-use crate::Language;
-use crate::test_support::rows::{self, Row};
+use crate::{
+    Language,
+    test_support::rows::{self, Row},
+};
 
 fn lex(text: &str) -> Vec<Row> {
     rows::lex(Language::Julia, text)
@@ -199,9 +201,10 @@ fn macros_symbols_and_regexes_are_named() {
 
 #[cfg(feature = "json")]
 mod probe {
-    use crate::julia::engine::Julia;
-    use crate::julia::grammar::Pattern;
-    use crate::test_support::probe::{answer_cases, lexer};
+    use crate::{
+        julia::{engine::Julia, grammar::Pattern},
+        test_support::probe::{answer_cases, lexer},
+    };
 
     /// Answers the cases of `oracle/onig.ts` with Julia's matchers (see
     /// [`answer_cases`]).

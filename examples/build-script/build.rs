@@ -9,9 +9,12 @@
 //! An environment variable names each file, so the programs need no `concat!`
 //! to find it.
 
-use std::error::Error;
-use std::path::{Path, PathBuf};
-use std::{env, fs, io};
+use std::{
+    env,
+    error::Error,
+    fs, io,
+    path::{Path, PathBuf},
+};
 
 use nishiki::Grammar;
 

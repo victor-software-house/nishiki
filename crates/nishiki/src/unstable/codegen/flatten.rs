@@ -73,15 +73,19 @@ mod text;
 mod trace;
 mod walk;
 
-use std::collections::{HashMap, HashSet};
-use std::ptr;
+use std::{
+    collections::{HashMap, HashSet},
+    ptr,
+};
 
 use nishiki_textmate::__internal::compile::{Repository, RuleId, UnlinkedGrammar, UnlinkedRule};
 
 use self::text::scope_parts;
-use super::error::GenerateError;
-use super::tables::{
-    Act, CaptureLists, CaptureNames, External, Pattern, Reentry, Rule, RuleTables, Tables,
+use super::{
+    error::GenerateError,
+    tables::{
+        Act, CaptureLists, CaptureNames, External, Pattern, Reentry, Rule, RuleTables, Tables,
+    },
 };
 
 /// Optional overrides passed to [`Walk::register_with`].
@@ -393,10 +397,12 @@ impl<'a> Walk<'a> {
         regex: &str,
         act: Act,
     ) -> Result<Option<usize>, GenerateError> {
-        let Some(&index) = self.patterns.get(id) else {
-            return Ok(None);
-        };
-        let Some(pattern) = self.tables.patterns.get(index) else {
+        let Some((index, pattern)) = self
+            .patterns
+            .get(id)
+            .copied()
+            .and_then(|index| self.tables.patterns.get(index).map(|p| (index, p)))
+        else {
             return Ok(None);
         };
         if pattern.regex != regex || pattern.act != act {

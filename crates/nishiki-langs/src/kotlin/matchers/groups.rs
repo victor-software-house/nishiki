@@ -4,8 +4,7 @@ use std::cell::OnceCell;
 
 use memchr::memchr;
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{kotlin::engine::Lexer, rules::Chars};
 
 impl Lexer<'_> {
     /// A name, or a name in backticks, at `i`: `\b\w+\b` or a run of

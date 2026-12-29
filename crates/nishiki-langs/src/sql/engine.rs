@@ -11,15 +11,19 @@ use std::cell::Cell;
 
 use memchr::memchr;
 
-use super::matchers::LONGEST;
-use super::rules::{Pattern, patterns};
-use super::scope::S;
-use super::state::Rule;
-use crate::classes::is_ascii_space;
-use crate::language::{Halts, NO_HALTS};
-use crate::rules::{self, Act, Captures, Grammar, ScopeName};
-use crate::scope::{Scope, Scopes};
-use crate::utf8::{char_len, is_continuation};
+use super::{
+    matchers::LONGEST,
+    rules::{Pattern, patterns},
+    scope::S,
+    state::Rule,
+};
+use crate::{
+    classes::is_ascii_space,
+    language::{Halts, NO_HALTS},
+    rules::{self, Act, Captures, Grammar, ScopeName},
+    scope::{Scope, Scopes},
+    utf8::{char_len, is_continuation},
+};
 
 /// The SQL lexer for one line.
 pub(super) type Lexer<'a> = rules::Lexer<'a, Sql>;
@@ -169,79 +173,71 @@ impl Lexer<'_> {
         {
             return Some((Pattern::End, end));
         }
-        for &pattern in patterns(rule) {
-            if let Some(end) = self.hit(pattern, p) {
-                return Some((pattern, end));
-            }
-        }
-        if rule == Rule::Bracket {
-            return self.hit(Pattern::End, p).map(|end| (Pattern::End, end));
-        }
-        None
+        patterns(rule)
+            .iter()
+            .find_map(|&pattern| self.hit(pattern, p).map(|end| (pattern, end)))
+            .or_else(|| {
+                (rule == Rule::Bracket)
+                    .then(|| self.hit(Pattern::End, p).map(|end| (Pattern::End, end)))
+                    .flatten()
+            })
     }
 
     /// Byte-dispatched [`Self::first_at`] for [`Rule::Root`].
     #[inline]
     fn first_root_at(&mut self, p: usize) -> Option<(Pattern, usize)> {
-        let lim = self.lim();
-        if p >= lim {
-            return None;
-        }
-        let &b = self.s.get(p)?;
+        let &b = (p < self.lim()).then(|| self.s.get(p)).flatten()?;
         if b >= 0x80 {
-            return self.first_root_fallback(p);
-        }
-        if b.is_ascii_alphabetic() || b == b'_' {
-            return self.first_root_word(p, b);
-        }
-        if b.is_ascii_digit() {
-            return self
-                .try_one(Pattern::Number, p)
-                .or_else(|| self.try_one(Pattern::DbTable, p));
-        }
-        if is_ascii_space(b) {
+            self.first_root_fallback(p)
+        } else if b.is_ascii_alphabetic() || b == b'_' {
+            self.first_root_word(p, b)
+        } else if b.is_ascii_digit() {
+            self.try_one(Pattern::Number, p)
+                .or_else(|| self.try_one(Pattern::DbTable, p))
+        } else if is_ascii_space(b) {
             if p == 0 {
-                return self
-                    .try_one(Pattern::CommentDashBegin, 0)
+                self.try_one(Pattern::CommentDashBegin, 0)
                     .or_else(|| self.try_one(Pattern::CommentHashBegin, 0))
                     .or_else(|| self.try_one(Pattern::Create, 0))
                     .or_else(|| self.try_one(Pattern::Drop, 0))
                     .or_else(|| self.try_one(Pattern::DropTable, 0))
                     .or_else(|| self.try_one(Pattern::Alter, 0))
-                    .or_else(|| self.try_one(Pattern::CommentOn, 0));
+                    .or_else(|| self.try_one(Pattern::CommentOn, 0))
+            } else {
+                self.try_one(Pattern::DropTable, p)
             }
-            return self.try_one(Pattern::DropTable, p);
-        }
-        match b {
-            b'@' => self
-                .try_one(Pattern::Variable, p)
-                .or_else(|| self.try_one(Pattern::Function, p)),
-            b'[' => self.try_one(Pattern::BracketBegin, p),
-            b'-' => self
-                .try_one(Pattern::CommentDashBegin, p)
-                .or_else(|| self.try_one(Pattern::Math, p)),
-            b'#' => self.try_one(Pattern::CommentHashBegin, p),
-            b'/' => self
-                .try_one(Pattern::BlockBegin, p)
-                .or_else(|| self.try_one(Pattern::Math, p)),
-            b'*' => self.try_one(Pattern::Star, p),
-            b'!' | b'<' | b'>' | b'=' => self.try_one(Pattern::Comparison, p),
-            b'+' => self.try_one(Pattern::Math, p),
-            b'|' => self.try_one(Pattern::Concat, p),
-            b'\'' => self
-                .try_one(Pattern::StringSingleFull, p)
-                .or_else(|| self.try_one(Pattern::StringSingleBegin, p)),
-            b'`' => self
-                .try_one(Pattern::StringBacktickFull, p)
-                .or_else(|| self.try_one(Pattern::StringBacktickBegin, p)),
-            b'"' => self
-                .try_one(Pattern::StringDoubleFull, p)
-                .or_else(|| self.try_one(Pattern::StringDoubleBegin, p)),
-            b'%' => self
-                .try_one(Pattern::StringBraceBegin, p)
-                .or_else(|| self.try_one(Pattern::StringRegexBegin, p)),
-            b'(' => self.try_one(Pattern::Parens, p),
-            _ => None,
+        } else {
+            match b {
+                b'@' => self
+                    .try_one(Pattern::Variable, p)
+                    .or_else(|| self.try_one(Pattern::Function, p)),
+                b'[' => self.try_one(Pattern::BracketBegin, p),
+                b'-' => self
+                    .try_one(Pattern::CommentDashBegin, p)
+                    .or_else(|| self.try_one(Pattern::Math, p)),
+                b'#' => self.try_one(Pattern::CommentHashBegin, p),
+                b'/' => self
+                    .try_one(Pattern::BlockBegin, p)
+                    .or_else(|| self.try_one(Pattern::Math, p)),
+                b'*' => self.try_one(Pattern::Star, p),
+                b'!' | b'<' | b'>' | b'=' => self.try_one(Pattern::Comparison, p),
+                b'+' => self.try_one(Pattern::Math, p),
+                b'|' => self.try_one(Pattern::Concat, p),
+                b'\'' => self
+                    .try_one(Pattern::StringSingleFull, p)
+                    .or_else(|| self.try_one(Pattern::StringSingleBegin, p)),
+                b'`' => self
+                    .try_one(Pattern::StringBacktickFull, p)
+                    .or_else(|| self.try_one(Pattern::StringBacktickBegin, p)),
+                b'"' => self
+                    .try_one(Pattern::StringDoubleFull, p)
+                    .or_else(|| self.try_one(Pattern::StringDoubleBegin, p)),
+                b'%' => self
+                    .try_one(Pattern::StringBraceBegin, p)
+                    .or_else(|| self.try_one(Pattern::StringRegexBegin, p)),
+                b'(' => self.try_one(Pattern::Parens, p),
+                _ => None,
+            }
         }
     }
 
@@ -281,90 +277,79 @@ impl Lexer<'_> {
             return Some(hit);
         }
         if !self.word_start(p) {
-            if p == self.pos
+            return if p == self.pos
                 && let Some(hit) = self.try_one(Pattern::DbTable, p)
             {
-                return Some(hit);
-            }
-            if b == b'N' && self.at(p + 1) == b'\'' {
-                return self.try_one(Pattern::StringSingleFull, p);
-            }
-            return None;
+                Some(hit)
+            } else if b == b'N' && self.at(p + 1) == b'\'' {
+                self.try_one(Pattern::StringSingleFull, p)
+            } else {
+                None
+            };
         }
         let end = self.word_run(p);
         let mut buf = [0; LONGEST];
         let lowered = self.lower(p, end, &mut buf);
-        if let Some(word) = lowered {
-            if let Some((pattern, hit)) = self.match_lowered_word(p, end, word) {
-                return Some((pattern, self.record_hit(hit)));
-            }
-        } else if let Some(hit) = self.types_non_ascii_varchar(p, end) {
-            return Some((Pattern::Types, self.record_hit(hit)));
-        }
-        if self.at(end) == b'.'
-            && end < self.lim()
-            && let Some(hit) = self.db_table_from(p, end)
-        {
-            return Some((Pattern::DbTable, self.record_hit(hit)));
-        }
-        if b == b'N'
-            && self.at(p + 1) == b'\''
-            && let Some(hit) = self.try_one(Pattern::StringSingleFull, p)
-        {
-            return Some(hit);
-        }
-        if let Some(word) = lowered
-            && let Some(hit) = self.keyword_lowered(p, end, word)
-        {
-            return Some((Pattern::Keyword, self.record_hit(hit)));
-        }
-        None
+        let word_hit = match lowered {
+            Some(word) => self
+                .match_lowered_word(p, end, word)
+                .map(|(pattern, hit)| (pattern, self.record_hit(hit))),
+            None => self
+                .types_non_ascii_varchar(p, end)
+                .map(|hit| (Pattern::Types, self.record_hit(hit))),
+        };
+        word_hit
+            .or_else(|| {
+                (self.at(end) == b'.' && end < self.lim())
+                    .then(|| self.db_table_from(p, end))
+                    .flatten()
+                    .map(|hit| (Pattern::DbTable, self.record_hit(hit)))
+            })
+            .or_else(|| {
+                (b == b'N' && self.at(p + 1) == b'\'')
+                    .then(|| self.try_one(Pattern::StringSingleFull, p))
+                    .flatten()
+            })
+            .or_else(|| {
+                lowered
+                    .and_then(|word| self.keyword_lowered(p, end, word))
+                    .map(|hit| (Pattern::Keyword, self.record_hit(hit)))
+            })
     }
 
     /// Tries word-based root rules in grammar priority order using the already
     /// lowered `word` covering `p..end`.
     #[inline]
     fn match_lowered_word(&self, p: usize, end: usize, word: &[u8]) -> Option<(Pattern, Hit)> {
-        if let Some(hit) = self.types_word(p, end, word) {
-            return Some((Pattern::Types, hit));
-        }
-        if let Some(hit) = self.modifier_word(p, end, word) {
-            return Some((Pattern::Modifier, hit));
-        }
-        if let Some(hit) = self.dml_word(p, end, word) {
-            return Some((Pattern::Dml, hit));
-        }
-        if let Some(hit) = self.ddl_word(p, end, word) {
-            return Some((Pattern::Ddl, hit));
-        }
-        if word == b"values" {
-            return Some((Pattern::Values, Hit::new(p, end)));
-        }
-        if let Some(hit) = self.luw_word(p, end, word) {
-            return Some((Pattern::Luw, hit));
-        }
-        if let Some(hit) = self.authorization_word(p, end, word) {
-            return Some((Pattern::Authorization, hit));
-        }
-        if word == b"in" {
-            return Some((Pattern::In, Hit::new(p, end)));
-        }
-        if p == 0
-            && word == b"comment"
-            && let Some(hit) = self.comment_on(0)
-        {
-            return Some((Pattern::CommentOn, hit));
-        }
-        if word == b"as" {
-            return Some((Pattern::As, Hit::new(p, end)));
-        }
-        if matches!(word, b"desc" | b"asc") {
-            return Some((Pattern::Order, Hit::new(p, end)));
-        }
-        if let Some(hit) = self.function_word(p, end, word) {
-            return Some((Pattern::Function, hit));
-        }
-        None
+        self.types_word(p, end, word)
+            .map(|hit| (Pattern::Types, hit))
+            .or_else(|| {
+                self.modifier_word(p, end, word)
+                    .map(|hit| (Pattern::Modifier, hit))
+            })
+            .or_else(|| self.dml_word(p, end, word).map(|hit| (Pattern::Dml, hit)))
+            .or_else(|| self.ddl_word(p, end, word).map(|hit| (Pattern::Ddl, hit)))
+            .or_else(|| (word == b"values").then(|| (Pattern::Values, Hit::new(p, end))))
+            .or_else(|| self.luw_word(p, end, word).map(|hit| (Pattern::Luw, hit)))
+            .or_else(|| {
+                self.authorization_word(p, end, word)
+                    .map(|hit| (Pattern::Authorization, hit))
+            })
+            .or_else(|| (word == b"in").then(|| (Pattern::In, Hit::new(p, end))))
+            .or_else(|| {
+                (p == 0 && word == b"comment")
+                    .then(|| self.comment_on(0))
+                    .flatten()
+                    .map(|hit| (Pattern::CommentOn, hit))
+            })
+            .or_else(|| (word == b"as").then(|| (Pattern::As, Hit::new(p, end))))
+            .or_else(|| {
+                matches!(word, b"desc" | b"asc").then(|| (Pattern::Order, Hit::new(p, end)))
+            })
+            .or_else(|| {
+                self.function_word(p, end, word)
+                    .map(|hit| (Pattern::Function, hit))
+            })
     }
 
     /// Full linear scan for non-ASCII start bytes at [`Rule::Root`].
@@ -466,7 +451,7 @@ impl Lexer<'_> {
         'search: while p <= end {
             self.spend(1);
             if self.over_budget() {
-                return None;
+                break;
             }
             p = if HALTING { self.root_skip::<true>(p, halts) } else { self.skip_to(rule, p) };
             if p > end {
@@ -475,7 +460,7 @@ impl Lexer<'_> {
             let boundary = p >= self.lim() || !is_continuation(self.s.get(p).copied().unwrap_or(0));
             if HALTING && boundary && halts.0.holds(self.s, p) {
                 self.halt_here(p);
-                return None;
+                break;
             }
             if boundary && let Some((pattern, hit_end)) = self.first_at(rule, p) {
                 if pattern.opens().is_some() && self.at_depth_limit() {
@@ -494,7 +479,7 @@ impl Lexer<'_> {
             }
             if HALTING && boundary && halts.1.is_some_and(|after| after.holds(self.s, p)) {
                 self.halt_here(p);
-                return None;
+                break;
             }
             p += 1;
         }

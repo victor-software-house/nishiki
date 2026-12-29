@@ -112,14 +112,16 @@ mod tab_grammar {
     use std::sync::OnceLock;
 
     use super::{ANYWHERE, BlankRuns, RuleDefinition, Start, Tables, start};
-    use crate::arena::{Arena, ROOT};
-    use crate::language::Parts;
-    use crate::limits::{Limits, LineReport};
-    use crate::rules::{
-        Act, Captures, Grammar, Lexer, ScopeName, Scratch, Tabled, Text, WideSpaceLookbehind,
-        table_scan,
+    use crate::{
+        arena::{Arena, ROOT},
+        language::{Line, Parts},
+        limits::{Limits, LineReport},
+        rules::{
+            Act, Captures, Grammar, Lexer, ScopeName, Scratch, Tabled, WideSpaceLookbehind,
+            table_scan,
+        },
+        scope::{Scope, Scopes, TABLES, scopes},
     };
-    use crate::scope::{Scope, Scopes, TABLES, scopes};
 
     #[derive(Clone, Copy, Debug)]
     pub(super) struct TabGrammar;
@@ -224,7 +226,7 @@ mod tab_grammar {
         }
     }
 
-    pub(super) fn lex(bytes: &[u8]) -> Vec<(usize, String)> {
+    pub(super) fn lex(text: &str) -> Vec<(usize, String)> {
         let mut arena = Arena::new(None, &TABLES);
         assert_eq!(arena.named_scope("source.tab-skip-test"), Some(ROOT_SCOPE));
         assert_eq!(arena.named_scope("tab.foo.test"), Some(TAB_FOO));
@@ -232,19 +234,13 @@ mod tab_grammar {
         let mut tokens = Vec::new();
         let mut report = LineReport::default();
         let mut scratch = Scratch::<TabGrammar>::default();
-        let text = Text {
-            bytes,
-            start: 0,
-            anchored: false,
-            anchored_at_root: false,
-        };
         let parts = Parts {
             arena: &mut arena,
             limits: &limits,
             out: &mut tokens,
             report: &mut report,
         };
-        let _ = Lexer::new(parts, text, ROOT, &mut scratch).run();
+        let _ = Lexer::new(parts, Line::new(text, 0), ROOT, &mut scratch).run();
         tokens
             .iter()
             .map(|token| {
@@ -268,11 +264,11 @@ fn table_scan_decides_mixed_blank_run_at_first_blank() {
 
     // A tab at the start of a blank run matches `\tfoo`.
     assert_eq!(
-        tab_grammar::lex(b"x\tfoo"),
+        tab_grammar::lex("x\tfoo"),
         vec![(1, String::new()), (5, "tab.foo.test".to_owned())]
     );
     // A leading space starts the `" \t"` run, so `BlankRuns::Skip` skips the
     // whole run instead of letting `any_place_skip` step over `' '` into
     // `'\t'`.
-    assert_eq!(tab_grammar::lex(b"x \tfoo"), vec![(6, String::new())]);
+    assert_eq!(tab_grammar::lex("x \tfoo"), vec![(6, String::new())]);
 }

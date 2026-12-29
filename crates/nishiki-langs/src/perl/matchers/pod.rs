@@ -1,8 +1,7 @@
 //! Comments and POD: `#` comments, the `=pod` … `=cut` blocks, their
 //! commands and their formatting codes, such as `B<bold>`.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{perl::engine::Lexer, rules::Chars};
 
 /// The POD commands that `^(=(?:head[1-4]|item|over|encoding|begin|end|for))\b`
 /// names, in the grammar's order, after `head[1-4]`.
@@ -190,26 +189,15 @@ impl Lexer<'_> {
             return Some(end);
         }
         let open = self.skip(p + 1, |b| b == b'<');
-        if !self.starts(open, b"\\s") {
-            return None;
-        }
-        let mut close = open + 2;
-        loop {
-            if close >= self.lim() {
-                return None;
-            }
-            if self.at(close) == b'>' && self.starts(close - 2, b"\\s") {
-                break;
-            }
-            close += 1;
-        }
+        let close = self.starts(open, b"\\s").then(|| {
+            (open + 2..self.lim()).find(|&at| self.at(at) == b'>' && self.starts(at - 2, b"\\s"))
+        })??;
         self.spend(close - open);
-        if close - open < 5 {
-            return None;
-        }
-        let end = self.skip(close, |b| b == b'>');
-        self.capture(2, open, close);
-        Some(end)
+        (close - open >= 5).then(|| {
+            let end = self.skip(close, |b| b == b'>');
+            self.capture(2, open, close);
+            end
+        })
     }
 
     /// `L<([^>]+)>`: a link.

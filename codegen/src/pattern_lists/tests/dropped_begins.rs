@@ -1,8 +1,10 @@
 //! Begins dropped with their end and rule.
 
 use indoc::indoc;
-use nishiki::unstable::codegen::GenerateError;
-use nishiki::unstable::codegen::tables::{Act, CaptureLists, External, Identity, RuleTables};
+use nishiki::unstable::codegen::{
+    GenerateError,
+    tables::{Act, CaptureLists, External, Identity, RuleTables},
+};
 
 use super::{Failure, PLAIN, expected, ids, rule_ids};
 

@@ -4,9 +4,11 @@
 //! end at a word boundary.
 //! The first word picks the alternative.
 
-use super::engine::{Hit, Lexer};
-use super::matchers::LONGEST;
-use super::scope::S;
+use super::{
+    engine::{Hit, Lexer},
+    matchers::LONGEST,
+    scope::S,
+};
 use crate::classes::digit_width;
 
 /// The two numbers of `(\d+,\d+)` as their starts and ends, and the end of the

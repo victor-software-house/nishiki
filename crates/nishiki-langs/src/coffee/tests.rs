@@ -1,9 +1,13 @@
 use indoc::indoc;
 use rstest::rstest;
 
-use crate::Language;
-use crate::test_support::leaves::{LeafRow, leaf_in, merge_by_leaf};
-use crate::test_support::rows;
+use crate::{
+    Language,
+    test_support::{
+        leaves::{LeafRow, leaf_in, merge_by_leaf},
+        rows,
+    },
+};
 
 /// Lexes the lines of `text` in order from one start state.
 fn lex_lines(text: &str) -> Vec<LeafRow> {
@@ -163,9 +167,10 @@ fn a_vue_script_closes_with_no_coffee_rule_open() {
 #[cfg(any(feature = "lang-svelte", feature = "_textmate"))]
 #[cfg(feature = "json")]
 mod probe {
-    use crate::coffee::engine::Coffee;
-    use crate::coffee::grammar::Pattern;
-    use crate::test_support::probe::{answer_cases, lexer};
+    use crate::{
+        coffee::{engine::Coffee, grammar::Pattern},
+        test_support::probe::{answer_cases, lexer},
+    };
 
     /// Answers the cases of `oracle/onig.ts` with CoffeeScript's matchers
     /// (see [`answer_cases`]).

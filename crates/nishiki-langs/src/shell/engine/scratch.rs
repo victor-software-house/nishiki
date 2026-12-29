@@ -120,6 +120,18 @@ const _: () = assert!(
     "Option<PathEntry> must stay 16 bytes via niche optimization"
 );
 
+/// The interned scope and state ids of an open rule frame.
+#[derive(Clone, Copy, Debug)]
+pub(super) struct FrameIds {
+    /// Interned scope stack of the rule's begin and end.
+    pub(super) name: u32,
+    /// Interned scope stack of the rule's content.
+    pub(super) content: u32,
+    /// The interned state with this rule on top.
+    /// A rule that a limit kept out of the arena has its parent's.
+    pub(super) state: u32,
+}
+
 /// A cached `push_frame`: what opening `code` with `carried` on `parent`
 /// made, where the text has the stack `scopes`.
 /// A rule opened inside a lexed-again capture has its parent's state but not
@@ -131,9 +143,7 @@ pub(super) struct PushEntry {
     pub(super) scopes: u32,
     pub(super) code: u16,
     pub(super) carried: u32,
-    pub(super) name: u32,
-    pub(super) content: u32,
-    pub(super) state: u32,
+    pub(super) ids: FrameIds,
 }
 
 pub(super) const PUSH_ENTRIES: usize = 256;

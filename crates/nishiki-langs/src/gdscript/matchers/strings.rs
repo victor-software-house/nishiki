@@ -1,8 +1,6 @@
 //! Strings, their escapes and their format placeholders.
 
-use super::super::engine::Lexer;
-use crate::classes::is_alpha;
-use crate::rules::Chars;
+use crate::{classes::is_alpha, gdscript::engine::Lexer, rules::Chars};
 
 impl Lexer<'_> {
     /// `(r)?("""|'''|["'])`: a string's opening quote.

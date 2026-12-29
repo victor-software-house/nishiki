@@ -2,16 +2,16 @@
 //! latency sampling, incremental dirty-line ANSI emission, and committed-cell
 //! flicker tracking.
 
-use std::fmt::Write as _;
-use std::mem;
+use std::{fmt::Write as _, mem};
 
 use nishiki::{
     AnsiOptions, AnsiRenderer, Document, Freshness, Language, SYNC_END, SYNC_START, Stability,
     Style, Theme, Until,
 };
 
-use crate::stream::chunker::visual_rows;
-use crate::stream::{FlickerEventOut, LaneMetricsOut, LiveLaneOut, busy_wait_us, now_us};
+use crate::stream::{
+    FlickerEventOut, LaneMetricsOut, LiveLaneOut, busy_wait_us, chunker::visual_rows, now_us,
+};
 
 const SAMPLE_CAP: usize = 256;
 
@@ -498,13 +498,28 @@ impl LaneState {
     /// Produces owned replay metrics for batch `.cast` frame serialization.
     pub(crate) fn replay_metrics(&self, bytes_f: f64, chunks_f: f64, sim_s: f64) -> LaneMetricsOut {
         let secs = self.elapsed_s(sim_s);
+        let Self {
+            samples,
+            flickers,
+            ansi_bytes,
+            ansi,
+            side: _,
+            stability: _,
+            doc: _,
+            renderer: _,
+            prev_styles: _,
+            scratch_styles: _,
+            emitted_vrows: _,
+            dirty_start: _,
+            lex_us_total: _,
+        } = self;
         LaneMetricsOut {
             mib_s: bytes_f / (1024.0 * 1024.0) / secs,
             chunks_s: chunks_f / secs,
-            p99_us: self.samples.p99_rounded(),
-            flickers: self.flickers,
-            ansi_bytes: self.ansi_bytes,
-            ansi: self.ansi.clone(),
+            p99_us: samples.p99_rounded(),
+            flickers: *flickers,
+            ansi_bytes: *ansi_bytes,
+            ansi: ansi.clone(),
         }
     }
 }

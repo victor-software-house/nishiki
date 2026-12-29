@@ -1,8 +1,12 @@
 use indoc::formatdoc;
 
-use crate::Language;
-use crate::test_support::leaves::{LeafRow, leaf_in, merge_by_leaf};
-use crate::test_support::rows;
+use crate::{
+    Language,
+    test_support::{
+        leaves::{LeafRow, leaf_in, merge_by_leaf},
+        rows,
+    },
+};
 
 fn lex(line: &str) -> LeafRow {
     merge_by_leaf(rows::lex(Language::Matlab, line)).remove(0)
@@ -55,9 +59,10 @@ fn a_function_names_its_outputs() {
 
 #[cfg(feature = "json")]
 mod probe {
-    use crate::matlab::engine::Matlab;
-    use crate::matlab::grammar::Rx;
-    use crate::test_support::probe::{answer_cases, lexer};
+    use crate::{
+        matlab::{engine::Matlab, grammar::Rx},
+        test_support::probe::{answer_cases, lexer},
+    };
 
     /// Answers the cases of `oracle/onig.ts` with MATLAB's matchers (see
     /// [`answer_cases`]).

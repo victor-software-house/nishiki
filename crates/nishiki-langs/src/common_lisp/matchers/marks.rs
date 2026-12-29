@@ -1,9 +1,11 @@
 //! The matchers of the grammar's marks: numbers, characters, quotes, the
 //! sharpsign forms and the earmuffs of a special name.
 
-use super::super::engine::{Lexer, Muffs};
-use crate::case_fold;
-use crate::rules::Chars;
+use crate::{
+    case_fold,
+    common_lisp::engine::{Lexer, Muffs},
+    rules::Chars,
+};
 
 /// The two number patterns.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

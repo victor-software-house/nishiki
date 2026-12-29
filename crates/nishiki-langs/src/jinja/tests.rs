@@ -1,7 +1,9 @@
 use indoc::indoc;
 
-use crate::Language;
-use crate::test_support::rows::{self, Row};
+use crate::{
+    Language,
+    test_support::rows::{self, Row},
+};
 
 fn lex(text: &str) -> Vec<Row> {
     rows::lex(Language::Jinja, text)
@@ -109,9 +111,10 @@ fn a_raw_block_holds_its_tags_as_text() {
 
 #[cfg(feature = "json")]
 mod probe {
-    use crate::jinja::engine::Jinja;
-    use crate::jinja::grammar::Pattern;
-    use crate::test_support::probe::{answer_cases, lexer};
+    use crate::{
+        jinja::{engine::Jinja, grammar::Pattern},
+        test_support::probe::{answer_cases, lexer},
+    };
 
     /// Answers the cases of `oracle/onig.ts` with Jinja's matchers
     /// (see [`answer_cases`]).

@@ -1,7 +1,6 @@
 //! Operators and annotations.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{dart::engine::Lexer, rules::Chars};
 
 impl Lexer<'_> {
     /// `(?<!\$)\b(is!?)\b(?!\$)`.

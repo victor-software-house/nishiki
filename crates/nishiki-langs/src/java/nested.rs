@@ -1,10 +1,7 @@
 //! The capture groups that the grammar tokenizes with patterns of their own.
 
-use super::engine::Lexer;
-use super::grammar::Nested;
-use super::scope::S;
-use crate::classes;
-use crate::scope::scopes;
+use super::{engine::Lexer, grammar::Nested, scope::S};
+use crate::{classes, scope::scopes};
 
 /// The storage modifiers of the grammar's `storage-modifiers` pattern that a
 /// word of `[\w\s]*` can be.

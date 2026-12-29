@@ -1,58 +1,57 @@
 //! Control statements: `switch`, `for`, `if` and the other statements that take
 //! a parenthesised head.
 
-use super::lexer::Lexer;
-use super::regex::RegexForm;
-use super::scope::S;
-use super::state::Rule;
+use super::{lexer::Lexer, regex::RegexForm, scope::S, state::Rule};
 
 impl<const D: u8> Lexer<'_, D> {
     pub(crate) fn control_statement(&mut self, p: usize) -> Option<usize> {
-        if !self.byte(p).is_ascii_lowercase() {
-            return None;
-        }
-        if let Some(r) = self.switch_statement(p).or_else(|| self.for_loop(p)) {
-            return Some(r);
-        }
-        if let Some(e) = self.keyword_of(p, &["catch", "finally", "throw", "try"]) {
-            return self.token_rule(p, e, S::KeywordControlTrycatch);
-        }
-        if let Some(e) = self.keyword_of(p, &["break", "continue", "goto"]) {
-            let j = self.ws(e);
-            if j > e
-                && let Some(n) = self.ident(j)
-                && self.keyword_after(n)
-            {
+        self.byte(p).is_ascii_lowercase().then_some(())?;
+        self.switch_statement(p)
+            .or_else(|| self.for_loop(p))
+            .or_else(|| {
+                self.keyword_of(p, &["catch", "finally", "throw", "try"])
+                    .and_then(|e| self.token_rule(p, e, S::KeywordControlTrycatch))
+            })
+            .or_else(|| {
+                let e = self.keyword_of(p, &["break", "continue", "goto"])?;
+                let j = self.ws(e);
+                let n = (j > e)
+                    .then(|| self.ident(j))
+                    .flatten()
+                    .filter(|&n| self.keyword_after(n))?;
                 self.token(p, e, &[S::KeywordControlLoop]);
                 self.capture(Rule::Top, j, n, &[S::EntityNameLabel]);
-                return Some(n);
-            }
-        }
-        if let Some(e) = self.keyword_of(p, &["break", "continue", "do", "goto", "while"]) {
-            return self.token_rule(p, e, S::KeywordControlLoop);
-        }
-        if let Some(e) = self.keyword(p, "return") {
-            return self.open_token(Rule::Return, p, e, &[S::KeywordControlFlow]);
-        }
-        if let Some(e) = self.keyword_of(p, &["case", "default", "switch"]) {
-            return self.token_rule(p, e, S::KeywordControlSwitch);
-        }
-        if let Some(r) = self.if_statement(p) {
-            return Some(r);
-        }
-        if let Some(e) = self.keyword_of(p, &["else", "if"]) {
-            return self.token_rule(p, e, S::KeywordControlConditional);
-        }
-        if let Some(e) = self.keyword(p, "with") {
-            return self.token_rule(p, e, S::KeywordControlWith);
-        }
-        if let Some(e) = self.keyword(p, "package") {
-            return self.token_rule(p, e, S::KeywordControl);
-        }
-        if let Some(e) = self.keyword(p, "debugger") {
-            return self.token_rule(p, e, S::KeywordOtherDebugger);
-        }
-        None
+                Some(n)
+            })
+            .or_else(|| {
+                self.keyword_of(p, &["break", "continue", "do", "goto", "while"])
+                    .and_then(|e| self.token_rule(p, e, S::KeywordControlLoop))
+            })
+            .or_else(|| {
+                self.keyword(p, "return")
+                    .and_then(|e| self.open_token(Rule::Return, p, e, &[S::KeywordControlFlow]))
+            })
+            .or_else(|| {
+                self.keyword_of(p, &["case", "default", "switch"])
+                    .and_then(|e| self.token_rule(p, e, S::KeywordControlSwitch))
+            })
+            .or_else(|| self.if_statement(p))
+            .or_else(|| {
+                self.keyword_of(p, &["else", "if"])
+                    .and_then(|e| self.token_rule(p, e, S::KeywordControlConditional))
+            })
+            .or_else(|| {
+                self.keyword(p, "with")
+                    .and_then(|e| self.token_rule(p, e, S::KeywordControlWith))
+            })
+            .or_else(|| {
+                self.keyword(p, "package")
+                    .and_then(|e| self.token_rule(p, e, S::KeywordControl))
+            })
+            .or_else(|| {
+                self.keyword(p, "debugger")
+                    .and_then(|e| self.token_rule(p, e, S::KeywordOtherDebugger))
+            })
     }
 
     fn switch_statement(&mut self, p: usize) -> Option<usize> {
@@ -156,16 +155,17 @@ impl<const D: u8> Lexer<'_, D> {
     }
 
     pub(crate) fn for_loop_rules(&mut self, p: usize) -> Option<usize> {
-        if let Some(r) = self.comment(p) {
-            return Some(r);
-        }
-        if let Some(e) = self.starts(p, "await").then_some(p + "await".len()) {
-            return self.token_rule(p, e, S::KeywordControlLoop);
-        }
-        if self.byte(p) == b'(' {
-            return self.open_token(Rule::ForParen, p, p + 1, &[S::MetaBraceRound]);
-        }
-        None
+        self.comment(p)
+            .or_else(|| {
+                self.starts(p, "await")
+                    .then_some(p + "await".len())
+                    .and_then(|e| self.token_rule(p, e, S::KeywordControlLoop))
+            })
+            .or_else(|| {
+                (self.byte(p) == b'(')
+                    .then(|| self.open_token(Rule::ForParen, p, p + 1, &[S::MetaBraceRound]))
+                    .flatten()
+            })
     }
 
     pub(crate) fn for_paren_rules(&mut self, p: usize) -> Option<usize> {
@@ -179,18 +179,13 @@ impl<const D: u8> Lexer<'_, D> {
     /// `\s*(?!\{)` backs off a blank.
     /// Only `){` therefore fails.
     fn if_statement(&mut self, p: usize) -> Option<usize> {
-        if !(self.starts(p, "if") && self.keyword_before(p) && self.boundary(p)) {
-            return None;
-        }
-        let j = self.ws(p + 2);
-        if self.byte(j) != b'(' {
-            return None;
-        }
-        let close = self.balanced(j, b'(', b')')?;
-        let ok = self.ws(close) > close || self.byte(close) != b'{';
-        if !ok {
-            return None;
-        }
+        let j = (self.starts(p, "if") && self.keyword_before(p) && self.boundary(p))
+            .then(|| self.ws(p + 2))
+            .filter(|&j| self.byte(j) == b'(')?;
+        let close = self
+            .balanced(j, b'(', b')')
+            .filter(|&close| self.ws(close) > close || self.byte(close) != b'{')?;
+        let _ = close;
         self.open_empty(Rule::IfOuter, p)
     }
 

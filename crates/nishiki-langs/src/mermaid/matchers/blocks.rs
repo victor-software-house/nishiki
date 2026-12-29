@@ -1,9 +1,7 @@
 //! The Markdown blocks that hold a diagram, the first lines of the diagrams
 //! and their ends.
 
-use super::super::engine::Lexer;
-use crate::classes::is_letter;
-use crate::rules::Chars;
+use crate::{classes::is_letter, mermaid::engine::Lexer, rules::Chars};
 
 /// How a Markdown fence names Mermaid.
 #[derive(Clone, Copy, Debug)]

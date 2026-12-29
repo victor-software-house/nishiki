@@ -3,10 +3,14 @@
 use std::mem;
 
 use super::{is_blank, is_command_name, is_unquoted};
-use crate::scope::{Scopes, scopes};
-use crate::shell::engine::{Lazy, Lexer};
-use crate::shell::scope::S;
-use crate::shell::state::Rule;
+use crate::{
+    scope::{Scopes, scopes},
+    shell::{
+        engine::{Lazy, Lexer},
+        scope::S,
+        state::Rule,
+    },
+};
 
 /// What `normal_statement` refuses to open before, as `keyword\W`.
 const STATEMENT_KEYWORDS: &[&[u8]] = &[
@@ -190,36 +194,29 @@ impl Lexer<'_> {
     /// `command_statement`'s begin.
     pub(in crate::shell) fn match_command_statement(&self, p: usize) -> Option<usize> {
         let j = self.blanks(p);
-        if !self.avail(j) {
-            return None;
-        }
-        let c = self.at(j);
-        if matches!(
-            c,
-            b'\n'
-                | b'!'
-                | b'#'
-                | b'&'
-                | b'('
-                | b')'
-                | b'<'
-                | b'>'
-                | b'['
-                | b'{'
-                | b'|'
-                | b'\t'
-                | b' '
-                | b';'
-        ) {
-            return None;
-        }
+        let c = self.avail(j).then(|| self.at(j)).filter(|&c| {
+            !matches!(
+                c,
+                b'\n'
+                    | b'!'
+                    | b'#'
+                    | b'&'
+                    | b'('
+                    | b')'
+                    | b'<'
+                    | b'>'
+                    | b'['
+                    | b'{'
+                    | b'|'
+                    | b'\t'
+                    | b' '
+                    | b';'
+            )
+        })?;
         let (keyword, end) = self.letters(j);
         let blocked = (self.at_eol(end) || matches!(self.at(end), b' ' | b'\t'))
             && COMMAND_KEYWORDS.contains(&keyword);
-        if blocked || (c == b'\\' && j + 1 == self.lim) {
-            return None;
-        }
-        Some(j)
+        (!(blocked || (c == b'\\' && j + 1 == self.lim))).then_some(j)
     }
 
     /// `[\t ]++(?![\n#\&(\[|]|$|;)`
@@ -654,17 +651,11 @@ impl Lexer<'_> {
 
     /// `(?<=[\t ])(?![\t ]|\w+=)`: where a command follows an assignment.
     pub(in crate::shell) fn match_env_command(&self, p: usize) -> Option<usize> {
-        if !self.prev(p).is_some_and(is_blank) {
-            return None;
-        }
-        if self.avail(p) && is_blank(self.at(p)) {
+        if !self.prev(p).is_some_and(is_blank) || (self.avail(p) && is_blank(self.at(p))) {
             return None;
         }
         let e = self.skip_word(p);
-        if e > p && self.at(e) == b'=' && self.avail(e) {
-            return None;
-        }
-        Some(p)
+        (!(e > p && self.at(e) == b'=' && self.avail(e))).then_some(p)
     }
 
     /// `((?<!\w)[-0-9A-Z_a-z]+(?!\w))(=)` in an array.

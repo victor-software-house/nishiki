@@ -1,9 +1,11 @@
 //! The parameter lists of functions and of generic types: names, then a
 //! type.
 
-use super::super::engine::Lexer;
 use super::types::{INTERFACE_STRUCT, Lead};
-use crate::rules::{CachedRuns, Chars};
+use crate::{
+    go::engine::Lexer,
+    rules::{CachedRuns, Chars},
+};
 
 /// Whether white space may stand before each comma of a name list.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

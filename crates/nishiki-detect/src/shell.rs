@@ -30,35 +30,20 @@ fn takes_arg(cmd: &str, flag: &str) -> bool {
 pub(crate) fn detect(command: &str) -> Option<Detection> {
     let first_line = command.lines().next()?.trim();
     let trimmed = strip_prompt(first_line);
-    if trimmed.is_empty() {
-        return None;
-    }
+    (!trimmed.is_empty()).then_some(())?;
 
     // Check redirection target first (`cat > deploy.py <<'EOF'`,
-    // `cat <<'EOF' >> out.json`, `> config.toml <<EOF`).
-    if let Some(target) = extract_redirect_target(trimmed)
-        && let Some(hit) = filename::detect(target)
-    {
-        return Some(Detection::deterministic(
-            hit.language,
-            hit.scope,
-            DetectionSource::ShellCommand,
-        ));
-    }
-
-    // Check file-printing or `tee` commands (`tee -a x.ts`, `head -n 20
-    // foo.rs`, `cat setup.sh`, `less Cargo.toml`).
-    if let Some(target) = extract_command_operand(trimmed)
-        && let Some(hit) = filename::detect(target)
-    {
-        return Some(Detection::deterministic(
-            hit.language,
-            hit.scope,
-            DetectionSource::ShellCommand,
-        ));
-    }
-
-    None
+    // `cat <<'EOF' >> out.json`, `> config.toml <<EOF`), then file-printing or
+    // `tee` commands (`tee -a x.ts`, `head -n 20 foo.rs`, `cat setup.sh`,
+    // `less Cargo.toml`).
+    let hit = extract_redirect_target(trimmed)
+        .and_then(filename::detect)
+        .or_else(|| extract_command_operand(trimmed).and_then(filename::detect))?;
+    Some(Detection::deterministic(
+        hit.language,
+        hit.scope,
+        DetectionSource::ShellCommand,
+    ))
 }
 
 /// Strips a leading shell prompt (`$ ` or `# `).

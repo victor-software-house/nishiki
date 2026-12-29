@@ -1,8 +1,10 @@
 use indoc::indoc;
 use rstest::rstest;
 
-use crate::Language;
-use crate::test_support::rows::{self, Row};
+use crate::{
+    Language,
+    test_support::rows::{self, Row},
+};
 
 fn lex(text: &str) -> Vec<Row> {
     rows::lex(Language::Haml, text)
@@ -264,9 +266,10 @@ fn a_ruby_line_in_a_ruby_here_document_closes_the_same_way(#[case] row: usize) {
 
 #[cfg(feature = "json")]
 mod probe {
-    use crate::haml::engine::Haml;
-    use crate::haml::grammar::Pattern;
-    use crate::test_support::probe::{answer_cases, lexer};
+    use crate::{
+        haml::{engine::Haml, grammar::Pattern},
+        test_support::probe::{answer_cases, lexer},
+    };
 
     /// Answers the cases of `oracle/onig.ts` with HAML's matchers
     /// (see [`answer_cases`]).

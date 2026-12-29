@@ -2,10 +2,8 @@
 
 use memchr::memmem;
 
-use super::super::engine::Lexer;
-use super::chars;
-use super::chars::is_name_char;
-use crate::rules::Chars;
+use super::chars::{self, is_name_char};
+use crate::{csharp::engine::Lexer, rules::Chars};
 
 /// A comment marker of the grammar.
 #[derive(Clone, Copy, Debug)]

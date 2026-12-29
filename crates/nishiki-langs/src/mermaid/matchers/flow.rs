@@ -1,9 +1,11 @@
 //! The flowchart.
 
-use super::super::engine::Lexer;
 use super::is_dash_word;
-use crate::classes::{is_letter, is_space, is_word};
-use crate::rules::Chars;
+use crate::{
+    classes::{is_letter, is_space, is_word},
+    mermaid::engine::Lexer,
+    rules::Chars,
+};
 
 /// `RB|BT|RL|TD|LR`.
 pub(super) const FLOW_DIRECTIONS: &[&[u8]] = &[b"RB", b"BT", b"RL", b"TD", b"LR"];

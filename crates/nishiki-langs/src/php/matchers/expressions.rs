@@ -1,9 +1,11 @@
 //! Variables, objects, calls, operators, keywords and numbers.
 
-use super::super::engine::Lexer;
 use super::is_qualified;
-use crate::php_family::matchers::{Spaces, is_name, is_name_start};
-use crate::rules::Chars;
+use crate::{
+    php::engine::Lexer,
+    php_family::matchers::{Spaces, is_name, is_name_start},
+    rules::Chars,
+};
 
 /// Whether `new` has a list of arguments.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -44,29 +46,28 @@ impl Lexer<'_> {
         if self.at(at) == b'[' {
             let index = at + 1;
             let digits = self.digit_end(index);
-            if digits > index && self.at(digits) == b']' {
-                self.capture(6, at, index);
+            let close = if digits > index && self.at(digits) == b']' {
                 self.capture(7, index, digits);
-                self.capture(11, digits, digits + 1);
-                return Some(digits + 1);
-            }
-            if self.at(index) == b'$'
+                Some(digits)
+            } else if self.at(index) == b'$'
                 && let Some(end) = self.name(index + 1)
                 && self.at(end) == b']'
             {
-                self.capture(6, at, index);
                 self.capture(8, index, end);
                 self.capture(9, index, index + 1);
-                self.capture(11, end, end + 1);
-                return Some(end + 1);
-            }
-            if let Some(end) = self.name(index)
+                Some(end)
+            } else if let Some(end) = self.name(index)
                 && self.at(end) == b']'
             {
-                self.capture(6, at, index);
                 self.capture(10, index, end);
-                self.capture(11, end, end + 1);
-                return Some(end + 1);
+                Some(end)
+            } else {
+                None
+            };
+            if let Some(close) = close {
+                self.capture(6, at, index);
+                self.capture(11, close, close + 1);
+                return Some(close + 1);
             }
         }
         Some(at)
@@ -345,58 +346,52 @@ impl Lexer<'_> {
     pub(super) fn instantiation(&mut self, p: usize, arguments: Arguments) -> Option<usize> {
         let new_end = self.ilit(p, b"new")?;
         let at = self.space_end(new_end);
-        if at == new_end {
-            return None;
-        }
-        if self
+        let is_class = self
             .ilit(at, b"class")
-            .is_some_and(|end| self.word_at(end).is_none())
-        {
-            return None;
-        }
-        let end = self.skip(at, |b| b == b'$' || is_qualified(b));
-        if end == at {
-            return None;
-        }
-        if arguments == Arguments::Present {
-            let open = self.space_end(end);
-            if self.at(open) != b'(' {
-                return None;
+            .is_some_and(|end| self.word_at(end).is_none());
+        let end = (at > new_end && !is_class)
+            .then(|| self.skip(at, |b| b == b'$' || is_qualified(b)))
+            .filter(|&end| end > at)?;
+        match arguments {
+            Arguments::Present => {
+                let open = self.space_end(end);
+                (self.at(open) == b'(').then(|| {
+                    self.capture(1, p, new_end);
+                    self.capture(2, at, end);
+                    self.capture(3, open, open + 1);
+                    open + 1
+                })
             }
-            self.capture(1, p, new_end);
-            self.capture(2, at, end);
-            self.capture(3, open, open + 1);
-            return Some(open + 1);
+            Arguments::Absent => {
+                let free = |b: u8, at_end: bool| at_end || !(b == b'(' || is_qualified(b));
+                let end = if free(self.at(end), end >= self.lim()) {
+                    end
+                } else {
+                    (at + 1..end).rev().find(|&k| self.at(k) == b'$')?
+                };
+                self.capture(1, p, new_end);
+                self.capture(2, at, end);
+                Some(end)
+            }
         }
-        let free = |b: u8, at_end: bool| at_end || !(b == b'(' || is_qualified(b));
-        let end = if free(self.at(end), end >= self.lim()) {
-            end
-        } else {
-            (at + 1..end).rev().find(|&k| self.at(k) == b'$')?
-        };
-        self.capture(1, p, new_end);
-        self.capture(2, at, end);
-        Some(end)
     }
 
     /// `(?i)^\s*(NAME(?<!default|else))\s*:(?!:)`.
     pub(super) fn label(&mut self, p: usize) -> Option<usize> {
-        if p != 0 {
-            return None;
-        }
+        (p == 0).then_some(())?;
         let (at, end) = self.after_spaces(0, Spaces::Any, Self::name)?;
         let ends_with = |word: &[u8]| {
             end >= word.len() && self.text(end - word.len(), end).eq_ignore_ascii_case(word)
         };
-        if ends_with(b"default") || ends_with(b"else") {
-            return None;
-        }
         let colon = self.space_end(end);
-        if self.at(colon) != b':' || self.at(colon + 1) == b':' {
-            return None;
-        }
-        self.capture(1, at, end);
-        Some(colon + 1)
+        (!ends_with(b"default")
+            && !ends_with(b"else")
+            && self.at(colon) == b':'
+            && self.at(colon + 1) != b':')
+            .then(|| {
+                self.capture(1, at, end);
+                colon + 1
+            })
     }
 
     /// `(?i)^\s*(NAME)\s*(?=:(?!:))`.
@@ -416,20 +411,13 @@ impl Lexer<'_> {
     /// `\s*\b(yield\s+from)\b`.
     pub(super) fn yield_from(&mut self, p: usize) -> Option<usize> {
         let at = self.space_end(p);
-        if !self.boundary(at) {
-            return None;
-        }
-        let word = self.lit(at, b"yield")?;
+        let word = self.boundary(at).then(|| self.lit(at, b"yield"))??;
         let from = self.space_end(word);
-        if from == word {
-            return None;
-        }
-        let end = self.lit(from, b"from")?;
-        if self.word_at(end).is_some() {
-            return None;
-        }
-        self.capture(1, at, end);
-        Some(end)
+        let end = (from > word).then(|| self.lit(from, b"from"))??;
+        self.word_at(end).is_none().then(|| {
+            self.capture(1, at, end);
+            end
+        })
     }
 
     /// `\b(break|case|…|yield)\b`: a control keyword.

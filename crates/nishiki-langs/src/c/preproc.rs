@@ -1,10 +1,12 @@
 //! Preprocessor directives: the conditional family, `#define` and the
 //! directives that take the rest of their line.
 
-use super::engine::{Head, Lexer};
-use super::scope::S;
-use super::state::Rule;
-use super::wordset;
+use super::{
+    engine::{Head, Lexer},
+    scope::S,
+    state::Rule,
+    wordset,
+};
 use crate::scope::{Scopes, scopes};
 
 /// A directive line, `^\s*(#)\s*keyword\b`.
@@ -94,30 +96,21 @@ impl Lexer<'_> {
             r += 1;
         }
         self.spend(r - q);
-        match look {
-            Look::Enabled => {
-                if self.b(r) != b'1' || r >= self.len_all() {
-                    return false;
-                }
+        let after = match look {
+            Look::Enabled if self.b(r) == b'1' && r < self.len_all() => Some(r + 1),
+            Look::Disabled if r != q => Some(r),
+            Look::Enabled | Look::Disabled => None,
+            Look::No => Some(r),
+        };
+        after.filter(|&r| self.boundary(r)).is_some_and(|mut r| {
+            let closes = r;
+            while self.b(r) == b')' && r < self.len_all() {
                 r += 1;
             }
-            Look::Disabled => {
-                if r == q {
-                    return false;
-                }
-            }
-            Look::No => {}
-        }
-        if !self.boundary(r) {
-            return false;
-        }
-        let closes = r;
-        while self.b(r) == b')' && r < self.len_all() {
-            r += 1;
-        }
-        self.spend(r - closes);
-        let s = self.skip_space(r);
-        s >= self.len_all() || self.starts(s, b"//") || self.starts(s, b"/*")
+            self.spend(r - closes);
+            let s = self.skip_space(r);
+            s >= self.len_all() || self.starts(s, b"//") || self.starts(s, b"/*")
+        })
     }
 
     /// The captures of a conditional directive: the whole directive, the
@@ -233,12 +226,10 @@ impl Lexer<'_> {
         let e = p + 7;
         let s = self.skip_space(e);
         if s >= self.len_all() {
-            return self.plain(p, s);
+            self.plain(p, s)
+        } else {
+            self.defined_look(e) && self.plain(p, e)
         }
-        if self.defined_look(e) {
-            return self.plain(p, e);
-        }
-        false
     }
 
     /// The lookahead after `defined`.
@@ -375,14 +366,16 @@ impl Lexer<'_> {
         };
         let after = directive.keyword.1;
         let m = self.skip_space(after);
-        if m == after || !self.starts(m, b"mark") {
-            return false;
-        }
         let mark_end = m + 4;
-        let t = self.skip_space(mark_end);
-        if t == mark_end {
+        let Some(t) = (m != after && self.starts(m, b"mark"))
+            .then(|| {
+                let t = self.skip_space(mark_end);
+                (t != mark_end).then_some(t)
+            })
+            .flatten()
+        else {
             return false;
-        }
+        };
         let mut end = t;
         while end < self.lim() {
             end += self.width_at(end);
@@ -423,19 +416,21 @@ impl Lexer<'_> {
     /// `((#)\s*define)\b\s+(name)(?:(\()([^()\\]+)(\)))?` at `q`, after a
     /// prefix that starts at `p`.
     fn define_rest(&mut self, p: usize, q: usize) -> bool {
-        if self.b(q) != b'#' || q >= self.len_all() {
-            return false;
-        }
-        let keyword = self.skip_space(q + 1);
-        if !self.starts(keyword, b"define") || self.word_at(keyword + 6) > 0 {
-            return false;
-        }
-        let keyword_end = keyword + 6;
-        let ws = self.skip_space(keyword_end);
-        if ws == keyword_end {
-            return false;
-        }
-        let Some(name_end) = self.ident_end(ws) else {
+        let Some((keyword_end, ws, name_end)) = (self.b(q) == b'#' && q < self.len_all())
+            .then(|| {
+                let keyword = self.skip_space(q + 1);
+                let keyword_end = keyword + 6;
+                (self.starts(keyword, b"define") && self.word_at(keyword_end) == 0).then(|| {
+                    let ws = self.skip_space(keyword_end);
+                    (ws != keyword_end)
+                        .then(|| self.ident_end(ws))
+                        .flatten()
+                        .map(|name_end| (keyword_end, ws, name_end))
+                })
+            })
+            .flatten()
+            .flatten()
+        else {
             return false;
         };
         let mut end = name_end;

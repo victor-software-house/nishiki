@@ -7,9 +7,11 @@
 //! So each optional part either matches or is skipped, and nothing
 //! backtracks.
 
-use super::super::engine::Lexer;
-use crate::classes::{is_digit, is_word};
-use crate::rules::Chars;
+use crate::{
+    classes::{is_digit, is_word},
+    mermaid::engine::Lexer,
+    rules::Chars,
+};
 
 /// `Person(?:|_Ext)`.
 pub(super) const PERSON: &[&[u8]] = &[b"Person", b"Person_Ext"];

@@ -1,16 +1,17 @@
 //! A grammar a caller brings to the rule engine, as a [`Syntax`].
 
-use std::marker::PhantomData;
-use std::{any, fmt};
+use std::{any, fmt, marker::PhantomData};
 
 use nishiki_core::__internal::context::{CoreScratch, HasCoreScratch};
 
-use crate::arena::Arena;
-use crate::highlighter::{DefaultSyntax, SealedSyntax, lex_line};
-use crate::limits::LineReport;
-use crate::rules::{Grammar, Lexer, Scratch, Text, start};
-use crate::scope::TABLES;
-use crate::{Highlighter, State, Syntax, Token};
+use crate::{
+    Highlighter, State, Syntax, Token,
+    arena::Arena,
+    highlighter::{DefaultSyntax, SealedSyntax, lex_line},
+    limits::LineReport,
+    rules::{Grammar, Lexer, Scratch, start},
+    scope::TABLES,
+};
 
 /// Reusable buffers for [`RuleSyntax`]: core scratch counters plus the rule
 /// engine's own buffers.
@@ -95,19 +96,9 @@ impl<G: Grammar> SealedSyntax for RuleSyntax<G> {
                 return from;
             }
             let (parts, scratch) = cx.parts();
-            Lexer::new(
-                parts,
-                Text {
-                    bytes: text.text.as_bytes(),
-                    start: text.start,
-                    anchored: text.embedded,
-                    anchored_at_root: text.anchored_at_root,
-                },
-                from,
-                &mut scratch.buffers,
-            )
-            .run()
-            .state()
+            Lexer::new(parts, text, from, &mut scratch.buffers)
+                .run()
+                .state()
         })
     }
 }

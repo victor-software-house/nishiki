@@ -12,20 +12,24 @@ use std::cell::Cell;
 use memchr::memchr;
 use nishiki_core::__internal::context::LineFeed;
 
-use super::block;
-use super::captures::Captures;
 #[cfg(feature = "lang-html-derivative")]
 use super::html;
 #[cfg(feature = "lang-vue")]
 use super::lexer::emit_vue_fence_capture;
-use super::rules::Pattern;
-use super::text::{Cx, LineFacts};
+use super::{
+    block,
+    captures::Captures,
+    rules::Pattern,
+    text::{Cx, LineFacts},
+};
 #[cfg(feature = "lang-vue")]
 use crate::Token;
 #[cfg(feature = "lang-vue")]
 use crate::arena::Arena;
-use crate::language::{Halt, RootStart};
-use crate::markdown::rules::BlockPlace;
+use crate::{
+    language::{Halt, RootStart},
+    markdown::rules::BlockPlace,
+};
 
 /// A root pattern's test of a place: the end of its match there.
 type Test = fn(&Cx<'_>, usize, &mut Captures) -> Option<usize>;

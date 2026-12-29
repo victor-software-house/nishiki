@@ -13,12 +13,13 @@
 
 use memchr::memchr;
 
-use super::engine::Lexer;
-use super::grammar::Pattern;
-use crate::bytes;
-use crate::classes::{is_digit, is_space};
-use crate::rules::Chars;
-use crate::word_set::WordSet;
+use super::{engine::Lexer, grammar::Pattern};
+use crate::{
+    bytes,
+    classes::{is_digit, is_space},
+    rules::Chars,
+    word_set::WordSet,
+};
 
 /// The units of `unit`, in the grammar's order.
 /// No unit is a prefix of one after it, so the first that matches is the one
@@ -536,19 +537,13 @@ impl Lexer<'_> {
         if self.at(p) == b'&' {
             return Some(p + 1);
         }
-        if matches!(self.prev(p), Some(b'-' | b'(')) || !self.boundary(p) {
-            return None;
-        }
-        let end = self.word_end(p);
-        let word = self.text(p, end);
-        if TAGS
-            .binary_search_by(|tag| bytes::order(tag, word))
-            .is_err()
-        {
-            return None;
-        }
-        let blocked = matches!(self.at(end), b'-' | b')')
-            || (self.at(end) == b':' && self.space_at(end + 1) > 0);
-        (!blocked).then_some(end)
+        (!matches!(self.prev(p), Some(b'-' | b'(')) && self.boundary(p))
+            .then(|| self.word_end(p))
+            .filter(|&end| {
+                let word = self.text(p, end);
+                let blocked = matches!(self.at(end), b'-' | b')')
+                    || (self.at(end) == b':' && self.space_at(end + 1) > 0);
+                !blocked && TAGS.binary_search_by(|tag| bytes::order(tag, word)).is_ok()
+            })
     }
 }

@@ -13,9 +13,11 @@
 use memchr::memmem;
 
 use super::scope::S;
-use crate::classes::{digit_width, space_width};
-use crate::limits::Steps;
-use crate::utf8::{char_len, char_start};
+use crate::{
+    classes::{digit_width, space_width},
+    limits::Steps,
+    utf8::{char_len, char_start},
+};
 
 /// A capture group that carries a scope of its own.
 #[derive(Clone, Copy, Debug)]
@@ -149,20 +151,13 @@ impl<'a> Line<'a> {
 
     /// `^\d+(,\d+)*(a|d|c)\d+(,\d+)*$`
     fn normal_range(&self) -> Option<Hit> {
-        let mut i = self.digits(0);
-        if i == 0 {
-            return None;
-        }
-        i = self.number_list(i);
-        if !matches!(self.s.get(i), Some(b'a' | b'd' | b'c')) {
-            return None;
-        }
-        let digits = self.digits(i + 1);
-        if digits == i + 1 {
-            return None;
-        }
-        i = self.number_list(digits);
-        (i == self.len()).then(|| Hit::whole(i, S::MetaRangeNormal))
+        let i = Some(self.digits(0))
+            .filter(|&i| i > 0)
+            .map(|i| self.number_list(i))
+            .filter(|&i| matches!(self.s.get(i), Some(b'a' | b'd' | b'c')))?;
+        let digits = Some(self.digits(i + 1)).filter(|&d| d != i + 1)?;
+        let end = self.number_list(digits);
+        (end == self.len()).then(|| Hit::whole(end, S::MetaRangeNormal))
     }
 
     /// `(,\d+)*` from `i`.

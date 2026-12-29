@@ -2,10 +2,11 @@
 
 use memchr::memchr;
 
-use super::super::engine::{Hit, Lexer, Pattern};
-use super::blocks::word_before;
-use super::{Argument, Directive, StringOf, VuePattern};
-use crate::classes::is_word;
+use super::{Argument, Directive, StringOf, VuePattern, blocks::word_before};
+use crate::{
+    classes::is_word,
+    html::engine::{Hit, Lexer, Pattern},
+};
 
 impl Lexer<'_> {
     /// The patterns of a tag's attributes in Vue's rules: the directives,
@@ -135,39 +136,40 @@ impl Lexer<'_> {
     #[inline(never)]
     pub(super) fn vue_directive_patterns(&self, p: usize, directive: Directive) -> Option<Hit> {
         let b = self.at(p);
-        let of = match directive {
-            Directive::Generic => Some(StringOf::Generic),
-            Directive::Style => Some(StringOf::Style),
-            Directive::Control | Directive::Original => None,
-        };
-        if let Some(of) = of {
-            return matches!(b, b'"' | b'\'').then(|| {
+        match directive {
+            Directive::Generic => matches!(b, b'"' | b'\'').then(|| {
                 Hit::new(Pattern::Vue(VuePattern::AttributeString), p, p + 1)
-                    .with([0; 5], of.carried(b))
-            });
-        }
-        if directive == Directive::Original && b == b'.' {
-            let mut q = p + 1;
-            while let Some((c, n)) = self.char_at(q) {
-                if c == '-' || is_word(c) {
-                    q += n;
-                } else {
-                    break;
+                    .with([0; 5], StringOf::Generic.carried(b))
+            }),
+            Directive::Style => matches!(b, b'"' | b'\'').then(|| {
+                Hit::new(Pattern::Vue(VuePattern::AttributeString), p, p + 1)
+                    .with([0; 5], StringOf::Style.carried(b))
+            }),
+            Directive::Original if b == b'.' => {
+                let mut q = p + 1;
+                while let Some((c, n)) = self.char_at(q) {
+                    if c == '-' || is_word(c) {
+                        q += n;
+                    } else {
+                        break;
+                    }
+                }
+                Some(Hit::new(Pattern::Vue(VuePattern::Modifier), p, q))
+            }
+            Directive::Control | Directive::Original if b == b'=' => {
+                let q = self.skip_ws(p + 1);
+                match self.at(q) {
+                    quote @ (b'"' | b'\'' | b'`') => Some(
+                        Hit::new(Pattern::Vue(VuePattern::ExprString), p, q + 1)
+                            .with([q, 0, 0, 0, 0], u32::from(quote)),
+                    ),
+                    _ if q < self.lim => {
+                        Some(Hit::new(Pattern::Vue(VuePattern::ExprBare), p, p + 1))
+                    }
+                    _ => None,
                 }
             }
-            return Some(Hit::new(Pattern::Vue(VuePattern::Modifier), p, q));
-        }
-        if b != b'=' {
-            return None;
-        }
-        let q = self.skip_ws(p + 1);
-        match self.at(q) {
-            quote @ (b'"' | b'\'' | b'`') => Some(
-                Hit::new(Pattern::Vue(VuePattern::ExprString), p, q + 1)
-                    .with([q, 0, 0, 0, 0], u32::from(quote)),
-            ),
-            _ if q < self.lim => Some(Hit::new(Pattern::Vue(VuePattern::ExprBare), p, p + 1)),
-            _ => None,
+            Directive::Control | Directive::Original => None,
         }
     }
 }

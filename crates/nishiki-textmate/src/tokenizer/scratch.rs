@@ -3,21 +3,24 @@
 //! [`Scratch`] owns the working buffers and per-grammar caches that a
 //! highlighter reuses from line to line.
 
-use std::collections::HashSet;
-use std::hash::BuildHasherDefault;
-use std::sync::OnceLock;
-use std::{mem, ptr};
+use std::{collections::HashSet, hash::BuildHasherDefault, mem, ptr, sync::OnceLock};
 
-use nishiki_core::__internal::arena::{Arena, IdHasher, IdMap};
-use nishiki_core::__internal::scope::Scope;
+use nishiki_core::__internal::{
+    arena::{Arena, IdHasher, IdMap},
+    scope::Scope,
+};
 use regex_automata::meta::Cache;
 
-use super::super::regex::{self, Programs, Regex};
-use super::super::selector::{self, Expr};
-use super::frames::{Frame, rebuild};
-use super::hand_off::Part;
-use super::{Halting, STEP};
-use crate::table::{Cells, Folding, Grammar};
+use super::{
+    Halting, STEP,
+    frames::{Frame, rebuild},
+    hand_off::Part,
+};
+use crate::{
+    regex::{self, Programs, Regex},
+    selector::{self, Expr},
+    table::{Cells, Folding, Grammar},
+};
 
 /// The start a pattern has when it matches nowhere in the rest of the line.
 pub(super) const NO_MATCH: u32 = u32::MAX;

@@ -4,11 +4,8 @@ use std::collections::HashSet;
 
 use nishiki_textmate::__internal::compile::{RuleId, UnlinkedRule};
 
-use super::super::error::GenerateError;
-use super::super::split::Variant;
-use super::super::tables::SplitIds;
-use super::text::worded;
-use super::{RegisterOpts, Walk};
+use super::{RegisterOpts, Walk, text::worded};
+use crate::unstable::codegen::{error::GenerateError, split::Variant, tables::SplitIds};
 
 /// Per-rule trace collected while flattening one rule's pattern list.
 #[derive(Debug, Default)]
@@ -38,8 +35,8 @@ impl Walk<'_> {
         }
     }
 
-    /// Records an [`super::super::tables::External::Embeds`] include in the
-    /// active [`RuleTrace`].
+    /// Records an [`crate::unstable::codegen::tables::External::Embeds`]
+    /// include in the active [`RuleTrace`].
     pub(super) fn trace_embed(&mut self, scope: &str) {
         if let Some(trace) = self.trace.as_mut()
             && trace.embed.is_none()
@@ -63,8 +60,8 @@ impl Walk<'_> {
 
     /// Writes transitive embed and `$base`-slot metadata from `trace` onto
     /// rule `rule_idx`.
-    /// Leaves direct [`super::super::tables::Rule::embed`] unchanged and skips
-    /// `Root`.
+    /// Leaves direct [`crate::unstable::codegen::tables::Rule::embed`]
+    /// unchanged and skips `Root`.
     pub(super) fn apply_trace(&mut self, rule_idx: usize, trace: RuleTrace) {
         let Some(rule) = self.tables.rules.get_mut(rule_idx) else {
             return;
@@ -84,8 +81,8 @@ impl Walk<'_> {
     }
 
     /// Assigns `patterns` to rule `index`, or replaces them with an embedded
-    /// body rule when an [`super::super::tables::External::Embeds`] rule
-    /// repeats a begin capture.
+    /// body rule when an [`crate::unstable::codegen::tables::External::Embeds`]
+    /// rule repeats a begin capture.
     #[expect(
         clippy::too_many_arguments,
         reason = "internal helper of register_with"

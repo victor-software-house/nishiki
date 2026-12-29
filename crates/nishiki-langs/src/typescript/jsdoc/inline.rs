@@ -1,9 +1,7 @@
 //! Inline links, `@example` blocks and `{type}` groups inside `JSDoc`.
 
-use super::super::lexer::Lexer;
-use super::super::scope::S;
-use super::super::state::Rule;
 use super::{INSTANCE, TAG, VARIABLE};
+use crate::typescript::{lexer::Lexer, scope::S, state::Rule};
 
 impl<const D: u8> Lexer<'_, D> {
     /// `(?:\[[^]\[]*])?\{@(?:link|linkcode|linkplain|tutorial)\b`.

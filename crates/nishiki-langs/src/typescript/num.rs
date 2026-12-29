@@ -1,8 +1,6 @@
 //! Numeric literals, tried in the grammar's order.
 
-use super::lexer::Lexer;
-use super::scope::S;
-use super::state::Rule;
+use super::{lexer::Lexer, scope::S, state::Rule};
 
 const PERIOD: S = S::MetaDelimiterDecimalPeriod;
 const BIGINT: S = S::StorageTypeNumericBigint;

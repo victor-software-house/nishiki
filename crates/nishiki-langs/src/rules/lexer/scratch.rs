@@ -5,11 +5,25 @@
 use std::mem;
 
 #[cfg(feature = "_embedding")]
-use super::super::Embeds;
-use super::super::{Grammar, Span};
-use crate::arena::Frame as ArenaFrame;
+use crate::rules::{Embedding, Embeds};
 #[cfg(feature = "_embedding")]
 use crate::{Language, Token};
+use crate::{
+    arena::Frame as ArenaFrame,
+    rules::{Grammar, Span},
+};
+
+/// Interned scope stacks and arena state resolved for an open rule frame.
+#[derive(Clone, Copy, Debug)]
+pub(super) struct FrameResolved {
+    /// Interned scope stack of the rule's begin and end.
+    pub(super) name: u32,
+    /// Interned scope stack of the rule's content.
+    pub(super) content: u32,
+    /// The interned state with this rule on top. A rule that a limit kept
+    /// out of the arena has its parent's.
+    pub(super) state: u32,
+}
 
 /// An open rule.
 #[derive(Clone, Copy, Debug)]
@@ -20,13 +34,7 @@ pub(super) struct Frame<G: Grammar> {
     pub(super) enter: Option<usize>,
     /// The `\G` position when the rule opened.
     pub(super) anchor: Option<usize>,
-    /// Interned scope stack of the rule's begin and end.
-    pub(super) name: u32,
-    /// Interned scope stack of the rule's content.
-    pub(super) content: u32,
-    /// The interned state with this rule on top. A rule that a limit kept
-    /// out of the arena has its parent's.
-    pub(super) state: u32,
+    pub(super) resolved: FrameResolved,
     /// What the rule carries: the interned text its end pattern repeats.
     pub(super) carried: u32,
     /// The index of the next frame above with a `while` pattern.
@@ -61,9 +69,7 @@ pub(super) struct PushEntry {
     pub(super) scopes: u32,
     pub(super) code: u16,
     pub(super) carried: u32,
-    pub(super) name: u32,
-    pub(super) content: u32,
-    pub(super) state: u32,
+    pub(super) resolved: FrameResolved,
 }
 
 #[cfg(target_pointer_width = "64")]
@@ -144,14 +150,13 @@ pub struct Deferrals {
 }
 
 /// State of an embedding rule opened inside a retokenised capture group,
-/// settled through [`hand_over`](super::super::hand_over) after the outer
+/// settled through [`hand_over`](crate::rules::hand_over) after the outer
 /// pass finishes.
 #[cfg(feature = "_embedding")]
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct DeferredEmbed {
     pub(crate) state: u32,
-    pub(crate) anchored: bool,
-    pub(crate) parent: u32,
+    pub(crate) embedding: Embedding,
 }
 
 /// A capture group that `language` lexes again.
@@ -204,9 +209,9 @@ impl<G: Grammar> Scratch<G> {
         if from != to
             && self.resume == Some(from)
             && let Some(top) = self.resume_frames.last_mut()
-            && top.state == from
+            && top.resolved.state == from
         {
-            top.state = to;
+            top.resolved.state = to;
             top.carried = carried;
             self.resume = Some(to);
         }

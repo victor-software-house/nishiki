@@ -1,8 +1,7 @@
 //! End-to-end HTML and ANSI rendering throughput over `bench/corpus` medium
 //! files using `HtmlRenderer` and `AnsiRenderer` with reused buffers.
 
-use std::hint::black_box;
-use std::time::Duration;
+use std::{hint::black_box, time::Duration};
 
 use criterion::{Criterion, Throughput, criterion_group, criterion_main};
 use nishiki::{AnsiOptions, AnsiRenderer, Highlighter, HtmlOptions, HtmlRenderer, Language, Theme};

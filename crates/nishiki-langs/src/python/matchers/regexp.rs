@@ -4,10 +4,14 @@
 //! quote style.
 //! The ends and the nested rules therefore take a [`Flavour`].
 
-use crate::classes;
-use crate::python::engine::{Ahead, Lexer};
-use crate::python::grammar::{Flavour, Re, RegexpPattern};
-use crate::rules::Chars;
+use crate::{
+    classes,
+    python::{
+        engine::{Ahead, Lexer},
+        grammar::{Flavour, Re, RegexpPattern},
+    },
+    rules::Chars,
+};
 
 impl Flavour {
     /// The quote text that closes a string of this style.
@@ -300,18 +304,15 @@ impl Lexer<'_> {
 
     /// The match `\\(x\h{2}|0[0-7]{1,2}|[0-7]{3})`.
     fn escape_character(&self, p: usize) -> Option<usize> {
-        if self.at(p) != b'\\' || p >= self.lim() {
-            return None;
-        }
+        (self.at(p) == b'\\' && p < self.lim()).then_some(())?;
         let hex = |i: usize| self.at(i).is_ascii_hexdigit() && i < self.lim();
         let oct = |i: usize| matches!(self.at(i), b'0'..=b'7') && i < self.lim();
-        if self.at(p + 1) == b'x' && hex(p + 2) && hex(p + 3) {
-            return Some(p + 4);
+        match self.at(p + 1) {
+            b'x' if hex(p + 2) && hex(p + 3) => Some(p + 4),
+            b'0' if p + 1 < self.lim() && oct(p + 2) => Some(p + 3 + usize::from(oct(p + 3))),
+            _ if oct(p + 1) && oct(p + 2) && oct(p + 3) => Some(p + 4),
+            _ => None,
         }
-        if self.at(p + 1) == b'0' && p + 1 < self.lim() && oct(p + 2) {
-            return Some(p + 3 + usize::from(oct(p + 3)));
-        }
-        (oct(p + 1) && oct(p + 2) && oct(p + 3)).then_some(p + 4)
     }
 
     /// The match `\\(u\h{4}|U\h{8})`.

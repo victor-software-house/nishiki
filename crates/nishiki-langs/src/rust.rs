@@ -24,10 +24,12 @@ pub(crate) use scope::NAMES;
 use scope::S;
 use state::Rule;
 
-use crate::Token;
-use crate::arena::{Arena, ROOT};
-use crate::language::{Context, Halt, Line, Stopped};
-use crate::limits::{Finished, Limits, LineReport};
+use crate::{
+    Token,
+    arena::{Arena, ROOT},
+    language::{Context, Halt, Line, Stopped},
+    limits::{Finished, Limits, LineReport},
+};
 
 /// The state at the start of a Rust document whose scopes sit on the stack
 /// `base`: one context with `source.rust` on top of it.

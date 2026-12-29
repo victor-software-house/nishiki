@@ -1,5 +1,7 @@
-use std::collections::{BTreeMap, BTreeSet};
-use std::path::Path;
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    path::Path,
+};
 
 use super::{Features, sets};
 use crate::error::Error;
@@ -25,10 +27,10 @@ fn sets_of(files: &[(&str, &[&str])]) -> BTreeSet<BTreeSet<String>> {
         .map(|(path, items)| (Path::new(path).to_path_buf(), items.join("\n")))
         .collect::<BTreeMap<_, _>>();
     let read = |path: &Path| {
-        files
-            .get(path)
-            .cloned()
-            .ok_or_else(|| Error::Shape(format!("no file {}", path.display())))
+        files.get(path).cloned().ok_or_else(|| Error::FactShape {
+            path: path.display().to_string(),
+            detail: "no file",
+        })
     };
     sets(Path::new("src/lib.rs"), &read, &features()).expect("the crate parses")
 }

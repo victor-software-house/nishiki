@@ -1,16 +1,19 @@
 //! Candidate start checks and rule matching for the Markdown lexer.
 
-use super::super::captures::Captures;
-#[cfg(feature = "lang-html-derivative")]
-use super::super::html;
-use super::super::inline::Emphasis;
-use super::super::rules::{self, End, List, Pattern};
-use super::super::state::{Container, Fence};
-use super::super::text::Cx;
-use super::super::{block, inline};
 use super::{Hit, Lexer, Rule};
-use crate::Language;
-use crate::markdown::rules::BlockPlace;
+#[cfg(feature = "lang-html-derivative")]
+use crate::markdown::html;
+use crate::{
+    Language,
+    markdown::{
+        block,
+        captures::Captures,
+        inline::{self, Emphasis},
+        rules::{self, BlockPlace, End, List, Pattern},
+        state::{Container, Fence},
+        text::Cx,
+    },
+};
 
 /// Where the rules of a container can start a match, so that the lexer tries
 /// them only at those positions. A position it skips is one where every rule

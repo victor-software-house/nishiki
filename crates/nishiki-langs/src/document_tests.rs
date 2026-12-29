@@ -1,11 +1,7 @@
 //! What the oracle comparison in `tests/it/stream.rs` cannot see: how often
 //! a document lexes each line, and what streaming allocates.
 
-use std::collections::HashSet;
-use std::fmt::Write as _;
-use std::ops::Range;
-use std::path::Path;
-use std::{fs, str};
+use std::{collections::HashSet, fmt::Write as _, fs, ops::Range, path::Path, str};
 
 use indoc::indoc;
 use nishiki_alloc_count::count;
@@ -14,8 +10,10 @@ use nishiki_core::{
     Until,
 };
 
-use crate::test_support::{for_each_parallel, oracle_documents};
-use crate::{Document, Highlighter, Language};
+use crate::{
+    Document, Highlighter, Language,
+    test_support::{for_each_parallel, oracle_documents},
+};
 
 fn theme() -> Theme {
     Theme::new(ThemeSource::default())

@@ -8,20 +8,24 @@ mod cli;
 mod highlight;
 mod stream;
 
-use std::alloc::{Layout, alloc, dealloc};
-use std::cell::RefCell;
-use std::collections::{HashMap, HashSet};
-use std::{ptr, slice, str};
+use std::{
+    alloc::{Layout, alloc, dealloc},
+    cell::RefCell,
+    collections::{HashMap, HashSet},
+    ptr, slice, str,
+};
 
 use nishiki::{Grammar, Theme};
 use serde::{Deserialize, Serialize};
 
-use crate::ansi::{AnsiRequest, render_ansi};
-use crate::catalog::{build_meta, hex_rgb, scheme_name, theme_swatches};
-use crate::cli::{CliRequest, run_cli};
-use crate::highlight::{DetectRequest, HighlightRequest, detect, highlight};
-use crate::stream::{
-    LiveStreamSession, StreamOpenRequest, StreamReplayRequest, StreamStepRequest, stream_replay,
+use crate::{
+    ansi::{AnsiRequest, render_ansi},
+    catalog::{build_meta, hex_rgb, scheme_name, theme_swatches},
+    cli::{CliRequest, run_cli},
+    highlight::{DetectRequest, HighlightRequest, detect, highlight},
+    stream::{
+        LiveStreamSession, StreamOpenRequest, StreamReplayRequest, StreamStepRequest, stream_replay,
+    },
 };
 
 const MAX_THEME_BYTES: usize = 1024 * 1024;

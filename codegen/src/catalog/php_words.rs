@@ -1,13 +1,11 @@
 //! Word-table extraction and rule-pattern collapsing for the PHP family
 //! (`php`, `blade`, `hack`).
 
-use std::collections;
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{self, BTreeMap, BTreeSet, HashMap};
 
 use nishiki::unstable::codegen::tables::Tables;
 
-use crate::error::Error;
-use crate::format;
+use crate::{error::Error, format};
 
 /// One word-list table configured for a PHP-family grammar.
 #[derive(Clone, Copy)]
@@ -102,10 +100,11 @@ pub(super) fn plan_word_tables(
             }
         }
         if pattern_indices.is_empty() {
-            return Err(Error::Shape(format!(
-                "{language}: {}: no word lists matched",
-                spec.name
-            )));
+            return Err(Error::GrammarShape {
+                language: language.to_owned(),
+                subject: spec.name.to_owned(),
+                detail: "no word lists matched",
+            });
         }
         resolved.push(ResolvedTable {
             spec,
@@ -117,9 +116,12 @@ pub(super) fn plan_word_tables(
     if let Some(expected) = expected_support_lists {
         let actual = resolved[0].pattern_indices.len();
         if actual != expected {
-            return Err(Error::Shape(format!(
-                "{language}: Support matched {actual} of {expected} patterns as word lists"
-            )));
+            return Err(Error::BoundsExceeded {
+                context: language.to_owned(),
+                what: "Support word list count mismatch",
+                actual,
+                limit: expected,
+            });
         }
     }
     collapse_and_validate(language, tables, &resolved, &by_pattern)?;
@@ -155,10 +157,11 @@ fn collapse_and_validate(
             if let Some(from) = rule.patterns.iter().position(|&idx| idx == head) {
                 let end = from + ids.len();
                 if end > rule.patterns.len() || &rule.patterns[from..end] != ids.as_slice() {
-                    return Err(Error::Shape(format!(
-                        "{language}: {} holds {} lists out of order",
-                        rule.id, table.spec.name
-                    )));
+                    return Err(Error::GrammarShape {
+                        language: language.to_owned(),
+                        subject: rule.id.clone(),
+                        detail: "holds word lists out of order",
+                    });
                 }
                 rule.patterns.drain((from + 1)..end);
             }
@@ -173,10 +176,11 @@ fn collapse_and_validate(
                     .iter()
                     .find(|word| first.get(word.as_str()) != Some(&slot))
                 {
-                    return Err(Error::Shape(format!(
-                        "{language}: {} holds {} alone, shadowed on {word}",
-                        rule.id, tables.patterns[pat_idx].id
-                    )));
+                    return Err(Error::GrammarShape {
+                        language: language.to_owned(),
+                        subject: word.clone(),
+                        detail: "standalone word list is shadowed",
+                    });
                 }
             }
         }
@@ -184,10 +188,11 @@ fn collapse_and_validate(
             if let Some(sep) = word.find(['\\', '-']) {
                 let prefix = &word[..sep];
                 if first.contains_key(prefix) {
-                    return Err(Error::Shape(format!(
-                        "{language}: {}: {word} starts with word {prefix}",
-                        table.spec.name
-                    )));
+                    return Err(Error::GrammarShape {
+                        language: language.to_owned(),
+                        subject: (*word).to_owned(),
+                        detail: "starts with an earlier word",
+                    });
                 }
             }
         }
@@ -263,16 +268,15 @@ fn is_php_word(word: &str) -> bool {
     let is_word_byte = |b: u8| b.is_ascii_alphanumeric() || b == b'_';
     let first = bytes.iter().take_while(|&&b| is_word_byte(b)).count();
     if first == 0 {
-        return false;
+        false
+    } else if first == bytes.len() {
+        true
+    } else {
+        let tail = &bytes[first + 1..];
+        matches!(bytes[first], b'\\' | b'-')
+            && !tail.is_empty()
+            && tail.iter().all(|&b| is_word_byte(b))
     }
-    if first == bytes.len() {
-        return true;
-    }
-    if !matches!(bytes[first], b'\\' | b'-') {
-        return false;
-    }
-    let tail = &bytes[first + 1..];
-    !tail.is_empty() && tail.iter().all(|&b| is_word_byte(b))
 }
 
 /// Recursive-descent parser for PHP word-list regex bodies.

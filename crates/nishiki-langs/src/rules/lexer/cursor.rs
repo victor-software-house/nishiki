@@ -1,7 +1,6 @@
 //! Line cursor, byte and character readers, halt checks, work accounting, and
 //! capture or span recording for matchers.
 
-use super::super::{DynName, Grammar, Span};
 use super::Lexer;
 #[cfg(test)]
 use super::Probe;
@@ -9,7 +8,6 @@ use super::Probe;
 use crate::classes::is_space;
 #[cfg(feature = "_rule-tables")]
 use crate::language::{Halt, RootStart};
-use crate::language::{Halts, StopReason, Stopped};
 #[cfg(any(
     feature = "lang-cpp",
     feature = "lang-csharp",
@@ -24,7 +22,11 @@ use crate::limits::Limit;
 use crate::limits::Limits;
 #[cfg(any(feature = "lang-asm", feature = "lang-c"))]
 use crate::scope::Scopes;
-use crate::utf8;
+use crate::{
+    language::{Halts, StopReason, Stopped},
+    rules::{DynName, Grammar, Span},
+    utf8,
+};
 
 /// Hard stack-safety ceiling for recursive call sites when a caller sets
 /// `Limits::max_type_depth` to `None`.
@@ -114,7 +116,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
     #[cfg(any(feature = "lang-cpp", feature = "lang-csharp"))]
     #[inline]
     pub(crate) fn limits(&self) -> &'a Limits {
-        self.limits
+        self.parts.limits
     }
 
     /// Records a limit reached inside a matcher that only borrows `&self`.
@@ -140,7 +142,12 @@ impl<'a, G: Grammar> Lexer<'a, G> {
     #[cfg(feature = "lang-csharp")]
     #[inline]
     pub(crate) fn type_depth_reached(&self, depth: usize) -> bool {
-        if self.limits.max_type_depth.is_some_and(|max| depth >= max) {
+        if self
+            .parts
+            .limits
+            .max_type_depth
+            .is_some_and(|max| depth >= max)
+        {
             self.record_limit(Limit::TypeDepth);
             true
         } else {
@@ -154,6 +161,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
     #[inline]
     pub(crate) fn qualified_segments_reached(&self, segments: usize) -> bool {
         if self
+            .parts
             .limits
             .max_qualified_segments
             .is_some_and(|max| segments >= max)
@@ -178,9 +186,13 @@ impl<'a, G: Grammar> Lexer<'a, G> {
     ))]
     #[inline]
     pub(crate) fn nested_capture_reached(&self, depth: usize) -> bool {
-        let cap = self.limits.max_type_depth.unwrap_or(HARD_RECURSION_DEPTH);
+        let cap = self
+            .parts
+            .limits
+            .max_type_depth
+            .unwrap_or(HARD_RECURSION_DEPTH);
         if depth >= cap {
-            self.record_limit(if self.limits.max_type_depth.is_some() {
+            self.record_limit(if self.parts.limits.max_type_depth.is_some() {
                 Limit::TypeDepth
             } else {
                 Limit::Depth
@@ -198,13 +210,19 @@ impl<'a, G: Grammar> Lexer<'a, G> {
     #[inline]
     pub(crate) fn call_depth_reached_with(&self, depth: usize, max_call: usize) -> bool {
         let cap = self
+            .parts
             .limits
             .max_type_depth
             .map_or(HARD_RECURSION_DEPTH, |max| max.min(max_call));
         if depth >= cap {
-            if self.limits.max_type_depth.is_some_and(|max| depth >= max) {
+            if self
+                .parts
+                .limits
+                .max_type_depth
+                .is_some_and(|max| depth >= max)
+            {
                 self.record_limit(Limit::TypeDepth);
-            } else if self.limits.max_type_depth.is_none() {
+            } else if self.parts.limits.max_type_depth.is_none() {
                 self.record_limit(Limit::Depth);
             }
             true
@@ -219,11 +237,12 @@ impl<'a, G: Grammar> Lexer<'a, G> {
     #[inline]
     pub(crate) fn loop_iterations_reached(&self, iterations: usize) -> bool {
         let cap = self
+            .parts
             .limits
             .max_loop_iterations
             .unwrap_or(HARD_LOOP_ITERATIONS);
         if iterations >= cap {
-            if self.limits.max_loop_iterations.is_some() {
+            if self.parts.limits.max_loop_iterations.is_some() {
                 self.record_limit(Limit::LoopIterations);
             }
             true

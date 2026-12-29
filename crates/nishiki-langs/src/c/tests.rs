@@ -1,10 +1,13 @@
 use indoc::{formatdoc, indoc};
 use nishiki_core::{Limit, Limits};
 
-use crate::test_support::rows;
-use crate::test_support::rows::Row;
-use crate::test_support::scopes::scopes_of as shared_scopes_of;
-use crate::{Highlighter, Language, State};
+use crate::{
+    Highlighter, Language, State,
+    test_support::{
+        rows::{self, Row},
+        scopes::scopes_of as shared_scopes_of,
+    },
+};
 
 fn lex_as(language: Language, text: &str) -> Vec<Row> {
     rows::lex(language, text)

@@ -1,8 +1,7 @@
 //! Names: variables, properties, keyframes, counters and font families.
 
-use super::super::engine::Lexer;
 use super::chars::{Class, Escape};
-use crate::rules::Chars;
+use crate::{less::engine::Lexer, rules::Chars};
 
 impl Lexer<'_> {
     /// `(@)(-?(?:[-\w[^\x00-\x7F]]|ESC)(?:[-\w[^\x00-\x7F]]|ESC)*)`.

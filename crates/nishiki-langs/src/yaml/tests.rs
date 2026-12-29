@@ -2,10 +2,13 @@ use indoc::indoc;
 use nishiki_core::{Limit, Limits};
 use rstest::rstest;
 
-use crate::test_support::embedded::{self, Embedded};
-use crate::test_support::rows;
-use crate::test_support::rows::Row;
-use crate::{Highlighter, Language, State};
+use crate::{
+    Highlighter, Language, State,
+    test_support::{
+        embedded::{self, Embedded},
+        rows::{self, Row},
+    },
+};
 
 /// Lexes `text` and returns, per line, each token's text with its scope
 /// stack, outermost first, without the `.yaml` suffix.
@@ -284,6 +287,10 @@ fn a_flow_collection_continues_on_the_next_line() {
 }
 
 #[test]
+#[expect(
+    clippy::literal_string_with_formatting_args,
+    reason = "YAML flow mapping syntax in test input, not a format string"
+)]
 fn a_key_before_a_flow_bracket_is_not_a_pair() {
     assert_eq!(
         scope_of("[a:]", "a"),

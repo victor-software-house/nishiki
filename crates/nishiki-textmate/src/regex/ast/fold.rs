@@ -1,19 +1,21 @@
 //! Case-folding orbits, multi-character fold runs, fold tries, and redundant
 //! fold pruning under `(?i)`.
 
-use super::super::analysis::{first_bytes, lead_byte};
-use super::super::folds::{LARGEST_ORBIT, MULTI, NEXT, UNFOLD};
 use super::{Class, Member, Node};
+use crate::regex::{
+    analysis::{first_bytes, lead_byte},
+    folds::{LARGEST_ORBIT, MULTI, NEXT, UNFOLD},
+};
 
 /// The characters `(?i)` takes as one: a character and those its simple case
 /// folds join it to, the character itself first.
-pub(in super::super) struct Orbit {
+pub(in crate::regex) struct Orbit {
     members: [char; LARGEST_ORBIT],
     len: usize,
 }
 
 impl Orbit {
-    pub(in super::super) fn members(&self) -> &[char] {
+    pub(in crate::regex) fn members(&self) -> &[char] {
         self.members.get(..self.len).unwrap_or(&[])
     }
 
@@ -23,7 +25,7 @@ impl Orbit {
 }
 
 /// The orbit of `c`, by following its cycle in the fold table.
-pub(in super::super) fn orbit(c: char) -> Orbit {
+pub(in crate::regex) fn orbit(c: char) -> Orbit {
     let mut orbit = Orbit {
         members: [c; LARGEST_ORBIT],
         len: 1,
@@ -99,7 +101,7 @@ fn fold_string(fold: &[u32]) -> Node {
 
 /// How `(?i)` folds case.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(in super::super) enum Folds {
+pub(in crate::regex) enum Folds {
     /// A character may fold to several.
     Full,
     /// One character folds to one, as in a lookbehind.
@@ -121,7 +123,7 @@ pub(in super::super) enum Folds {
 ///
 /// In a lookbehind, only the simple folds apply.
 /// Oniguruma reads a lookbehind one character at a time.
-pub(in super::super) fn insensitive_run(run: &[char], folds: Folds) -> Vec<Node> {
+pub(in crate::regex) fn insensitive_run(run: &[char], folds: Folds) -> Vec<Node> {
     if folds == Folds::Simple {
         return run.iter().map(|&c| insensitive_char(c)).collect();
     }
@@ -198,7 +200,7 @@ pub(super) fn class_folds(class: Class, keep: impl Fn(&[u32]) -> bool) -> Node {
 ///
 /// A capturing group keeps its strings.
 /// Without them, what it captures would differ.
-pub(in super::super) fn prune_repeated_folds(node: &mut Node) {
+pub(in crate::regex) fn prune_repeated_folds(node: &mut Node) {
     match node {
         Node::Repeat {
             node: body,

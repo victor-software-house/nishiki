@@ -1,10 +1,8 @@
 //! Sets of characters, as the writer reasons about them.
 
-use std::cell::RefCell;
-use std::collections::HashMap;
+use std::{cell::RefCell, collections::HashMap};
 
-use nishiki::unstable::regex::Class;
-use nishiki::unstable::{is_space, is_word};
+use nishiki::unstable::{is_space, is_word, regex::Class};
 
 /// The largest code point.
 const MAX_CHAR: u32 = 0x10_ffff;

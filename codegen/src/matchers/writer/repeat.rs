@@ -4,11 +4,12 @@ use nishiki::unstable::regex::{Greediness, Node};
 use proc_macro2::{Ident, Literal, TokenStream};
 use quote::quote;
 
-use super::super::chars::Chars;
-use super::super::exit::{fail, resolve};
-use super::super::shape::{Follow, first_of, one_character_set, unique};
 use super::{Next, OneCharacter, Path, Refusal, Writer};
-use crate::matchers::shape::Turn;
+use crate::matchers::{
+    chars::Chars,
+    exit::{fail, resolve},
+    shape::{Follow, Turn, first_of, one_character_set, unique},
+};
 
 /// The turn counter of a lazy repeat, and the statement that counts a turn.
 /// A repeat with no least and no most turns reads no count, so it has none.
@@ -52,9 +53,8 @@ impl Writer {
         follow: &Follow,
     ) -> Result<TokenStream, Refusal> {
         if let Some(one) = self.one(node) {
-            return Ok(self.repeat_one(node, &one, min, max, greediness, next, follow));
-        }
-        if max == Some(1) && greediness != Greediness::Possessive {
+            Ok(self.repeat_one(node, &one, min, max, greediness, next, follow))
+        } else if max == Some(1) && greediness != Greediness::Possessive {
             let (prelude, next) = self.bind(next);
             let next = Next::Call(next);
             let once = self.node(node, &next, follow)?;
@@ -66,15 +66,15 @@ impl Writer {
                     self.try_in_order(vec![once, skip])
                 }
             };
-            return Ok(quote!(#prelude #tries));
-        }
-        if min > 0 && first_of(node).1 {
-            return Err(Refusal(
+            Ok(quote!(#prelude #tries))
+        } else if min > 0 && first_of(node).1 {
+            Err(Refusal(
                 "a repeated group whose turn can match empty, with a least of one or more"
                     .to_owned(),
-            ));
+            ))
+        } else {
+            self.repeat_group(node, min, max, greediness, next, follow)
         }
-        self.repeat_group(node, min, max, greediness, next, follow)
     }
 
     /// A repeat of one character a turn.

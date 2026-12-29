@@ -1,15 +1,16 @@
 //! The per-line tokenization loop, match application, and nested attribute
 //! regions.
 
-use super::super::scope::S;
-use super::super::state::Rule;
-#[cfg(feature = "lang-vue")]
-use super::super::vue::VuePattern;
 #[cfg(feature = "lang-markdown")]
 use super::GiveBack;
 use super::{Frame, Hit, Lexer, Pattern};
-use crate::limits::Limit;
-use crate::utf8;
+#[cfg(feature = "lang-vue")]
+use crate::html::vue::VuePattern;
+use crate::{
+    html::{scope::S, state::Rule},
+    limits::Limit,
+    utf8,
+};
 
 /// The most steps in a row that do not advance.
 /// Each opens or closes a rule at one byte, and a rule that repeats stops the
@@ -33,9 +34,9 @@ impl Lexer<'_> {
         loop {
             self.spend(1);
             if self.over_budget() {
-                self.report.record(Limit::Work);
+                self.cx.report.record(Limit::Work);
                 self.finish();
-                return;
+                break;
             }
             #[cfg(feature = "lang-markdown")]
             if matches!(self.give_back, Some(GiveBack::AtRoot))
@@ -43,7 +44,7 @@ impl Lexer<'_> {
                 && self.frames.len() == 1
             {
                 self.given_back = Some(self.pos);
-                return;
+                break;
             }
             let found = match self.top().rule {
                 Rule::BodyCss | Rule::BodyJs => self.embedded(),
@@ -125,24 +126,27 @@ impl Lexer<'_> {
                 | Rule::VueExpressionBare
                 | Rule::VueComponent => self.search(),
             };
-            if let Some(at) = self.give_back_at(found.as_ref()) {
-                let content = self.top().content;
-                self.tok(content, at);
-                self.pos = at;
-                self.given_back = Some(at);
-                return;
-            }
-            let Some(hit) = found else {
-                if self.over_budget() {
-                    self.report.record(Limit::Work);
+            let hit = match (self.give_back_at(found.as_ref()), found) {
+                (Some(at), _) => {
+                    let content = self.top().content;
+                    self.tok(content, at);
+                    self.pos = at;
+                    self.given_back = Some(at);
+                    break;
                 }
-                self.finish();
-                return;
+                (None, None) => {
+                    if self.over_budget() {
+                        self.cx.report.record(Limit::Work);
+                    }
+                    self.finish();
+                    break;
+                }
+                (None, Some(hit)) => hit,
             };
             let before = self.pos;
             self.applied = true;
             if self.apply(hit) {
-                return;
+                break;
             }
             if self.pos > before {
                 stalled = 0;
@@ -276,8 +280,8 @@ impl Lexer<'_> {
             return false;
         };
         let depth = self.frames.len();
-        if self.limits.depth_reached(depth - 1) {
-            self.report.record(Limit::Depth);
+        if self.cx.limits.depth_reached(depth - 1) {
+            self.cx.report.record(Limit::Depth);
             let next = if hit.end > hit.start {
                 hit.end
             } else {
@@ -303,9 +307,10 @@ impl Lexer<'_> {
             self.frames.pop();
             let node = self.top().content;
             self.tok(node, self.lim);
-            return true;
+            true
+        } else {
+            false
         }
-        false
     }
 
     /// Applies a match rule: its text under its scopes; true when the line
@@ -347,10 +352,8 @@ impl Lexer<'_> {
             anchor: None,
             name: base,
             content: base,
-            state: top.state,
             carried,
-            no_inject: top.no_inject,
-            injection: top.injection,
+            ..top
         });
         self.tok(top.content, from);
         self.lim = to;

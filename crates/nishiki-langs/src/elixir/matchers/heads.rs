@@ -2,8 +2,7 @@
 
 use memchr::{memchr, memmem};
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{elixir::engine::Lexer, rules::Chars};
 
 /// Whether an anonymous function's `->` is on its line.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -320,16 +319,13 @@ impl Lexer<'_> {
             return Some(end);
         }
         let start = self.space_end(p);
-        if start == p || !self.starts(start, b"def") {
-            return None;
-        }
-        suffixes
-            .iter()
-            .any(|suffix| {
+        (start != p
+            && self.starts(start, b"def")
+            && suffixes.iter().any(|suffix| {
                 let end = start + 3 + suffix.len();
                 (suffix.is_empty() || self.starts(start + 3, suffix)) && self.boundary(end)
-            })
-            .then_some(p)
+            }))
+        .then_some(p)
     }
 
     /// `\s(\\\\)`: a default argument.

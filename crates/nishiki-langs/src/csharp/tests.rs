@@ -2,12 +2,12 @@
 
 use rstest::rstest;
 
-use crate::arena::Arena;
-use crate::csharp::engine::CSharp;
-use crate::csharp::grammar::Pattern;
-use crate::csharp::matchers::ProbeGroups;
-use crate::scope::TABLES;
-use crate::test_support::probe::{After, Anchor, Case, lexer};
+use crate::{
+    arena::Arena,
+    csharp::{engine::CSharp, grammar::Pattern, matchers::ProbeGroups},
+    scope::TABLES,
+    test_support::probe::{After, Anchor, Case, lexer},
+};
 
 /// What `pattern` answers on `case`: where its match ends and the span of each
 /// capture group, or `None` where it does not match.
@@ -51,8 +51,7 @@ fn a_foreach_type_keeps_all_but_the_last_blank_before_the_name(
 #[cfg(feature = "json")]
 mod probe {
     use super::answer;
-    use crate::csharp::grammar::Pattern;
-    use crate::test_support::probe::answer_cases;
+    use crate::{csharp::grammar::Pattern, test_support::probe::answer_cases};
 
     /// Answers the cases of `oracle/onig.ts` with C#'s matchers (see
     /// [`answer_cases`]).
@@ -68,9 +67,7 @@ mod probe {
 #[test]
 #[ignore = "a tool: it reads the C# oracle fixtures"]
 fn oracle_diff() {
-    use std::cmp::Reverse;
-    use std::collections::BTreeMap;
-    use std::{env, fs};
+    use std::{cmp::Reverse, collections::BTreeMap, env, fs};
 
     use crate::{Highlighter, Language, State};
 
@@ -157,9 +154,10 @@ fn oracle_diff() {
 /// set. The flag must say whether any rule has a `while` pattern.
 #[test]
 fn the_while_flag_matches_the_rules() {
-    use crate::csharp::engine::CSharp;
-    use crate::csharp::grammar::Rule;
-    use crate::rules::Grammar;
+    use crate::{
+        csharp::{engine::CSharp, grammar::Rule},
+        rules::Grammar,
+    };
 
     let any = Rule::ALL.iter().any(|rule| rule.while_pattern().is_some());
     assert_eq!(Rule::HAS_WHILE, any);

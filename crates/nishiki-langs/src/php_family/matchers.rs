@@ -11,8 +11,10 @@
 pub(crate) use declarations::NamespaceName;
 
 use super::PhpFamily;
-use crate::rules::{Chars, Lexer};
-use crate::{bytes, case_fold};
+use crate::{
+    bytes, case_fold,
+    rules::{Chars, Lexer},
+};
 
 #[cfg(any(feature = "lang-php", feature = "lang-blade"))]
 mod comments;
@@ -105,11 +107,8 @@ impl<G: PhpFamily> Lexer<'_, G> {
         }
         while let Some(last) = self.text(from, at).iter().rposition(|&b| b >= 0x80) {
             self.spend(1);
-            if self.over_budget() {
-                return None;
-            }
             at = self.char_start_before(from + last + 1);
-            if spaces == Spaces::Some && at == from {
+            if self.over_budget() || (spaces == Spaces::Some && at == from) {
                 return None;
             }
             if let Some(found) = then(self, at) {
@@ -186,26 +185,20 @@ impl<G: PhpFamily> Lexer<'_, G> {
 
     /// `(\{)\d+(,\d+)?(})`.
     pub(crate) fn regex_repeat(&mut self, p: usize) -> Option<usize> {
-        if self.at(p) != b'{' {
-            return None;
-        }
+        (self.at(p) == b'{').then_some(())?;
         let digits = self.digit_end(p + 1);
-        if digits == p + 1 {
-            return None;
-        }
-        let mut close = digits;
-        if self.at(digits) == b',' {
+        (digits > p + 1).then_some(())?;
+        let close = if self.at(digits) == b',' {
             let more = self.digit_end(digits + 1);
-            if more > digits + 1 {
-                close = more;
-            }
-        }
-        if self.at(close) != b'}' {
-            return None;
-        }
-        self.capture(1, p, p + 1);
-        self.capture(3, close, close + 1);
-        Some(close + 1)
+            if more > digits + 1 { more } else { digits }
+        } else {
+            digits
+        };
+        (self.at(close) == b'}').then(|| {
+            self.capture(1, p, p + 1);
+            self.capture(3, close, close + 1);
+            close + 1
+        })
     }
 
     /// `\\[0-7]{1,3}`.

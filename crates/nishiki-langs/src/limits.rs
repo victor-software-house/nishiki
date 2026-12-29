@@ -1,7 +1,6 @@
 //! Re-exports of `nishiki-core`'s limit types, gated by the features that
 //! reference each item inside this crate.
 
-pub(crate) use nishiki_core::__internal::limits::Finished;
 #[cfg(feature = "_language")]
 pub(crate) use nishiki_core::__internal::limits::Steps;
 #[cfg(feature = "_language")]
@@ -21,7 +20,7 @@ pub(crate) use nishiki_core::Limit;
     feature = "lang-xml"
 ))]
 pub(crate) use nishiki_core::Limits;
-pub(crate) use nishiki_core::LineReport;
+pub(crate) use nishiki_core::{__internal::limits::Finished, LineReport};
 
 /// Whether a match moves the line forward.
 #[cfg(any(feature = "_rule-engine", feature = "lang-shell"))]

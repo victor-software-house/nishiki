@@ -4,8 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::{Checkpoint, Document, DocumentBody, Lexed, Stream, record_styles};
-use crate::highlighter::Store;
-use crate::{LineReport, State, Syntax, Token};
+use crate::{LineReport, State, Syntax, Token, highlighter::Store};
 
 /// The garbage tokens below which [`Document`] never packs its token runs.
 const COMPACT_FLOOR: usize = 4096;
@@ -293,71 +292,72 @@ impl<S: Syntax> Document<S> {
         state: &mut State,
         report: &mut LineReport,
     ) {
-        let Some(split_at) = last_safe_checkpoint_offset(
+        let CheckpointSpan {
+            start,
+            from,
+            base_state,
+            base_offset,
+            base_tokens,
+            len,
+        } = span;
+        match last_safe_checkpoint_offset(
             &self.body.tail.tokens,
-            span.base_tokens,
+            base_tokens,
             self.highlighter.store(),
-        ) else {
-            return;
-        };
-        if split_at <= span.base_offset {
-            return;
+        ) {
+            Some(split_at) if split_at == len && split_at > base_offset => {
+                self.body.tail.checkpoint = Some(Checkpoint {
+                    start,
+                    from,
+                    offset: len,
+                    state: *state,
+                    token_count: self.body.tail.tokens.len(),
+                });
+            }
+            Some(split_at)
+                if split_at > base_offset && split_at - base_offset >= CHECKPOINT_STRIDE =>
+            {
+                self.body.tail.tokens.truncate(base_tokens);
+                let mut cp_state = base_state;
+                let cp_text = self
+                    .body
+                    .text
+                    .get(start + base_offset..start + split_at)
+                    .unwrap_or_default();
+                let cp_report =
+                    self.highlighter
+                        .line(cp_text, &mut cp_state, &mut self.body.tail.tokens);
+                shift_ends(&mut self.body.tail.tokens, base_tokens, base_offset);
+                let cp_tokens = self.body.tail.tokens.len();
+                if cp_report.is_complete() {
+                    self.body.tail.checkpoint = Some(Checkpoint {
+                        start,
+                        from,
+                        offset: split_at,
+                        state: cp_state,
+                        token_count: cp_tokens,
+                    });
+                }
+                let mut tail_state = cp_state;
+                let rem_text = self
+                    .body
+                    .text
+                    .get(start + split_at..start + len)
+                    .unwrap_or_default();
+                let rem_report =
+                    self.highlighter
+                        .line(rem_text, &mut tail_state, &mut self.body.tail.tokens);
+                shift_ends(&mut self.body.tail.tokens, cp_tokens, split_at);
+                #[cfg(feature = "_test-counts")]
+                {
+                    self.body.counts.tail_bytes += cp_text.len() + rem_text.len();
+                }
+                *state = tail_state;
+                report.merge(cp_report);
+                report.merge(rem_report);
+            }
+            _ => {}
         }
-        if split_at == span.len {
-            self.body.tail.checkpoint = Some(Checkpoint {
-                start: span.start,
-                from: span.from,
-                offset: span.len,
-                state: *state,
-                token_count: self.body.tail.tokens.len(),
-            });
-            return;
-        }
-        if split_at - span.base_offset < CHECKPOINT_STRIDE {
-            return;
-        }
-        self.body.tail.tokens.truncate(span.base_tokens);
-        let mut cp_state = span.base_state;
-        let cp_text = self
-            .body
-            .text
-            .get(span.start + span.base_offset..span.start + split_at)
-            .unwrap_or_default();
-        let cp_report = self
-            .highlighter
-            .line(cp_text, &mut cp_state, &mut self.body.tail.tokens);
-        shift_ends(
-            &mut self.body.tail.tokens,
-            span.base_tokens,
-            span.base_offset,
-        );
-        let cp_tokens = self.body.tail.tokens.len();
-        if cp_report.is_complete() {
-            self.body.tail.checkpoint = Some(Checkpoint {
-                start: span.start,
-                from: span.from,
-                offset: split_at,
-                state: cp_state,
-                token_count: cp_tokens,
-            });
-        }
-        let mut tail_state = cp_state;
-        let rem_text = self
-            .body
-            .text
-            .get(span.start + split_at..span.start + span.len)
-            .unwrap_or_default();
-        let rem_report =
-            self.highlighter
-                .line(rem_text, &mut tail_state, &mut self.body.tail.tokens);
-        shift_ends(&mut self.body.tail.tokens, cp_tokens, split_at);
-        #[cfg(feature = "_test-counts")]
-        {
-            self.body.counts.tail_bytes += cp_text.len() + rem_text.len();
-        }
-        *state = tail_state;
-        report.merge(cp_report);
-        report.merge(rem_report);
     }
 }
 

@@ -1,19 +1,20 @@
 //! Mode-specific walk methods for [`Walk`]: cross-grammar includes, begin
 //! opening order, and `SplitsExpandedWords`.
 
-use std::collections::HashSet;
-use std::{mem, ptr};
+use std::{collections::HashSet, mem, ptr};
 
 use nishiki_textmate::__internal::compile::{
     RuleId, UnlinkedCapture, UnlinkedGrammar, UnlinkedRule,
 };
 
-use super::super::error::GenerateError;
-use super::super::tables::{
-    Act, CaptureLists, EmptyRules, External, HandCapture, Identity, IncludedGrammar,
+use super::{
+    ContentSlot, Scope, Walk, csharp_split,
+    text::{CloseSpec, capture_scopes, close_spec, entry, pascal},
 };
-use super::text::{CloseSpec, capture_scopes, close_spec, entry, pascal};
-use super::{ContentSlot, Scope, Walk, csharp_split};
+use crate::unstable::codegen::{
+    error::GenerateError,
+    tables::{Act, CaptureLists, EmptyRules, External, HandCapture, Identity, IncludedGrammar},
+};
 
 /// Inputs for opening a begin rule via [`Walk::open_begin`].
 pub(super) struct BeginOpen<'a, 'b> {
@@ -97,75 +98,80 @@ impl<'a> Walk<'a> {
         let (scope, opt_key) = include
             .split_once('#')
             .map_or((include, None), |(s, k)| (s, Some(k)));
-        if include == "$base" {
-            self.saw_base = true;
-            let enter_slot = self.language.base_slots
-                && self
-                    .trace
-                    .as_ref()
-                    .is_some_and(|trace| trace.base_depth == 0);
-            if let Some(trace) = self.trace.as_mut() {
-                if enter_slot {
-                    trace.saw_base = true;
-                    trace.base_patterns.push(usize::MAX);
+        match (include, scope) {
+            ("$base", _) => {
+                self.saw_base = true;
+                let enter_slot = self.language.base_slots
+                    && self
+                        .trace
+                        .as_ref()
+                        .is_some_and(|trace| trace.base_depth == 0);
+                if let Some(trace) = self.trace.as_mut() {
+                    if enter_slot {
+                        trace.saw_base = true;
+                        trace.base_patterns.push(usize::MAX);
+                    }
+                    trace.base_depth += 1;
                 }
-                trace.base_depth += 1;
-            }
-            let own = self.own;
-            let inc = IncludedGrammar {
-                scope: "",
-                grammar: "",
-                prefix: "",
-                capture_lists: None,
-                capture_names: None,
-            };
-            let patterns = self.in_grammar(inc, own, |walk| walk.walk_top_level(own));
-            if let Some(trace) = self.trace.as_mut() {
-                trace.base_depth -= 1;
-            }
-            return Ok(Some(patterns?));
-        }
-        if scope == self.own.scope {
-            let own = self.own;
-            if ptr::eq(self.grammar, own) {
-                let patterns = match opt_key {
-                    Some(key) => self.key(key)?,
-                    None => self.walk_top_level(own)?,
+                let own = self.own;
+                let inc = IncludedGrammar {
+                    scope: "",
+                    grammar: "",
+                    prefix: "",
+                    capture_lists: None,
+                    capture_names: None,
                 };
-                return Ok(Some(patterns));
+                let patterns = self.in_grammar(inc, own, |walk| walk.walk_top_level(own));
+                if let Some(trace) = self.trace.as_mut() {
+                    trace.base_depth -= 1;
+                }
+                Ok(Some(patterns?))
             }
-            let inc = IncludedGrammar {
-                scope: "",
-                grammar: "",
-                prefix: "",
-                capture_lists: None,
-                capture_names: None,
-            };
-            let patterns = self.in_grammar(inc, own, |walk| match opt_key {
-                Some(key) => walk.key(key),
-                None => walk.walk_top_level(own),
-            })?;
-            return Ok(Some(patterns));
+            (_, s) if s == self.own.scope => {
+                let own = self.own;
+                if ptr::eq(self.grammar, own) {
+                    let patterns = match opt_key {
+                        Some(key) => self.key(key)?,
+                        None => self.walk_top_level(own)?,
+                    };
+                    Ok(Some(patterns))
+                } else {
+                    let inc = IncludedGrammar {
+                        scope: "",
+                        grammar: "",
+                        prefix: "",
+                        capture_lists: None,
+                        capture_names: None,
+                    };
+                    let patterns = self.in_grammar(inc, own, |walk| match opt_key {
+                        Some(key) => walk.key(key),
+                        None => walk.walk_top_level(own),
+                    })?;
+                    Ok(Some(patterns))
+                }
+            }
+            _ => {
+                let Some(&inc) = self
+                    .language
+                    .included_grammars
+                    .iter()
+                    .find(|inc| inc.scope == scope)
+                else {
+                    return Ok(None);
+                };
+                let target = self
+                    .other(inc.grammar)
+                    .ok_or_else(|| GenerateError::Include {
+                        rule: context.to_owned(),
+                        include: include.to_owned(),
+                    })?;
+                let patterns = self.in_grammar(inc, target, |walk| match opt_key {
+                    Some(key) => walk.key(key),
+                    None => walk.walk_top_level(target),
+                })?;
+                Ok(Some(patterns))
+            }
         }
-        let Some(&inc) = self
-            .language
-            .included_grammars
-            .iter()
-            .find(|inc| inc.scope == scope)
-        else {
-            return Ok(None);
-        };
-        let Some(target) = self.other(inc.grammar) else {
-            return Err(GenerateError::Include {
-                rule: context.to_owned(),
-                include: include.to_owned(),
-            });
-        };
-        let patterns = self.in_grammar(inc, target, |walk| match opt_key {
-            Some(key) => walk.key(key),
-            None => walk.walk_top_level(target),
-        })?;
-        Ok(Some(patterns))
     }
 
     /// Walks the top-level pattern list of `grammar` unless it is already being
@@ -511,12 +517,13 @@ impl<'a> Walk<'a> {
         rule: RuleId,
         seen: &mut HashSet<(usize, RuleId)>,
     ) -> bool {
-        let Some(obj) = grammar.rules.get(rule) else {
+        let Some(obj) = grammar
+            .rules
+            .get(rule)
+            .filter(|obj| obj.matched.is_none() && !obj.patterns.is_empty())
+        else {
             return false;
         };
-        if obj.matched.is_some() || obj.patterns.is_empty() {
-            return false;
-        }
         let grammar_addr = ptr::from_ref(grammar).addr();
         let guard = (grammar_addr, rule);
         if !seen.insert(guard) {
@@ -528,24 +535,25 @@ impl<'a> Walk<'a> {
             .map(|(_, repo, _)| ptr::from_ref(*repo).addr())
             .collect();
         let cache_key = (grammar_addr, rule, repo_addrs);
-        if let Some(&cached) = self.lost_cache.get(&cache_key) {
-            seen.remove(&guard);
-            return cached;
-        }
-        let kept = if let Some(repository) = &obj.repository {
-            let mut next = repos.to_vec();
-            next.push((grammar, repository, String::new()));
-            obj.patterns
-                .iter()
-                .any(|&child| !self.lost_entry(grammar, &next, child, seen))
+        let lost = if let Some(&cached) = self.lost_cache.get(&cache_key) {
+            cached
         } else {
-            obj.patterns
-                .iter()
-                .any(|&child| !self.lost_entry(grammar, repos, child, seen))
+            let kept = if let Some(repository) = &obj.repository {
+                let mut next = repos.to_vec();
+                next.push((grammar, repository, String::new()));
+                obj.patterns
+                    .iter()
+                    .any(|&child| !self.lost_entry(grammar, &next, child, seen))
+            } else {
+                obj.patterns
+                    .iter()
+                    .any(|&child| !self.lost_entry(grammar, repos, child, seen))
+            };
+            let lost = !kept;
+            self.lost_cache.insert(cache_key, lost);
+            lost
         };
         seen.remove(&guard);
-        let lost = !kept;
-        self.lost_cache.insert(cache_key, lost);
         lost
     }
 
@@ -560,39 +568,45 @@ impl<'a> Walk<'a> {
         let Some(obj) = grammar.rules.get(rule) else {
             return false;
         };
-        let Some(include) = obj.include.as_deref() else {
-            return self.lost_rule(grammar, repos, rule, seen);
-        };
-        if include == "$self" || include == "$base" || include == grammar.scope {
-            return false;
+        match obj.include.as_deref() {
+            None => self.lost_rule(grammar, repos, rule, seen),
+            Some(include)
+                if include == "$self" || include == "$base" || include == grammar.scope =>
+            {
+                false
+            }
+            Some(include) => {
+                if let Some(key) = include.strip_prefix('#') {
+                    let target = repos
+                        .iter()
+                        .rev()
+                        .filter(|(holder, _, _)| ptr::eq(*holder, grammar))
+                        .find_map(|(_, repo, _)| entry(repo, key))
+                        .or_else(|| entry(&grammar.repository, key));
+                    target.is_none_or(|target| self.lost_rule(grammar, repos, target, seen))
+                } else {
+                    let (scope, opt_key) = include
+                        .split_once('#')
+                        .map_or((include, None), |(s, k)| (s, Some(k)));
+                    let target_grammar = if scope == self.own.scope {
+                        Some(self.own)
+                    } else {
+                        self.language
+                            .included_grammars
+                            .iter()
+                            .find(|inc| inc.scope == scope)
+                            .and_then(|inc| self.other(inc.grammar))
+                    };
+                    if let Some(target_g) = target_grammar {
+                        opt_key.is_some_and(|key| {
+                            entry(&target_g.repository, key)
+                                .is_none_or(|target| self.lost_rule(target_g, &[], target, seen))
+                        })
+                    } else {
+                        !matches!(self.external(include), Some(External::Embeds))
+                    }
+                }
+            }
         }
-        if let Some(key) = include.strip_prefix('#') {
-            let target = repos
-                .iter()
-                .rev()
-                .filter(|(holder, _, _)| ptr::eq(*holder, grammar))
-                .find_map(|(_, repo, _)| entry(repo, key))
-                .or_else(|| entry(&grammar.repository, key));
-            return target.is_none_or(|target| self.lost_rule(grammar, repos, target, seen));
-        }
-        let (scope, opt_key) = include
-            .split_once('#')
-            .map_or((include, None), |(s, k)| (s, Some(k)));
-        let target_grammar = if scope == self.own.scope {
-            Some(self.own)
-        } else {
-            self.language
-                .included_grammars
-                .iter()
-                .find(|inc| inc.scope == scope)
-                .and_then(|inc| self.other(inc.grammar))
-        };
-        if let Some(target_g) = target_grammar {
-            return opt_key.is_some_and(|key| {
-                entry(&target_g.repository, key)
-                    .is_none_or(|target| self.lost_rule(target_g, &[], target, seen))
-            });
-        }
-        !matches!(self.external(include), Some(External::Embeds))
     }
 }

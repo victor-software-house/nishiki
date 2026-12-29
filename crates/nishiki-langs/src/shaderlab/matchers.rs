@@ -16,12 +16,12 @@
 //! that list it.
 //! `(?i)` compares words through [`case_fold`].
 
-use super::engine::{Lexer, Word};
-use super::grammar::Pattern;
-use super::words;
-use super::words::WORDS;
-use crate::rules::Chars;
-use crate::{bytes, case_fold};
+use super::{
+    engine::{Lexer, Word},
+    grammar::Pattern,
+    words::{self, WORDS},
+};
+use crate::{bytes, case_fold, rules::Chars};
 
 /// Whether `b` is an ASCII `\w` character.
 fn is_word(b: u8) -> bool {
@@ -137,21 +137,21 @@ impl Lexer<'_> {
     /// last digit and the `.`, so `1. ` matches `1`.
     /// Giving back an integer digit leaves a digit before a digit.
     fn number(&self, p: usize) -> Option<usize> {
-        if !self.boundary(p) {
-            return None;
-        }
-        let dot = self.skip(p, |b| b.is_ascii_digit());
-        if dot == p {
-            return None;
-        }
+        let dot = self
+            .boundary(p)
+            .then(|| self.skip(p, |b| b.is_ascii_digit()))
+            .filter(|&dot| dot > p)?;
         if self.at(dot) != b'.' {
             return self.boundary(dot).then_some(dot);
         }
         let digits = self.skip(dot + 1, |b| b.is_ascii_digit());
-        if self.boundary(digits) {
-            return Some(digits);
-        }
-        Some(if digits > dot + 1 { dot + 1 } else { dot })
+        Some(if self.boundary(digits) {
+            digits
+        } else if digits > dot + 1 {
+            dot + 1
+        } else {
+            dot
+        })
     }
 
     /// `\[([A-Z_a-z][0-9A-Z_a-z]*)](?!\s*[A-Z_a-z][0-9A-Z_a-z]*\s*\(")`: a

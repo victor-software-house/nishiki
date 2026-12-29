@@ -2,8 +2,10 @@
 
 use nishiki_core::__internal::arena::{Arena, ROOT};
 use nishiki_langs::__internal::TABLES;
-use nishiki_textmate::__internal::table::Grammar;
-use nishiki_textmate::__internal::tokenizer::{self, Scratch, Text};
+use nishiki_textmate::__internal::{
+    table::Grammar,
+    tokenizer::{self, Scratch, Text},
+};
 
 use crate::{Limit, Limits, LineReport};
 

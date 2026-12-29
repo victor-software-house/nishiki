@@ -2,14 +2,17 @@
 
 use memchr::{memchr, memchr2};
 
-use super::super::state::Injection;
 use super::{Blade, BladeRule, directives};
-use crate::arena::Arena;
 #[cfg(feature = "lang-blade")]
 use crate::blade;
-use crate::language::{Context, Halt, Halts, Line, Stopped};
-use crate::limits::Finished;
-use crate::{classes, space};
+use crate::{
+    arena::Arena,
+    classes,
+    html::state::Injection,
+    language::{Context, Halt, Halts, Line, Stopped},
+    limits::Finished,
+    space,
+};
 
 /// The first of the injection's patterns that matches at `p` of `s`, with
 /// where its match ends.
@@ -38,18 +41,16 @@ fn echo(s: &[u8], p: usize) -> Option<(Blade, usize)> {
     let rest = s.get(p..).unwrap_or_default();
     let before = p.checked_sub(1).and_then(|at| s.get(at)).copied();
     if rest.starts_with(b"{{--") {
-        return Some((Blade::Comment, p + 4));
+        Some((Blade::Comment, p + 4))
+    } else if rest.starts_with(b"{{{") && before != Some(b'@') {
+        Some((Blade::EchoTriple, p + 3))
+    } else if rest.starts_with(b"{{") && !matches!(before, Some(b'@' | b'{')) {
+        Some((Blade::Echo, p + 2))
+    } else if rest.starts_with(b"{!!") && before != Some(b'@') {
+        Some((Blade::EchoRaw, p + 3))
+    } else {
+        None
     }
-    if rest.starts_with(b"{{{") && before != Some(b'@') {
-        return Some((Blade::EchoTriple, p + 3));
-    }
-    if rest.starts_with(b"{{") && !matches!(before, Some(b'@' | b'{')) {
-        return Some((Blade::Echo, p + 2));
-    }
-    if rest.starts_with(b"{!!") && before != Some(b'@') {
-        return Some((Blade::EchoRaw, p + 3));
-    }
-    None
 }
 
 /// Pattern 15 at a `:`.
@@ -178,7 +179,7 @@ pub(super) fn args_text_end(s: &[u8], p: usize, end: usize) -> Option<usize> {
 
 /// The first of Blade's own rules that matches at `p` of `s`.
 /// The rules are the injection's patterns without the PHP tags, as a Blade
-/// heredoc includes them (see [`super::super::state::ROOT_BLADE_HEREDOC`]).
+/// heredoc includes them (see [`crate::html::state::ROOT_BLADE_HEREDOC`]).
 pub(in crate::html) fn rules_at(s: &[u8], p: usize) -> Option<(Blade, usize)> {
     at(s, p)
         .filter(|&(blade, _)| !matches!(blade, Blade::PhpWrap | Blade::PhpBlock | Blade::PhpLine))

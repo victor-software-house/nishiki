@@ -2,9 +2,7 @@
 //! `@namespace` and `@keyframes`, and the operators of the flow-control
 //! rules.
 
-use super::super::engine::Lexer;
-use crate::classes;
-use crate::rules::Chars;
+use crate::{classes, rules::Chars, scss::engine::Lexer};
 
 /// What follows an at-rule's keyword in its expression.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -115,17 +113,11 @@ impl Lexer<'_> {
 
     /// `^\s*((@)page)(?=[:\s])\s*([-:\w]*)`.
     pub(super) fn at_rule_page_at0(&mut self, p: usize) -> Option<usize> {
-        if p != 0 {
-            return None;
-        }
-        let at = self.spaces(p);
-        if self.at(at) != b'@' {
-            return None;
-        }
-        let end = self.lit(at + 1, b"page")?;
-        if self.at(end) != b':' && self.space_at(end) == 0 {
-            return None;
-        }
+        let at = (p == 0).then(|| self.spaces(p))?;
+        let end = (self.at(at) == b'@')
+            .then(|| self.lit(at + 1, b"page"))
+            .flatten()
+            .filter(|&end| self.at(end) == b':' || self.space_at(end) > 0)?;
         let name = self.spaces(end);
         let mut stop = name;
         loop {

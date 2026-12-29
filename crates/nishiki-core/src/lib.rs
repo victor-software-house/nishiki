@@ -133,7 +133,7 @@ pub mod __internal {
     }
     pub mod theme {
         pub use crate::theme::{
-            BakeError, BakedTheme, STATIC_THEME_ID_BIT, StaticTheme, StringPool,
+            BakeError, BakedTheme, STATIC_THEME_ID_BIT, StaticTheme, StringPool, from_static,
         };
         use crate::{FontStyle, Style, Theme};
 
@@ -143,14 +143,6 @@ pub mod __internal {
         #[must_use]
         pub const fn font_style_from_bits(bits: u8) -> FontStyle {
             FontStyle::from_raw_bits(bits)
-        }
-
-        /// Wraps a pre-baked [`StaticTheme`] into a [`Theme`] with zero heap
-        /// allocation.
-        #[inline]
-        #[must_use]
-        pub const fn from_static(baked: &'static StaticTheme) -> Theme {
-            Theme::from_static(baked)
         }
 
         /// Serializes an owned [`Theme`] into packed static tables for

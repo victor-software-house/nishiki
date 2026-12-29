@@ -14,9 +14,7 @@
 
 use std::iter;
 
-use super::error::GenerateError;
-use super::flatten::csharp_split;
-use super::tables::Split;
+use super::{error::GenerateError, flatten::csharp_split, tables::Split};
 
 /// One pattern of a split: its expression and the word it is named by.
 pub(super) struct Variant {
@@ -68,10 +66,7 @@ pub(super) fn alternatives<'n>(
     split: Split,
     id: &str,
 ) -> Result<Option<Vec<Variant>>, GenerateError> {
-    if split == Split::None {
-        return Ok(None);
-    }
-    if split == Split::SharedEnd && end.is_none() {
+    if split == Split::None || (split == Split::SharedEnd && end.is_none()) {
         return Ok(None);
     }
     let refused = || GenerateError::Split {
@@ -87,11 +82,11 @@ pub(super) fn alternatives<'n>(
         _ => return Err(refused()),
     };
     let (start, close) = group(regex, number).ok_or_else(refused)?;
-    let words = &regex[start + 1..close];
+    let words = regex.get(start + 1..close).ok_or_else(refused)?;
     if split == Split::SharedEnd {
         let expanded = csharp_split::expand_words(words).ok_or_else(refused)?;
         let shared_end = format!("{id}End");
-        return Ok(Some(
+        Ok(Some(
             expanded
                 .into_iter()
                 .map(|w| Variant {
@@ -102,42 +97,38 @@ pub(super) fn alternatives<'n>(
                     shared_end_id: Some(shared_end.clone()),
                 })
                 .collect(),
-        ));
+        ))
+    } else {
+        let inner_capture = group(regex, number + 1).is_some_and(|(open, _)| open < close);
+        let drops_conflict = split == Split::DropsGroup
+            && (group(regex, number + 1).is_some() || end.is_some_and(|end| repeats(end, number)));
+        if words.starts_with('?') || has_inline_flags(words) || inner_capture || drops_conflict {
+            return Err(refused());
+        }
+        let before = regex.get(..start).ok_or_else(refused)?;
+        let after = regex.get(close + 1..).ok_or_else(refused)?;
+        Ok(Some(
+            top_level(words)
+                .into_iter()
+                .map(|alternative| {
+                    let w = word(alternative);
+                    let head = alternative.split('(').next().unwrap_or(alternative);
+                    let sub_text = if head.is_empty() { w.clone() } else { head.to_owned() };
+                    Variant {
+                        regex: if matches!(split, Split::KeepsGroup) {
+                            format!("{before}({alternative}){after}")
+                        } else {
+                            format!("{before}{alternative}{after}")
+                        },
+                        word: w,
+                        scope_sub: Some((number, sub_text)),
+                        capture_remap: None,
+                        shared_end_id: None,
+                    }
+                })
+                .collect(),
+        ))
     }
-    if words.starts_with('?') || has_inline_flags(words) {
-        return Err(refused());
-    }
-    let inner_capture = group(regex, number + 1).is_some_and(|(open, _)| open < close);
-    if inner_capture {
-        return Err(refused());
-    }
-    if split == Split::DropsGroup
-        && (group(regex, number + 1).is_some() || end.is_some_and(|end| repeats(end, number)))
-    {
-        return Err(refused());
-    }
-    let (before, after) = (&regex[..start], &regex[close + 1..]);
-    Ok(Some(
-        top_level(words)
-            .into_iter()
-            .map(|alternative| {
-                let w = word(alternative);
-                let head = alternative.split('(').next().unwrap_or(alternative);
-                let sub_text = if head.is_empty() { w.clone() } else { head.to_owned() };
-                Variant {
-                    regex: match split {
-                        Split::None | Split::SharedEnd => unreachable!("handled above"),
-                        Split::KeepsGroup => format!("{before}({alternative}){after}"),
-                        Split::DropsGroup => format!("{before}{alternative}{after}"),
-                    },
-                    word: w,
-                    scope_sub: Some((number, sub_text)),
-                    capture_remap: None,
-                    shared_end_id: None,
-                }
-            })
-            .collect(),
-    ))
 }
 
 /// The expression of each pattern that a match `regex` becomes when only
@@ -182,46 +173,60 @@ pub(super) fn optional_alternatives<'n>(
         [number] => number,
         _ => return Err(refused()),
     };
-    if has_numbered_backref(regex) {
-        return Err(refused());
-    }
+    (!has_numbered_backref(regex))
+        .then_some(())
+        .ok_or_else(refused)?;
     let (start, named_close) = group(regex, number).ok_or_else(refused)?;
-    if regex[named_close + 1..].starts_with(['?', '*', '{']) {
-        return Err(refused());
-    }
+    (!regex
+        .get(named_close + 1..)
+        .is_some_and(|rest| rest.starts_with(['?', '*', '{'])))
+    .then_some(())
+    .ok_or_else(refused)?;
     let (open, close) = spans(regex)
         .into_iter()
         .filter(|&(open, close)| {
             open < start
                 && start < close
-                && regex[open..].starts_with("(?:")
-                && regex[close + 1..].starts_with('?')
+                && regex
+                    .get(open..)
+                    .is_some_and(|rest| rest.starts_with("(?:"))
+                && regex
+                    .get(close + 1..)
+                    .is_some_and(|rest| rest.starts_with('?'))
         })
         .max_by_key(|&(open, _)| open)
         .ok_or_else(refused)?;
-    if regex[close + 2..].starts_with(['?', '+']) {
-        return Err(refused());
-    }
+    (!regex
+        .get(close + 2..)
+        .is_some_and(|rest| rest.starts_with(['?', '+'])))
+    .then_some(())
+    .ok_or_else(refused)?;
     let between = spans(regex)
         .into_iter()
         .filter(|&(inner, end)| open < inner && inner < start && start < end);
     for (inner, end) in between {
-        if top_level(&regex[inner + 1..end]).len() > 1
-            || regex[end + 1..].starts_with(['?', '*', '{'])
-            || regex[inner..].starts_with("(?!")
-            || regex[inner..].starts_with("(?<!")
+        let inner_body = regex.get(inner + 1..end).ok_or_else(refused)?;
+        let inner_rest = regex.get(inner..).unwrap_or_default();
+        if top_level(inner_body).len() > 1
+            || regex
+                .get(end + 1..)
+                .is_some_and(|rest| rest.starts_with(['?', '*', '{']))
+            || inner_rest.starts_with("(?!")
+            || inner_rest.starts_with("(?<!")
         {
             return Err(refused());
         }
     }
-    let (before, after) = (&regex[..open], &regex[close + 2..]);
+    let before = regex.get(..open).ok_or_else(refused)?;
+    let inside = regex.get(open + 3..close).ok_or_else(refused)?;
+    let after = regex.get(close + 2..).ok_or_else(refused)?;
     let before_groups = count_captures(before);
-    let inside_groups = count_captures(&regex[open + 3..close]);
+    let inside_groups = count_captures(inside);
     let after_groups = count_captures(after);
     let after_start = before_groups + inside_groups + 1;
     let mut next_group = before_groups + 1;
     let mut out = Vec::new();
-    for alternative in top_level(&regex[open + 3..close]) {
+    for alternative in top_level(inside) {
         let alt_count = count_captures(alternative);
         let remap = build_split_remap(
             before_groups,
@@ -336,7 +341,10 @@ pub(super) fn substitute_scope(scope: &str, group: usize, text: &str) -> String 
             out.push_str(text);
             i += tbytes.len();
         } else {
-            let ch = after_braced[i..].chars().next().unwrap_or('\0');
+            let ch = after_braced
+                .get(i..)
+                .and_then(|rest| rest.chars().next())
+                .unwrap_or('\0');
             out.push(ch);
             i += ch.len_utf8();
         }
@@ -385,14 +393,14 @@ fn top_level(body: &str) -> Vec<&str> {
             b'(' => depth += 1,
             b')' => depth = depth.saturating_sub(1),
             b'|' if depth == 0 => {
-                out.push(&body[from..index]);
+                out.push(body.get(from..index).unwrap_or_default());
                 from = index + 1;
             }
             _ => {}
         }
         index += 1;
     }
-    out.push(&body[from..]);
+    out.push(body.get(from..).unwrap_or_default());
     out
 }
 
@@ -440,9 +448,9 @@ fn word(alternative: &str) -> String {
 /// `\\` before digits repeats the group they number.
 fn repeats(end: &str, number: usize) -> bool {
     end.match_indices('\\').any(|(at, _)| {
-        let rest = &end[at + 1..];
+        let rest = end.get(at + 1..).unwrap_or_default();
         let digits = rest.bytes().take_while(u8::is_ascii_digit).count();
-        rest[..digits].parse() == Ok(number)
+        rest.get(..digits).unwrap_or_default().parse() == Ok(number)
     })
 }
 
@@ -453,10 +461,13 @@ fn repeats(end: &str, number: usize) -> bool {
 /// So does `$0`, the whole match, which no group holds.
 pub(super) fn references(name: &str) -> impl Iterator<Item = usize> + '_ {
     name.match_indices('$').filter_map(|(at, _)| {
-        let rest = &name[at + 1..];
+        let rest = name.get(at + 1..)?;
         let rest = rest.strip_prefix('{').unwrap_or(rest);
         let digits = rest.bytes().take_while(u8::is_ascii_digit).count();
-        rest[..digits].parse().ok().filter(|&number| number > 0)
+        rest.get(..digits)?
+            .parse()
+            .ok()
+            .filter(|&number| number > 0)
     })
 }
 

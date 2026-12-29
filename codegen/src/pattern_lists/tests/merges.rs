@@ -1,8 +1,10 @@
 //! Matches of plain words merged into one.
 
 use indoc::indoc;
-use nishiki::unstable::codegen::GenerateError;
-use nishiki::unstable::codegen::tables::{MergedWords, RuleTables};
+use nishiki::unstable::codegen::{
+    GenerateError,
+    tables::{MergedWords, RuleTables},
+};
 
 use super::{Failure, PLAIN, tables, tried};
 

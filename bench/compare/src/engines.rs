@@ -12,19 +12,21 @@ use std::hint::black_box;
 use nishiki::{Highlighter, Language, State, Theme};
 use nishiki_bench::github_dark_json;
 use serde_json::Value;
-use syntect::easy::HighlightLines;
-use syntect::highlighting::{
-    Color as SynColor, ScopeSelectors, StyleModifier, Theme as SynTheme, ThemeItem, ThemeSettings,
+use syntect::{
+    easy::HighlightLines,
+    highlighting::{
+        Color as SynColor, ScopeSelectors, StyleModifier, Theme as SynTheme, ThemeItem,
+        ThemeSettings,
+    },
+    parsing::SyntaxSet,
+    util::LinesWithEndings,
 };
-use syntect::parsing::SyntaxSet;
-use syntect::util::LinesWithEndings;
 use tree_sitter_highlight::{HighlightConfiguration, HighlightEvent, Highlighter as TsHighlighter};
 use two_face::syntax;
 
-use crate::ferriki::Ferriki;
 #[cfg(feature = "giallo")]
 use crate::giallo::Giallo;
-use crate::irosashi::Irosashi;
+use crate::{ferriki::Ferriki, irosashi::Irosashi};
 
 /// A document's colours: for each line, each span's byte end within the
 /// line and its foreground, as lowercase `#rrggbb`.

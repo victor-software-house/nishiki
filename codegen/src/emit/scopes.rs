@@ -1,11 +1,12 @@
 //! Scope identifier derivation, collection, and `scopes![...]` formatting for
 //! [`super`].
 
-use std::collections::{HashMap, HashSet};
-use std::fmt::Write as _;
+use std::{
+    collections::{HashMap, HashSet},
+    fmt::Write as _,
+};
 
-use nishiki::unstable::codegen::GenerateError;
-use nishiki::unstable::codegen::tables::Tables;
+use nishiki::unstable::codegen::{GenerateError, tables::Tables};
 
 use super::{EmitSpec, NestedCaptures, ScopeFormat, ScopeNaming, is_gated_pattern};
 use crate::format::{Segment, push_scope_segment, scope_ident_parts};

@@ -7,10 +7,12 @@ mod captures;
 mod elements;
 mod vue;
 
-use super::engine::{Lexer, Part};
-use super::scope::S;
-use super::state::{
-    AttributeRule, Category, ElementClass, Flavor, Rule, TagClass, TagRule, carried_bits, name,
+use super::{
+    engine::{Lexer, Part},
+    scope::S,
+    state::{
+        AttributeRule, Category, ElementClass, Flavor, Rule, TagClass, TagRule, carried_bits, name,
+    },
 };
 
 impl Lexer<'_> {

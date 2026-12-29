@@ -1,9 +1,13 @@
 //! Matchers for Swift operators, effect specifiers, and conditional heads.
 
-use super::super::names::{Dots, is_op_continue, is_op_head};
-use crate::classes::is_space;
-use crate::rules::Chars;
-use crate::swift::engine::Lexer;
+use crate::{
+    classes::is_space,
+    rules::Chars,
+    swift::{
+        engine::Lexer,
+        matchers::names::{Dots, is_op_continue, is_op_head},
+    },
+};
 
 /// Which operator the six operator patterns match, by the spacing around it.
 #[derive(Clone, Copy, Debug)]
@@ -109,17 +113,17 @@ impl Lexer<'_> {
 
     /// `\b(is\b|as([!?]\B|\b))`, for `OperatorsAt0`.
     pub(in crate::swift) fn rx_operators_at_0(&self, p: usize) -> Option<usize> {
-        if !self.boundary(p) {
-            return None;
-        }
+        self.boundary(p).then_some(())?;
         if let Some(e) = self.keyword(p, b"is") {
-            return Some(e);
+            Some(e)
+        } else {
+            let e = self.lit(p, b"as")?;
+            if matches!(self.at(e), b'!' | b'?') && self.word_at(e + 1).is_none() {
+                Some(e + 1)
+            } else {
+                self.word_at(e).is_none().then_some(e)
+            }
         }
-        let e = self.lit(p, b"as")?;
-        if matches!(self.at(e), b'!' | b'?') && self.word_at(e + 1).is_none() {
-            return Some(e + 1);
-        }
-        self.word_at(e).is_none().then_some(e)
     }
 
     /// `(?=(?<oph>[-!%\&*+/<-?^|~¡-§©«¬®°±¶»¿×÷‖‗†-‧‰-‾⁁-⁓⁕-⁞←-⏿─-❵➔-⯿⸀-⹿、。〃

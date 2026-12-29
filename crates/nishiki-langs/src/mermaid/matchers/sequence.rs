@@ -6,9 +6,11 @@
 //! [`Lexer::sequence_actor`] and [`Lexer::spaces_then`] try every end in the
 //! order a backtracking matcher does, and hand each to the rest of the pattern.
 
-use super::super::engine::Lexer;
-use crate::classes::{is_space, is_word};
-use crate::rules::Chars;
+use crate::{
+    classes::{is_space, is_word},
+    mermaid::engine::Lexer,
+    rules::Chars,
+};
 
 /// What may follow a block's keyword.
 #[derive(Clone, Copy, Debug)]

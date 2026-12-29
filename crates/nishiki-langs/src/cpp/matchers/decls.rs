@@ -1,14 +1,20 @@
 //! Declarations: classes, structs, unions and enums, constructors and
 //! destructors, function pointers' ends and `#include`.
 
-use super::super::engine::Lexer;
-use super::super::few::Few;
-use super::super::limits::MAX_ENDS;
-use super::chars;
-use super::directives::QUALIFIER_SET;
-use super::gaps::{Gap, GapForm};
-use crate::cpp::matchers::{NEED_BRACKETS, NEED_PAREN};
-use crate::rules::Chars;
+use super::{
+    chars,
+    directives::QUALIFIER_SET,
+    gaps::{Gap, GapForm},
+};
+use crate::{
+    cpp::{
+        engine::Lexer,
+        few::Few,
+        limits::MAX_ENDS,
+        matchers::{NEED_BRACKETS, NEED_PAREN},
+    },
+    rules::Chars,
+};
 
 /// The specifiers a constructor or destructor may start with.
 const SPECIFIERS: &[&[u8]] = &[

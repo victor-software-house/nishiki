@@ -1,9 +1,11 @@
 //! Symbols, operators, names, labels, brackets and quasi-quotes.
 
-use super::super::engine::Lexer;
 use super::{is_name, is_op};
-use crate::classes::{is_digit, is_lower, is_symbol_or_punctuation, is_title, is_title_or_upper};
-use crate::rules::Chars;
+use crate::{
+    classes::{is_digit, is_lower, is_symbol_or_punctuation, is_title, is_title_or_upper},
+    haskell::engine::Lexer,
+    rules::Chars,
+};
 
 /// `[_\p{Ll}\p{Lu}\p{Lt}\d]`: a letter, digit or `_`.
 fn is_name_part(c: char) -> bool {
@@ -265,14 +267,12 @@ impl Lexer<'_> {
         if let Some(end) = self.quoted_end(at) {
             self.capture(1, p, at);
             self.capture(2, at, end);
-            return Some(end);
+            Some(end)
+        } else {
+            let end = Some(self.class_end(at, is_label_part)).filter(|&e| e > at)?;
+            self.capture(1, p, at);
+            Some(end)
         }
-        let end = self.class_end(at, is_label_part);
-        if end == at {
-            return None;
-        }
-        self.capture(1, p, at);
-        Some(end)
     }
 
     /// `\b(?<!')[\p{Lu}\p{Lt}]['_\p{Ll}\p{Lu}\p{Lt}\d]*\.`: a module qualifier.

@@ -1,7 +1,6 @@
 //! Pattern-matching strategy classifier (`How`) for C#'s generated tables.
 
-use std::collections::HashMap;
-use std::fmt::Write as _;
+use std::{collections::HashMap, fmt::Write as _};
 
 use nishiki::unstable::codegen::tables::Pattern;
 
@@ -75,22 +74,24 @@ fn join_u8(bytes: &[u8]) -> String {
 
 /// Classifies `regex` into `Lit`, `Group`, `Word`, `Assert`, or `Hand`.
 pub(super) fn how_of(regex: &str) -> How {
-    if let Some(bytes) = decode_literal(regex) {
-        return How::Lit(bytes);
-    }
-    if let Some(inner) = regex.strip_prefix('(').and_then(|r| r.strip_suffix(')'))
-        && let Some(bytes) = decode_literal(inner)
-    {
-        return How::Group(bytes);
-    }
-    if let Some(word) = parse_word_how(regex) {
-        return word;
-    }
-    let alts = split_alternatives(regex);
-    if let Some(atoms) = alts.iter().map(|a| parse_assert_atom(a)).collect() {
-        return How::Assert(atoms);
-    }
-    How::Hand
+    decode_literal(regex)
+        .map(How::Lit)
+        .or_else(|| {
+            regex
+                .strip_prefix('(')
+                .and_then(|r| r.strip_suffix(')'))
+                .and_then(decode_literal)
+                .map(How::Group)
+        })
+        .or_else(|| parse_word_how(regex))
+        .or_else(|| {
+            split_alternatives(regex)
+                .iter()
+                .map(|a| parse_assert_atom(a))
+                .collect::<Option<Vec<_>>>()
+                .map(How::Assert)
+        })
+        .unwrap_or(How::Hand)
 }
 
 /// Decodes a regex of plain literal characters and `\punct` escapes.

@@ -9,9 +9,7 @@
 //! one after another.
 //! A backslash with `\h{1,6}` stops at no end that this misses.
 
-use super::super::engine::Lexer;
-use crate::classes;
-use crate::rules::Chars;
+use crate::{classes, rules::Chars, scss::engine::Lexer};
 
 /// The sigil before a selector name.
 /// It decides the lookahead after the name.
@@ -192,13 +190,9 @@ impl Lexer<'_> {
             return true;
         }
         let spaces = self.spaces(k);
-        if spaces > k && spaces < self.lim() && self.at(spaces) != b':' {
-            return true;
-        }
-        if matches!(self.at(spaces), b',' | b'[' | b'{') {
-            return true;
-        }
-        self.at(k) == b':' && CUSTOM_PSEUDO.iter().any(|word| self.starts(k + 1, word))
+        (spaces > k && spaces < self.lim() && self.at(spaces) != b':')
+            || matches!(self.at(spaces), b',' | b'[' | b'{')
+            || (self.at(k) == b':' && CUSTOM_PSEUDO.iter().any(|word| self.starts(k + 1, word)))
     }
 
     /// `\b([0-9A-Za-z]+(-[0-9A-Za-z]+)+)(?=…)`.

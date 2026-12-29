@@ -1,10 +1,12 @@
 //! Function declarations and expressions, their parameters and return types.
 
-use super::bytes::{BLANK, Bytes, NAME_START, STRING_START};
-use super::declarations::Pattern;
-use super::lexer::Lexer;
-use super::scope::S;
-use super::state::Rule;
+use super::{
+    bytes::{BLANK, Bytes, NAME_START, STRING_START},
+    declarations::Pattern,
+    lexer::Lexer,
+    scope::S,
+    state::Rule,
+};
 
 impl<const D: u8> Lexer<'_, D> {
     /// `(async\s+)?(function)\b(?:\s*(\*))?(?:(?:\s+|(?<=\*))(ID))?\s*` at
@@ -277,19 +279,13 @@ impl<const D: u8> Lexer<'_, D> {
             rest = Some((j, j + 3));
             j = self.ws(j + 3);
         }
-        if matches!(self.prev_char(j), Some(':' | '=')) {
-            return None;
-        }
-        if !self.keyword_before(j) {
+        if matches!(self.prev_char(j), Some(':' | '=')) || !self.keyword_before(j) {
             return None;
         }
         let (name_end, this) = if let Some(e) = self.keyword_this(j) {
             (e, true)
         } else {
-            let e = self.ident(j)?;
-            if !self.keyword_after(e) {
-                return None;
-            }
+            let e = self.ident(j).filter(|&e| self.keyword_after(e))?;
             (e, false)
         };
         let mut k = self.ws(name_end);
@@ -325,11 +321,10 @@ impl<const D: u8> Lexer<'_, D> {
             (false, false) => &[S::VariableParameter],
         };
         self.capture(Rule::Top, j, name_end, scopes);
-        if let Some(at) = opt {
+        Some(opt.map_or(name_end, |at| {
             self.capture(Rule::Top, at, at + 1, &[S::KeywordOperatorOptional]);
-            return Some(at + 1);
-        }
-        Some(name_end)
+            at + 1
+        }))
     }
 
     fn keyword_this(&self, j: usize) -> Option<usize> {

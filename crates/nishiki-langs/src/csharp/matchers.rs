@@ -29,8 +29,10 @@ use strings::Literal;
 
 #[cfg(test)]
 use super::engine::CSharp;
-use super::engine::Lexer;
-use super::grammar::{Fn, How, Pattern};
+use super::{
+    engine::Lexer,
+    grammar::{Fn, How, Pattern},
+};
 use crate::rules::Chars;
 #[cfg(test)]
 use crate::rules::Grammar;

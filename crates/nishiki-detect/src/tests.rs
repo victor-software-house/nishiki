@@ -1,12 +1,14 @@
 use indoc::indoc;
 use rstest::rstest;
 
-use crate::content::skip_leading_comments;
-use crate::filename::{self, COMPOUND_EXTENSIONS, CURATED_EXTENSIONS, EXACT_FILENAMES};
-use crate::lookup::{EXTRA_ALIASES, canonical_id};
-use crate::shebang::INTERPRETERS;
-use crate::shiki_table::{ALIASES, COMPOUND_FILE_TYPES, FILE_TYPES, LANGUAGES, PATH_SUFFIXES};
-use crate::{DetectionSource, Detector};
+use crate::{
+    DetectionSource, Detector,
+    content::skip_leading_comments,
+    filename::{self, COMPOUND_EXTENSIONS, CURATED_EXTENSIONS, EXACT_FILENAMES},
+    lookup::{EXTRA_ALIASES, canonical_id},
+    shebang::INTERPRETERS,
+    shiki_table::{ALIASES, COMPOUND_FILE_TYPES, FILE_TYPES, LANGUAGES, PATH_SUFFIXES},
+};
 
 fn assert_strictly_sorted(name: &str, table: &[(&str, &str)]) {
     let unsorted = table.windows(2).find(|pair| pair[0].0 >= pair[1].0);

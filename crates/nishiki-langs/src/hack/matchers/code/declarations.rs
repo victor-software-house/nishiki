@@ -1,9 +1,13 @@
 //! Declarations, statements, functions, closures, parameters and keywords.
 
-use super::super::super::engine::Lexer;
-use super::super::{is_ident, is_iletter, is_iname, is_iname_start, is_name};
 use super::Module;
-use crate::rules::Chars;
+use crate::{
+    hack::{
+        engine::Lexer,
+        matchers::{is_ident, is_iletter, is_iname, is_iname_start, is_name},
+    },
+    rules::Chars,
+};
 
 /// The modifiers before a function's name.
 const FUNCTION_MODIFIERS: [&[u8]; 8] = [
@@ -147,10 +151,7 @@ impl Lexer<'_> {
         let group = match module {
             Module::New => {
                 let end = self.lit(at, b"new")?;
-                let next = self.space_end(end);
-                if next == end {
-                    return None;
-                }
+                let next = Some(self.space_end(end)).filter(|&n| n > end)?;
                 self.capture(1, at, end);
                 at = next;
                 2
@@ -158,20 +159,16 @@ impl Lexer<'_> {
             Module::Plain => 1,
         };
         let keyword = self.lit(at, b"module")?;
-        let name = self.space_end(keyword);
-        if name == keyword {
-            return None;
-        }
+        let name = Some(self.space_end(keyword)).filter(|&n| n > keyword)?;
         let mut end = self.skip(name, |b| b == b'.' || is_ident(b));
         while end > name && !self.boundary(end) {
             end -= 1;
         }
-        if end == name {
-            return None;
-        }
-        self.capture(group, at, keyword);
-        self.capture(group + 1, name, end);
-        Some(end)
+        (end > name).then(|| {
+            self.capture(group, at, keyword);
+            self.capture(group + 1, name, end);
+            end
+        })
     }
 
     /// `(?i)^\s*((?:(?:final|abstract|public|internal)\s+)*)(class)\

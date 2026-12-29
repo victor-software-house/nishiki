@@ -8,8 +8,10 @@
 //! Digit groups are lexed again for their `'` separators.
 
 use super::engine::ObjcMemory;
-use crate::rules::{Chars, Grammar, Lexer};
-use crate::{bytes, classes};
+use crate::{
+    bytes, classes,
+    rules::{Chars, Grammar, Lexer},
+};
 
 /// The suffixes an integer pattern takes: the grammar's alternation, spelled
 /// out.
@@ -360,15 +362,14 @@ where
 
     /// `\G(0[Bb])([01]…)(suffix(?!\w))?`, to the end of the run.
     pub(super) fn binary(&mut self, a: usize, b: usize) -> bool {
-        if !self.at_prefix(a, *b"Bb") {
-            return false;
-        }
-        let Some(run) = self.run_digits(a + 2, |c| c == b'0' || c == b'1') else {
+        let Some(run) = self
+            .at_prefix(a, *b"Bb")
+            .then(|| self.run_digits(a + 2, |c| c == b'0' || c == b'1'))
+            .flatten()
+            .filter(|run| self.suffix_ok(run.0, b, Suffix::Int))
+        else {
             return false;
         };
-        if !self.suffix_ok(run.0, b, Suffix::Int) {
-            return false;
-        }
         self.capture(1, a, a + 2);
         self.capture_digits(2, a + 2, run);
         self.tail(run.0, b, Suffix::Int, 4)
@@ -390,19 +391,18 @@ where
 
     /// `\G(0[Xx])(\h…)(exponent)?(suffix(?!\w))?`, to the end of the run.
     pub(super) fn hex_int(&mut self, a: usize, b: usize) -> bool {
-        if !self.at_prefix(a, *b"Xx") {
-            return false;
-        }
-        let Some(run) = self.run_digits(a + 2, |c| c.is_ascii_hexdigit()) else {
+        let Some(run) = self
+            .at_prefix(a, *b"Xx")
+            .then(|| self.run_digits(a + 2, |c| c.is_ascii_hexdigit()))
+            .flatten()
+            .filter(|run| {
+                self.exponent_end(run.0, Exp::Hex)
+                    .is_some_and(|end| self.suffix_ok(end, b, Suffix::Int))
+                    || self.suffix_ok(run.0, b, Suffix::Int)
+            })
+        else {
             return false;
         };
-        let fits = self
-            .exponent_end(run.0, Exp::Hex)
-            .is_some_and(|end| self.suffix_ok(end, b, Suffix::Int))
-            || self.suffix_ok(run.0, b, Suffix::Int);
-        if !fits {
-            return false;
-        }
         self.capture(1, a, a + 2);
         self.capture_digits(2, a + 2, run);
         self.exponent_tail(run.0, b, HEX_INT)
@@ -411,19 +411,18 @@ where
     /// `\G((?=[.0-9])(?!0[BXbx]))([0-9]…)(exponent)?(suffix(?!\w))?`, to the
     /// end of the run.
     pub(super) fn dec_int(&mut self, a: usize, b: usize) -> bool {
-        if !self.decimal_start(a) {
-            return false;
-        }
-        let Some(run) = self.run_digits(a, |c| c.is_ascii_digit()) else {
+        let Some(run) = self
+            .decimal_start(a)
+            .then(|| self.run_digits(a, |c| c.is_ascii_digit()))
+            .flatten()
+            .filter(|run| {
+                self.exponent_end(run.0, Exp::Decimal)
+                    .is_some_and(|end| self.suffix_ok(end, b, Suffix::Int))
+                    || self.suffix_ok(run.0, b, Suffix::Int)
+            })
+        else {
             return false;
         };
-        let fits = self
-            .exponent_end(run.0, Exp::Decimal)
-            .is_some_and(|end| self.suffix_ok(end, b, Suffix::Int))
-            || self.suffix_ok(run.0, b, Suffix::Int);
-        if !fits {
-            return false;
-        }
         self.capture(1, a, a);
         self.capture_digits(2, a, run);
         self.exponent_tail(run.0, b, DEC_INT)

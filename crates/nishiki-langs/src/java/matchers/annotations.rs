@@ -1,7 +1,6 @@
 //! The matchers of annotations: their names, arguments and keys.
 
-use crate::java::engine::Lexer;
-use crate::rules::Chars;
+use crate::{java::engine::Lexer, rules::Chars};
 
 impl Lexer<'_> {
     /// `((@)\s*([^(\s]+))(\()`: an annotation with arguments.

@@ -15,9 +15,11 @@ pub(crate) use scope::NAMES;
 use scope::S;
 use state::Rule;
 
-use crate::arena::{Arena, ROOT};
-use crate::language::{Context, Halt, Line, Stopped};
-use crate::limits::Finished;
+use crate::{
+    arena::{Arena, ROOT},
+    language::{Context, Halt, Line, Stopped},
+    limits::Finished,
+};
 
 /// The state at the start of a YAML document whose scopes sit on the stack
 /// `base`: one context with `source.yaml` on top.

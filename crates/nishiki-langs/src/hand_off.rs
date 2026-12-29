@@ -9,11 +9,13 @@ use nishiki_core::__internal::hand_off::HandOffCall;
     any(feature = "lang-typescript", feature = "lang-javascript")
 ))]
 use crate::coffee;
-use crate::language::{Context, Halt, Language, Line, Stopped};
-use crate::limits::Finished;
-use crate::scratch::Scratches;
 #[cfg(any(feature = "lang-typescript", feature = "lang-javascript"))]
 use crate::typescript::{self, Dialect};
+use crate::{
+    language::{Context, Halt, Language, Line, Stopped},
+    limits::Finished,
+    scratch::Scratches,
+};
 
 /// Lexes one handed-off line segment with `language`.
 #[cfg_attr(
@@ -132,17 +134,13 @@ fn svelte_script(host_scope: &str, language: Language) -> Option<SvelteScript> {
     if host_scope != "source.svelte" {
         return None;
     }
-    #[cfg(feature = "lang-typescript")]
-    if matches!(language, Language::TypeScript) {
-        return Some(SvelteScript::TypeScript(Dialect::TypeScript));
+    match language {
+        #[cfg(feature = "lang-typescript")]
+        Language::TypeScript => Some(SvelteScript::TypeScript(Dialect::TypeScript)),
+        #[cfg(feature = "lang-javascript")]
+        Language::JavaScript => Some(SvelteScript::TypeScript(Dialect::JavaScript)),
+        #[cfg(feature = "lang-coffee")]
+        Language::CoffeeScript => Some(SvelteScript::CoffeeScript),
+        _ => None,
     }
-    #[cfg(feature = "lang-javascript")]
-    if matches!(language, Language::JavaScript) {
-        return Some(SvelteScript::TypeScript(Dialect::JavaScript));
-    }
-    #[cfg(feature = "lang-coffee")]
-    if matches!(language, Language::CoffeeScript) {
-        return Some(SvelteScript::CoffeeScript);
-    }
-    None
 }

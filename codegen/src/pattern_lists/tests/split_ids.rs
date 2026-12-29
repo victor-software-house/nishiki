@@ -1,8 +1,10 @@
 //! The ids of split patterns.
 
 use indoc::indoc;
-use nishiki::unstable::codegen::GenerateError;
-use nishiki::unstable::codegen::tables::{Act, CaptureNames, RuleTables, SplitIds};
+use nishiki::unstable::codegen::{
+    GenerateError,
+    tables::{Act, CaptureNames, RuleTables, SplitIds},
+};
 use rstest::rstest;
 
 use super::{Failure, PLAIN, expected, ids};

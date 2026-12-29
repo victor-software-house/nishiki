@@ -1,8 +1,6 @@
 //! Comments: block, line and documentation comments.
 
-use super::lexer::Lexer;
-use super::scope::S;
-use super::state::Rule;
+use super::{lexer::Lexer, scope::S, state::Rule};
 
 impl<const D: u8> Lexer<'_, D> {
     /// A block, documentation or line comment at `p`.
@@ -12,20 +10,19 @@ impl<const D: u8> Lexer<'_, D> {
         match self.byte(p) {
             b'/' => {
                 if self.starts(p, "/**") && self.byte(p + "/**".len()) != b'/' {
-                    return self.open_token(
+                    self.open_token(
                         Rule::CommentDoc,
                         p,
                         p + "/**".len(),
                         &[S::PunctuationDefinitionComment],
-                    );
+                    )
+                } else if self.byte(p + 1) == b'*' {
+                    self.block_comment_begin(p)
+                } else if self.byte(p + 1) == b'/' {
+                    self.line_comment_begin(p, p, Rule::CommentLine)
+                } else {
+                    None
                 }
-                if self.byte(p + 1) == b'*' {
-                    return self.block_comment_begin(p);
-                }
-                if self.byte(p + 1) == b'/' {
-                    return self.line_comment_begin(p, p, Rule::CommentLine);
-                }
-                None
             }
             b' ' | b'\t' => {
                 if !Self::bol(p) {
@@ -69,22 +66,22 @@ impl<const D: u8> Lexer<'_, D> {
                 slashes,
                 &[S::PunctuationWhitespaceCommentLeading],
             );
-            return self.open_token(
+            self.open_token(
                 Rule::ScriptLineComment,
                 slashes,
                 slashes + "//".len(),
                 &[S::PunctuationDefinitionComment],
-            );
-        }
-        if self.starts(p, "/*") {
-            return self.open_token(
+            )
+        } else if self.starts(p, "/*") {
+            self.open_token(
                 Rule::ScriptBlockComment,
                 p,
                 p + "/*".len(),
                 &[S::PunctuationDefinitionComment],
-            );
+            )
+        } else {
+            None
         }
-        None
     }
 
     /// `(/\*)(?:\s*((@)internal)(?=\s|(\*/)))?`.

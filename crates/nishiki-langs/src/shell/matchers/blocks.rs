@@ -1,10 +1,14 @@
 //! Loops, `case`, functions, groups, tests, here-documents and literal ends.
 
 use super::is_blank;
-use crate::scope::{Scopes, scopes};
-use crate::shell::engine::{DynName, Lazy, Lexer, NameRun};
-use crate::shell::scope::S;
-use crate::shell::state::Rule;
+use crate::{
+    scope::{Scopes, scopes},
+    shell::{
+        engine::{DynName, Lazy, Lexer, NameRun},
+        scope::S,
+        state::Rule,
+    },
+};
 
 /// The two-letter tests of `[ ]`.
 /// The second is spelt with an escape, so that the spelling checker passes it.
@@ -356,14 +360,8 @@ impl Lexer<'_> {
         }
         self.clear_spans();
         let n1 = self.function_name_end(j);
-        if n1 == j {
-            return None;
-        }
-        let o = self.blanks(n1);
-        if self.at(o) != b'(' || !self.avail(o) {
-            return None;
-        }
-        let c = self.blanks(o + 1);
+        let o = (n1 > j).then(|| self.blanks(n1))?;
+        let c = (self.at(o) == b'(' && self.avail(o)).then(|| self.blanks(o + 1))?;
         if self.at(c) != b')' || !self.avail(c) {
             return None;
         }

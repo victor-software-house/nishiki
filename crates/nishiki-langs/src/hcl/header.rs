@@ -3,24 +3,20 @@
 
 use memchr::{memchr, memchr2, memrchr};
 
-use super::lexer::Lexer;
-use super::scope::S;
-use super::state::Rule;
+use super::{lexer::Lexer, scope::S, state::Rule};
 use crate::classes::word_before;
 
 impl Lexer<'_> {
     /// `(\()?\b((?!(?:null|false|true)\b)\p{alpha}[-_[:alnum:]]*)(\))?\s*(=(?!
     /// [=>]))\s*` at `p`: an attribute definition.
     pub(super) fn attribute(&mut self, p: usize) -> Option<usize> {
-        if p < self.no_attribute_before {
-            return None;
-        }
+        (p >= self.no_attribute_before).then_some(())?;
         let open = self.at(p) == b'(';
         let name = p + usize::from(open);
-        if word_before(self.s, name) || self.alpha_width(name) == 0 {
-            return None;
-        }
-        if matches!(self.whole_word(name), Some(b"null" | b"false" | b"true")) {
+        if word_before(self.s, name)
+            || self.alpha_width(name) == 0
+            || matches!(self.whole_word(name), Some(b"null" | b"false" | b"true"))
+        {
             return None;
         }
         let name_end = self.name_end(name);
@@ -83,12 +79,11 @@ impl Lexer<'_> {
             return None;
         }
         self.gap(p);
-        if !self.push(Rule::Block, 0) {
-            return Some(brace + 1);
+        if self.push(Rule::Block, 0) {
+            self.block_type(p, type_end);
+            self.labels(type_end, labels_end);
+            self.tok_at(brace, brace + 1, &[S::BlockBegin]);
         }
-        self.block_type(p, type_end);
-        self.labels(type_end, labels_end);
-        self.tok_at(brace, brace + 1, &[S::BlockBegin]);
         Some(brace + 1)
     }
 

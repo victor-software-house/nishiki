@@ -9,10 +9,11 @@
 
 use memchr::{memchr, memchr2};
 
-use super::lexer::{Lexer, Mode};
-use super::scope::S;
-use crate::classes::space_width;
-use crate::utf8::char_start;
+use super::{
+    lexer::{Lexer, Mode},
+    scope::S,
+};
+use crate::{classes::space_width, utf8::char_start};
 
 /// Where a key that was found ends.
 #[derive(Clone, Copy)]
@@ -57,9 +58,7 @@ impl<H: Mode> Lexer<'_, H> {
 
     /// The key at `p`, if one starts there and an `=` follows it.
     fn find_key(&mut self, p: usize) -> Option<Key> {
-        if self.last_eq.is_none_or(|last| last < p) {
-            return None;
-        }
+        let _ = self.last_eq.filter(|&last| last >= p)?;
         if self.at(p) == b'"'
             && let Some(close) = self.next_quote_equals(p)
         {
@@ -106,18 +105,21 @@ impl<H: Mode> Lexer<'_, H> {
         }
         let equals = self.skip_space(key_end);
         if self.at(equals) == b'=' {
-            return Some(Key {
+            Some(Key {
                 end: key_end,
                 equals,
                 block: false,
-            });
+            })
+        } else {
+            match quoting {
+                Quoting::Bare => self.no_key_before = key_end,
+                Quoting::Quoted if second != usize::MAX => {
+                    self.failed_chain.set((second, key_end));
+                }
+                Quoting::Quoted => {}
+            }
+            None
         }
-        match quoting {
-            Quoting::Bare => self.no_key_before = key_end,
-            Quoting::Quoted if second != usize::MAX => self.failed_chain.set((second, key_end)),
-            Quoting::Quoted => {}
-        }
-        None
     }
 
     /// Notes that the key that starts at the name at `p` failed, and finds

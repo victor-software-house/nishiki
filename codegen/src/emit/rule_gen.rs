@@ -4,23 +4,29 @@
 use std::collections::HashMap;
 
 use indoc::indoc;
-use nishiki::unstable::codegen::GenerateError;
-use nishiki::unstable::codegen::tables::{Rule, Tables};
+use nishiki::unstable::codegen::{
+    GenerateError,
+    tables::{Rule, Tables},
+};
 
-use super::rule_gen_footer::{
-    write_end_halt, write_rg_codes_and_groups, write_rg_starts, write_rx_section,
+use super::{
+    EmbedSpec, ScopeRef, end_backref, match_embed_scope, parse_scope_ref, resolve_embed,
+    rule_gen_footer::{
+        write_end_halt, write_rg_codes_and_groups, write_rg_starts, write_rx_section,
+    },
+    rule_gen_sections::{
+        write_base_definitions, write_rg_embed_tables, write_rg_patterns, write_rg_rules,
+    },
+    rule_gen_spec::RuleGenSpec,
+    scopes::write_formatted_scopes,
+    simple::{ScopeRow, ScopeTemplate, render_scope_file},
+    template::{GrammarHeaderTemplate, HeaderSource, ScImplTemplate, render_template},
 };
-use super::rule_gen_sections::{
-    write_base_definitions, write_rg_embed_tables, write_rg_patterns, write_rg_rules,
+use crate::{
+    emit::{BaseSlots, GroupScope, ordered_rule_ids},
+    error::Error,
+    format::{DocCharset, scope_ident_split, short_doc},
 };
-use super::rule_gen_spec::RuleGenSpec;
-use super::scopes::write_formatted_scopes;
-use super::simple::{ScopeRow, ScopeTemplate, render_scope_file};
-use super::template::{GrammarHeaderTemplate, ScImplTemplate, render_template};
-use super::{EmbedSpec, ScopeRef, end_backref, match_embed_scope, parse_scope_ref, resolve_embed};
-use crate::emit::{BaseSlots, GroupScope, ordered_rule_ids};
-use crate::error::Error;
-use crate::format::{DocCharset, scope_ident_split, short_doc};
 
 const RG_NESTED_STRUCT: &str = indoc!(
     r"
@@ -264,12 +270,12 @@ fn collect_rg_backrefs(
             if let Some((raw_end, group)) = spec.raw_delimiter
                 && regex == raw_end
             {
-                return Ok(Some(group));
+                Ok(Some(group))
+            } else if resolve_embed(rule, spec.embeds).is_some() {
+                Ok(None)
+            } else {
+                end_backref(regex, &rule.id)
             }
-            if resolve_embed(rule, spec.embeds).is_some() {
-                return Ok(None);
-            }
-            end_backref(regex, &rule.id)
         })
         .collect()
 }
@@ -300,12 +306,7 @@ fn write_rg_header(out: &mut String, spec: &RuleGenSpec, group: GroupScope) -> R
     render_template(
         out,
         &GrammarHeaderTemplate {
-            generator: spec.generator,
-            grammar: spec.grammar,
-            engine: spec.engine,
-            has_embeds: false,
-            dynamic_scopes: true,
-            shared_rx_path: spec.shared_rx.map(|shared| shared.path),
+            source: HeaderSource::RuleGen(spec),
         },
         "rg_grammar_header",
     )?;

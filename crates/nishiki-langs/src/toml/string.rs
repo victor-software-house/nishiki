@@ -2,9 +2,11 @@
 
 use memchr::{memchr, memchr2};
 
-use super::lexer::{Lexer, Mode};
-use super::scope::S;
-use super::state::Rule;
+use super::{
+    lexer::{Lexer, Mode},
+    scope::S,
+    state::Rule,
+};
 
 impl<H: Mode> Lexer<'_, H> {
     /// Takes the text of a `"` or `"""` string up to its next escape or

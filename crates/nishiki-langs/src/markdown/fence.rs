@@ -12,8 +12,7 @@
 
 use memchr::memchr;
 
-use super::state::Container;
-use super::text::Cx;
+use super::{state::Container, text::Cx};
 use crate::{Language, case_fold};
 
 /// What a fence rule embeds: the language whose lexer takes the body, under

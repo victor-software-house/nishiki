@@ -1,7 +1,6 @@
 //! Annotations and their use-site targets.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{kotlin::engine::Lexer, rules::Chars};
 
 impl Lexer<'_> {
     /// The end of the run of `[.\w]` characters from `i`.

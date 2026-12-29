@@ -6,10 +6,8 @@
 
 use memchr::memchr;
 
-use super::super::engine::Lexer;
 use super::is_name;
-use crate::rules::Chars;
-use crate::word_set::WordSet;
+use crate::{powershell::engine::Lexer, rules::Chars, word_set::WordSet};
 
 /// The language constant variables, lowercase.
 const LANGUAGE_CONSTANTS: WordSet = WordSet::new(&[b"false", b"null", b"true"]);

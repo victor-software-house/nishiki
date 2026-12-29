@@ -1,8 +1,10 @@
 //! Matchers for type syntax inside Swift declarations.
 
-use crate::classes::{is_digit, is_letter, is_mark, is_number, is_space};
-use crate::rules::Chars;
-use crate::swift::engine::Lexer;
+use crate::{
+    classes::{is_digit, is_letter, is_mark, is_number, is_space},
+    rules::Chars,
+    swift::engine::Lexer,
+};
 
 impl Lexer<'_> {
     /// `(?<![set])(text)(?![set])`, the operators that must stand alone.

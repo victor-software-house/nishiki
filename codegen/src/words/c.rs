@@ -3,9 +3,7 @@
 use std::path::Path;
 
 use super::{Cut, Source, quoted, sorted, table};
-use crate::File;
-use crate::error::Error;
-use crate::header::header;
+use crate::{File, error::Error, header::header};
 
 /// A list that is the whole of `\b(…)\b`.
 const PLAIN: Cut = Cut::Inside(r"\b(", r")\b");

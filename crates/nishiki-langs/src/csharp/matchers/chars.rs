@@ -6,9 +6,11 @@
 
 use memchr::{memchr, memrchr2};
 
-use super::super::engine::Lexer;
-use crate::classes::{is_digit, is_space};
-use crate::rules::Chars;
+use crate::{
+    classes::{is_digit, is_space},
+    csharp::engine::Lexer,
+    rules::Chars,
+};
 
 /// `[-_[:alnum:]]` for a character.
 pub(super) fn is_name_char(c: char) -> bool {

@@ -13,8 +13,7 @@ use memchr::memchr;
 #[cfg(feature = "serde")]
 use serde::{Deserialize, Serialize};
 
-use crate::Token;
-use crate::highlighter::Store;
+use crate::{Token, highlighter::Store};
 
 /// How conservatively [`Freshness::Provisional`](crate::Freshness::Provisional)
 /// defers trailing bytes of an incomplete line.
@@ -70,67 +69,67 @@ pub(super) fn stable_boundary(
 
     let lang = active_lang(tokens, store);
     if lang == ActiveLang::Markdown && is_markdown_fence_header(text) {
-        return 0;
-    }
+        0
+    } else {
+        let mut idx = tokens.len() - 1;
+        let last_text = tokens
+            .get(idx)
+            .and_then(|tok| text.get(last_start..tok.end()))
+            .unwrap_or_default();
+        let mut can_take_ident = !is_identifier_like(last_text);
+        while idx > 0 {
+            let prev_idx = idx - 1;
+            let Some(&prev_tok) = tokens.get(prev_idx) else {
+                break;
+            };
+            let prev_start = token_start(tokens, prev_idx);
+            let prev_end = prev_tok.end();
+            let prev_text = text.get(prev_start..prev_end).unwrap_or_default();
+            if prev_text.is_empty() {
+                idx = prev_idx;
+                continue;
+            }
+            if is_string_or_comment_body(prev_tok, prev_text, store) {
+                break;
+            }
+            if is_horizontal_blank(prev_text) {
+                idx = prev_idx;
+                continue;
+            }
+            if is_path_or_member_token(prev_text) || is_combinable_operator_prefix(prev_text) {
+                idx = prev_idx;
+                can_take_ident = true;
+                continue;
+            }
+            if can_take_ident && is_identifier_like(prev_text) {
+                idx = prev_idx;
+                can_take_ident = false;
+                continue;
+            }
+            if is_declaration_introducer(prev_text)
+                || (stability == Stability::ZeroFlicker
+                    && matches!(lang, ActiveLang::TypeScript | ActiveLang::Cpp)
+                    && is_declaration_modifier(prev_text))
+            {
+                idx = prev_idx;
+                continue;
+            }
+            break;
+        }
 
-    let mut idx = tokens.len() - 1;
-    let last_text = tokens
-        .get(idx)
-        .and_then(|tok| text.get(last_start..tok.end()))
-        .unwrap_or_default();
-    let mut can_take_ident = !is_identifier_like(last_text);
-    while idx > 0 {
-        let prev_idx = idx - 1;
-        let Some(&prev_tok) = tokens.get(prev_idx) else {
-            break;
-        };
-        let prev_start = token_start(tokens, prev_idx);
-        let prev_end = prev_tok.end();
-        let prev_text = text.get(prev_start..prev_end).unwrap_or_default();
-        if prev_text.is_empty() {
-            idx = prev_idx;
-            continue;
-        }
-        if is_string_or_comment_body(prev_tok, prev_text, store) {
-            break;
-        }
-        if is_horizontal_blank(prev_text) {
-            idx = prev_idx;
-            continue;
-        }
-        if is_path_or_member_token(prev_text) || is_combinable_operator_prefix(prev_text) {
-            idx = prev_idx;
-            can_take_ident = true;
-            continue;
-        }
-        if can_take_ident && is_identifier_like(prev_text) {
-            idx = prev_idx;
-            can_take_ident = false;
-            continue;
-        }
-        if is_declaration_introducer(prev_text)
-            || (stability == Stability::ZeroFlicker
-                && matches!(lang, ActiveLang::TypeScript | ActiveLang::Cpp)
-                && is_declaration_modifier(prev_text))
+        let mut stable = token_start(tokens, idx).min(last_start);
+        if matches!(lang, ActiveLang::Html | ActiveLang::TypeScript)
+            && let Some(tag_open) = unclosed_tag_open(text, lang)
         {
-            idx = prev_idx;
-            continue;
+            stable = stable.min(tag_open);
         }
-        break;
+        if lang == ActiveLang::Markdown
+            && let Some(opener) = unclosed_markdown_inline(text)
+        {
+            stable = stable.min(opener);
+        }
+        stable.min(text.len())
     }
-
-    let mut stable = token_start(tokens, idx).min(last_start);
-    if matches!(lang, ActiveLang::Html | ActiveLang::TypeScript)
-        && let Some(tag_open) = unclosed_tag_open(text, lang)
-    {
-        stable = stable.min(tag_open);
-    }
-    if lang == ActiveLang::Markdown
-        && let Some(opener) = unclosed_markdown_inline(text)
-    {
-        stable = stable.min(opener);
-    }
-    stable.min(text.len())
 }
 
 /// Resolves the innermost embedded language scope on the line's last token.
@@ -156,30 +155,30 @@ fn is_scope_prefix(scope: &str, root: &str) -> bool {
 
 /// Maps the root scope name of a grammar to its stability family.
 fn classify_root_scope(scope: &str) -> Option<ActiveLang> {
-    if is_scope_prefix(scope, "text.html.markdown") || is_scope_prefix(scope, "text.md") {
-        return Some(ActiveLang::Markdown);
+    match scope {
+        s if is_scope_prefix(s, "text.html.markdown") || is_scope_prefix(s, "text.md") => {
+            Some(ActiveLang::Markdown)
+        }
+        s if is_scope_prefix(s, "text.html") || is_scope_prefix(s, "text.xml") => {
+            Some(ActiveLang::Html)
+        }
+        s if is_scope_prefix(s, "source.ts")
+            || is_scope_prefix(s, "source.tsx")
+            || is_scope_prefix(s, "source.js")
+            || is_scope_prefix(s, "source.jsx") =>
+        {
+            Some(ActiveLang::TypeScript)
+        }
+        s if is_scope_prefix(s, "source.cpp")
+            || is_scope_prefix(s, "source.c")
+            || is_scope_prefix(s, "source.objc")
+            || is_scope_prefix(s, "source.objcpp") =>
+        {
+            Some(ActiveLang::Cpp)
+        }
+        s if s.starts_with("source.") => Some(ActiveLang::Other),
+        _ => None,
     }
-    if is_scope_prefix(scope, "text.html") || is_scope_prefix(scope, "text.xml") {
-        return Some(ActiveLang::Html);
-    }
-    if is_scope_prefix(scope, "source.ts")
-        || is_scope_prefix(scope, "source.tsx")
-        || is_scope_prefix(scope, "source.js")
-        || is_scope_prefix(scope, "source.jsx")
-    {
-        return Some(ActiveLang::TypeScript);
-    }
-    if is_scope_prefix(scope, "source.cpp")
-        || is_scope_prefix(scope, "source.c")
-        || is_scope_prefix(scope, "source.objc")
-        || is_scope_prefix(scope, "source.objcpp")
-    {
-        return Some(ActiveLang::Cpp);
-    }
-    if scope.starts_with("source.") {
-        return Some(ActiveLang::Other);
-    }
-    None
 }
 
 /// Start byte of `tokens[index]`.

@@ -4,13 +4,17 @@
 
 use std::cell::Cell;
 
-use super::grammar::{Nested, Pattern, Rule};
-use super::scope::S;
-use crate::arena::Arena;
-use crate::classes::{word_before, word_width};
+use super::{
+    grammar::{Nested, Pattern, Rule},
+    scope::S,
+};
 pub(super) use crate::rules::embedded;
-use crate::rules::{self, Act, Captures, CarriedState, FnHalt, Grammar, ScopeName, table_scan};
-use crate::scope::{Scope, Scopes};
+use crate::{
+    arena::Arena,
+    classes::{word_before, word_width},
+    rules::{self, Act, Captures, CarriedState, FnHalt, Grammar, ScopeName, table_scan},
+    scope::{Scope, Scopes},
+};
 
 /// The ShaderLab lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, ShaderLab>;

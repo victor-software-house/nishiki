@@ -4,9 +4,12 @@
 //! Unfinished bytes wait in `Carry` until more bytes arrive.
 //! In-place edits update line offsets and mark affected lines stale.
 
-use std::error::Error;
-use std::ops::{Bound, Range, RangeBounds};
-use std::{fmt, str};
+use std::{
+    error::Error,
+    fmt,
+    ops::{Bound, Range, RangeBounds},
+    str,
+};
 
 use memchr::memchr_iter;
 

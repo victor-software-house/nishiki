@@ -1,7 +1,9 @@
 use indoc::indoc;
 
-use crate::test_support::leaves::{LeafRow as Row, lex_line as lex_in};
-use crate::{Highlighter, Language, State};
+use crate::{
+    Highlighter, Language, State,
+    test_support::leaves::{LeafRow as Row, lex_line as lex_in},
+};
 
 /// Lexes the lines of `text` in order from one start state.
 fn lex_lines(text: &str) -> Vec<Row> {
@@ -328,9 +330,10 @@ fn a_call_whose_paren_a_heredoc_takes_stays_open() {
 /// The flag must say whether any rule has a `while` pattern.
 #[test]
 fn the_while_flag_matches_the_rules() {
-    use crate::ruby::engine::Ruby;
-    use crate::ruby::grammar::Rule;
-    use crate::rules::Grammar;
+    use crate::{
+        ruby::{engine::Ruby, grammar::Rule},
+        rules::Grammar,
+    };
 
     let any = Rule::ALL.iter().any(|rule| rule.while_pattern().is_some());
     assert_eq!(Rule::HAS_WHILE, any);

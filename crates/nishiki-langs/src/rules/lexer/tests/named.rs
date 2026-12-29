@@ -1,8 +1,5 @@
 //! The `Named` test grammar used by the dynamic-name and embedding tests.
 
-#[cfg(feature = "_embedding")]
-use super::super::Deferrals;
-use super::super::Lexer;
 #[cfg(any(
     feature = "_embedding",
     feature = "lang-rust",
@@ -12,8 +9,12 @@ use super::super::Lexer;
 use crate::Language;
 #[cfg(all(feature = "_embedding", feature = "lang-rust"))]
 use crate::arena::Arena;
-use crate::rules::{Act, Captures, CarriedState, Grammar, NameCase, ScopeName};
-use crate::scope::{Keyed, Scope, Scopes, scopes};
+#[cfg(feature = "_embedding")]
+use crate::rules::lexer::Deferrals;
+use crate::{
+    rules::{Act, Captures, CarriedState, Grammar, NameCase, ScopeName, lexer::Lexer},
+    scope::{Keyed, Scope, Scopes, scopes},
+};
 
 /// A grammar whose names repeat text of the line.
 ///

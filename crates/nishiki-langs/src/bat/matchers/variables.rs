@@ -1,8 +1,6 @@
 //! Escapes, parameters and variable expansions.
 
-use super::super::engine::Lexer;
-use crate::classes::is_digit;
-use crate::rules::Chars;
+use crate::{bat::engine::Lexer, classes::is_digit, rules::Chars};
 
 impl Lexer<'_> {
     /// `%%|\^\^!|\^(?=.)|\^\n`.
@@ -11,13 +9,11 @@ impl Lexer<'_> {
             return Some(p + 2);
         }
         self.lit_byte(p, b'^')?;
-        if self.starts(p, b"^^!") {
-            return Some(p + 3);
+        match (self.starts(p, b"^^!"), p + 1 < self.lim()) {
+            (true, _) => Some(p + 3),
+            (false, true) => Some(p + 1),
+            (false, false) => (self.at(p + 1) == b'\n').then_some(p + 2),
         }
-        if p + 1 < self.lim() {
-            return Some(p + 1);
-        }
-        (self.at(p + 1) == b'\n').then_some(p + 2)
     }
 
     /// The end of `[adfnpstxz]*` under `(?i)` from `i`: the modifiers of a
@@ -85,29 +81,24 @@ impl Lexer<'_> {
     /// the last ASCII one: `%%~nx` is the modifier `n` and the name `x`.
     /// A `ſ` given back is no ASCII letter, so the one before it is tried.
     pub(super) fn repeat_parameter_end(&self, p: usize) -> Option<usize> {
-        if !self.starts(p, b"%%") {
-            return None;
-        }
-        let tilde = p + 2;
+        let tilde = self.starts(p, b"%%").then_some(p + 2)?;
         let letter =
             |at: usize| (at < self.lim() && self.at(at).is_ascii_alphabetic()).then_some(at + 1);
         if self.at(tilde) == b'~' && tilde < self.lim() {
             let first = tilde + 1;
             let mods = self.modifier_end(first);
-            if let Some(path) = self.folded(mods, b"$path:")
-                && let Some(end) = letter(path)
-            {
-                return Some(end);
-            }
-            if let Some(end) = letter(mods) {
-                return Some(end);
-            }
-            let given_back = self
-                .text(first, mods)
-                .iter()
-                .rposition(u8::is_ascii_alphabetic);
-            if let Some(at) = given_back {
-                return Some(first + at + 1);
+            let found = self
+                .folded(mods, b"$path:")
+                .and_then(letter)
+                .or_else(|| letter(mods))
+                .or_else(|| {
+                    self.text(first, mods)
+                        .iter()
+                        .rposition(u8::is_ascii_alphabetic)
+                        .map(|at| first + at + 1)
+                });
+            if found.is_some() {
+                return found;
             }
         }
         letter(tilde)

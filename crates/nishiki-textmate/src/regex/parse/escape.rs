@@ -1,10 +1,10 @@
 //! Backslash escapes, Unicode property escapes, back-references, and
 //! subroutine calls.
 
-use super::super::ast::{
+use super::{Atom, Dialect, Parser, Result, err};
+use crate::regex::ast::{
     Anchor, Class, Greediness, Member, Node, Polarity, Property, builtin, property_named,
 };
-use super::{Atom, Dialect, Parser, Result, err};
 
 impl Parser {
     /// In a grammar's pattern, as Shiki runs it, `\z` never matches.

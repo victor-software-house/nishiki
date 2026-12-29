@@ -2,32 +2,20 @@
 //! `grammar.rs` files.
 
 use indoc::indoc;
-use nishiki::unstable::codegen::starts::BackrefStart;
-use nishiki::unstable::codegen::tables::RuleTables;
+use nishiki::unstable::codegen::{starts::BackrefStart, tables::RuleTables};
 
-use crate::emit::{
-    EmbedSpec, Embeds, EmitSpec, EnumLint, GatedPatterns, HandMatch, HandNested, NestedCaptures,
-    RuleOrder, ScopeFormat, ScopeNaming,
+use crate::{
+    emit::{
+        EmbedSpec, Embeds, EmitSpec, EnumLint, GatedPatterns, HandMatch, HandNested,
+        NestedCaptures, RuleOrder, ScopeFormat, ScopeNaming,
+    },
+    languages::{
+        bat::BAT, coffee::COFFEE, common_lisp::COMMON_LISP, dart::DART, elixir::ELIXIR,
+        gdscript::GDSCRIPT, go::GO, java::JAVA, jinja::JINJA, less::LESS, lua::LUA,
+        powershell::POWERSHELL, proto::PROTO, python::PYTHON, r::R, ruby::RUBY, sass::SASS,
+        scala::SCALA, vb::VB,
+    },
 };
-use crate::languages::bat::BAT;
-use crate::languages::coffee::COFFEE;
-use crate::languages::common_lisp::COMMON_LISP;
-use crate::languages::dart::DART;
-use crate::languages::elixir::ELIXIR;
-use crate::languages::gdscript::GDSCRIPT;
-use crate::languages::go::GO;
-use crate::languages::java::JAVA;
-use crate::languages::jinja::JINJA;
-use crate::languages::less::LESS;
-use crate::languages::lua::LUA;
-use crate::languages::powershell::POWERSHELL;
-use crate::languages::proto::PROTO;
-use crate::languages::python::PYTHON;
-use crate::languages::r::R;
-use crate::languages::ruby::RUBY;
-use crate::languages::sass::SASS;
-use crate::languages::scala::SCALA;
-use crate::languages::vb::VB;
 
 /// Generator header recorded in every Rust-emitted `scope.rs` and `grammar.rs`.
 pub(super) const GENERATOR: &str = "codegen/src/catalog.rs";

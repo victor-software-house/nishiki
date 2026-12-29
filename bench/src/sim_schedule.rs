@@ -1,8 +1,7 @@
 //! Chunking, LLM-like bursty pacing schedules, and wrap-safe ANSI viewport
 //! rendering for `stream-sim`.
 
-use std::ops::Range;
-use std::time::Duration;
+use std::{ops::Range, time::Duration};
 
 use nishiki::{AnsiRenderer, Document, Language, SYNC_END, SYNC_START};
 

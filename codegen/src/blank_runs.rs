@@ -14,19 +14,16 @@
 #[cfg(test)]
 mod tests;
 
-use std::collections::BTreeSet;
-use std::fs;
-use std::path::Path;
+use std::{collections::BTreeSet, fs, path::Path};
 
 use askama::Template;
-use nishiki::unstable::codegen::blank_runs::{
-    BeginBackref, looks_behind_at_a_wide_space, treats_wide_spaces_as_spaces,
+use nishiki::unstable::codegen::{
+    blank_runs::{BeginBackref, looks_behind_at_a_wide_space, treats_wide_spaces_as_spaces},
+    tables::Act,
 };
-use nishiki::unstable::codegen::tables::Act;
 use syn::{Item, Type};
 
-use crate::error::Error;
-use crate::{File, catalog};
+use crate::{File, catalog, error::Error};
 
 /// The file this module writes, from the repository root.
 const PATH: &str = "crates/nishiki-langs/src/rules/blank_runs.rs";
@@ -88,7 +85,11 @@ pub(crate) fn file(root: &Path) -> Result<File, Error> {
     }
     let text = BlankRunsTemplate { entries }
         .render()
-        .map_err(|err| Error::Shape(format!("{PATH}: {err}")))?;
+        .map_err(|source| Error::Render {
+            context: PATH.to_owned(),
+            detail: None,
+            source,
+        })?;
     Ok(File {
         path: PATH.to_owned(),
         text,
@@ -151,7 +152,10 @@ fn grammar_ident(root: &Path, language: &str) -> Result<(String, String, String)
                 None
             }
         })
-        .ok_or_else(|| Error::Shape(format!("{path}: no impl of rules::Tabled")))?;
+        .ok_or_else(|| Error::FactShape {
+            path,
+            detail: "no impl of rules::Tabled",
+        })?;
     let path = format!("crates/nishiki-langs/src/{language}/engine.rs");
     let generics = parse(root, &path)?
         .items
@@ -165,7 +169,11 @@ fn grammar_ident(root: &Path, language: &str) -> Result<(String, String, String)
                 None
             }
         })
-        .ok_or_else(|| Error::Shape(format!("{path}: no struct {name}")))?;
+        .ok_or_else(|| Error::FactEntry {
+            path: path.clone(),
+            key: name.clone(),
+            detail: "missing struct",
+        })?;
     impl_parts(&path, language, &name, &generics)
 }
 
@@ -183,20 +191,27 @@ fn impl_parts(
     generics: &syn::Generics,
 ) -> Result<(String, String, String), Error> {
     if generics.type_params().next().is_some() || generics.lifetimes().next().is_some() {
-        return Err(Error::Shape(format!(
-            "{path}: {name} takes a type or a lifetime parameter"
-        )));
+        return Err(Error::FactEntry {
+            path: path.to_owned(),
+            key: name.to_owned(),
+            detail: "takes a type or a lifetime parameter",
+        });
     }
     let mut params = Vec::new();
     for param in generics.const_params() {
         let Type::Path(ty) = &param.ty else {
-            return Err(Error::Shape(format!(
-                "{path}: {name} takes a const of no path type"
-            )));
+            return Err(Error::FactEntry {
+                path: path.to_owned(),
+                key: name.to_owned(),
+                detail: "takes a const of no path type",
+            });
         };
         let ty = ty.path.segments.last().map(|last| last.ident.to_string());
-        let ty =
-            ty.ok_or_else(|| Error::Shape(format!("{path}: {name} takes a const of no type")))?;
+        let ty = ty.ok_or_else(|| Error::FactEntry {
+            path: path.to_owned(),
+            key: name.to_owned(),
+            detail: "takes a const of no type",
+        })?;
         params.push((param.ident.to_string(), ty));
     }
     let import_path = format!("crate::{language}::engine::{name}");
@@ -224,5 +239,8 @@ fn parse(root: &Path, path: &str) -> Result<syn::File, Error> {
         path: root.join(path),
         source,
     })?;
-    syn::parse_file(&text).map_err(|error| Error::Shape(format!("{path}: {error}")))
+    syn::parse_file(&text).map_err(|source| Error::Syn {
+        context: path.to_owned(),
+        source,
+    })
 }

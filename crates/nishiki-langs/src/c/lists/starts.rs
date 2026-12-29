@@ -361,20 +361,10 @@ pub(in crate::c) mod place {
 /// Whether the pattern `p` can match at a position whose `place` flags are
 /// `flags`.
 pub(super) fn allowed(flags: usize, p: Pattern) -> bool {
-    if flags & place::START == 0 && start_only(p) {
-        return false;
-    }
-    if flags & place::AFTER_WORD != 0 && word_start(p) {
-        return false;
-    }
-    if flags & place::BLANK_DEAD != 0 && run_start_only(p) {
-        return false;
-    }
-    if flags & place::IN_WORD != 0 && word_tail_only(p) {
-        return false;
-    }
-    if flags & place::NO_CALL != 0 && call_only(p) {
-        return false;
-    }
-    flags & place::NO_OBJECT == 0 || !object_only(p)
+    (flags & place::START != 0 || !start_only(p))
+        && (flags & place::AFTER_WORD == 0 || !word_start(p))
+        && (flags & place::BLANK_DEAD == 0 || !run_start_only(p))
+        && (flags & place::IN_WORD == 0 || !word_tail_only(p))
+        && (flags & place::NO_CALL == 0 || !call_only(p))
+        && (flags & place::NO_OBJECT == 0 || !object_only(p))
 }

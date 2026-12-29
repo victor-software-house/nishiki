@@ -1,8 +1,7 @@
 //! The state diagram.
 
-use super::super::engine::Lexer;
 use super::is_dash_word;
-use crate::rules::Chars;
+use crate::{mermaid::engine::Lexer, rules::Chars};
 
 /// `BT|RL|TB|LR`.
 pub(super) const STATE_DIRECTIONS: &[&[u8]] = &[b"BT", b"RL", b"TB", b"LR"];

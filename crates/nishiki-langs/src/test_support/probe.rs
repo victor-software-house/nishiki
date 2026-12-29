@@ -5,12 +5,14 @@
 #[cfg(feature = "json")]
 use std::fmt::Debug;
 
-use crate::arena::{Arena, ROOT};
-use crate::language::Parts;
-use crate::limits::{Limits, LineReport};
-use crate::rules::{Grammar, Lexer, Scratch, Text};
 #[cfg(feature = "json")]
 use crate::scope::TABLES;
+use crate::{
+    arena::{Arena, ROOT},
+    language::{Line, Parts},
+    limits::{Limits, LineReport},
+    rules::{Grammar, Lexer, Scratch},
+};
 
 /// Whether `\G` contains where a matcher is tried.
 #[derive(Clone, Copy, Debug)]
@@ -71,13 +73,7 @@ pub(crate) fn lexer_under<G: Grammar, R>(
         out: &mut tokens,
         report: &mut report,
     };
-    let text = Text {
-        bytes: case.text.as_bytes(),
-        start: 0,
-        anchored: false,
-        anchored_at_root: false,
-    };
-    let mut lexer = Lexer::new(parts, text, ROOT, &mut scratch);
+    let mut lexer = Lexer::new(parts, Line::new(case.text, 0), ROOT, &mut scratch);
     lexer.nl = matches!(case.after, After::LineFeed);
     lexer.pos = case.p;
     lexer.g = !matches!(case.anchor, Anchor::Free);

@@ -7,9 +7,10 @@
 //! Giving back a blank of `\s+` would start what follows at a blank, which
 //! none of them takes.
 
-use super::super::engine::Lexer;
-use super::super::words;
-use crate::rules::Chars;
+use crate::{
+    common_lisp::{engine::Lexer, words},
+    rules::Chars,
+};
 
 impl Lexer<'_> {
     /// The defining word of `words` at `p` and where the blanks after it end.

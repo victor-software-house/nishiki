@@ -1,10 +1,14 @@
 //! DDL statements, functions, qualified table names, keywords and numbers.
 
 use super::LONGEST;
-use crate::classes::{digit_width, word_width};
-use crate::sql::engine::{Hit, Lexer};
-use crate::sql::scope::S;
-use crate::sql::words::{FUNCTIONS, GLOBALS, KEYWORDS};
+use crate::{
+    classes::{digit_width, word_width},
+    sql::{
+        engine::{Hit, Lexer},
+        scope::S,
+        words::{FUNCTIONS, GLOBALS, KEYWORDS},
+    },
+};
 
 /// First-letter index range into [`KEYWORDS`] for `letter`.
 const fn kw_bucket(letter: u8) -> (usize, usize) {
@@ -295,7 +299,7 @@ impl Lexer<'_> {
 
     /// `^\s*(comment\s+on\s+(table|...))\s+`
     #[inline]
-    pub(in super::super) fn comment_on(&self, p: usize) -> Option<Hit> {
+    pub(in crate::sql) fn comment_on(&self, p: usize) -> Option<Hit> {
         if p != 0 {
             return None;
         }
@@ -350,7 +354,7 @@ impl Lexer<'_> {
     /// Non-global [`Self::function`] using the already-lowered `word` covering
     /// `p..end`.
     #[inline]
-    pub(in super::super) fn function_word(&self, p: usize, end: usize, word: &[u8]) -> Option<Hit> {
+    pub(in crate::sql) fn function_word(&self, p: usize, end: usize, word: &[u8]) -> Option<Hit> {
         let paren = self.spaces(end);
         if self.at(paren) != b'(' || paren >= self.lim() {
             return None;
@@ -371,7 +375,7 @@ impl Lexer<'_> {
 
     /// [`Self::db_table`] once `database = self.word_run(p)` is known.
     #[inline]
-    pub(in super::super) fn db_table_from(&self, p: usize, database: usize) -> Option<Hit> {
+    pub(in crate::sql) fn db_table_from(&self, p: usize, database: usize) -> Option<Hit> {
         if self.at(database) != b'.'
             || database >= self.lim()
             || word_width(self.s, database + 1) == 0
@@ -403,32 +407,24 @@ impl Lexer<'_> {
 
     /// [`Self::keyword`] using the already-lowered `word` covering `p..end`.
     #[inline]
-    pub(in super::super) fn keyword_lowered(
-        &self,
-        p: usize,
-        end: usize,
-        word: &[u8],
-    ) -> Option<Hit> {
-        let &first = word.first()?;
-        if !first.is_ascii_lowercase() {
-            return None;
-        }
+    pub(in crate::sql) fn keyword_lowered(&self, p: usize, end: usize, word: &[u8]) -> Option<Hit> {
+        let &first = word.first().filter(|b| b.is_ascii_lowercase())?;
         let &(lo, hi) = KW_BUCKETS.get(usize::from(first - b'a'))?;
         if KEYWORDS.get(lo..hi).is_some_and(|bucket| {
             bucket
                 .binary_search_by(|name| name.as_bytes().cmp(word))
                 .is_ok()
         }) {
-            return Some(Hit::new(p, self.create_group(word, end)));
-        }
-        if word == b"priority"
+            Some(Hit::new(p, self.create_group(word, end)))
+        } else if word == b"priority"
             && self.at(end) == b' '
             && end < self.lim()
             && word_width(self.s, end + 1) > 0
         {
-            return Some(Hit::new(p, end + 1));
+            Some(Hit::new(p, end + 1))
+        } else {
+            None
         }
-        None
     }
 
     /// The end of `create` with the group the grammar writes with a literal

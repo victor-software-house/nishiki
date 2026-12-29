@@ -1,20 +1,24 @@
 //! Svelte on the shared rule engine ([`rules`]): the grammar's types,
 //! and where each embedding rule takes its line back.
 
-use super::grammar::{Pattern, Rule};
-use super::scope::S;
-use crate::Language;
-use crate::arena::Arena;
+use super::{
+    grammar::{Pattern, Rule},
+    scope::S,
+};
 #[cfg(feature = "lang-coffee")]
 use crate::coffee;
-use crate::language::{Context, Halt, Line, Stopped};
-use crate::limits::Finished;
-use crate::rules::{
-    self, Act, Captures, CarriedState, Deferrals, Embedding, Embeds, FnHalt, Grammar, ScopeName,
-    table_scan,
+use crate::{
+    Language,
+    arena::Arena,
+    language::{Context, Halt, Line, Stopped},
+    limits::Finished,
+    rules::{
+        self, Act, Captures, CarriedState, Deferrals, Embedding, Embeds, FnHalt, Grammar,
+        ScopeName, table_scan,
+    },
+    scope::{Scope, Scopes},
+    typescript::{self, Dialect},
 };
-use crate::scope::{Scope, Scopes};
-use crate::typescript::{self, Dialect};
 
 /// The Svelte lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Svelte>;

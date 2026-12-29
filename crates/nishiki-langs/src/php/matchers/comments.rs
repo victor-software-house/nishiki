@@ -1,8 +1,7 @@
 //! Comments, and the tags and types of doc comments.
 
-use super::super::engine::Lexer;
 use super::is_qualified;
-use crate::rules::Chars;
+use crate::{php::engine::Lexer, rules::Chars};
 
 impl Lexer<'_> {
     /// `^\s*\*\s*(@access)\s+(?i:((p(?:ublic|rivate|rotected)))|(.+))\s*$`.

@@ -1,7 +1,6 @@
 //! Numeric literals: floats, decimal, radix, legacy long and invalid names.
 
-use crate::python::engine::Lexer;
-use crate::rules::Chars;
+use crate::{python::engine::Lexer, rules::Chars};
 
 impl Lexer<'_> {
     /// `[0-9](?:_?[0-9])*` at `i`: where it ends.
@@ -131,12 +130,12 @@ impl Lexer<'_> {
         letters: &[u8],
         digit: fn(u8) -> bool,
     ) -> Option<usize> {
-        if self.prev_is(p, b'.') || self.word_before(p) {
-            return None;
-        }
-        if self.at(p) != b'0' || !letters.contains(&self.at(p + 1)) || p + 1 >= self.lim() {
-            return None;
-        }
+        let valid_head = !self.prev_is(p, b'.')
+            && !self.word_before(p)
+            && self.at(p) == b'0'
+            && p + 1 < self.lim()
+            && letters.contains(&self.at(p + 1));
+        valid_head.then_some(())?;
         let mut k = p + 2;
         let mut any = false;
         loop {
@@ -150,11 +149,10 @@ impl Lexer<'_> {
             any = true;
         }
         self.spend(k - p);
-        if !any || !self.boundary(k) {
-            return None;
-        }
-        self.capture(1, p, p + 2);
-        Some(k)
+        (any && self.boundary(k)).then(|| {
+            self.capture(1, p, p + 2);
+            k
+        })
     }
 
     /// The match `(?<![.\w])([1-9][0-9]*|0)([Ll])\b`.

@@ -1,8 +1,7 @@
 //! Numbers, character literals, escapes, interpolation and the delimiters of
 //! percent literals.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{ruby::engine::Lexer, rules::Chars};
 
 impl Lexer<'_> {
     /// The end of `D(?>_?D)*` at `p`, where `digit` accepts a `D`: digits that
@@ -67,17 +66,13 @@ impl Lexer<'_> {
             let fraction = self
                 .separated_digits(point, Self::one_digit)
                 .unwrap_or(point);
-            if let Some(end) = self
+            let matched = self
                 .exponent_end(fraction)
                 .filter(|&end| self.boundary(end))
-            {
+                .or_else(|| self.boundary(fraction).then_some(fraction))
+                .or_else(|| (fraction > point).then_some(point));
+            if let Some(end) = matched {
                 return Some(end);
-            }
-            if self.boundary(fraction) {
-                return Some(fraction);
-            }
-            if fraction > point {
-                return Some(point);
             }
         }
         if let Some(end) = self.exponent_end(whole).filter(|&end| self.boundary(end)) {

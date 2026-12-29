@@ -1,9 +1,11 @@
 //! The capture groups that the grammar tokenizes with patterns of their own.
 
-use super::engine::Lexer;
-use super::grammar::Nested;
-use super::matchers::{is_name_start, is_op, is_upper_start};
-use super::scope::S;
+use super::{
+    engine::Lexer,
+    grammar::Nested,
+    matchers::{is_name_start, is_op, is_upper_start},
+    scope::S,
+};
 use crate::scope::{Scopes, scopes};
 
 impl Lexer<'_> {

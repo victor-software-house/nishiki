@@ -5,8 +5,10 @@ use std::collections::{HashMap, HashSet};
 
 use nishiki_textmate::__internal::compile::{RuleId, UnlinkedGrammar};
 
-use super::super::error::GenerateError;
-use super::super::tables::{Act, AddedRule, LocalInjection, Pattern, Rule, Tables};
+use crate::unstable::codegen::{
+    error::GenerateError,
+    tables::{Act, AddedRule, LocalInjection, Pattern, Rule, Tables},
+};
 
 /// Copies every rule reachable from the rule carrying `injection.target_scope`
 /// with `repeat` prepended and `injection.suffix` appended, then prunes
@@ -182,18 +184,31 @@ fn copy_begins(
             continue;
         };
         if target != for_rule && reach_set.contains(&target) {
+            let Pattern {
+                id,
+                regex,
+                act: _,
+                name,
+                captures,
+                nested,
+                hand_nested,
+                from_included,
+                split_word,
+                split_source,
+                begin_rule,
+            } = pat;
             let copy = Pattern {
-                id: format!("{}{suffix}", pat.id),
-                regex: pat.regex.clone(),
+                id: format!("{id}{suffix}"),
+                regex: regex.clone(),
                 act: Act::Begin,
-                name: pat.name.clone(),
-                captures: pat.captures.clone(),
-                nested: pat.nested.clone(),
-                hand_nested: pat.hand_nested.clone(),
-                from_included: pat.from_included.clone(),
-                split_word: pat.split_word.clone(),
-                split_source: pat.split_source.clone(),
-                begin_rule: pat.begin_rule.clone(),
+                name: name.clone(),
+                captures: captures.clone(),
+                nested: nested.clone(),
+                hand_nested: hand_nested.clone(),
+                from_included: from_included.clone(),
+                split_word: split_word.clone(),
+                split_source: split_source.clone(),
+                begin_rule: begin_rule.clone(),
             };
             let new_idx = tables.patterns.len();
             tables.patterns.push(copy);
@@ -219,28 +234,39 @@ fn copy_rules(
 ) -> Result<HashSet<usize>, GenerateError> {
     let mut deleted = HashSet::new();
     for &rule_idx in reach {
-        let Some(end_idx) = tables.rules.get(rule_idx).and_then(|rule| rule.end) else {
-            return Err(GenerateError::LocalInjection {
-                selector: injection.selector.to_owned(),
-            });
+        let missing = || GenerateError::LocalInjection {
+            selector: injection.selector.to_owned(),
         };
-        let Some(end_pat) = tables.patterns.get(end_idx) else {
-            return Err(GenerateError::LocalInjection {
-                selector: injection.selector.to_owned(),
-            });
-        };
+        let end_idx = tables
+            .rules
+            .get(rule_idx)
+            .and_then(|rule| rule.end)
+            .ok_or_else(missing)?;
+        let Pattern {
+            id,
+            regex,
+            act,
+            name,
+            captures,
+            nested,
+            hand_nested,
+            from_included,
+            split_word,
+            split_source,
+            begin_rule,
+        } = tables.patterns.get(end_idx).ok_or_else(missing)?;
         let end_copy = Pattern {
-            id: format!("{}{}", end_pat.id, injection.suffix),
-            regex: end_pat.regex.clone(),
-            act: end_pat.act,
-            name: end_pat.name.clone(),
-            captures: end_pat.captures.clone(),
-            nested: end_pat.nested.clone(),
-            hand_nested: end_pat.hand_nested.clone(),
-            from_included: end_pat.from_included.clone(),
-            split_word: end_pat.split_word.clone(),
-            split_source: end_pat.split_source.clone(),
-            begin_rule: end_pat.begin_rule.clone(),
+            id: format!("{id}{}", injection.suffix),
+            regex: regex.clone(),
+            act: *act,
+            name: name.clone(),
+            captures: captures.clone(),
+            nested: nested.clone(),
+            hand_nested: hand_nested.clone(),
+            from_included: from_included.clone(),
+            split_word: split_word.clone(),
+            split_source: split_source.clone(),
+            begin_rule: begin_rule.clone(),
         };
         let end_copy_idx = tables.patterns.len();
         tables.patterns.push(end_copy);
@@ -250,11 +276,7 @@ fn copy_rules(
         if rule_idx == for_rule {
             deleted.insert(end_idx);
         }
-        let Some(src_rule) = tables.rules.get(rule_idx) else {
-            return Err(GenerateError::LocalInjection {
-                selector: injection.selector.to_owned(),
-            });
-        };
+        let src_rule = tables.rules.get(rule_idx).ok_or_else(missing)?;
         let mut patterns = repeat.to_vec();
         for &pat_idx in &src_rule.patterns {
             patterns.push(in_for_begin.get(&pat_idx).copied().unwrap_or(pat_idx));
@@ -274,16 +296,29 @@ fn copy_rules(
                 rule.base_patterns = base_patterns;
             }
         } else {
+            let Rule {
+                id,
+                name,
+                content,
+                apply_end_last,
+                embed,
+                transitive_embed,
+                embeds_after_own,
+                sibling_includes,
+                end: _,
+                patterns: _,
+                base_patterns: _,
+            } = src_rule;
             let rule_copy = Rule {
-                id: format!("{}{}", src_rule.id, injection.suffix),
-                name: src_rule.name.clone(),
-                content: src_rule.content.clone(),
+                id: format!("{id}{}", injection.suffix),
+                name: name.clone(),
+                content: content.clone(),
                 end: Some(end_copy_idx),
-                apply_end_last: src_rule.apply_end_last,
-                embed: src_rule.embed.clone(),
-                transitive_embed: src_rule.transitive_embed.clone(),
-                embeds_after_own: src_rule.embeds_after_own,
-                sibling_includes: src_rule.sibling_includes.clone(),
+                apply_end_last: *apply_end_last,
+                embed: embed.clone(),
+                transitive_embed: transitive_embed.clone(),
+                embeds_after_own: *embeds_after_own,
+                sibling_includes: sibling_includes.clone(),
                 patterns,
                 base_patterns,
             };

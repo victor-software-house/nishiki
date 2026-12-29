@@ -1,9 +1,7 @@
 //! The `@typedef` name and optional `[name=default]` parameters of doc
 //! comments.
 
-use super::lexer::Lexer;
-use super::scope::S;
-use super::state::Rule;
+use super::{lexer::Lexer, scope::S, state::Rule};
 use crate::classes;
 
 /// The pieces of an optional parameter, `[name=default]`.

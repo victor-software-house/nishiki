@@ -11,29 +11,30 @@
 //!   one chunk schedule (`llm`, `steady`, or `firehose`) with configurable
 //!   duration, continuous looping, and concrete per-line flicker diagnostics.
 
-use std::fmt::Write as _;
-use std::io::{self, BufRead as _, BufWriter, Write as _};
-use std::process::ExitCode;
-use std::sync::{Arc, Condvar, Mutex};
-use std::thread::Builder;
-use std::time::{Duration, Instant};
-use std::{env, thread};
+use std::{
+    env,
+    fmt::Write as _,
+    io::{self, BufRead as _, BufWriter, Write as _},
+    process::ExitCode,
+    sync::{Arc, Condvar, Mutex},
+    thread::{self, Builder},
+    time::{Duration, Instant},
+};
 
 use nishiki::{
     AnsiOptions, AnsiRenderer, ColorDepth, Document, Stability, SyncFrame, Theme, Until, themes,
 };
-use nishiki_bench::report::{Align, table_head};
-use nishiki_bench::sim_flicker::{
-    FlickerEvent, SgrState, committed_cell_count, diff_flickers, styled_cells,
+use nishiki_bench::{
+    report::{Align, table_head},
+    sim_flicker::{FlickerEvent, SgrState, committed_cell_count, diff_flickers, styled_cells},
+    sim_lane::{
+        Chunk, FrameMeta, StreamLane, format_compare_json, format_stream_json, push_json_escaped,
+        stability_name,
+    },
+    sim_scenarios::{Scenario, load_scenarios},
+    sim_schedule::{self, Cadence, build_schedule, chunk_ranges},
+    timing::{micros, rank, timer_overhead},
 };
-use nishiki_bench::sim_lane::{
-    Chunk, FrameMeta, StreamLane, format_compare_json, format_stream_json, push_json_escaped,
-    stability_name,
-};
-use nishiki_bench::sim_scenarios::{Scenario, load_scenarios};
-use nishiki_bench::sim_schedule;
-use nishiki_bench::sim_schedule::{Cadence, build_schedule, chunk_ranges};
-use nishiki_bench::timing::{micros, rank, timer_overhead};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Mode {
@@ -467,12 +468,16 @@ impl PauseGate {
                     let cmd = line.trim();
                     let (lock, cvar) = &*bg.0;
                     if let Ok(mut paused) = lock.lock() {
-                        if cmd == "pause" {
-                            *paused = true;
-                            cvar.notify_all();
-                        } else if cmd == "resume" {
-                            *paused = false;
-                            cvar.notify_all();
+                        match cmd {
+                            "pause" => {
+                                *paused = true;
+                                cvar.notify_all();
+                            }
+                            "resume" => {
+                                *paused = false;
+                                cvar.notify_all();
+                            }
+                            _ => {}
                         }
                     }
                 }

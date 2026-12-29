@@ -1,9 +1,7 @@
 //! Operators, builtins, names, indexing, calls and member access.
 
 use super::Member;
-use crate::classes;
-use crate::python::engine::Lexer;
-use crate::rules::Chars;
+use crate::{classes, python::engine::Lexer, rules::Chars};
 
 impl Lexer<'_> {
     /// The match of `operator`.
@@ -17,40 +15,19 @@ impl Lexer<'_> {
         if let Some(end) = self.keyword_operator(p) {
             return Some(end);
         }
-        let b = self.at(p);
-        if p >= self.lim() {
-            return None;
-        }
-        let two = |me: &Self, text: &[u8]| me.starts(p, text);
-        if two(self, b"<<") || two(self, b">>") {
-            self.capture(3, p, p + 2);
-            return Some(p + 2);
-        }
-        if matches!(b, b'&' | b'^' | b'|' | b'~') {
-            self.capture(3, p, p + 1);
-            return Some(p + 1);
-        }
-        if two(self, b"**") || two(self, b"//") {
-            self.capture(4, p, p + 2);
-            return Some(p + 2);
-        }
-        if matches!(b, b'-' | b'%' | b'*' | b'+' | b'/' | b'@') {
-            self.capture(4, p, p + 1);
-            return Some(p + 1);
-        }
-        if two(self, b"!=") || two(self, b"==") || two(self, b">=") || two(self, b"<=") {
-            self.capture(5, p, p + 2);
-            return Some(p + 2);
-        }
-        if matches!(b, b'<' | b'>') {
-            self.capture(5, p, p + 1);
-            return Some(p + 1);
-        }
-        if two(self, b":=") {
-            self.capture(6, p, p + 2);
-            return Some(p + 2);
-        }
-        None
+        (p < self.lim()).then_some(())?;
+        let (slot, len) = match (self.at(p), self.at(p + 1)) {
+            (b'<', b'<') | (b'>', b'>') if p + 1 < self.lim() => (3, 2),
+            (b'&' | b'^' | b'|' | b'~', _) => (3, 1),
+            (b'*', b'*') | (b'/', b'/') if p + 1 < self.lim() => (4, 2),
+            (b'-' | b'%' | b'*' | b'+' | b'/' | b'@', _) => (4, 1),
+            (b'!' | b'=' | b'>' | b'<', b'=') if p + 1 < self.lim() => (5, 2),
+            (b'<' | b'>', _) => (5, 1),
+            (b':', b'=') if p + 1 < self.lim() => (6, 2),
+            _ => return None,
+        };
+        self.capture(slot, p, p + len);
+        Some(p + len)
     }
 
     /// The first alternative of `operator`:
@@ -59,45 +36,27 @@ impl Lexer<'_> {
     ///
     /// `(?:\s+from)?` is tried first, then without it.
     fn keyword_operator(&mut self, p: usize) -> Option<usize> {
-        if !self.boundary(p) || self.prev_is(p, b'.') {
-            return None;
-        }
+        (self.boundary(p) && !self.prev_is(p, b'.')).then_some(())?;
         let end = self.word_end(p);
-        let word = self.text(p, end);
         let not_before_colon = |me: &Self, at: usize| {
             let q = me.space_end(at);
             !(q < me.lim() && me.at(q) == b':')
         };
-        if matches!(word, b"and" | b"or" | b"not" | b"in" | b"is") {
-            if !not_before_colon(self, end) {
-                return None;
+        let (slot, matched_end) = match self.text(p, end) {
+            b"and" | b"or" | b"not" | b"in" | b"is" if not_before_colon(self, end) => (1, end),
+            b"for" | b"if" | b"else" | b"await" if not_before_colon(self, end) => (2, end),
+            b"yield" => {
+                let q = self.space_end(end);
+                let yield_from = (q > end && self.starts(q, b"from"))
+                    .then_some(q + 4)
+                    .filter(|&e| self.boundary(e) && not_before_colon(self, e));
+                let target = yield_from.or_else(|| not_before_colon(self, end).then_some(end))?;
+                (2, target)
             }
-            self.capture(1, p, end);
-            return Some(end);
-        }
-        if matches!(word, b"for" | b"if" | b"else" | b"await") {
-            if !not_before_colon(self, end) {
-                return None;
-            }
-            self.capture(2, p, end);
-            return Some(end);
-        }
-        if word == b"yield" {
-            let q = self.space_end(end);
-            if q > end && self.starts(q, b"from") {
-                let e = q + 4;
-                if self.boundary(e) && not_before_colon(self, e) {
-                    self.capture(2, p, e);
-                    return Some(e);
-                }
-            }
-            if !not_before_colon(self, end) {
-                return None;
-            }
-            self.capture(2, p, end);
-            return Some(end);
-        }
-        None
+            _ => return None,
+        };
+        self.capture(slot, p, matched_end);
+        Some(matched_end)
     }
 
     /// The match `<<=|>>=|//=|\*\*=|\+=|-=|/=|@=|\*=|%=|~=|\^=|&=|\|=|=(?!=)`.
@@ -173,28 +132,22 @@ impl Lexer<'_> {
     /// Capitals and digits follow.
     /// An underscore then ends the match at the word's end.
     pub(super) fn special_names(&self, p: usize) -> Option<usize> {
-        if !self.boundary(p) {
-            return None;
-        }
+        self.boundary(p).then_some(())?;
         let end = self.word_end(p);
         let upper = classes::is_upper;
-        let mut i = self.skip(p, |b| b == b'_');
-        let (c, next) = self.char_at(i)?;
-        if !upper(c) || next > end {
-            return None;
-        }
-        i = next;
+        let next_upper = |at: usize| {
+            self.char_at(at)
+                .filter(|&(c, next)| upper(c) && next <= end)
+                .map(|(_, next)| next)
+        };
+        let mut i = next_upper(self.skip(p, |b| b == b'_'))?;
         while let Some((c, after)) = self.char_at(i)
             && (c == '_' || classes::is_digit(c))
         {
             self.spend(1);
             i = after;
         }
-        let (c, next) = self.char_at(i)?;
-        if !upper(c) || next > end {
-            return None;
-        }
-        i = next;
+        i = next_upper(i)?;
         while i < end {
             self.spend(1);
             let (c, next) = self.char_at(i)?;

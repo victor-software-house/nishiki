@@ -9,9 +9,11 @@
 //! No rule can start inside it, apart from an inline `for` or `if` at its end.
 //! [`Tail::ForIf`] looks for those.
 
-use super::lexer::{Feed, Lexer, Tail};
-use super::scope::S;
-use super::state::Rule;
+use super::{
+    lexer::{Feed, Lexer, Tail},
+    scope::S,
+    state::Rule,
+};
 use crate::classes::word_before;
 
 impl Lexer<'_> {
@@ -36,19 +38,11 @@ impl Lexer<'_> {
     /// The file's body: comments, attribute definitions, blocks and
     /// expressions.
     pub(super) fn in_top(&mut self, p: usize) -> usize {
-        if let Some(end) = self.comment(p) {
-            return end;
-        }
-        if let Some(end) = self.attribute(p) {
-            return end;
-        }
-        if let Some(end) = self.block(p) {
-            return end;
-        }
-        if let Some(end) = self.expression(p) {
-            return end;
-        }
-        self.skip(p, Tail::Plain)
+        self.comment(p)
+            .or_else(|| self.attribute(p))
+            .or_else(|| self.block(p))
+            .or_else(|| self.expression(p))
+            .unwrap_or_else(|| self.skip(p, Tail::Plain))
     }
 
     /// A block's body: its `}`, then the body's rules, with expressions
@@ -57,19 +51,11 @@ impl Lexer<'_> {
         if self.at(p) == b'}' {
             return self.finish(p, p + 1, S::BlockEnd);
         }
-        if let Some(end) = self.comment(p) {
-            return end;
-        }
-        if let Some(end) = self.attribute(p) {
-            return end;
-        }
-        if let Some(end) = self.expression(p) {
-            return end;
-        }
-        if let Some(end) = self.block(p) {
-            return end;
-        }
-        self.skip(p, Tail::Plain)
+        self.comment(p)
+            .or_else(|| self.attribute(p))
+            .or_else(|| self.expression(p))
+            .or_else(|| self.block(p))
+            .unwrap_or_else(|| self.skip(p, Tail::Plain))
     }
 
     /// An object: its `}`, comments, nested objects, inline `for` and `if`,
@@ -80,30 +66,17 @@ impl Lexer<'_> {
             b'{' => return self.begin(p, p + 1, Rule::Objects, S::BracesBegin),
             _ => {}
         }
-        if let Some(end) = self.comment(p) {
-            return end;
-        }
-        if let Some(end) = self.inline_for(p) {
-            return end;
-        }
-        if let Some(end) = self.inline_if(p) {
-            return end;
-        }
-        if let Some(end) = self.key_name(p) {
-            return end;
-        }
-        if p == 0 {
-            if let Some(end) = self.quoted_key() {
-                return end;
-            }
-            if let Some(end) = self.paren_key() {
-                return end;
-            }
-        }
-        if let Some(end) = self.object_value(p) {
-            return end;
-        }
-        self.skip(p, Tail::ForIf)
+        self.comment(p)
+            .or_else(|| self.inline_for(p))
+            .or_else(|| self.inline_if(p))
+            .or_else(|| self.key_name(p))
+            .or_else(|| {
+                (p == 0)
+                    .then(|| self.quoted_key().or_else(|| self.paren_key()))
+                    .flatten()
+            })
+            .or_else(|| self.object_value(p))
+            .unwrap_or_else(|| self.skip(p, Tail::ForIf))
     }
 
     /// A key expression in parentheses: `)` and `=` or `:` end it.
@@ -141,22 +114,12 @@ impl Lexer<'_> {
             b',' => return self.mark(p, S::Separator),
             _ => {}
         }
-        if let Some(end) = self.comment(p) {
-            return end;
-        }
-        if let Some(end) = self.inline_for(p) {
-            return end;
-        }
-        if let Some(end) = self.inline_if(p) {
-            return end;
-        }
-        if let Some(end) = self.expression(p) {
-            return end;
-        }
-        if let Some(end) = self.local(p) {
-            return end;
-        }
-        self.skip(p, Tail::ForIf)
+        self.comment(p)
+            .or_else(|| self.inline_for(p))
+            .or_else(|| self.inline_if(p))
+            .or_else(|| self.expression(p))
+            .or_else(|| self.local(p))
+            .unwrap_or_else(|| self.skip(p, Tail::ForIf))
     }
 
     /// The body of a `for`: the bracket's or brace's end, `=>` where a value
@@ -170,32 +133,24 @@ impl Lexer<'_> {
                 self.tok_at(p, p + 2, &[S::StorageFunction]);
                 return p + 2;
             }
+            (_, b':') => return self.mark(p, S::Operator),
             _ => {}
         }
-        if self.word_is(p, b"in") && !word_before(self.s, p) {
-            self.tok_at(p, p + 2, &[S::OperatorWord]);
-            return p + 2;
+        if !word_before(self.s, p) {
+            if self.word_is(p, b"in") {
+                self.tok_at(p, p + 2, &[S::OperatorWord]);
+                return p + 2;
+            }
+            if self.word_is(p, b"if") {
+                self.tok_at(p, p + 2, &[S::Conditional]);
+                return p + 2;
+            }
         }
-        if self.word_is(p, b"if") && !word_before(self.s, p) {
-            self.tok_at(p, p + 2, &[S::Conditional]);
-            return p + 2;
-        }
-        if self.at(p) == b':' {
-            return self.mark(p, S::Operator);
-        }
-        if let Some(end) = self.expression(p) {
-            return end;
-        }
-        if let Some(end) = self.comment(p) {
-            return end;
-        }
-        if self.at(p) == b',' {
-            return self.mark(p, S::Separator);
-        }
-        if let Some(end) = self.local(p) {
-            return end;
-        }
-        self.skip(p, Tail::Plain)
+        self.expression(p)
+            .or_else(|| self.comment(p))
+            .or_else(|| (self.at(p) == b',').then(|| self.mark(p, S::Separator)))
+            .or_else(|| self.local(p))
+            .unwrap_or_else(|| self.skip(p, Tail::Plain))
     }
 
     /// A function call's arguments: `)`, comments, expressions and commas.
@@ -203,16 +158,10 @@ impl Lexer<'_> {
         if self.at(p) == b')' {
             return self.finish(p, p + 1, S::ParensEnd);
         }
-        if let Some(end) = self.comment(p) {
-            return end;
-        }
-        if let Some(end) = self.expression(p) {
-            return end;
-        }
-        if self.at(p) == b',' {
-            return self.mark(p, S::Separator);
-        }
-        self.skip(p, Tail::Plain)
+        self.comment(p)
+            .or_else(|| self.expression(p))
+            .or_else(|| (self.at(p) == b',').then(|| self.mark(p, S::Separator)))
+            .unwrap_or_else(|| self.skip(p, Tail::Plain))
     }
 
     /// Parentheses: `)`, comments and expressions.
@@ -220,31 +169,19 @@ impl Lexer<'_> {
         if self.at(p) == b')' {
             return self.finish(p, p + 1, S::ParensEnd);
         }
-        if let Some(end) = self.comment(p) {
-            return end;
-        }
-        if let Some(end) = self.expression(p) {
-            return end;
-        }
-        self.skip(p, Tail::Plain)
+        self.comment(p)
+            .or_else(|| self.expression(p))
+            .unwrap_or_else(|| self.skip(p, Tail::Plain))
     }
 
     /// An inline `if`: expressions, comments, commas and names, up to the
     /// line feed.
     pub(super) fn in_inline_if(&mut self, p: usize) -> usize {
-        if let Some(end) = self.expression(p) {
-            return end;
-        }
-        if let Some(end) = self.comment(p) {
-            return end;
-        }
-        if self.at(p) == b',' {
-            return self.mark(p, S::Separator);
-        }
-        if let Some(end) = self.local(p) {
-            return end;
-        }
-        self.skip(p, Tail::Plain)
+        self.expression(p)
+            .or_else(|| self.comment(p))
+            .or_else(|| (self.at(p) == b',').then(|| self.mark(p, S::Separator)))
+            .or_else(|| self.local(p))
+            .unwrap_or_else(|| self.skip(p, Tail::Plain))
     }
 
     /// `(for)\b(.*)\n` in an object or a bracket.

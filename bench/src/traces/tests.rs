@@ -1,6 +1,4 @@
-use std::io::Result;
-use std::path::PathBuf;
-use std::{env, fs};
+use std::{env, fs, io::Result, path::PathBuf};
 
 use super::{Origin, Step, read};
 

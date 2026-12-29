@@ -11,10 +11,14 @@ mod tags;
 
 use memchr::{memchr, memchr2, memchr3};
 
-use super::engine::{Hit, Lexer};
-use super::state::{self, Rule, TagClass, TagRule};
-use crate::classes::{is_ascii_space, is_space, is_word};
-use crate::{bytes, case_fold};
+use super::{
+    engine::{Hit, Lexer},
+    state::{self, Rule, TagClass, TagRule},
+};
+use crate::{
+    bytes, case_fold,
+    classes::{is_ascii_space, is_space, is_word},
+};
 
 fn contains(list: &[&str], word: &str) -> bool {
     list.binary_search_by(|entry| bytes::order(entry.as_bytes(), word.as_bytes()))

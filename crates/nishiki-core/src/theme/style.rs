@@ -1,11 +1,12 @@
 //! Resolved colours and font styles for [`Theme`](super::Theme).
 
-use std::error::Error as StdError;
-use std::fmt;
-use std::fmt::{Binary, LowerHex, Octal, UpperHex};
-use std::num::NonZeroU16;
-use std::ops::{BitAnd, BitAndAssign, BitOr, BitOrAssign};
-use std::str::FromStr;
+use std::{
+    error::Error as StdError,
+    fmt::{self, Binary, LowerHex, Octal, UpperHex},
+    num::NonZeroU16,
+    ops::{BitAnd, BitAndAssign, BitOr, BitOrAssign},
+    str::FromStr,
+};
 
 #[cfg(feature = "serde")]
 use serde::de::Error;

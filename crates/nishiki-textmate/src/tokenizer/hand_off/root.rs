@@ -5,11 +5,15 @@ use std::cell::{Cell, RefCell};
 
 use nishiki_core::__internal::context::{Halt, LineFeed, RootStart};
 
-use super::super::super::regex::Context;
-use super::super::DocStart;
-use super::super::scratch::{NO_MATCH, Scratch};
-use crate::scanner::Scanner;
-use crate::table::{Cells, Grammar};
+use crate::{
+    regex::Context,
+    scanner::Scanner,
+    table::{Cells, Grammar},
+    tokenizer::{
+        DocStart,
+        scratch::{NO_MATCH, Scratch},
+    },
+};
 
 /// Whether `scope` is a handed-off language whose grammar includes `$base`.
 pub(super) fn has_base_slots(scope: &str) -> bool {
@@ -51,7 +55,29 @@ pub(super) struct RootQuery<'a> {
     pub(super) last_origin: usize,
 }
 
-impl RootQuery<'_> {
+impl<'a> RootQuery<'a> {
+    pub(super) fn new(
+        grammar: &'static Grammar,
+        cells: &'static Cells,
+        s: &'a mut Scratch,
+        line_len: usize,
+        end: usize,
+        allow_a: DocStart,
+        steps: u64,
+    ) -> Self {
+        Self {
+            grammar,
+            cells,
+            s,
+            line_len,
+            end,
+            allow_a,
+            steps,
+            stopped: false,
+            last_origin: 0,
+        }
+    }
+
     /// First match of the embedding grammar's root list at or after `from`.
     fn first_root_start(
         &mut self,

@@ -1,8 +1,6 @@
 //! Statement, member, expression, string, regex and template end rules.
 
-use super::super::lexer::Lexer;
-use super::super::scope::S;
-use super::super::state::Rule;
+use crate::typescript::{lexer::Lexer, scope::S, state::Rule};
 
 impl<const D: u8> Lexer<'_, D> {
     /// `(?=[;}]|$|;|^\s*$|^\s*KW)`: where a statement ends.
@@ -183,16 +181,14 @@ impl<const D: u8> Lexer<'_, D> {
     /// `(')|([^\n\\])$`.
     pub(super) fn end_string(&mut self, p: usize, quote: u8) -> Option<usize> {
         if p >= self.len {
-            return None;
+            None
+        } else if self.byte(p) == quote {
+            Some(self.close(p, p + 1, &[S::PunctuationDefinitionStringEnd]))
+        } else {
+            let next = p + self.char_len(p);
+            (next == self.len && self.byte(p) != b'\\')
+                .then(|| self.close(p, next, &[S::InvalidIllegalNewline]))
         }
-        if self.byte(p) == quote {
-            return Some(self.close(p, p + 1, &[S::PunctuationDefinitionStringEnd]));
-        }
-        let next = p + self.char_len(p);
-        if next == self.len && self.byte(p) != b'\\' {
-            return Some(self.close(p, next, &[S::InvalidIllegalNewline]));
-        }
-        None
     }
 
     /// The end of a template tag: its optional type arguments, then the

@@ -1,8 +1,6 @@
 //! Keywords, operators, strings, calls and the small rules of code.
 
-use crate::java::engine::Lexer;
-use crate::rules::Chars;
-use crate::word_set::byte_table;
+use crate::{java::engine::Lexer, rules::Chars, word_set::byte_table};
 
 impl Lexer<'_> {
     /// One of `set` at `p`.

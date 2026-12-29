@@ -1,9 +1,11 @@
 //! Values: numbers, dates and times, booleans, and the openers of strings,
 //! arrays and inline tables.
 
-use super::lexer::{Lexer, Mode};
-use super::scope::S;
-use super::state::Rule;
+use super::{
+    lexer::{Lexer, Mode},
+    scope::S,
+    state::Rule,
+};
 use crate::classes::space_width;
 
 /// Whether a byte is a digit of some radix.
@@ -70,30 +72,29 @@ impl<H: Mode> Lexer<'_, H> {
     pub(super) fn value_after_equals(&mut self, equals: usize) -> usize {
         let p = self.skip_space(equals);
         if p >= self.s.len() {
-            return p;
-        }
-        if let Some(end) = self.value(p) {
-            return end;
-        }
-        if self.at(p) != b'=' {
-            return p + self.width_at(p);
-        }
-        let mut end = p;
-        loop {
-            let width = space_width(self.s, end);
-            if width > 0 {
-                end += width;
-            } else if self.at(end) == b'=' {
-                end += 1;
-            } else {
-                break;
+            p
+        } else if let Some(end) = self.value(p) {
+            end
+        } else if self.at(p) != b'=' {
+            p + self.width_at(p)
+        } else {
+            let mut end = p;
+            loop {
+                let width = space_width(self.s, end);
+                if width > 0 {
+                    end += width;
+                } else if self.at(end) == b'=' {
+                    end += 1;
+                } else {
+                    break;
+                }
             }
+            self.steps.spend(end - p);
+            if end < self.s.len() {
+                end += self.width_at(end);
+            }
+            end
         }
-        self.steps.spend(end - p);
-        if end < self.s.len() {
-            end += self.width_at(end);
-        }
-        end
     }
 
     /// A date, time, number or boolean at `p`: its end and scope.
@@ -232,20 +233,21 @@ impl<H: Mode> Lexer<'_, H> {
             return None;
         }
         let date = p + 10;
-        if !matches!(self.at(date), b'T' | b't' | b' ') {
-            return Some(date);
-        }
-        let Some(clock) = self.clock(date + 1) else {
+        let Some(clock) = matches!(self.at(date), b'T' | b't' | b' ')
+            .then(|| self.clock(date + 1))
+            .flatten()
+        else {
             return Some(date);
         };
         let end = self.fraction(clock);
         if self.at(end) == b'Z' {
-            return Some(end + 1);
+            Some(end + 1)
+        } else {
+            let offset = matches!(self.at(end), b'+' | b'-')
+                && self.two(end + 1).is_some_and(|hour| hour <= 24)
+                && self.at(end + 3) == b':'
+                && self.two(end + 4).is_some_and(|minute| minute <= 59);
+            Some(if offset { end + 6 } else { end })
         }
-        let offset = matches!(self.at(end), b'+' | b'-')
-            && self.two(end + 1).is_some_and(|hour| hour <= 24)
-            && self.at(end + 3) == b':'
-            && self.two(end + 4).is_some_and(|minute| minute <= 59);
-        Some(if offset { end + 6 } else { end })
     }
 }

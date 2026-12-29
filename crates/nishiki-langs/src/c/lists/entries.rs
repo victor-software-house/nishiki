@@ -1,7 +1,7 @@
 //! Grouped pattern entries and the per-rule dispatch lists for C contexts.
 
-use super::super::state::Rule;
 use super::Pattern;
+use crate::c::state::Rule;
 
 /// One entry of a pattern list: a pattern, or a group of entries a rule
 /// includes.

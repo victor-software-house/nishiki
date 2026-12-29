@@ -1,9 +1,13 @@
 use indoc::{formatdoc, indoc};
 use rstest::rstest;
 
-use crate::Language;
-use crate::test_support::rows::lex;
-use crate::test_support::scopes::{leaf, scopes_of};
+use crate::{
+    Language,
+    test_support::{
+        rows::lex,
+        scopes::{leaf, scopes_of},
+    },
+};
 
 /// `<%=` opens code that the line closes, whose Ruby ends at `%>`: the `%`
 /// is Ruby too, as the end's first group names it.

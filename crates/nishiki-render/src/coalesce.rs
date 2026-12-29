@@ -5,8 +5,7 @@
 //! before emitting HTML markup or ANSI escape sequences cuts output size and
 //! span count with zero heap allocations.
 
-use std::fmt;
-use std::iter::FusedIterator;
+use std::{fmt, iter::FusedIterator};
 
 use nishiki_core::{Stack, Token};
 

@@ -1,9 +1,7 @@
 //! Expressions: literal values, operators, brackets, braces, attribute access,
 //! function calls, parentheses and names.
 
-use super::lexer::Lexer;
-use super::scope::S;
-use super::state::Rule;
+use super::{lexer::Lexer, scope::S, state::Rule};
 use crate::classes::{space_width, word_before};
 
 impl Lexer<'_> {
@@ -72,13 +70,9 @@ impl Lexer<'_> {
     /// `\b\d+([Ee][-+]?)\d+\b`, `\b\d+(\.)\d+(?:([Ee][-+]?)\d+)?\b` and
     /// `\b\d+\b`.
     fn number(&mut self, p: usize) -> Option<usize> {
-        if word_before(self.s, p) {
-            return None;
-        }
-        let digits = self.digits_end(p);
-        if digits == p {
-            return None;
-        }
+        let digits = (!word_before(self.s, p))
+            .then(|| self.digits_end(p))
+            .filter(|&d| d > p)?;
         if let Some((sign_end, end)) = self.exponent(digits)
             && !self.word_at(end)
         {
@@ -106,11 +100,10 @@ impl Lexer<'_> {
                 }
             }
         }
-        if self.word_at(digits) {
-            return None;
-        }
-        self.tok_at(p, digits, &[S::Integer]);
-        Some(digits)
+        (!self.word_at(digits)).then(|| {
+            self.tok_at(p, digits, &[S::Integer]);
+            digits
+        })
     }
 
     /// An operator at `p`, in the order of the grammar's `operators`.
@@ -204,26 +197,25 @@ impl Lexer<'_> {
             return None;
         }
         self.gap(p);
-        if !self.push(Rule::Functions, 0) {
-            return Some(name_end + 1);
-        }
-        let mut q = p;
-        while q < name_end {
-            if self.alpha_width(q) > 0 && !word_before(self.s, q) {
-                if let Some(end) = self.namespaced(q) {
-                    self.tok_at(q, end, &[S::Namespaced]);
-                    q = end;
-                    continue;
+        if self.push(Rule::Functions, 0) {
+            let mut q = p;
+            while q < name_end {
+                if self.alpha_width(q) > 0 && !word_before(self.s, q) {
+                    if let Some(end) = self.namespaced(q) {
+                        self.tok_at(q, end, &[S::Namespaced]);
+                        q = end;
+                        continue;
+                    }
+                    if let Some(end) = self.trim(q, self.dash_word_end(q)) {
+                        self.tok_at(q, end, &[S::Builtin]);
+                        q = end;
+                        continue;
+                    }
                 }
-                if let Some(end) = self.trim(q, self.dash_word_end(q)) {
-                    self.tok_at(q, end, &[S::Builtin]);
-                    q = end;
-                    continue;
-                }
+                q += self.width_at(q);
             }
-            q += self.width_at(q);
+            self.tok_at(name_end, name_end + 1, &[S::ParensBegin]);
         }
-        self.tok_at(name_end, name_end + 1, &[S::ParensBegin]);
         Some(name_end + 1)
     }
 

@@ -1,8 +1,7 @@
 //! Shared pattern groups and rule-definition constructors.
 
-use super::super::scope::S;
 use super::{Pattern, RuleDefinition};
-use crate::scope::Scopes;
+use crate::{scope::Scopes, shell::scope::S};
 
 type Group = &'static [Pattern];
 

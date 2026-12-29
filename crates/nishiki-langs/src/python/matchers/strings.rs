@@ -2,10 +2,14 @@
 //! formatting placeholders and docstrings.
 
 use super::Quotes;
-use crate::python::engine::{Ahead, Lexer, Stops};
-use crate::python::grammar::StringPattern;
-use crate::rules::Chars;
-use crate::word_set::byte_table;
+use crate::{
+    python::{
+        engine::{Ahead, Lexer, Stops},
+        grammar::StringPattern,
+    },
+    rules::Chars,
+    word_set::byte_table,
+};
 
 /// How a string closes.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -279,23 +283,16 @@ impl Lexer<'_> {
     ///
     /// `(?=\s*\S)` needs a character that is not white space later on.
     fn docstring_prompt(&mut self, p: usize) -> Option<usize> {
-        if !(p == 0 || (self.g && p == self.pos)) {
-            return None;
-        }
+        (p == 0 || (self.g && p == self.pos)).then_some(())?;
         let q = self.space_end(p);
-        if !(self.starts(q, b">>>") || self.starts(q, b"...")) {
-            return None;
-        }
-        let w = self.space_at(q + 3);
-        if w == 0 {
-            return None;
-        }
+        let w = (self.starts(q, b">>>") || self.starts(q, b"..."))
+            .then(|| self.space_at(q + 3))
+            .filter(|&w| w > 0)?;
         let r = q + 3 + w;
-        if self.space_end(r) >= self.lim() {
-            return None;
-        }
-        self.capture(1, q, r);
-        Some(r)
+        (self.space_end(r) < self.lim()).then(|| {
+            self.capture(1, q, r);
+            r
+        })
     }
 
     /// The match `\\(u\h{4}|U\h{8}|N\{[\w\s]+?})`.
@@ -329,32 +326,24 @@ impl Lexer<'_> {
 
     /// The match `\\(x\h{2}|[0-7]{1,3}|["'\\abfnrtv])`.
     fn escape(&self, p: usize) -> Option<usize> {
-        if self.at(p) != b'\\' || p >= self.lim() {
-            return None;
-        }
-        let c = self.at(p + 1);
-        if p + 1 >= self.lim() {
-            return None;
-        }
-        if c == b'x'
-            && self.at(p + 2).is_ascii_hexdigit()
-            && self.at(p + 3).is_ascii_hexdigit()
-            && p + 3 < self.lim()
-        {
-            return Some(p + 4);
-        }
-        if matches!(c, b'0'..=b'7') {
-            let mut e = p + 2;
-            while e < p + 4 && matches!(self.at(e), b'0'..=b'7') && e < self.lim() {
-                e += 1;
+        (self.at(p) == b'\\' && p + 1 < self.lim()).then_some(())?;
+        match self.at(p + 1) {
+            b'x' if self.at(p + 2).is_ascii_hexdigit()
+                && self.at(p + 3).is_ascii_hexdigit()
+                && p + 3 < self.lim() =>
+            {
+                Some(p + 4)
             }
-            return Some(e);
+            b'0'..=b'7' => {
+                let mut e = p + 2;
+                while e < p + 4 && matches!(self.at(e), b'0'..=b'7') && e < self.lim() {
+                    e += 1;
+                }
+                Some(e)
+            }
+            b'"' | b'\'' | b'\\' | b'a' | b'b' | b'f' | b'n' | b'r' | b't' | b'v' => Some(p + 2),
+            _ => None,
         }
-        matches!(
-            c,
-            b'"' | b'\'' | b'\\' | b'a' | b'b' | b'f' | b'n' | b'r' | b't' | b'v'
-        )
-        .then_some(p + 2)
     }
 
     /// The match `\\[\n"'\\]`.
@@ -419,18 +408,18 @@ impl Lexer<'_> {
             const CONVERSION: [bool; 256] = byte_table(b"%EFGXabcdefgiorsux");
             CONVERSION.get(usize::from(b)).copied().unwrap_or(false)
         };
-        if matches!(self.at(i), b'L' | b'h' | b'l')
+        let end = if matches!(self.at(i), b'L' | b'h' | b'l')
             && conversion(self.at(i + 1))
             && i + 1 < self.lim()
         {
-            self.capture(1, p, i + 2);
-            return Some(i + 2);
-        }
-        if conversion(self.at(i)) && i < self.lim() {
-            self.capture(1, p, i + 1);
-            return Some(i + 1);
-        }
-        None
+            Some(i + 2)
+        } else if conversion(self.at(i)) && i < self.lim() {
+            Some(i + 1)
+        } else {
+            None
+        }?;
+        self.capture(1, p, end);
+        Some(end)
     }
 
     /// The end of `\{\w*(\.[_[:alpha:]]\w*|\[[^]"']+])*(![ars])?` at `p`, which
@@ -475,29 +464,24 @@ impl Lexer<'_> {
             self.capture(1, p, p + 2);
             return Some(p + 2);
         }
-        if self.at(p) != b'{' || p >= self.lim() {
-            return None;
-        }
+        (self.at(p) == b'{' && p < self.lim()).then_some(())?;
         let (head_end, conversion) = self.field_head(p);
-        if self.at(head_end) == b':'
-            && head_end < self.lim()
-            && let Some(close) = self.format_spec(head_end + 1)
-        {
-            self.capture(1, p, close + 1);
-            if let Some((a, b)) = conversion {
-                self.capture(3, a, b);
+        let (end, spec_close) = match (head_end < self.lim(), self.at(head_end)) {
+            (true, b':') => {
+                let close = self.format_spec(head_end + 1)?;
+                (close + 1, Some(close))
             }
+            (true, b'}') => (head_end + 1, None),
+            _ => return None,
+        };
+        self.capture(1, p, end);
+        if let Some((a, b)) = conversion {
+            self.capture(3, a, b);
+        }
+        if let Some(close) = spec_close {
             self.capture(4, head_end, close);
-            return Some(close + 1);
         }
-        if self.at(head_end) == b'}' && head_end < self.lim() {
-            self.capture(1, p, head_end + 1);
-            if let Some((a, b)) = conversion {
-                self.capture(3, a, b);
-            }
-            return Some(head_end + 1);
-        }
-        None
+        Some(end)
     }
 
     /// The format spec `\w?[<=>^]?[- +]?#?\d*,?(\.\d+)?[%EFGXb-gnosx]?` that
@@ -613,9 +597,9 @@ impl Lexer<'_> {
     /// `(?!q)` is checked before the class character.
     /// `.*?(?!q)}` finds the first brace after it, on this line.
     fn bad_brace2(&self, p: usize, quotes: Quotes) -> Option<usize> {
-        if self.at(p) != b'{' || p >= self.lim() || self.at(p + 1) == b'{' && p + 1 < self.lim() {
-            return None;
-        }
+        let valid_open =
+            self.at(p) == b'{' && p < self.lim() && !(self.at(p + 1) == b'{' && p + 1 < self.lim());
+        valid_open.then_some(())?;
         let t = self.word_end(p + 1);
         let blocked = |at: usize| {
             if quotes == Quotes::Three {
@@ -625,13 +609,10 @@ impl Lexer<'_> {
                     || (at == self.lim() && !self.prev_is(at, b'\\'))
             }
         };
-        if blocked(t) || t > self.lim() {
-            return None;
-        }
-        let c = self.at(t);
-        if t < self.lim() && matches!(c, b'!' | b'.' | b':' | b'[' | b'}') {
-            return None;
-        }
+        let valid_next = !blocked(t)
+            && t <= self.lim()
+            && !(t < self.lim() && matches!(self.at(t), b'!' | b'.' | b':' | b'[' | b'}'));
+        valid_next.then_some(())?;
         let after = if t < self.lim() { self.char_end(t) } else { t + 1 };
         (self.last(Ahead::CloseBrace)? >= after).then_some(p)
     }

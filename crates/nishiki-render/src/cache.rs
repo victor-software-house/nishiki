@@ -5,8 +5,10 @@
 //! `Stack::raw()` turns repeated tokens with the same scope stack into a single
 //! slice lookup with zero heap allocations on warm passes.
 
-use nishiki_core::__internal::theme::{style_key, theme_id};
-use nishiki_core::{Stack, Style, Theme};
+use nishiki_core::{
+    __internal::theme::{style_key, theme_id},
+    Stack, Style, Theme,
+};
 
 /// Compact, bijective key for one resolved [`Style`].
 ///

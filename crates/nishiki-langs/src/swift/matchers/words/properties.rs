@@ -1,8 +1,6 @@
 //! Matchers for Swift standard-library properties.
 
-use crate::classes::is_word;
-use crate::rules::Chars;
-use crate::swift::engine::Lexer;
+use crate::{classes::is_word, rules::Chars, swift::engine::Lexer};
 
 /// The words of `BuiltinPropertiesAt1`'s regex.
 const BUILTIN_PROPERTIES_AT1: &[&[u8]] = &[

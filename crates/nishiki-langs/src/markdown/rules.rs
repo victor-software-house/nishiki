@@ -7,8 +7,7 @@ mod lists;
 pub(crate) use captures::{Capture, capture, end_capture, match_name};
 pub(crate) use lists::{end, injects_vue_fence, list_patterns, names, patterns};
 
-use super::scope::S;
-use super::state::Container;
+use super::{scope::S, state::Container};
 use crate::Language;
 
 /// A rule that matches text: a `match` rule, or the `begin` of a rule that

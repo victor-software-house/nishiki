@@ -7,8 +7,7 @@
 
 use std::collections::HashSet;
 
-use super::super::error::GenerateError;
-use super::super::tables;
+use crate::unstable::codegen::{error::GenerateError, tables};
 
 /// One variant produced by [`split_words`].
 pub(super) struct WordVariant {
@@ -57,10 +56,13 @@ pub(super) fn split_words<'n>(
         _ => return Err(refused()),
     };
     let (start, end) = group_body(regex, number).ok_or_else(refused)?;
-    let expanded = expand_words(&regex[start..end]).ok_or_else(refused)?;
-    let optional_tail = optional_tail_len(&regex[end..]);
+    let before = regex.get(..start).ok_or_else(refused)?;
+    let body = regex.get(start..end).ok_or_else(refused)?;
+    let after = regex.get(end..).ok_or_else(refused)?;
+    let expanded = expand_words(body).ok_or_else(refused)?;
+    let optional_tail = optional_tail_len(after);
     let prefix = r"(?:\b(";
-    let optional_open = regex[..start]
+    let optional_open = before
         .rfind(prefix)
         .filter(|&pos| pos + prefix.len() == start);
     let optional = optional_tail.zip(optional_open);
@@ -68,9 +70,9 @@ pub(super) fn split_words<'n>(
         .into_iter()
         .map(|word| {
             let mut single = String::with_capacity(regex.len());
-            single.push_str(&regex[..start]);
+            single.push_str(before);
             single.push_str(&word);
-            single.push_str(&regex[end..]);
+            single.push_str(after);
             let final_regex = match optional {
                 None => single,
                 Some((tail_len, open)) => {
@@ -79,9 +81,9 @@ pub(super) fn split_words<'n>(
                     let adjusted = close - delta;
                     format!(
                         "{}{}{}",
-                        &single[..open],
-                        &single[open + 3..adjusted],
-                        &single[adjusted + 2..],
+                        single.get(..open).unwrap_or_default(),
+                        single.get(open + 3..adjusted).unwrap_or_default(),
+                        single.get(adjusted + 2..).unwrap_or_default(),
                     )
                 }
             };
@@ -94,7 +96,7 @@ pub(super) fn split_words<'n>(
     if optional.is_some() {
         out.push(WordVariant {
             word: None,
-            regex: format!("{}(?!){}", &regex[..start], &regex[end..]),
+            regex: format!("{before}(?!){after}"),
         });
     }
     Ok(Some(WordSplit {
@@ -139,13 +141,16 @@ fn group_body(regex: &str, number: usize) -> Option<(usize, usize)> {
         }
         if in_class > 0 {
             if b == b'[' && bytes.get(i + 1) == Some(&b':') {
-                i = regex[i..].find(":]").map_or(bytes.len(), |off| i + off + 2);
+                i = regex
+                    .get(i..)
+                    .and_then(|rest| rest.find(":]"))
+                    .map_or(bytes.len(), |off| i + off + 2);
                 continue;
             }
-            if b == b'[' {
-                in_class += 1;
-            } else if b == b']' {
-                in_class -= 1;
+            match b {
+                b'[' => in_class += 1,
+                b']' => in_class -= 1,
+                _ => {}
             }
             i += 1;
             continue;
@@ -173,7 +178,7 @@ fn group_body(regex: &str, number: usize) -> Option<(usize, usize)> {
             b')' => {
                 let (open, num) = stack.pop()?;
                 if num == Some(number) {
-                    let header = group_header_len(&regex[open..]);
+                    let header = group_header_len(regex.get(open..)?);
                     return Some((open + header, i));
                 }
                 i += 1;
@@ -232,13 +237,13 @@ fn split_top_level(text: &str) -> Vec<&str> {
             b'(' => depth += 1,
             b')' => depth = depth.saturating_sub(1),
             b'|' if depth == 0 => {
-                parts.push(&text[from..i]);
+                parts.push(text.get(from..i).unwrap_or_default());
                 from = i + 1;
             }
             _ => {}
         }
     }
-    parts.push(&text[from..]);
+    parts.push(text.get(from..).unwrap_or_default());
     parts
 }
 
@@ -249,22 +254,24 @@ fn expand_sequence(text: &str) -> Option<Vec<String>> {
     let mut out = vec![String::new()];
     let mut i = 0;
     while i < bytes.len() {
-        let mut options = if text[i..].starts_with("(?:") {
+        let mut options = if text.get(i..).is_some_and(|rest| rest.starts_with("(?:")) {
             let mut depth = 0_usize;
             let mut close = None;
             for (j, b) in bytes.iter().enumerate().skip(i) {
-                if *b == b'(' {
-                    depth += 1;
-                } else if *b == b')' {
-                    depth -= 1;
-                    if depth == 0 {
-                        close = Some(j);
-                        break;
+                match *b {
+                    b'(' => depth += 1,
+                    b')' => {
+                        depth -= 1;
+                        if depth == 0 {
+                            close = Some(j);
+                            break;
+                        }
                     }
+                    _ => {}
                 }
             }
             let close = close?;
-            let inner = &text[i + 3..close];
+            let inner = text.get(i + 3..close)?;
             i = close + 1;
             let mut expanded = Vec::new();
             for alt in split_top_level(inner) {

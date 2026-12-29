@@ -1,7 +1,6 @@
 //! Keywords and the words the grammar lists.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{kotlin::engine::Lexer, rules::Chars};
 
 /// `\b(abstract|final|…|value)\b`: the grammar's `prefix-modifiers`.
 pub(super) const PREFIX_MODIFIERS: &[&[u8]] = &[

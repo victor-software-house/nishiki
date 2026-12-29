@@ -1,7 +1,6 @@
 //! Matchers for Swift standard-library methods and global functions.
 
-use crate::rules::Chars;
-use crate::swift::engine::Lexer;
+use crate::{rules::Chars, swift::engine::Lexer};
 
 /// The words of `BuiltinFunctionsAt0`'s regex.
 const BUILTIN_FUNCTIONS_AT0: &[&[u8]] = &[

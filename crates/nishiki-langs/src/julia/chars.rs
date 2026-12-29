@@ -5,8 +5,10 @@
 use std::cmp::Ordering;
 
 use super::classes;
-use crate::classes::{is_space, is_word};
-use crate::utf8::{char_at, char_start};
+use crate::{
+    classes::{is_space, is_word},
+    utf8::{char_at, char_start},
+};
 
 /// Whether `c` is in `table`, whose ASCII characters are the bits of
 /// `ascii` and whose other characters are sorted inclusive ranges.

@@ -1,7 +1,6 @@
 //! Strings, characters, interpolations and their escapes.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{csharp::engine::Lexer, rules::Chars};
 
 /// The literal an escape stands in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -41,16 +40,13 @@ impl Lexer<'_> {
     /// Whether two characters that are not `{` stand before `p`, or `p` is
     /// the start of the line: `(?<=[^{][^{]|^)`.
     fn two_non_braces_before(&self, p: usize) -> bool {
-        if p == 0 {
-            return true;
-        }
-        let Some(first) = self.char_before(p) else {
-            return false;
-        };
-        let Some(second) = self.char_before(p - first.len_utf8()) else {
-            return false;
-        };
-        first != '{' && second != '{'
+        p == 0
+            || self.char_before(p).is_some_and(|first| {
+                first != '{'
+                    && self
+                        .char_before(p - first.len_utf8())
+                        .is_some_and(|second| second != '{')
+            })
     }
 
     /// Whether a character that is not `{` stands before `p`, or `p` is the

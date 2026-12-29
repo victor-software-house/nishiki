@@ -7,13 +7,10 @@
 //! a backtracking matcher does, even when another is longer.
 //! For example, `\b(auto|auto-fill)\b` takes the `auto` of `auto-fill`.
 
-use std::collections::BTreeMap;
-use std::path::Path;
+use std::{collections::BTreeMap, path::Path};
 
 use super::{Cut, Source, expand, table};
-use crate::File;
-use crate::error::Error;
-use crate::header::header;
+use crate::{File, error::Error, header::header};
 
 /// The longest word, which `LONGEST_WORD` in `src/less/matchers.rs` bounds.
 const LONGEST_WORD: usize = 64;
@@ -100,16 +97,19 @@ pub(super) fn file(root: &Path) -> Result<File, Error> {
                 .bytes()
                 .all(|b| b.is_ascii_alphanumeric() || b"-.:".contains(&b))
             {
-                return Err(Error::Shape(format!(
-                    "{name}: {} has a character outside [-.0-9:A-Za-z]",
-                    word.text
-                )));
+                return Err(Error::GrammarShape {
+                    language: name.to_owned(),
+                    subject: word.text,
+                    detail: "has a character outside [-.0-9:A-Za-z]",
+                });
             }
             if word.text.len() > LONGEST_WORD {
-                return Err(Error::Shape(format!(
-                    "{name}: {} is longer than LONGEST_WORD in src/less/matchers.rs",
-                    word.text
-                )));
+                return Err(Error::BoundsExceeded {
+                    context: name.to_owned(),
+                    what: "word exceeds LONGEST_WORD in src/less/matchers.rs",
+                    actual: word.text.len(),
+                    limit: LONGEST_WORD,
+                });
             }
             first.entry(word.text).or_insert((order, word.folded));
         }

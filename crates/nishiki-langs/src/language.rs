@@ -36,13 +36,10 @@ use nishiki_core::HandOffTarget;
 use nishiki_core::SyntaxIdentity;
 pub use syntax::ParseLanguageError;
 
-use crate::arena::Arena;
 #[cfg(feature = "lang-json")]
 use crate::json::Dialect as JsonDialect;
-use crate::limits::Finished;
 #[cfg(all(feature = "_textmate", feature = "_hand-lexers"))]
 use crate::scope::TABLES;
-use crate::scratch::Scratches;
 #[cfg(any(
     feature = "lang-typescript",
     feature = "lang-javascript",
@@ -50,6 +47,7 @@ use crate::scratch::Scratches;
     feature = "lang-tsx"
 ))]
 use crate::typescript::Dialect as TypeScriptDialect;
+use crate::{arena::Arena, limits::Finished, scratch::Scratches};
 
 /// Every language's [`Language::index`] is its position in [`Language::ALL`].
 #[cfg(feature = "lang-markdown")]

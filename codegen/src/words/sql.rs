@@ -9,15 +9,15 @@
 //! - `priority ` with a space.
 //! - `within group`, which the earlier `within` always hides.
 
-use std::collections::{BTreeMap, BTreeSet};
-use std::path::Path;
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    path::Path,
+};
 
 use nishiki::unstable::grammar::UnlinkedRule;
 
 use super::{Cut, Source, quoted, replace_branch, sorted, table};
-use crate::File;
-use crate::error::Error;
-use crate::header::header;
+use crate::{File, error::Error, header::header};
 
 /// The keyword rule's alternatives that spell no plain word, each with the
 /// alternative the table reads in its place, empty to drop it.
@@ -131,7 +131,11 @@ fn plain(words: &[String]) -> Result<(), Error> {
                 .bytes()
                 .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
     }) {
-        Some(word) => Err(Error::Shape(format!("sql: unhandled alternative {word}"))),
+        Some(word) => Err(Error::GrammarShape {
+            language: "sql".to_owned(),
+            subject: word.clone(),
+            detail: "unhandled alternative",
+        }),
         None => Ok(()),
     }
 }

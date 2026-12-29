@@ -9,13 +9,15 @@ mod named;
 mod names;
 
 use super::{Lexer, Scratch};
-use crate::arena::{Arena, ROOT};
-use crate::language::Parts;
-use crate::limits::{Limits, LineReport};
 #[cfg(feature = "_rule-tables")]
 use crate::rules::WideSpaces;
-use crate::rules::{Act, Captures, Grammar, ScopeName, Text};
-use crate::scope::{Scope, Scopes, TABLES, scopes};
+use crate::{
+    arena::{Arena, ROOT},
+    language::{Line, Parts},
+    limits::{Limits, LineReport},
+    rules::{Act, Captures, Grammar, ScopeName},
+    scope::{Scope, Scopes, TABLES, scopes},
+};
 
 /// Every `\s` character above ASCII starts with a byte that
 /// `starts_wide_space` takes.
@@ -172,12 +174,7 @@ fn a_nested_hook_keeps_the_groups_of_the_matches_around_it() {
     let mut tokens = Vec::new();
     let mut report = LineReport::default();
     let mut scratch = Scratch::<Brackets>::default();
-    let text = Text {
-        bytes: b"[[ab]]",
-        start: 0,
-        anchored: false,
-        anchored_at_root: false,
-    };
+    let text = Line::new("[[ab]]", 0);
     let parts = Parts {
         arena: &mut arena,
         limits: &limits,
@@ -213,12 +210,7 @@ fn a_group_past_the_end_of_the_line_has_no_text() {
     let mut tokens = Vec::new();
     let mut report = LineReport::default();
     let mut scratch = Scratch::<Brackets>::default();
-    let text = Text {
-        bytes: b"ab",
-        start: 0,
-        anchored: false,
-        anchored_at_root: false,
-    };
+    let text = Line::new("ab", 0);
     let parts = Parts {
         arena: &mut arena,
         limits: &limits,
@@ -234,12 +226,7 @@ fn a_group_past_the_end_of_the_line_has_no_text() {
 
 /// A lexer over `b"ab"` for the needle tests.
 fn ab_lexer<'a>(parts: Parts<'a>, scratch: &'a mut Scratch<Brackets>) -> Lexer<'a, Brackets> {
-    let text = Text {
-        bytes: b"ab",
-        start: 0,
-        anchored: false,
-        anchored_at_root: false,
-    };
+    let text = Line::new("ab", 0);
     Lexer::new(parts, text, ROOT, scratch)
 }
 
@@ -259,13 +246,7 @@ fn a_mixed_pass_goes_over_every_blank_but_a_plain_one_over_one_character() {
         report: &mut report,
     };
     let line = "\u{a0}\u{a0} \t\u{3000}\u{b}x";
-    let text = Text {
-        bytes: line.as_bytes(),
-        start: 0,
-        anchored: false,
-        anchored_at_root: false,
-    };
-    let lexer = Lexer::new(parts, text, ROOT, &mut scratch);
+    let lexer = Lexer::new(parts, Line::new(line, 0), ROOT, &mut scratch);
     let vertical_tab = line.find('\u{b}');
     assert_eq!(Some(lexer.pass_char(0, WideSpaces::MixedRun)), vertical_tab);
     assert_eq!(lexer.pass_char(0, WideSpaces::Run), 4);

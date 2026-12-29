@@ -1,8 +1,7 @@
 //! Matchers for MATLAB command-dual syntax (`hold on`, `clear all`, etc.).
 
-use super::super::engine::Lexer;
 use super::{ByteSet, table};
-use crate::rules::Chars;
+use crate::{matlab::engine::Lexer, rules::Chars};
 
 /// The bytes, besides `\s`, that are no one-character first token of a
 /// command's arguments: the quotes and the operators.
@@ -63,31 +62,27 @@ impl Lexer<'_> {
     /// The arguments start right after the blanks, because an earlier start
     /// would be a blank, which no argument shape takes.
     pub(super) fn command_dual(&mut self, p: usize) -> Option<usize> {
-        if p != 0 {
-            return None;
-        }
-        let start = self.blanks(0);
-        let name = self.word_end(start);
-        if name == start || !command_name(self.text(start, name)) {
-            return None;
-        }
-        let args = self.space_end(name);
-        if args == name || args >= self.lim() {
-            return None;
-        }
+        let start = (p == 0).then(|| self.blanks(0))?;
+        let name = Some(self.word_end(start))
+            .filter(|&name| name > start && command_name(self.text(start, name)))?;
+        let args = Some(self.space_end(name)).filter(|&args| args > name && args < self.lim())?;
         let tail = match self.first_argument(args) {
             Some(first) => self.next_percent(first).map_or(Tail::Line, Tail::Comment),
             None => self.dotted_arguments(args)?,
         };
         self.capture(2, start, name);
-        if let Tail::Comment(percent) = tail {
-            self.capture(1, start, percent);
-            self.capture(28, percent, self.lim());
-            return Some(self.lim());
+        match tail {
+            Tail::Comment(percent) => {
+                self.capture(1, start, percent);
+                self.capture(28, percent, self.lim());
+                Some(self.lim())
+            }
+            Tail::Line => {
+                let end = self.line_end_with_feed();
+                self.capture(1, start, end);
+                Some(end)
+            }
         }
-        let end = self.line_end_with_feed();
-        self.capture(1, start, end);
-        Some(end)
     }
 
     /// The first `%` from `i`, where the comment of a command starts.
@@ -106,23 +101,19 @@ impl Lexer<'_> {
     fn first_argument(&self, a: usize) -> Option<usize> {
         let b = self.at(a);
         if b == b'\'' || b == b'"' {
-            return Some(a);
-        }
-        if self.space_at(a) == 0 && !NOT_ARGUMENT.contains(b) {
-            return Some(self.char_end(a));
-        }
-        if let Some(end) = self.operator_argument(a) {
-            return Some(end);
-        }
-        if b == b'.' && a + 1 < self.lim() {
+            Some(a)
+        } else if self.space_at(a) == 0 && !NOT_ARGUMENT.contains(b) {
+            Some(self.char_end(a))
+        } else if let Some(end) = self.operator_argument(a) {
+            Some(end)
+        } else if b == b'.' && a + 1 < self.lim() {
             let next = self.at(a + 1);
             let excluded = b"'(*/\\^";
-            if !excluded.contains(&next) && !next.is_ascii_alphabetic() && self.space_at(a + 1) == 0
-            {
-                return Some(self.char_end(a + 1));
-            }
+            (!excluded.contains(&next) && !next.is_ascii_alphabetic() && self.space_at(a + 1) == 0)
+                .then(|| self.char_end(a + 1))
+        } else {
+            None
         }
-        None
     }
 
     /// An operator at `a` and what must follow it in the arguments' first
@@ -159,35 +150,33 @@ impl Lexer<'_> {
         }
         let blanks = self.space_end(i);
         if blanks < self.lim() && self.at(blanks) == b'%' {
-            return Some(blanks);
-        }
-        if blanks == i {
-            return None;
-        }
-        if self.at_eol(blanks) {
-            return Some(blanks);
-        }
-        if blanks < self.lim() && CLOSERS.contains(self.at(blanks)) {
-            return Some(blanks + 1);
-        }
-        if self.at(blanks) == b'.' && blanks < self.lim() {
+            Some(blanks)
+        } else if blanks == i {
+            None
+        } else if self.at_eol(blanks) {
+            Some(blanks)
+        } else if blanks < self.lim() && CLOSERS.contains(self.at(blanks)) {
+            Some(blanks + 1)
+        } else if self.at(blanks) == b'.' && blanks < self.lim() {
             let next = blanks + 1;
             if next <= self.lim()
                 && self.at(next) != b'.'
                 && self.digit_end(next) == next
                 && self.avail(next)
             {
-                return Some(self.char_end(next).max(next + 1));
-            }
-            if self.at(next) == b'.'
+                Some(self.char_end(next).max(next + 1))
+            } else if self.at(next) == b'.'
                 && next < self.lim()
                 && self.avail(next + 1)
                 && self.at(next + 1) != b'.'
             {
-                return Some(self.char_end(next + 1).max(next + 2));
+                Some(self.char_end(next + 1).max(next + 2))
+            } else {
+                None
             }
+        } else {
+            None
         }
-        None
     }
 
     /// The arguments' second shape at `a`: `(\.(?=\s)|\.[A-Za-z]|(?=\{))`

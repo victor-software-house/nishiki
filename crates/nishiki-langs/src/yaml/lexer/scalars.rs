@@ -2,11 +2,11 @@
 
 use memchr::{memchr, memchr2};
 
-use super::super::scalar;
-use super::super::scope::S;
-use super::super::state::Rule;
 use super::{Ahead, Lexer, TextStart, is_flow_indicator};
-use crate::utf8::char_len;
+use crate::{
+    utf8::char_len,
+    yaml::{scalar, scope::S, state::Rule},
+};
 
 /// How the collection around a scalar is written.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -33,9 +33,18 @@
 /// - its fence names in `src/markdown/fence.rs`;
 /// - its field in `src/scratch.rs` when it keeps buffers;
 /// - its `lang-*` feature in `Cargo.toml`, with a `cfg` on each of these.
+#[cfg_attr(
+    not(all(
+        feature = "lang-json",
+        feature = "lang-markdown",
+        feature = "lang-rust"
+    )),
+    expect(
+        unused_macro_rules,
+        reason = "macro arms are exercised across feature combinations"
+    )
+)]
 macro_rules! languages {
-    (@flag) => { false };
-    (@flag $flag:literal) => { $flag };
     (@start [$module:ident] [$($dialect:expr)?] $arena:ident $base:ident) => {
         crate::$module::start($arena, $base $(, $dialect)?)
     };
@@ -57,12 +66,6 @@ macro_rules! languages {
         }
         lex_arm($cx, $line, $state)
     }};
-    (@halts []) => {
-        false
-    };
-    (@halts [true]) => {
-        true
-    };
     (
         @until [] [$module:ident] [$($dialect:expr)?]
         $cx:ident $line:ident $state:ident $end:ident $after:ident
@@ -155,7 +158,7 @@ macro_rules! languages {
                             identity: SyntaxIdentity {
                                 id: $id,
                                 grammar_scope: $scope,
-                                halts: languages!(@halts [$($halts)?]),
+                                halts: matches!([$($halts)?].as_slice(), [true]),
                                 pops_host: Language::$variant.pops_host(),
                                 reads_scopes: READS,
                             },
@@ -197,7 +200,7 @@ macro_rules! languages {
             pub(crate) fn reads_line_feed(self) -> bool {
                 /// Each row's flag, in the order of [`Language::ALL`].
                 static FLAGS: [bool; Language::ALL.len()] =
-                    [$(#[cfg(feature = $feature)] languages!(@flag $($line_feed)?)),*];
+                    [$(#[cfg(feature = $feature)] matches!([$($line_feed)?].as_slice(), [true])),*];
                 FLAGS.get(self.index()).copied().unwrap_or(false)
             }
 

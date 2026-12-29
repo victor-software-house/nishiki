@@ -1,7 +1,7 @@
 //! Reusable search buffers for the regex backtracking VM.
 
-use super::super::program::Program;
 use super::{Entry, MAX_CALLS, UNSET};
+use crate::regex::program::Program;
 
 /// Reusable search buffers; once grown, searches allocate nothing.
 #[derive(Debug)]

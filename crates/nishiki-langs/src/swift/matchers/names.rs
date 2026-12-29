@@ -3,8 +3,10 @@
 
 use std::cell::Cell;
 
-use super::super::engine::Lexer;
-use crate::classes::{is_letter, is_mark, is_number};
+use crate::{
+    classes::{is_letter, is_mark, is_number},
+    swift::engine::Lexer,
+};
 
 /// Whether a run of operator characters takes `.` as well as head and
 /// continuation characters.

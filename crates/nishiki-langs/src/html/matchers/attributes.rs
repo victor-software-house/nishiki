@@ -1,12 +1,16 @@
 //! Attribute name matchers for HTML, SVG, and MathML, plus `<script>` `type`
 //! checks.
 
-use super::super::engine::{Hit, Lexer, Pattern};
-use super::super::state::AttributeRule;
-use super::super::words;
 use super::contains;
-use crate::classes::{is_ascii_space, is_word};
-use crate::{html_words, utf8};
+use crate::{
+    classes::{is_ascii_space, is_word},
+    html::{
+        engine::{Hit, Lexer, Pattern},
+        state::AttributeRule,
+        words,
+    },
+    html_words, utf8,
+};
 
 /// The attribute lists of a namespace.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -22,11 +26,7 @@ impl Lexer<'_> {
     /// at `p`, as the lookahead after the name requires.
     /// Any other name is `[^>\s]+`.
     pub(super) fn attribute_patterns(&self, p: usize, which: Attributes) -> Option<Hit> {
-        if p >= self.lim {
-            return None;
-        }
-        let first = self.at(p);
-        if is_ascii_space(first) || first == b'>' {
+        if p >= self.lim || is_ascii_space(self.at(p)) || self.at(p) == b'>' {
             return None;
         }
         let mut run = p;
@@ -52,22 +52,24 @@ impl Lexer<'_> {
                 return Some(attribute(AttributeRule::Known, p, run));
             }
             if which == Attributes::Html {
-                if word == "style" {
-                    return Some(attribute(AttributeRule::Style, p, run));
-                }
-                if let Some(rest) = word.strip_prefix("on")
+                let html_attr = if word == "style" {
+                    Some(attribute(AttributeRule::Style, p, run))
+                } else if let Some(rest) = word.strip_prefix("on")
                     && contains(html_words::EVENT_HANDLERS, rest)
                 {
-                    return Some(attribute(AttributeRule::Event, p + 2, run));
-                }
-                if let Some(rest) = word.strip_prefix("data-")
+                    Some(attribute(AttributeRule::Event, p + 2, run))
+                } else if let Some(rest) = word.strip_prefix("data-")
                     && !rest.is_empty()
                     && rest.bytes().all(|b| b == b'-' || b.is_ascii_lowercase())
                 {
-                    return Some(attribute(AttributeRule::Data, p, run));
-                }
-                if matches!(word, "align" | "bgcolor" | "border") {
-                    return Some(attribute(AttributeRule::Deprecated, p, run));
+                    Some(attribute(AttributeRule::Data, p, run))
+                } else if matches!(word, "align" | "bgcolor" | "border") {
+                    Some(attribute(AttributeRule::Deprecated, p, run))
+                } else {
+                    None
+                };
+                if html_attr.is_some() {
+                    return html_attr;
                 }
             }
         }
@@ -81,21 +83,22 @@ impl Lexer<'_> {
         }
         self.spend((q - p) / 8);
         if q > p {
-            return Some(
+            Some(
                 Hit::new(Pattern::Attribute, p, q)
                     .with([p, q, 0, 0, 0], AttributeRule::Unrecognized.bits()),
-            );
-        }
-        let mut q = p;
-        while q < self.lim && self.ws_len(q) == 0 {
-            let b = self.at(q);
-            if b == b'>' {
-                break;
+            )
+        } else {
+            let mut q = p;
+            while q < self.lim && self.ws_len(q) == 0 {
+                let b = self.at(q);
+                if b == b'>' {
+                    break;
+                }
+                q += utf8::char_len(b);
             }
-            q += utf8::char_len(b);
+            self.spend((q - p) / 8);
+            Some(Hit::new(Pattern::AttributeIllegal, p, q.min(self.lim)))
         }
-        self.spend((q - p) / 8);
-        Some(Hit::new(Pattern::AttributeIllegal, p, q.min(self.lim)))
     }
 
     /// The HTML attribute rules at `p`, with HTML's attribute list.
@@ -149,25 +152,20 @@ impl Lexer<'_> {
     /// `type(?=[=\s])(?!\s*=\s*(''|""|(["']?)(JavaScript)["'>\s]))` at `p`:
     /// a `type` attribute whose value is not JavaScript.
     pub(super) fn script_type_ends(&self, p: usize) -> bool {
-        let Some(a) = self.lit_ci(p, b"type") else {
+        let Some(a) = self
+            .lit_ci(p, b"type")
+            .filter(|&a| self.at(a) == b'=' || self.ws_len(a) > 0)
+        else {
             return false;
         };
-        if self.at(a) != b'=' && self.ws_len(a) == 0 {
-            return false;
-        }
         let q = self.skip_ws(a);
         if self.at(q) != b'=' {
             return true;
         }
         let q = self.skip_ws(q + 1);
-        if self.starts(q, b"''") || self.starts(q, br#""""#) {
-            return false;
-        }
-        let quoted = matches!(self.at(q), b'"' | b'\'');
-        if quoted && self.javascript_type(q + 1) {
-            return false;
-        }
-        !self.javascript_type(q)
+        let empty = self.starts(q, b"''") || self.starts(q, br#""""#);
+        let quoted_js = matches!(self.at(q), b'"' | b'\'') && self.javascript_type(q + 1);
+        !empty && !quoted_js && !self.javascript_type(q)
     }
 
     /// `type\s*=\s*(["']?)text/(template|html…)["'>\s]` at `p`: a `type`
@@ -181,22 +179,20 @@ impl Lexer<'_> {
             b"template",
             b"html",
         ];
-        let Some(name) = self.lit_ci(p, b"type") else {
-            return false;
-        };
-        let q = self.skip_ws(name);
-        if self.at(q) != b'=' {
-            return false;
-        }
-        let q = self.skip_ws(q + 1);
-        let q = q + usize::from(matches!(self.at(q), b'"' | b'\''));
-        let Some(text) = self.lit_ci(q, b"text/") else {
-            return false;
-        };
-        NAMES.iter().any(|word| {
-            self.lit_ci(text, word).is_some_and(|after| {
-                matches!(self.at(after), b'"' | b'\'' | b'>') || self.ws_len(after) > 0
+        self.lit_ci(p, b"type")
+            .map(|name| self.skip_ws(name))
+            .filter(|&q| self.at(q) == b'=')
+            .and_then(|q| {
+                let q = self.skip_ws(q + 1);
+                let q = q + usize::from(matches!(self.at(q), b'"' | b'\''));
+                self.lit_ci(q, b"text/")
             })
-        })
+            .is_some_and(|text| {
+                NAMES.iter().any(|word| {
+                    self.lit_ci(text, word).is_some_and(|after| {
+                        matches!(self.at(after), b'"' | b'\'' | b'>') || self.ws_len(after) > 0
+                    })
+                })
+            })
     }
 }

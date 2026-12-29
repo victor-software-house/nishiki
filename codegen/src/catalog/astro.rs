@@ -1,19 +1,21 @@
 //! Rust codegen for Astro
 //! (`crates/nishiki-langs/src/astro/{scope,grammar}.rs`).
 
-use std::collections::HashSet;
-use std::path::Path;
+use std::{collections::HashSet, path::Path};
 
 use nishiki::unstable::codegen::tables::Tables;
 use serde_json::{Value, json};
 
-use super::component_emit::{CompEmitOpts, emit_grammar_file, emit_scope_file};
-use super::component_ir::{CompConfig, CompWalker, Embed, Member};
-use super::component_patterns;
-use super::component_patterns::{ScopeSource, load_grammar_json};
-use crate::File;
-use crate::error::Error;
-use crate::licences::{ensure_shippable, test_data_grammars};
+use super::{
+    component_emit::{CompEmitOpts, emit_grammar_file, emit_scope_file},
+    component_ir::{CompConfig, CompWalker, Embed, Member},
+    component_patterns::{self, ScopeSource, load_grammar_json},
+};
+use crate::{
+    File,
+    error::Error,
+    licences::{ensure_shippable, test_data_grammars},
+};
 
 const ASTRO_EXTERNALS: &[(&str, Option<Embed>)] = &[
     (
@@ -212,6 +214,14 @@ fn edit_events_and_entities(
     repo: &mut serde_json::Map<String, Value>,
     html_repo: &serde_json::Map<String, Value>,
 ) -> Result<(), Error> {
+    verify_events_rule(repo, html_repo)?;
+    rewrite_entities_rule(repo, html_repo)
+}
+
+fn verify_events_rule(
+    repo: &serde_json::Map<String, Value>,
+    html_repo: &serde_json::Map<String, Value>,
+) -> Result<(), Error> {
     let events = repo
         .get("attributes-events")
         .and_then(|v| v.get("begin"))
@@ -234,6 +244,13 @@ fn edit_events_and_entities(
             "astro: attributes-events no longer matches html events".to_owned(),
         ));
     }
+    Ok(())
+}
+
+fn rewrite_entities_rule(
+    repo: &mut serde_json::Map<String, Value>,
+    html_repo: &serde_json::Map<String, Value>,
+) -> Result<(), Error> {
     let html_entity_match = html_repo
         .get("entities")
         .and_then(|v| v.get("patterns"))
@@ -445,19 +462,33 @@ fn register_astro_bodies(
         let forms = injection
             .get("patterns")
             .and_then(Value::as_array)
-            .ok_or_else(|| Error::Shape(format!("astro: {selector}: missing patterns")))?;
+            .ok_or_else(|| Error::GrammarShape {
+                language: "astro".to_owned(),
+                subject: selector.clone(),
+                detail: "missing patterns",
+            })?;
         if forms.len() != 1 {
-            return Err(Error::Shape(format!(
-                "astro: {selector}: more than one form"
-            )));
+            return Err(Error::GrammarShape {
+                language: "astro".to_owned(),
+                subject: selector.clone(),
+                detail: "more than one form",
+            });
         }
         let node = &forms[0];
-        let inc = component_patterns::first_pattern_include(node)
-            .ok_or_else(|| Error::Shape(format!("astro: {selector}: missing include")))?;
+        let inc =
+            component_patterns::first_pattern_include(node).ok_or_else(|| Error::GrammarShape {
+                language: "astro".to_owned(),
+                subject: selector.clone(),
+                detail: "missing include",
+            })?;
         let &(_, maybe) = ASTRO_EXTERNALS
             .iter()
             .find(|&&(k, _)| k == inc)
-            .ok_or_else(|| Error::Shape(format!("astro: {selector}: unknown include {inc}")))?;
+            .ok_or_else(|| Error::GrammarShape {
+                language: "astro".to_owned(),
+                subject: inc.to_owned(),
+                detail: "unknown include",
+            })?;
         let Some(embed) = maybe else {
             continue;
         };
@@ -533,7 +564,11 @@ fn build_astro(
         let &slot = walker
             .rule_index
             .get(&id)
-            .ok_or_else(|| Error::Shape(format!("astro: missing rule {id}")))?;
+            .ok_or_else(|| Error::GrammarShape {
+                language: "astro".to_owned(),
+                subject: id.clone(),
+                detail: "missing rule",
+            })?;
         if hides.contains(&id) {
             continue;
         }
@@ -546,9 +581,11 @@ fn build_astro(
         }
         let slot = walker.rule_index[id];
         if walker.rules[slot].embed.is_some() && id != "AttributeLiteral" {
-            return Err(Error::Shape(format!(
-                "astro: unexpected embedding rule {id} inside language tag"
-            )));
+            return Err(Error::GrammarShape {
+                language: "astro".to_owned(),
+                subject: id.clone(),
+                detail: "unexpected embedding rule inside language tag",
+            });
         }
         let mut combined = body_ids.clone();
         combined.extend(walker.rules[slot].patterns.iter().cloned());

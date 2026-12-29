@@ -3,10 +3,12 @@
 //! It returns where the match ends, and fills in the capture groups the
 //! grammar gives scopes to.
 
-use super::captures::Captures;
-use super::fence::{self, Embed};
-use super::state::Fence;
-use super::text::Cx;
+use super::{
+    captures::Captures,
+    fence::{self, Embed},
+    state::Fence,
+    text::Cx,
+};
 #[cfg(feature = "lang-vue")]
 use crate::Language;
 
@@ -316,29 +318,25 @@ pub(crate) fn vue_fence_open(cx: &Cx<'_>, p: usize, captures: &mut Captures) -> 
 #[cfg(feature = "lang-vue")]
 pub(crate) fn vue_fence_later(cx: &Cx<'_>, from: usize) -> bool {
     let text = cx.line.get(..cx.end.min(cx.line.len())).unwrap_or_default();
-    let Some(rest) = text.get(from + 1..) else {
-        return false;
-    };
-    let Some(last) = memchr::memrchr2(b'`', b'~', rest) else {
-        return false;
-    };
-    let last = from + 1 + last;
-    let Some(&delim) = text.get(last) else {
-        return false;
-    };
-    let run = text
-        .get(from + 1..=last)
-        .unwrap_or_default()
-        .iter()
-        .rev()
-        .take_while(|&&b| b == delim)
-        .count();
-    let start = last + 1 - run;
-    let cx = Cx {
-        anchor: Some(start),
-        ..*cx
-    };
-    vue_fence_open(&cx, start, &mut Captures::new()).is_some()
+    text.get(from + 1..)
+        .and_then(|rest| memchr::memrchr2(b'`', b'~', rest))
+        .map(|offset| from + 1 + offset)
+        .and_then(|last| text.get(last).map(|&delim| (last, delim)))
+        .is_some_and(|(last, delim)| {
+            let run = text
+                .get(from + 1..=last)
+                .unwrap_or_default()
+                .iter()
+                .rev()
+                .take_while(|&&b| b == delim)
+                .count();
+            let start = last + 1 - run;
+            let cx = Cx {
+                anchor: Some(start),
+                ..*cx
+            };
+            vue_fence_open(&cx, start, &mut Captures::new()).is_some()
+        })
 }
 
 /// The fence that opens at `p` in text that Vue's `markdown-vue` injection
@@ -384,10 +382,7 @@ pub(crate) fn fence_close(
     fence: Fence,
     captures: &mut Captures,
 ) -> Option<usize> {
-    if !cx.at_start(p) {
-        return None;
-    }
-    let start = cx.skip_space(p);
+    let start = cx.at_start(p).then(|| cx.skip_space(p))?;
     // `\s{0,3}` counts characters, and `\2` repeats the opening indent.
     let mut width = 0;
     let mut at = p;
@@ -402,11 +397,10 @@ pub(crate) fn fence_close(
         return None;
     }
     let end = cx.skip(start, |b| b == fence.delim);
-    if end - start != usize::from(fence.len) || !cx.only_space_after(end) {
-        return None;
-    }
-    captures.set(3, start, end);
-    Some(cx.end)
+    (end - start == usize::from(fence.len) && cx.only_space_after(end)).then(|| {
+        captures.set(3, start, end);
+        cx.end
+    })
 }
 
 /// Whether the line contains nothing but a run of three or more backticks or
@@ -508,28 +502,15 @@ pub(crate) fn table_while(cx: &Cx<'_>, p: usize) -> bool {
 
 /// `(?<=\|)\s*(:?-+:?)\s*(?=\|)`, the delimiter row of a table.
 pub(crate) fn table_separator(cx: &Cx<'_>, p: usize, captures: &mut Captures) -> Option<usize> {
-    if cx.before(p) != Some(b'|') {
-        return None;
-    }
-    let start = cx.skip_space(p);
-    let mut i = start;
-    if cx.get(i) == Some(b':') {
-        i += 1;
-    }
-    let dashes = cx.skip(i, |b| b == b'-');
-    if dashes == i {
-        return None;
-    }
-    i = dashes;
-    if cx.get(i) == Some(b':') {
-        i += 1;
-    }
+    let start = (cx.before(p) == Some(b'|')).then(|| cx.skip_space(p))?;
+    let mut i = start + usize::from(cx.get(start) == Some(b':'));
+    let dashes = Some(cx.skip(i, |b| b == b'-')).filter(|&d| d > i)?;
+    i = dashes + usize::from(cx.get(dashes) == Some(b':'));
     let end = cx.skip_space(i);
-    if cx.get(end) != Some(b'|') {
-        return None;
-    }
-    captures.set(1, start, i);
-    Some(end)
+    (cx.get(end) == Some(b'|')).then(|| {
+        captures.set(1, start, i);
+        end
+    })
 }
 
 /// `(?<=\|)\s*(?=\S)((\\\||[^|])+)(?<=\S)\s*(?=\|)`, a table cell.
@@ -569,10 +550,7 @@ pub(crate) fn table_cell(cx: &Cx<'_>, p: usize, captures: &mut Captures) -> Opti
 /// (?:((\().+?(\)))|((").+?("))|((').+?(')))?\s*$`, a link reference
 /// definition such as `[label]: https://example.com "title"`.
 pub(crate) fn link_definition(cx: &Cx<'_>, p: usize, captures: &mut Captures) -> Option<usize> {
-    let open = cx.skip_space(p);
-    if cx.get(open) != Some(b'[') {
-        return None;
-    }
+    let open = Some(cx.skip_space(p)).filter(|&o| cx.get(o) == Some(b'['))?;
     let close = (open + 2..cx.end).find(|&i| cx.get(i) == Some(b']'));
     cx.spend(close.unwrap_or(cx.end).saturating_sub(open));
     let close = close?;
@@ -585,9 +563,7 @@ pub(crate) fn link_definition(cx: &Cx<'_>, p: usize, captures: &mut Captures) ->
     captures.set(4, close + 1, close + 2);
     let url = cx.skip(close + 2, |b| matches!(b, b' ' | b'\t'));
     cx.spend(cx.end.saturating_sub(url));
-    if cx.over() {
-        return None;
-    }
+    (!cx.over()).then_some(())?;
     let blank_end = trailing_space_start(cx);
     if cx.get(url) == Some(b'<') {
         let mut i = url + 1;

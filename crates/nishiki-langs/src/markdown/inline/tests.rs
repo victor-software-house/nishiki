@@ -1,7 +1,9 @@
 use super::{Emphasis, emphasis_atom, emphasis_open_after};
-use crate::markdown::captures::Captures;
-use crate::markdown::runs::Runs;
-use crate::markdown::text::{Cx, LineFacts};
+use crate::markdown::{
+    captures::Captures,
+    runs::Runs,
+    text::{Cx, LineFacts},
+};
 
 /// The opening delimiter's end at `p`, found by the walk without a memo.
 fn walked(cx: &Cx<'_>, runs: &mut Runs, p: usize, emphasis: Emphasis) -> Option<usize> {

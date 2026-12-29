@@ -1,12 +1,15 @@
 //! Scope chains in declarations: namespaces, aliases, constructors and
 //! function calls.
 
-use super::super::engine::Lexer;
-use super::super::few::Few;
-use super::chars;
-use super::gaps::GapForm;
-use crate::cpp::keys::{BEHIND_KEYS, NOT_C3E4_KEYS};
-use crate::rules::Chars;
+use super::{chars, gaps::GapForm};
+use crate::{
+    cpp::{
+        engine::Lexer,
+        few::Few,
+        keys::{BEHIND_KEYS, NOT_C3E4_KEYS},
+    },
+    rules::Chars,
+};
 
 /// A way a scope chain matches: where it ends (after its white space), and
 /// its groups.
@@ -114,19 +117,12 @@ impl Lexer<'_> {
 
     /// `(?<!\w)(using)\s+(namespace)\s+(CHAIN)?((?<!\w)ID(?!\w))(?=[\n;])`.
     pub(super) fn using_namespace(&mut self, p: usize) -> Option<usize> {
-        if self.word_before(p) {
-            return None;
-        }
-        let using = self.lit(p, b"using")?;
-        let a = self.skip_space(using);
-        if a == using {
-            return None;
-        }
+        let using = (!self.word_before(p))
+            .then(|| self.lit(p, b"using"))
+            .flatten()?;
+        let a = Some(self.skip_space(using)).filter(|&a| a != using)?;
         let namespace = self.lit(a, b"namespace")?;
-        let b = self.skip_space(namespace);
-        if b == namespace {
-            return None;
-        }
+        let b = Some(self.skip_space(namespace)).filter(|&b| b != namespace)?;
         let ahead = |lexer: &Self, at: usize| {
             (lexer.at(at) == b'\n' && lexer.nl && at == lexer.lim())
                 || (lexer.at(at) == b';' && at < lexer.lim())
@@ -195,19 +191,13 @@ impl Lexer<'_> {
     /// The white space before the end gives back the line feed, which then
     /// ends the match.
     pub(super) fn namespace_alias(&mut self, p: usize) -> Option<usize> {
-        if self.word_before(p) {
-            return None;
-        }
-        let word = self.lit(p, b"namespace")?;
-        let a = self.skip_space(word);
-        if a == word || self.word_before(a) {
-            return None;
-        }
+        let word = (!self.word_before(p))
+            .then(|| self.lit(p, b"namespace"))
+            .flatten()?;
+        let a = Some(self.skip_space(word)).filter(|&a| a != word && !self.word_before(a))?;
         let alias = self.ident_bounded(a)?;
-        let eq = self.skip_space(alias);
-        if self.at(eq) != b'=' || eq >= self.lim() {
-            return None;
-        }
+        let eq =
+            Some(self.skip_space(alias)).filter(|&eq| self.at(eq) == b'=' && eq < self.lim())?;
         let target = self.skip_space(eq + 1);
         let (chain, at, name, end, semicolon) = self.find_scope_chain(target, |lexer, chain| {
             let at = lexer.skip_space(chain.end);

@@ -83,15 +83,16 @@ pub(super) fn read(bytes: &[u8]) -> Result<UnlinkedGrammar, Reason> {
         });
     }
     let length = reader.length()?;
-    if bytes.len() - HEADER != length {
-        return Err(Reason::Malformed { at: HEADER });
+    if bytes.len() - HEADER == length {
+        let grammar = reader.compiled()?;
+        if reader.at != bytes.len() {
+            return Err(Reason::Malformed { at: reader.at });
+        }
+        check_shape(&grammar, &reader.rule_starts)?;
+        Ok(grammar)
+    } else {
+        Err(Reason::Malformed { at: HEADER })
     }
-    let grammar = reader.compiled()?;
-    if reader.at != bytes.len() {
-        return Err(Reason::Malformed { at: reader.at });
-    }
-    check_shape(&grammar, &reader.rule_starts)?;
-    Ok(grammar)
 }
 
 /// `n` as the format's `u32`, or `u32::MAX` when it does not fit.

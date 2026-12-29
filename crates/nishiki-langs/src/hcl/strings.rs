@@ -4,11 +4,12 @@ use std::str;
 
 use memchr::memchr;
 
-use super::lexer::{Feed, Lexer, Tail};
-use super::scope::S;
-use super::state::Rule;
-use crate::classes::space_width;
-use crate::limits::Limit;
+use super::{
+    lexer::{Feed, Lexer, Tail},
+    scope::S,
+    state::Rule,
+};
+use crate::{classes::space_width, limits::Limit};
 
 impl Lexer<'_> {
     /// A comment at `p`: `#` or `//` to the end of the line, or `/*`.
@@ -94,10 +95,8 @@ impl Lexer<'_> {
 
     /// `(<<-?)\s*(\w+)\s*$` at `p`: a heredoc, whose label ends the line.
     pub(super) fn heredoc(&mut self, p: usize) -> Option<usize> {
-        if self.at(p + 1) != b'<' {
-            return None;
-        }
-        let operator_end = p + 2 + usize::from(self.at(p + 2) == b'-');
+        let operator_end =
+            (self.at(p + 1) == b'<').then(|| p + 2 + usize::from(self.at(p + 2) == b'-'))?;
         let label = self.skip_space(operator_end);
         let label_end = self.word_end(label);
         if label_end == label || self.skip_space(label_end) != self.s.len() {
@@ -178,12 +177,8 @@ impl Lexer<'_> {
             self.tok_at(p, p + word.len(), &[S::Control]);
             return p + word.len();
         }
-        if let Some(end) = self.expression(p) {
-            return end;
-        }
-        if let Some(end) = self.local(p) {
-            return end;
-        }
-        self.skip(p, Tail::Plain)
+        self.expression(p)
+            .or_else(|| self.local(p))
+            .unwrap_or_else(|| self.skip(p, Tail::Plain))
     }
 }

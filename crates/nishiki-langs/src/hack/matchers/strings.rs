@@ -3,10 +3,8 @@
 
 use memchr::memchr;
 
-use super::super::engine::Lexer;
 use super::is_ident_start;
-use crate::php_family::matchers::is_flag;
-use crate::rules::Chars;
+use crate::{hack::engine::Lexer, php_family::matchers::is_flag, rules::Chars};
 
 /// The SQL keywords a string starts with to embed SQL.
 const SQL_KEYWORDS: [&[u8]; 7] = [
@@ -66,19 +64,12 @@ impl Lexer<'_> {
     /// end of the text.
     /// So the trailing `\s*` takes only the line feed.
     pub(super) fn doc_access(&mut self, p: usize) -> Option<usize> {
-        if p != 0 {
-            return None;
-        }
-        let star = self.space_end(0);
-        if self.at(star) != b'*' || star >= self.lim() {
-            return None;
-        }
+        let star = (p == 0)
+            .then(|| self.space_end(0))
+            .filter(|&s| self.at(s) == b'*' && s < self.lim())?;
         let tag = self.space_end(star + 1);
         let tag_end = self.lit(tag, b"@access")?;
-        let text = self.space_end(tag_end);
-        if text == tag_end || text >= self.lim() {
-            return None;
-        }
+        let text = Some(self.space_end(tag_end)).filter(|&t| t > tag_end && t < self.lim())?;
         self.capture(1, tag, tag_end);
         let words: [&[u8]; 4] = [b"public", b"private", b"protected", b"internal"];
         for word in words {

@@ -61,17 +61,13 @@ pub(crate) fn match_bytes<G: Grammar>(
         return Some(pos);
     }
     let end = pos.checked_add(bytes.len())?;
-    if lexer.s.get(pos..end) == Some(bytes) {
-        return Some(end);
-    }
-    if lexer.nl
+    let direct = lexer.s.get(pos..end) == Some(bytes);
+    let with_nl = lexer.nl
         && end == lexer.s.len() + 1
-        && let Some((&b'\n', prefix)) = bytes.split_last()
-        && lexer.s.get(pos..lexer.s.len()) == Some(prefix)
-    {
-        return Some(end);
-    }
-    None
+        && bytes.split_last().is_some_and(|(&last, prefix)| {
+            last == b'\n' && lexer.s.get(pos..lexer.s.len()) == Some(prefix)
+        });
+    (direct || with_nl).then_some(end)
 }
 
 /// The start of the character that ends at `pos`.

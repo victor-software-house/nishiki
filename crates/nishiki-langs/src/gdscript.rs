@@ -20,11 +20,13 @@ use engine::Gdscript;
 pub(crate) use engine::Scratch;
 pub(crate) use scope::NAMES;
 
-use crate::arena::Arena;
-use crate::language::{Context, Line};
-use crate::limits::Finished;
-use crate::rules;
-use crate::scratch::Scratches;
+use crate::{
+    arena::Arena,
+    language::{Context, Line},
+    limits::Finished,
+    rules,
+    scratch::Scratches,
+};
 
 /// GDScript's buffers in the highlighter's scratch.
 /// The first GDScript line allocates them.

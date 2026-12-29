@@ -1,10 +1,14 @@
 //! Shared minimal [`Syntax`] implementations for `nishiki-render` unit tests.
 
-use nishiki_core::__internal::arena::{Arena, ROOT};
-use nishiki_core::__internal::context::{Context, CoreScratch, Line};
-use nishiki_core::__internal::highlighter::{DirectSyntax, SealedSyntax, lex_line};
-use nishiki_core::__internal::scope::{Scope, base};
-use nishiki_core::{Highlighter, LineReport, Stack, State, Syntax, Token};
+use nishiki_core::{
+    __internal::{
+        arena::{Arena, ROOT},
+        context::{Context, CoreScratch, Line},
+        highlighter::{DirectSyntax, SealedSyntax, lex_line},
+        scope::{Scope, base},
+    },
+    Highlighter, LineReport, Stack, State, Syntax, Token,
+};
 
 const MINI_BASE: u32 = base(0x0100);
 const MINI_SCOPES: &[&str] = &["source.mini", "keyword.mini", "string.mini", "punct.mini"];

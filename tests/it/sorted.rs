@@ -3,8 +3,7 @@
 //! of it.
 //! Each test reads one file and names the first pair out of order.
 
-use std::fmt::Debug;
-use std::fs;
+use std::{fmt::Debug, fs};
 
 use crate::common::repository_path;
 

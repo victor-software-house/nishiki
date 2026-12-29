@@ -1,13 +1,16 @@
 //! Property names and values: keywords, functions, numbers and colours.
 
-use super::super::ahead::Find;
-use super::super::engine::{CssLike, UNIT_PREFIX};
-use super::super::grammar::{LONGEST_UNIT, UNITS};
-use super::super::words::List;
-use super::chars::Words;
-use super::selectors::Tail;
-use crate::case_fold;
-use crate::rules::{Chars, DynName, Lexer};
+use super::{chars::Words, selectors::Tail};
+use crate::{
+    case_fold,
+    css::{
+        ahead::Find,
+        engine::{CssLike, UNIT_PREFIX},
+        grammar::{LONGEST_UNIT, UNITS},
+        words::List,
+    },
+    rules::{Chars, DynName, Lexer},
+};
 
 /// Which of the grammar's two lists of names that begin a selector is
 /// being matched.
@@ -595,48 +598,36 @@ impl<G: CssLike> Lexer<'_, G> {
     /// Whether `(?!.*;|[^{]*}|-|:\s+)` (or the longer lookahead of the second
     /// list) fails at `end`, that is, one of its alternatives matches.
     fn shared_name_follows(&self, end: usize, list: SharedList) -> bool {
-        if self.find(Find::Semicolon, end).is_some() {
-            return true;
-        }
         let brace = self.find(Find::Open, end).unwrap_or_else(|| self.lim());
-        if self
+        let closed_before_open = self
             .find(Find::Close, end)
-            .is_some_and(|close| close < brace)
-        {
-            return true;
-        }
-        if self.at(end) == b'-' && end < self.lim() {
-            return true;
-        }
-        if self.at(end) != b':' || end >= self.lim() {
-            return false;
-        }
-        match list {
-            SharedList::First => self.space_at(end + 1) > 0,
-            SharedList::Second => !self.after_colon_is_pseudo(end + 1),
-        }
+            .is_some_and(|close| close < brace);
+        self.find(Find::Semicolon, end).is_some()
+            || closed_before_open
+            || (end < self.lim()
+                && match self.at(end) {
+                    b'-' => true,
+                    b':' => match list {
+                        SharedList::First => self.space_at(end + 1) > 0,
+                        SharedList::Second => !self.after_colon_is_pseudo(end + 1),
+                    },
+                    _ => false,
+                })
     }
 
     /// The lookahead `(?![^}]*\{|active|...)` after a colon at `p - 1` holds
     /// when none of its alternatives matches: whether one does.
     fn after_colon_is_pseudo(&self, p: usize) -> bool {
         let open = self.find(Find::Open, p);
-        if open.is_some_and(|open| self.find(Find::Close, p).is_none_or(|close| close > open)) {
-            return true;
-        }
-        if PSEUDO_PREFIXES
-            .iter()
-            .any(|word| self.lit_ci(p, word).is_some())
-        {
-            return true;
-        }
-        if PSEUDO_FUNCTIONS.iter().any(|word| {
-            self.lit_ci(p, word)
-                .is_some_and(|end| self.at(end) == b'(' && end < self.lim())
-        }) {
-            return true;
-        }
-        self.vendor_prefixed(p, Tail::Folded).is_some()
+        open.is_some_and(|open| self.find(Find::Close, p).is_none_or(|close| close > open))
+            || PSEUDO_PREFIXES
+                .iter()
+                .any(|word| self.lit_ci(p, word).is_some())
+            || PSEUDO_FUNCTIONS.iter().any(|word| {
+                self.lit_ci(p, word)
+                    .is_some_and(|end| self.at(end) == b'(' && end < self.lim())
+            })
+            || self.vendor_prefixed(p, Tail::Folded).is_some()
     }
 
     /// The first list of names that begin a selector.

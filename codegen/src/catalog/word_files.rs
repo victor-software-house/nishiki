@@ -1,17 +1,20 @@
 //! Companion `words.rs` generators for CMake and Pascal, plus shared byte
 //! slice packing for [`super::bit_words`].
 
-use std::collections::BTreeSet;
-use std::fmt::Write as _;
+use std::{collections::BTreeSet, fmt::Write as _};
 
 use indoc::indoc;
-use nishiki::unstable::codegen::starts::{BackrefStart, takes_one_blank};
-use nishiki::unstable::codegen::tables::{Act, Tables};
+use nishiki::unstable::codegen::{
+    starts::{BackrefStart, takes_one_blank},
+    tables::{Act, Tables},
+};
 
-use crate::File;
-use crate::error::Error;
-use crate::format::{const_name, is_ascii_word, write_inline_or_packed};
-use crate::words::expand;
+use crate::{
+    File,
+    error::Error,
+    format::{const_name, is_ascii_word, write_inline_or_packed},
+    words::expand,
+};
 
 const CMAKE_WORDS_HEADER: &str = indoc!(
     r"
@@ -47,10 +50,11 @@ const PASCAL_WORDS_HEADER: &str = indoc!(
 pub(super) fn check_no_one_blank(language: &str, tables: &Tables) -> Result<(), Error> {
     for pattern in &tables.patterns {
         if takes_one_blank(&pattern.regex, BackrefStart::Quote) {
-            return Err(Error::Shape(format!(
-                "{language} {}: takes one blank; needs BlankRuns::ToLast",
-                pattern.id
-            )));
+            return Err(Error::GrammarShape {
+                language: language.to_owned(),
+                subject: pattern.id.clone(),
+                detail: "takes one blank; needs BlankRuns::ToLast",
+            });
         }
     }
     Ok(())
@@ -62,9 +66,11 @@ fn expand_sorted_words(id: &str, body: &str) -> Result<Vec<String>, Error> {
     for word in expand(body)? {
         let lower = word.text.to_ascii_lowercase();
         if !is_ascii_word(&lower) {
-            return Err(Error::Shape(format!(
-                "{id}: `{lower}` is not ASCII word characters only"
-            )));
+            return Err(Error::GrammarShape {
+                language: id.to_owned(),
+                subject: lower,
+                detail: "is not ASCII word characters only",
+            });
         }
         set.insert(lower);
     }
@@ -109,10 +115,11 @@ pub(super) fn cmake_words_file(tables: &Tables) -> Result<File, Error> {
                             .flatten();
                         for boundary in [first, last].into_iter().flatten() {
                             if b"filst".contains(&boundary) {
-                                return Err(Error::Shape(format!(
-                                    "cmake {}: `{word}` has a fold letter next to \\w+",
-                                    pattern.id
-                                )));
+                                return Err(Error::GrammarShape {
+                                    language: "cmake".to_owned(),
+                                    subject: word,
+                                    detail: "has a fold letter next to \\w+",
+                                });
                             }
                         }
                     }
@@ -192,9 +199,11 @@ pub(super) fn pascal_words_file(tables: &Tables) -> Result<File, Error> {
         "Assert",
     ] {
         if !lists.iter().any(|(id, _)| id == required) {
-            return Err(Error::Shape(format!(
-                "pascal {required}: word list changed shape"
-            )));
+            return Err(Error::GrammarShape {
+                language: "pascal".to_owned(),
+                subject: required.to_owned(),
+                detail: "word list changed shape",
+            });
         }
     }
     let mut out = String::from(PASCAL_WORDS_HEADER);

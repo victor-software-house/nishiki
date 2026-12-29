@@ -1,8 +1,7 @@
 use indoc::{formatdoc, indoc};
 use rstest::rstest;
 
-use crate::Language;
-use crate::test_support::rows;
+use crate::{Language, test_support::rows};
 
 fn stack_of(text: &str, needle: &str) -> Vec<String> {
     rows::lex(Language::Markdown, text)
@@ -125,12 +124,14 @@ fn a_less_pop_in_a_vue_fence_inside_a_ts_script_reopens_tag_stuff_at_g() {
 
 #[test]
 fn an_empty_remainder_at_root_leaves_embedded_markdown_state_unchanged() {
-    use crate::arena::{Arena, ROOT};
-    use crate::language::{Context, Line};
-    use crate::limits::{Limits, LineReport};
-    use crate::markdown;
-    use crate::scope::TABLES;
-    use crate::scratch::Scratches;
+    use crate::{
+        arena::{Arena, ROOT},
+        language::{Context, Line},
+        limits::{Limits, LineReport},
+        markdown,
+        scope::TABLES,
+        scratch::Scratches,
+    };
 
     let mut arena = Arena::new(None, &TABLES);
     let state = markdown::start_embedded(&mut arena, ROOT);

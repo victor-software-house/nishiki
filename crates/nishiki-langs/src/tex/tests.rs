@@ -1,6 +1,10 @@
-use crate::Language;
-use crate::test_support::leaves::{LeafRow, leaf_in, merge_by_leaf};
-use crate::test_support::rows;
+use crate::{
+    Language,
+    test_support::{
+        leaves::{LeafRow, leaf_in, merge_by_leaf},
+        rows,
+    },
+};
 
 fn lex(line: &str) -> LeafRow {
     merge_by_leaf(rows::lex(Language::Tex, line)).remove(0)
@@ -65,9 +69,10 @@ fn a_comment_runs_to_the_line_end() {
 
 #[cfg(feature = "json")]
 mod probe {
-    use crate::test_support::probe::{answer_cases, lexer};
-    use crate::tex::engine::Tex;
-    use crate::tex::grammar::Rx;
+    use crate::{
+        test_support::probe::{answer_cases, lexer},
+        tex::{engine::Tex, grammar::Rx},
+    };
 
     /// Answers the cases of `oracle/onig.ts` with TeX's matchers (see
     /// [`answer_cases`]).

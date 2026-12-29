@@ -1,10 +1,11 @@
 //! Variables, such as `$x`, `@{x}`, `$#x` and `$&`, and the escapes inside
 //! interpolated strings and regular expressions.
 
-use super::super::engine::{Lexer, is_special};
-use crate::classes::is_ascii_word;
-use crate::perl::engine::NamePart;
-use crate::rules::Chars;
+use crate::{
+    classes::is_ascii_word,
+    perl::engine::{Lexer, NamePart, is_special},
+    rules::Chars,
+};
 
 impl Lexer<'_> {
     /// Whether no `[0-9A-Z_a-z]` stands at `p`, matching `(?![0-9A-Z_a-z])`.

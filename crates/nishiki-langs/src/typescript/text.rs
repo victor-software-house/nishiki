@@ -1,8 +1,6 @@
 //! Strings, template literals, regular expressions and comments.
 
-use super::lexer::Lexer;
-use super::scope::S;
-use super::state::Rule;
+use super::{lexer::Lexer, scope::S, state::Rule};
 
 impl<const D: u8> Lexer<'_, D> {
     pub(crate) fn string(&mut self, p: usize) -> Option<usize> {
@@ -176,16 +174,14 @@ impl<const D: u8> Lexer<'_, D> {
         while s < limit {
             self.spend(1);
             let Some(e) = self.ident(s) else {
-                return false;
+                break;
             };
-            if self.byte(e) == b'`' {
-                return true;
-            }
-            if self.byte(e) == b'<'
-                && self
-                    .type_arguments_end(e)
-                    .is_some_and(|t| self.byte(self.ws(t)) == b'`')
-            {
+            let tagged = self.byte(e) == b'`'
+                || (self.byte(e) == b'<'
+                    && self
+                        .type_arguments_end(e)
+                        .is_some_and(|t| self.byte(self.ws(t)) == b'`'));
+            if tagged {
                 return true;
             }
             let mut j = self.ws(e);
@@ -193,7 +189,7 @@ impl<const D: u8> Lexer<'_, D> {
                 j += 1;
             }
             if self.byte(j) != b'.' {
-                return false;
+                break;
             }
             s = self.ws(j + 1);
         }

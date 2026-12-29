@@ -4,10 +4,11 @@
 use std::cell::Cell;
 
 use super::engine::{Lexer, Run};
-use crate::classes;
-use crate::classes::is_ascii_space;
-use crate::rules::DynName;
-use crate::utf8::char_len;
+use crate::{
+    classes::{self, is_ascii_space},
+    rules::DynName,
+    utf8::char_len,
+};
 
 impl Lexer<'_> {
     /// The number of characters the text has: the line, and its line feed.

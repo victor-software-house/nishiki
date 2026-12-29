@@ -29,11 +29,12 @@ use flow::FLOW_DIRECTIONS;
 use sequence::Tail;
 use state::STATE_DIRECTIONS;
 
-use super::engine::Lexer;
-use super::grammar::Pattern;
-use crate::case_fold;
-use crate::classes::{is_space, is_word};
-use crate::rules::Chars;
+use super::{engine::Lexer, grammar::Pattern};
+use crate::{
+    case_fold,
+    classes::{is_space, is_word},
+    rules::Chars,
+};
 
 /// `[-\w]`.
 fn is_dash_word(c: char) -> bool {

@@ -5,17 +5,12 @@
 //! Each word carries the bits of the lists that hold it, so a matcher looks a
 //! word up once for every list.
 
-use std::collections::BTreeMap;
-use std::path::Path;
+use std::{collections::BTreeMap, path::Path};
 
 use askama::Template;
 
 use super::{Cut, Source, sorted};
-use crate::File;
-use crate::emit::template::render_template;
-use crate::error::Error;
-use crate::header::header;
-use crate::numbers::fill;
+use crate::{File, emit::template::render_template, error::Error, header::header, numbers::fill};
 
 struct CssListEntry {
     variant: String,

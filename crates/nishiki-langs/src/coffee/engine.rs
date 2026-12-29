@@ -3,10 +3,14 @@
 
 use std::cell::Cell;
 
-use super::grammar::{Nested, Pattern, Rule};
-use super::scope::S;
-use crate::rules::{self, Act, BlankRuns, Captures, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use super::{
+    grammar::{Nested, Pattern, Rule},
+    scope::S,
+};
+use crate::{
+    rules::{self, Act, BlankRuns, Captures, Grammar, ScopeName, table_scan},
+    scope::Scopes,
+};
 
 /// The CoffeeScript lexer for one line, of the dialect `D` numbers.
 pub(crate) type Lexer<'a, const D: u8 = PLAIN> = rules::Lexer<'a, Coffee<D>>;

@@ -200,24 +200,16 @@ fn parse_fence_opener(line: &str) -> Option<(u8, usize, usize, bool)> {
     while i < 3 && bytes.get(i) == Some(&b' ') {
         i += 1;
     }
-    let marker = *bytes.get(i)?;
-    if marker != b'`' && marker != b'~' {
-        return None;
-    }
+    let marker = *bytes.get(i).filter(|&&b| b == b'`' || b == b'~')?;
     let start = i;
     while bytes.get(i) == Some(&marker) {
         i += 1;
     }
     let count = i - start;
-    if count < 3 {
-        return None;
-    }
     let rest = line.get(i..).unwrap_or("");
     // CommonMark forbids backticks in the info string of a backtick fence.
-    if marker == b'`' && rest.as_bytes().contains(&b'`') {
-        return None;
-    }
-    Some((marker, count, i, rest.trim().is_empty()))
+    let valid = count >= 3 && !(marker == b'`' && rest.as_bytes().contains(&b'`'));
+    valid.then(|| (marker, count, i, rest.trim().is_empty()))
 }
 
 fn is_closing_fence(line: &str, marker: u8, min_len: usize) -> bool {

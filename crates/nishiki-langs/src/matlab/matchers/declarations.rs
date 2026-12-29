@@ -1,7 +1,6 @@
 //! Matchers for MATLAB blocks, sections, classes, functions and comments.
 
-use super::super::engine::Lexer;
-use crate::rules::Chars;
+use crate::{matlab::engine::Lexer, rules::Chars};
 
 impl Lexer<'_> {
     /// `^(\s*)(word)\b` at `p`: where the word starts and ends.
@@ -37,18 +36,17 @@ impl Lexer<'_> {
         if blanks == 0
             && let Some(found) = word_at(0)
         {
-            return Some(found);
-        }
-        if matches!(self.at(blanks), b',' | b';')
+            Some(found)
+        } else if matches!(self.at(blanks), b',' | b';')
             && blanks < self.lim()
             && let Some(found) = word_at(blanks + 1)
         {
-            return Some(found);
+            Some(found)
+        } else if blanks > p {
+            word_at(blanks)
+        } else {
+            None
         }
-        if blanks > p {
-            return word_at(blanks);
-        }
-        None
     }
 
     /// `(\s*)(?:^|[,;\s])(word)\b(.*)$\n?` at `p`, recording the word as group

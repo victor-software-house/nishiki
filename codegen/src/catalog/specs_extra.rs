@@ -4,25 +4,17 @@
 use nishiki::unstable::codegen::starts::BackrefStart;
 
 use super::specs::{BASE_EMIT, JSON_PROBE_CFG, Shipped};
-use crate::emit::{
-    EmbedSpec, Embeds, EmitEndHalt, EmitSpec, EnumLint, HandMatch, HandNested, NestedCaptures,
-    RuleOrder, ScopeFormat, ScopeNaming,
+use crate::{
+    emit::{
+        EmbedSpec, Embeds, EmitEndHalt, EmitSpec, EnumLint, HandMatch, HandNested, NestedCaptures,
+        RuleOrder, ScopeFormat, ScopeNaming, template::NestedEnumTemplate,
+    },
+    languages::{
+        cmake::CMAKE, css::CSS, haml::HAML, haskell::HASKELL, hlsl::HLSL, kotlin::KOTLIN,
+        mermaid::MERMAID, nix::NIX, pascal::PASCAL, perl::PERL, postcss::POSTCSS, scss::SCSS,
+        shaderlab::SHADERLAB, swift::SWIFT, zig::ZIG,
+    },
 };
-use crate::languages::cmake::CMAKE;
-use crate::languages::css::CSS;
-use crate::languages::haml::HAML;
-use crate::languages::haskell::HASKELL;
-use crate::languages::hlsl::HLSL;
-use crate::languages::kotlin::KOTLIN;
-use crate::languages::mermaid::MERMAID;
-use crate::languages::nix::NIX;
-use crate::languages::pascal::PASCAL;
-use crate::languages::perl::PERL;
-use crate::languages::postcss::POSTCSS;
-use crate::languages::scss::SCSS;
-use crate::languages::shaderlab::SHADERLAB;
-use crate::languages::swift::SWIFT;
-use crate::languages::zig::ZIG;
 
 /// Hand-written nested capture kinds shared by CSS and CSS-included SCSS
 /// patterns.
@@ -252,10 +244,12 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
             suffix: "scss",
             scope_naming: ScopeNaming::ReplaceSuffix("css", "Css"),
             nested: NestedCaptures::RuleOrIncluded {
-                doc: "What tokenizes a capture group: a local rule or a CSS nested pattern.",
-                rule_variant: "Rule",
-                included_variant: "Css",
-                included_enum: "CssNested",
+                nested_enum: NestedEnumTemplate {
+                    doc: "What tokenizes a capture group: a local rule or a CSS nested pattern.",
+                    rule_variant: "Rule",
+                    included_variant: "Css",
+                    included_enum: "CssNested",
+                },
                 included_variants: CSS_NESTED,
             },
             included_pattern_fn: Some(("css", "CssPattern")),

@@ -4,6 +4,8 @@ use std::collections::HashMap;
 
 use nishiki::unstable::codegen::starts::BackrefStart;
 
+use super::template::NestedEnumTemplate;
+
 /// How scope names without the language's trailing `.{suffix}` are named.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum ScopeNaming {
@@ -86,15 +88,8 @@ pub(crate) enum NestedCaptures {
     /// included grammar's `Nested` enum (such as SCSS wrapping `Rule` and
     /// `CssNested`).
     RuleOrIncluded {
-        /// Doc comment text placed above `enum Nested`.
-        doc: &'static str,
-        /// Variant wrapping a local rule, such as `"Rule"`.
-        rule_variant: &'static str,
-        /// Variant wrapping an included grammar's `Nested`, such as `"Css"`.
-        included_variant: &'static str,
-        /// Included `Nested` enum name imported in the header, such as
-        /// `"CssNested"`.
-        included_enum: &'static str,
+        /// Template fields for `enum Nested`.
+        nested_enum: NestedEnumTemplate<'static>,
         /// Predicates mapping included
         /// [`nishiki::unstable::codegen::tables::HandCapture`] entries to
         /// variants of `included_enum`.

@@ -1,8 +1,7 @@
 //! Matchers for MATLAB strings, format escapes, numbers and spaced operators.
 
-use super::super::engine::Lexer;
 use super::{ByteSet, table};
-use crate::rules::Chars;
+use crate::{matlab::engine::Lexer, rules::Chars};
 
 /// The bytes the lookbehind before a string's quote accepts, besides `\s`:
 /// `[\&(*-/:->\[\\^{|~\s]`.

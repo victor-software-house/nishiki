@@ -4,11 +4,13 @@
 //! link does not conflict with `tree-sitter-highlight` / `lumis` in
 //! `bench/compare/`. Emits the exact same `--tsv` schema as `nishiki-compare`.
 
-use std::hint::black_box;
-use std::path::{Path, PathBuf};
-use std::process::{Command, ExitCode};
-use std::time::{Duration, Instant};
-use std::{env, fs};
+use std::{
+    env, fs,
+    hint::black_box,
+    path::{Path, PathBuf},
+    process::{Command, ExitCode},
+    time::{Duration, Instant},
+};
 
 use arborium::Highlighter;
 use nishiki::Language;

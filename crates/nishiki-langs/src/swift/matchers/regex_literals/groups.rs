@@ -1,8 +1,7 @@
 //! Matchers for Swift regex group heads, option toggles, and conditionals.
 
 use super::Spans;
-use crate::rules::Chars;
-use crate::swift::engine::Lexer;
+use crate::{rules::Chars, swift::engine::Lexer};
 
 /// The first alternative that starts a group with the options before a `:`.
 const GROUP_NAMES: [&[u8]; 17] = [
@@ -126,17 +125,18 @@ impl Lexer<'_> {
     fn option_toggle(&self, i: usize, close: u8) -> Option<usize> {
         if self.at(i) == b'^' {
             let end = self.options_end(i + 1);
-            return (self.at(end) == close).then_some(end);
+            (self.at(end) == close).then_some(end)
+        } else {
+            let end = self.options_end(i);
+            if end > i && self.at(end) == close {
+                Some(end)
+            } else if self.at(end) == b'-' {
+                let after = self.options_end(end + 1);
+                (self.at(after) == close).then_some(after)
+            } else {
+                None
+            }
         }
-        let end = self.options_end(i);
-        if end > i && self.at(end) == close {
-            return Some(end);
-        }
-        if self.at(end) == b'-' {
-            let after = self.options_end(end + 1);
-            return (self.at(after) == close).then_some(after);
-        }
-        None
     }
 
     /// A conditional's reference, `[-+]?\d+` and an offset, as `NumberRef`.
@@ -203,18 +203,12 @@ impl Lexer<'_> {
         let word = r + 7;
         spans.push(18, r, word);
         let equals = word + usize::from(self.at(word) == b'>');
-        if self.at(equals) != b'=' {
-            return None;
-        }
+        (self.at(equals) == b'=').then_some(())?;
         spans.push(19, word, equals + 1);
         let major = self.digit_end(equals + 1);
-        if major == equals + 1 || self.at(major) != b'.' {
-            return None;
-        }
-        let minor = self.digit_end(major + 1);
-        if minor == major + 1 {
-            return None;
-        }
+        let minor = (major > equals + 1 && self.at(major) == b'.')
+            .then(|| self.digit_end(major + 1))
+            .filter(|&minor| minor > major + 1)?;
         spans.push(20, equals + 1, minor);
         Some(minor)
     }
@@ -244,24 +238,25 @@ impl Lexer<'_> {
     fn group_alternatives(&self, r: usize, spans: &mut Spans) -> Option<usize> {
         if b"!*:=>|".contains(&self.at(r)) && r < self.lim() {
             spans.push(4, r, r + 1);
-            return Some(r + 1);
-        }
-        if self.at(r) == b'<' && matches!(self.at(r + 1), b'!' | b'*' | b'=') {
+            Some(r + 1)
+        } else if self.at(r) == b'<' && matches!(self.at(r + 1), b'!' | b'*' | b'=') {
             spans.push(4, r, r + 2);
-            return Some(r + 2);
-        }
-        let (open, groups, delimiter) = if self.at(r) == b'\'' {
-            (r, [8, 9, 10], b'\'')
+            Some(r + 2)
         } else {
-            (r + usize::from(self.at(r) == b'P'), [5, 6, 7], b'>')
-        };
-        let opener = if delimiter == b'>' { b'<' } else { b'\'' };
-        if self.at(open) == opener
-            && let Some(end) = self.group_name(open + 1, groups, delimiter, spans)
-        {
-            return Some(end);
+            let (open, groups, delimiter) = if self.at(r) == b'\'' {
+                (r, [8, 9, 10], b'\'')
+            } else {
+                (r + usize::from(self.at(r) == b'P'), [5, 6, 7], b'>')
+            };
+            let opener = if delimiter == b'>' { b'<' } else { b'\'' };
+            if self.at(open) == opener
+                && let Some(end) = self.group_name(open + 1, groups, delimiter, spans)
+            {
+                Some(end)
+            } else {
+                self.option_toggle(r, b':').map(|end| end + 1)
+            }
         }
-        self.option_toggle(r, b':').map(|end| end + 1)
     }
 
     /// `(?:(name)(-))?(name)<delimiter>` from `i`.

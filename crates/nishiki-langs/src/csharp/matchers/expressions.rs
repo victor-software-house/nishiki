@@ -5,10 +5,11 @@ mod access;
 mod lambdas;
 mod queries;
 
-use super::super::engine::Lexer;
-use super::chars::Body;
-use super::types::{Shape, Ty};
-use crate::rules::Chars;
+use super::{
+    chars::Body,
+    types::{Shape, Ty},
+};
+use crate::{csharp::engine::Lexer, rules::Chars};
 
 impl Lexer<'_> {
     /// `(@?ident)\s*(:)`

@@ -1,14 +1,17 @@
 //! Rule pattern dispatch, attribute value scans, comment checks, and entities.
 
-use super::super::engine::{Document, Hit, Lexer, Pattern};
-use super::super::erb::{self, Erb};
-use super::super::state::{self, ElementClass, Namespace, Rule, TagClass, TagRule};
+use super::{attributes::Attributes, contains};
 #[cfg(feature = "lang-vue")]
-use super::super::vue::Template;
-use super::attributes::Attributes;
-use super::contains;
-use crate::classes::is_ascii_space;
-use crate::{html_words, utf8};
+use crate::html::vue::Template;
+use crate::{
+    classes::is_ascii_space,
+    html::{
+        engine::{Document, Hit, Lexer, Pattern},
+        erb::{self, Erb},
+        state::{self, ElementClass, Namespace, Rule, TagClass, TagRule},
+    },
+    html_words, utf8,
+};
 
 impl Lexer<'_> {
     /// No patterns: without the `lang-vue` feature no rule is Vue's.
@@ -55,20 +58,19 @@ impl Lexer<'_> {
                 if self.g(p)
                     && let Some(end) = self.lit_ci(p, b"doctype")
                 {
-                    return Some(Hit::new(Pattern::DoctypeKeyword, p, end));
-                }
-                if b == b'"' {
-                    return Some(Hit::new(Pattern::DoctypeQuote, p, p + 1));
-                }
-                if p < self.lim && self.ws_len(p) == 0 && b != b'>' {
+                    Some(Hit::new(Pattern::DoctypeKeyword, p, end))
+                } else if b == b'"' {
+                    Some(Hit::new(Pattern::DoctypeQuote, p, p + 1))
+                } else if p < self.lim && self.ws_len(p) == 0 && b != b'>' {
                     let mut q = p;
                     while q < self.lim && self.ws_len(q) == 0 && self.at(q) != b'>' {
                         q += utf8::char_len(self.at(q));
                     }
                     self.spend((q - p) / 8);
-                    return Some(Hit::new(Pattern::DoctypeWord, p, q.min(self.lim)));
+                    Some(Hit::new(Pattern::DoctypeWord, p, q.min(self.lim)))
+                } else {
+                    None
                 }
-                None
             }
             Rule::Processing | Rule::OpenStyle | Rule::OpenScript | Rule::ScriptAttributes => {
                 self.attribute_patterns(p, Attributes::Html)
@@ -135,16 +137,15 @@ impl Lexer<'_> {
                 .then(|| Hit::new(Pattern::Zero(Rule::ScriptHead), p, p)),
             Rule::ScriptHead => {
                 if b == b'>' {
-                    return Some(Hit::new(Pattern::ScriptJs, p, p + 1));
+                    Some(Hit::new(Pattern::ScriptJs, p, p + 1))
+                } else if self.g(p) {
+                    Some(Hit::new(Pattern::Zero(Rule::ScriptAttributes), p, p))
+                } else if self.script_template_ahead(p) {
+                    Some(Hit::new(Pattern::Zero(Rule::ScriptTemplateOuter), p, p))
+                } else {
+                    self.lit_ci(p, b"type")
+                        .map(|_| Hit::new(Pattern::Zero(Rule::ScriptOtherOuter), p, p))
                 }
-                if self.g(p) {
-                    return Some(Hit::new(Pattern::Zero(Rule::ScriptAttributes), p, p));
-                }
-                if self.script_template_ahead(p) {
-                    return Some(Hit::new(Pattern::Zero(Rule::ScriptTemplateOuter), p, p));
-                }
-                self.lit_ci(p, b"type")
-                    .map(|_| Hit::new(Pattern::Zero(Rule::ScriptOtherOuter), p, p))
             }
             Rule::ScriptJsOuter => self
                 .g(p)
@@ -344,28 +345,25 @@ impl Lexer<'_> {
                 q += 1;
             }
             self.spend((q - digits) / 8);
-            if q > digits && self.at(q) == b';' {
-                let pattern = if hex { Pattern::EntityHexadecimal } else { Pattern::EntityDecimal };
-                return Some(Hit::new(pattern, p, q + 1));
-            }
-            return None;
+            let pattern = if hex { Pattern::EntityHexadecimal } else { Pattern::EntityDecimal };
+            return (q > digits && self.at(q) == b';').then(|| Hit::new(pattern, p, q + 1));
         }
         let mut q = p + 1;
         while self.at(q).is_ascii_alphanumeric() {
             q += 1;
         }
         self.spend((q - p) / 8);
-        if q == p + 1 || self.at(q) != b';' {
-            return None;
-        }
-        if next.is_ascii_alphabetic()
-            && self
-                .text
-                .get(p + 1..q)
-                .is_some_and(|name| contains(html_words::ENTITIES, name))
-        {
-            return Some(Hit::new(Pattern::EntityNamed, p, q + 1).with([p + 1, q, q, 0, 0], 0));
-        }
-        Some(Hit::new(Pattern::EntityAmbiguous, p, p + 1))
+        (q > p + 1 && self.at(q) == b';').then(|| {
+            if next.is_ascii_alphabetic()
+                && self
+                    .text
+                    .get(p + 1..q)
+                    .is_some_and(|name| contains(html_words::ENTITIES, name))
+            {
+                Hit::new(Pattern::EntityNamed, p, q + 1).with([p + 1, q, q, 0, 0], 0)
+            } else {
+                Hit::new(Pattern::EntityAmbiguous, p, p + 1)
+            }
+        })
     }
 }

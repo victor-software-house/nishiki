@@ -1,8 +1,7 @@
 use indoc::indoc;
 use rstest::rstest;
 
-use crate::Language;
-use crate::test_support::rows;
+use crate::{Language, test_support::rows};
 
 /// One lexed line: each token's text and its innermost scope, or an empty
 /// string where the token has only the document's scope.
@@ -281,9 +280,10 @@ fn a_heredoc_label_after_unicode_white_space_closes_it(
 
 #[cfg(feature = "json")]
 mod probe {
-    use crate::php::engine::Php;
-    use crate::php::grammar::Pattern;
-    use crate::test_support::probe::{answer_cases, lexer};
+    use crate::{
+        php::{engine::Php, grammar::Pattern},
+        test_support::probe::{answer_cases, lexer},
+    };
 
     /// Answers the cases of `oracle/onig.ts` with PHP's matchers (see
     /// [`answer_cases`]).

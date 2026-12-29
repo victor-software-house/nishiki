@@ -16,10 +16,8 @@ mod tags;
 use bodies::Body;
 use special_tags::PLAIN_MODES;
 
-use super::engine::Lexer;
-use super::grammar::Pattern;
-use crate::rules::Chars;
-use crate::svelte::matchers::tags::Slash;
+use super::{engine::Lexer, grammar::Pattern};
+use crate::{rules::Chars, svelte::matchers::tags::Slash};
 
 impl Lexer<'_> {
     /// Whether `pattern` matches at `p`, and where its match ends.

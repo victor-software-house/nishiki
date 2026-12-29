@@ -1,9 +1,10 @@
 //! Keywords, documentation tags, string prefixes and the like.
 
-use super::super::engine::Lexer;
-use super::chars::{is_digit, is_space};
-use super::{RAW_DELIMITER, RAW_DELIMITER_MAX};
-use crate::rules::Chars;
+use super::{
+    RAW_DELIMITER, RAW_DELIMITER_MAX,
+    chars::{is_digit, is_space},
+};
+use crate::{cpp::engine::Lexer, rules::Chars};
 
 /// The prefixes of a raw string, as the expressions spell them.
 #[derive(Clone, Copy)]
@@ -324,14 +325,7 @@ impl Lexer<'_> {
     /// `\\(["'?\\abefnprtv]|[0-3][0-7]{0,2}|[4-7]\d?|x\h{0,2}|u\h{0,4}|U\h{0,
     /// 8})`.
     pub(super) fn escaped_char(&self, p: usize) -> Option<usize> {
-        if self.at(p) != b'\\' || p >= self.lim() {
-            return None;
-        }
-        let lead = self.at(p + 1);
-        if p + 1 >= self.lim() {
-            return None;
-        }
-        let after = p + 2;
+        let after = (p + 1 < self.lim() && self.at(p) == b'\\').then_some(p + 2)?;
         let hex = |max: usize| {
             let mut end = after;
             let stop = (after + max).min(self.lim());
@@ -343,24 +337,21 @@ impl Lexer<'_> {
             }
             end
         };
-        if b"\"'?\\abefnprtv".contains(&lead) {
-            return Some(after);
-        }
-        if (b'0'..=b'3').contains(&lead) {
-            let mut end = after;
-            let stop = (after + 2).min(self.lim());
-            for &b in self.s.get(after..stop).unwrap_or_default() {
-                if !(b'0'..=b'7').contains(&b) {
-                    break;
+        match self.at(p + 1) {
+            b'"' | b'\'' | b'?' | b'\\' | b'a' | b'b' | b'e' | b'f' | b'n' | b'p' | b'r' | b't'
+            | b'v' => Some(after),
+            b'0'..=b'3' => {
+                let mut end = after;
+                let stop = (after + 2).min(self.lim());
+                for &b in self.s.get(after..stop).unwrap_or_default() {
+                    if !(b'0'..=b'7').contains(&b) {
+                        break;
+                    }
+                    end += 1;
                 }
-                end += 1;
+                Some(end)
             }
-            return Some(end);
-        }
-        if (b'4'..=b'7').contains(&lead) {
-            return Some(self.digit_char(after).unwrap_or(after));
-        }
-        match lead {
+            b'4'..=b'7' => Some(self.digit_char(after).unwrap_or(after)),
             b'x' => Some(hex(2)),
             b'u' => Some(hex(4)),
             b'U' => Some(hex(8)),

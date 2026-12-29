@@ -1,7 +1,6 @@
 use indoc::indoc;
 
-use crate::Language;
-use crate::test_support::scopes::leaf;
+use crate::{Language, test_support::scopes::leaf};
 
 #[test]
 fn a_script_body_follows_its_lang() {
@@ -91,9 +90,10 @@ fn a_named_entity_spells_its_name() {
 
 #[cfg(feature = "json")]
 mod probe {
-    use crate::astro::engine::Astro;
-    use crate::astro::grammar::Pattern;
-    use crate::test_support::probe::{answer_cases, lexer};
+    use crate::{
+        astro::{engine::Astro, grammar::Pattern},
+        test_support::probe::{answer_cases, lexer},
+    };
 
     /// Answers the cases of `oracle/onig.ts` with Astro's matchers
     /// (see [`answer_cases`]).

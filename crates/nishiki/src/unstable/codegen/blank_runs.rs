@@ -13,13 +13,13 @@
 //! whose match can start at one.
 //! [`looks_behind_at_a_wide_space`] finds such a pattern.
 
-use std::collections::HashMap;
-use std::iter;
-use std::sync::LazyLock;
+use std::{collections::HashMap, iter, sync::LazyLock};
 
 use nishiki_core::__internal::classes::is_space;
-use nishiki_textmate::__internal::regex::ast::{Anchor, Node};
-use nishiki_textmate::__internal::regex::parse::{Dialect, parse};
+use nishiki_textmate::__internal::regex::{
+    ast::{Anchor, Node},
+    parse::{Dialect, parse},
+};
 
 use super::starts::{BackrefStart, start};
 
@@ -128,7 +128,7 @@ impl Walk<'_> {
         match node {
             Node::Empty | Node::Anchor(_) => Ok(run),
             Node::Char(c) => self.character(|x| x == *c, run, mode),
-            Node::Any { .. } => self.character(|_| true, run, mode),
+            Node::Any { newline: _ } => self.character(|_| true, run, mode),
             Node::Class(class) => self.character(|x| class.matches(x), run, mode),
             Node::Sequence(items) => items
                 .iter()
@@ -143,7 +143,12 @@ impl Walk<'_> {
                     })
                 })
             }
-            Node::Repeat { node, min, .. } => {
+            Node::Repeat {
+                node,
+                min,
+                max: _,
+                greediness: _,
+            } => {
                 let stays = self.node(node, run, mode)?;
                 Ok(if *min == 0 { run } else { stays })
             }
@@ -157,7 +162,11 @@ impl Walk<'_> {
                 }
                 Ok(stays)
             }
-            Node::Lookaround { ahead, node, .. } => {
+            Node::Lookaround {
+                ahead,
+                node,
+                negative: _,
+            } => {
                 let next_mode = if *ahead { mode } else { CheckMode::Strict };
                 self.node(node, run, next_mode)?;
                 Ok(run)
@@ -274,9 +283,14 @@ fn looks_behind(node: &Node, scope: BehindScope) -> bool {
         Node::Sequence(items) | Node::Alternation(items) | Node::Folds(items) => {
             items.iter().any(|item| looks_behind(item, scope))
         }
-        Node::Repeat { node, .. } | Node::Group { node, .. } | Node::Atomic(node) => {
-            looks_behind(node, scope)
+        Node::Repeat {
+            node,
+            min: _,
+            max: _,
+            greediness: _,
         }
+        | Node::Group { node, index: _ }
+        | Node::Atomic(node) => looks_behind(node, scope),
         Node::Lookaround {
             ahead,
             negative,
@@ -285,7 +299,7 @@ fn looks_behind(node: &Node, scope: BehindScope) -> bool {
             let next = if *ahead { scope } else { BehindScope::Inside };
             (!*ahead && *negative) || looks_behind(node, next)
         }
-        Node::Any { .. }
+        Node::Any { newline: _ }
         | Node::BackReference(..)
         | Node::NamedBackReference(..)
         | Node::Subroutine(_)

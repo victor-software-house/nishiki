@@ -1,8 +1,6 @@
 //! Classes, interfaces and their heritage clauses.
 
-use super::lexer::Lexer;
-use super::scope::S;
-use super::state::Rule;
+use super::{lexer::Lexer, scope::S, state::Rule};
 
 impl<const D: u8> Lexer<'_, D> {
     pub(crate) fn class_declaration(&mut self, p: usize) -> Option<usize> {
@@ -38,9 +36,7 @@ impl<const D: u8> Lexer<'_, D> {
     }
 
     pub(crate) fn class_expression(&mut self, p: usize) -> Option<usize> {
-        if !self.byte(p).is_ascii_lowercase() || !self.keyword_before(p) {
-            return None;
-        }
+        (self.byte(p).is_ascii_lowercase() && self.keyword_before(p)).then_some(())?;
         let mut k = p;
         let mut abstract_capture = None;
         if self.starts(k, "abstract") {
@@ -51,38 +47,34 @@ impl<const D: u8> Lexer<'_, D> {
                 k = j;
             }
         }
-        if !self.starts(k, "class") || !self.boundary(k + "class".len()) || self.full() {
+        let e = k + "class".len();
+        if !self.starts(k, "class") || !self.boundary(e) || self.full() {
             return None;
         }
-        let e = k + "class".len();
         let after = self.byte(e);
         let ok = self.ws(e) > e
             || matches!(after, b'<' | b'{')
             || self.starts(e, "/*")
             || self.starts(e, "//");
-        if !ok {
-            return None;
-        }
-        self.flush(p);
-        if let Some((a, b)) = abstract_capture {
-            self.capture(Rule::ClassDeclaration, a, b, &[S::StorageModifier]);
-        }
-        self.capture(Rule::ClassDeclaration, k, e, &[S::StorageTypeClass]);
-        self.push(Rule::ClassDeclaration);
-        Some(e)
+        ok.then(|| {
+            self.flush(p);
+            if let Some((a, b)) = abstract_capture {
+                self.capture(Rule::ClassDeclaration, a, b, &[S::StorageModifier]);
+            }
+            self.capture(Rule::ClassDeclaration, k, e, &[S::StorageTypeClass]);
+            self.push(Rule::ClassDeclaration);
+            e
+        })
     }
 
     pub(crate) fn class_rules(&mut self, p: usize) -> Option<usize> {
-        if let Some(r) = self.comment(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.class_or_interface_heritage(p) {
-            return Some(r);
-        }
-        if let Some(e) = self.ident(p) {
-            return self.token_rule(p, e, S::EntityNameTypeClass);
-        }
-        self.type_parameters(p)
+        self.comment(p)
+            .or_else(|| self.class_or_interface_heritage(p))
+            .or_else(|| {
+                self.ident(p)
+                    .and_then(|e| self.token_rule(p, e, S::EntityNameTypeClass))
+            })
+            .or_else(|| self.type_parameters(p))
             .or_else(|| self.class_or_interface_body(p))
     }
 
@@ -117,16 +109,13 @@ impl<const D: u8> Lexer<'_, D> {
     }
 
     pub(crate) fn interface_rules(&mut self, p: usize) -> Option<usize> {
-        if let Some(r) = self.comment(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.class_or_interface_heritage(p) {
-            return Some(r);
-        }
-        if let Some(e) = self.ident(p) {
-            return self.token_rule(p, e, S::EntityNameTypeInterface);
-        }
-        self.type_parameters(p)
+        self.comment(p)
+            .or_else(|| self.class_or_interface_heritage(p))
+            .or_else(|| {
+                self.ident(p)
+                    .and_then(|e| self.token_rule(p, e, S::EntityNameTypeInterface))
+            })
+            .or_else(|| self.type_parameters(p))
             .or_else(|| self.class_or_interface_body(p))
     }
 
@@ -149,31 +138,26 @@ impl<const D: u8> Lexer<'_, D> {
     }
 
     pub(crate) fn heritage_rules(&mut self, p: usize) -> Option<usize> {
-        if let Some(r) = self.comment(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.class_or_interface_heritage(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.type_parameters(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.expression_without_identifiers(p) {
-            return Some(r);
-        }
-        if let Some(e) = self.ident(p) {
-            let j = self.ws(e);
-            if let Some(a) = self.accessor_at(j) {
-                let k = self.ws(a);
-                if self.hash_ident_member_chain(k) {
-                    self.token(p, e, &[S::EntityNameTypeModule]);
-                    self.capture(Rule::Top, j, a, &[Self::accessor_scope(j, a)]);
-                    return Some(a);
+        self.comment(p)
+            .or_else(|| self.class_or_interface_heritage(p))
+            .or_else(|| self.type_parameters(p))
+            .or_else(|| self.expression_without_identifiers(p))
+            .or_else(|| {
+                if let Some(e) = self.ident(p) {
+                    let j = self.ws(e);
+                    if let Some(a) = self.accessor_at(j) {
+                        let k = self.ws(a);
+                        if self.hash_ident_member_chain(k) {
+                            self.token(p, e, &[S::EntityNameTypeModule]);
+                            self.capture(Rule::Top, j, a, &[Self::accessor_scope(j, a)]);
+                            return Some(a);
+                        }
+                    }
+                    self.token_rule(p, e, S::EntityOtherInheritedClass)
+                } else {
+                    self.expression_punctuation(p)
                 }
-            }
-            return self.token_rule(p, e, S::EntityOtherInheritedClass);
-        }
-        self.expression_punctuation(p)
+            })
     }
 
     /// `[$_[:alpha:]][$_[:alnum:]]*(\s*\??\.\s*[$_[:alpha:]][$_[:alnum:]]*)*\s*

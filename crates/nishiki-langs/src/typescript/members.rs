@@ -3,10 +3,12 @@
 mod fields;
 mod objects;
 
-use super::bytes::{ANY, BLANK, Bytes, MEMBER_START, STRING_START};
-use super::lexer::Lexer;
-use super::scope::S;
-use super::state::Rule;
+use super::{
+    bytes::{ANY, BLANK, Bytes, MEMBER_START, STRING_START},
+    lexer::Lexer,
+    scope::S,
+    state::Rule,
+};
 
 /// The captures of a method's modifiers, kept inline.
 /// A prefix contains at most the four modifiers the grammar lists.
@@ -314,42 +316,39 @@ impl<const D: u8> Lexer<'_, D> {
             star = Some((j, j + 1));
             j = self.ws(j + 1);
         }
-        if self.named_method_ahead(j) {
-            self.flush(p);
+        let emit_named = |this: &mut Self,
+                          j: usize,
+                          accessor: Option<(usize, usize)>,
+                          star: Option<(usize, usize)>| {
+            this.flush(p);
             for &(a, b, s) in prefix.captures.as_slice() {
-                self.capture(Rule::Method, a, b, &[s]);
+                this.capture(Rule::Method, a, b, &[s]);
             }
             if let Some((a, b)) = accessor {
-                self.capture(Rule::Method, a, b, &[S::StorageTypeProperty]);
+                this.capture(Rule::Method, a, b, &[S::StorageTypeProperty]);
             }
             if let Some((a, b)) = star {
-                self.capture(Rule::Method, a, b, &[S::KeywordGeneratorAsterisk]);
+                this.capture(Rule::Method, a, b, &[S::KeywordGeneratorAsterisk]);
             }
-            self.finish(Rule::Method, j);
-            self.push(Rule::Method);
-            return Some(j);
-        }
-        if accessor.is_some() {
+            this.finish(Rule::Method, j);
+            this.push(Rule::Method);
+            Some(j)
+        };
+        if self.named_method_ahead(j) {
+            emit_named(self, j, accessor, star)
+        } else if accessor.is_some() {
             let mut j = at;
             let mut star = None;
             if self.byte(j) == b'*' {
                 star = Some((j, j + 1));
                 j = self.ws(j + 1);
             }
-            if self.named_method_ahead(j) {
-                self.flush(p);
-                for &(a, b, s) in prefix.captures.as_slice() {
-                    self.capture(Rule::Method, a, b, &[s]);
-                }
-                if let Some((a, b)) = star {
-                    self.capture(Rule::Method, a, b, &[S::KeywordGeneratorAsterisk]);
-                }
-                self.finish(Rule::Method, j);
-                self.push(Rule::Method);
-                return Some(j);
-            }
+            self.named_method_ahead(j)
+                .then(|| emit_named(self, j, None, star))
+                .flatten()
+        } else {
+            None
         }
-        None
     }
 
     /// `\s*(KEY\s*(\??))\s*(<…>\s*)?\(` at `j`.
@@ -380,20 +379,19 @@ impl<const D: u8> Lexer<'_, D> {
     }
 
     pub(crate) fn method_name_rules(&mut self, p: usize) -> Option<usize> {
-        if let Some(r) = self.string(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.array_literal(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.numeric_literal(p) {
-            return Some(r);
-        }
-        if let Some(e) = self.ident(p) {
-            self.token(p, e, &[S::MetaDefinitionMethod, S::EntityNameFunction]);
-            return Some(e);
-        }
-        (self.byte(p) == b'?').then(|| self.token_rule(p, p + 1, S::KeywordOperatorOptional))?
+        self.string(p)
+            .or_else(|| self.array_literal(p))
+            .or_else(|| self.numeric_literal(p))
+            .or_else(|| {
+                if let Some(e) = self.ident(p) {
+                    self.token(p, e, &[S::MetaDefinitionMethod, S::EntityNameFunction]);
+                    Some(e)
+                } else {
+                    (self.byte(p) == b'?')
+                        .then(|| self.token_rule(p, p + 1, S::KeywordOperatorOptional))
+                        .flatten()
+                }
+            })
     }
 
     pub(crate) fn method_rules(&mut self, p: usize) -> Option<usize> {

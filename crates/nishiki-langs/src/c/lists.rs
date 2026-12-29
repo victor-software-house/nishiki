@@ -4,14 +4,12 @@
 mod entries;
 mod starts;
 
-use std::array;
-use std::sync::OnceLock;
+use std::{array, sync::OnceLock};
 
 use entries::Entry;
 use nishiki_core::__internal::arena::IdMap;
-use starts::place::COUNT as PLACES;
-use starts::starts;
 pub(super) use starts::{EOT, blank_run_live, place};
+use starts::{place::COUNT as PLACES, starts};
 
 use super::state::Rule;
 

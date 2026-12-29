@@ -26,9 +26,11 @@ pub(crate) use scope::NAMES;
 use scope::S;
 use state::Rule;
 
-use crate::arena::{Arena, ROOT};
-use crate::language::{Context, Line};
-use crate::limits::Finished;
+use crate::{
+    arena::{Arena, ROOT},
+    language::{Context, Line},
+    limits::Finished,
+};
 
 /// The state at the start of an HCL document whose scopes sit on the stack
 /// `base`: one context with `source.hcl` on top.

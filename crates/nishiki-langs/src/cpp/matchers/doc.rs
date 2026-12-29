@@ -1,8 +1,7 @@
 //! Documentation comment tags: `@name`, `\name` and their arguments.
 
-use super::super::engine::Lexer;
 use super::chars::is_space;
-use crate::rules::Chars;
+use crate::{cpp::engine::Lexer, rules::Chars};
 
 /// Tags that take no argument: the first list of the grammar.
 const NO_ARGUMENT: &[&[u8]] = &[

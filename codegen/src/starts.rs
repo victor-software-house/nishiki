@@ -7,15 +7,16 @@
 #[cfg(test)]
 mod tests;
 
-use std::collections::{BTreeMap, BTreeSet};
-use std::fs;
-use std::path::Path;
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fs,
+    path::Path,
+};
 
 use nishiki::unstable::codegen::starts::{BackrefStart, Start, start, takes_one_blank};
 use syn::{Expr, ImplItem, Item, Lit, Member, Pat, Stmt};
 
-use crate::catalog;
-use crate::error::Error;
+use crate::{catalog, error::Error};
 
 /// The grammars whose back references start at any byte.
 /// The others start at a quote.
@@ -145,12 +146,18 @@ impl Table {
             .join("crates/nishiki-langs/src")
             .join(language)
             .join("grammar.rs");
-        let shape = |what: &str| Error::Shape(format!("{}: {what}", path.display()));
+        let shape = |detail: &'static str| Error::FactShape {
+            path: path.display().to_string(),
+            detail,
+        };
         let text = fs::read_to_string(&path).map_err(|source| Error::Io {
             path: path.clone(),
             source,
         })?;
-        let file = syn::parse_file(&text).map_err(|error| shape(&error.to_string()))?;
+        let file = syn::parse_file(&text).map_err(|source| Error::Syn {
+            context: path.display().to_string(),
+            source,
+        })?;
         let mut table = Table {
             rows: BTreeMap::new(),
             words_at_start: false,
@@ -245,12 +252,15 @@ fn places(expr: &Expr) -> Option<BTreeSet<String>> {
     let Expr::Call(call) = expr else {
         return None;
     };
-    let Some(Expr::Reference(reference)) = call.args.first() else {
-        return None;
-    };
-    let Expr::Array(array) = reference.expr.as_ref() else {
-        return None;
-    };
+    let array = call.args.first().and_then(|arg| {
+        if let Expr::Reference(reference) = arg
+            && let Expr::Array(array) = reference.expr.as_ref()
+        {
+            Some(array)
+        } else {
+            None
+        }
+    })?;
     array
         .elems
         .iter()

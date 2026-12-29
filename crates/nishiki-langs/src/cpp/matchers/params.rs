@@ -1,11 +1,12 @@
 //! Parameters of a function: the expressions that take storage words and a
 //! type name before a `,`, `)` or `=`.
 
-use super::super::engine::Lexer;
-use super::gaps::{Gap, GapForm};
-use super::heads::STORAGE;
-use super::qualified::{Layout, TypeMatch};
-use crate::rules::Chars;
+use super::{
+    gaps::{Gap, GapForm},
+    heads::STORAGE,
+    qualified::{Layout, TypeMatch},
+};
+use crate::{cpp::engine::Lexer, rules::Chars};
 
 /// The last iteration of the storage loop: the word and the gap after it.
 type Last = (usize, usize, Gap);
@@ -162,13 +163,8 @@ impl Lexer<'_> {
     /// `\(\*\s*(ID)?\s*(?:(\[)(\w*)(\])\s*)*(\))\s*(\()` at `open`: the name is
     /// its longest, and the brackets are taken while they close.
     fn function_pointer_tail(&self, open: usize) -> Option<PointerTail> {
-        if open >= self.lim() || self.at(open) != b'(' {
-            return None;
-        }
-        if self.at(open + 1) != b'*' || open + 1 >= self.lim() {
-            return None;
-        }
-        let name_at = self.skip_space(open + 2);
+        let name_at = (open + 1 < self.lim() && self.at(open) == b'(' && self.at(open + 1) == b'*')
+            .then(|| self.skip_space(open + 2))?;
         let name_end = self.ident_ends(name_at).longest().unwrap_or(name_at);
         let mut close = self.skip_space(name_end);
         let mut brackets = None;
@@ -180,13 +176,9 @@ impl Lexer<'_> {
             brackets = Some((close, word));
             close = self.skip_space(word + 1);
         }
-        if close >= self.lim() || self.at(close) != b')' {
-            return None;
-        }
-        let call = self.skip_space(close + 1);
-        if call >= self.lim() || self.at(call) != b'(' {
-            return None;
-        }
+        let call = (close < self.lim() && self.at(close) == b')')
+            .then(|| self.skip_space(close + 1))
+            .filter(|&call| call < self.lim() && self.at(call) == b'(')?;
         Some(PointerTail {
             open,
             name_at,

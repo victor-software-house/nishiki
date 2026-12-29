@@ -2,9 +2,11 @@
 //! through the backtracking matcher.
 //! They start at every word or every position of a line.
 
-use super::super::engine::Lexer;
-use crate::rules::{CachedRuns, Chars};
-use crate::{bytes, classes};
+use crate::{
+    bytes, classes,
+    go::engine::Lexer,
+    rules::{CachedRuns, Chars},
+};
 
 /// Whether an ASCII byte matches `[-\]!%*+./:<=>\[_[:alnum:]]`.
 #[inline]
@@ -76,13 +78,10 @@ impl Lexer<'_> {
     /// The run and the blanks around it share no character.
     /// Each quantifier therefore has one end that lets the rest match.
     pub(in crate::go) fn after_control_variables(&mut self, p: usize) -> Option<usize> {
-        if !self.after_control_behind(p) {
-            return None;
-        }
-        let start = self.spaces(p).min(self.lim());
-        if matches!(self.at(start), b']' | b'[') {
-            return None;
-        }
+        let start = self
+            .after_control_behind(p)
+            .then(|| self.spaces(p).min(self.lim()))
+            .filter(|&start| !matches!(self.at(start), b']' | b'['))?;
         let mut end = start;
         while let Some(&b) = self.s.get(end) {
             if b < 0x80 {
@@ -98,14 +97,12 @@ impl Lexer<'_> {
                 break;
             }
         }
-        if end == start {
-            return None;
-        }
-        let after = self.spaces(end).min(self.lim());
-        (self.at(after) == b'{' && after < self.lim()).then(|| {
-            self.capture(1, start, end);
-            after
-        })
+        (end != start)
+            .then(|| self.spaces(end).min(self.lim()))
+            .filter(|&after| self.at(after) == b'{' && after < self.lim())
+            .inspect(|_| {
+                self.capture(1, start, end);
+            })
     }
 
     /// The end of the balanced `\[(?:[^]\[]|\g<brackets>)*]` at `p`.
@@ -137,26 +134,22 @@ impl Lexer<'_> {
         &mut self,
         p: usize,
     ) -> Option<usize> {
-        if self.word_before(p) == self.word_at(p).is_some() {
-            return None;
-        }
-        let end = self.run_of(4, p, |lx, i| lx.at(i) == b'.' || lx.class_word_at(i));
-        if end == p {
-            return None;
-        }
+        let end = (self.word_before(p) != self.word_at(p).is_some())
+            .then(|| self.run_of(4, p, |lx, i| lx.at(i) == b'.' || lx.class_word_at(i)))
+            .filter(|&end| end != p)?;
         let brackets = self.balanced_brackets(end);
         let after = brackets.unwrap_or(end);
-        if after >= self.lim() || self.at(after) != b'{' {
-            return None;
-        }
-        if self.keyword(p, b"struct").is_some() || self.keyword(p, b"interface").is_some() {
-            return None;
-        }
-        self.capture(1, p, end);
-        if let Some(close) = brackets {
-            self.capture(2, end, close);
-        }
-        Some(after)
+        let valid = after < self.lim()
+            && self.at(after) == b'{'
+            && self.keyword(p, b"struct").is_none()
+            && self.keyword(p, b"interface").is_none();
+        valid.then(|| {
+            self.capture(1, p, end);
+            if let Some(close) = brackets {
+                self.capture(2, end, close);
+            }
+            after
+        })
     }
 
     /// `(?:((?<=\.)\b\w+)|\b(\w+))(?<brackets>\[(?:[^]\[]|\g<brackets>)*])?(?=\

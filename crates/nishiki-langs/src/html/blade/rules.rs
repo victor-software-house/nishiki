@@ -3,11 +3,15 @@
 
 use memchr::{memchr, memchr2};
 
-use super::super::engine::{Hit, Lexer, Part, Pattern};
-use super::super::scope::S;
-use super::super::state::Rule;
-use super::scan::{args_text_end, comment_php, empty_tag, php_open_end};
-use super::{Blade, BladeRule};
+use super::{
+    Blade, BladeRule,
+    scan::{args_text_end, comment_php, empty_tag, php_open_end},
+};
+use crate::html::{
+    engine::{Hit, Lexer, Part, Pattern},
+    scope::S,
+    state::Rule,
+};
 
 impl Pattern {
     /// The pattern of a match of `blade`: [`Pattern::Blade`] where it opens
@@ -58,16 +62,11 @@ impl Lexer<'_> {
     #[cold]
     #[inline(never)]
     pub(in crate::html) fn blade_content_stack(&mut self, name: u32, rule: Rule) -> u32 {
-        let Some(rule) = rule.blade() else {
-            return name;
-        };
-        if rule.holds_php() {
-            return self.path(name, &[S::SourcePhp]);
+        match rule.blade() {
+            Some(blade) if blade.holds_php() => self.path(name, &[S::SourcePhp]),
+            Some(BladeRule::ArgumentsComment) => self.path(name, &[S::BladeCommentArgs]),
+            _ => name,
         }
-        if rule == BladeRule::ArgumentsComment {
-            return self.path(name, &[S::BladeCommentArgs]);
-        }
-        name
     }
 
     /// The first position at or after `p` where a pattern or the end of a

@@ -6,11 +6,13 @@
 //! They are an expression that contains tags, a tag with or without attributes,
 //! its attributes, its children and the `{…}` code inside them.
 
-use super::bytes::Bytes;
-use super::chars::{Before, is_alnum_char};
-use super::lexer::Lexer;
-use super::scope::S;
-use super::state::Rule;
+use super::{
+    bytes::Bytes,
+    chars::{Before, is_alnum_char},
+    lexer::Lexer,
+    scope::S,
+    state::Rule,
+};
 
 /// A tag name, `(?:(ns)(:))?(tag)?`, with the pieces that carry scopes.
 #[derive(Clone, Copy)]
@@ -170,38 +172,38 @@ impl<const D: u8> Lexer<'_, D> {
 
     /// The `jsx` rule: a tag in an expression, after what may precede one.
     pub(crate) fn jsx(&mut self, p: usize) -> Option<usize> {
-        if !Self::DIALECT.jsx() || self.full() || !self.jsx_before(p) {
-            return None;
-        }
+        (Self::DIALECT.jsx() && !self.full() && self.jsx_before(p)).then_some(())?;
         let q = self.ws(p);
         if self.tag_without_attributes_at(q).is_some() {
-            return self.open_empty(Rule::JsxExpressionNoAttributes, q);
+            self.open_empty(Rule::JsxExpressionNoAttributes, q)
+        } else if !self.generic_head_at(q) && self.tag_start_at(q).is_some() {
+            self.open_empty(Rule::JsxExpressionTag, q)
+        } else {
+            None
         }
-        if !self.generic_head_at(q) && self.tag_start_at(q).is_some() {
-            return self.open_empty(Rule::JsxExpressionTag, q);
-        }
-        None
     }
 
     /// `<\s*[$_[:alpha:]][$_[:alnum:]]*((\s+extends\s+[^=>])|,)`: a type
     /// parameter list.
     /// An arrow function takes it, and it is not a tag.
     fn generic_head_at(&self, q: usize) -> bool {
-        if self.byte(q) != b'<' {
-            return false;
-        }
-        let Some(e) = self.ident(self.ws(q + 1)) else {
+        let Some(e) = (self.byte(q) == b'<')
+            .then(|| self.ident(self.ws(q + 1)))
+            .flatten()
+        else {
             return false;
         };
         if self.byte(e) == b',' {
-            return true;
+            true
+        } else {
+            let j = self.ws(e);
+            if j == e || !self.starts(j, "extends") {
+                false
+            } else {
+                let k = self.ws(j + "extends".len());
+                k > j + "extends".len() && (k > j + 8 || !matches!(self.byte(k), b'=' | b'>'))
+            }
         }
-        let j = self.ws(e);
-        if j == e || !self.starts(j, "extends") {
-            return false;
-        }
-        let k = self.ws(j + "extends".len());
-        k > j + "extends".len() && (k > j + 8 || !matches!(self.byte(k), b'=' | b'>'))
     }
 
     /// The `jsx-tag-without-attributes` rule at `p`.
@@ -325,58 +327,51 @@ impl<const D: u8> Lexer<'_, D> {
     /// The rules inside the opening tag: comments, type arguments and the
     /// attributes.
     pub(crate) fn jsx_tag_open_rules(&mut self, p: usize) -> Option<usize> {
-        if let Some(r) = self.comment(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.type_arguments(p) {
-            return Some(r);
-        }
-        let j = self.ws(p);
-        if j > p && !self.full() {
-            self.flush(p);
-            self.capture(Rule::JsxAttributes, p, j, &[]);
-            self.push(Rule::JsxAttributes);
-            return Some(j);
-        }
-        None
+        self.comment(p)
+            .or_else(|| self.type_arguments(p))
+            .or_else(|| {
+                let j = self.ws(p);
+                (j > p && !self.full()).then(|| {
+                    self.flush(p);
+                    self.capture(Rule::JsxAttributes, p, j, &[]);
+                    self.push(Rule::JsxAttributes);
+                    j
+                })
+            })
     }
 
     /// The rules inside the attributes.
     pub(crate) fn jsx_attribute_rules(&mut self, p: usize) -> Option<usize> {
-        if let Some(r) = self.comment(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.jsx_attribute_name(p) {
-            return Some(r);
-        }
-        if self.byte(p) == b'=' && self.assignment_ahead(p + 1) {
-            return self.token_rule(p, p + 1, S::KeywordOperatorAssignment);
-        }
-        if self.byte(p) == b'"' && !self.full() {
-            return self.open_token(
+        if let Some(r) = self.comment(p).or_else(|| self.jsx_attribute_name(p)) {
+            Some(r)
+        } else if self.byte(p) == b'=' && self.assignment_ahead(p + 1) {
+            self.token_rule(p, p + 1, S::KeywordOperatorAssignment)
+        } else if self.byte(p) == b'"' && !self.full() {
+            self.open_token(
                 Rule::JsxStringDouble,
                 p,
                 p + 1,
                 &[S::PunctuationDefinitionStringBegin],
-            );
-        }
-        if self.byte(p) == b'\'' && !self.full() {
-            return self.open_token(
+            )
+        } else if self.byte(p) == b'\'' && !self.full() {
+            self.open_token(
                 Rule::JsxStringSingle,
                 p,
                 p + 1,
                 &[S::PunctuationDefinitionStringBegin],
-            );
+            )
+        } else if let Some(r) = self.jsx_evaluated_code(p) {
+            Some(r)
+        } else {
+            let mut e = p;
+            while e < self.len && !self.space_at(e) {
+                e += self.char_len(e);
+            }
+            self.spend(e - p);
+            (e > p)
+                .then(|| self.token_rule(p, e, S::InvalidIllegalAttribute))
+                .flatten()
         }
-        if let Some(r) = self.jsx_evaluated_code(p) {
-            return Some(r);
-        }
-        let mut e = p;
-        while e < self.len && !self.space_at(e) {
-            e += self.char_len(e);
-        }
-        self.spend(e - p);
-        (e > p).then(|| self.token_rule(p, e, S::InvalidIllegalAttribute))?
     }
 
     /// `=(?=\s*(?:["'{]|/\*|//|\n))`: what may follow an attribute's `=`.

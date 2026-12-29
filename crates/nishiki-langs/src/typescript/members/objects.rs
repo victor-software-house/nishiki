@@ -1,68 +1,62 @@
 //! Object literal members, object methods and object-value arrow rules.
 
-use super::super::functions::ParameterStyle;
-use super::super::lexer::Lexer;
-use super::super::scope::S;
-use super::super::state::Rule;
 use super::CaptureList;
-use crate::classes;
+use crate::{
+    classes,
+    typescript::{functions::ParameterStyle, lexer::Lexer, scope::S, state::Rule},
+};
 
 impl<const D: u8> Lexer<'_, D> {
     pub(crate) fn object_member(&mut self, p: usize) -> Option<usize> {
-        if let Some(r) = self.comment(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.object_literal_method_declaration(p, Rule::ObjectMethod) {
+        if let Some(r) = self
+            .comment(p)
+            .or_else(|| self.object_literal_method_declaration(p, Rule::ObjectMethod))
+        {
             return Some(r);
         }
         if self.byte(p) == b'[' {
             return self.open_empty(Rule::ObjectKeyBracket, p);
         }
         if matches!(self.byte(p), b'"' | b'\'' | b'`') {
-            return self.open_empty(Rule::ObjectKeyString, p);
-        }
-        if self.number_end(p).is_some() {
-            return self.open_empty(Rule::ObjectKeyNumber, p);
-        }
-        if matches!(self.prev_char(p), Some(']' | '"' | '\'' | '`')) {
-            let j = self.ws(p);
-            if matches!(self.byte(j), b'(' | b'<') && !self.full() {
-                return self.open_empty(Rule::ObjectMethodAfterKey, p);
+            self.open_empty(Rule::ObjectKeyString, p)
+        } else if self.number_end(p).is_some() {
+            self.open_empty(Rule::ObjectKeyNumber, p)
+        } else if matches!(self.prev_char(p), Some(']' | '"' | '\'' | '`'))
+            && matches!(self.byte(self.ws(p)), b'(' | b'<')
+            && !self.full()
+        {
+            self.open_empty(Rule::ObjectMethodAfterKey, p)
+        } else if let Some(r) = self.object_member_key(p) {
+            Some(r)
+        } else if self.starts(p, "...") {
+            self.open_token(Rule::ObjectSpread, p, p + 3, &[S::KeywordOperatorSpread])
+        } else if let Some(e) = self.ident(p)
+            && {
+                let j = self.ws(e);
+                matches!(self.byte(j), b',' | b'}')
+                    || self.eol(j)
+                    || self.starts(j, "//")
+                    || self.starts(j, "/*")
             }
-        }
-        if let Some(r) = self.object_member_key(p) {
-            return Some(r);
-        }
-        if self.starts(p, "...") {
-            return self.open_token(Rule::ObjectSpread, p, p + 3, &[S::KeywordOperatorSpread]);
-        }
-        if let Some(e) = self.ident(p) {
+        {
             let j = self.ws(e);
-            if matches!(self.byte(j), b',' | b'}')
-                || self.eol(j)
-                || self.starts(j, "//")
-                || self.starts(j, "/*")
-            {
-                self.flush(p);
-                self.capture(Rule::ObjectMember, p, e, &[S::VariableOtherReadwrite]);
-                self.finish(Rule::ObjectMember, j);
-                return Some(j);
-            }
+            self.flush(p);
+            self.capture(Rule::ObjectMember, p, e, &[S::VariableOtherReadwrite]);
+            self.finish(Rule::ObjectMember, j);
+            Some(j)
+        } else if let Some(r) = self.object_as(p) {
+            Some(r)
+        } else if let Some(e) = self.ident(p)
+            && self.byte(self.ws(e)) == b'='
+            && !self.full()
+        {
+            self.open_empty(Rule::ObjectInitializer, p)
+        } else if self.byte(p) == b':' {
+            self.object_value_begin(p)
+        } else {
+            self.punctuation_comma(p)
+                .or_else(|| self.declaration_block(p))
         }
-        if let Some(r) = self.object_as(p) {
-            return Some(r);
-        }
-        if let Some(e) = self.ident(p) {
-            let j = self.ws(e);
-            if self.byte(j) == b'=' && !self.full() {
-                return self.open_empty(Rule::ObjectInitializer, p);
-            }
-        }
-        if self.byte(p) == b':' {
-            return self.object_value_begin(p);
-        }
-        self.punctuation_comma(p)
-            .or_else(|| self.declaration_block(p))
     }
 
     /// `B(?:\b(async)\s+)?(?:\b([gs]et)\s+)?(?:(\*)\s*)?(?=…\()`.
@@ -342,43 +336,33 @@ impl<const D: u8> Lexer<'_, D> {
 
     /// Inside parentheses that may hold arrow parameters.
     pub(crate) fn expression_inside_possibly_arrow_parens(&mut self, p: usize) -> Option<usize> {
-        if let Some(r) = self.expression_without_identifiers(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.comment(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.string(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.decorator(p) {
-            return Some(r);
-        }
-        if let Some(r) = self.destructuring_parameter(p) {
-            return Some(r);
-        }
-        if let Some(e) = self.keyword_of(
-            p,
-            &["override", "public", "protected", "private", "readonly"],
-        ) {
-            let j = self.ws(e);
-            if j > e
-                && ["override", "public", "protected", "private", "readonly"]
-                    .iter()
-                    .any(|w| self.starts(j, w))
-            {
-                self.token_rule(p, e, S::StorageModifier);
-                return Some(j);
-            }
-        }
-        if let Some(r) = self.parameter_like(p, ParameterStyle::ExpressionParameter) {
-            return Some(r);
-        }
-        self.type_annotation(p)
+        self.expression_without_identifiers(p)
+            .or_else(|| self.comment(p))
+            .or_else(|| self.string(p))
+            .or_else(|| self.decorator(p))
+            .or_else(|| self.destructuring_parameter(p))
+            .or_else(|| {
+                let e = self.keyword_of(
+                    p,
+                    &["override", "public", "protected", "private", "readonly"],
+                )?;
+                let j = self.ws(e);
+                (j > e
+                    && ["override", "public", "protected", "private", "readonly"]
+                        .iter()
+                        .any(|w| self.starts(j, w)))
+                .then(|| {
+                    self.token_rule(p, e, S::StorageModifier);
+                    j
+                })
+            })
+            .or_else(|| self.parameter_like(p, ParameterStyle::ExpressionParameter))
+            .or_else(|| self.type_annotation(p))
             .or_else(|| self.variable_initializer(p))
             .or_else(|| {
                 (self.byte(p) == b',')
-                    .then(|| self.token_rule(p, p + 1, S::PunctuationSeparatorParameter))?
+                    .then(|| self.token_rule(p, p + 1, S::PunctuationSeparatorParameter))
+                    .flatten()
             })
             .or_else(|| self.identifiers(p))
             .or_else(|| self.expression_punctuation(p))

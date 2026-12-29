@@ -1,9 +1,11 @@
 //! Imports, statement keywords, type-hint comments, backticks and line
 //! continuations.
 
-use crate::python::engine::{Ahead, Lexer};
-use crate::rules::Chars;
-use crate::word_set::WordSet;
+use crate::{
+    python::engine::{Ahead, Lexer},
+    rules::Chars,
+    word_set::WordSet,
+};
 
 /// The keywords of `illegal-names` that name flow control.
 const FLOW_KEYWORDS: &[&[u8]] = &[
@@ -148,19 +150,12 @@ impl Lexer<'_> {
 
     /// The begin `#\s*(type:)\s*+(?!$|#)`.
     pub(super) fn typehint_begin(&mut self, p: usize) -> Option<usize> {
-        if self.at(p) != b'#' || p >= self.lim() {
-            return None;
-        }
-        let q = self.space_end(p + 1);
-        if !self.starts(q, b"type:") {
-            return None;
-        }
-        let r = self.space_end(q + 5);
-        if self.at_eol(r) || self.at(r) == b'#' {
-            return None;
-        }
-        self.capture(1, q, q + 5);
-        Some(r)
+        let q = (self.at(p) == b'#' && p < self.lim()).then(|| self.space_end(p + 1))?;
+        let r = self.starts(q, b"type:").then(|| self.space_end(q + 5))?;
+        (!self.at_eol(r) && self.at(r) != b'#').then(|| {
+            self.capture(1, q, q + 5);
+            r
+        })
     }
 
     /// The match `\Gignore(?=\s*(?:$|#))`.
@@ -196,29 +191,21 @@ impl Lexer<'_> {
 
     /// The match of `illegal-names`.
     pub(super) fn illegal_names(&mut self, p: usize) -> Option<usize> {
-        if !self.boundary(p) {
-            return None;
-        }
+        self.boundary(p).then_some(())?;
         let end = self.word_end(p);
-        let word = self.text(p, end);
-        if const { WordSet::new(FLOW_KEYWORDS) }.contains(word) {
-            self.capture(1, p, end);
-            return Some(end);
-        }
-        if word == b"lambda" {
-            let after = self.space_end(end);
-            if self.prev_is(p, b'.') || matches!(self.at(after), b'.' | b'=') && after < self.lim()
-            {
-                self.capture(1, p, end);
-                return Some(end);
+        let slot = match self.text(p, end) {
+            w if const { WordSet::new(FLOW_KEYWORDS) }.contains(w) => 1,
+            b"lambda" => {
+                let after = self.space_end(end);
+                (self.prev_is(p, b'.')
+                    || (matches!(self.at(after), b'.' | b'=') && after < self.lim()))
+                .then_some(1)?
             }
-            return None;
-        }
-        if word == b"as" || word == b"import" {
-            self.capture(2, p, end);
-            return Some(end);
-        }
-        None
+            b"as" | b"import" => 2,
+            _ => return None,
+        };
+        self.capture(slot, p, end);
+        Some(end)
     }
 
     /// The match `(\\)\s*(\S.*$\n?)`.
@@ -257,20 +244,13 @@ impl Lexer<'_> {
             return Some(p);
         }
         let q = self.space_end(p);
-        if matches!(self.at(q), b'R' | b'r')
-            && q < self.lim()
-            && matches!(self.at(q + 1), b'\'' | b'"')
-            && q + 1 < self.lim()
-        {
-            return None;
-        }
-        if matches!(self.at(q), b'\'' | b'"') && q < self.lim() {
-            return None;
-        }
-        if self.g && p == self.pos && self.at_eol(p) {
-            return None;
-        }
-        Some(p)
+        let quote_ahead = q < self.lim()
+            && (matches!(self.at(q), b'\'' | b'"')
+                || (matches!(self.at(q), b'R' | b'r')
+                    && q + 1 < self.lim()
+                    && matches!(self.at(q + 1), b'\'' | b'"')));
+        let empty_g = self.g && p == self.pos && self.at_eol(p);
+        (!quote_ahead && !empty_g).then_some(p)
     }
 
     /// The match `\b((async\s+)?\s*def)\b`.
@@ -296,21 +276,15 @@ impl Lexer<'_> {
 
     /// The match `^\s*(case|match)(?=\s*([-"#'(+:\[{\w\d]|$))\b`.
     pub(super) fn case_match(&mut self, p: usize) -> Option<usize> {
-        if p != 0 {
-            return None;
-        }
+        (p == 0).then_some(())?;
         let q = self.space_end(0);
         let end = self.word_end(q);
-        if !matches!(self.text(q, end), b"case" | b"match") {
-            return None;
-        }
-        let r = self.space_end(end);
-        let next = self.at(r);
-        let ok = r >= self.lim() || br##"-"#'(+:[{"##.contains(&next) || self.word_at(r).is_some();
-        if !ok {
-            return None;
-        }
-        self.capture(1, q, end);
-        Some(end)
+        let r = matches!(self.text(q, end), b"case" | b"match").then(|| self.space_end(end))?;
+        let ok =
+            r >= self.lim() || br##"-"#'(+:[{"##.contains(&self.at(r)) || self.word_at(r).is_some();
+        ok.then(|| {
+            self.capture(1, q, end);
+            end
+        })
     }
 }

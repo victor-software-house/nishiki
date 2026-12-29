@@ -1,8 +1,12 @@
 use rstest::rstest;
 
-use crate::test_support::leaves::{LeafRow, leaf_in, merge_by_leaf};
-use crate::test_support::rows;
-use crate::{Language, css};
+use crate::{
+    Language, css,
+    test_support::{
+        leaves::{LeafRow, leaf_in, merge_by_leaf},
+        rows,
+    },
+};
 
 fn lex(line: &str) -> LeafRow {
     merge_by_leaf(rows::lex(Language::Scss, line)).remove(0)
@@ -125,6 +129,10 @@ fn a_multi_letter_case_fold_stands_for_its_letters(
 /// SCSS shares CSS's unit matcher.
 /// A unit spelled with `ſ` keeps the `ſ` in its name, as in Shiki.
 #[test]
+#[expect(
+    clippy::literal_string_with_formatting_args,
+    reason = "CSS declaration syntax in test input, not a format string"
+)]
 fn a_unit_spelled_with_a_fold_is_named_from_its_text_lowered() {
     assert_eq!(
         leaf_in(&lex("a{b:1\u{17f}}"), "\u{17f}"),

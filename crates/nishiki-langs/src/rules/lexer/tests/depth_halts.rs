@@ -1,15 +1,18 @@
 //! Tests for the depth halts of [`Grammar::DEPTH_HALTS`].
 
-use super::super::{Lexer, Scratch};
 use super::{Inside, WORD};
-use crate::arena::{Arena, ROOT};
-use crate::language::{Halt, Halts, Parts};
-use crate::limits::{Limits, LineReport};
-use crate::rules::{
-    Act, Captures, Grammar, Place, PlaceSet, RuleDefinition, ScopeName, Start, Tabled, Tables,
-    Text, WideSpaceLookbehind, start_embedded, table_scan,
+use crate::{
+    arena::{Arena, ROOT},
+    language::{Halt, Halts, Line, Parts},
+    limits::{Limits, LineReport},
+    rules::{
+        Act, Captures, Grammar, Place, PlaceSet, RuleDefinition, ScopeName, Start, Tabled, Tables,
+        WideSpaceLookbehind,
+        lexer::{Lexer, Scratch},
+        start_embedded, table_scan,
+    },
+    scope::{Scope, Scopes, TABLES, scopes},
 };
-use crate::scope::{Scope, Scopes, TABLES, scopes};
 
 /// A grammar of words, `"` strings with `@` mentions, `#` line comments
 /// and `[` `]` groups that shut the deep halt out, on the table scan,
@@ -295,7 +298,7 @@ impl Halt for Losing {
 
 /// Where a line of [`Strings`] halts under [`BladeLike`], and how many
 /// rules are open there.
-fn deep_stop<const DEEP: bool>(line: &[u8]) -> (Option<usize>, u32) {
+fn deep_stop<const DEEP: bool>(line: &str) -> (Option<usize>, u32) {
     let (stop, state, arena) =
         lex_from::<DEEP>(line, 0, ROOT, &BladeLike, Arena::new(None, &TABLES));
     (stop, arena.frame(state).depth)
@@ -304,7 +307,7 @@ fn deep_stop<const DEEP: bool>(line: &[u8]) -> (Option<usize>, u32) {
 /// Lexes `line` of [`Strings`] from `start` and `state` under `halt`,
 /// and gives where it halted, the state after it and the arena.
 fn lex_from<const DEEP: bool>(
-    line: &[u8],
+    line: &str,
     start: usize,
     state: u32,
     halt: &dyn Halt,
@@ -320,14 +323,8 @@ fn lex_from<const DEEP: bool>(
         out: &mut tokens,
         report: &mut report,
     };
-    let text = Text {
-        bytes: line,
-        start,
-        anchored: false,
-        anchored_at_root: false,
-    };
     let halts: Halts<'_> = (halt, None);
-    let (finished, stopped) = Lexer::new(parts, text, state, &mut scratch)
+    let (finished, stopped) = Lexer::new(parts, Line::new(line, start), state, &mut scratch)
         .halting(&halts)
         .run_halting();
     (stopped.map(|stop| stop.at), finished.state(), arena)
@@ -336,7 +333,7 @@ fn lex_from<const DEEP: bool>(
 /// Lexes `lines` of [`Strings`] in turn under `halt`, on one scratch,
 /// so a line resumes the frames the last one kept, and gives where each
 /// halted.
-fn lex_lines<const DEEP: bool>(lines: &[&[u8]], halt: &dyn Halt) -> Vec<Option<usize>> {
+fn lex_lines<const DEEP: bool>(lines: &[&str], halt: &dyn Halt) -> Vec<Option<usize>> {
     let limits = Limits::default();
     let mut arena = Arena::new(None, &TABLES);
     let mut scratch = Scratch::<Strings<DEEP>>::default();
@@ -351,14 +348,8 @@ fn lex_lines<const DEEP: bool>(lines: &[&[u8]], halt: &dyn Halt) -> Vec<Option<u
             out: &mut tokens,
             report: &mut report,
         };
-        let text = Text {
-            bytes: line,
-            start: 0,
-            anchored: false,
-            anchored_at_root: false,
-        };
         let halts: Halts<'_> = (halt, None);
-        let (finished, stopped) = Lexer::new(parts, text, state, &mut scratch)
+        let (finished, stopped) = Lexer::new(parts, Line::new(line, 0), state, &mut scratch)
             .halting(&halts)
             .run_halting();
         stops.push(stopped.map(|stop| stop.at));
@@ -369,27 +360,21 @@ fn lex_lines<const DEEP: bool>(lines: &[&[u8]], halt: &dyn Halt) -> Vec<Option<u
 
 #[test]
 fn a_deep_halt_stops_the_line_inside_a_string() {
-    assert_eq!(deep_stop::<true>(br#"a "b @c" d"#), (Some(5), 1));
-    assert_eq!(deep_stop::<false>(br#"a "b @c" d"#), (None, 0));
+    assert_eq!(deep_stop::<true>(r#"a "b @c" d"#), (Some(5), 1));
+    assert_eq!(deep_stop::<false>(r#"a "b @c" d"#), (None, 0));
 }
 
 #[test]
 fn a_rule_that_shuts_the_deep_halt_out_keeps_it_out_of_its_strings() {
-    assert_eq!(deep_stop::<true>(br#"[x "@y"] "@z""#), (Some(10), 1));
+    assert_eq!(deep_stop::<true>(r#"[x "@y"] "@z""#), (Some(10), 1));
 }
 
 #[test]
 fn a_deep_halt_that_loses_ties_gives_way_to_a_pattern_at_its_place() {
-    let mention = lex_from::<true>(
-        br#"a "b @c" d"#,
-        0,
-        ROOT,
-        &Losing,
-        Arena::new(None, &TABLES),
-    );
+    let mention = lex_from::<true>(r#"a "b @c" d"#, 0, ROOT, &Losing, Arena::new(None, &TABLES));
     assert_eq!(mention.0, None);
     let alone = lex_from::<true>(
-        br#"a "b @ c" d"#,
+        r#"a "b @ c" d"#,
         0,
         ROOT,
         &Losing,
@@ -400,7 +385,7 @@ fn a_deep_halt_that_loses_ties_gives_way_to_a_pattern_at_its_place() {
 
 #[test]
 fn a_line_resumed_at_its_end_closes_an_open_line_comment() {
-    let line = b"a #b @";
+    let line = "a #b @";
     let mut arena = Arena::new(None, &TABLES);
     let root = start_embedded::<Strings<true>>(&mut arena, ROOT);
     let (stop, state, arena) = lex_from::<true>(line, 0, root, &BladeLike, arena);
@@ -415,18 +400,18 @@ fn a_line_resumed_at_its_end_closes_an_open_line_comment() {
 #[test]
 fn a_rule_that_closes_where_it_opened_still_shuts_the_deep_halt_out() {
     assert_eq!(
-        lex_lines::<true>(&[b"!x", br#""@y""#], &BladeLike),
+        lex_lines::<true>(&["!x", r#""@y""#], &BladeLike),
         [None, None]
     );
 }
 
 #[test]
 fn a_capture_lexed_again_as_a_rule_that_shuts_the_deep_halt_out_keeps_it_out() {
-    assert_eq!(deep_stop::<true>(br#"<"@y"> z"#), (None, 0));
+    assert_eq!(deep_stop::<true>(r#"<"@y"> z"#), (None, 0));
 }
 
 #[test]
 fn the_halts_at_the_root_hold_with_or_without_depth_halts() {
-    assert_eq!(deep_stop::<true>(b"a @b"), (Some(2), 0));
-    assert_eq!(deep_stop::<false>(b"a @b"), (Some(2), 0));
+    assert_eq!(deep_stop::<true>("a @b"), (Some(2), 0));
+    assert_eq!(deep_stop::<false>("a @b"), (Some(2), 0));
 }

@@ -1,11 +1,11 @@
 //! The statements: `switch` headers and their cases, `const` and `var`
 //! declarations, labels and slice indexes.
 
-use super::super::engine::Lexer;
-use super::params::Commas;
-use super::types::{FUNC_MAP_STRUCT, Lead, Prefix};
-use crate::rules::Chars;
-use crate::word_set::WordSet;
+use super::{
+    params::Commas,
+    types::{FUNC_MAP_STRUCT, Lead, Prefix},
+};
+use crate::{go::engine::Lexer, rules::Chars, word_set::WordSet};
 
 /// Whether `b` is one of `[-\]%&(-+./<>\[|]`, the punctuation of a switch
 /// header's operands.
@@ -249,15 +249,15 @@ impl Lexer<'_> {
             let operators = self.spaces(name_end);
             let operators_end = self.skip(operators, operator);
             if operators_end == operators {
-                return false;
+                break false;
             }
             if (operators + 1..=operators_end).any(&operands) {
-                return true;
+                break true;
             }
             let name = self.spaces(operators_end);
             name_end = self.dot_words(name);
             if name_end == name {
-                return false;
+                break false;
             }
         }
     }

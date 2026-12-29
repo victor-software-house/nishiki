@@ -1,14 +1,18 @@
 //! Rule definitions for statements, commands, loops, `case` and functions.
 
-use super::super::scope::S;
-use super::super::state::Rule;
-use super::groups::{
-    ARG_B, ARGUMENT_MATCH, ARITHMETIC_DOUBLE, CASE_CONTEXT, COMMENT, HEREDOC, INITIAL_CONTEXT,
-    LINE_CONTINUATION, MATH, MATH_OPERATORS, NORMAL_CONTEXT, NUMERIC, OPTION_BEGIN, OPTION_CONTEXT,
-    STRING, TYPICAL_STATEMENTS, UNQUOTED, VARIABLE, definition, lit,
+use super::{
+    Pattern, RuleDefinition,
+    groups::{
+        ARG_B, ARGUMENT_MATCH, ARITHMETIC_DOUBLE, CASE_CONTEXT, COMMENT, HEREDOC, INITIAL_CONTEXT,
+        LINE_CONTINUATION, MATH, MATH_OPERATORS, NORMAL_CONTEXT, NUMERIC, OPTION_BEGIN,
+        OPTION_CONTEXT, STRING, TYPICAL_STATEMENTS, UNQUOTED, VARIABLE, definition, lit,
+    },
+    quoting,
 };
-use super::{Pattern, RuleDefinition, quoting};
-use crate::scope::scopes;
+use crate::{
+    scope::scopes,
+    shell::{scope::S, state::Rule},
+};
 
 #[expect(clippy::too_many_lines, reason = "one arm per rule, a table")]
 pub(super) fn build(rule: Rule) -> RuleDefinition {
