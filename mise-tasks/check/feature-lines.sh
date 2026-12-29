@@ -15,7 +15,7 @@ all=$(taplo get -f crates/nishiki/Cargo.toml features.all)
 lines=$(
   awk '/\\$/ { sub(/\\$/, ""); printf "%s ", $0; next } { print }' \
     mise-tasks/check/features.sh |
-    sed -nE 's/^run_shard cargo (check|clippy) .* --features (lang-[a-z-]+)$/\2/p'
+    sed -nE 's/^run_shard cargo (check|clippy) .* --features (lang-[a-z0-9-]+)$/\2/p'
 )
 
 status=0

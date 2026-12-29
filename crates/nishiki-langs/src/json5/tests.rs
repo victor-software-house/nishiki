@@ -25,7 +25,7 @@ fn the_name_is_known() {
 
 #[test]
 fn lexes_comments_and_keys() {
-    let lines = lex_lines(indoc! {r#"
+    let rows = lex_lines(indoc! {r#"
         // line comment
         /** doc comment */
         /* block comment */
@@ -34,24 +34,27 @@ fn lexes_comments_and_keys() {
             "double-key": "value\n\u0041\z",
         }
     "#});
-    let line0 = lines.first().expect("line comment");
-    assert_eq!(leaf_in(line0, "// line comment"), "comment.single.json5");
-    let line1 = lines.get(1).expect("doc comment");
+    let comment_row = rows.first().expect("line comment");
     assert_eq!(
-        leaf_in(line1, " doc comment "),
+        leaf_in(comment_row, "// line comment"),
+        "comment.single.json5"
+    );
+    let doc_row = rows.get(1).expect("doc comment");
+    assert_eq!(
+        leaf_in(doc_row, " doc comment "),
         "comment.block.documentation.json5"
     );
-    let line2 = lines.get(2).expect("block comment");
-    assert_eq!(leaf_in(line2, " block comment "), "comment.block.json5");
-    let line4 = lines.get(4).expect("unquoted key");
-    assert_eq!(leaf_in(line4, "unquoted_key"), "string.key.json5");
-    let line5 = lines.get(5).expect("double key");
+    let block_row = rows.get(2).expect("block comment");
+    assert_eq!(leaf_in(block_row, " block comment "), "comment.block.json5");
+    let unquoted_row = rows.get(4).expect("unquoted key");
+    assert_eq!(leaf_in(unquoted_row, "unquoted_key"), "string.key.json5");
+    let double_row = rows.get(5).expect("double key");
     assert_eq!(
-        leaf_in(line5, r"\n\u0041"),
+        leaf_in(double_row, r"\n\u0041"),
         "constant.character.escape.json5"
     );
     assert_eq!(
-        leaf_in(line5, r"\z"),
+        leaf_in(double_row, r"\z"),
         "invalid.illegal.unrecognized-string-escape.json5"
     );
 }

@@ -1626,7 +1626,6 @@ export const inputs: Input[] = [
   },
   { lang: "jinja", name: "sample", url: `${samples}/jinja.sample` },
   { lang: "json", name: "coverage", text: jsonCoverage },
-  { lang: "json5", name: "coverage", text: json5Coverage },
   { lang: "json", name: "sample", url: `${samples}/json.sample` },
   {
     lang: "json",
@@ -1635,6 +1634,7 @@ export const inputs: Input[] = [
   },
   { lang: "json", name: "vue-package", url: `${vue}/package.json` },
   { lang: "json", name: "zod-package", url: `${zod}/packages/zod/package.json` },
+  { lang: "json5", name: "coverage", text: json5Coverage },
   { lang: "jsonc", name: "coverage", text: jsoncCoverage },
   { lang: "jsonc", name: "sample", url: `${samples}/jsonc.sample` },
   { lang: "jsonc", name: "vscode-launch", url: `${vscode}/.vscode/launch.json` },
