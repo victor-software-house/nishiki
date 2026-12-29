@@ -87,6 +87,7 @@ interface ElementNamespace {
   readonly prefix: string;
   readonly styleElementId: string;
   readonly doc: Document | null;
+  readonly highlightNames: Set<string>;
 }
 
 let nextElementId = 0;
@@ -360,6 +361,16 @@ function removeOwnerStylesheet(
   }
 }
 
+function clearNamedHighlights(names: Set<string>): void {
+  const registry = getHighlightRegistry();
+  if (registry !== undefined) {
+    for (const name of names) {
+      registry.delete(name);
+    }
+  }
+  names.clear();
+}
+
 function resolveElementNamespace(
   element: Element,
   options: HighlightElementOptions,
@@ -377,17 +388,19 @@ function resolveElementNamespace(
   const id = existing?.id ?? nextElementId++;
   const prefix =
     options.prefix !== undefined
-      ? `${DEFAULT_PREFIX}-${id}-${options.prefix}`
+      ? `${options.prefix}-${id}`
       : (existing?.prefix ?? `${DEFAULT_PREFIX}-${id}`);
+  const highlightNames = existing?.highlightNames ?? new Set<string>();
   const ns: ElementNamespace = {
     id,
     prefix,
     styleElementId:
       options.styleElementId ?? existing?.styleElementId ?? `${DEFAULT_STYLE_ELEMENT_ID}-${id}`,
     doc,
+    highlightNames,
   };
   if (existing !== undefined && existing.prefix !== ns.prefix) {
-    clearHighlights(`${existing.prefix}-`);
+    clearNamedHighlights(existing.highlightNames);
   }
   if (
     existing !== undefined &&
@@ -410,7 +423,7 @@ export function disposeHighlightedElement(element: Element, doc: Document | null
   if (ns === undefined) {
     return;
   }
-  clearHighlights(`${ns.prefix}-`);
+  clearNamedHighlights(ns.highlightNames);
   removeOwnerStylesheet(ns.doc ?? doc ?? element.ownerDocument, ns.styleElementId, ns.prefix);
   elementNamespaces.delete(element);
 }
@@ -443,8 +456,9 @@ export function highlightElement(
     };
   }
 
-  const { prefix, styleElementId, doc } = resolveElementNamespace(element, options);
-  clearHighlights(`${prefix}-`);
+  const ns = resolveElementNamespace(element, options);
+  const { prefix, styleElementId, doc } = ns;
+  clearNamedHighlights(ns.highlightNames);
 
   const langId = options.highlighter.resolveLangId(options.lang);
   const themeId = options.highlighter.resolveThemeId(options.theme);
@@ -489,6 +503,7 @@ export function highlightElement(
       rangeCount += 1;
     }
     registry.set(group.name, highlight);
+    ns.highlightNames.add(group.name);
     highlightNames.push(group.name);
   }
 

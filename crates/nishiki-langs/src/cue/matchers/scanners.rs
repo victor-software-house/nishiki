@@ -31,22 +31,22 @@ const fn is_common_escape(b: u8) -> bool {
 }
 
 impl Lexer<'_> {
-    /// Whether `(?<![#$_\p{L}\d])` holds at `p`.
+    /// Whether `(?<![#$_\p{L}\d])` matches at `p`.
     pub(super) fn no_ident_before(&self, p: usize) -> bool {
         !self.char_before(p).is_some_and(is_ident_cont)
     }
 
-    /// Whether `(?![#$_\p{L}\d])` holds at `p`.
+    /// Whether `(?![#$_\p{L}\d])` matches at `p`.
     pub(super) fn no_ident_after(&self, p: usize) -> bool {
         !self.char_at(p).is_some_and(|(c, _)| is_ident_cont(c))
     }
 
-    /// Whether `(?<![._\p{L}\d])` holds at `p`.
+    /// Whether `(?<![._\p{L}\d])` matches at `p`.
     pub(super) fn no_num_before(&self, p: usize) -> bool {
         !self.char_before(p).is_some_and(is_num_boundary)
     }
 
-    /// Whether `(?![._\p{L}\d])` holds at `p`.
+    /// Whether `(?![._\p{L}\d])` matches at `p`.
     pub(super) fn no_num_after(&self, p: usize) -> bool {
         !self.char_at(p).is_some_and(|(c, _)| is_num_boundary(c))
     }
