@@ -79,6 +79,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
         feature = "lang-make",
         feature = "lang-matlab",
         feature = "lang-nix",
+        feature = "lang-nushell",
         feature = "lang-perl",
         feature = "lang-php",
         feature = "lang-powershell",

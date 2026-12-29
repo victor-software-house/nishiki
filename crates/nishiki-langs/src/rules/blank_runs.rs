@@ -297,6 +297,16 @@ impl super::WideSpaceLookbehind for Nix {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
+#[cfg(feature = "lang-nushell")]
+pub(crate) const NUSHELL: bool = false;
+
+#[cfg(feature = "lang-nushell")]
+use crate::nushell::engine::Nushell;
+#[cfg(feature = "lang-nushell")]
+impl super::WideSpaceLookbehind for Nushell {
+    const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
+}
+
 #[cfg(feature = "lang-objective-c")]
 pub(crate) const OBJECTIVE_C: bool = false;
 

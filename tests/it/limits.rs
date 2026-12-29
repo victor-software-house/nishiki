@@ -42,6 +42,7 @@ mod markdown;
 mod matlab;
 mod mermaid;
 mod nix;
+mod nushell;
 mod objective_c;
 mod objective_cpp;
 mod pascal;

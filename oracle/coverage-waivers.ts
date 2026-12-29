@@ -1608,6 +1608,12 @@ export const waivers: Waiver[] = [
       "and an end is tried before the patterns",
   })),
   {
+    grammar: "nushell",
+    path: "#extern.end",
+    group: 0,
+    reason: "the expression is a zero-width lookbehind `(?<=])`, so group 0 never matches text",
+  },
+  {
     grammar: "zig",
     path: "#numbers.patterns[2].match",
     reason:
@@ -2709,6 +2715,7 @@ export const complete: string[] = [
   "matlab",
   "mermaid",
   "nix",
+  "nushell",
   "objective-c",
   "objective-cpp",
   "pascal",

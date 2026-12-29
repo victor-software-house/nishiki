@@ -79,6 +79,7 @@ impl<G: Grammar> Lexer<'_, G> {
         feature = "lang-hack",
         feature = "lang-haskell",
         feature = "lang-latex",
+        feature = "lang-nushell",
         feature = "lang-python",
         feature = "lang-ruby",
         feature = "lang-svelte",

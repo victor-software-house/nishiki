@@ -144,6 +144,7 @@ const codegenGrammars = [
   "less",
   "mermaid",
   "nix",
+  "nushell",
   "pascal",
   "postcss",
   "proto",

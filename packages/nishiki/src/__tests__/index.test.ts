@@ -84,9 +84,10 @@ describe("@victor-software-house/nishiki core API", () => {
     expect(getThemeInfo("nonexistent")).toBeUndefined();
     expect(() => normalizeThemeJson("   ")).toThrow();
 
-    expect(COMPILED_LANGUAGES.length).toBe(74);
+    expect(COMPILED_LANGUAGES.length).toBe(75);
     expect(isCompiledLanguage("Rust")).toBe(true);
     expect(isCompiledLanguage("cue")).toBe(true);
+    expect(isCompiledLanguage("nushell")).toBe(true);
     expect(isCompiledLanguage("docker")).toBe(true);
     expect(isCompiledLanguage("dockerfile")).toBe(true);
     expect(getLanguageInfo("dockerfile")).toEqual({ id: "docker", tier: "compiled" });

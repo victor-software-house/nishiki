@@ -590,6 +590,7 @@ The fixtures are test data: `Cargo.toml` leaves `tests/` out of the published cr
 | `nix/nixpkgs-lists` | [`lib/lists.nix`][nixpkgs-lists] in NixOS/nixpkgs | [MIT][nixpkgs-licence] |
 | `nix/nixpkgs-ripgrep` | [`pkgs/by-name/ri/ripgrep/package.nix`][nixpkgs-ripgrep] in NixOS/nixpkgs | [MIT][nixpkgs-licence] |
 | `nix/sample` | [`samples/nix.sample`][nix-sample] in shikijs/textmate-grammars-themes | [MIT][shiki-samples-licence] |
+| `nushell/coverage` | `oracle/inputs/nushell-coverage.nu`, written for nishiki | MIT or Apache-2.0, as nishiki |
 | `objective-c/afnetworking-http-session-manager` | [`AFNetworking/AFHTTPSessionManager.h`][afnetworking-http-session-manager] in AFNetworking/AFNetworking | [MIT][afnetworking-licence] |
 | `objective-c/afnetworking-url-session-manager` | [`AFNetworking/AFURLSessionManager.m`][afnetworking-url-session-manager] in AFNetworking/AFNetworking | [MIT][afnetworking-licence] |
 | `objective-c/coverage` | `oracle/inputs/objective-c-coverage.m`, written for nishiki | MIT or Apache-2.0, as nishiki |
@@ -1129,6 +1130,9 @@ Shiki's Markdown grammar embeds Batch in `bat` and `batch` fences, and no Markdo
 `nix/sample`, `nix/nixpkgs-ripgrep` and `nix/coverage` are Nix's development inputs, and `nix/nixpkgs-lists`, `nix/home-manager-tmux` and `nix/home-manager-flake` are held out.
 
 Shiki's Markdown grammar has no Nix fence, so no Markdown input embeds Nix.
+`nushell/coverage` is Nushell's development input.
+
+Shiki's Markdown grammar has no Nushell fence, so no Markdown input embeds Nushell.
 `dart/sample`, `dart/http-client` and `dart/coverage` are Dart's development inputs, and `markdown/dart-http-readme` is the development input for Dart fences.
 
 `dart/http-base-request`, `dart/collection-algorithms` and `markdown/dart-args-readme` are held out.

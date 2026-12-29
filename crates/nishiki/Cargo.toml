@@ -70,6 +70,7 @@ all = [
   "lang-matlab",
   "lang-mermaid",
   "lang-nix",
+  "lang-nushell",
   "lang-objective-c",
   "lang-objective-cpp",
   "lang-pascal",
@@ -245,6 +246,7 @@ lang-markdown = ["nishiki-langs/lang-markdown"]
 lang-matlab = ["nishiki-langs/lang-matlab", "_rule-engine"]
 lang-mermaid = ["nishiki-langs/lang-mermaid", "_rule-engine"]
 lang-nix = ["nishiki-langs/lang-nix", "_rule-engine"]
+lang-nushell = ["nishiki-langs/lang-nushell", "_rule-engine"]
 lang-objective-c = ["nishiki-langs/lang-objective-c", "_rule-engine"]
 lang-objective-cpp = [
   "nishiki-langs/lang-objective-cpp",

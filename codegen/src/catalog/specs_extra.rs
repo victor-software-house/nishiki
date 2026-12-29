@@ -11,8 +11,8 @@ use crate::{
     },
     languages::{
         cmake::CMAKE, css::CSS, cue::CUE, haml::HAML, haskell::HASKELL, hlsl::HLSL, kotlin::KOTLIN,
-        mermaid::MERMAID, nix::NIX, pascal::PASCAL, perl::PERL, postcss::POSTCSS, scss::SCSS,
-        shaderlab::SHADERLAB, swift::SWIFT, zig::ZIG,
+        mermaid::MERMAID, nix::NIX, nushell::NUSHELL, pascal::PASCAL, perl::PERL, postcss::POSTCSS,
+        scss::SCSS, shaderlab::SHADERLAB, swift::SWIFT, zig::ZIG,
     },
 };
 
@@ -308,6 +308,20 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
             suffix: "nix",
             carried_state: true,
             pattern_all: Some(JSON_PROBE_CFG),
+            ..BASE_EMIT
+        },
+    },
+    Shipped {
+        tables: NUSHELL,
+        emit: EmitSpec {
+            language: "nushell",
+            grammar: "nushell",
+            engine: "Nushell",
+            table: "NUSHELL",
+            suffix: "nushell",
+            carried_state: true,
+            pattern_all: Some(JSON_PROBE_CFG),
+            nested: NestedCaptures::Rule,
             ..BASE_EMIT
         },
     },

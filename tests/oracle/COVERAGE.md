@@ -70,6 +70,7 @@ The [oracle-coverage design](../../openspec/changes/archive/2026-11-10-oracle-co
 | MATLAB | `matlab` | 127 of 132 | 96.2% | 77 of 91 | 84.6% | 19 | 0 | yes |
 | Mermaid | `mermaid` | 282 of 287 | 98.3% | 699 of 715 | 97.8% | 21 | 0 | yes |
 | Nix | `nix` | 155 of 157 | 98.7% | 47 of 49 | 95.9% | 4 | 0 | yes |
+| Nushell | `nushell` | 107 of 107 | 100.0% | 99 of 100 | 99.0% | 1 | 0 | yes |
 | Objective-C | `objective-c` | 371 of 377 | 98.4% | 346 of 377 | 91.8% | 37 | 0 | yes |
 | Objective-C++ | `objective-cpp` | 395 of 427 | 92.5% | 380 of 433 | 87.8% | 85 | 0 | yes |
 | Pascal | `pascal` | 24 of 25 | 96.0% | 13 of 14 | 92.9% | 2 | 0 | yes |
@@ -2007,6 +2008,13 @@ patterns[17].match  \b(function)\b(?![,:])
   group 0: waived: the group is a lookahead, so it never holds text
 ```
 
+### `nushell`
+
+```text
+#extern.end  groups 0
+  group 0: waived: the expression is a zero-width lookbehind `(?<=])`, so group 0 never matches text
+```
+
 ### `objective-c`
 
 ```text
@@ -3411,6 +3419,12 @@ so they are left out of the shares.
 ```text
 #function-body.begin
 #function-body.end
+```
+
+### `nushell`
+
+```text
+#keyword.match
 ```
 
 ### `objective-c`

@@ -163,6 +163,7 @@ The crate bundles no grammar for this; the caller brings each one.
 | MATLAB | `Language::Matlab` | `lang-matlab` | `all` | `matlab` |
 | Mermaid | `Language::Mermaid` | `lang-mermaid` | `all` | `mermaid`, `mmd` |
 | Nix | `Language::Nix` | `lang-nix` | `all` | `nix` |
+| Nushell | `Language::Nushell` | `lang-nushell` | `all` | `nushell`, `nu` |
 | Objective-C | `Language::ObjectiveC` | `lang-objective-c` | `all` | `objective-c`, `objc` |
 | Objective-C++ | `Language::ObjectiveCpp` | `lang-objective-cpp` | `all` | `objective-cpp` |
 | Pascal | `Language::Pascal` | `lang-pascal` | `all` | `pascal` |
