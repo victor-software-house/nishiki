@@ -74,16 +74,16 @@ fn rational(t: &[u8]) -> bool {
     }
     let body = unsigned(t);
     let whole = digits(body);
-    if whole > 0 && ratio_tail(&body[whole..]) {
+    if whole > 0 && ratio_tail(body.get(whole..).unwrap_or_default()) {
         return true;
     }
     let (fraction, rest) = match body.get(whole) {
         Some(b'.') => {
-            let after = &body[whole + 1..];
+            let after = body.get(whole + 1..).unwrap_or_default();
             let n = digits(after);
-            (n, &after[n..])
+            (n, after.get(n..).unwrap_or_default())
         }
-        _ => (whole, &body[whole..]),
+        _ => (whole, body.get(whole..).unwrap_or_default()),
     };
     fraction > 0 && (rest.is_empty() || exponent(rest, b"Ee"))
 }
@@ -96,7 +96,7 @@ fn ratio_tail(t: &[u8]) -> bool {
         if n == 0 {
             return false;
         }
-        rest = &after[n..];
+        rest = after.get(n..).unwrap_or_default();
     }
     rest.is_empty()
 }
@@ -108,11 +108,11 @@ fn float(t: &[u8]) -> bool {
     const MARKERS: &[u8] = b"DEFLSdefls";
     let body = unsigned(t);
     let whole = digits(body);
-    let rest = &body[whole..];
+    let rest = body.get(whole..).unwrap_or_default();
     match rest {
         [b'.', after @ ..] => {
             let n = digits(after);
-            let tail = &after[n..];
+            let tail = after.get(n..).unwrap_or_default();
             tail.is_empty() || exponent(tail, MARKERS)
         }
         _ => whole > 0 && exponent(rest, MARKERS),

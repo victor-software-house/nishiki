@@ -307,7 +307,12 @@ impl Table {
         let mut i = 0;
         while let Some(found) = line.get(i..).and_then(|rest| memchr(byte, rest)) {
             let start = i + found;
-            let len = line[start..].iter().take_while(|&&b| b == byte).count();
+            let len = line
+                .get(start..)
+                .unwrap_or_default()
+                .iter()
+                .take_while(|&&b| b == byte)
+                .count();
             self.runs.push(Run {
                 start,
                 len,
@@ -326,15 +331,19 @@ impl Table {
         for (index, run) in self.runs.iter().enumerate().rev() {
             let mut best = None;
             for r in C::SHORTEST..=run.len {
-                if let Some(later) = self.first_of_len[r]
-                    && self.runs[later].closes
+                if let Some(later) = self.first_of_len.get(r).copied().flatten()
+                    && self.runs.get(later).is_some_and(|later| later.closes)
                 {
                     best = Some(later);
                 }
-                self.closers[run.first + run.len - r] = best;
+                if let Some(slot) = self.closers.get_mut(run.first + run.len - r) {
+                    *slot = best;
+                }
             }
-            if run.eligible {
-                self.first_of_len[run.len] = Some(index);
+            if run.eligible
+                && let Some(slot) = self.first_of_len.get_mut(run.len)
+            {
+                *slot = Some(index);
             }
         }
         line.len()
@@ -368,10 +377,17 @@ impl Table {
         let mut found = None;
         let mut want = first_want;
         while want >= C::SHORTEST {
-            let Some(later) = self.closers[opener.first + opener.len - want] else {
+            let Some(later) = self
+                .closers
+                .get(opener.first + opener.len - want)
+                .copied()
+                .flatten()
+            else {
                 break;
             };
-            let run = self.runs[later];
+            let Some(&run) = self.runs.get(later) else {
+                break;
+            };
             if run.end() < line_end {
                 found = Some(Span {
                     open_len: run.len,
@@ -387,7 +403,9 @@ impl Table {
         let Some(reach) = cut.checked_sub(1).filter(|&at| at >= index) else {
             return (found, lookups);
         };
-        let run = self.runs[reach];
+        let Some(&run) = self.runs.get(reach) else {
+            return (found, lookups);
+        };
         let len = line_end - run.start;
         if run.end() < line_end
             || len < C::SHORTEST
@@ -398,7 +416,7 @@ impl Table {
         {
             return (found, lookups);
         }
-        let between = &self.runs[index..reach];
+        let between = self.runs.get(index..reach).unwrap_or_default();
         lookups += between.len();
         if between
             .iter()

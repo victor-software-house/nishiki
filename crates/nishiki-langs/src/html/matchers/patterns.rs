@@ -205,9 +205,9 @@ impl Lexer<'_> {
             | Rule::ErbComment
             | Rule::ErbBlock
             | Rule::ErbLine => None,
-            Rule::ErbCommentWrap => erb::comment_begin(&self.s[..self.lim], p)
+            Rule::ErbCommentWrap => erb::comment_begin(self.s.get(..self.lim).unwrap_or(self.s), p)
                 .map(|end| Hit::new(Pattern::Erb(Erb::Comment), p, end)),
-            Rule::ErbTagWrap => erb::code_begin(&self.s[..self.lim], p)
+            Rule::ErbTagWrap => erb::code_begin(self.s.get(..self.lim).unwrap_or(self.s), p)
                 .map(|(erb, end)| Hit::new(Pattern::Erb(erb), p, end)),
             Rule::BladeComment
             | Rule::BladeCommentPhpWrap
@@ -268,14 +268,14 @@ impl Lexer<'_> {
             if q >= self.lim {
                 break;
             }
-            match self.s[q] {
+            match self.at(q) {
                 b'/' if self.at(q + 1) != b'>' => q += 1,
                 b'"' | b'\'' | b'/' | b'<' | b'=' | b'>' | b'`' => break,
-                0x80.. => {
+                b @ 0x80.. => {
                     if self.ws_len(q) > 0 {
                         break;
                     }
-                    q += utf8::char_len(self.s[q]);
+                    q += utf8::char_len(b);
                 }
                 b if is_ascii_space(b) => break,
                 _ => q += 1,
@@ -291,7 +291,7 @@ impl Lexer<'_> {
         let quote = u8::try_from(self.top().carried).ok()?;
         let mut q = p;
         while q < self.lim {
-            let b = self.s[q];
+            let b = self.at(q);
             if b == quote {
                 break;
             }

@@ -11,22 +11,22 @@ use crate::{escape_html_attr_into, escape_html_text_into};
 const HEX: &[u8; 16] = b"0123456789ABCDEF";
 
 pub(super) fn push_hex_color(color: Color, out: &mut String) {
-    let mut buf = [0_u8; 9];
-    buf[0] = b'#';
-    buf[1] = HEX[usize::from(color.r >> 4)];
-    buf[2] = HEX[usize::from(color.r & 0x0f)];
-    buf[3] = HEX[usize::from(color.g >> 4)];
-    buf[4] = HEX[usize::from(color.g & 0x0f)];
-    buf[5] = HEX[usize::from(color.b >> 4)];
-    buf[6] = HEX[usize::from(color.b & 0x0f)];
-    let len = if color.a == 255 {
-        7
-    } else {
-        buf[7] = HEX[usize::from(color.a >> 4)];
-        buf[8] = HEX[usize::from(color.a & 0x0f)];
-        9
-    };
-    if let Ok(text) = str::from_utf8(&buf[..len]) {
+    let hex = |nibble: u8| HEX.get(usize::from(nibble & 0x0f)).copied().unwrap_or(b'0');
+    let buf = [
+        b'#',
+        hex(color.r >> 4),
+        hex(color.r),
+        hex(color.g >> 4),
+        hex(color.g),
+        hex(color.b >> 4),
+        hex(color.b),
+        hex(color.a >> 4),
+        hex(color.a),
+    ];
+    let len = if color.a == 255 { 7 } else { 9 };
+    if let Some(bytes) = buf.get(..len)
+        && let Ok(text) = str::from_utf8(bytes)
+    {
         out.push_str(text);
     }
 }

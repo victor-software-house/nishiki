@@ -177,7 +177,7 @@ impl<'a, H: Mode<'a>> Lexer<'a, H> {
             self.mode.halt(p);
             return None;
         }
-        let b = self.s[p];
+        let b = self.at(p);
         let blank = if b < 0x80 { usize::from(is_ascii_space(b)) } else { space_width(self.s, p) };
         if blank > 0 {
             let next = self.skip_space(p);
@@ -276,11 +276,11 @@ impl<'a, H: Mode<'a>> Lexer<'a, H> {
             return self.begin(p, p + 1, rule, open_leaf);
         }
         let body = p + 1;
-        let Some(offset) = memchr2(b'"', b'\\', &self.s[body..]) else {
+        let Some(offset) = memchr2(b'"', b'\\', self.s.get(body..).unwrap_or_default()) else {
             return self.begin(p, body, rule, open_leaf);
         };
         let q = body + offset;
-        if self.s[q] != b'"' {
+        if self.at(q) != b'"' {
             return self.begin(p, body, rule, open_leaf);
         }
         let mut inner = Some(self.em.frame.stack);
@@ -306,7 +306,7 @@ impl<'a, H: Mode<'a>> Lexer<'a, H> {
     ///
     /// Strings and comments take their text in `run`, never here.
     fn in_code(&mut self, p: usize) -> usize {
-        let b = self.s[p];
+        let b = self.at(p);
         if b < 0x80 {
             if is_ascii_space(b) {
                 return self.skip_space(p);
@@ -327,12 +327,20 @@ impl<'a, H: Mode<'a>> Lexer<'a, H> {
 
     fn skip_space(&self, mut p: usize) -> usize {
         let from = p;
-        while p < self.s.len() {
-            let width = if self.s[p] < 0x80 {
-                usize::from(is_ascii_space(self.s[p]))
-            } else {
-                space_width(self.s, p)
+        loop {
+            let rest = self.s.get(p..).unwrap_or_default();
+            let ascii = rest
+                .iter()
+                .take_while(|&&b| b < 0x80 && is_ascii_space(b))
+                .count();
+            p += ascii;
+            let Some(&b) = rest.get(ascii) else {
+                break;
             };
+            if b < 0x80 {
+                break;
+            }
+            let width = space_width(self.s, p);
             if width == 0 {
                 break;
             }
@@ -484,13 +492,13 @@ impl<'a, H: Mode<'a>> Lexer<'a, H> {
     /// `\\.` is any other escape.
     /// A backslash at the end of the line is no escape.
     fn in_string(&mut self, p: usize) -> usize {
-        let Some(offset) = memchr2(b'"', b'\\', &self.s[p..]) else {
+        let Some(offset) = memchr2(b'"', b'\\', self.s.get(p..).unwrap_or_default()) else {
             self.steps.spend(self.s.len() - p);
             return self.s.len();
         };
         let q = p + offset;
         self.steps.spend(offset);
-        if self.s[q] == b'"' {
+        if self.at(q) == b'"' {
             let leaf = if self.top() == Rule::Key { S::PunctKeyEnd } else { S::PunctStrEnd };
             return self.finish(q, q + 1, leaf);
         }
@@ -510,7 +518,7 @@ impl<'a, H: Mode<'a>> Lexer<'a, H> {
 
     /// Takes the text of a block comment up to its `*/`.
     fn in_comment(&mut self, p: usize) -> usize {
-        let Some(offset) = memmem::find(&self.s[p..], b"*/") else {
+        let Some(offset) = memmem::find(self.s.get(p..).unwrap_or_default(), b"*/") else {
             self.steps.spend(self.s.len() - p);
             return self.s.len();
         };

@@ -279,6 +279,17 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::Root => &table[0],
+            Self::BracketComment => &table[1],
+            Self::BracketArgument => &table[2],
+            Self::EscapedString => &table[3],
+            Self::String => &table[4],
+        }
+    }
 }
 
 impl rules::Tabled for CMake {
@@ -294,11 +305,7 @@ impl rules::Tabled for CMake {
 
         static TABLES: [OnceLock<rules::Tables<CMake>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

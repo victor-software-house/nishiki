@@ -2629,6 +2629,87 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::Root => &table[0],
+            Self::LiquidHaskell => &table[1],
+            Self::Pragma => &table[2],
+            Self::PragmaAt0 => &table[3],
+            Self::Nested0 => &table[4],
+            Self::InlinePhase => &table[5],
+            Self::PragmaAt1 => &table[6],
+            Self::Forall => &table[7],
+            Self::StringLiteral => &table[8],
+            Self::StringLiteralAt3 => &table[9],
+            Self::TypeApplicationAt0 => &table[10],
+            Self::TypeApplicationAt1 => &table[11],
+            Self::TypeApplicationAt2 => &table[12],
+            Self::TypeApplicationAt3 => &table[13],
+            Self::TypeSignatureAt17 => &table[14],
+            Self::TypeSignatureAt18 => &table[15],
+            Self::TypeSignatureAt19 => &table[16],
+            Self::PragmaAt2 => &table[17],
+            Self::PragmaAt4 => &table[18],
+            Self::CommentsAt0 => &table[19],
+            Self::CommentsAt1 => &table[20],
+            Self::CommentsAt2 => &table[21],
+            Self::BlockComment => &table[22],
+            Self::CommentsAt3 => &table[23],
+            Self::CommentsAt3At0 => &table[24],
+            Self::RootAt11 => &table[25],
+            Self::ModuleExports => &table[26],
+            Self::ExportConstructsAt1 => &table[27],
+            Self::ExportConstructsAt2 => &table[28],
+            Self::ModuleExportsAt4 => &table[29],
+            Self::FfiImport => &table[30],
+            Self::FfiAt2 => &table[31],
+            Self::Nested1 => &table[32],
+            Self::FfiExport => &table[33],
+            Self::RootAt13 => &table[34],
+            Self::WhereAt0 => &table[35],
+            Self::Nested2 => &table[36],
+            Self::RootAt14Data => &table[37],
+            Self::RootAt14At1 => &table[38],
+            Self::GadtConstructorAt0 => &table[39],
+            Self::DerivingAt0 => &table[40],
+            Self::DerivingAt1 => &table[41],
+            Self::RecordDecl => &table[42],
+            Self::RecordDeclField => &table[43],
+            Self::GadtConstructorAt1 => &table[44],
+            Self::RootAt14Newtype => &table[45],
+            Self::RoleAnnotationAt0 => &table[46],
+            Self::Nested3 => &table[47],
+            Self::RootAt16 => &table[48],
+            Self::RootAt17 => &table[49],
+            Self::RootAt18Data => &table[50],
+            Self::AdtConstructorAt1 => &table[51],
+            Self::Nested4 => &table[52],
+            Self::RootAt18Newtype => &table[53],
+            Self::Nested5 => &table[54],
+            Self::RootAt19 => &table[55],
+            Self::RootAt20 => &table[56],
+            Self::RootAt21 => &table[57],
+            Self::RootAt22 => &table[58],
+            Self::LayoutHerald => &table[59],
+            Self::Nested6 => &table[60],
+            Self::Nested7 => &table[61],
+            Self::Nested8 => &table[62],
+            Self::FunDecl => &table[63],
+            Self::StartTypeSignatureAt0 => &table[64],
+            Self::StartTypeSignatureAt1 => &table[65],
+            Self::RootAt36 => &table[66],
+            Self::RootAt37 => &table[67],
+            Self::QuasiQuoteAt0 => &table[68],
+            Self::QuasiQuoteAt1 => &table[69],
+            Self::Nested9 => &table[70],
+            Self::QuasiQuoteAt2 => &table[71],
+            Self::RootAt39 => &table[72],
+            Self::Record => &table[73],
+            Self::RecordFieldAt0 => &table[74],
+        }
+    }
 }
 
 impl rules::Tabled for Haskell {
@@ -2644,11 +2725,7 @@ impl rules::Tabled for Haskell {
 
         static TABLES: [OnceLock<rules::Tables<Haskell>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

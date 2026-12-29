@@ -1443,6 +1443,60 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::RootAt0 => &table[0],
+            Self::CommentAt0 => &table[1],
+            Self::CommentAt0At0 => &table[2],
+            Self::StringAt0 => &table[3],
+            Self::StringAt1 => &table[4],
+            Self::StringAt2 => &table[5],
+            Self::StringAt3 => &table[6],
+            Self::StringAt3At0 => &table[7],
+            Self::StringAt4 => &table[8],
+            Self::CommentAt1 => &table[9],
+            Self::EmmydocAt0 => &table[10],
+            Self::EmmydocAt1 => &table[11],
+            Self::EmmydocAt1At0 => &table[12],
+            Self::EmmydocAt2 => &table[13],
+            Self::EmmydocTypeAt0 => &table[14],
+            Self::EmmydocTypeAt4 => &table[15],
+            Self::EmmydocAt3 => &table[16],
+            Self::EmmydocAt3At0 => &table[17],
+            Self::EmmydocAt4 => &table[18],
+            Self::EmmydocAt5 => &table[19],
+            Self::EmmydocAt5At0 => &table[20],
+            Self::EmmydocAt6 => &table[21],
+            Self::EmmydocAt6At0 => &table[22],
+            Self::EmmydocAt7 => &table[23],
+            Self::EmmydocAt8 => &table[24],
+            Self::EmmydocAt8At0 => &table[25],
+            Self::EmmydocAt9 => &table[26],
+            Self::EmmydocAt9At0 => &table[27],
+            Self::EmmydocAt10 => &table[28],
+            Self::EmmydocAt11 => &table[29],
+            Self::EmmydocAt12 => &table[30],
+            Self::EmmydocAt13 => &table[31],
+            Self::EmmydocAt14 => &table[32],
+            Self::EmmydocAt15 => &table[33],
+            Self::EmmydocAt16 => &table[34],
+            Self::EmmydocAt17 => &table[35],
+            Self::EmmydocAt18 => &table[36],
+            Self::EmmydocAt19 => &table[37],
+            Self::EmmydocAt19At0 => &table[38],
+            Self::EmmydocAt20 => &table[39],
+            Self::EmmydocAt22 => &table[40],
+            Self::CommentAt0At1 => &table[41],
+            Self::CommentAt0At2 => &table[42],
+            Self::CommentAt0At3 => &table[43],
+            Self::CommentAt0At4 => &table[44],
+            Self::RootAt0At1 => &table[45],
+            Self::RootAt0At1At4 => &table[46],
+            Self::Root => &table[47],
+        }
+    }
 }
 
 impl rules::Tabled for Lua {
@@ -1458,11 +1512,7 @@ impl rules::Tabled for Lua {
 
         static TABLES: [OnceLock<rules::Tables<Lua>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

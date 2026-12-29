@@ -97,11 +97,11 @@ impl Lexer<'_> {
     // Each returns the position to continue from.
 
     pub(crate) fn in_string(&mut self, p: usize) -> usize {
-        let Some(i) = memchr3(b'"', b'\\', b'{', &self.s[p..]) else {
+        let Some(i) = memchr3(b'"', b'\\', b'{', self.rest(p)) else {
             return self.s.len();
         };
         let q = p + i;
-        match self.s[q] {
+        match self.at(q) {
             b'"' => {
                 self.gap(q);
                 self.tok(q + 1, &[S::PunctDefString]);
@@ -114,11 +114,11 @@ impl Lexer<'_> {
     }
 
     pub(crate) fn in_char(&mut self, p: usize) -> usize {
-        let Some(i) = memchr2(b'\'', b'\\', &self.s[p..]) else {
+        let Some(i) = memchr2(b'\'', b'\\', self.rest(p)) else {
             return self.s.len();
         };
         let q = p + i;
-        if self.s[q] == b'\'' {
+        if self.at(q) == b'\'' {
             self.gap(q);
             self.tok(q + 1, &[S::PunctDefChar]);
             self.pop();
@@ -130,11 +130,13 @@ impl Lexer<'_> {
     pub(crate) fn in_raw_string(&mut self, p: usize) -> usize {
         let hashes = usize::try_from(self.carried()).unwrap_or(usize::MAX);
         let mut from = p;
-        while let Some(i) = memchr(b'"', &self.s[from..]) {
+        while let Some(i) = memchr(b'"', self.rest(from)) {
             let q = from + i;
             self.spend(hashes.min(self.s.len() - q));
-            if self.s[q + 1..].len() >= hashes
-                && self.s[q + 1..q + 1 + hashes].iter().all(|&b| b == b'#')
+            if self
+                .rest(q + 1)
+                .get(..hashes)
+                .is_some_and(|slice| slice.iter().all(|&b| b == b'#'))
             {
                 self.gap(q);
                 self.tok(q + 1, &[S::PunctDefString]);
@@ -148,11 +150,11 @@ impl Lexer<'_> {
     }
 
     pub(crate) fn in_block_comment(&mut self, p: usize) -> usize {
-        let Some(i) = memchr2(b'*', b'/', &self.s[p..]) else {
+        let Some(i) = memchr2(b'*', b'/', self.rest(p)) else {
             return self.s.len();
         };
         let q = p + i;
-        if self.s[q] == b'*' {
+        if self.at(q) == b'*' {
             if self.at(q + 1) != b'/' {
                 return q + 1;
             }
@@ -219,9 +221,9 @@ impl Lexer<'_> {
 
     /// `{` to `}` on one line, with no quote or brace between.
     fn interpolation(&mut self, q: usize) -> Option<usize> {
-        let close = memchr3(b'"', b'{', b'}', &self.s[q + 1..])?;
+        let close = memchr3(b'"', b'{', b'}', self.rest(q + 1))?;
         let r = q + 1 + close;
-        if self.s[r] != b'}' {
+        if self.at(r) != b'}' {
             return None;
         }
         self.gap(q);

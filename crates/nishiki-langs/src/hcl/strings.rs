@@ -16,7 +16,7 @@ impl Lexer<'_> {
     /// A line comment's end, `$\n?`, takes the line feed.
     /// An inline `if` that the comment sits in then stays open.
     pub(super) fn comment(&mut self, p: usize) -> Option<usize> {
-        let (marker, leaf) = match (self.s[p], self.at(p + 1)) {
+        let (marker, leaf) = match (self.at(p), self.at(p + 1)) {
             (b'#', _) => (1, S::CommentHash),
             (b'/', b'/') => (2, S::CommentSlash),
             (b'/', b'*') => return Some(self.begin(p, p + 2, Rule::BlockComment, S::PunctComment)),
@@ -33,10 +33,11 @@ impl Lexer<'_> {
 
     /// Inside `/* … */`.
     pub(super) fn in_block_comment(&mut self, p: usize) -> usize {
-        if self.s[p..].starts_with(b"*/") {
+        if self.s.get(p..).is_some_and(|rest| rest.starts_with(b"*/")) {
             return self.finish(p, p + 2, S::PunctComment);
         }
-        let next = memchr(b'*', &self.s[p + 1..]).map_or(self.s.len(), |k| p + 1 + k);
+        let next = memchr(b'*', self.s.get(p + 1..).unwrap_or_default())
+            .map_or(self.s.len(), |k| p + 1 + k);
         self.steps.spend(next - p);
         next
     }
@@ -48,13 +49,16 @@ impl Lexer<'_> {
 
     /// Inside a quoted string: its `"`, interpolations and escapes.
     pub(super) fn in_string(&mut self, p: usize) -> usize {
-        match self.s[p] {
+        match self.at(p) {
             b'"' => return self.finish(p, p + 1, S::StrEnd),
             b'\\' => return self.escape(p).unwrap_or(p + 1),
             b'$' | b'%' => return self.interpolation(p).unwrap_or(p + 1),
             _ => {}
         }
-        let next = self.s[p..]
+        let next = self
+            .s
+            .get(p..)
+            .unwrap_or_default()
             .iter()
             .position(|&b| matches!(b, b'"' | b'\\' | b'$' | b'%'))
             .map_or(self.s.len(), |k| p + k);
@@ -81,7 +85,7 @@ impl Lexer<'_> {
 
     /// `(?<![$%])([$%]\{)` at `p`: an interpolation or a template directive.
     fn interpolation(&mut self, p: usize) -> Option<usize> {
-        let after_marker = p > 0 && matches!(self.s[p - 1], b'$' | b'%');
+        let after_marker = p > 0 && matches!(self.at(p - 1), b'$' | b'%');
         if self.at(p + 1) != b'{' || after_marker {
             return None;
         }
@@ -99,7 +103,7 @@ impl Lexer<'_> {
         if label_end == label || self.skip_space(label_end) != self.s.len() {
             return None;
         }
-        let text = str::from_utf8(&self.s[label..label_end]).ok()?;
+        let text = str::from_utf8(self.s.get(label..label_end)?).ok()?;
         let Some(id) = self.em.arena.intern(text) else {
             self.em.report.record(Limit::Nodes);
             return None;
@@ -121,7 +125,10 @@ impl Lexer<'_> {
             let ends = {
                 let text = self.em.arena.string(self.em.frame.carried).as_bytes();
                 !text.is_empty()
-                    && self.s[label..].starts_with(text)
+                    && self
+                        .s
+                        .get(label..)
+                        .is_some_and(|rest| rest.starts_with(text))
                     && self.skip_space(label + text.len()) == len
             };
             if ends {
@@ -130,10 +137,11 @@ impl Lexer<'_> {
                 return len;
             }
         }
-        if matches!(self.s[p], b'$' | b'%') {
+        if matches!(self.at(p), b'$' | b'%') {
             return self.interpolation(p).unwrap_or(p + 1);
         }
-        let next = memchr::memchr2(b'$', b'%', &self.s[p..]).map_or(len, |k| p + k);
+        let next =
+            memchr::memchr2(b'$', b'%', self.s.get(p..).unwrap_or_default()).map_or(len, |k| p + k);
         self.steps.spend(next - p);
         next
     }
@@ -142,7 +150,7 @@ impl Lexer<'_> {
     /// template keywords, expressions and names.
     pub(super) fn in_interpolation(&mut self, p: usize) -> usize {
         let len = self.s.len();
-        match self.s[p] {
+        match self.at(p) {
             b'}' => return self.finish(p, p + 1, S::InterpolationEnd),
             b'~' => {
                 let space = space_width(self.s, p + 1);

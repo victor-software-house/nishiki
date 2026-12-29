@@ -101,7 +101,7 @@ where
     pub(super) fn to_comment(&self, i: usize) -> usize {
         let rest = self.text(i, self.lim());
         let mut at = 0;
-        while let Some(slash) = memchr(b'/', &rest[at..]) {
+        while let Some(slash) = memchr(b'/', rest.get(at..).unwrap_or_default()) {
             let k = at + slash;
             if matches!(rest.get(k + 1), Some(b'*' | b'/')) {
                 self.spend(k);

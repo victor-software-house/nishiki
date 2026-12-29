@@ -20,7 +20,8 @@ use crate::emit::simple::{
 };
 use crate::emit::template::close_block;
 use crate::emit::{
-    After, OneBlank, build_arms, write_groups_assert_const, write_match_method, write_rule_codes,
+    After, OneBlank, build_arms, ordered_rule_ids, write_groups_assert_const, write_match_method,
+    write_rule_codes,
 };
 use crate::error::Error;
 use crate::facts::read as read_facts;
@@ -117,12 +118,13 @@ fn emit_grammar_file(tables: &Tables, scopes: &HashMap<&str, String>) -> Result<
 
         "
     ));
-    write_rules_section(&mut out, tables, scopes)?;
+    let order = write_rules_section(&mut out, tables, scopes)?;
     write_patterns_section(&mut out, tables, scopes);
     write_simple_starts(&mut out, tables, BackrefStart::Quote, OneBlank::Omitted)?;
     let max_group = max_capture_group(tables, CaptureScan::OwnOnly);
     write_groups_assert_const(&mut out, max_group + 1, "Julia", After::BlankLine)?;
-    write_rule_codes(&mut out, "Julia", "JULIA")?;
+    let rule_ids = ordered_rule_ids(tables, &order);
+    write_rule_codes(&mut out, "Julia", "JULIA", &rule_ids)?;
     Ok(out)
 }
 
@@ -130,7 +132,7 @@ fn write_rules_section(
     out: &mut String,
     tables: &Tables,
     scopes: &HashMap<&str, String>,
-) -> Result<(), Error> {
+) -> Result<Vec<usize>, Error> {
     let order = root_first_order(tables);
     out.push_str(indoc!(
         r"
@@ -194,7 +196,7 @@ fn write_rules_section(
         &carried_arms,
     );
     close_block(out);
-    Ok(())
+    Ok(order)
 }
 
 fn write_patterns_section(out: &mut String, tables: &Tables, scopes: &HashMap<&str, String>) {

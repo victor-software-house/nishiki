@@ -101,11 +101,15 @@ impl Starts {
 )]
 const INLINE_START: [bool; 256] = {
     let mut table = [false; 256];
-    let bytes = *b"&<*_`~\\![";
-    let mut i = 0;
-    while i < bytes.len() {
-        table[bytes[i] as usize] = true;
-        i += 1;
+    let mut bytes: &[u8] = b"&<*_`~\\![";
+    while let Some((&b, rest)) = bytes.split_first() {
+        let idx = b as usize;
+        if idx < table.len()
+            && let Some((slot, _)) = table.split_at_mut(idx).1.split_first_mut()
+        {
+            *slot = true;
+        }
+        bytes = rest;
     }
     table
 };
@@ -141,11 +145,15 @@ impl Lexer<'_> {
                     if start >= stop {
                         return None;
                     }
-                    let first = start == 0 && matches!(line[0], b'-' | b'=');
+                    let first = start == 0 && matches!(line.first(), Some(b'-' | b'='));
                     if !first {
-                        start += line[start..stop]
-                            .iter()
-                            .position(|&b| INLINE_START[usize::from(b)])?;
+                        start +=
+                            line.get(start..stop)
+                                .unwrap_or_default()
+                                .iter()
+                                .position(|&b| {
+                                    INLINE_START.get(usize::from(b)).copied().unwrap_or(false)
+                                })?;
                     }
                 }
                 Starts::Anchored => {

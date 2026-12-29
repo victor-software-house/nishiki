@@ -256,7 +256,7 @@ impl Lexer<'_> {
             const { &WordSet::new(&[b"false", b"iota", b"nil", b"true"]) },
         )?;
         self.capture(1, p, end);
-        match &self.s[p..end] {
+        match self.s.get(p..end).unwrap_or_default() {
             b"true" | b"false" => {}
             b"nil" => {
                 self.capture(1, 0, 0);
@@ -388,7 +388,11 @@ impl Lexer<'_> {
     pub(in crate::go) fn storage_types_at3(&mut self, p: usize) -> Option<usize> {
         let end = self.word_in_set(p, const { &WordSet::new(NUMERIC) })?;
         self.capture(1, p, end);
-        if self.s[p..end].starts_with(b"complex") {
+        if self
+            .s
+            .get(p..end)
+            .is_some_and(|w| w.starts_with(b"complex"))
+        {
             self.capture(2, p + 7, end);
         }
         Some(end)

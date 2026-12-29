@@ -22,7 +22,11 @@ impl Rule {
     /// it applies as `parent` shows: not under a `comment` scope.
     /// It reads [`ERB_SHUT_OUT`] by the rule's discriminant.
     pub(crate) fn injection(self, parent: Injection) -> Injection {
-        if ERB_SHUT_OUT[usize::from(self.code() & 0xff)] {
+        if ERB_SHUT_OUT
+            .get(usize::from(self.code() & 0xff))
+            .copied()
+            .unwrap_or(false)
+        {
             Injection::ShutOut
         } else {
             parent
@@ -229,10 +233,14 @@ impl Rule {
 /// Every byte indexes it, so the read needs no bounds check.
 const ERB_SHUT_OUT: [bool; 256] = {
     let mut table = [false; 256];
-    let mut i = 0;
-    while i < Rule::ALL.len() {
-        table[i] = Rule::ALL[i].erb_shuts_out();
-        i += 1;
+    let mut rules = Rule::ALL.as_slice();
+    let mut slots = table.as_mut_slice();
+    while let (Some((&rule, rest_rules)), Some((slot, rest_slots))) =
+        (rules.split_first(), slots.split_first_mut())
+    {
+        *slot = rule.erb_shuts_out();
+        rules = rest_rules;
+        slots = rest_slots;
     }
     table
 };

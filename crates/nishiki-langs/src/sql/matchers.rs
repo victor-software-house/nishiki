@@ -29,20 +29,20 @@ pub(super) const LONGEST: usize = longest();
 /// A regenerated table then cannot outgrow it.
 const fn longest() -> usize {
     let mut max = 0;
-    let mut i = 0;
-    while i < KEYWORDS.len() {
-        max = max_len(max, KEYWORDS[i]);
-        i += 1;
+    let mut rest = KEYWORDS;
+    while let Some((&word, tail)) = rest.split_first() {
+        max = max_len(max, word);
+        rest = tail;
     }
-    i = 0;
-    while i < FUNCTIONS.len() {
-        max = max_len(max, FUNCTIONS[i].0);
-        i += 1;
+    let mut rest = FUNCTIONS;
+    while let Some((&(word, _), tail)) = rest.split_first() {
+        max = max_len(max, word);
+        rest = tail;
     }
-    i = 0;
-    while i < GLOBALS.len() {
-        max = max_len(max, GLOBALS[i]);
-        i += 1;
+    let mut rest = GLOBALS;
+    while let Some((&word, tail)) = rest.split_first() {
+        max = max_len(max, word);
+        rest = tail;
     }
     max
 }
@@ -95,8 +95,9 @@ impl Lexer<'_> {
         }
         let bytes = self.s;
         let lim = self.lim();
-        while i < lim {
-            let b = bytes[i];
+        while i < lim
+            && let Some(&b) = bytes.get(i)
+        {
             if b < 0x80 {
                 if is_ascii_word(b) {
                     i += 1;
@@ -126,8 +127,9 @@ impl Lexer<'_> {
     pub(super) fn digits(&self, mut i: usize) -> usize {
         let bytes = self.s;
         let lim = self.lim();
-        while i < lim {
-            let b = bytes[i];
+        while i < lim
+            && let Some(&b) = bytes.get(i)
+        {
             if b < 0x80 {
                 if b.is_ascii_digit() {
                     i += 1;
@@ -150,8 +152,9 @@ impl Lexer<'_> {
         let from = i;
         let bytes = self.s;
         let lim = self.lim();
-        while i < lim {
-            let b = bytes[i];
+        while i < lim
+            && let Some(&b) = bytes.get(i)
+        {
             if b < 0x80 {
                 if is_ascii_space(b) {
                     i += 1;
@@ -220,9 +223,9 @@ impl Lexer<'_> {
     ) -> Option<&'b [u8]> {
         let slice = self.s.get(i..j)?;
         let len = slice.len();
-        if len <= LONGEST {
+        if let Some(dst_slice) = buf.get_mut(..len) {
             let mut ascii = true;
-            for (dst, &src) in buf[..len].iter_mut().zip(slice) {
+            for (dst, &src) in dst_slice.iter_mut().zip(slice) {
                 if src >= 0x80 {
                     ascii = false;
                     break;
@@ -230,7 +233,7 @@ impl Lexer<'_> {
                 *dst = src.to_ascii_lowercase();
             }
             if ascii {
-                return Some(&buf[..len]);
+                return buf.get(..len);
             }
         }
         let folded = case_fold::lower_into(slice, buf)?;
@@ -250,7 +253,7 @@ impl Lexer<'_> {
     #[inline]
     pub(super) fn end_at(&self, rule: Rule, p: usize) -> Option<Hit> {
         let one = |byte: u8, scope: S| {
-            (p < self.lim() && self.s[p] == byte)
+            (p < self.lim() && self.s.get(p) == Some(&byte))
                 .then(|| Hit::new(p, p + 1).capture(0, p, p + 1, scope))
         };
         match rule {
@@ -336,7 +339,7 @@ impl Lexer<'_> {
 
     /// A match of the one byte `b`.
     fn single(&self, p: usize, b: u8) -> Option<Hit> {
-        (p < self.lim() && self.s[p] == b).then(|| Hit::new(p, p + 1))
+        (p < self.lim() && self.s.get(p) == Some(&b)).then(|| Hit::new(p, p + 1))
     }
 
     /// A match of the text `text`.
@@ -373,7 +376,7 @@ impl Lexer<'_> {
 
     /// `((?<!@)@)\b(\w+)\b`
     fn variable(&self, p: usize) -> Option<Hit> {
-        if self.at(p) != b'@' || p >= self.lim() || (p > 0 && self.s[p - 1] == b'@') {
+        if self.at(p) != b'@' || p >= self.lim() || (p > 0 && self.s.get(p - 1) == Some(&b'@')) {
             return None;
         }
         let end = self.word_run(p + 1);
@@ -395,8 +398,13 @@ impl Lexer<'_> {
 
     /// `\\.`
     fn escape(&self, p: usize) -> Option<Hit> {
-        (p + 1 < self.lim() && self.s[p] == b'\\')
-            .then(|| Hit::new(p, p + 1 + char_len(self.s[p + 1])))
+        if p + 1 < self.lim()
+            && self.s.get(p) == Some(&b'\\')
+            && let Some(&next) = self.s.get(p + 1)
+        {
+            return Some(Hit::new(p, p + 1 + char_len(next)));
+        }
+        None
     }
 
     /// `(#\{)([^\}]*)(\})`
@@ -438,13 +446,18 @@ impl Lexer<'_> {
     /// `(q)[^q...]*(q)`: a string closed on the line.
     /// Its body has none of the bytes `stop` takes.
     fn closed(&self, p: usize, quote: u8, stop: impl Fn(u8) -> bool) -> Option<Hit> {
-        if p >= self.lim() || self.s[p] != quote {
+        if p >= self.lim() || self.s.get(p) != Some(&quote) {
             return None;
         }
-        let body = self.s[p + 1..self.lim()].iter().position(|&b| stop(b))?;
+        let body = self
+            .s
+            .get(p + 1..self.lim())
+            .unwrap_or_default()
+            .iter()
+            .position(|&b| stop(b))?;
         self.spend(body);
         let close = p + 1 + body;
-        (self.s[close] == quote).then(|| {
+        (self.s.get(close) == Some(&quote)).then(|| {
             Hit::new(p, close + 1)
                 .capture(0, p, p + 1, S::PunctStrBegin)
                 .capture(1, close, close + 1, S::PunctStrEnd)
@@ -454,10 +467,13 @@ impl Lexer<'_> {
     /// `(^[ \t]+)?(?=--)` and `(^[ \t]+)?(?=#)`
     fn comment_begin(&self, p: usize, text: &[u8]) -> Option<Hit> {
         if p == 0 && matches!(self.at(0), b' ' | b'\t') {
-            let mut end = 0;
-            while end < self.lim() && matches!(self.s[end], b' ' | b'\t') {
-                end += 1;
-            }
+            let end = self
+                .s
+                .get(..self.lim())
+                .unwrap_or_default()
+                .iter()
+                .take_while(|&&b| matches!(b, b' ' | b'\t'))
+                .count();
             self.spend(end);
             return self
                 .s

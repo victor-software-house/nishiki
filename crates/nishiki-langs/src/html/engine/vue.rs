@@ -44,7 +44,7 @@ impl Lexer<'_> {
     #[cold]
     #[inline(never)]
     pub(super) fn vue_while(&mut self) {
-        let line = &self.s[..self.lim];
+        let line = self.s.get(..self.lim).unwrap_or(self.s);
         if self.pos != 0 || vue_rules::script_end(line, vue_rules::blanks_end(line, 0)) {
             self.frames.pop();
         }
@@ -69,7 +69,7 @@ impl Lexer<'_> {
         let (lexed, halt) = vue_rules::target(top.rule, parent.rule, parent.carried);
         let end = halt.unwrap_or(vue_rules::never);
         let Some(lexed) = lexed else {
-            let at = vue_rules::halt_at(&self.s[..self.lim], pos, end);
+            let at = vue_rules::halt_at(self.s.get(..self.lim).unwrap_or(self.s), pos, end);
             self.spend(at.unwrap_or(self.lim).saturating_sub(pos) / 16 + 1);
             let Some(at) = at else {
                 self.finish();

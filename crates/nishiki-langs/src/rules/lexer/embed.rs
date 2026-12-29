@@ -141,7 +141,12 @@ impl<G: Grammar> Lexer<'_, G> {
                 language,
                 state: top.carried,
                 base: top.content,
-                parent: self.frames[self.frames.len() - 2].carried,
+                parent: self
+                    .frames
+                    .len()
+                    .checked_sub(2)
+                    .and_then(|i| self.frames.get(i))
+                    .map_or(0, |frame| frame.carried),
             }
         })
     }

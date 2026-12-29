@@ -50,18 +50,20 @@ pub(super) fn first_bytes(node: &Node, set: &mut [bool; 256]) -> bool {
             node: _,
         } => true,
         Node::Char(c) => {
-            set[usize::from(lead_byte(*c))] = true;
+            if let Some(slot) = set.get_mut(usize::from(lead_byte(*c))) {
+                *slot = true;
+            }
             false
         }
         Node::Class(class) => {
-            for b in 0..128u8 {
+            for (b, slot) in (0..128u8).zip(set.iter_mut()) {
                 if class.matches(char::from(b)) {
-                    set[usize::from(b)] = true;
+                    *slot = true;
                 }
             }
             for (first, last) in wide_lead_bytes(class) {
-                for b in first..=last {
-                    set[usize::from(b)] = true;
+                if let Some(slots) = set.get_mut(usize::from(first)..=usize::from(last)) {
+                    slots.fill(true);
                 }
             }
             false

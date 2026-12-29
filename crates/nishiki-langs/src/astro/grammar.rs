@@ -1735,6 +1735,58 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::BodyJavaScript => &table[0],
+            Self::BodyJson => &table[1],
+            Self::BodyTypeScript => &table[2],
+            Self::BodyCss => &table[3],
+            Self::BodyLess => &table[4],
+            Self::BodyPostCss => &table[5],
+            Self::BodySass => &table[6],
+            Self::BodyScss => &table[7],
+            Self::Comments => &table[8],
+            Self::NestedTagsStartNode => &table[9],
+            Self::NestedTagsName => &table[10],
+            Self::NestedTagsEndNode => &table[11],
+            Self::TagsRaw => &table[12],
+            Self::TagsLangStartAttributes => &table[13],
+            Self::NestedAttributeName => &table[14],
+            Self::AttributesEvents => &table[15],
+            Self::EventEquals => &table[16],
+            Self::InterpolationAt0 => &table[17],
+            Self::InterpolationAt0At0 => &table[18],
+            Self::AttributeLiteral => &table[19],
+            Self::EventScript => &table[20],
+            Self::NestedJavaScript => &table[21],
+            Self::EventScriptDouble => &table[22],
+            Self::EventScriptDoubleLineComment => &table[23],
+            Self::EventScriptDoubleBlockComment => &table[24],
+            Self::EventScriptSingle => &table[25],
+            Self::EventScriptSingleLineComment => &table[26],
+            Self::EventScriptSingleBlockComment => &table[27],
+            Self::AttributesKeyvalue => &table[28],
+            Self::KeyvalueEquals => &table[29],
+            Self::ValueQuoted => &table[30],
+            Self::AttributesInterpolated => &table[31],
+            Self::NestedScriptStart => &table[32],
+            Self::TagsLangScript => &table[33],
+            Self::LangJson => &table[34],
+            Self::LangModule => &table[35],
+            Self::LangNamed => &table[36],
+            Self::NestedStyleStart => &table[37],
+            Self::TagsLangStyle => &table[38],
+            Self::TagsVoid => &table[39],
+            Self::TagsGeneralEnd => &table[40],
+            Self::TagsGeneralStart => &table[41],
+            Self::TagsStartAttributes => &table[42],
+            Self::Frontmatter => &table[43],
+            Self::Text => &table[44],
+            Self::Root => &table[45],
+        }
+    }
 }
 
 impl rules::Tabled for Astro {
@@ -1750,11 +1802,7 @@ impl rules::Tabled for Astro {
 
         static TABLES: [OnceLock<rules::Tables<Astro>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

@@ -109,8 +109,9 @@ impl Lexer<'_> {
                 }
             }
         }
-        let named = str::from_utf8(&buffer[..len])
-            .ok()
+        let named = buffer
+            .get(..len)
+            .and_then(|bytes| str::from_utf8(bytes).ok())
             .and_then(|scope| self.arena.named_scope(scope));
         let tag_stack = named
             .and_then(|scope| self.arena.child(base, scope))

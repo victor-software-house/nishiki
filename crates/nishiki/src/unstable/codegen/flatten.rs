@@ -183,7 +183,9 @@ pub fn flatten(
         None => root,
     };
     let index = walk.put_rule("Root", None, None, None)?;
-    walk.tables.rules[index].patterns = root;
+    if let Some(rule) = walk.tables.rules.get_mut(index) {
+        rule.patterns = root;
+    }
     walk.apply_trace(index, root_trace);
     if language.base_slots && walk.saw_base {
         let base_idx = walk.put("Base".to_owned(), String::new(), Act::Match)?;
@@ -197,7 +199,14 @@ pub fn flatten(
             .ok_or_else(|| GenerateError::LocalInjection {
                 selector: local.selector.to_owned(),
             })?;
-        let repeat = walk.list(&grammar.rules[inj_rule].patterns, "Injection")?;
+        let inj_patterns = &grammar
+            .rules
+            .get(inj_rule)
+            .ok_or_else(|| GenerateError::LocalInjection {
+                selector: local.selector.to_owned(),
+            })?
+            .patterns;
+        let repeat = walk.list(inj_patterns, "Injection")?;
         local_injection::apply(
             &mut walk.tables,
             &walk.rule_origins,
@@ -325,9 +334,10 @@ impl<'a> Walk<'a> {
         let [only] = *object.patterns else {
             return false;
         };
-        self.grammar.rules[only]
-            .include
-            .as_deref()
+        self.grammar
+            .rules
+            .get(only)
+            .and_then(|rule| rule.include.as_deref())
             .and_then(|include| self.external(include))
             == Some(External::DropsItsEntry)
     }
@@ -352,7 +362,7 @@ impl<'a> Walk<'a> {
         walk: impl FnOnce(&mut Self) -> T,
     ) -> T {
         let grammar = self.grammar;
-        let Some(repository) = &grammar.rules[rule].repository else {
+        let Some(repository) = grammar.rules.get(rule).and_then(|r| r.repository.as_ref()) else {
             return walk(self);
         };
         self.repositories.push((grammar, repository, id.to_owned()));
@@ -386,7 +396,9 @@ impl<'a> Walk<'a> {
         let Some(&index) = self.patterns.get(id) else {
             return Ok(None);
         };
-        let pattern = &self.tables.patterns[index];
+        let Some(pattern) = self.tables.patterns.get(index) else {
+            return Ok(None);
+        };
         if pattern.regex != regex || pattern.act != act {
             return Err(GenerateError::IdTaken { id: id.to_owned() });
         }
@@ -449,14 +461,18 @@ impl<'a> Walk<'a> {
         if self.tables.rules.iter().any(|known| known.id == id) {
             return Err(GenerateError::IdTaken { id: id.to_owned() });
         }
-        let (name, content, apply_end_last) = match origin {
-            Some((grammar, rule)) => (
-                scope_parts(&grammar.rules[rule].name, scope_sub),
-                scope_parts(&grammar.rules[rule].content_name, scope_sub),
-                grammar.rules[rule].apply_end_last,
-            ),
-            None => (Vec::new(), Vec::new(), false),
-        };
+        let (name, content, apply_end_last) = origin
+            .and_then(|(grammar, rule)| grammar.rules.get(rule))
+            .map_or_else(
+                || (Vec::new(), Vec::new(), false),
+                |origin_rule| {
+                    (
+                        scope_parts(&origin_rule.name, scope_sub),
+                        scope_parts(&origin_rule.content_name, scope_sub),
+                        origin_rule.apply_end_last,
+                    )
+                },
+            );
         self.tables.rules.push(Rule {
             id: id.to_owned(),
             name,

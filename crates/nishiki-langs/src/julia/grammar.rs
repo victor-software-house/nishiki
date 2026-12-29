@@ -1640,6 +1640,41 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::Root => &table[0],
+            Self::Array => &table[1],
+            Self::DocMacro => &table[2],
+            Self::Interpolation => &table[3],
+            Self::Cxx => &table[4],
+            Self::Py => &table[5],
+            Self::Js => &table[6],
+            Self::RMacro => &table[7],
+            Self::RawTriple => &table[8],
+            Self::Raw => &table[9],
+            Self::Sql => &table[10],
+            Self::VarTriple => &table[11],
+            Self::Var => &table[12],
+            Self::Docstring => &table[13],
+            Self::Char => &table[14],
+            Self::Triple => &table[15],
+            Self::Quoted => &table[16],
+            Self::RegexTriple => &table[17],
+            Self::Regex => &table[18],
+            Self::MacroTriple => &table[19],
+            Self::Macro => &table[20],
+            Self::CommandTriple => &table[21],
+            Self::Command => &table[22],
+            Self::Parentheses => &table[23],
+            Self::Bracket => &table[24],
+            Self::FunctionCall => &table[25],
+            Self::CommentBlock => &table[26],
+            Self::LineComment => &table[27],
+            Self::ForBlock => &table[28],
+        }
+    }
 }
 
 impl rules::Tabled for Julia {
@@ -1655,11 +1690,7 @@ impl rules::Tabled for Julia {
 
         static TABLES: [OnceLock<rules::Tables<Julia>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

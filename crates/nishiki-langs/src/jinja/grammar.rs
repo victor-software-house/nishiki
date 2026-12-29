@@ -553,6 +553,23 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::Root => &table[0],
+            Self::Raw => &table[1],
+            Self::Comments => &table[2],
+            Self::Output => &table[3],
+            Self::Brackets => &table[4],
+            Self::Parens => &table[5],
+            Self::Braces => &table[6],
+            Self::DoubleString => &table[7],
+            Self::SingleString => &table[8],
+            Self::Regex => &table[9],
+            Self::Statement => &table[10],
+        }
+    }
 }
 
 impl rules::Tabled for Jinja {
@@ -568,11 +585,7 @@ impl rules::Tabled for Jinja {
 
         static TABLES: [OnceLock<rules::Tables<Jinja>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

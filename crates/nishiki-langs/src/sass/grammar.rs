@@ -807,6 +807,35 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::RootAt0 => &table[0],
+            Self::CommentTag => &table[1],
+            Self::RootAt2 => &table[2],
+            Self::DoubleSlash => &table[3],
+            Self::DoubleQuoted => &table[4],
+            Self::QuotedInterpolation => &table[5],
+            Self::SingleQuoted => &table[6],
+            Self::Interpolation => &table[7],
+            Self::PlaceholderSelector => &table[8],
+            Self::RootAt9 => &table[9],
+            Self::FunctionContent => &table[10],
+            Self::RootAt17 => &table[11],
+            Self::RootAt18 => &table[12],
+            Self::RootAt19 => &table[13],
+            Self::RootAt20 => &table[14],
+            Self::RootAt21 => &table[15],
+            Self::RootAt22 => &table[16],
+            Self::RootAt23 => &table[17],
+            Self::RootAt24 => &table[18],
+            Self::RootAt25 => &table[19],
+            Self::RootAt30 => &table[20],
+            Self::RootAt34 => &table[21],
+            Self::Root => &table[22],
+        }
+    }
 }
 
 impl rules::Tabled for Sass {
@@ -822,11 +851,7 @@ impl rules::Tabled for Sass {
 
         static TABLES: [OnceLock<rules::Tables<Sass>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

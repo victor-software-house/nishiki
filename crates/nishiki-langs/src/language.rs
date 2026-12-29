@@ -54,13 +54,12 @@ use crate::typescript::Dialect as TypeScriptDialect;
 /// Every language's [`Language::index`] is its position in [`Language::ALL`].
 #[cfg(feature = "lang-markdown")]
 const _: () = {
+    let mut rest = Language::ALL;
     let mut i = 0;
-    while i < Language::ALL.len() {
-        assert!(
-            Language::ALL[i].index() == i,
-            "Language::ALL is out of order"
-        );
+    while let [language, tail @ ..] = rest {
+        assert!(language.index() == i, "Language::ALL is out of order");
         i += 1;
+        rest = tail;
     }
 };
 

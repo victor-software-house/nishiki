@@ -845,6 +845,23 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::IffalseBlock => &table[0],
+            Self::Comment => &table[1],
+            Self::CommentAt0 => &table[2],
+            Self::CommentAt1 => &table[3],
+            Self::Braces => &table[4],
+            Self::Conditionals => &table[5],
+            Self::DollarMath => &table[6],
+            Self::MathContentAt0 => &table[7],
+            Self::MathContentAt6 => &table[8],
+            Self::MathContentAt6At0 => &table[9],
+            Self::Root => &table[10],
+        }
+    }
 }
 
 impl rules::Tabled for Tex {
@@ -860,12 +877,8 @@ impl rules::Tabled for Tex {
 
         static TABLES: [OnceLock<rules::Tables<Tex>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }
 

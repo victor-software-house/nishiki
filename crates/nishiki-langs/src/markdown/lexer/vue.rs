@@ -28,7 +28,7 @@ impl Lexer<'_> {
             return false;
         }
         let end = self.limit.min(self.line.len());
-        let bytes = &self.line.as_bytes()[..end];
+        let bytes = self.line.as_bytes().get(..end).unwrap_or_default();
         let mut at = p;
         while let Some(&b) = bytes.get(at) {
             if matches!(b, b' ' | b'\t') {
@@ -66,16 +66,17 @@ impl Lexer<'_> {
     #[cold]
     #[inline(never)]
     pub(super) fn vue_fence_ahead(&mut self, lang: Language) -> bool {
-        let Some(body) = self.frames.len().checked_sub(1) else {
+        let Some(body) = self.frames.last() else {
             return false;
         };
+        let state = body.carried;
+        let current = body.content;
         let mut captures = Captures::new();
         let cx = cx!(self);
         if block::vue_fence_open(&cx, self.pos, &mut captures).is_none() {
             return false;
         }
-        let state = self.frames[body].carried;
-        self.frames[body].content = match lang {
+        let content = match lang {
             Language::Vue => vue::innermost_stack(self.arena, state),
             #[cfg(feature = "lang-html")]
             Language::Html => html_lexer::innermost_stack(self.arena, state),
@@ -83,9 +84,12 @@ impl Lexer<'_> {
             Language::HtmlDerivative if state != ROOT => {
                 html_lexer::innermost_stack(self.arena, state)
             }
-            _ if state == ROOT => self.frames[body].content,
+            _ if state == ROOT => current,
             _ => self.arena.frame(state).stack,
         };
+        if let Some(body) = self.frames.last_mut() {
+            body.content = content;
+        }
         true
     }
 

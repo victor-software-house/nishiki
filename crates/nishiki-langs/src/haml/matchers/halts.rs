@@ -61,7 +61,8 @@ pub(in crate::haml) fn block_end(s: &[u8], p: usize) -> Option<(usize, usize)> {
     if s.get(opener..).is_some_and(|rest| rest.starts_with(b" |")) {
         let marks = opener + 2;
         let close = marks
-            + s[marks..]
+            + s.get(marks..)
+                .unwrap_or_default()
                 .iter()
                 .take_while(|&&b| matches!(b, b'*' | b'.'))
                 .count();
@@ -76,7 +77,7 @@ pub(in crate::haml) fn block_end(s: &[u8], p: usize) -> Option<(usize, usize)> {
 /// starts.
 fn after_blanks(s: &[u8], p: usize, word: &[u8]) -> Option<usize> {
     let at = blanks_end(s, p);
-    (at > p && s[at..].starts_with(word)).then_some(at)
+    (at > p && s.get(at..).is_some_and(|rest| rest.starts_with(word))).then_some(at)
 }
 
 /// `(?=[(\s])` at `i`: a `(` or a `\s`; the line's end stands for its line
@@ -172,10 +173,10 @@ pub(in crate::haml) fn comment(s: &[u8], p: usize) -> Option<usize> {
 /// `\R` takes the line feed, so the lookahead applies on every line that has
 /// one.
 pub(in crate::haml) fn attributes_begin(s: &[u8], p: usize, line_feed: LineFeed) -> bool {
-    if s.get(p) != Some(&b'{') || (p > 0 && s[p - 1] == b'#') {
+    if s.get(p) != Some(&b'{') || (p > 0 && s.get(p - 1) == Some(&b'#')) {
         return false;
     }
-    let rest = &s[p + 1..];
+    let rest = s.get(p + 1..).unwrap_or_default();
     line_feed == LineFeed::Present
         || rest
             .iter()
@@ -201,7 +202,9 @@ pub(in crate::haml) fn attributes_end_at(s: &[u8], p: usize) -> Option<usize> {
     if matches!(s.get(next), Some(b',' | b'|')) {
         return None;
     }
-    if s[after..].starts_with(b"#{") && s[after + 2..].contains(&b'}') {
+    if s.get(after..).is_some_and(|rest| rest.starts_with(b"#{"))
+        && s.get(after + 2..).is_some_and(|rest| rest.contains(&b'}'))
+    {
         return None;
     }
     Some(after)
@@ -227,7 +230,8 @@ pub(in crate::haml) fn object_begin(s: &[u8], p: usize) -> bool {
 /// of `#[`.
 pub(in crate::haml) fn object_end_at(s: &[u8], p: usize) -> Option<usize> {
     let close = blanks_end(s, p);
-    (s.get(close) == Some(&b']') && !s[close + 1..].contains(&b']')).then_some(close + 1)
+    (s.get(close) == Some(&b']') && !s.get(close + 1..).is_some_and(|rest| rest.contains(&b']')))
+        .then_some(close + 1)
 }
 
 /// Whether a tag's object closes at `p`.

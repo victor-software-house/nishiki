@@ -64,21 +64,21 @@ impl Default for Extra {
 fn find_bytes(haystack: &[u8], needle: &[u8], anchor: usize) -> Option<usize> {
     let len = needle.len();
     if len == 1 {
-        return memchr(needle[0], haystack);
+        return memchr(*needle.first()?, haystack);
     }
     if haystack.len() < len {
         return None;
     }
-    let anchor_byte = needle[anchor];
+    let anchor_byte = *needle.get(anchor)?;
     let limit = haystack.len() - (len - 1 - anchor);
     let mut offset = anchor;
     if len == 2 {
         let other_idx = 1 - anchor;
-        let other_byte = needle[other_idx];
+        let other_byte = *needle.get(other_idx)?;
         while offset < limit {
-            let rel = memchr(anchor_byte, &haystack[offset..limit])?;
+            let rel = memchr(anchor_byte, haystack.get(offset..limit)?)?;
             let start = offset + rel - anchor;
-            if haystack[start + other_idx] == other_byte {
+            if haystack.get(start + other_idx).copied() == Some(other_byte) {
                 return Some(start);
             }
             offset = offset + rel + 1;
@@ -86,9 +86,12 @@ fn find_bytes(haystack: &[u8], needle: &[u8], anchor: usize) -> Option<usize> {
         return None;
     }
     while offset < limit {
-        let rel = memchr(anchor_byte, &haystack[offset..limit])?;
+        let rel = memchr(anchor_byte, haystack.get(offset..limit)?)?;
         let start = offset + rel - anchor;
-        if bytes::same(&haystack[start..start + len], needle) {
+        if haystack
+            .get(start..start + len)
+            .is_some_and(|slice| bytes::same(slice, needle))
+        {
             return Some(start);
         }
         offset = offset + rel + 1;
@@ -99,13 +102,13 @@ fn find_bytes(haystack: &[u8], needle: &[u8], anchor: usize) -> Option<usize> {
 impl Lexer<'_> {
     /// The first place at or after `p` where the text `NEEDS[need]` lies.
     fn next_need(&self, need: usize, p: usize) -> Option<usize> {
-        let cell = &self.x.needs[need];
+        let cell = self.x.needs.get(need)?;
         let (from, len, found) = cell.get();
         if len == self.s.len() && from <= p && (found == NEED_NONE || found >= p) {
             return (found != NEED_NONE).then_some(found);
         }
         let rest = self.s.get(p..).unwrap_or(&[]);
-        let (needle, anchor) = NEEDS[need];
+        let &(needle, anchor) = NEEDS.get(need)?;
         let at = find_bytes(rest, needle, anchor);
         self.spend(at.unwrap_or(rest.len()));
         let found = at.map(|q| p + q);
@@ -124,7 +127,9 @@ impl Lexer<'_> {
     /// The first [`MAX_ENDS`] places at or after `from` where the text
     /// `NEEDS[need]` lies.
     pub(crate) fn occurrences(&self, need: usize, from: usize) -> Few<usize, MAX_ENDS> {
-        let text = NEEDS[need].0;
+        let Some(&(text, _)) = NEEDS.get(need) else {
+            return Few::new();
+        };
         let configured = self.limits().max_qualified_segments;
         let cap = configured.map_or(MAX_ENDS, |max| max.min(MAX_ENDS));
         let mut ends = Few::new();

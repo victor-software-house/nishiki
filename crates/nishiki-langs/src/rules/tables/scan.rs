@@ -233,13 +233,31 @@ fn scan<G: Tabled + WideSpaceLookbehind, const HALTING: bool>(
                         && !matches!(byte, b' ' | b'\t' | 0x0b | 0x0c | b'\r') =>
                 {
                     let mut next = p + 1;
-                    if WORD_BYTE[usize::from(byte)] {
-                        while next < lim && tables.in_word_skip[usize::from(s[next])] {
-                            next += 1;
-                        }
+                    if WORD_BYTE.get(usize::from(byte)).copied().unwrap_or(false)
+                        && let Some(rest) = s.get(next..)
+                    {
+                        next += rest
+                            .iter()
+                            .take_while(|&&b| {
+                                tables
+                                    .in_word_skip
+                                    .get(usize::from(b))
+                                    .copied()
+                                    .unwrap_or(false)
+                            })
+                            .count();
                     }
-                    while next < lim && tables.any_place_skip[usize::from(s[next])] {
-                        next += 1;
+                    if let Some(rest) = s.get(next..) {
+                        next += rest
+                            .iter()
+                            .take_while(|&&b| {
+                                tables
+                                    .any_place_skip
+                                    .get(usize::from(b))
+                                    .copied()
+                                    .unwrap_or(false)
+                            })
+                            .count();
                     }
                     visited += next - p - 1;
                     next
@@ -357,7 +375,7 @@ fn at_final_blank<G: Tabled, const HALTING: bool>(
 pub(super) fn place_of(s: &[u8], p: usize, byte: u8) -> Place {
     if p == 0 {
         Place::LineStart
-    } else if is_word_byte(byte) && is_word_byte(s[p - 1]) {
+    } else if is_word_byte(byte) && s.get(p - 1).is_some_and(|&b| is_word_byte(b)) {
         Place::InWord
     } else {
         Place::Away

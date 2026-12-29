@@ -78,12 +78,14 @@ impl Hit {
 
     /// The match with a group `from..to` that adds `scope`, in slot `slot`.
     pub(super) fn capture(mut self, slot: usize, from: usize, to: usize, scope: S) -> Self {
-        self.captures[slot] = Some(Capture {
-            from,
-            to,
-            scope,
-            inner: None,
-        });
+        if let Some(entry) = self.captures.get_mut(slot) {
+            *entry = Some(Capture {
+                from,
+                to,
+                scope,
+                inner: None,
+            });
+        }
         self
     }
 
@@ -97,12 +99,14 @@ impl Hit {
         scope: S,
         inner: S,
     ) -> Self {
-        self.captures[slot] = Some(Capture {
-            from,
-            to,
-            scope,
-            inner: Some(inner),
-        });
+        if let Some(entry) = self.captures.get_mut(slot) {
+            *entry = Some(Capture {
+                from,
+                to,
+                scope,
+                inner: Some(inner),
+            });
+        }
         self
     }
 }
@@ -193,7 +197,7 @@ impl Lexer<'_> {
             if self.over_budget() {
                 return None;
             }
-            let boundary = p >= self.lim() || !is_continuation(self.s[p]);
+            let boundary = p >= self.lim() || !is_continuation(self.s.get(p).copied().unwrap_or(0));
             if HALTING && boundary && halts.0.holds(self.s, p) {
                 self.halt_here(p);
                 return None;

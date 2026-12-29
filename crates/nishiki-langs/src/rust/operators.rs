@@ -8,7 +8,7 @@ use super::scope::S;
 /// That length rules most words out before the match.
 #[inline]
 pub(super) fn keyword(word: &[u8]) -> Option<&'static [S]> {
-    if !(2..=8).contains(&word.len()) || !word[0].is_ascii_lowercase() {
+    if !(2..=8).contains(&word.len()) || !word.first().is_some_and(u8::is_ascii_lowercase) {
         return None;
     }
     Some(match word {
@@ -67,7 +67,10 @@ impl Lexer<'_> {
             return Some((3, S::OpAssign));
         }
         if b == b'='
-            && !matches!(p.checked_sub(1).map(|i| self.s[i]), Some(b'<' | b'>'))
+            && !matches!(
+                p.checked_sub(1).and_then(|i| self.s.get(i).copied()),
+                Some(b'<' | b'>')
+            )
             && !matches!(c1, b'=' | b'>')
         {
             return Some((1, S::OpAssignEq));
@@ -76,7 +79,7 @@ impl Lexer<'_> {
             (b'=', b'=') if c2 != b'>' => return Some((2, S::OpCompare)),
             (b'=', _) if c1 != b'>' => return Some((1, S::OpCompare)),
             (b'!' | b'<', b'=') => return Some((2, S::OpCompare)),
-            (b'>', b'=') if p == 0 || self.s[p - 1] != b'=' => return Some((2, S::OpCompare)),
+            (b'>', b'=') if p == 0 || self.at(p - 1) != b'=' => return Some((2, S::OpCompare)),
             _ => {}
         }
         let math = match b {

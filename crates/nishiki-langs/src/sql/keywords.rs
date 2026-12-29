@@ -35,7 +35,7 @@ impl Ends {
     }
 
     fn all(&self) -> &[usize] {
-        &self.ends[..self.len]
+        self.ends.get(..self.len).unwrap_or(&self.ends)
     }
 }
 
@@ -161,7 +161,7 @@ impl Lexer<'_> {
                     None => named,
                 })
             }
-            w if w.len() == 8 && w.starts_with(b"varchar") && w[7].is_ascii_digit() => {
+            [b'v', b'a', b'r', b'c', b'h', b'a', b'r', d] if d.is_ascii_digit() => {
                 Some(match self.paren_digits(e) {
                     Some((from, to, end)) => Hit::new(p, end)
                         .capture(0, p, e, S::StorageType)

@@ -57,10 +57,12 @@ impl<G: Grammar> Lexer<'_, G> {
         start: usize,
         end: usize,
     ) {
-        self.captures[0] = Some((start, end));
+        if let Some(slot) = self.captures.first_mut() {
+            *slot = Some((start, end));
+        }
         self.dirty = true;
         let mut stack = [(0_usize, 0_u32); NEST];
-        let mut depth = 0;
+        let mut depth: usize = 0;
         let (mut named, mut tokenized) = (0, 0);
         loop {
             let (group, scopes, nested) = match (table.get(named), tokenized_groups.get(tokenized))
@@ -79,7 +81,7 @@ impl<G: Grammar> Lexer<'_, G> {
                     (group, G::NO_SCOPES, Some(nested))
                 }
             };
-            let Some((from, to)) = self.captures[usize::from(group)] else {
+            let Some((from, to)) = self.captures.get(usize::from(group)).copied().flatten() else {
                 continue;
             };
             if to <= from {
@@ -91,11 +93,16 @@ impl<G: Grammar> Lexer<'_, G> {
             if from > self.s.len() {
                 continue;
             }
-            while depth > 0 && stack[depth - 1].0 <= from {
-                self.emit(stack[depth - 1].0, stack[depth - 1].1);
+            while let Some(&(top_end, top_node)) = depth.checked_sub(1).and_then(|i| stack.get(i))
+                && top_end <= from
+            {
+                self.emit(top_end, top_node);
                 depth -= 1;
             }
-            let outer = if depth > 0 { stack[depth - 1].1 } else { base };
+            let outer = depth
+                .checked_sub(1)
+                .and_then(|i| stack.get(i))
+                .map_or(base, |&(_, node)| node);
             self.emit(from, outer);
             if let Some(nested) = nested {
                 let named = table
@@ -113,12 +120,13 @@ impl<G: Grammar> Lexer<'_, G> {
                 continue;
             }
             let node = self.path(outer, scopes);
-            stack[depth] = (to, node);
-            depth += 1;
+            if let Some(slot) = stack.get_mut(depth) {
+                *slot = (to, node);
+                depth += 1;
+            }
         }
-        while depth > 0 {
-            self.emit(stack[depth - 1].0, stack[depth - 1].1);
-            depth -= 1;
+        for &(top_end, top_node) in stack.get(..depth).unwrap_or_default().iter().rev() {
+            self.emit(top_end, top_node);
         }
     }
 
@@ -140,11 +148,14 @@ impl<G: Grammar> Lexer<'_, G> {
             .saved_captures
             .extend_from_slice(&self.captures);
         let dirty = self.dirty;
-        self.captures[..G::GROUPS].fill(None);
+        if let Some(captures) = self.captures.get_mut(..G::GROUPS) {
+            captures.fill(None);
+        }
         self.dirty = false;
         G::tokenize_nested(self, nested, from, to, base);
-        self.captures
-            .copy_from_slice(&self.scratch.saved_captures[mark..]);
+        if let Some(saved) = self.scratch.saved_captures.get(mark..) {
+            self.captures.copy_from_slice(saved);
+        }
         self.scratch.saved_captures.truncate(mark);
         self.dirty = dirty;
     }
@@ -208,7 +219,9 @@ impl<G: Grammar> Lexer<'_, G> {
     fn emit_spans(&mut self, base: u32) {
         let mut open = 0;
         for i in self.span_base..self.spans.len() {
-            let span = self.spans[i];
+            let Some(&span) = self.spans.get(i) else {
+                break;
+            };
             if span.start == span.end {
                 continue;
             }
@@ -244,7 +257,12 @@ impl<G: Grammar> Lexer<'_, G> {
                 )
             });
             match span.retok {
-                Some(rule) if G::skip_retok(rule, &self.s[span.start..span.end]) => {
+                Some(rule)
+                    if self
+                        .s
+                        .get(span.start..span.end)
+                        .is_some_and(|text| G::skip_retok(rule, text)) =>
+                {
                     self.emit(span.end, node);
                 }
                 Some(rule) => self.retokenise(rule, span.start, span.end, node),
@@ -317,7 +335,12 @@ impl<G: Grammar> Lexer<'_, G> {
                 let embedded = DeferredEmbed {
                     state: self.top().state,
                     anchored,
-                    parent: self.frames[self.frames.len() - 2].carried,
+                    parent: self
+                        .frames
+                        .len()
+                        .checked_sub(2)
+                        .and_then(|i| self.frames.get(i))
+                        .map_or(0, |frame| frame.carried),
                 };
                 self.defer_embedded(language, at, end, node, embedded);
             } else {

@@ -15,7 +15,7 @@ impl Lexer<'_> {
         if p < self.no_attribute_before {
             return None;
         }
-        let open = self.s[p] == b'(';
+        let open = self.at(p) == b'(';
         let name = p + usize::from(open);
         if word_before(self.s, name) || self.alpha_width(name) == 0 {
             return None;
@@ -68,9 +68,9 @@ impl Lexer<'_> {
             if self.at(label) != b'"' {
                 break;
             }
-            let rest = &self.s[label + 1..];
+            let rest = self.s.get(label + 1..).unwrap_or_default();
             match memchr2(b'"', b'\r', rest) {
-                Some(k) if rest[k] == b'"' => {
+                Some(k) if rest.get(k) == Some(&b'"') => {
                     self.steps.spend(k);
                     labels_end = label + k + 2;
                 }
@@ -112,8 +112,11 @@ impl Lexer<'_> {
     fn labels(&mut self, p: usize, end: usize) {
         let mut q = p;
         while q < end {
-            let label_end = if self.s[q] == b'"' {
-                memchr(b'"', &self.s[q + 1..end]).map(|k| q + k + 2)
+            let label_end = if self.at(q) == b'"' {
+                self.s
+                    .get(q + 1..end)
+                    .and_then(|rest| memchr(b'"', rest))
+                    .map(|k| q + k + 2)
             } else if self.alpha_width(q) > 0 {
                 Some(self.name_end(q))
             } else {
@@ -159,7 +162,7 @@ impl Lexer<'_> {
         if self.at(open) != b'"' {
             return None;
         }
-        let mut rest = &self.s[open + 1..];
+        let mut rest = self.s.get(open + 1..).unwrap_or_default();
         while let Some(k) = memrchr(b'"', rest) {
             let close = open + 1 + k;
             let eq = self.skip_space(close + 1);
@@ -175,7 +178,7 @@ impl Lexer<'_> {
                 self.tok_at(eq, eq + 1, &[S::Operator]);
                 return Some(self.skip_space(eq + 1));
             }
-            rest = &rest[..k];
+            rest = rest.get(..k).unwrap_or_default();
         }
         self.steps.spend(self.s.len() - open);
         None

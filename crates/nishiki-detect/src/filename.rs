@@ -415,8 +415,8 @@ fn match_path_suffix(path: &str) -> Option<&'static str> {
     for (dst, &b) in buf.iter_mut().zip(parent.as_bytes()) {
         *dst = b.to_ascii_lowercase();
     }
-    buf[plen] = b'/';
-    for (dst, &b) in buf[plen + 1..].iter_mut().zip(file.as_bytes()) {
+    *buf.get_mut(plen)? = b'/';
+    for (dst, &b) in buf.get_mut(plen + 1..)?.iter_mut().zip(file.as_bytes()) {
         *dst = b.to_ascii_lowercase();
     }
     let key = str::from_utf8(buf.get(..plen + 1 + file.len())?).ok()?;

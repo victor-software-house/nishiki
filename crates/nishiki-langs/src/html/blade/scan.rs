@@ -35,7 +35,7 @@ pub(in crate::html) fn at(s: &[u8], p: usize) -> Option<(Blade, usize)> {
 
 /// Patterns 1 to 4 at a `{`.
 fn echo(s: &[u8], p: usize) -> Option<(Blade, usize)> {
-    let rest = &s[p..];
+    let rest = s.get(p..).unwrap_or_default();
     let before = p.checked_sub(1).and_then(|at| s.get(at)).copied();
     if rest.starts_with(b"{{--") {
         return Some((Blade::Comment, p + 4));
@@ -56,7 +56,8 @@ fn echo(s: &[u8], p: usize) -> Option<(Blade, usize)> {
 fn attribute(s: &[u8], p: usize) -> Option<(Blade, usize)> {
     let name = p + 1;
     let eq = name
-        + s[name..]
+        + s.get(name..)
+            .unwrap_or_default()
             .iter()
             .take_while(|&&b| b == b'-' || b.is_ascii_lowercase())
             .count();
@@ -101,7 +102,7 @@ fn blanks_end_any(s: &[u8], mut p: usize) -> usize {
     loop {
         let n = match s.get(p) {
             Some(&b) if b < 0x80 => usize::from(classes::is_ascii_space(b)),
-            Some(_) => space::len(&s[p..]),
+            Some(_) => space::len(s.get(p..).unwrap_or_default()),
             None => 0,
         };
         if n == 0 {

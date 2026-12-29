@@ -26,18 +26,36 @@ use crate::rules::Chars;
 /// So its cost follows where the set sits in the binary, and another
 /// language's tables can move that place.
 /// A table lookup costs one load wherever the table is placed.
-#[expect(
-    clippy::as_conversions,
-    reason = "`usize::from` is not `const`, and a byte always fits"
-)]
-const fn table(bytes: &[u8]) -> [bool; 256] {
-    let mut table = [false; 256];
-    let mut i = 0;
-    while i < bytes.len() {
-        table[bytes[i] as usize] = true;
-        i += 1;
+/// A 256-byte membership set, tested without indexing.
+#[derive(Clone, Copy)]
+pub(super) struct ByteSet {
+    lo: u128,
+    hi: u128,
+}
+
+impl ByteSet {
+    pub(super) const fn contains(self, b: u8) -> bool {
+        if b < 128 {
+            (self.lo & (1_u128 << b)) != 0
+        } else {
+            (self.hi & (1_u128 << (b - 128))) != 0
+        }
     }
-    table
+}
+
+const fn table(bytes: &[u8]) -> ByteSet {
+    let mut lo = 0_u128;
+    let mut hi = 0_u128;
+    let mut rest = bytes;
+    while let Some((&b, tail)) = rest.split_first() {
+        if b < 128 {
+            lo |= 1_u128 << b;
+        } else {
+            hi |= 1_u128 << (b - 128);
+        }
+        rest = tail;
+    }
+    ByteSet { lo, hi }
 }
 
 /// The words of `Constants`.

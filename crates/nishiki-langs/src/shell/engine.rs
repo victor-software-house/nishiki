@@ -310,7 +310,7 @@ impl<'a> Lexer<'a> {
                 top.content = self.arena.frame(top.state).stack;
             }
             let low = self.low.min(self.frames.len());
-            for frame in &mut self.frames[low..] {
+            for frame in self.frames.get_mut(low..).unwrap_or_default() {
                 (frame.enter, frame.anchor) = (None, None);
             }
         }

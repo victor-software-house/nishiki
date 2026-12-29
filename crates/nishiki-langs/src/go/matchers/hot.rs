@@ -83,11 +83,8 @@ impl Lexer<'_> {
         if matches!(self.at(start), b']' | b'[') {
             return None;
         }
-        let bytes = self.s;
-        let lim = bytes.len();
         let mut end = start;
-        while end < lim {
-            let b = bytes[end];
+        while let Some(&b) = self.s.get(end) {
             if b < 0x80 {
                 if !ascii_control_char(b) {
                     break;
@@ -190,20 +187,25 @@ impl Lexer<'_> {
     /// A search from inside a run ends where the run does.
     fn run_of(&self, slot: usize, p: usize, class: impl Fn(&Self, usize) -> bool) -> usize {
         self.sync_runs();
-        let (from, to) = self.x.runs[slot].get();
-        if from <= p && p < to {
-            self.spend(1);
-            return to;
+        if let Some(cell) = self.x.runs.get(slot) {
+            let (from, to) = cell.get();
+            if from <= p && p < to {
+                self.spend(1);
+                return to;
+            }
         }
-        let bytes = self.s;
-        let lim = bytes.len();
         let mut i = p;
-        while i < lim && class(self, i) {
-            i = if bytes[i] < 0x80 { i + 1 } else { self.char_end(i) };
+        while let Some(&b) = self.s.get(i) {
+            if !class(self, i) {
+                break;
+            }
+            i = if b < 0x80 { i + 1 } else { self.char_end(i) };
         }
         self.spend(i - p + 1);
-        if i > p {
-            self.x.runs[slot].set((p, i));
+        if i > p
+            && let Some(cell) = self.x.runs.get(slot)
+        {
+            cell.set((p, i));
         }
         i
     }
@@ -219,10 +221,12 @@ impl Lexer<'_> {
         class: impl Fn(&Self, usize) -> bool + Copy,
     ) -> usize {
         self.sync_runs();
-        let (from, to) = self.x.runs[slot].get();
-        if from <= p && p < to {
-            self.spend(1);
-            return to;
+        if let Some(cell) = self.x.runs.get(slot) {
+            let (from, to) = cell.get();
+            if from <= p && p < to {
+                self.spend(1);
+                return to;
+            }
         }
         let mut end = self.run_of(item_slot, p, class);
         loop {
@@ -236,7 +240,9 @@ impl Lexer<'_> {
             }
             end = item_end;
         }
-        self.x.runs[slot].set((p, end));
+        if let Some(cell) = self.x.runs.get(slot) {
+            cell.set((p, end));
+        }
         end
     }
 

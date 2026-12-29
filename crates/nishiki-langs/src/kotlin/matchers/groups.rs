@@ -42,10 +42,10 @@ impl Lexer<'_> {
             let offset = rest.iter().position(|&b| matches!(b, b'<' | b'>'));
             self.spend(offset.unwrap_or(rest.len()) + 1);
             at += offset?;
-            if self.s[at] == b'<' {
+            if self.at(at) == b'<' {
                 depth += 1;
             } else {
-                if self.s[at - 1] == b'<' {
+                if self.at(at.saturating_sub(1)) == b'<' {
                     return None;
                 }
                 depth -= 1;
@@ -75,10 +75,10 @@ impl Lexer<'_> {
                 .position(|&b| matches!(b, b'(' | b'<' | b')' | b'>' | b'"' | b'\''));
             self.spend(offset.unwrap_or(rest.len()) + 1);
             at += offset?;
-            match self.s[at] {
+            match self.at(at) {
                 b'(' | b'<' => depth += 1,
                 b')' | b'>' => {
-                    if matches!(self.s[at - 1], b'(' | b'<') {
+                    if matches!(self.at(at.saturating_sub(1)), b'(' | b'<') {
                         return None;
                     }
                     depth -= 1;

@@ -33,17 +33,6 @@ pub(crate) enum Opener {
     ItalicUnderscore,
 }
 
-impl Opener {
-    const fn index(self) -> usize {
-        match self {
-            Self::BoldStar => 0,
-            Self::BoldUnderscore => 1,
-            Self::ItalicStar => 2,
-            Self::ItalicUnderscore => 3,
-        }
-    }
-}
-
 /// What one step of a look-ahead did.
 pub(crate) enum Step {
     /// It moved on to this position.
@@ -108,7 +97,13 @@ impl Stops {
             text: _,
             generation: _,
         } = self;
-        let memo = &mut memo[opener.index()];
+        let [bold_star, bold_under, italic_star, italic_under] = memo;
+        let memo = match opener {
+            Opener::BoldStar => bold_star,
+            Opener::BoldUnderscore => bold_under,
+            Opener::ItalicStar => italic_star,
+            Opener::ItalicUnderscore => italic_under,
+        };
         path.clear();
         let mut q = start;
         let found = loop {
@@ -129,7 +124,9 @@ impl Stops {
                 if memo.len() <= at {
                     memo.resize(at + 1, (0, 0));
                 }
-                memo[at] = (generation, stop);
+                if let Some(slot) = memo.get_mut(at) {
+                    *slot = (generation, stop);
+                }
             }
         }
         found

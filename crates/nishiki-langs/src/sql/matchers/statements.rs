@@ -6,52 +6,101 @@ use crate::sql::engine::{Hit, Lexer};
 use crate::sql::scope::S;
 use crate::sql::words::{FUNCTIONS, GLOBALS, KEYWORDS};
 
-/// First-letter index ranges into a sorted lowercase ASCII slice.
-#[expect(
-    clippy::as_conversions,
-    reason = "u8 subtraction to usize is lossless and usize::from is not const"
-)]
-const fn keyword_buckets() -> [(usize, usize); 26] {
-    let mut ranges = [(0, 0); 26];
+/// First-letter index range into [`KEYWORDS`] for `letter`.
+const fn kw_bucket(letter: u8) -> (usize, usize) {
+    let mut lo = 0;
+    let mut hi = 0;
     let mut i = 0;
-    while i < KEYWORDS.len() {
-        let b = KEYWORDS[i].as_bytes()[0];
-        if b.is_ascii_lowercase() {
-            let slot = (b - b'a') as usize;
-            if ranges[slot].1 == 0 {
-                ranges[slot].0 = i;
+    let mut rest = KEYWORDS;
+    while let Some((&word, tail)) = rest.split_first() {
+        if matches!(word.as_bytes().first(), Some(&b) if b == letter) {
+            if hi == 0 {
+                lo = i;
             }
-            ranges[slot].1 = i + 1;
+            hi = i + 1;
         }
         i += 1;
+        rest = tail;
     }
-    ranges
+    (lo, hi)
 }
 
-/// First-letter index ranges into [`FUNCTIONS`].
-#[expect(
-    clippy::as_conversions,
-    reason = "u8 subtraction to usize is lossless and usize::from is not const"
-)]
-const fn function_buckets() -> [(usize, usize); 26] {
-    let mut ranges = [(0, 0); 26];
+/// First-letter index range into [`FUNCTIONS`] for `letter`.
+const fn fn_bucket(letter: u8) -> (usize, usize) {
+    let mut lo = 0;
+    let mut hi = 0;
     let mut i = 0;
-    while i < FUNCTIONS.len() {
-        let b = FUNCTIONS[i].0.as_bytes()[0];
-        if b.is_ascii_lowercase() {
-            let slot = (b - b'a') as usize;
-            if ranges[slot].1 == 0 {
-                ranges[slot].0 = i;
+    let mut rest = FUNCTIONS;
+    while let Some((&(word, _), tail)) = rest.split_first() {
+        if matches!(word.as_bytes().first(), Some(&b) if b == letter) {
+            if hi == 0 {
+                lo = i;
             }
-            ranges[slot].1 = i + 1;
+            hi = i + 1;
         }
         i += 1;
+        rest = tail;
     }
-    ranges
+    (lo, hi)
 }
 
-const KW_BUCKETS: [(usize, usize); 26] = keyword_buckets();
-const FN_BUCKETS: [(usize, usize); 26] = function_buckets();
+const KW_BUCKETS: [(usize, usize); 26] = [
+    kw_bucket(b'a'),
+    kw_bucket(b'b'),
+    kw_bucket(b'c'),
+    kw_bucket(b'd'),
+    kw_bucket(b'e'),
+    kw_bucket(b'f'),
+    kw_bucket(b'g'),
+    kw_bucket(b'h'),
+    kw_bucket(b'i'),
+    kw_bucket(b'j'),
+    kw_bucket(b'k'),
+    kw_bucket(b'l'),
+    kw_bucket(b'm'),
+    kw_bucket(b'n'),
+    kw_bucket(b'o'),
+    kw_bucket(b'p'),
+    kw_bucket(b'q'),
+    kw_bucket(b'r'),
+    kw_bucket(b's'),
+    kw_bucket(b't'),
+    kw_bucket(b'u'),
+    kw_bucket(b'v'),
+    kw_bucket(b'w'),
+    kw_bucket(b'x'),
+    kw_bucket(b'y'),
+    kw_bucket(b'z'),
+];
+
+const FN_BUCKETS: [(usize, usize); 26] = [
+    fn_bucket(b'a'),
+    fn_bucket(b'b'),
+    fn_bucket(b'c'),
+    fn_bucket(b'd'),
+    fn_bucket(b'e'),
+    fn_bucket(b'f'),
+    fn_bucket(b'g'),
+    fn_bucket(b'h'),
+    fn_bucket(b'i'),
+    fn_bucket(b'j'),
+    fn_bucket(b'k'),
+    fn_bucket(b'l'),
+    fn_bucket(b'm'),
+    fn_bucket(b'n'),
+    fn_bucket(b'o'),
+    fn_bucket(b'p'),
+    fn_bucket(b'q'),
+    fn_bucket(b'r'),
+    fn_bucket(b's'),
+    fn_bucket(b't'),
+    fn_bucket(b'u'),
+    fn_bucket(b'v'),
+    fn_bucket(b'w'),
+    fn_bucket(b'x'),
+    fn_bucket(b'y'),
+    fn_bucket(b'z'),
+];
 
 #[inline]
 fn lookup_function(word: &[u8]) -> Option<S> {
@@ -59,12 +108,12 @@ fn lookup_function(word: &[u8]) -> Option<S> {
     if !first.is_ascii_lowercase() {
         return None;
     }
-    let (lo, hi) = FN_BUCKETS[usize::from(first - b'a')];
-    let bucket = &FUNCTIONS[lo..hi];
+    let &(lo, hi) = FN_BUCKETS.get(usize::from(first - b'a'))?;
+    let bucket = FUNCTIONS.get(lo..hi)?;
     let index = bucket
         .binary_search_by(|(name, _)| name.as_bytes().cmp(word))
         .ok()?;
-    Some(bucket[index].1)
+    bucket.get(index).map(|&(_, scope)| scope)
 }
 
 /// The white space after an object type.
@@ -157,7 +206,9 @@ impl Lexer<'_> {
                             return None;
                         }
                         let end = match quote {
-                            Some(q) if name_end < self.lim() && self.s[name_end] == q => {
+                            Some(q)
+                                if name_end < self.lim() && self.s.get(name_end) == Some(&q) =>
+                            {
                                 name_end + 1
                             }
                             Some(_) => return None,
@@ -263,7 +314,10 @@ impl Lexer<'_> {
     pub(super) fn function(&self, p: usize) -> Option<Hit> {
         let global = self.at(p) == b'@' && p < self.lim();
         let start = if global {
-            if (p > 0 && self.s[p - 1] == b'@') || self.at(p + 1) != b'@' || p + 1 >= self.lim() {
+            if (p > 0 && self.s.get(p - 1) == Some(&b'@'))
+                || self.at(p + 1) != b'@'
+                || p + 1 >= self.lim()
+            {
                 return None;
             }
             p + 2
@@ -359,11 +413,12 @@ impl Lexer<'_> {
         if !first.is_ascii_lowercase() {
             return None;
         }
-        let (lo, hi) = KW_BUCKETS[usize::from(first - b'a')];
-        if KEYWORDS[lo..hi]
-            .binary_search_by(|name| name.as_bytes().cmp(word))
-            .is_ok()
-        {
+        let &(lo, hi) = KW_BUCKETS.get(usize::from(first - b'a'))?;
+        if KEYWORDS.get(lo..hi).is_some_and(|bucket| {
+            bucket
+                .binary_search_by(|name| name.as_bytes().cmp(word))
+                .is_ok()
+        }) {
             return Some(Hit::new(p, self.create_group(word, end)));
         }
         if word == b"priority"
@@ -384,13 +439,16 @@ impl Lexer<'_> {
             return end;
         }
         let skip = |at: usize| -> Option<usize> {
-            (at < self.lim() && self.s[at] == b'\\').then_some(())?;
-            let mut i = at + 1;
-            let from = i;
-            while i < self.lim() && self.s[i].eq_ignore_ascii_case(&b's') {
-                i += 1;
-            }
-            (i > from).then_some(i)
+            (at < self.lim() && self.s.get(at) == Some(&b'\\')).then_some(())?;
+            let from = at + 1;
+            let count = self
+                .s
+                .get(from..self.lim())
+                .unwrap_or_default()
+                .iter()
+                .take_while(|b| b.eq_ignore_ascii_case(&b's'))
+                .count();
+            (count > 0).then_some(from + count)
         };
         skip(end)
             .and_then(|at| self.lit(at, "or"))

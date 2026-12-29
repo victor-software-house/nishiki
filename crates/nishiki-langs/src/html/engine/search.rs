@@ -53,7 +53,7 @@ impl Lexer<'_> {
         if searched <= from && found.is_none_or(|at| at >= from) && searched != usize::MAX {
             return found;
         }
-        let text = &self.s[..self.lim];
+        let text = self.s.get(..self.lim).unwrap_or(self.s);
         let mut found = (from == 0 && erb::at(text, 0).is_some()).then_some(0);
         let mut at = from;
         while found.is_none() {
@@ -73,7 +73,8 @@ impl Lexer<'_> {
 
     /// The match of ERB's injection at `at`, which [`Lexer::find_erb`] found.
     pub(super) fn erb_hit(&self, at: usize) -> Option<Hit> {
-        erb::at(&self.s[..self.lim], at).map(|(erb, end)| Hit::new(Pattern::Erb(erb), at, end))
+        erb::at(self.s.get(..self.lim).unwrap_or(self.s), at)
+            .map(|(erb, end)| Hit::new(Pattern::Erb(erb), at, end))
     }
 
     /// The first place at or after the position where Blade's injection
@@ -92,7 +93,7 @@ impl Lexer<'_> {
         if searched <= from && found.is_none_or(|at| at >= from) && searched != usize::MAX {
             return found;
         }
-        let found = blade::find(&self.s[..self.lim], from);
+        let found = blade::find(self.s.get(..self.lim).unwrap_or(self.s), from);
         self.spend(found.unwrap_or(self.lim).saturating_sub(from) / 16);
         self.next_erb.set((from, found));
         found
@@ -102,7 +103,7 @@ impl Lexer<'_> {
     /// found, or of Blade's own rules at a heredoc's root.
     #[inline(never)]
     fn blade_hit(&self, at: usize) -> Option<Hit> {
-        let text = &self.s[..self.lim];
+        let text = self.s.get(..self.lim).unwrap_or(self.s);
         let found = if self.blade_heredoc_root() {
             blade::rules_at(text, at)
         } else {
@@ -115,10 +116,12 @@ impl Lexer<'_> {
     /// ([`state::ROOT_BLADE_HEREDOC`]).
     pub(in crate::html) fn blade_heredoc_root(&self) -> bool {
         self.frames.len() == 1
-            && matches!(
-                self.frames[0].carried,
-                state::ROOT_BLADE_HEREDOC | state::ROOT_BLADE_HEREDOC_SEALED
-            )
+            && self.frames.first().is_some_and(|root| {
+                matches!(
+                    root.carried,
+                    state::ROOT_BLADE_HEREDOC | state::ROOT_BLADE_HEREDOC_SEALED
+                )
+            })
     }
 
     /// Where Blade's own rules match next at a heredoc's root, where the
@@ -137,7 +140,7 @@ impl Lexer<'_> {
         if searched <= from && found.is_none_or(|at| at >= from) && searched != usize::MAX {
             return found;
         }
-        let found = blade::find_rules(&self.s[..self.lim], from);
+        let found = blade::find_rules(self.s.get(..self.lim).unwrap_or(self.s), from);
         self.spend(found.unwrap_or(self.lim).saturating_sub(from) / 16);
         self.next_lt.set((from, found));
         found

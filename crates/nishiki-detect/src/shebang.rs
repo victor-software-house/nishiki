@@ -168,15 +168,18 @@ fn resolve_interpreter(raw: &str) -> Option<&'static str> {
 fn strip_version_suffix(name: &str) -> &str {
     let bytes = name.as_bytes();
     let mut end = bytes.len();
-    while end > 0 {
-        let b = bytes[end - 1];
+    while let Some(&b) = end.checked_sub(1).and_then(|idx| bytes.get(idx)) {
         if b.is_ascii_digit() || b == b'.' {
             end -= 1;
         } else {
             break;
         }
     }
-    while end > 0 && (bytes[end - 1] == b'-' || bytes[end - 1] == b'_') {
+    while end
+        .checked_sub(1)
+        .and_then(|idx| bytes.get(idx))
+        .is_some_and(|&b| b == b'-' || b == b'_')
+    {
         end -= 1;
     }
     name.get(..end).unwrap_or(name)

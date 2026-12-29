@@ -11,6 +11,29 @@ pub(crate) use nishiki_core::__internal::scope::{base, slot};
 #[cfg(any(feature = "_rule-engine", feature = "lang-shell"))]
 pub(crate) use nishiki_core::scopes;
 
+macro_rules! slot_tables {
+    ($lookup:ident; $($hi:expr),* $(,)?) => {
+        [$(
+            $lookup($hi),
+            $lookup($hi + 1),
+            $lookup($hi + 2),
+            $lookup($hi + 3),
+            $lookup($hi + 4),
+            $lookup($hi + 5),
+            $lookup($hi + 6),
+            $lookup($hi + 7),
+            $lookup($hi + 8),
+            $lookup($hi + 9),
+            $lookup($hi + 10),
+            $lookup($hi + 11),
+            $lookup($hi + 12),
+            $lookup($hi + 13),
+            $lookup($hi + 14),
+            $lookup($hi + 15),
+        )*]
+    };
+}
+
 macro_rules! tables {
     ($($(#[cfg($($cfg:tt)*)])* $base:ident = $module:ident;)*) => {
         $(
@@ -19,19 +42,22 @@ macro_rules! tables {
             pub(crate) const $base: u32 = base(crate::tag::$base);
         )*
 
-        /// Every compiled language's scope names, by slot.
-        pub const TABLES: [&[&str]; SLOTS] = {
-            let tables: [&[&str]; SLOTS] = [&[]; SLOTS];
+        const fn table_for_slot(target: usize) -> &'static [&'static str] {
+            let _ = target;
             $(
                 $(#[cfg($($cfg)*)])*
-                let tables = {
-                    let mut tables = tables;
-                    tables[slot(crate::tag::$base)] = crate::$module::NAMES;
-                    tables
-                };
+                if slot(crate::tag::$base) == target {
+                    return crate::$module::NAMES;
+                }
             )*
-            tables
-        };
+            &[]
+        }
+
+        /// Every compiled language's scope names, by slot.
+        pub const TABLES: [&[&str]; SLOTS] = slot_tables!(
+            table_for_slot;
+            0, 16, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240,
+        );
     };
 }
 
@@ -174,13 +200,10 @@ tables! {
 }
 
 const _: () = {
-    let mut i = 0;
-    while i < SLOTS {
-        assert!(
-            TABLES[i].len() < TABLE_SPAN,
-            "a scope table outgrew its slot"
-        );
-        i += 1;
+    let mut rest: &[&[&str]] = &TABLES;
+    while let [table, tail @ ..] = rest {
+        assert!(table.len() < TABLE_SPAN, "a scope table outgrew its slot");
+        rest = tail;
     }
 };
 

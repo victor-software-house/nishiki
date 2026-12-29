@@ -73,10 +73,10 @@ where
         let word = |at: usize| {
             let start = at
                 .checked_sub(1)
-                .map_or(0, |before| usize::from(words::WORD_ENDS[before]));
-            words::WORD_BYTES
-                .get(start..usize::from(words::WORD_ENDS[at]))
-                .unwrap_or_default()
+                .and_then(|before| words::WORD_ENDS.get(before).copied())
+                .map_or(0, usize::from);
+            let end = words::WORD_ENDS.get(at).copied().map_or(0, usize::from);
+            words::WORD_BYTES.get(start..end).unwrap_or_default()
         };
         let (mut low, mut high) = (0, words::WORD_ENDS.len());
         while low < high {
@@ -84,7 +84,7 @@ where
             match word(mid).cmp(text) {
                 Ordering::Less => low = mid + 1,
                 Ordering::Greater => high = mid,
-                Ordering::Equal => return words::WORD_LISTS[mid],
+                Ordering::Equal => return words::WORD_LISTS.get(mid).copied().unwrap_or(0),
             }
         }
         0

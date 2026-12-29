@@ -72,7 +72,7 @@ pub(super) fn capture_scopes(
         .iter()
         .filter_map(|capture| {
             let group = u8::try_from(capture.index?).ok()?;
-            let scopes = scope_parts(&grammar.rules[capture.rule].name, sub);
+            let scopes = scope_parts(&grammar.rules.get(capture.rule)?.name, sub);
             (!scopes.is_empty()).then_some((group, scopes))
         })
         .collect();
@@ -138,8 +138,8 @@ pub(super) fn one_backref(end: &str) -> bool {
     let bytes = end.as_bytes();
     let mut groups = Vec::new();
     let mut index = 0;
-    while index < bytes.len() {
-        if bytes[index] != b'\\' {
+    while let Some(&byte) = bytes.get(index) {
+        if byte != b'\\' {
             index += 1;
             continue;
         }
@@ -185,7 +185,8 @@ pub(super) fn entry(repository: &[(Text, RuleId)], key: &str) -> Option<RuleId> 
     repository
         .binary_search_by(|(name, _)| name.as_ref().cmp(key))
         .ok()
-        .map(|found| repository[found].1)
+        .and_then(|found| repository.get(found))
+        .map(|&(_, rule)| rule)
 }
 
 /// A repository key in Pascal case: `string-quoted` gives `StringQuoted`.
@@ -214,7 +215,9 @@ pub(super) fn pascal(key: &str, spellings: &[(&str, &str)]) -> String {
 /// Two capture lists with equal text become one rule, as the scripts compare
 /// them by their JSON.
 pub(super) fn shape(grammar: &UnlinkedGrammar, rule: RuleId, out: &mut String) {
-    let object = &grammar.rules[rule];
+    let Some(object) = grammar.rules.get(rule) else {
+        return;
+    };
     let _ = write!(
         out,
         "({:?} {:?} {:?} {:?} {:?} {:?} {:?} {} {}",

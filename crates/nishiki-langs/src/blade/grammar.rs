@@ -3412,7 +3412,10 @@ impl Pattern {
             super::words::Table::Constants => &CONSTANTS_LISTS,
             super::words::Table::Classes => &CLASSES_LISTS,
         };
-        lists[usize::from(list)]
+        lists
+            .get(usize::from(list))
+            .copied()
+            .unwrap_or(Self::SupportHeadAt0)
     }
 }
 
@@ -4269,6 +4272,115 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    #[expect(clippy::too_many_lines, reason = "a generated table")]
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::Root => &table[0],
+            Self::CommentsAt0 => &table[1],
+            Self::PhpDocAt3 => &table[2],
+            Self::PhpDocTypesArrayMultiple => &table[3],
+            Self::Nested0 => &table[4],
+            Self::Nested1 => &table[5],
+            Self::ClassNameAt0 => &table[6],
+            Self::Namespace => &table[7],
+            Self::ClassNameAt2 => &table[8],
+            Self::CommentsAt1 => &table[9],
+            Self::CommentsAt2 => &table[10],
+            Self::CommentsAt2At0 => &table[11],
+            Self::CommentsAt3 => &table[12],
+            Self::CommentsAt3At0 => &table[13],
+            Self::Nested2 => &table[14],
+            Self::LanguageAt1 => &table[15],
+            Self::LanguageAt2 => &table[16],
+            Self::Nested3 => &table[17],
+            Self::LanguageAt4 => &table[18],
+            Self::LanguageAt4At2 => &table[19],
+            Self::LanguageAt6 => &table[20],
+            Self::LanguageAt6At1 => &table[21],
+            Self::Nested4 => &table[22],
+            Self::ScopeResolutionAt1 => &table[23],
+            Self::LanguageAt7 => &table[24],
+            Self::LanguageAt7At1 => &table[25],
+            Self::LanguageAt7At1At0 => &table[26],
+            Self::LanguageAt7At2 => &table[27],
+            Self::LanguageAt7At2At1 => &table[28],
+            Self::LanguageAt7At3 => &table[29],
+            Self::SwitchStatementAt1 => &table[30],
+            Self::SwitchStatementAt1At0 => &table[31],
+            Self::LanguageAt10 => &table[32],
+            Self::LanguageAt11 => &table[33],
+            Self::Nested5 => &table[34],
+            Self::LanguageAt13 => &table[35],
+            Self::LanguageAt13At0 => &table[36],
+            Self::FunctionParametersAt2 => &table[37],
+            Self::RegexDoubleQuoted => &table[38],
+            Self::InterpolationAt4 => &table[39],
+            Self::Nested6 => &table[40],
+            Self::LanguageAt14 => &table[41],
+            Self::Nested7 => &table[42],
+            Self::SqlStringDoubleQuoted => &table[43],
+            Self::SqlStringDoubleQuotedAt5 => &table[44],
+            Self::SqlStringDoubleQuotedAt6 => &table[45],
+            Self::StringDoubleQuoted => &table[46],
+            Self::RegexSingleQuoted => &table[47],
+            Self::RegexSingleQuotedAt2 => &table[48],
+            Self::SqlStringSingleQuoted => &table[49],
+            Self::StringSingleQuoted => &table[50],
+            Self::StringBacktick => &table[51],
+            Self::VariablesAt4 => &table[52],
+            Self::LanguageAt20 => &table[53],
+            Self::ObjectAt0 => &table[54],
+            Self::ObjectAt1 => &table[55],
+            Self::HeredocAt0 => &table[56],
+            Self::HeredocInteriorAt0 => &table[57],
+            Self::HeredocInteriorAt1 => &table[58],
+            Self::HeredocInteriorAt2 => &table[59],
+            Self::HeredocInteriorAt3 => &table[60],
+            Self::HeredocInteriorAt4Javascript => &table[61],
+            Self::HeredocInteriorAt4Js => &table[62],
+            Self::HeredocInteriorAt5 => &table[63],
+            Self::HeredocInteriorAt6 => &table[64],
+            Self::HeredocInteriorAt7 => &table[65],
+            Self::HeredocInteriorAt7At3 => &table[66],
+            Self::HeredocInteriorAt7At5 => &table[67],
+            Self::HeredocInteriorAt8 => &table[68],
+            Self::HeredocAt1 => &table[69],
+            Self::NowdocInteriorAt0 => &table[70],
+            Self::NowdocInteriorAt1 => &table[71],
+            Self::NowdocInteriorAt2 => &table[72],
+            Self::NowdocInteriorAt3 => &table[73],
+            Self::NowdocInteriorAt4Javascript => &table[74],
+            Self::NowdocInteriorAt4Js => &table[75],
+            Self::NowdocInteriorAt5 => &table[76],
+            Self::NowdocInteriorAt6 => &table[77],
+            Self::NowdocInteriorAt7 => &table[78],
+            Self::NowdocInteriorAt8 => &table[79],
+            Self::Nested8 => &table[80],
+            Self::FunctionCallAt0 => &table[81],
+            Self::Nested9 => &table[82],
+            Self::Nested10 => &table[83],
+            Self::SupportAt1 => &table[84],
+            Self::FunctionCallAt1 => &table[85],
+            Self::LanguageAt42 => &table[86],
+            Self::Instantiation => &table[87],
+            Self::LanguageAt47 => &table[88],
+            Self::LanguageAt48 => &table[89],
+            Self::LanguageAt49 => &table[90],
+            Self::ParameterDefaultTypesAt7 => &table[91],
+            Self::ParameterDefaultTypesAt9 => &table[92],
+            Self::Nested11 => &table[93],
+            Self::FunctionParametersAt4 => &table[94],
+            Self::FunctionParametersAt4At0 => &table[95],
+            Self::FunctionParametersAt6 => &table[96],
+            Self::RegexDoubleQuotedAt3 => &table[97],
+            Self::LanguageAt13At1 => &table[98],
+            Self::SwitchStatementAt1At1 => &table[99],
+            Self::Nested12 => &table[100],
+            Self::UseInnerAt1 => &table[101],
+        }
+    }
 }
 
 impl rules::Tabled for Blade {
@@ -4284,11 +4396,7 @@ impl rules::Tabled for Blade {
 
         static TABLES: [OnceLock<rules::Tables<Blade>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

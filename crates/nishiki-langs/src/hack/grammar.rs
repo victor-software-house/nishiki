@@ -2846,7 +2846,10 @@ impl Pattern {
             super::words::Table::Constants => &CONSTANTS_LISTS,
             super::words::Table::Classes => &CLASSES_LISTS,
         };
-        lists[usize::from(list)]
+        lists
+            .get(usize::from(list))
+            .copied()
+            .unwrap_or(Self::SupportAt0)
     }
 }
 
@@ -3698,6 +3701,94 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::Root => &table[0],
+            Self::CommentsAt0 => &table[1],
+            Self::CommentsAt1 => &table[2],
+            Self::CommentsAt2 => &table[3],
+            Self::CommentsAt2At0 => &table[4],
+            Self::LanguageAt1 => &table[5],
+            Self::Attributes => &table[6],
+            Self::AttributesAt2 => &table[7],
+            Self::Xhp => &table[8],
+            Self::XhpTagElementName => &table[9],
+            Self::XhpTagTermination => &table[10],
+            Self::XhpEvaluatedCode => &table[11],
+            Self::Interface => &table[12],
+            Self::Generics => &table[13],
+            Self::TypeAnnotationAt0 => &table[14],
+            Self::TypeAnnotationAt2 => &table[15],
+            Self::TypeAnnotationAt3 => &table[16],
+            Self::ClassNameAt0 => &table[17],
+            Self::Namespace => &table[18],
+            Self::ClassNameAt2 => &table[19],
+            Self::RegexDoubleQuoted => &table[20],
+            Self::RegexDoubleQuotedAt3 => &table[21],
+            Self::SqlStringDoubleQuoted => &table[22],
+            Self::SqlStringDoubleQuotedAt6 => &table[23],
+            Self::SqlStringDoubleQuotedAt7 => &table[24],
+            Self::StringDoubleQuoted => &table[25],
+            Self::RegexSingleQuoted => &table[26],
+            Self::RegexSingleQuotedAt3 => &table[27],
+            Self::SqlStringSingleQuoted => &table[28],
+            Self::StringSingleQuoted => &table[29],
+            Self::ConstantsAt0 => &table[30],
+            Self::ConstantsAt1 => &table[31],
+            Self::LanguageAt4 => &table[32],
+            Self::LanguageAt5 => &table[33],
+            Self::LanguageAt6 => &table[34],
+            Self::LanguageAt7 => &table[35],
+            Self::Implements => &table[36],
+            Self::ImplementsAt1 => &table[37],
+            Self::ImplementsAt1At0 => &table[38],
+            Self::LanguageAt8 => &table[39],
+            Self::LanguageAt9 => &table[40],
+            Self::LanguageAt10 => &table[41],
+            Self::LanguageAt11 => &table[42],
+            Self::LanguageAt11At1 => &table[43],
+            Self::LanguageAt11At1At1 => &table[44],
+            Self::Nested0 => &table[45],
+            Self::LanguageAt12 => &table[46],
+            Self::LanguageAt12At3 => &table[47],
+            Self::LanguageAt14 => &table[48],
+            Self::LanguageAt15 => &table[49],
+            Self::Nested1 => &table[50],
+            Self::LanguageAt17 => &table[51],
+            Self::LanguageAt18 => &table[52],
+            Self::LanguageAt18At0 => &table[53],
+            Self::FunctionArgumentsAt3 => &table[54],
+            Self::FunctionArgumentsAt3At0 => &table[55],
+            Self::FunctionArgumentsAt3At0At0 => &table[56],
+            Self::Nested2 => &table[57],
+            Self::LanguageAt19 => &table[58],
+            Self::LanguageAt19At1 => &table[59],
+            Self::LanguageAt19At2 => &table[60],
+            Self::FunctionReturnType => &table[61],
+            Self::WhereClause => &table[62],
+            Self::LanguageAt21 => &table[63],
+            Self::VariablesAt3 => &table[64],
+            Self::LanguageAt25 => &table[65],
+            Self::ObjectAt0 => &table[66],
+            Self::HeredocAt0 => &table[67],
+            Self::HeredocAt1 => &table[68],
+            Self::LanguageAt42 => &table[69],
+            Self::FunctionCallAt0 => &table[70],
+            Self::UserFunctionCall => &table[71],
+            Self::FunctionCallAt2 => &table[72],
+            Self::Instantiation => &table[73],
+            Self::LanguageAt48 => &table[74],
+            Self::LiteralCollections => &table[75],
+            Self::LanguageAt50 => &table[76],
+            Self::LanguageAt18At1 => &table[77],
+            Self::XhpHtmlComments => &table[78],
+            Self::XhpStringDoubleQuoted => &table[79],
+            Self::XhpStringSingleQuoted => &table[80],
+            Self::Document => &table[81],
+        }
+    }
 }
 
 impl rules::Tabled for Hack {
@@ -3713,11 +3804,7 @@ impl rules::Tabled for Hack {
 
         static TABLES: [OnceLock<rules::Tables<Hack>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

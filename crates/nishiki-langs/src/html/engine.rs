@@ -240,7 +240,7 @@ impl<'a> Lexer<'a> {
     /// or 0 where no character stands.
     pub(super) fn at(&self, i: usize) -> u8 {
         match i.cmp(&self.lim) {
-            Ordering::Less => self.s[i],
+            Ordering::Less => self.s.get(i).copied().unwrap_or(0),
             Ordering::Equal if self.lf => b'\n',
             Ordering::Equal | Ordering::Greater => 0,
         }

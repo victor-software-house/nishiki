@@ -4765,6 +4765,120 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    #[expect(clippy::too_many_lines, reason = "a generated table")]
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::ImportAt0 => &table[0],
+            Self::CommentsAt0 => &table[1],
+            Self::CommentsBase => &table[2],
+            Self::Backticks => &table[3],
+            Self::RegexpSingleThreeLine => &table[4],
+            Self::SingleThreeRegexpCharacterSetAt1 => &table[5],
+            Self::SingleThreeRegexpComments => &table[6],
+            Self::SingleThreeRegexpNamedGroup => &table[7],
+            Self::SingleThreeRegexpLookahead => &table[8],
+            Self::SingleThreeRegexpLookaheadNegative => &table[9],
+            Self::SingleThreeRegexpLookbehind => &table[10],
+            Self::SingleThreeRegexpLookbehindNegative => &table[11],
+            Self::SingleThreeRegexpConditional => &table[12],
+            Self::SingleThreeRegexpParenthesesNonCapturing => &table[13],
+            Self::SingleThreeRegexpParentheses => &table[14],
+            Self::CommentsStringSingleThree => &table[15],
+            Self::RegexpDoubleThreeLine => &table[16],
+            Self::DoubleThreeRegexpCharacterSetAt1 => &table[17],
+            Self::DoubleThreeRegexpComments => &table[18],
+            Self::DoubleThreeRegexpNamedGroup => &table[19],
+            Self::DoubleThreeRegexpLookahead => &table[20],
+            Self::DoubleThreeRegexpLookaheadNegative => &table[21],
+            Self::DoubleThreeRegexpLookbehind => &table[22],
+            Self::DoubleThreeRegexpLookbehindNegative => &table[23],
+            Self::DoubleThreeRegexpConditional => &table[24],
+            Self::DoubleThreeRegexpParenthesesNonCapturing => &table[25],
+            Self::DoubleThreeRegexpParentheses => &table[26],
+            Self::CommentsStringDoubleThree => &table[27],
+            Self::RegexpSingleOneLine => &table[28],
+            Self::SingleOneRegexpCharacterSetAt1 => &table[29],
+            Self::SingleOneRegexpComments => &table[30],
+            Self::SingleOneRegexpNamedGroup => &table[31],
+            Self::SingleOneRegexpLookahead => &table[32],
+            Self::SingleOneRegexpLookaheadNegative => &table[33],
+            Self::SingleOneRegexpLookbehind => &table[34],
+            Self::SingleOneRegexpLookbehindNegative => &table[35],
+            Self::SingleOneRegexpConditional => &table[36],
+            Self::SingleOneRegexpParenthesesNonCapturing => &table[37],
+            Self::SingleOneRegexpParentheses => &table[38],
+            Self::RegexpDoubleOneLine => &table[39],
+            Self::DoubleOneRegexpCharacterSetAt1 => &table[40],
+            Self::DoubleOneRegexpComments => &table[41],
+            Self::DoubleOneRegexpNamedGroup => &table[42],
+            Self::DoubleOneRegexpLookahead => &table[43],
+            Self::DoubleOneRegexpLookaheadNegative => &table[44],
+            Self::DoubleOneRegexpLookbehind => &table[45],
+            Self::DoubleOneRegexpLookbehindNegative => &table[46],
+            Self::DoubleOneRegexpConditional => &table[47],
+            Self::DoubleOneRegexpParenthesesNonCapturing => &table[48],
+            Self::DoubleOneRegexpParentheses => &table[49],
+            Self::StringQuotedMultiLine => &table[50],
+            Self::StringMultiBadBrace1FormattingUnicode => &table[51],
+            Self::StringMultiBadBrace2FormattingUnicode => &table[52],
+            Self::StringQuotedSingleLine => &table[53],
+            Self::StringSingleBadBrace1FormattingUnicode => &table[54],
+            Self::StringSingleBadBrace2FormattingUnicode => &table[55],
+            Self::StringBinQuotedMultiLine => &table[56],
+            Self::StringBinQuotedSingleLine => &table[57],
+            Self::StringRawQuotedMultiLine => &table[58],
+            Self::StringMultiBadBrace1FormattingRaw => &table[59],
+            Self::StringMultiBadBrace2FormattingRaw => &table[60],
+            Self::StringRawQuotedSingleLine => &table[61],
+            Self::StringSingleBadBrace1FormattingRaw => &table[62],
+            Self::StringSingleBadBrace2FormattingRaw => &table[63],
+            Self::StringRawBinQuotedMultiLine => &table[64],
+            Self::StringRawBinQuotedSingleLine => &table[65],
+            Self::FstringFnormQuotedMultiLine => &table[66],
+            Self::FstringMultiBrace => &table[67],
+            Self::FstringTerminatorMultiTail => &table[68],
+            Self::FstringFnormQuotedSingleLine => &table[69],
+            Self::FstringIllegalSingleBrace => &table[70],
+            Self::FstringTerminatorSingleTail => &table[71],
+            Self::FstringSingleBrace => &table[72],
+            Self::FstringNormfQuotedMultiLine => &table[73],
+            Self::FstringNormfQuotedSingleLine => &table[74],
+            Self::FstringRawQuotedMultiLine => &table[75],
+            Self::FstringRawQuotedSingleLine => &table[76],
+            Self::LambdaAt2 => &table[77],
+            Self::LambdaParameterWithDefault => &table[78],
+            Self::Generator => &table[79],
+            Self::CurlyBraces => &table[80],
+            Self::ItemAccessAt0 => &table[81],
+            Self::ItemIndex => &table[82],
+            Self::List => &table[83],
+            Self::OddFunctionCall => &table[84],
+            Self::FunctionArguments => &table[85],
+            Self::RoundBraces => &table[86],
+            Self::FunctionCall => &table[87],
+            Self::LineContinuationAt1 => &table[88],
+            Self::MemberAccess => &table[89],
+            Self::ImportAt1 => &table[90],
+            Self::ClassDeclarationAt0 => &table[91],
+            Self::ClassInheritance => &table[92],
+            Self::CallWrapperInheritance => &table[93],
+            Self::MemberAccessClass => &table[94],
+            Self::FunctionDeclaration => &table[95],
+            Self::Parameters => &table[96],
+            Self::LooseDefault => &table[97],
+            Self::AnnotatedParameter => &table[98],
+            Self::ReturnAnnotation => &table[99],
+            Self::Decorator => &table[100],
+            Self::DocstringStatement => &table[101],
+            Self::DocstringAt0 => &table[102],
+            Self::DocstringAt1 => &table[103],
+            Self::DocstringAt2 => &table[104],
+            Self::DocstringAt3 => &table[105],
+            Self::Root => &table[106],
+        }
+    }
 }
 
 impl rules::Tabled for Python {
@@ -4780,11 +4894,7 @@ impl rules::Tabled for Python {
 
         static TABLES: [OnceLock<rules::Tables<Python>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

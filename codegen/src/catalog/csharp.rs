@@ -19,8 +19,8 @@ use crate::emit::simple::{
 };
 use crate::emit::template::{close_block, push_field, write_indented};
 use crate::emit::{
-    After, OneBlank, build_arms, write_groups_assert_const, write_match_method, write_rule_codes,
-    write_while_pattern,
+    After, OneBlank, build_arms, ordered_rule_ids, write_groups_assert_const, write_match_method,
+    write_rule_codes, write_while_pattern,
 };
 use crate::error::Error;
 use crate::format::{DocCharset, scope_ident_parts, short_doc};
@@ -420,5 +420,7 @@ fn write_starts_and_footer(out: &mut String, tables: &Tables) -> Result<(), Erro
     write_simple_starts(out, tables, BackrefStart::Quote, OneBlank::Omitted)?;
     let max_group = max_capture_group(tables, CaptureScan::WithNested);
     write_groups_assert_const(out, max_group + 1, "CSharp", After::BlankLine)?;
-    write_rule_codes(out, "CSharp", "CSHARP")
+    let order = root_first_order(tables);
+    let rule_ids = ordered_rule_ids(tables, &order);
+    write_rule_codes(out, "CSharp", "CSHARP", &rule_ids)
 }

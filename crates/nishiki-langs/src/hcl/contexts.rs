@@ -22,7 +22,7 @@ impl Lexer<'_> {
         }
         let end = self.word_end(p);
         if tail == Tail::ForIf {
-            let word = &self.s[p..end];
+            let word = self.s.get(p..end).unwrap_or_default();
             if word.len() > 3 && word.ends_with(b"for") {
                 return end - 3;
             }
@@ -54,7 +54,7 @@ impl Lexer<'_> {
     /// A block's body: its `}`, then the body's rules, with expressions
     /// before nested blocks.
     pub(super) fn in_block(&mut self, p: usize) -> usize {
-        if self.s[p] == b'}' {
+        if self.at(p) == b'}' {
             return self.finish(p, p + 1, S::BlockEnd);
         }
         if let Some(end) = self.comment(p) {
@@ -75,7 +75,7 @@ impl Lexer<'_> {
     /// An object: its `}`, comments, nested objects, inline `for` and `if`,
     /// the three kinds of key, then values.
     pub(super) fn in_objects(&mut self, p: usize) -> usize {
-        match self.s[p] {
+        match self.at(p) {
             b'}' => return self.finish(p, p + 1, S::BracesEnd),
             b'{' => return self.begin(p, p + 1, Rule::Objects, S::BracesBegin),
             _ => {}
@@ -109,7 +109,7 @@ impl Lexer<'_> {
     /// A key expression in parentheses: `)` and `=` or `:` end it.
     /// Only attribute access and splats are read inside.
     pub(super) fn in_object_key(&mut self, p: usize) -> usize {
-        match self.s[p] {
+        match self.at(p) {
             b')' => {
                 let w = self.skip_space(p + 1);
                 if !matches!(self.at(w), b':' | b'=') {
@@ -124,7 +124,7 @@ impl Lexer<'_> {
             }
             b'.' => self.access(p),
             _ => {
-                let rest = &self.s[p + 1..];
+                let rest = self.s.get(p + 1..).unwrap_or_default();
                 let next = memchr::memchr2(b')', b'.', rest).map_or(self.s.len(), |k| p + 1 + k);
                 self.steps.spend(next - p);
                 next
@@ -135,7 +135,7 @@ impl Lexer<'_> {
     /// A bracket: its `]`, splats, commas, comments, inline `for` and `if`,
     /// expressions and names.
     pub(super) fn in_brackets(&mut self, p: usize) -> usize {
-        match self.s[p] {
+        match self.at(p) {
             b']' => return self.finish(p, p + 1, S::BracketsEnd),
             b'*' => return self.mark(p, S::Splat),
             b',' => return self.mark(p, S::Separator),
@@ -163,7 +163,7 @@ impl Lexer<'_> {
     /// follows a key, then the body's rules.
     pub(super) fn in_for(&mut self, p: usize) -> usize {
         let rule = self.top();
-        match (rule, self.s[p]) {
+        match (rule, self.at(p)) {
             (Rule::TupleFor, b']') => return self.finish(p, p + 1, S::BracketsEnd),
             (Rule::ObjectFor, b'}') => return self.finish(p, p + 1, S::BracesEnd),
             (Rule::ObjectFor | Rule::InlineFor, b'=') if self.at(p + 1) == b'>' => {
@@ -180,7 +180,7 @@ impl Lexer<'_> {
             self.tok_at(p, p + 2, &[S::Conditional]);
             return p + 2;
         }
-        if self.s[p] == b':' {
+        if self.at(p) == b':' {
             return self.mark(p, S::Operator);
         }
         if let Some(end) = self.expression(p) {
@@ -189,7 +189,7 @@ impl Lexer<'_> {
         if let Some(end) = self.comment(p) {
             return end;
         }
-        if self.s[p] == b',' {
+        if self.at(p) == b',' {
             return self.mark(p, S::Separator);
         }
         if let Some(end) = self.local(p) {
@@ -200,7 +200,7 @@ impl Lexer<'_> {
 
     /// A function call's arguments: `)`, comments, expressions and commas.
     pub(super) fn in_call(&mut self, p: usize) -> usize {
-        if self.s[p] == b')' {
+        if self.at(p) == b')' {
             return self.finish(p, p + 1, S::ParensEnd);
         }
         if let Some(end) = self.comment(p) {
@@ -209,7 +209,7 @@ impl Lexer<'_> {
         if let Some(end) = self.expression(p) {
             return end;
         }
-        if self.s[p] == b',' {
+        if self.at(p) == b',' {
             return self.mark(p, S::Separator);
         }
         self.skip(p, Tail::Plain)
@@ -217,7 +217,7 @@ impl Lexer<'_> {
 
     /// Parentheses: `)`, comments and expressions.
     pub(super) fn in_parens(&mut self, p: usize) -> usize {
-        if self.s[p] == b')' {
+        if self.at(p) == b')' {
             return self.finish(p, p + 1, S::ParensEnd);
         }
         if let Some(end) = self.comment(p) {
@@ -238,7 +238,7 @@ impl Lexer<'_> {
         if let Some(end) = self.comment(p) {
             return end;
         }
-        if self.s[p] == b',' {
+        if self.at(p) == b',' {
             return self.mark(p, S::Separator);
         }
         if let Some(end) = self.local(p) {

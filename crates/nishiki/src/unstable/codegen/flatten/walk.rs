@@ -3,7 +3,7 @@
 use std::collections::HashSet;
 use std::{mem, ptr};
 
-use nishiki_textmate::__internal::compile::{RuleId, UnlinkedGrammar, UnlinkedRule};
+use nishiki_textmate::__internal::compile::{RuleId, UnlinkedGrammar};
 
 use super::super::error::GenerateError;
 use super::super::tables::{
@@ -27,7 +27,9 @@ impl<'a> Walk<'a> {
         let mut out = Vec::new();
         let mut index = 0;
         for &rule in list {
-            let object: &'a UnlinkedRule = &grammar.rules[rule];
+            let Some(object) = grammar.rules.get(rule) else {
+                continue;
+            };
             let Some(include) = &object.include else {
                 if self.drops(object) {
                     continue;
@@ -110,7 +112,9 @@ impl<'a> Walk<'a> {
         context: &str,
         index: usize,
     ) -> Result<Option<Vec<usize>>, GenerateError> {
-        let object = &self.grammar.rules[rule];
+        let Some(object) = self.grammar.rules.get(rule) else {
+            return Ok(None);
+        };
         let Some(begin) = object.begin.as_deref() else {
             return Ok(None);
         };
@@ -119,9 +123,10 @@ impl<'a> Walk<'a> {
             HeredocForms::IndentedTilde => heredoc::indented_tilde(begin, object.end.as_deref())?,
             HeredocForms::LabelledEmbed => {
                 let embeds = object.patterns.iter().any(|&p| {
-                    self.grammar.rules[p]
-                        .include
-                        .as_deref()
+                    self.grammar
+                        .rules
+                        .get(p)
+                        .and_then(|r| r.include.as_deref())
                         .and_then(|inc| self.external(inc))
                         == Some(External::Embeds)
                 });
@@ -223,7 +228,7 @@ impl<'a> Walk<'a> {
                 }
             }
         };
-        if acts(&grammar.rules[target]) {
+        if grammar.rules.get(target).is_some_and(acts) {
             return self.expand(target, &id);
         }
         if !self.expanding.insert(guard) {
@@ -251,19 +256,20 @@ impl<'a> Walk<'a> {
         let other = self.other(added.grammar).ok_or_else(failed)?;
         let mut rule = entry(&other.repository, added.key).ok_or_else(failed)?;
         let mut repos = Vec::new();
-        if let Some(repository) = &other.rules[rule].repository {
+        if let Some(repository) = other.rules.get(rule).and_then(|r| r.repository.as_ref()) {
             repos.push((other, repository, added.id.to_owned()));
         }
         for &position in added.path {
-            rule = *other.rules[rule]
-                .patterns
-                .get(position)
+            rule = *other
+                .rules
+                .get(rule)
+                .and_then(|r| r.patterns.get(position))
                 .ok_or_else(failed)?;
-            if let Some(repository) = &other.rules[rule].repository {
+            if let Some(repository) = other.rules.get(rule).and_then(|r| r.repository.as_ref()) {
                 repos.push((other, repository, added.id.to_owned()));
             }
         }
-        let list: &'a [RuleId] = &other.rules[rule].patterns;
+        let list: &'a [RuleId] = &other.rules.get(rule).ok_or_else(failed)?.patterns;
         let index = self.put_rule(added.id, None, None, None)?;
         self.opened.push(Opened {
             rule: index,
@@ -281,7 +287,10 @@ impl<'a> Walk<'a> {
         let patterns = self.rule_list(list, added.id);
         self.repositories.truncate(saved);
         self.grammar = walked;
-        self.tables.rules[index].patterns = patterns?;
+        let patterns = patterns?;
+        if let Some(entry) = self.tables.rules.get_mut(index) {
+            entry.patterns = patterns;
+        }
         Ok(())
     }
 
@@ -313,13 +322,21 @@ impl<'a> Walk<'a> {
             include: include.to_owned(),
         };
         let other = self.other(name).ok_or_else(failed)?;
-        let object = &other.rules[entry(&other.repository, key).ok_or_else(failed)?];
+        let object = other
+            .rules
+            .get(entry(&other.repository, key).ok_or_else(failed)?)
+            .ok_or_else(failed)?;
         let lists = object
             .captures
             .as_deref()
             .unwrap_or_default()
             .iter()
-            .any(|capture| other.rules[capture.rule].has_patterns);
+            .any(|capture| {
+                other
+                    .rules
+                    .get(capture.rule)
+                    .is_some_and(|r| r.has_patterns)
+            });
         let Some(matched) = object.matched.as_deref().filter(|_| !lists) else {
             return Err(failed());
         };
@@ -356,15 +373,16 @@ impl<'a> Walk<'a> {
             .iter()
             .find(|(selector, _)| &**selector == injection.selector)
             .ok_or_else(failed)?;
-        let patterns = &other.rules[rule].patterns;
+        let patterns = &other.rules.get(rule).ok_or_else(failed)?.patterns;
         if patterns.len() != injection.ids.len() {
             return Err(failed());
         }
         for (&pattern, id) in patterns.iter().zip(injection.ids) {
-            let matched = other.rules[pattern].matched.as_deref().ok_or_else(failed)?;
+            let pat_rule = other.rules.get(pattern).ok_or_else(failed)?;
+            let matched = pat_rule.matched.as_deref().ok_or_else(failed)?;
             let idx = self.put((*id).to_owned(), matched.to_owned(), Act::Match)?;
-            let name = scope_parts(&other.rules[pattern].name, None);
-            let caps = capture_scopes(other, other.rules[pattern].captures.as_deref(), None);
+            let name = scope_parts(&pat_rule.name, None);
+            let caps = capture_scopes(other, pat_rule.captures.as_deref(), None);
             self.set_pattern_meta(idx, name, caps, Vec::new(), Vec::new());
         }
         Ok(())
@@ -400,17 +418,20 @@ impl<'a> Walk<'a> {
 
     /// The patterns of the rule object `rule`, named `id`.
     fn expand_object(&mut self, rule: RuleId, id: &str) -> Result<Vec<usize>, GenerateError> {
-        let object: &'a UnlinkedRule = &self.grammar.rules[rule];
+        let Some(object) = self.grammar.rules.get(rule) else {
+            return Ok(Vec::new());
+        };
         if acts(object) {
             return self.acting(rule, id);
         }
         if let [lone] = *object.patterns {
             let takes_id = match self.language.lone_pattern {
                 LonePattern::OwnId => false,
-                LonePattern::ListId => {
-                    let object = &self.grammar.rules[lone];
-                    object.include.is_none() && acts(object)
-                }
+                LonePattern::ListId => self
+                    .grammar
+                    .rules
+                    .get(lone)
+                    .is_some_and(|lone_obj| lone_obj.include.is_none() && acts(lone_obj)),
             };
             if takes_id {
                 return self.acting(lone, id);

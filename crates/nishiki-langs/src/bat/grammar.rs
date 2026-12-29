@@ -1444,6 +1444,61 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::CommandsAt1 => &table[0],
+            Self::VariableAt0 => &table[1],
+            Self::VariableAt0At0 => &table[2],
+            Self::VariableAt0At1 => &table[3],
+            Self::VariableAt0At1At1 => &table[4],
+            Self::VariableDelayedExpansionAt0 => &table[5],
+            Self::VariableDelayedExpansionAt0At0 => &table[6],
+            Self::VariableDelayedExpansionAt0At1 => &table[7],
+            Self::VariableDelayedExpansionAt0At1At3 => &table[8],
+            Self::StringsAt0 => &table[9],
+            Self::CommandSetAt0 => &table[10],
+            Self::ParensAt0 => &table[11],
+            Self::CommentsAt0 => &table[12],
+            Self::CommentsAt0At0 => &table[13],
+            Self::CommentsAt1 => &table[14],
+            Self::CommentsAt2 => &table[15],
+            Self::ControlsAt3 => &table[16],
+            Self::CommandSetStringsAt0 => &table[17],
+            Self::CommandSetInsideAt6 => &table[18],
+            Self::CommandSetInsideAt7 => &table[19],
+            Self::CommandSetInsideAt7At0 => &table[20],
+            Self::CommandSetGroupAt0 => &table[21],
+            Self::CommandSetInsideAt8 => &table[22],
+            Self::CommandSetInsideAt8At1 => &table[23],
+            Self::Root => &table[24],
+            Self::VariableDelayedExpansionAt0InFor => &table[25],
+            Self::VariableDelayedExpansionAt0At1InFor => &table[26],
+            Self::VariableDelayedExpansionAt0At1At3InFor => &table[27],
+            Self::VariableAt0InFor => &table[28],
+            Self::VariableAt0At1InFor => &table[29],
+            Self::VariableAt0At1At1InFor => &table[30],
+            Self::VariableAt0At0InFor => &table[31],
+            Self::VariableDelayedExpansionAt0At0InFor => &table[32],
+            Self::StringsAt0InFor => &table[33],
+            Self::ParensAt0InFor => &table[34],
+            Self::CommentsAt2InFor => &table[35],
+            Self::CommentsAt1InFor => &table[36],
+            Self::CommentsAt0InFor => &table[37],
+            Self::CommentsAt0At0InFor => &table[38],
+            Self::CommandSetAt0InFor => &table[39],
+            Self::CommandSetInsideAt8InFor => &table[40],
+            Self::CommandSetInsideAt8At1InFor => &table[41],
+            Self::CommandSetStringsAt0InFor => &table[42],
+            Self::CommandSetInsideAt7InFor => &table[43],
+            Self::CommandSetGroupAt0InFor => &table[44],
+            Self::CommandSetInsideAt7At0InFor => &table[45],
+            Self::CommandSetInsideAt6InFor => &table[46],
+            Self::CommandsAt1InFor => &table[47],
+            Self::ControlsAt3At0InFor => &table[48],
+        }
+    }
 }
 
 impl rules::Tabled for Bat {
@@ -1459,11 +1514,7 @@ impl rules::Tabled for Bat {
 
         static TABLES: [OnceLock<rules::Tables<Bat>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

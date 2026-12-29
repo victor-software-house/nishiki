@@ -47,7 +47,9 @@ impl Walk<'_> {
         }
         let mut bodies = Vec::with_capacity(lead.len());
         for &index in &lead {
-            let pattern = &self.tables.patterns[index];
+            let Some(pattern) = self.tables.patterns.get(index) else {
+                return Err(not_words(merged.id));
+            };
             match words(pattern) {
                 Some(body) if !self.named_captures.contains(&index) => bodies.push(body),
                 _ => return Err(not_words(&pattern.id)),
@@ -55,10 +57,11 @@ impl Walk<'_> {
         }
         let regex = format!(r"(?i)\b(?:{})\b", bodies.join("|"));
         if let Some(&next) = root.get(lead.len())
-            && words(&self.tables.patterns[next]).is_some()
+            && let Some(pattern) = self.tables.patterns.get(next)
+            && words(pattern).is_some()
         {
             return Err(GenerateError::WordsFollow {
-                id: self.tables.patterns[next].id.clone(),
+                id: pattern.id.clone(),
             });
         }
         if self.patterns.contains_key(merged.id) {
@@ -101,9 +104,13 @@ impl Walk<'_> {
             .map(|(index, pattern)| (pattern.id.clone(), index))
             .collect();
         let moved = |index: usize, rule: &str| {
-            places[index].ok_or_else(|| GenerateError::MergedElsewhere {
-                id: rule.to_owned(),
-            })
+            places
+                .get(index)
+                .copied()
+                .flatten()
+                .ok_or_else(|| GenerateError::MergedElsewhere {
+                    id: rule.to_owned(),
+                })
         };
         for rule in &mut self.tables.rules {
             rule.end = rule.end.map(|end| moved(end, &rule.id)).transpose()?;

@@ -3201,6 +3201,91 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::PackageNameAt0 => &table[0],
+            Self::ImportAt0 => &table[1],
+            Self::Nested0 => &table[2],
+            Self::ImportsAt1 => &table[3],
+            Self::CommentsAt0 => &table[4],
+            Self::CommentsAt1 => &table[5],
+            Self::Nested1 => &table[6],
+            Self::Nested1At0 => &table[7],
+            Self::Nested2 => &table[8],
+            Self::Nested3 => &table[9],
+            Self::RunesAt0 => &table[10],
+            Self::RawStringLiterals => &table[11],
+            Self::StringLiteralsAt0 => &table[12],
+            Self::Nested4 => &table[13],
+            Self::Nested4At0 => &table[14],
+            Self::Nested5 => &table[15],
+            Self::MapTypes => &table[16],
+            Self::Nested6 => &table[17],
+            Self::BracketsAt0 => &table[18],
+            Self::Nested7 => &table[19],
+            Self::FunctionDeclaration => &table[20],
+            Self::FunctionDeclarationAt0 => &table[21],
+            Self::StructVariablesTypes => &table[22],
+            Self::Nested8 => &table[23],
+            Self::BracketsAt1 => &table[24],
+            Self::Nested9 => &table[25],
+            Self::Nested9At1 => &table[26],
+            Self::InterfaceVariablesTypes => &table[27],
+            Self::Nested10 => &table[28],
+            Self::BracketsAt2 => &table[29],
+            Self::Nested11 => &table[30],
+            Self::Functions => &table[31],
+            Self::ParameterVariableTypesAt2 => &table[32],
+            Self::Nested12 => &table[33],
+            Self::Nested13 => &table[34],
+            Self::GenericParamTypesAt6 => &table[35],
+            Self::GenericParamTypesAt7 => &table[36],
+            Self::FunctionParamTypesAt6 => &table[37],
+            Self::BuiltInFunctionsAt1 => &table[38],
+            Self::Nested14 => &table[39],
+            Self::Nested15 => &table[40],
+            Self::ParameterVariableTypesAt3 => &table[41],
+            Self::FunctionParamTypesAt7 => &table[42],
+            Self::BuiltInFunctionsAt2 => &table[43],
+            Self::Nested16 => &table[44],
+            Self::Nested17 => &table[45],
+            Self::Nested18 => &table[46],
+            Self::Nested18At0 => &table[47],
+            Self::Nested19 => &table[48],
+            Self::SingleTypeAt1 => &table[49],
+            Self::MultiTypes => &table[50],
+            Self::Nested20 => &table[51],
+            Self::Nested21 => &table[52],
+            Self::Nested22 => &table[53],
+            Self::SwitchTypes => &table[54],
+            Self::Nested23 => &table[55],
+            Self::SwitchTypesAt1 => &table[56],
+            Self::Nested24 => &table[57],
+            Self::Nested25 => &table[58],
+            Self::ConstAssignmentAt1 => &table[59],
+            Self::Nested26 => &table[60],
+            Self::VarAssignmentAt1 => &table[61],
+            Self::Nested27 => &table[62],
+            Self::Nested28 => &table[63],
+            Self::Nested29 => &table[64],
+            Self::Nested30 => &table[65],
+            Self::Nested31 => &table[66],
+            Self::Nested32 => &table[67],
+            Self::SwitchVariablesAt1 => &table[68],
+            Self::SwitchVariablesAt1At0 => &table[69],
+            Self::Nested33 => &table[70],
+            Self::InterfaceVariablesTypesFieldAt2 => &table[71],
+            Self::InterfaceVariablesTypesFieldAt3 => &table[72],
+            Self::StructVariableTypesFieldsMultiAt0 => &table[73],
+            Self::StructVariableTypesFieldsMultiAt1 => &table[74],
+            Self::StructVariableTypesFieldsMultiAt2 => &table[75],
+            Self::Nested34 => &table[76],
+            Self::FunctionDeclarationAt1 => &table[77],
+            Self::Root => &table[78],
+        }
+    }
 }
 
 impl rules::Tabled for Go {
@@ -3216,11 +3301,7 @@ impl rules::Tabled for Go {
 
         static TABLES: [OnceLock<rules::Tables<Go>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

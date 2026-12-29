@@ -77,13 +77,15 @@ impl Color {
                 .to_digit(16)
                 .and_then(|value| u8::try_from(value).ok())
         };
-        let short = |index: usize| nibble(digits[index]).map(|value| value * 17);
-        let long = |index: usize| Some(nibble(digits[index])? * 16 + nibble(digits[index + 1])?);
-        let [r, g, b, a] = match digits.len() {
-            3 => [short(0)?, short(1)?, short(2)?, 255],
-            4 => [short(0)?, short(1)?, short(2)?, short(3)?],
-            6 => [long(0)?, long(2)?, long(4)?, 255],
-            8 => [long(0)?, long(2)?, long(4)?, long(6)?],
+        let short = |byte: u8| nibble(byte).map(|value| value * 17);
+        let long = |hi: u8, lo: u8| Some(nibble(hi)? * 16 + nibble(lo)?);
+        let [r, g, b, a] = match *digits {
+            [r, g, b] => [short(r)?, short(g)?, short(b)?, 255],
+            [r, g, b, a] => [short(r)?, short(g)?, short(b)?, short(a)?],
+            [r0, r1, g0, g1, b0, b1] => [long(r0, r1)?, long(g0, g1)?, long(b0, b1)?, 255],
+            [r0, r1, g0, g1, b0, b1, a0, a1] => {
+                [long(r0, r1)?, long(g0, g1)?, long(b0, b1)?, long(a0, a1)?]
+            }
             _ => return None,
         };
         Some(Self { r, g, b, a })

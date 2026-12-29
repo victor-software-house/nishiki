@@ -304,18 +304,20 @@ impl Machine<'_> {
             Instruction::Jump(target) => Flow::Go(as_usize(*target), pos),
             Instruction::Save(slot) => {
                 let index = as_usize(*slot);
-                if let Some(old) = self.scratch.slots.get(index).copied() {
+                if let Some(entry) = self.scratch.slots.get_mut(index) {
+                    let old = *entry;
+                    *entry = as_u32(pos);
                     self.scratch.stack.push(Entry::Slot { index: *slot, old });
-                    self.scratch.slots[index] = as_u32(pos);
                 }
                 Flow::Go(pc + 1, pos)
             }
             Instruction::Assert(anchor) if self.assert_at(*anchor, pos) => Flow::Go(pc + 1, pos),
             Instruction::Mark(reg) => {
                 let index = as_usize(*reg);
-                if let Some(old) = self.scratch.regs.get(index).copied() {
+                if let Some(entry) = self.scratch.regs.get_mut(index) {
+                    let old = *entry;
+                    *entry = as_u32(pos);
                     self.scratch.stack.push(Entry::Reg { index: *reg, old });
-                    self.scratch.regs[index] = as_u32(pos);
                 }
                 Flow::Go(pc + 1, pos)
             }
@@ -485,9 +487,12 @@ impl Machine<'_> {
         let stack = &mut self.scratch.stack;
         let mut write = mark;
         for read in mark..stack.len() {
-            let entry = stack[read];
-            if !matches!(entry, Entry::Branch { pc: _, pos: _ }) {
-                stack[write] = entry;
+            if let Some(&entry) = stack.get(read)
+                && !matches!(entry, Entry::Branch { pc: _, pos: _ })
+            {
+                if let Some(dst) = stack.get_mut(write) {
+                    *dst = entry;
+                }
                 write += 1;
             }
         }

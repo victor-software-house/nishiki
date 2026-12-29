@@ -267,9 +267,7 @@ impl<G: Grammar> Lexer<'_, G> {
     /// The end of the run of `[@\p{Alphabetic}]` characters from `i`.
     fn tex_letter_run(&self, mut i: usize) -> usize {
         let bytes = self.s;
-        let lim = bytes.len();
-        while i < lim {
-            let b = bytes[i];
+        while let Some(&b) = bytes.get(i) {
             if b < 0x80 {
                 if b == b'@' || b.is_ascii_alphabetic() {
                     i += 1;
@@ -410,12 +408,14 @@ pub(crate) fn listed<const N: usize>(
         let mid = low + (high - low) / 2;
         let start = mid
             .checked_sub(1)
-            .map_or(0, |before| usize::from(ends[before]));
-        let entry = &bytes[start..usize::from(ends[mid])];
+            .and_then(|before| ends.get(before).copied())
+            .map_or(0, usize::from);
+        let end = ends.get(mid).copied().map_or(0, usize::from);
+        let entry = bytes.get(start..end).unwrap_or_default();
         match bytes::order(entry, word) {
             Ordering::Less => low = mid + 1,
             Ordering::Greater => high = mid,
-            Ordering::Equal => return lists[mid],
+            Ordering::Equal => return lists.get(mid).copied().unwrap_or(0),
         }
     }
     0

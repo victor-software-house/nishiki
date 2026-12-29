@@ -1452,6 +1452,37 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::UsingDirective => &table[0],
+            Self::StringsAt0 => &table[1],
+            Self::StringsAt1 => &table[2],
+            Self::StringInterpolationAt2 => &table[3],
+            Self::DeclarationsAt8 => &table[4],
+            Self::BlockCommentsAt1 => &table[5],
+            Self::BlockCommentsAt2 => &table[6],
+            Self::CommentsAt1 => &table[7],
+            Self::CommentsAt1At0 => &table[8],
+            Self::Imports => &table[9],
+            Self::ImportsAt6 => &table[10],
+            Self::Exports => &table[11],
+            Self::ExportsAt5 => &table[12],
+            Self::StringsAt2 => &table[13],
+            Self::StringsAt3 => &table[14],
+            Self::StringsAt4 => &table[15],
+            Self::StringsAt5 => &table[16],
+            Self::XmlLiteralAt0 => &table[17],
+            Self::XmlEmbeddedContentAt0 => &table[18],
+            Self::XmlLiteralAt1 => &table[19],
+            Self::XmlDoublequotedString => &table[20],
+            Self::XmlSinglequotedString => &table[21],
+            Self::CharLiteralAt1 => &table[22],
+            Self::CurlyBraces => &table[23],
+            Self::Root => &table[24],
+        }
+    }
 }
 
 impl rules::Tabled for Scala {
@@ -1467,11 +1498,7 @@ impl rules::Tabled for Scala {
 
         static TABLES: [OnceLock<rules::Tables<Scala>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

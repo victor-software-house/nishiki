@@ -73,13 +73,19 @@ impl Lexer<'_> {
                 }
             }
         }
-        for n in (0..stretches).rev() {
+        for (n, &mark) in marks
+            .get(..stretches)
+            .unwrap_or(&marks)
+            .iter()
+            .enumerate()
+            .rev()
+        {
             let len = if n + 1 == stretches { count - n * stride } else { stride };
             let at = index + n * stride;
             let found = if stride == 1 {
-                visit(self, at, marks[n])
+                visit(self, at, mark)
             } else {
-                self.backwards(marks[n], len, at, step, visit)
+                self.backwards(mark, len, at, step, visit)
             };
             if found.is_some() {
                 return found;

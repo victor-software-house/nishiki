@@ -109,9 +109,9 @@ pub(super) fn to_ansi256(color: Color) -> u8 {
     let cb = nearest_cube(color.b);
     let cube_idx = 16 + 36 * cr + 6 * cg + cb;
     let cube_rgb = (
-        CUBE_LEVELS[usize::from(cr)],
-        CUBE_LEVELS[usize::from(cg)],
-        CUBE_LEVELS[usize::from(cb)],
+        CUBE_LEVELS.get(usize::from(cr)).copied().unwrap_or(0),
+        CUBE_LEVELS.get(usize::from(cg)).copied().unwrap_or(0),
+        CUBE_LEVELS.get(usize::from(cb)).copied().unwrap_or(0),
     );
     let cube_dist = dist_sq(rgb, cube_rgb);
 
@@ -203,7 +203,9 @@ fn push_u8(value: u8, out: &mut String) {
         buf[0] = b'0' + value;
         1
     };
-    if let Ok(text) = str::from_utf8(&buf[..len]) {
+    if let Some(bytes) = buf.get(..len)
+        && let Ok(text) = str::from_utf8(bytes)
+    {
         out.push_str(text);
     }
 }

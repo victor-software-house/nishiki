@@ -121,15 +121,16 @@ impl FenceAutoDetector {
 
         while self.scanned_pos < len {
             let line_start = self.scanned_pos;
-            let mut end = line_start;
-            while end < len && bytes[end] != b'\n' {
-                end += 1;
-            }
-            // Wait for `\n` before advancing past an unfinished line so partial
-            // opener or closer lines are never committed prematurely.
-            if end == len {
+            let Some(rel) = bytes
+                .get(line_start..)
+                .and_then(|rest| rest.iter().position(|&b| b == b'\n'))
+            else {
+                // Wait for `\n` before advancing past an unfinished line so
+                // partial opener or closer lines are never committed
+                // prematurely.
                 break;
-            }
+            };
+            let end = line_start + rel;
             let next_pos = end + 1;
             let raw_line = text.get(line_start..end).unwrap_or("");
             let line = raw_line.strip_suffix('\r').unwrap_or(raw_line);
@@ -196,7 +197,7 @@ fn observe_body(
 fn parse_fence_opener(line: &str) -> Option<(u8, usize, usize, bool)> {
     let bytes = line.as_bytes();
     let mut i = 0;
-    while i < bytes.len() && i < 3 && bytes[i] == b' ' {
+    while i < 3 && bytes.get(i) == Some(&b' ') {
         i += 1;
     }
     let marker = *bytes.get(i)?;
@@ -204,7 +205,7 @@ fn parse_fence_opener(line: &str) -> Option<(u8, usize, usize, bool)> {
         return None;
     }
     let start = i;
-    while i < bytes.len() && bytes[i] == marker {
+    while bytes.get(i) == Some(&marker) {
         i += 1;
     }
     let count = i - start;
@@ -222,11 +223,11 @@ fn parse_fence_opener(line: &str) -> Option<(u8, usize, usize, bool)> {
 fn is_closing_fence(line: &str, marker: u8, min_len: usize) -> bool {
     let bytes = line.as_bytes();
     let mut i = 0;
-    while i < bytes.len() && i < 3 && bytes[i] == b' ' {
+    while i < 3 && bytes.get(i) == Some(&b' ') {
         i += 1;
     }
     let start = i;
-    while i < bytes.len() && bytes[i] == marker {
+    while bytes.get(i) == Some(&marker) {
         i += 1;
     }
     i - start >= min_len && line.get(i..).unwrap_or("").trim().is_empty()

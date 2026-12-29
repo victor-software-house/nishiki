@@ -179,7 +179,9 @@ impl Lexer<'_> {
         }
         let ends = collected.as_slice();
         for used in (0..=collected.count()).rev() {
-            let start = ends[used];
+            let Some(&start) = ends.get(used) else {
+                continue;
+            };
             let Some(name_end) = self.ident(start) else {
                 continue;
             };
@@ -197,8 +199,9 @@ impl Lexer<'_> {
             let Some((args, end)) = found else {
                 continue;
             };
-            if used > 0 {
-                let from = ends[used - 1];
+            if used > 0
+                && let Some(&from) = ends.get(used - 1)
+            {
                 let prev_end = self.ident(from).unwrap_or(from);
                 self.capture(1, from, prev_end);
                 let dot = self.blanks(prev_end);

@@ -53,7 +53,7 @@ pub(super) fn write_rules(
     backrefs: &[Option<u8>],
     spec: &EmitSpec,
     end_halt_overrides: Option<(&str, &HashMap<String, String>)>,
-) -> Result<(), GenerateError> {
+) -> Result<Vec<usize>, GenerateError> {
     let order = rule_order(tables, spec.rule_order);
     out.push_str(RULE_ENUM_HEADER);
     if spec.rule_lint == EnumLint::ExpectEnumVariantNames {
@@ -138,7 +138,7 @@ pub(super) fn write_rules(
         write_embeds_after_own(out, tables, &order, spec);
     }
     close_block(out);
-    Ok(())
+    Ok(order)
 }
 
 /// Writes `Rule::while_pattern`.

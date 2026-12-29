@@ -417,7 +417,7 @@ impl Lexer<'_> {
         }
         let conversion = |b: u8| {
             const CONVERSION: [bool; 256] = byte_table(b"%EFGXabcdefgiorsux");
-            CONVERSION[usize::from(b)]
+            CONVERSION.get(usize::from(b)).copied().unwrap_or(false)
         };
         if matches!(self.at(i), b'L' | b'h' | b'l')
             && conversion(self.at(i + 1))
@@ -539,7 +539,7 @@ impl Lexer<'_> {
             }
             _ => {
                 const SPEC_END: [bool; 256] = byte_table(b"%EFGXbcdefgnosx");
-                (live && SPEC_END[usize::from(b)]).then_some(i + 1)
+                (live && SPEC_END.get(usize::from(b)).copied().unwrap_or(false)).then_some(i + 1)
             }
         };
         if let Some(next) = taken {

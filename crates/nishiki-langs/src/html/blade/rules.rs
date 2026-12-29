@@ -151,7 +151,7 @@ impl Lexer<'_> {
     #[inline(never)]
     pub(in crate::html) fn blade_patterns_at(&self, rule: Rule, p: usize) -> Option<Hit> {
         let rule = rule.blade()?;
-        let text = &self.s[..self.lim];
+        let text = self.s.get(..self.lim).unwrap_or(self.s);
         let hit = |(blade, end): (Blade, usize)| Hit::new(Pattern::blade(blade), p, end);
         match rule {
             BladeRule::Comment => comment_php(text, p).map(hit),

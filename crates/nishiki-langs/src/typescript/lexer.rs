@@ -402,7 +402,7 @@ impl<'a, const D: u8> Lexer<'a, D> {
             Rule::ScriptBlockComment => memchr::memchr2(b'*', b'<', rest).unwrap_or(end),
             Rule::CommentDoc => {
                 let first = memchr::memchr3(b'*', b'@', b'[', rest).unwrap_or(end);
-                memchr(b'{', &rest[..first]).unwrap_or(first)
+                memchr(b'{', rest.get(..first).unwrap_or_default()).unwrap_or(first)
             }
             Rule::StringSingle => memchr::memchr2(b'\'', b'\\', rest).unwrap_or(end),
             Rule::StringDouble => memchr::memchr2(b'"', b'\\', rest).unwrap_or(end),
@@ -501,7 +501,7 @@ impl<'a, const D: u8> Lexer<'a, D> {
     #[inline]
     pub(crate) fn byte(&self, i: usize) -> u8 {
         match i.cmp(&self.len) {
-            Ordering::Less => self.bytes[i],
+            Ordering::Less => self.bytes.get(i).copied().unwrap_or(0),
             Ordering::Equal if Self::BARE => 0,
             Ordering::Equal => b'\n',
             Ordering::Greater => 0,

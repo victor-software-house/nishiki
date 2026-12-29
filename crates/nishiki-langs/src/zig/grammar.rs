@@ -509,6 +509,19 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::CommentsAt0 => &table[0],
+            Self::CommentsAt1 => &table[1],
+            Self::StringsAt0 => &table[2],
+            Self::StringsAt1 => &table[3],
+            Self::VariablesAt0At2 => &table[4],
+            Self::VariablesAt2At1 => &table[5],
+            Self::Root => &table[6],
+        }
+    }
 }
 
 impl rules::Tabled for Zig {
@@ -524,11 +537,7 @@ impl rules::Tabled for Zig {
 
         static TABLES: [OnceLock<rules::Tables<Zig>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

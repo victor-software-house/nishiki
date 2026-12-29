@@ -190,7 +190,8 @@ fn closes(s: &[u8], p: usize, label: &[u8]) -> bool {
         return false;
     }
     let at = blanks_end(s);
-    s[at..].starts_with(label) && !s.get(at + label.len()).copied().is_some_and(is_name)
+    s.get(at..).is_some_and(|rest| rest.starts_with(label))
+        && !s.get(at + label.len()).copied().is_some_and(is_name)
 }
 
 /// The patterns of `#interpolation`, in a heredoc or a double-quoted string:
@@ -213,7 +214,8 @@ fn interpolation(s: &[u8], p: usize) -> bool {
         },
         Some(b'{') => {
             next == Some(b'$')
-                && s[p + 2..]
+                && s.get(p + 2..)
+                    .unwrap_or_default()
                     .iter()
                     .take_while(|&&b| b != b'\n')
                     .any(|&b| b == b'}')
@@ -221,7 +223,9 @@ fn interpolation(s: &[u8], p: usize) -> bool {
         Some(b'$') => match next {
             Some(b'{') => {
                 let name = s.get(p + 2).copied().is_some_and(is_name_start);
-                let end = s[p + 2..]
+                let end = s
+                    .get(p + 2..)
+                    .unwrap_or_default()
                     .iter()
                     .position(|&b| !is_name(b))
                     .map_or(s.len(), |n| p + 2 + n);

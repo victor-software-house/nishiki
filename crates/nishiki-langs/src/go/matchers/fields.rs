@@ -257,15 +257,23 @@ impl Lexer<'_> {
                 if count >= MAX_RETRY_NODES {
                     return None;
                 }
-                pos[count] = cur;
-                lead_spaces[count] = spaces;
+                if let Some(slot) = pos.get_mut(count) {
+                    *slot = cur;
+                }
+                if let Some(slot) = lead_spaces.get_mut(count) {
+                    *slot = spaces;
+                }
                 spaces = 0;
                 count += 1;
                 cur = self.char_end(cur);
             }
         }
-        pos[count] = stop;
-        lead_spaces[count] = spaces;
+        if let Some(slot) = pos.get_mut(count) {
+            *slot = stop;
+        }
+        if let Some(slot) = lead_spaces.get_mut(count) {
+            *slot = spaces;
+        }
         Some(count)
     }
 
@@ -284,20 +292,31 @@ impl Lexer<'_> {
     ) {
         let mut atom_end = [0_usize; MAX_RETRY_NODES + 1];
         let mut word_end = [0_usize; MAX_RETRY_NODES + 1];
-        atom_end[count] = count;
-        word_end[count] = count;
+        if let Some(slot) = atom_end.get_mut(count) {
+            *slot = count;
+        }
+        if let Some(slot) = word_end.get_mut(count) {
+            *slot = count;
+        }
         let mut close_idx = None;
         for i in (0..count).rev() {
-            if close == Some(pos[i]) {
+            let pos_i = pos.get(i).copied().unwrap_or(0);
+            if close == Some(pos_i) {
                 close_idx = Some(i);
             }
-            atom_end[i] =
-                if i + 1 < count && lead_spaces[i + 1] == 0 { atom_end[i + 1] } else { i + 1 };
-            word_end[i] = if self.word_at(pos[i]).is_some() {
-                if i + 1 < count && lead_spaces[i + 1] == 0 { word_end[i + 1] } else { i + 1 }
+            let next_tight = i + 1 < count && lead_spaces.get(i + 1).copied().unwrap_or(1) == 0;
+            let ae = if next_tight { atom_end.get(i + 1).copied().unwrap_or(i + 1) } else { i + 1 };
+            if let Some(slot) = atom_end.get_mut(i) {
+                *slot = ae;
+            }
+            let we = if self.word_at(pos_i).is_some() {
+                if next_tight { word_end.get(i + 1).copied().unwrap_or(i + 1) } else { i + 1 }
             } else {
                 i
             };
+            if let Some(slot) = word_end.get_mut(i) {
+                *slot = we;
+            }
         }
         (atom_end, word_end, close_idx)
     }
@@ -325,30 +344,34 @@ impl Lexer<'_> {
         let (atom_end, word_end, close_idx) = self.retry_runs(&pos, &lead_spaces, count, close);
         let mut s_cost = [0_u64; MAX_RETRY_NODES + 1];
         let mut s_matched = [false; MAX_RETRY_NODES + 1];
-        s_cost[count] = 11;
+        if let Some(slot) = s_cost.get_mut(count) {
+            *slot = 11;
+        }
 
         for i in (0..count).rev() {
             let mut cost = 0_u64;
             let mut matched = false;
             let eval_atom = |q: usize, cost: &mut u64, matched: &mut bool| {
-                let ae = atom_end[q];
+                let ae = atom_end.get(q).copied().unwrap_or(q);
                 for j in (q + 1..=ae).rev() {
-                    *cost = cost.saturating_add(s_cost[j]);
+                    *cost = cost.saturating_add(s_cost.get(j).copied().unwrap_or(0));
                     if *cost > ONIGURUMA_RETRY_LIMIT {
                         *cost = ONIGURUMA_RETRY_LIMIT + 1;
                         return;
                     }
-                    if s_matched[j] || close_idx == Some(j) {
+                    if s_matched.get(j).copied().unwrap_or(false) || close_idx == Some(j) {
                         *matched = true;
                         return;
                     }
-                    if j < ae && self.at(pos[j]) == b';' {
-                        *cost = cost.saturating_add(s_cost[j + 1]);
+                    if j < ae && self.at(pos.get(j).copied().unwrap_or(0)) == b';' {
+                        *cost = cost.saturating_add(s_cost.get(j + 1).copied().unwrap_or(0));
                         if *cost > ONIGURUMA_RETRY_LIMIT {
                             *cost = ONIGURUMA_RETRY_LIMIT + 1;
                             return;
                         }
-                        if s_matched[j + 1] || close_idx == Some(j + 1) {
+                        if s_matched.get(j + 1).copied().unwrap_or(false)
+                            || close_idx == Some(j + 1)
+                        {
                             *matched = true;
                             return;
                         }
@@ -356,24 +379,31 @@ impl Lexer<'_> {
                 }
             };
 
-            let we = word_end[i];
+            let we = word_end.get(i).copied().unwrap_or(i);
             if we > i {
                 let mut name_ends = [0_usize; MAX_RETRY_NODES];
                 let mut name_len = 0_usize;
                 let mut cursor = i;
-                while cursor < count && word_end[cursor] > cursor {
-                    let w = word_end[cursor];
-                    if w < count && lead_spaces[w] > 0 {
-                        name_ends[name_len] = w;
+                while cursor < count {
+                    let w = word_end.get(cursor).copied().unwrap_or(cursor);
+                    if w <= cursor {
+                        break;
+                    }
+                    if w < count && lead_spaces.get(w).copied().unwrap_or(0) > 0 {
+                        if let Some(slot) = name_ends.get_mut(name_len) {
+                            *slot = w;
+                        }
                         name_len += 1;
                     }
-                    if w < atom_end[cursor] && self.at(pos[w]) == b',' {
+                    if w < atom_end.get(cursor).copied().unwrap_or(cursor)
+                        && self.at(pos.get(w).copied().unwrap_or(0)) == b','
+                    {
                         cursor = w + 1;
                     } else {
                         break;
                     }
                 }
-                for &after_name in name_ends[..name_len].iter().rev() {
+                for &after_name in name_ends.get(..name_len).unwrap_or(&name_ends).iter().rev() {
                     eval_atom(after_name, &mut cost, &mut matched);
                     if matched || cost > ONIGURUMA_RETRY_LIMIT {
                         break;
@@ -388,12 +418,16 @@ impl Lexer<'_> {
                 eval_atom(i, &mut cost, &mut matched);
             }
             if !matched {
-                cost = cost
-                    .saturating_add(11)
-                    .saturating_add(u64::from(lead_spaces[i]).saturating_mul(10));
+                cost = cost.saturating_add(11).saturating_add(
+                    u64::from(lead_spaces.get(i).copied().unwrap_or(0)).saturating_mul(10),
+                );
             }
-            s_cost[i] = cost.min(ONIGURUMA_RETRY_LIMIT + 1);
-            s_matched[i] = matched && cost <= ONIGURUMA_RETRY_LIMIT;
+            if let Some(slot) = s_cost.get_mut(i) {
+                *slot = cost.min(ONIGURUMA_RETRY_LIMIT + 1);
+            }
+            if let Some(slot) = s_matched.get_mut(i) {
+                *slot = matched && cost <= ONIGURUMA_RETRY_LIMIT;
+            }
         }
         !s_matched[0] && s_cost[0] > ONIGURUMA_RETRY_LIMIT
     }

@@ -203,8 +203,7 @@ impl<'a> Lexer<'a> {
             }
             id = frame.parent;
         }
-        for index in (0..lexer.chain.len()).rev() {
-            let (id, frame) = lexer.chain[index];
+        for (index, &(id, frame)) in lexer.chain.iter().enumerate().rev() {
             lexer.frames.push(Frame {
                 rule: if index + 1 == lexer.chain.len() {
                     Rule::Root
@@ -271,7 +270,7 @@ impl<'a> Lexer<'a> {
     /// character stands.
     pub(super) fn at(&self, i: usize) -> u8 {
         match i.cmp(&self.lim) {
-            Ordering::Less => self.s[i],
+            Ordering::Less => self.s.get(i).copied().unwrap_or(0),
             Ordering::Equal => b'\n',
             Ordering::Greater => 0,
         }
@@ -289,7 +288,11 @@ impl<'a> Lexer<'a> {
     // Scopes and tokens.
 
     fn top(&self) -> Frame {
-        self.frames[self.frames.len() - 1]
+        self.frames.last().copied().unwrap_or(Frame {
+            rule: Rule::Root,
+            stack: 0,
+            state: ROOT,
+        })
     }
 
     /// The stack `base` with `scope` on top.
@@ -454,7 +457,12 @@ impl<'a> Lexer<'a> {
             self.pos = to;
         }
         let Some(at) = close else {
-            let parent = self.frames[self.frames.len() - 2].state;
+            let parent = self
+                .frames
+                .len()
+                .checked_sub(2)
+                .and_then(|i| self.frames.get(i))
+                .map_or(ROOT, |frame| frame.state);
             let next = self
                 .arena
                 .push(parent, Rule::Jsp.code(), state, top.stack)
@@ -462,8 +470,9 @@ impl<'a> Lexer<'a> {
                     self.report.record(Limit::Nodes);
                     top.state
                 });
-            let last = self.frames.len() - 1;
-            self.frames[last].state = next;
+            if let Some(last) = self.frames.last_mut() {
+                last.state = next;
+            }
             return None;
         };
         Some(Found::End(Hit::new(at, at + 2).capture(

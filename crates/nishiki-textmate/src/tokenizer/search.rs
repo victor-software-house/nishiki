@@ -381,7 +381,9 @@ impl Tokenizer<'_> {
             if self.stopped {
                 break;
             }
-            let entry = &self.s.current.injected[index];
+            let Some(entry) = self.s.current.injected.get(index) else {
+                continue;
+            };
             let (list, tier) = (entry.list, if entry.priority < 0 { 0 } else { 2 });
             self.scan_list(list, cursor, (tier, (index + 1) << 24), best);
         }
@@ -408,7 +410,10 @@ impl Tokenizer<'_> {
                 if self.stopped || decided(best, index + 1) {
                     return;
                 }
-                let pat = SearchPattern::Table(self.grammar.rules[id].begin);
+                let Some(rule) = self.grammar.rules.get(id) else {
+                    continue;
+                };
+                let pat = SearchPattern::Table(rule.begin);
                 let probed = self.probe(pat, pos, end, anchor, allow_a);
                 self.consider(probed, Some(id), (pat, tier, base + index + 1), best);
             }
@@ -421,8 +426,13 @@ impl Tokenizer<'_> {
             if self.stopped || decided(best, index + 1) {
                 break;
             }
-            let id = scanner.rules[index];
-            let pat = SearchPattern::Table(self.grammar.rules[id].begin);
+            let Some(&id) = scanner.rules.get(index) else {
+                continue;
+            };
+            let Some(rule) = self.grammar.rules.get(id) else {
+                continue;
+            };
+            let pat = SearchPattern::Table(rule.begin);
             let probed = self.probe(pat, pos, end, anchor, allow_a);
             self.consider(probed, Some(id), (pat, tier, base + index + 1), best);
         }
@@ -430,9 +440,11 @@ impl Tokenizer<'_> {
             return;
         }
         let (found, fresh) = self.winner(list_id, scanner, pos, end);
-        if let Some((start, index)) = found {
-            let id = scanner.rules[index];
-            let pat = SearchPattern::Table(self.grammar.rules[id].begin);
+        if let Some((start, index)) = found
+            && let Some(&id) = scanner.rules.get(index)
+            && let Some(rule) = self.grammar.rules.get(id)
+        {
+            let pat = SearchPattern::Table(rule.begin);
             self.consider(
                 (Some(start), fresh),
                 Some(id),
@@ -529,7 +541,14 @@ impl Tokenizer<'_> {
                 break;
             };
             for index in scanner.starting_with(byte, first) {
-                let pat = SearchPattern::Table(self.grammar.rules[scanner.rules[index]].begin);
+                let Some(rule) = scanner
+                    .rules
+                    .get(index)
+                    .and_then(|&id| self.grammar.rules.get(id))
+                else {
+                    continue;
+                };
+                let pat = SearchPattern::Table(rule.begin);
                 if self.match_at(pat, start, end) {
                     found = Some((start, index));
                     break;

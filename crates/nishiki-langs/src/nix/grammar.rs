@@ -1617,6 +1617,86 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::ParensAndCont => &table[0],
+            Self::Parens => &table[1],
+            Self::ListAndCont => &table[2],
+            Self::List => &table[3],
+            Self::StringAt0 => &table[4],
+            Self::StringAt0At0 => &table[5],
+            Self::Interpolation => &table[6],
+            Self::StringAt1 => &table[7],
+            Self::StringQuoted => &table[8],
+            Self::ExpressionCont => &table[9],
+            Self::StringAt2 => &table[10],
+            Self::StringAt3 => &table[11],
+            Self::StringAt4 => &table[12],
+            Self::FunctionForSureAt0 => &table[13],
+            Self::FunctionDefinition => &table[14],
+            Self::FunctionBodyFromColon => &table[15],
+            Self::WithAssert => &table[16],
+            Self::AttrsetForSureAt0 => &table[17],
+            Self::AttrsetForSureAt0At0 => &table[18],
+            Self::CommentAt0 => &table[19],
+            Self::CommentAt1 => &table[20],
+            Self::AttrsetDefinition => &table[21],
+            Self::AttrsetDefinitionAt0 => &table[22],
+            Self::AttributeInherit => &table[23],
+            Self::AttributeInheritAt0 => &table[24],
+            Self::AttributeInheritAt0At0 => &table[25],
+            Self::AttrsetForSureAt1 => &table[26],
+            Self::AttrsetOrFunction => &table[27],
+            Self::AttrsetOrFunctionAt0 => &table[28],
+            Self::AttrsetDefinitionBraceOpenedAt0 => &table[29],
+            Self::AttrsetDefinitionBraceOpenedAt1 => &table[30],
+            Self::AttributeBindFromEquals => &table[31],
+            Self::Let => &table[32],
+            Self::LetAt0 => &table[33],
+            Self::LetAt0At0 => &table[34],
+            Self::LetAt0At0At0 => &table[35],
+            Self::LetAt0At0At1 => &table[36],
+            Self::LetAt1 => &table[37],
+            Self::If => &table[38],
+            Self::IfAt0 => &table[39],
+            Self::ConstantsAt0 => &table[40],
+            Self::ConstantsAt1 => &table[41],
+            Self::ConstantsAt2 => &table[42],
+            Self::ParameterNameAndCont => &table[43],
+            Self::IfAt1 => &table[44],
+            Self::IfAt2 => &table[45],
+            Self::AttrsetOrFunctionAt1 => &table[46],
+            Self::FunctionDefinitionBraceOpened => &table[47],
+            Self::FunctionDefinitionBraceOpenedAt1 => &table[48],
+            Self::FunctionHeaderCloseBraceWithArg => &table[49],
+            Self::FunctionHeaderTerminalArg => &table[50],
+            Self::FunctionHeaderTerminalArgAt0 => &table[51],
+            Self::FunctionHeaderTerminalArgAt0At0 => &table[52],
+            Self::FunctionDefinitionBraceOpenedAt1At1 => &table[53],
+            Self::FunctionParameterAt0 => &table[54],
+            Self::FunctionParameterAt1 => &table[55],
+            Self::FunctionParameterDefault => &table[56],
+            Self::AttrsetOrFunctionAt3 => &table[57],
+            Self::AttrsetOrFunctionAt3At0 => &table[58],
+            Self::AttrsetOrFunctionAt3At1 => &table[59],
+            Self::AttrsetOrFunctionAt3At2 => &table[60],
+            Self::AttrsetOrFunctionAt3At3 => &table[61],
+            Self::AttrsetOrFunctionAt3At3At1 => &table[62],
+            Self::AttributeInheritAt1 => &table[63],
+            Self::AttrsetDefinitionAt1 => &table[64],
+            Self::FunctionDefinitionAt1 => &table[65],
+            Self::FunctionDefinitionAt1At0 => &table[66],
+            Self::FunctionDefinitionAt1At0At0 => &table[67],
+            Self::FunctionHeaderUntilColonNoArg => &table[68],
+            Self::FunctionHeaderOpenBrace => &table[69],
+            Self::FunctionHeaderCloseBraceNoArg => &table[70],
+            Self::FunctionDefinitionAt1At1 => &table[71],
+            Self::FunctionHeaderUntilColonWithArg => &table[72],
+            Self::Root => &table[73],
+        }
+    }
 }
 
 impl rules::Tabled for Nix {
@@ -1632,11 +1712,7 @@ impl rules::Tabled for Nix {
 
         static TABLES: [OnceLock<rules::Tables<Nix>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

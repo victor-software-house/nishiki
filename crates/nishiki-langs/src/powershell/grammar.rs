@@ -1076,6 +1076,31 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::Root => &table[0],
+            Self::BlockComment => &table[1],
+            Self::CommentLine => &table[2],
+            Self::RequiresDirective => &table[3],
+            Self::Hashtable => &table[4],
+            Self::Scriptblock => &table[5],
+            Self::Subexpression => &table[6],
+            Self::Function => &table[7],
+            Self::Attribute => &table[8],
+            Self::AttributeAt0 => &table[9],
+            Self::Type => &table[10],
+            Self::DoubleQuotedString => &table[11],
+            Self::Interpolation => &table[12],
+            Self::SingleQuoted => &table[13],
+            Self::HereDouble => &table[14],
+            Self::HereSingle => &table[15],
+            Self::ArrayExpression => &table[16],
+            Self::ComplexSubexpression => &table[17],
+            Self::StopParsing => &table[18],
+        }
+    }
 }
 
 impl rules::Tabled for PowerShell {
@@ -1091,11 +1116,7 @@ impl rules::Tabled for PowerShell {
 
         static TABLES: [OnceLock<rules::Tables<PowerShell>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

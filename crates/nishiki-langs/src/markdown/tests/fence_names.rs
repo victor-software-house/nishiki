@@ -9,10 +9,12 @@ use crate::{Highlighter, Language, State};
 
 /// Whether the second line of `text` is embedded code.
 fn second_line_is_embedded(text: &str) -> bool {
-    lex(text)[1].iter().any(|(_, scopes)| {
-        scopes
-            .iter()
-            .any(|scope| scope.starts_with("meta.embedded.block."))
+    lex(text).get(1).is_some_and(|line| {
+        line.iter().any(|(_, scopes)| {
+            scopes
+                .iter()
+                .any(|scope| scope.starts_with("meta.embedded.block."))
+        })
     })
 }
 

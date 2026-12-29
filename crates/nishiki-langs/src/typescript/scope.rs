@@ -345,21 +345,19 @@ impl S {
 /// The name of every scope of every dialect: `typescript`, then
 /// `javascript`, then `jsx`, then `tsx`.
 pub(crate) const NAMES: &[&str] = &{
-    let dialects = [ts::NAMES, js::NAMES, jsx::NAMES, tsx::NAMES];
     let mut table = [""; COUNT_USIZE * 4];
-    let mut dialect = 0;
-    while dialect < dialects.len() {
-        let names = dialects[dialect];
+    let dialects = [ts::NAMES, js::NAMES, jsx::NAMES, tsx::NAMES];
+    let mut dst: &mut [&str] = &mut table;
+    let mut rest: &[&[&str]] = &dialects;
+    while let Some((&names, next)) = rest.split_first() {
         assert!(
             names.len() == COUNT_USIZE,
             "dialect scope table length differs"
         );
-        let mut i = 0;
-        while i < COUNT_USIZE {
-            table[dialect * COUNT_USIZE + i] = names[i];
-            i += 1;
-        }
-        dialect += 1;
+        let (chunk, tail) = dst.split_at_mut(COUNT_USIZE);
+        chunk.copy_from_slice(names);
+        dst = tail;
+        rest = next;
     }
     table
 };

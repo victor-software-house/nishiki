@@ -1409,6 +1409,34 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::Root => &table[0],
+            Self::BuiltinGetNodeShorthandQuoted => &table[1],
+            Self::BuiltinGetNodeShorthandBareMulti => &table[2],
+            Self::NodepathObject => &table[3],
+            Self::NodepathObjectAt0 => &table[4],
+            Self::NodepathFunction => &table[5],
+            Self::NodepathFunctionAt0 => &table[6],
+            Self::Strings => &table[7],
+            Self::LambdaDeclaration => &table[8],
+            Self::Parameters => &table[9],
+            Self::AnnotatedParameter => &table[10],
+            Self::LooseDefault => &table[11],
+            Self::LineContinuationAt1 => &table[12],
+            Self::VariableDeclaration => &table[13],
+            Self::SignalDeclaration => &table[14],
+            Self::FunctionDeclaration => &table[15],
+            Self::InKeywordAt0 => &table[16],
+            Self::CurlyBraces => &table[17],
+            Self::SquareBraces => &table[18],
+            Self::RoundBraces => &table[19],
+            Self::FunctionCall => &table[20],
+            Self::FunctionArguments => &table[21],
+        }
+    }
 }
 
 impl rules::Tabled for Gdscript {
@@ -1424,11 +1452,7 @@ impl rules::Tabled for Gdscript {
 
         static TABLES: [OnceLock<rules::Tables<Gdscript>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

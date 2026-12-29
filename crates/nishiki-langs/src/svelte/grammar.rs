@@ -2590,6 +2590,82 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::BodyJavaScript => &table[0],
+            Self::BodyTypeScriptLine => &table[1],
+            Self::BodyTypeScriptBlock => &table[2],
+            Self::BodyCoffeeScript => &table[3],
+            Self::BodyCss => &table[4],
+            Self::BodyLess => &table[5],
+            Self::BodyPostCss => &table[6],
+            Self::BodySass => &table[7],
+            Self::BodyScss => &table[8],
+            Self::BodyTemplate => &table[9],
+            Self::Comments => &table[10],
+            Self::CommentsAt0 => &table[11],
+            Self::NestedMarkdown => &table[12],
+            Self::NestedSpecialTagsKeywords => &table[13],
+            Self::NestedSpecialTagsKeywordsGroup2 => &table[14],
+            Self::SpecialTagsVoid => &table[15],
+            Self::SpecialTagsModesAt0 => &table[16],
+            Self::SpecialTagsModesAt1 => &table[17],
+            Self::SpecialTagsModesAt1At1 => &table[18],
+            Self::SpecialTagsModesAt1At2 => &table[19],
+            Self::SpecialTagsModesAt1At3 => &table[20],
+            Self::SpecialTagsModesAt2 => &table[21],
+            Self::DestructuringConstAt0 => &table[22],
+            Self::DestructuringConstAt1 => &table[23],
+            Self::SpecialTagsModesAt2At1 => &table[24],
+            Self::SpecialTagsModesAt2At2 => &table[25],
+            Self::SpecialTagsModesAt2At3 => &table[26],
+            Self::SpecialTagsModesAt3 => &table[27],
+            Self::SpecialTagsModesAt3At0 => &table[28],
+            Self::SpecialTagsModesAt3At1 => &table[29],
+            Self::DestructuringAt0 => &table[30],
+            Self::DestructuringAt1 => &table[31],
+            Self::SpecialTagsModesAt3At1At1 => &table[32],
+            Self::NestedTypeScript => &table[33],
+            Self::SpecialTagsModesAt4 => &table[34],
+            Self::SpecialTagsModesAt4At0 => &table[35],
+            Self::SpecialTagsModesAt4At1 => &table[36],
+            Self::SpecialTagsModesAt5 => &table[37],
+            Self::SpecialTagsBlockBegin => &table[38],
+            Self::SpecialTagsBlockEnd => &table[39],
+            Self::NestedTagsStartNode => &table[40],
+            Self::NestedTagsName => &table[41],
+            Self::NestedTagsNameAt2Group1 => &table[42],
+            Self::NestedTagsEndNode => &table[43],
+            Self::TagsLang => &table[44],
+            Self::TagsLangAt0 => &table[45],
+            Self::TagsLangStartAttributes => &table[46],
+            Self::GenericsDoubleQuoted => &table[47],
+            Self::GenericsSingleQuoted => &table[48],
+            Self::AttributesCommentsAt1 => &table[49],
+            Self::NestedAttributesDirectivesKeywords => &table[50],
+            Self::NestedAttributesDirectivesTypesAssigned => &table[51],
+            Self::NestedAttributesDirectivesTypes => &table[52],
+            Self::NestedAttributesDirectivesGroup5 => &table[53],
+            Self::AttributesDirectives => &table[54],
+            Self::AttributesDirectivesAt0 => &table[55],
+            Self::InterpolationAt0 => &table[56],
+            Self::InterpolationAt0At0 => &table[57],
+            Self::AttributesValueAt3 => &table[58],
+            Self::NestedAttributesKeyvalueGroup0 => &table[59],
+            Self::AttributesKeyvalue => &table[60],
+            Self::AttributesKeyvalueAt0 => &table[61],
+            Self::AttributesAttach => &table[62],
+            Self::AttributesInterpolated => &table[63],
+            Self::TagsVoid => &table[64],
+            Self::TagsGeneralEnd => &table[65],
+            Self::TagsGeneralStart => &table[66],
+            Self::TagsStartAttributes => &table[67],
+            Self::ScopeAt4 => &table[68],
+            Self::Root => &table[69],
+        }
+    }
 }
 
 impl rules::Tabled for Svelte {
@@ -2605,11 +2681,7 @@ impl rules::Tabled for Svelte {
 
         static TABLES: [OnceLock<rules::Tables<Svelte>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

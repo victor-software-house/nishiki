@@ -19,7 +19,9 @@ impl Lexer<'_> {
                 if let Some(end) = self.keyword(at, word) {
                     at = self.blanks(end);
                     count += 1;
-                    ends[count] = at;
+                    if let Some(slot) = ends.get_mut(count) {
+                        *slot = at;
+                    }
                     continue 'iterations;
                 }
             }
@@ -34,8 +36,13 @@ impl Lexer<'_> {
     pub(in crate::csharp) fn lambda_start(&mut self, p: usize) -> Option<usize> {
         let mut ends = [p; 9];
         let count = self.function_modifiers(p, &mut ends);
-        for used in (0..=count).rev() {
-            let at = ends[used];
+        for (used, &at) in ends
+            .get(..=count)
+            .unwrap_or_default()
+            .iter()
+            .enumerate()
+            .rev()
+        {
             if let Some(name_end) = self.ident(at).filter(|&end| self.word_at(end).is_none()) {
                 let arrow = self.blanks(name_end);
                 if let Some(end) = self.lit(arrow, b"=>") {
@@ -71,8 +78,13 @@ impl Lexer<'_> {
     pub(in crate::csharp) fn delegate_start(&mut self, p: usize) -> Option<usize> {
         let mut ends = [p; 9];
         let count = self.function_modifiers(p, &mut ends);
-        for used in (0..=count).rev() {
-            let at = ends[used];
+        for (used, &at) in ends
+            .get(..=count)
+            .unwrap_or_default()
+            .iter()
+            .enumerate()
+            .rev()
+        {
             if let Some(end) = self.keyword(at, b"delegate") {
                 if used > 0 {
                     self.capture(1, p, at);

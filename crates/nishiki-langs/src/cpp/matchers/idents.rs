@@ -64,9 +64,7 @@ impl<'a> Lexer<'a> {
     /// can give back one character or name at a time.
     pub(super) fn ident_ends(&self, p: usize) -> IdentEnds<'a> {
         let bytes = self.s;
-        let lim = bytes.len();
-        let first_end = if p < lim {
-            let first = bytes[p];
+        let first_end = bytes.get(p).and_then(|&first| {
             if first.is_ascii_alphabetic() || first == b'_' {
                 Some(p + 1)
             } else if first == b'\\' {
@@ -74,9 +72,7 @@ impl<'a> Lexer<'a> {
             } else {
                 None
             }
-        } else {
-            None
-        };
+        });
         let Some(first_end) = first_end else {
             return IdentEnds {
                 s: bytes,
@@ -86,8 +82,7 @@ impl<'a> Lexer<'a> {
             };
         };
         let mut end = first_end;
-        while end < lim {
-            let b = bytes[end];
+        while let Some(&b) = bytes.get(end) {
             if is_ascii_word(b) {
                 end += 1;
             } else if b == b'\\'

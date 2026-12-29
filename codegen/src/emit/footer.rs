@@ -52,6 +52,8 @@ struct RuleCodesTemplate<'a> {
     low_hex: String,
     engine: &'a str,
     has_base_slots: bool,
+    slot_arms: String,
+    slot_too_many_lines: bool,
 }
 
 /// Writes `impl Pattern { fn start; const WORDS_AT_START; }` and optional
@@ -356,10 +358,41 @@ pub(crate) fn write_groups_assert_const(
     Ok(())
 }
 
-/// Writes `impl Rule { code; from_code }` and `impl rules::Tabled for
+/// Collects the rule variant names in `order`.
+pub(crate) fn ordered_rule_ids<'a>(tables: &'a Tables, order: &[usize]) -> Vec<&'a str> {
+    order
+        .iter()
+        .filter_map(|&idx| tables.rules.get(idx).map(|rule| rule.id.as_str()))
+        .collect()
+}
+
+/// Formats `match self` arms for `Rule::slot`, wrapping any arm past 100
+/// columns onto two lines.
+fn format_slot_arms(rule_ids: &[&str]) -> (String, bool) {
+    let mut arms = String::with_capacity(rule_ids.len() * 36);
+    for (index, id) in rule_ids.iter().enumerate() {
+        let single = format!("            Self::{id} => &table[{index}],");
+        if single.len() > 100 {
+            let _ = writeln!(arms, "            Self::{id} =>");
+            let _ = writeln!(arms, "                &table[{index}],");
+        } else {
+            arms.push_str(&single);
+            arms.push('\n');
+        }
+    }
+    let too_many_lines = arms.lines().count() + 2 > 100;
+    (arms, too_many_lines)
+}
+
+/// Writes `impl Rule { code; from_code; slot }` and `impl rules::Tabled for
 /// <Engine>`.
-pub(crate) fn write_rule_codes(out: &mut String, engine: &str, table: &str) -> Result<(), Error> {
-    write_rule_codes_impl(out, engine, table, BaseSlots::Unused)
+pub(crate) fn write_rule_codes(
+    out: &mut String,
+    engine: &str,
+    table: &str,
+    rule_ids: &[&str],
+) -> Result<(), Error> {
+    write_rule_codes_impl(out, engine, table, BaseSlots::Unused, rule_ids)
 }
 
 /// Whether the grammar has `$base` slots.
@@ -371,14 +404,16 @@ pub(crate) enum BaseSlots {
     Unused,
 }
 
-/// Writes `impl Rule { code; from_code }` and `impl rules::Tabled for <Engine>`
-/// with optional `BASE_SLOTS` methods.
+/// Writes `impl Rule { code; from_code; slot }` and `impl rules::Tabled for
+/// <Engine>` with optional `BASE_SLOTS` methods.
 pub(super) fn write_rule_codes_impl(
     out: &mut String,
     engine: &str,
     table: &str,
     base_slots: BaseSlots,
+    rule_ids: &[&str],
 ) -> Result<(), Error> {
+    let (slot_arms, slot_too_many_lines) = format_slot_arms(rule_ids);
     let rendered = RuleCodesTemplate {
         high_desc: "byte",
         low_desc: "one".to_owned(),
@@ -389,6 +424,8 @@ pub(super) fn write_rule_codes_impl(
         low_hex: "0xff".to_owned(),
         engine,
         has_base_slots: base_slots == BaseSlots::Used,
+        slot_arms,
+        slot_too_many_lines,
     }
     .render()
     .map_err(|err| Error::Shape(format!("rule_codes ({engine}): {err}")))?;
@@ -397,17 +434,20 @@ pub(super) fn write_rule_codes_impl(
     Ok(())
 }
 
-/// Writes `impl Rule { code; from_code }` and `impl rules::Tabled for <Engine>`
-/// for a rule enum wider than 8 bits (for example C++'s 9-bit `repr(u16)`).
+/// Writes `impl Rule { code; from_code; slot }` and `impl rules::Tabled for
+/// <Engine>` for a rule enum wider than 8 bits (for example C++'s 9-bit
+/// `repr(u16)`).
 pub(crate) fn write_rule_codes_bits(
     out: &mut String,
     engine: &str,
     table: &str,
     bits: u32,
+    rule_ids: &[&str],
 ) -> Result<(), Error> {
     let low_mask = (1_u16 << bits) - 1;
     let high_mask = !low_mask;
     let repr = if bits > 8 { "u16" } else { "u8" };
+    let (slot_arms, slot_too_many_lines) = format_slot_arms(rule_ids);
     let rendered = RuleCodesTemplate {
         high_desc: "bits",
         low_desc: format!("{bits} bits"),
@@ -418,6 +458,8 @@ pub(crate) fn write_rule_codes_bits(
         low_hex: format!("0x{low_mask:x}"),
         engine,
         has_base_slots: false,
+        slot_arms,
+        slot_too_many_lines,
     }
     .render()
     .map_err(|err| Error::Shape(format!("rule_codes ({engine}): {err}")))?;

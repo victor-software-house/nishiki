@@ -77,13 +77,36 @@ impl PlaceSet {
 
 /// Lookup table of ASCII word bytes (`[A-Za-z0-9_]`).
 pub(super) const WORD_BYTE: [bool; 256] = {
-    let mut table = [false; 256];
-    let mut byte = 0_usize;
-    while byte < 256 {
-        table[byte] = matches!(byte, 97..=122 | 65..=90 | 48..=57 | 95);
-        byte += 1;
+    const fn is_word(byte: usize) -> bool {
+        matches!(byte, 97..=122 | 65..=90 | 48..=57 | 95)
     }
-    table
+
+    macro_rules! rows {
+        ($($hi:expr),* $(,)?) => {
+            [$(
+                is_word($hi),
+                is_word($hi + 1),
+                is_word($hi + 2),
+                is_word($hi + 3),
+                is_word($hi + 4),
+                is_word($hi + 5),
+                is_word($hi + 6),
+                is_word($hi + 7),
+                is_word($hi + 8),
+                is_word($hi + 9),
+                is_word($hi + 10),
+                is_word($hi + 11),
+                is_word($hi + 12),
+                is_word($hi + 13),
+                is_word($hi + 14),
+                is_word($hi + 15),
+            )*]
+        };
+    }
+
+    rows!(
+        0, 16, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240,
+    )
 };
 
 /// Heap-allocated byte lookup tables and candidate slices for one rule.
@@ -113,13 +136,19 @@ impl<G: Tabled> CompiledTables<G> {
     /// The class id for `place` and `byte`; 0 marks an empty candidate list.
     #[inline]
     pub(super) fn class(&self, place: Place, byte: u8) -> u16 {
-        self.byte_class[place.index() * 256 + usize::from(byte)]
+        self.byte_class
+            .get(place.index() * 256 + usize::from(byte))
+            .copied()
+            .unwrap_or(0)
     }
 
     /// The patterns of non-empty class `class`.
     #[inline]
     pub(super) fn candidates_by_class(&self, class: u16) -> &[G::Pattern] {
-        self.distinct[usize::from(class)]
+        self.distinct
+            .get(usize::from(class))
+            .copied()
+            .unwrap_or(&[])
     }
 
     /// The patterns that can match where no byte stands, the end pattern
@@ -269,7 +298,9 @@ fn candidate_lists(starts: &[Start]) -> CandidateLists {
             spans.push((first, picks.len() - first));
             next_id
         });
-        byte_class[slot] = id;
+        if let Some(entry) = byte_class.get_mut(slot) {
+            *entry = id;
+        }
     }
     CandidateLists {
         picks,
@@ -299,14 +330,33 @@ fn build_skip_tables(byte_class: &[u16; 768], blank_runs: BlankRuns) -> ([bool; 
     let mut in_word_skip = [false; 256];
     let mut any_place_skip = [false; 256];
     let allow_blank_skip = matches!(blank_runs, BlankRuns::Skip)
-        && byte_class[Place::Away.index() * 256 + usize::from(b' ')] == 0
-        && byte_class[Place::Away.index() * 256 + usize::from(b'\t')] == 0;
+        && byte_class
+            .get(Place::Away.index() * 256 + usize::from(b' '))
+            .copied()
+            .unwrap_or(1)
+            == 0
+        && byte_class
+            .get(Place::Away.index() * 256 + usize::from(b'\t'))
+            .copied()
+            .unwrap_or(1)
+            == 0;
     for byte in 0..128 {
-        let in_word_empty = byte_class[Place::InWord.index() * 256 + byte] == 0;
-        let away_empty = byte_class[Place::Away.index() * 256 + byte] == 0;
-        in_word_skip[byte] = WORD_BYTE[byte] && in_word_empty;
-        any_place_skip[byte] =
-            away_empty && in_word_empty && (allow_blank_skip || !matches!(byte, 32 | 9));
+        let in_word_empty = byte_class
+            .get(Place::InWord.index() * 256 + byte)
+            .copied()
+            .unwrap_or(1)
+            == 0;
+        let away_empty = byte_class
+            .get(Place::Away.index() * 256 + byte)
+            .copied()
+            .unwrap_or(1)
+            == 0;
+        if let Some(slot) = in_word_skip.get_mut(byte) {
+            *slot = WORD_BYTE.get(byte).copied().unwrap_or(false) && in_word_empty;
+        }
+        if let Some(slot) = any_place_skip.get_mut(byte) {
+            *slot = away_empty && in_word_empty && (allow_blank_skip || !matches!(byte, 32 | 9));
+        }
     }
     (in_word_skip, any_place_skip)
 }
@@ -314,5 +364,5 @@ fn build_skip_tables(byte_class: &[u16; 768], blank_runs: BlankRuns) -> ([bool; 
 /// Whether `byte` is an ASCII word character.
 #[inline]
 pub(super) fn is_word_byte(byte: u8) -> bool {
-    WORD_BYTE[usize::from(byte)]
+    WORD_BYTE.get(usize::from(byte)).copied().unwrap_or(false)
 }

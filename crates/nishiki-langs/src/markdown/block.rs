@@ -252,7 +252,10 @@ fn fence_run(cx: &Cx<'_>, p: usize) -> Option<(Fence, usize, usize)> {
     if len < 3 {
         return None;
     }
-    let indent = &cx.line[p.min(cx.line.len())..fence_start.min(cx.line.len())];
+    let indent = cx
+        .line
+        .get(p.min(cx.line.len())..fence_start.min(cx.line.len()))
+        .unwrap_or_default();
     let fence = Fence {
         delim,
         len: u8::try_from(len).unwrap_or(u8::MAX),
@@ -312,7 +315,7 @@ pub(crate) fn vue_fence_open(cx: &Cx<'_>, p: usize, captures: &mut Captures) -> 
 /// at the earliest.
 #[cfg(feature = "lang-vue")]
 pub(crate) fn vue_fence_later(cx: &Cx<'_>, from: usize) -> bool {
-    let text = &cx.line[..cx.end.min(cx.line.len())];
+    let text = cx.line.get(..cx.end.min(cx.line.len())).unwrap_or_default();
     let Some(rest) = text.get(from + 1..) else {
         return false;
     };
@@ -320,8 +323,12 @@ pub(crate) fn vue_fence_later(cx: &Cx<'_>, from: usize) -> bool {
         return false;
     };
     let last = from + 1 + last;
-    let delim = text[last];
-    let run = text[from + 1..=last]
+    let Some(&delim) = text.get(last) else {
+        return false;
+    };
+    let run = text
+        .get(from + 1..=last)
+        .unwrap_or_default()
         .iter()
         .rev()
         .take_while(|&&b| b == delim)

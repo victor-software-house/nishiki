@@ -727,6 +727,32 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::Root => &table[0],
+            Self::Nested0 => &table[1],
+            Self::BracketsAt0 => &table[2],
+            Self::Roxygen => &table[3],
+            Self::MarkdownAt0 => &table[4],
+            Self::RoxygenTokensAt1 => &table[5],
+            Self::BracketsAt1 => &table[6],
+            Self::BracketsAt2 => &table[7],
+            Self::RawStringsAt0 => &table[8],
+            Self::RawStringsAt1 => &table[9],
+            Self::RawStringsAt2 => &table[10],
+            Self::RawStringsAt3 => &table[11],
+            Self::RawStringsAt4 => &table[12],
+            Self::RawStringsAt5 => &table[13],
+            Self::Qstring => &table[14],
+            Self::Qqstring => &table[15],
+            Self::FunctionDefinition => &table[16],
+            Self::FunctionDefinitionAt0 => &table[17],
+            Self::IdentifierQuoted => &table[18],
+            Self::RoxygenExample => &table[19],
+        }
+    }
 }
 
 impl rules::Tabled for R {
@@ -742,11 +768,7 @@ impl rules::Tabled for R {
 
         static TABLES: [OnceLock<rules::Tables<R>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

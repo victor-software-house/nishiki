@@ -17,12 +17,14 @@ impl Lexer<'_> {
     fn attribute_run(&self, from: usize) -> usize {
         let mut i = from;
         while i < self.lim {
-            match self.s[i] {
+            match self.at(i) {
                 b'>' => break,
-                quote @ (b'"' | b'\'') => match memchr(quote, &self.s[i + 1..self.lim]) {
-                    Some(close) => i += close + 2,
-                    None => break,
-                },
+                quote @ (b'"' | b'\'') => {
+                    match memchr(quote, self.s.get(i + 1..self.lim).unwrap_or_default()) {
+                        Some(close) => i += close + 2,
+                        None => break,
+                    }
+                }
                 _ => i += 1,
             }
         }
@@ -41,7 +43,7 @@ impl Lexer<'_> {
     ) -> Hit {
         let run = self.attribute_run(name_end);
         let hit = Hit::new(Pattern::Element, p, name_end);
-        if run < self.lim && self.s[run] == b'>' {
+        if run < self.lim && self.at(run) == b'>' {
             let mut hit = hit.with([name_start, name_end, name_end, run, 0], class.bits());
             hit.end = run + 1;
             return hit;
@@ -58,7 +60,7 @@ impl Lexer<'_> {
         class: ElementClass,
     ) -> Option<Hit> {
         let run = self.attribute_run(name_end);
-        if run < self.lim && self.s[run] == b'>' && run > name_end && self.s[run - 1] == b'/' {
+        if run < self.lim && self.at(run) == b'>' && run > name_end && self.at(run - 1) == b'/' {
             let mut hit = Hit::new(Pattern::ElementVoid, p, run + 1);
             hit.at = [name_start, name_end, name_end, run - 1, 0];
             hit.bits = class.bits();
@@ -75,7 +77,13 @@ impl Lexer<'_> {
                 start,
                 end,
                 side: Side::Open,
-            } if self.s[start..end].eq_ignore_ascii_case(word.as_bytes()) => (start, end),
+            } if self
+                .s
+                .get(start..end)
+                .is_some_and(|text| text.eq_ignore_ascii_case(word.as_bytes())) =>
+            {
+                (start, end)
+            }
             TagName::Ascii {
                 start: _,
                 end: _,
@@ -134,7 +142,11 @@ impl Lexer<'_> {
                 start,
                 end,
                 side: _,
-            }) => lowered(&self.s[start..end], &mut buffer).map(|name| (start, end, name)),
+            }) => self
+                .s
+                .get(start..end)
+                .and_then(|text| lowered(text, &mut buffer))
+                .map(|name| (start, end, name)),
             Some(TagName::Wide) => self
                 .folded_tag_name(p, &mut buffer)
                 .map(|(start, end, _, name)| (start, end, name)),
@@ -190,8 +202,12 @@ impl Lexer<'_> {
         }
         let first = self.word_len(start)?;
         let mut q = start + first;
-        while q < self.lim && self.ws_len(q) == 0 && self.s[q] != b'>' {
-            q += utf8::char_len(self.s[q]);
+        while q < self.lim && self.ws_len(q) == 0 {
+            let b = self.at(q);
+            if b == b'>' {
+                break;
+            }
+            q += utf8::char_len(b);
         }
         let q = q.min(self.lim);
         (follows(q) && (q < self.lim || self.lf)).then(|| self.element_open(p, start, q, class))

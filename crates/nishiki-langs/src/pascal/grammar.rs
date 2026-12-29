@@ -356,6 +356,19 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::Root => &table[0],
+            Self::Directive => &table[1],
+            Self::LineComment => &table[2],
+            Self::LineCommentAt0 => &table[3],
+            Self::ParenComment => &table[4],
+            Self::BraceComment => &table[5],
+            Self::String => &table[6],
+        }
+    }
 }
 
 impl rules::Tabled for Pascal {
@@ -371,11 +384,7 @@ impl rules::Tabled for Pascal {
 
         static TABLES: [OnceLock<rules::Tables<Pascal>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

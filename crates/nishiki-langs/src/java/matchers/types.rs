@@ -138,7 +138,10 @@ impl Lexer<'_> {
             let next = self.space_end(end);
             let name_follows = next > self.lim()
                 || (next < self.lim()
-                    && (self.s[next].is_ascii_alphabetic() || matches!(self.s[next], b'$' | b'_')));
+                    && self
+                        .s
+                        .get(next)
+                        .is_some_and(|&b| b.is_ascii_alphabetic() || matches!(b, b'$' | b'_')));
             (name_follows || self.starts(next, b"...")).then_some(end)
         })?;
         self.capture(1, p, end);

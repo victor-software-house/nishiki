@@ -171,7 +171,7 @@ impl Lexer<'_> {
             if q - start > MAX_NAME {
                 return None;
             }
-            let b = self.s[q];
+            let b = self.at(q);
             if b >= 0x80 {
                 if self.ws_len(q) > 0 {
                     break;
@@ -214,7 +214,7 @@ impl Lexer<'_> {
             if q - start > MAX_NAME {
                 return None;
             }
-            let b = self.s[q];
+            let b = self.at(q);
             if b >= 0x80 {
                 if self.ws_len(q) > 0 {
                     break;
@@ -245,9 +245,12 @@ impl Lexer<'_> {
     fn html_tag(&self, p: usize) -> Option<Hit> {
         let mut buffer = [0; MAX_NAME];
         let (start, end, side, name) = match self.tag_name(p)? {
-            TagName::Ascii { start, end, side } => {
-                (start, end, side, lowered(&self.s[start..end], &mut buffer)?)
-            }
+            TagName::Ascii { start, end, side } => (
+                start,
+                end,
+                side,
+                lowered(self.s.get(start..end)?, &mut buffer)?,
+            ),
             TagName::Wide => self.folded_tag_name(p, &mut buffer)?,
         };
         let lists: &[(&[&str], Category, Deprecation, bool)] = &[
@@ -406,16 +409,16 @@ impl Lexer<'_> {
         let first = self.word_len(start)?;
         let mut q = start + first;
         let derivative = rule == TagRule::Derivative;
-        while q < self.lim
-            && self.ws_len(q) == 0
-            && self.s[q] != b'>'
-            && !(derivative && self.s[q] == b'<')
-        {
-            q += utf8::char_len(self.s[q]);
+        while q < self.lim && self.ws_len(q) == 0 {
+            let b = self.at(q);
+            if b == b'>' || (derivative && b == b'<') {
+                break;
+            }
+            q += utf8::char_len(b);
         }
         let mut q = q.min(self.lim);
         self.spend((q - start) / 8);
-        while q > start + first && self.s[q - 1] == b'/' {
+        while q > start + first && self.at(q - 1) == b'/' {
             q -= 1;
         }
         let bits = TagClass {

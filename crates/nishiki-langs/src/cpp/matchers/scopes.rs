@@ -259,8 +259,9 @@ impl Lexer<'_> {
                             continue;
                         }
                         for third in self.gaps(second.end + 2) {
-                            let line = self.s;
-                            let Some(copy) = self.lit(third.end, &line[chain_end..name]) else {
+                            let Some(copy) = self
+                                .lit(third.end, self.s.get(chain_end..name).unwrap_or_default())
+                            else {
                                 continue;
                             };
                             for fourth in self.gaps(copy) {
@@ -307,9 +308,10 @@ impl Lexer<'_> {
                                 if self.at(fourth.end) != b'~' || fourth.end >= self.lim() {
                                     continue;
                                 }
-                                let line = self.s;
-                                let Some(copy) = self.lit(fourth.end + 1, &line[chain_end..name])
-                                else {
+                                let Some(copy) = self.lit(
+                                    fourth.end + 1,
+                                    self.s.get(chain_end..name).unwrap_or_default(),
+                                ) else {
                                     continue;
                                 };
                                 for fifth in self.gaps(copy) {
@@ -542,11 +544,10 @@ impl Lexer<'_> {
                 && lexer.at(at).is_ascii_uppercase())
             .then(|| {
                 let mut end = at + 1;
-                while end < lexer.lim()
-                    && (lexer.s[end].is_ascii_digit()
-                        || lexer.s[end].is_ascii_uppercase()
-                        || lexer.s[end] == b'_')
-                {
+                for &b in lexer.s.get(at + 1..lexer.lim()).unwrap_or_default() {
+                    if !(b.is_ascii_digit() || b.is_ascii_uppercase() || b == b'_') {
+                        break;
+                    }
                     end += 1;
                 }
                 (at + 1..=end).rev()

@@ -121,7 +121,7 @@ impl Lexer<'_> {
         if place == WordPlace::Inside || !b.is_ascii_lowercase() {
             return None;
         }
-        let leaf = operators::keyword(&self.s[p..self.word_end])?;
+        let leaf = operators::keyword(self.s.get(p..self.word_end).unwrap_or_default())?;
         self.gap(p);
         self.tok(self.word_end, leaf);
         Some(self.word_end)
@@ -173,7 +173,8 @@ impl Lexer<'_> {
             let start = self.blanks(colon + 1);
             (start, self.word_run(start))
         });
-        let spec = spec.filter(|&(start, end)| is_specifier(&self.s[start..end]));
+        let spec =
+            spec.filter(|&(start, end)| is_specifier(self.s.get(start..end).unwrap_or_default()));
         self.gap(p);
         self.tok(p + 1, &[rule, S::OpMacroDollar]);
         self.tok(name_end, &[rule, name_scope]);
@@ -302,7 +303,7 @@ impl Lexer<'_> {
         {
             return None;
         }
-        let scope = match &self.s[p..self.word_end] {
+        let scope = match self.s.get(p..self.word_end).unwrap_or_default() {
             b"self" | b"Self" => S::VarSelf,
             b"super" => S::VarSuper,
             _ => return None,
@@ -320,7 +321,7 @@ impl Lexer<'_> {
         {
             return None;
         }
-        let scope = match &self.s[p..self.word_end] {
+        let scope = match self.s.get(p..self.word_end).unwrap_or_default() {
             b"Some" | b"None" => S::TypeOption,
             b"Ok" | b"Err" => S::TypeResult,
             _ => return None,
@@ -335,7 +336,7 @@ impl Lexer<'_> {
         if place == WordPlace::Inside {
             return None;
         }
-        if p > 0 && self.s[p - 1] == b'.' && !(p > 1 && self.s[p - 2] == b'.') {
+        if p > 0 && self.at(p - 1) == b'.' && !(p > 1 && self.at(p - 2) == b'.') {
             return None;
         }
         let end = if b == b'r' && self.at(p + 1) == b'#' && self.raw_prefix(p) {
@@ -398,11 +399,11 @@ impl Lexer<'_> {
         if next != b':' || self.at(self.ident_end + 1) != b':' {
             return None;
         }
-        if p > 0 && is_ascii_word(self.s[p - 1]) {
+        if p > 0 && is_ascii_word(self.at(p - 1)) {
             return None;
         }
         let end = self.ident_end;
-        let name = &self.s[p..end];
+        let name = self.s.get(p..end).unwrap_or_default();
         if name.ends_with(b"self") || name.ends_with(b"super") {
             return None;
         }
@@ -419,7 +420,7 @@ impl Lexer<'_> {
             b'(' | b')' => S::Round,
             b';' => S::Semi,
             b'[' | b']' => S::Square,
-            b'<' | b'>' if p == 0 || self.s[p - 1] != b'=' => S::Angle,
+            b'<' | b'>' if p == 0 || self.at(p - 1) != b'=' => S::Angle,
             _ => return None,
         };
         self.gap(p);
@@ -544,8 +545,8 @@ impl Lexer<'_> {
     #[inline]
     fn types_word(&mut self, p: usize, b: u8, place: WordPlace) -> Option<usize> {
         if matches!(b, b'f' | b'i' | b'u')
-            && (p == 0 || !self.s[p - 1].is_ascii_alphabetic())
-            && is_numeric(&self.s[p..self.word_end])
+            && (p == 0 || !self.at(p - 1).is_ascii_alphabetic())
+            && is_numeric(self.s.get(p..self.word_end).unwrap_or_default())
         {
             self.gap(p);
             self.tok(self.word_end, &[S::TypeNumeric]);
@@ -574,7 +575,7 @@ impl Lexer<'_> {
             }
             return None;
         }
-        let word = &self.s[p..self.word_end];
+        let word = self.s.get(p..self.word_end).unwrap_or_default();
         if word.len() > 6 || !matches!(b, b'b' | b'c' | b'e' | b's' | b't') {
             return None;
         }

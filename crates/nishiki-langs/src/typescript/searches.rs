@@ -134,7 +134,12 @@ impl Matches {
             read = rest.len();
         }
         let before = self.at.partition_point(|&i| i < bytes.len());
-        let last = self.at[..before].last().copied().filter(|&i| i >= from);
+        let last = self
+            .at
+            .get(..before)
+            .and_then(|s| s.last())
+            .copied()
+            .filter(|&i| i >= from);
         (last, read)
     }
 }

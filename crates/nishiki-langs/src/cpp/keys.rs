@@ -29,30 +29,30 @@ pub(super) struct Words {
 
 impl Words {
     /// Builds a keyed word list with length, first-byte, and last-byte masks.
-    const fn new(words: &[&[u8]], keys: &'static [Key]) -> Self {
+    const fn new(mut words: &[&[u8]], keys: &'static [Key]) -> Self {
         let mut len_mask = 0_u32;
         let mut first_mask = [0_u64; 2];
         let mut last_mask = [0_u64; 2];
-        let mut i = 0;
-        while i < words.len() {
-            let word = words[i];
+        while let [word, rest @ ..] = words {
             let len = word.len();
             if len > 0 && len <= KEY_BYTES {
                 len_mask |= 1_u32 << len;
-                let first = word[0];
-                let last = word[len - 1];
-                if first < 64 {
-                    first_mask[0] |= 1_u64 << first;
-                } else if first < 128 {
-                    first_mask[1] |= 1_u64 << (first - 64);
+                if let &[first, ..] = *word {
+                    if first < 64 {
+                        first_mask[0] |= 1_u64 << first;
+                    } else if first < 128 {
+                        first_mask[1] |= 1_u64 << (first - 64);
+                    }
                 }
-                if last < 64 {
-                    last_mask[0] |= 1_u64 << last;
-                } else if last < 128 {
-                    last_mask[1] |= 1_u64 << (last - 64);
+                if let &[.., last] = *word {
+                    if last < 64 {
+                        last_mask[0] |= 1_u64 << last;
+                    } else if last < 128 {
+                        last_mask[1] |= 1_u64 << (last - 64);
+                    }
                 }
             }
-            i += 1;
+            words = rest;
         }
         Self {
             len_mask,
@@ -65,7 +65,15 @@ impl Words {
     /// Whether any word in this list can start with `byte`.
     #[inline]
     pub(super) fn accepts_first(&self, byte: u8) -> bool {
-        byte < 128 && (self.first_mask[usize::from(byte >> 6)] >> (byte & 63)) & 1 != 0
+        byte < 128
+            && (self
+                .first_mask
+                .get(usize::from(byte >> 6))
+                .copied()
+                .unwrap_or(0)
+                >> (byte & 63))
+                & 1
+                != 0
     }
 
     /// Whether `word` is in the list.
@@ -75,12 +83,22 @@ impl Words {
         if len == 0 || len > KEY_BYTES || (self.len_mask >> len) & 1 == 0 {
             return false;
         }
-        let first = word[0];
+        let (Some(&first), Some(&last)) = (word.first(), word.last()) else {
+            return false;
+        };
         if !self.accepts_first(first) {
             return false;
         }
-        let last = word[len - 1];
-        if last >= 128 || (self.last_mask[usize::from(last >> 6)] >> (last & 63)) & 1 == 0 {
+        if last >= 128
+            || (self
+                .last_mask
+                .get(usize::from(last >> 6))
+                .copied()
+                .unwrap_or(0)
+                >> (last & 63))
+                & 1
+                == 0
+        {
             return false;
         }
         self.contains_key(word)
@@ -92,53 +110,70 @@ impl Words {
     }
 }
 
+/// Packs up to 8 bytes big-endian into a `u64`, padded with trailing zeros,
+/// and returns the remaining slice.
+const fn pack_u64(word: &[u8]) -> (u64, &[u8]) {
+    match word {
+        [b0, b1, b2, b3, b4, b5, b6, b7, rest @ ..] => (
+            u64::from_be_bytes([*b0, *b1, *b2, *b3, *b4, *b5, *b6, *b7]),
+            rest,
+        ),
+        [b0, b1, b2, b3, b4, b5, b6] => (
+            u64::from_be_bytes([*b0, *b1, *b2, *b3, *b4, *b5, *b6, 0]),
+            &[],
+        ),
+        [b0, b1, b2, b3, b4, b5] => (
+            u64::from_be_bytes([*b0, *b1, *b2, *b3, *b4, *b5, 0, 0]),
+            &[],
+        ),
+        [b0, b1, b2, b3, b4] => (u64::from_be_bytes([*b0, *b1, *b2, *b3, *b4, 0, 0, 0]), &[]),
+        [b0, b1, b2, b3] => (u64::from_be_bytes([*b0, *b1, *b2, *b3, 0, 0, 0, 0]), &[]),
+        [b0, b1, b2] => (u64::from_be_bytes([*b0, *b1, *b2, 0, 0, 0, 0, 0]), &[]),
+        [b0, b1] => (u64::from_be_bytes([*b0, *b1, 0, 0, 0, 0, 0, 0]), &[]),
+        [b0] => (u64::from_be_bytes([*b0, 0, 0, 0, 0, 0, 0, 0]), &[]),
+        [] => (0, &[]),
+    }
+}
+
 /// The key of `word`, which is at most [`KEY_BYTES`] long.
 const fn key(word: &[u8]) -> Key {
-    let mut bytes = [0; KEY_BYTES];
-    let mut i = 0;
-    while i < word.len() {
-        bytes[i] = word[i];
-        i += 1;
-    }
-    let mut out = [0; 3];
-    let mut k = 0;
-    while k < 3 {
-        let mut chunk = [0; 8];
-        let mut j = 0;
-        while j < 8 {
-            chunk[j] = bytes[8 * k + j];
-            j += 1;
-        }
-        out[k] = u64::from_be_bytes(chunk);
-        k += 1;
-    }
-    out
+    let (k0, rest) = pack_u64(word);
+    let (k1, rest) = pack_u64(rest);
+    let (k2, _) = pack_u64(rest);
+    [k0, k1, k2]
 }
 
 /// Whether key `a` sorts before key `b`.
 const fn before(a: &Key, b: &Key) -> bool {
-    let mut i = 0;
-    while i < 3 {
-        if a[i] != b[i] {
-            return a[i] < b[i];
-        }
-        i += 1;
+    let [a0, a1, a2] = *a;
+    let [b0, b1, b2] = *b;
+    if a0 != b0 {
+        a0 < b0
+    } else if a1 != b1 {
+        a1 < b1
+    } else {
+        a2 < b2
     }
-    false
 }
 
 /// The keys of `words`.
 /// The words must number `N`, each fit in a key, and be sorted without
 /// repeats.
-const fn keys<const N: usize>(words: &[&[u8]]) -> [Key; N] {
+const fn keys<const N: usize>(mut words: &[&[u8]]) -> [Key; N] {
     assert!(words.len() == N, "the list has N words");
     let mut out = [[0; 3]; N];
-    let mut i = 0;
-    while i < N {
-        assert!(words[i].len() <= KEY_BYTES, "a listed word fits in a key");
-        out[i] = key(words[i]);
-        assert!(i == 0 || before(&out[i - 1], &out[i]), "the list is sorted");
-        i += 1;
+    let mut dst: &mut [Key] = &mut out;
+    let mut prev: Option<Key> = None;
+    while let ([word, rest_words @ ..], [slot, rest_dst @ ..]) = (words, dst) {
+        assert!(word.len() <= KEY_BYTES, "a listed word fits in a key");
+        let k = key(word);
+        if let Some(p) = prev {
+            assert!(before(&p, &k), "the list is sorted");
+        }
+        *slot = k;
+        prev = Some(k);
+        words = rest_words;
+        dst = rest_dst;
     }
     out
 }

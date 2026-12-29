@@ -1,18 +1,18 @@
 //! Matchers for MATLAB strings, format escapes, numbers and spaced operators.
 
 use super::super::engine::Lexer;
-use super::table;
+use super::{ByteSet, table};
 use crate::rules::Chars;
 
 /// The bytes the lookbehind before a string's quote accepts, besides `\s`:
 /// `[\&(*-/:->\[\\^{|~\s]`.
-const BEFORE_QUOTE: [bool; 256] = table(b"&(*+,-./:;<=>[\\^{|~");
+const BEFORE_QUOTE: ByteSet = table(b"&(*+,-./:;<=>[\\^{|~");
 /// The bytes the lookahead after a string's closing quote accepts, besides
 /// `\s`: `[\&(-/:->\[-^{-~\s]`.
-const AFTER_QUOTE: [bool; 256] = table(b"&()*+,-./:;<=>[\\]^{|}~");
+const AFTER_QUOTE: ByteSet = table(b"&()*+,-./:;<=>[\\]^{|}~");
 /// The bytes the lookbehind before a number accepts, besides `\s`:
 /// `[(*-\-/:=\[\\{\s]`.
-const BEFORE_NUMBER: [bool; 256] = table(b"(*+,-/:=[\\{");
+const BEFORE_NUMBER: ByteSet = table(b"(*+,-/:=[\\{");
 
 /// The operators of `Operators`, in the order its alternation tries them.
 /// Each must have `\s` after it.
@@ -24,17 +24,17 @@ const SPACED_OPERATORS: &[&[u8]] = &[
 impl Lexer<'_> {
     /// Whether the character before `p` is `\s` or one of the bytes of
     /// `set`.
-    fn prev_in(&self, p: usize, set: &[bool; 256]) -> bool {
+    fn prev_in(&self, p: usize, set: &ByteSet) -> bool {
         if p == 0 {
             return false;
         }
         let start = self.char_start_before(p);
-        set[usize::from(self.at(start))] || self.space_at(start) > 0
+        set.contains(self.at(start)) || self.space_at(start) > 0
     }
 
     /// Whether the character at `i` is `\s` or one of the bytes of `set`.
-    fn next_in(&self, i: usize, set: &[bool; 256]) -> bool {
-        (i < self.lim() && set[usize::from(self.at(i))]) || self.space_at(i) > 0
+    fn next_in(&self, i: usize, set: &ByteSet) -> bool {
+        (i < self.lim() && set.contains(self.at(i))) || self.space_at(i) > 0
     }
 
     /// `((?<=[…])|^)quote`, a string's opening quote.

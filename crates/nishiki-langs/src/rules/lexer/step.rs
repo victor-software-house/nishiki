@@ -65,7 +65,9 @@ impl<G: Grammar> Lexer<'_, G> {
                 self.emit(line_length, node);
                 return;
             };
-            self.captures[0] = Some((start, end));
+            if let Some(slot) = self.captures.first_mut() {
+                *slot = Some((start, end));
+            }
             let progress = Progress::between(self.pos, end);
             let (act, captures) = G::pattern_definition(pattern);
             let stop = match act {
@@ -109,9 +111,14 @@ impl<G: Grammar> Lexer<'_, G> {
     #[inline(always)]
     pub(super) fn check_while(&mut self) {
         if G::WHILES && self.linked {
-            let mut i = usize::try_from(self.frames[0].next_while).unwrap_or(0);
-            while i != 0 && i < self.frames.len() {
-                let frame = self.frames[i];
+            let mut i = self
+                .frames
+                .first()
+                .and_then(|frame| usize::try_from(frame.next_while).ok())
+                .unwrap_or(0);
+            while i != 0
+                && let Some(&frame) = self.frames.get(i)
+            {
                 let Some(pattern) = G::rule_while(frame.rule) else {
                     return;
                 };
@@ -132,7 +139,9 @@ impl<G: Grammar> Lexer<'_, G> {
         }
         let mut last = 0;
         for i in 1..self.frames.len() {
-            let frame = self.frames[i];
+            let Some(&frame) = self.frames.get(i) else {
+                break;
+            };
             let Some(pattern) = G::rule_while(frame.rule) else {
                 continue;
             };
@@ -148,12 +157,16 @@ impl<G: Grammar> Lexer<'_, G> {
             self.anchor = Some(end);
             self.pos = end;
             if G::WHILES {
-                self.frames[last].next_while = u32::try_from(i).unwrap_or(0);
+                if let Some(prev) = self.frames.get_mut(last) {
+                    prev.next_while = u32::try_from(i).unwrap_or(0);
+                }
                 last = i;
             }
         }
         if G::WHILES {
-            self.frames[last].next_while = 0;
+            if let Some(prev) = self.frames.get_mut(last) {
+                prev.next_while = 0;
+            }
             self.linked = true;
         }
     }
@@ -176,26 +189,44 @@ impl<G: Grammar> Lexer<'_, G> {
         let from = if self.linked { low.max(1) } else { 1 };
         let mut last = 0;
         if self.linked {
-            let mut next = usize::try_from(self.frames[0].next_while).unwrap_or(0);
+            let mut next = self
+                .frames
+                .first()
+                .and_then(|frame| usize::try_from(frame.next_while).ok())
+                .unwrap_or(0);
             while next != 0 && next < from {
                 last = next;
-                next = usize::try_from(self.frames[next].next_while).unwrap_or(0);
+                next = self
+                    .frames
+                    .get(next)
+                    .and_then(|frame| usize::try_from(frame.next_while).ok())
+                    .unwrap_or(0);
             }
         }
         for i in from..self.frames.len() {
-            if G::rule_while(self.frames[i].rule).is_some() {
-                self.frames[last].next_while = u32::try_from(i).unwrap_or(0);
+            if self
+                .frames
+                .get(i)
+                .is_some_and(|frame| G::rule_while(frame.rule).is_some())
+            {
+                if let Some(prev) = self.frames.get_mut(last) {
+                    prev.next_while = u32::try_from(i).unwrap_or(0);
+                }
                 last = i;
             }
         }
-        self.frames[last].next_while = 0;
+        if let Some(prev) = self.frames.get_mut(last) {
+            prev.next_while = 0;
+        }
     }
 
     /// Tries `pattern` at `p`, clearing what the last try left.
     #[inline]
     pub(crate) fn try_pattern(&mut self, pattern: G::Pattern, p: usize) -> Option<usize> {
         if self.dirty {
-            self.captures[..G::GROUPS].fill(None);
+            if let Some(captures) = self.captures.get_mut(..G::GROUPS) {
+                captures.fill(None);
+            }
             self.spans.truncate(self.span_base);
             self.dirty = false;
         }
@@ -211,7 +242,7 @@ impl<G: Grammar> Lexer<'_, G> {
         progress: Progress,
         line_length: usize,
     ) -> bool {
-        let top = *self.top();
+        let top = self.top();
         self.emit(start, top.content);
         self.emit_match(table, top.name, start, end);
         let popped = self.pop_frame();
@@ -268,11 +299,15 @@ impl<G: Grammar> Lexer<'_, G> {
         self.push_frame(rule, Some(self.pos), anchor, carried);
         let name = self.top().name;
         let content = self.top().content;
-        let top = self.frames.len() - 1;
-        self.frames[top].content = name;
+        let top = self.frames.len().saturating_sub(1);
+        if let Some(frame) = self.frames.get_mut(top) {
+            frame.content = name;
+        }
         self.emit_match(table, name, start, end);
         self.anchor = Some(end);
-        self.frames[top].content = content;
+        if let Some(frame) = self.frames.get_mut(top) {
+            frame.content = content;
+        }
         if progress == Progress::Stalled && self.loops_below(before, rule) {
             self.pop_frame();
             let node = self.top().content;
@@ -335,20 +370,15 @@ impl<G: Grammar> Lexer<'_, G> {
     /// opened at the same position without advancing.
     fn loops_below(&self, before: usize, rule: G::Rule) -> bool {
         let pos = self.pos;
-        let mut i = before;
-        loop {
-            let frame = &self.frames[i];
+        for frame in self.frames.get(..=before).unwrap_or_default().iter().rev() {
             if frame.enter != Some(pos) {
                 return false;
             }
             if frame.rule == rule {
                 return true;
             }
-            if i == 0 {
-                return false;
-            }
-            i -= 1;
         }
+        false
     }
 
     /// Names the text of a match rule. True when the line stops.

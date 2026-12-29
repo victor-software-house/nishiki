@@ -351,7 +351,9 @@ impl Trie {
                 node = Self::child(nodes, found, node, part);
             }
         }
-        let target = &mut nodes[node];
+        let Some(target) = nodes.get_mut(node) else {
+            return;
+        };
         let Some(parents) = &rule.parents else {
             target.main.overwrite(depth, rule);
             return;
@@ -386,9 +388,11 @@ impl Trie {
         if let Some(&child) = found.get(&(node, part)) {
             return child;
         }
+        let Some(parent) = nodes.get(node) else {
+            return node;
+        };
         let child = nodes.len();
         found.insert((node, part), child);
-        let parent = &nodes[node];
         let copy = BuildNode {
             main: parent.main.clone(),
             with_parents: parent.with_parents.clone(),
@@ -418,7 +422,7 @@ impl Trie {
         node: usize,
         outer: &(impl Iterator<Item = &'a str> + Clone),
     ) -> Option<&Rule> {
-        match &*self.nodes[node].ordered {
+        match &*self.nodes.get(node)?.ordered {
             [only] if only.parents.is_empty() => Some(only),
             rules => rules.iter().find(|rule| rule.matches(outer.clone())),
         }

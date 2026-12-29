@@ -11,7 +11,7 @@ impl Lexer<'_> {
     /// operators, `[for`, `{for`, brackets, objects, attribute access and
     /// splats, function calls, then parentheses.
     pub(super) fn expression(&mut self, p: usize) -> Option<usize> {
-        match self.s[p] {
+        match self.at(p) {
             b'"' => Some(self.string(p)),
             b'<' => self.heredoc(p).or_else(|| self.operator(p)),
             b'[' => Some(self.bracket(p)),
@@ -28,7 +28,7 @@ impl Lexer<'_> {
     /// calls.
     /// An object reads no bracket, parenthesis, attribute access or name.
     pub(super) fn object_value(&mut self, p: usize) -> Option<usize> {
-        match self.s[p] {
+        match self.at(p) {
             b'"' => Some(self.string(p)),
             b'<' => self.heredoc(p).or_else(|| self.operator(p)),
             b'[' => {
@@ -117,7 +117,7 @@ impl Lexer<'_> {
     /// A lone `=`, `&` or `|` is none.
     pub(super) fn operator(&mut self, p: usize) -> Option<usize> {
         let next = self.at(p + 1);
-        let (len, leaf) = match self.s[p] {
+        let (len, leaf) = match self.at(p) {
             b'>' | b'<' | b'=' | b'!' if next == b'=' => (2, S::Operator),
             b'+' | b'-' | b'*' | b'/' | b'%' => (1, S::Arithmetic),
             b'&' if next == b'&' => (2, S::Logical),
@@ -246,11 +246,19 @@ impl Lexer<'_> {
     /// `\p{alpha}[-_\w]*::(\p{alpha}[-_\w]*::)?\p{alpha}[-_\w]*\b` at `q`.
     fn namespaced(&self, q: usize) -> Option<usize> {
         let first = self.dash_word_end(q);
-        if !self.s[first..].starts_with(b"::") || self.alpha_width(first + 2) == 0 {
+        if !self
+            .s
+            .get(first..)
+            .is_some_and(|rest| rest.starts_with(b"::"))
+            || self.alpha_width(first + 2) == 0
+        {
             return None;
         }
         let second = self.dash_word_end(first + 2);
-        if self.s[second..].starts_with(b"::")
+        if self
+            .s
+            .get(second..)
+            .is_some_and(|rest| rest.starts_with(b"::"))
             && self.alpha_width(second + 2) > 0
             && let Some(end) = self.trim(second + 2, self.dash_word_end(second + 2))
         {

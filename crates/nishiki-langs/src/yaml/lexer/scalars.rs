@@ -33,7 +33,7 @@ impl Lexer<'_> {
     pub(super) fn block_line(&mut self) -> usize {
         if self.text_start == TextStart::MidLine {
             self.em.pop();
-            let first = char_len(self.s[0]).min(self.s.len());
+            let first = self.s.first().map_or(0, |&b| char_len(b)).min(self.s.len());
             self.gap(first);
             return first;
         }
@@ -72,7 +72,7 @@ impl Lexer<'_> {
     /// Anything else is a mistake.
     pub(super) fn block_header(&mut self, p: usize) -> usize {
         let len = self.s.len();
-        let leaf = if self.s[p] == b'|' { S::BlockLiteral } else { S::BlockFolded };
+        let leaf = if self.at(p) == b'|' { S::BlockLiteral } else { S::BlockFolded };
         let mut at = self.token(p, p + 1, &[leaf]);
         match self.at(at) {
             b'1'..=b'9' => {
@@ -102,7 +102,7 @@ impl Lexer<'_> {
     /// The text stays plain when a limit keeps its context closed.
     /// No context then contains the string.
     pub(super) fn quoted(&mut self, p: usize) -> usize {
-        let double = self.s[p] == b'"';
+        let double = self.at(p) == b'"';
         self.gap(p);
         let rule = if double { Rule::Double } else { Rule::Single };
         if !self.push(rule, 0) {
@@ -120,12 +120,12 @@ impl Lexer<'_> {
         let len = self.s.len();
         let mut i = p;
         while i < len {
-            match memchr2(b'"', b'\\', &self.s[i..]) {
+            match memchr2(b'"', b'\\', self.s.get(i..).unwrap_or_default()) {
                 None => break,
                 Some(offset) => i += offset,
             }
             self.steps.spend(1);
-            if self.s[i] == b'"' {
+            if self.at(i) == b'"' {
                 self.gap(i);
                 self.tok(i + 1, &[S::PunctStrEnd]);
                 self.em.pop();
@@ -173,7 +173,7 @@ impl Lexer<'_> {
     pub(super) fn single_body(&mut self, p: usize) -> usize {
         let len = self.s.len();
         let mut i = p;
-        while let Some(offset) = memchr(b'\'', &self.s[i..]) {
+        while let Some(offset) = self.s.get(i..).and_then(|rest| memchr(b'\'', rest)) {
             i += offset;
             self.steps.spend(1);
             if self.at(i + 1) == b'\'' {
@@ -198,14 +198,13 @@ impl Lexer<'_> {
     /// It also returns whether a `:` that makes it a key follows.
     /// A lone `-` or `:` cannot be a key, so the scalar goes on past it.
     fn scan_plain(&self, p: usize, style: CollectionStyle) -> (usize, bool) {
-        let len = self.s.len();
+        let first = self.at(p);
         let mut i = p;
         let mut end = p;
-        while i < len {
-            let b = self.s[i];
+        while let Some(&b) = self.s.get(i) {
             let blank = self.blank_at(i);
             if blank > 0 {
-                if i + blank < len && self.s[i + blank] == b'#' {
+                if self.s.get(i + blank) == Some(&b'#') {
                     break;
                 }
                 i += blank;
@@ -218,7 +217,7 @@ impl Lexer<'_> {
                 if b == b':' {
                     let next = self.s.get(i + 1).copied();
                     let blank = self.blank_or_end(i + 1);
-                    let lone = end == p + 1 && matches!(self.s[p], b'-' | b':');
+                    let lone = end == p + 1 && matches!(first, b'-' | b':');
                     if (blank
                         || (style == CollectionStyle::Flow && next.is_some_and(is_flow_indicator)))
                         && !lone
@@ -251,12 +250,12 @@ impl Lexer<'_> {
         let (end, key) = self.scan_plain(p, style);
         let key = key
             && (self.at(end) != b':'
-                || !(end > p && self.s[end - 1] == b':')
+                || !(end > p && self.at(end - 1) == b':')
                 || self.colons_key(p, end, style));
         let key = key && self.top() != Rule::Pair;
         let body = if flow { S::PlainIn } else { S::PlainOut };
-        let end = end.max(p + char_len(self.s[p]).min(self.s.len() - p));
-        let text = &self.s[p..end];
+        let end = end.max(p + char_len(self.at(p)).min(self.s.len() - p));
+        let text = self.s.get(p..end).unwrap_or_default();
         match scalar::constant(text) {
             Some(constant) if flow && key => self.token(p, end, &[S::MetaFlowPairKey, constant]),
             Some(constant) => self.token(p, end, &[constant]),
@@ -275,7 +274,10 @@ impl Lexer<'_> {
     #[cold]
     #[inline(never)]
     fn colons_key(&self, p: usize, end: usize, style: CollectionStyle) -> bool {
-        let trailing = self.s[p..end]
+        let trailing = self
+            .s
+            .get(p..end)
+            .unwrap_or_default()
             .iter()
             .rev()
             .take_while(|&&b| b == b':')
@@ -325,23 +327,23 @@ impl Lexer<'_> {
             if self.s.get(colon) == Some(&b':') && self.blank_or_end(colon + 1) {
                 break true;
             }
-            if i >= len {
+            let Some(&b) = self.s.get(i) else {
                 break false;
-            }
-            let b = self.s[i];
+            };
             if self.blank_at(i) > 0 {
-                if colon >= len || self.s[colon] == b'#' {
+                if self.s.get(colon).is_none_or(|&c| c == b'#') {
                     break false;
                 }
                 i = colon;
             } else if b == b':' {
                 let next = i + 1;
-                if next >= len
-                    || (style == CollectionStyle::Flow && is_flow_indicator(self.s[next]))
-                {
+                let Some(&nb) = self.s.get(next) else {
+                    break false;
+                };
+                if style == CollectionStyle::Flow && is_flow_indicator(nb) {
                     break false;
                 }
-                i = next + char_len(self.s[next]).min(len - next);
+                i = next + char_len(nb).min(len - next);
             } else if style == CollectionStyle::Flow && is_flow_indicator(b) {
                 break false;
             } else {

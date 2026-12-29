@@ -28,7 +28,7 @@ impl<G: CssLike> Lexer<'_, G> {
     fn escapes(&mut self, from: usize, to: usize, base: u32) {
         let mut i = from;
         while i < to {
-            if self.s[i] != b'\\' {
+            if self.at(i) != b'\\' {
                 i = self.char_end(i);
                 continue;
             }
@@ -55,7 +55,7 @@ impl<G: CssLike> Lexer<'_, G> {
     fn comments(&mut self, from: usize, to: usize, base: u32) {
         let mut i = from;
         while i + 1 < to {
-            if !(self.s[i] == b'/' && self.s[i + 1] == b'*') {
+            if !(self.at(i) == b'/' && self.at(i + 1) == b'*') {
                 i += 1;
                 continue;
             }
@@ -64,7 +64,7 @@ impl<G: CssLike> Lexer<'_, G> {
             self.emit(i, base);
             self.emit(i + 2, begin);
             let mut j = i + 2;
-            while j + 1 < to && !(self.s[j] == b'*' && self.s[j + 1] == b'/') {
+            while j + 1 < to && !(self.at(j) == b'*' && self.at(j + 1) == b'/') {
                 j += 1;
             }
             if j + 1 < to {

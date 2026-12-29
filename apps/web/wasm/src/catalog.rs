@@ -50,14 +50,16 @@ pub(crate) struct BuiltinScenario {
     pub(crate) text: &'static str,
 }
 
+const FIRST_SCENARIO: BuiltinScenario = BuiltinScenario {
+    id: "agent-uv-docker",
+    group: "corpus",
+    label: "uv in Docker · Polyglot MD",
+    language: Language::Markdown,
+    text: UV_DOCKER_MD,
+};
+
 pub(crate) const SCENARIOS: &[BuiltinScenario] = &[
-    BuiltinScenario {
-        id: "agent-uv-docker",
-        group: "corpus",
-        label: "uv in Docker · Polyglot MD",
-        language: Language::Markdown,
-        text: UV_DOCKER_MD,
-    },
+    FIRST_SCENARIO,
     BuiltinScenario {
         id: "agent-hono-workers",
         group: "corpus",
@@ -190,5 +192,5 @@ pub(crate) fn find_scenario(id: &str) -> &'static BuiltinScenario {
     SCENARIOS
         .iter()
         .find(|s| s.id == id)
-        .unwrap_or(&SCENARIOS[0])
+        .unwrap_or(&FIRST_SCENARIO)
 }

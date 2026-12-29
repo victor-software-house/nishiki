@@ -107,8 +107,7 @@ pub(super) fn explain_scope_step<'a, C: Copy + Eq>(
     if let Some(color) = leaf.foreground {
         set_foreground(color, &mut out.style);
         let mut depth = trail_parts.len();
-        while depth > 0 {
-            let prev_node = trail_nodes[depth - 1];
+        while let Some(&prev_node) = depth.checked_sub(1).and_then(|i| trail_nodes.get(i)) {
             let same = winning_rule(prev_node)
                 .is_some_and(|prev| prev.foreground == Some(color) && prev.parents == leaf.parents);
             if !same {
@@ -116,14 +115,14 @@ pub(super) fn explain_scope_step<'a, C: Copy + Eq>(
             }
             depth -= 1;
         }
-        out.foreground_selector = format_selector(&leaf.parents, &trail_parts[..depth]);
+        out.foreground_selector =
+            format_selector(&leaf.parents, trail_parts.get(..depth).unwrap_or_default());
     }
 
     if let Some(color) = leaf.background {
         set_background(color, &mut out.style);
         let mut depth = trail_parts.len();
-        while depth > 0 {
-            let prev_node = trail_nodes[depth - 1];
+        while let Some(&prev_node) = depth.checked_sub(1).and_then(|i| trail_nodes.get(i)) {
             let same = winning_rule(prev_node)
                 .is_some_and(|prev| prev.background == Some(color) && prev.parents == leaf.parents);
             if !same {
@@ -131,14 +130,14 @@ pub(super) fn explain_scope_step<'a, C: Copy + Eq>(
             }
             depth -= 1;
         }
-        out.background_selector = format_selector(&leaf.parents, &trail_parts[..depth]);
+        out.background_selector =
+            format_selector(&leaf.parents, trail_parts.get(..depth).unwrap_or_default());
     }
 
     if let Some(font) = leaf.font {
         out.style.font = font;
         let mut depth = trail_parts.len();
-        while depth > 0 {
-            let prev_node = trail_nodes[depth - 1];
+        while let Some(&prev_node) = depth.checked_sub(1).and_then(|i| trail_nodes.get(i)) {
             let same = winning_rule(prev_node)
                 .is_some_and(|prev| prev.font == Some(font) && prev.parents == leaf.parents);
             if !same {
@@ -146,6 +145,7 @@ pub(super) fn explain_scope_step<'a, C: Copy + Eq>(
             }
             depth -= 1;
         }
-        out.font_selector = format_selector(&leaf.parents, &trail_parts[..depth]);
+        out.font_selector =
+            format_selector(&leaf.parents, trail_parts.get(..depth).unwrap_or_default());
     }
 }

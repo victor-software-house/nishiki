@@ -50,7 +50,7 @@ impl<G: CssLike> Lexer<'_, G> {
             if i > lim {
                 break None;
             }
-            if i < lim && self.s[i] == b'*' {
+            if i < lim && self.at(i) == b'*' {
                 if self.at(i + 1) == b'/' && i + 1 < lim {
                     break Some(i + 2);
                 }

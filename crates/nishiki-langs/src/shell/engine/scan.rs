@@ -26,7 +26,7 @@ impl Lexer<'_> {
     /// character stands.
     pub(crate) fn at(&self, i: usize) -> u8 {
         if i < self.lim {
-            self.s[i]
+            self.s.get(i).copied().unwrap_or(0)
         } else if i == self.lim && self.nl {
             b'\n'
         } else {
@@ -60,13 +60,16 @@ impl Lexer<'_> {
                 .is_some_and(|rest| rest.starts_with(text))
     }
 
-    pub(crate) fn skip(&self, mut i: usize, class: impl Fn(u8) -> bool) -> usize {
-        let from = i;
-        while i < self.lim && class(self.s[i]) {
-            i += 1;
-        }
-        self.spend(i - from);
-        i
+    pub(crate) fn skip(&self, i: usize, class: impl Fn(u8) -> bool) -> usize {
+        let run = self
+            .s
+            .get(i..self.lim)
+            .unwrap_or_default()
+            .iter()
+            .take_while(|&&b| class(b))
+            .count();
+        self.spend(run);
+        i + run
     }
 
     /// The end of the blanks from `i`.
@@ -75,7 +78,7 @@ impl Lexer<'_> {
     /// That case therefore returns first.
     #[inline]
     pub(crate) fn blanks(&self, i: usize) -> usize {
-        if i < self.lim && matches!(self.s[i], b' ' | b'\t') {
+        if i < self.lim && matches!(self.s.get(i), Some(b' ' | b'\t')) {
             self.skip(i, matchers::is_blank)
         } else {
             i
@@ -134,7 +137,8 @@ impl Lexer<'_> {
     /// The end of the character at `i`.
     /// The character is a whole UTF-8 sequence.
     pub(crate) fn char_end(&self, i: usize) -> usize {
-        (i + char_len(self.s[i])).min(self.lim)
+        let width = self.s.get(i).map_or(1, |&b| char_len(b));
+        (i + width).min(self.lim)
     }
 
     // The loop.
@@ -251,11 +255,15 @@ impl Lexer<'_> {
         let name = self.top().name;
         let content = self.top().content;
         let top = self.frames.len() - 1;
-        self.frames[top].content = name;
+        if let Some(frame) = self.frames.get_mut(top) {
+            frame.content = name;
+        }
         self.emit_spans(name);
         self.emit(end, name);
         self.anchor = Some(end);
-        self.frames[top].content = content;
+        if let Some(frame) = self.frames.get_mut(top) {
+            frame.content = content;
+        }
         if progress == Progress::Stalled && self.loops_below(before, rule) {
             self.pop_frame();
             let node = self.top().content;
@@ -268,20 +276,15 @@ impl Lexer<'_> {
     /// [`Lexer::loops`] for the rule opened last above frame `before`.
     fn loops_below(&self, before: usize, rule: Rule) -> bool {
         let pos = self.pos;
-        let mut i = before;
-        loop {
-            let frame = &self.frames[i];
+        for frame in self.frames.get(..=before).unwrap_or_default().iter().rev() {
             if frame.enter != Some(pos) {
                 return false;
             }
             if frame.rule == rule {
                 return true;
             }
-            if i == 0 {
-                return false;
-            }
-            i -= 1;
         }
+        false
     }
 
     /// Names the text of a match rule; true when the line stops.
@@ -350,7 +353,12 @@ impl Lexer<'_> {
     ) -> Option<(usize, Pattern, usize)> {
         let definition = rule_definition(self.top().rule);
         let full = self.at_depth_limit();
+        let line = self.s.get(..self.lim).unwrap_or(self.s);
         let mut p = self.pos;
+        let mut prev = p
+            .checked_sub(1)
+            .and_then(|i| line.get(i).copied())
+            .unwrap_or(0);
         let mut place = if p == 0 { SearchPlace::LineStart } else { SearchPlace::First };
         while p <= self.lim {
             *visited += 1;
@@ -358,12 +366,11 @@ impl Lexer<'_> {
                 self.halted = Some(p);
                 return None;
             }
-            let list: &[Pattern] = if p < self.lim || self.nl {
-                let byte = if p < self.lim { self.s[p] } else { b'\n' };
-                let prev = if p > 0 { self.s[p - 1] } else { 0 };
-                definition.candidates(place, prev, byte)
-            } else {
-                &definition.order
+            let cur = line.get(p).copied();
+            let list: &[Pattern] = match cur {
+                Some(byte) => definition.candidates(place, prev, byte),
+                None if self.nl => definition.candidates(place, prev, b'\n'),
+                None => &definition.order,
             };
             for &pattern in list {
                 if full && matches!(pattern.act(), Act::Begin(_) | Act::BeginChosen) {
@@ -382,14 +389,26 @@ impl Lexer<'_> {
             }
             place = SearchPlace::Later;
             if definition.skip_blanks
-                && p < self.lim
-                && matches!(self.s[p], b' ' | b'\t')
+                && matches!(cur, Some(b' ' | b'\t'))
                 && p > 0
-                && matches!(self.s[p - 1], b' ' | b'\t')
+                && matches!(prev, b' ' | b'\t')
             {
                 p = self.skip(p, |b| matches!(b, b' ' | b'\t'));
-            } else if p < self.lim && self.s[p] >= 0x80 {
-                p = self.char_end(p);
+                prev = p
+                    .checked_sub(1)
+                    .and_then(|i| line.get(i).copied())
+                    .unwrap_or(0);
+            } else if let Some(b) = cur {
+                if b >= 0x80 {
+                    p = self.char_end(p);
+                    prev = p
+                        .checked_sub(1)
+                        .and_then(|i| line.get(i).copied())
+                        .unwrap_or(0);
+                } else {
+                    prev = b;
+                    p += 1;
+                }
             } else {
                 p += 1;
             }
@@ -425,7 +444,7 @@ impl Lexer<'_> {
         let text = self.arena.string(id).as_bytes();
         let end = i.checked_add(text.len())?;
         self.spend(text.len());
-        (end <= self.lim && &self.s[i..end] == text).then_some(end)
+        (end <= self.lim && self.s.get(i..end) == Some(text)).then_some(end)
     }
 
     /// Interns the text `start..end` as the delimiter of the here-document
@@ -433,7 +452,7 @@ impl Lexer<'_> {
     /// It is `None` when the node limit keeps it from being interned.
     pub(crate) fn set_delimiter(&mut self, start: usize, end: usize) -> Option<()> {
         let s = self.s;
-        let text = str::from_utf8(&s[start..end]).ok()?;
+        let text = str::from_utf8(s.get(start..end)?).ok()?;
         if let Some(id) = self.arena.intern(text) {
             self.carried = id;
             Some(())

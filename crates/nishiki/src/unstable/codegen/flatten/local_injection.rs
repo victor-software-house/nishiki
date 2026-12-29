@@ -62,8 +62,9 @@ fn find_target_rule(
         let Some((grammar, rule)) = *origin else {
             continue;
         };
-        if grammar.rules[rule].name.len() == 1
-            && grammar.rules[rule].name[0].as_ref() == target_scope
+        if let Some(origin_rule) = grammar.rules.get(rule)
+            && origin_rule.name.len() == 1
+            && origin_rule.name.first().map(AsRef::as_ref) == Some(target_scope)
         {
             if found.is_some() {
                 return None;
@@ -90,12 +91,9 @@ fn begin_target(
     pat_idx: usize,
     rule_by_id: &HashMap<&str, usize>,
 ) -> Option<usize> {
-    (tables.patterns[pat_idx].act == Act::Begin)
-        .then(|| {
-            rule_by_id
-                .get(tables.patterns[pat_idx].id.as_str())
-                .copied()
-        })
+    let pattern = tables.patterns.get(pat_idx)?;
+    (pattern.act == Act::Begin)
+        .then(|| rule_by_id.get(pattern.id.as_str()).copied())
         .flatten()
 }
 
@@ -110,9 +108,11 @@ fn reachable_rules(tables: &Tables, start: usize) -> Vec<usize> {
             continue;
         }
         reach.push(rule_idx);
-        for &pat_idx in &tables.rules[rule_idx].patterns {
-            if let Some(target) = begin_target(tables, pat_idx, &rule_by_id) {
-                stack.push(target);
+        if let Some(rule) = tables.rules.get(rule_idx) {
+            for &pat_idx in &rule.patterns {
+                if let Some(target) = begin_target(tables, pat_idx, &rule_by_id) {
+                    stack.push(target);
+                }
             }
         }
     }
@@ -134,7 +134,9 @@ fn live_rules(
         if !seen.insert(rule_idx) {
             continue;
         }
-        let rule = &tables.rules[rule_idx];
+        let Some(rule) = tables.rules.get(rule_idx) else {
+            continue;
+        };
         if let Some(end_idx) = rule.end
             && !deleted.contains(&end_idx)
             && let Some(caps) = pattern_captures.get(&end_idx)
@@ -170,27 +172,31 @@ fn copy_begins(
     let mut copied = HashMap::new();
     let original_len = tables.patterns.len();
     for pat_idx in 0..original_len {
-        if tables.patterns[pat_idx].act != Act::Begin {
+        let Some(pat) = tables.patterns.get(pat_idx) else {
+            continue;
+        };
+        if pat.act != Act::Begin {
             continue;
         }
-        let Some(&target) = rule_by_id.get(tables.patterns[pat_idx].id.as_str()) else {
+        let Some(&target) = rule_by_id.get(pat.id.as_str()) else {
             continue;
         };
         if target != for_rule && reach_set.contains(&target) {
-            let new_idx = tables.patterns.len();
-            tables.patterns.push(Pattern {
-                id: format!("{}{suffix}", tables.patterns[pat_idx].id),
-                regex: tables.patterns[pat_idx].regex.clone(),
+            let copy = Pattern {
+                id: format!("{}{suffix}", pat.id),
+                regex: pat.regex.clone(),
                 act: Act::Begin,
-                name: tables.patterns[pat_idx].name.clone(),
-                captures: tables.patterns[pat_idx].captures.clone(),
-                nested: tables.patterns[pat_idx].nested.clone(),
-                hand_nested: tables.patterns[pat_idx].hand_nested.clone(),
-                from_included: tables.patterns[pat_idx].from_included.clone(),
-                split_word: tables.patterns[pat_idx].split_word.clone(),
-                split_source: tables.patterns[pat_idx].split_source.clone(),
-                begin_rule: tables.patterns[pat_idx].begin_rule.clone(),
-            });
+                name: pat.name.clone(),
+                captures: pat.captures.clone(),
+                nested: pat.nested.clone(),
+                hand_nested: pat.hand_nested.clone(),
+                from_included: pat.from_included.clone(),
+                split_word: pat.split_word.clone(),
+                split_source: pat.split_source.clone(),
+                begin_rule: pat.begin_rule.clone(),
+            };
+            let new_idx = tables.patterns.len();
+            tables.patterns.push(copy);
             if let Some(caps) = pattern_captures.get(&pat_idx).cloned() {
                 pattern_captures.insert(new_idx, caps);
             }
@@ -213,36 +219,47 @@ fn copy_rules(
 ) -> Result<HashSet<usize>, GenerateError> {
     let mut deleted = HashSet::new();
     for &rule_idx in reach {
-        let Some(end_idx) = tables.rules[rule_idx].end else {
+        let Some(end_idx) = tables.rules.get(rule_idx).and_then(|rule| rule.end) else {
             return Err(GenerateError::LocalInjection {
                 selector: injection.selector.to_owned(),
             });
         };
+        let Some(end_pat) = tables.patterns.get(end_idx) else {
+            return Err(GenerateError::LocalInjection {
+                selector: injection.selector.to_owned(),
+            });
+        };
+        let end_copy = Pattern {
+            id: format!("{}{}", end_pat.id, injection.suffix),
+            regex: end_pat.regex.clone(),
+            act: end_pat.act,
+            name: end_pat.name.clone(),
+            captures: end_pat.captures.clone(),
+            nested: end_pat.nested.clone(),
+            hand_nested: end_pat.hand_nested.clone(),
+            from_included: end_pat.from_included.clone(),
+            split_word: end_pat.split_word.clone(),
+            split_source: end_pat.split_source.clone(),
+            begin_rule: end_pat.begin_rule.clone(),
+        };
         let end_copy_idx = tables.patterns.len();
-        tables.patterns.push(Pattern {
-            id: format!("{}{}", tables.patterns[end_idx].id, injection.suffix),
-            regex: tables.patterns[end_idx].regex.clone(),
-            act: tables.patterns[end_idx].act,
-            name: tables.patterns[end_idx].name.clone(),
-            captures: tables.patterns[end_idx].captures.clone(),
-            nested: tables.patterns[end_idx].nested.clone(),
-            hand_nested: tables.patterns[end_idx].hand_nested.clone(),
-            from_included: tables.patterns[end_idx].from_included.clone(),
-            split_word: tables.patterns[end_idx].split_word.clone(),
-            split_source: tables.patterns[end_idx].split_source.clone(),
-            begin_rule: tables.patterns[end_idx].begin_rule.clone(),
-        });
+        tables.patterns.push(end_copy);
         if let Some(caps) = pattern_captures.get(&end_idx).cloned() {
             pattern_captures.insert(end_copy_idx, caps);
         }
         if rule_idx == for_rule {
             deleted.insert(end_idx);
         }
+        let Some(src_rule) = tables.rules.get(rule_idx) else {
+            return Err(GenerateError::LocalInjection {
+                selector: injection.selector.to_owned(),
+            });
+        };
         let mut patterns = repeat.to_vec();
-        for &pat_idx in &tables.rules[rule_idx].patterns {
+        for &pat_idx in &src_rule.patterns {
             patterns.push(in_for_begin.get(&pat_idx).copied().unwrap_or(pat_idx));
         }
-        let base_patterns = tables.rules[rule_idx].base_patterns.as_ref().map(|base| {
+        let base_patterns = src_rule.base_patterns.as_ref().map(|base| {
             let mut out = repeat.to_vec();
             out.extend(
                 base.iter()
@@ -251,23 +268,26 @@ fn copy_rules(
             out
         });
         if rule_idx == for_rule {
-            tables.rules[rule_idx].end = Some(end_copy_idx);
-            tables.rules[rule_idx].patterns = patterns;
-            tables.rules[rule_idx].base_patterns = base_patterns;
+            if let Some(rule) = tables.rules.get_mut(rule_idx) {
+                rule.end = Some(end_copy_idx);
+                rule.patterns = patterns;
+                rule.base_patterns = base_patterns;
+            }
         } else {
-            tables.rules.push(Rule {
-                id: format!("{}{}", tables.rules[rule_idx].id, injection.suffix),
-                name: tables.rules[rule_idx].name.clone(),
-                content: tables.rules[rule_idx].content.clone(),
+            let rule_copy = Rule {
+                id: format!("{}{}", src_rule.id, injection.suffix),
+                name: src_rule.name.clone(),
+                content: src_rule.content.clone(),
                 end: Some(end_copy_idx),
-                apply_end_last: tables.rules[rule_idx].apply_end_last,
-                embed: tables.rules[rule_idx].embed.clone(),
-                transitive_embed: tables.rules[rule_idx].transitive_embed.clone(),
-                embeds_after_own: tables.rules[rule_idx].embeds_after_own,
-                sibling_includes: tables.rules[rule_idx].sibling_includes.clone(),
+                apply_end_last: src_rule.apply_end_last,
+                embed: src_rule.embed.clone(),
+                transitive_embed: src_rule.transitive_embed.clone(),
+                embeds_after_own: src_rule.embeds_after_own,
+                sibling_includes: src_rule.sibling_includes.clone(),
                 patterns,
                 base_patterns,
-            });
+            };
+            tables.rules.push(rule_copy);
         }
     }
     Ok(deleted)
@@ -296,7 +316,9 @@ fn prune(
     let mut kept_rules = Vec::with_capacity(live.len());
     for (index, rule) in tables.rules.drain(..).enumerate() {
         if live.contains(&index) {
-            rule_remap[index] = Some(kept_rules.len());
+            if let Some(slot) = rule_remap.get_mut(index) {
+                *slot = Some(kept_rules.len());
+            }
             kept_rules.push(rule);
         }
     }
@@ -319,23 +341,33 @@ fn prune(
     for (index, mut pattern) in tables.patterns.drain(..).enumerate() {
         if used.contains(&index) {
             pattern.nested.retain_mut(|&mut (_, ref mut rule_idx)| {
-                rule_remap[*rule_idx].is_some_and(|new_idx| {
-                    *rule_idx = new_idx;
-                    true
-                })
+                rule_remap
+                    .get(*rule_idx)
+                    .copied()
+                    .flatten()
+                    .is_some_and(|new_idx| {
+                        *rule_idx = new_idx;
+                        true
+                    })
             });
-            remap[index] = Some(kept_patterns.len());
+            if let Some(slot) = remap.get_mut(index) {
+                *slot = Some(kept_patterns.len());
+            }
             kept_patterns.push(pattern);
         }
     }
     tables.patterns = kept_patterns;
     for rule in &mut tables.rules {
-        rule.end = rule.end.and_then(|end| remap[end]);
+        rule.end = rule.end.and_then(|end| remap.get(end).copied().flatten());
         rule.patterns.retain_mut(|pat_idx| {
-            remap[*pat_idx].is_some_and(|new_idx| {
-                *pat_idx = new_idx;
-                true
-            })
+            remap
+                .get(*pat_idx)
+                .copied()
+                .flatten()
+                .is_some_and(|new_idx| {
+                    *pat_idx = new_idx;
+                    true
+                })
         });
     }
 }

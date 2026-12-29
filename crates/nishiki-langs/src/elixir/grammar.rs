@@ -1397,6 +1397,54 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::Root => &table[0],
+            Self::RootAt0 => &table[1],
+            Self::CoreSyntaxAt0 => &table[2],
+            Self::CoreSyntaxAt1 => &table[3],
+            Self::CoreSyntaxAt2 => &table[4],
+            Self::CoreSyntaxAt3 => &table[5],
+            Self::RootAt5 => &table[6],
+            Self::RootAt7 => &table[7],
+            Self::CoreSyntaxAt3At1 => &table[8],
+            Self::CoreSyntaxAt4 => &table[9],
+            Self::CoreSyntaxAt4At1 => &table[10],
+            Self::CoreSyntaxAt5 => &table[11],
+            Self::CoreSyntaxAt6 => &table[12],
+            Self::CoreSyntaxAt7 => &table[13],
+            Self::InterpolatedElixir => &table[14],
+            Self::NestCurlyAndSelfAt0 => &table[15],
+            Self::CoreSyntaxAt8 => &table[16],
+            Self::CoreSyntaxAt9 => &table[17],
+            Self::CoreSyntaxAt10 => &table[18],
+            Self::CoreSyntaxAt12 => &table[19],
+            Self::CoreSyntaxAt27 => &table[20],
+            Self::CoreSyntaxAt28 => &table[21],
+            Self::CoreSyntaxAt29 => &table[22],
+            Self::CoreSyntaxAt30 => &table[23],
+            Self::CoreSyntaxAt31 => &table[24],
+            Self::CoreSyntaxAt32 => &table[25],
+            Self::CoreSyntaxAt33 => &table[26],
+            Self::CoreSyntaxAt34 => &table[27],
+            Self::CoreSyntaxAt35 => &table[28],
+            Self::CoreSyntaxAt36 => &table[29],
+            Self::CoreSyntaxAt37 => &table[30],
+            Self::CoreSyntaxAt38 => &table[31],
+            Self::CoreSyntaxAt39 => &table[32],
+            Self::CoreSyntaxAt40 => &table[33],
+            Self::CoreSyntaxAt41 => &table[34],
+            Self::CoreSyntaxAt42 => &table[35],
+            Self::CoreSyntaxAt43 => &table[36],
+            Self::CoreSyntaxAt44 => &table[37],
+            Self::CoreSyntaxAt47 => &table[38],
+            Self::CoreSyntaxAt47At0 => &table[39],
+            Self::CoreSyntaxAt48 => &table[40],
+            Self::CoreSyntaxAt48At0 => &table[41],
+        }
+    }
 }
 
 impl rules::Tabled for Elixir {
@@ -1412,11 +1460,7 @@ impl rules::Tabled for Elixir {
 
         static TABLES: [OnceLock<rules::Tables<Elixir>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

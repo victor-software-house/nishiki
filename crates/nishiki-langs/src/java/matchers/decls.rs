@@ -175,7 +175,7 @@ impl Lexer<'_> {
                 return None;
             }
             j -= 1;
-            while j > first && self.s[j] & 0xc0 == 0x80 {
+            while j > first && self.s.get(j).is_some_and(|&b| b & 0xc0 == 0x80) {
                 j -= 1;
             }
         }
@@ -252,7 +252,7 @@ impl Lexer<'_> {
         if self.starts(p, b"new") || p >= self.lim() {
             return None;
         }
-        if !(self.s[p] == b'<' || self.word_at(p).is_some()) {
+        if !(self.s.get(p) == Some(&b'<') || self.word_at(p).is_some()) {
             return None;
         }
         let (target, memo) = match callable {
@@ -265,8 +265,9 @@ impl Lexer<'_> {
         }
         let mut i = p;
         let mut last = None;
-        while i < self.lim() {
-            let b = self.s[i];
+        while i < self.lim()
+            && let Some(&b) = self.s.get(i)
+        {
             let stops = b == b'='
                 || (callable == Callable::Constructor && b == b'(')
                 || (b == b'/' && self.at(i + 1) == b'/');

@@ -87,7 +87,9 @@ fn is_int(s: &[u8]) -> bool {
     r.iter().position(|&b| b == b':').map_or_else(
         || r.iter().all(|&b| is_digit_or_underscore(b)),
         |colon| {
-            r[..colon].iter().all(|&b| is_digit_or_underscore(b)) && sexagesimal_tail(&r[colon..])
+            r.get(..colon)
+                .is_some_and(|head| head.iter().all(|&b| is_digit_or_underscore(b)))
+                && r.get(colon..).is_some_and(sexagesimal_tail)
         },
     )
 }
@@ -109,16 +111,18 @@ fn is_float(s: &[u8]) -> bool {
     let Some(dot) = r.iter().position(|&b| b == b'.') else {
         return false;
     };
-    let (head, tail) = (&r[..dot], &r[dot + 1..]);
+    let (Some(head), Some(tail)) = (r.get(..dot), r.get(dot + 1..)) else {
+        return false;
+    };
     if let Some(colon) = head.iter().position(|&b| b == b':') {
-        let lead = &head[..colon];
+        let lead = head.get(..colon).unwrap_or_default();
         let ok = lead.first().is_some_and(|b| is_digit(*b))
             && lead.iter().all(|&b| is_digit_or_underscore(b))
-            && sexagesimal_tail(&head[colon..]);
+            && head.get(colon..).is_some_and(sexagesimal_tail);
         return ok && tail.iter().all(|&b| is_digit_or_underscore(b));
     }
-    let head_ok =
-        head.is_empty() || (is_digit(head[0]) && head.iter().all(|&b| is_digit_or_underscore(b)));
+    let head_ok = head.first().is_none_or(|&b| is_digit(b))
+        && head.iter().all(|&b| is_digit_or_underscore(b));
     if !head_ok {
         return false;
     }
@@ -126,7 +130,7 @@ fn is_float(s: &[u8]) -> bool {
         .iter()
         .position(|&b| !(b.is_ascii_digit() || b == b'.'))
         .unwrap_or(tail.len());
-    match &tail[mantissa..] {
+    match tail.get(mantissa..).unwrap_or_default() {
         [] => true,
         [b'e' | b'E', b'-' | b'+', exp @ ..] => digits(exp, is_digit),
         _ => false,
@@ -195,12 +199,12 @@ fn is_timestamp(s: &[u8]) -> bool {
     if at == s.len() {
         return true;
     }
-    let rest = &s[at..];
+    let rest = s.get(at..).unwrap_or_default();
     let blanks = rest
         .iter()
         .take_while(|&&b| b == b' ' || b == b'\t')
         .count();
-    if rest[blanks..] == *b"Z" {
+    if rest.get(blanks..) == Some(b"Z") {
         return true;
     }
     match rest {
@@ -209,7 +213,7 @@ fn is_timestamp(s: &[u8]) -> bool {
             if !(1..=2).contains(&hours) {
                 return false;
             }
-            match &zone[hours..] {
+            match zone.get(hours..).unwrap_or_default() {
                 [] => true,
                 [b':', minutes @ ..] => {
                     minutes.len() == 2 && minutes.iter().all(u8::is_ascii_digit)

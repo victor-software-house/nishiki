@@ -175,12 +175,15 @@ fn script_scopes<'a>(row: &'a Row, token: &str) -> &'a [String] {
         .iter()
         .find(|(text, _)| text == token)
         .unwrap_or_else(|| panic!("no token {token:?} in {row:?}"));
+    let (prefix, rest) = scopes
+        .split_at_checked(3)
+        .unwrap_or_else(|| panic!("script token {token:?} has fewer than 3 scopes: {scopes:?}"));
     assert_eq!(
-        scopes[..3],
+        prefix,
         ["text.html.basic", "meta.embedded.block.html", "source.js"],
         "script tokens must carry the HTML and embedded source.js prefix"
     );
-    &scopes[3..]
+    rest
 }
 
 #[rstest]

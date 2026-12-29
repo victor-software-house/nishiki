@@ -130,7 +130,7 @@ fn edited(text: &str, seed: u64, edit: u64) -> String {
         let at = boundary(&out, rng.below(out.len()));
         match rng.below(3) {
             0 => {
-                let mark = MARKS[rng.below(MARKS.len())];
+                let mark = MARKS.get(rng.below(MARKS.len())).copied().unwrap_or(b' ');
                 out.insert(at, char::from(mark));
             }
             1 => {

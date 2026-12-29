@@ -53,7 +53,7 @@ impl LexedLines {
         let _ = self
             .highlighter
             .line("other", &mut State::default(), &mut Vec::new());
-        let mut state = self.states[index];
+        let mut state = self.states.get(index).copied().unwrap_or_default();
         let mut rebuilt = Vec::new();
         let _ = self.highlighter.line(line, &mut state, &mut rebuilt);
         (rebuilt, state)
@@ -175,7 +175,7 @@ fn row(highlighter: &Highlighter<Language>, line: &str, tokens: &[Token]) -> Row
 fn shiki_row(index: usize) -> Row {
     const FENCE: &str = "text.html.markdown markup.fenced_code.block.markdown";
     const CPP: &str = "meta.embedded.block.cpp source.cpp";
-    let (line, tokens) = CPP_FENCE[index];
+    let &(line, tokens) = CPP_FENCE.get(index).unwrap_or(&("", &[]));
     let below: &[&str] = if line.starts_with("```") { &[FENCE] } else { &[FENCE, CPP] };
     tokens
         .iter()

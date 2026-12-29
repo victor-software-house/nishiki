@@ -447,15 +447,14 @@ impl Entry {
         spelling: Spelling::Letters,
     };
 
-    const fn of(name: usize, word: usize) -> Self {
-        let bytes = NAMES[name].words[word].as_bytes();
-        let mut k = 0;
+    const fn of(name: usize, word: usize, text: &str) -> Self {
         let mut spelling = Spelling::Letters;
-        while k < bytes.len() {
-            if bytes[k] == b'.' {
+        let mut bytes = text.as_bytes();
+        while let Some((&b, rest)) = bytes.split_first() {
+            if b == b'.' {
                 spelling = Spelling::Dotted;
             }
-            k += 1;
+            bytes = rest;
         }
         Self {
             name,
@@ -472,25 +471,25 @@ impl Entry {
 
 /// Whether a word starts with a dot, which matches any first character.
 const fn leads_with_dot(word: &str) -> bool {
-    word.as_bytes()[0] == b'.'
+    matches!(word.as_bytes().first(), Some(&b'.'))
 }
 
 /// How many words [`NAMES`] contains that start with a letter, and how many
 /// start with a dot.
 const COUNTS: (usize, usize) = {
     let mut counts = (0, 0);
-    let mut n = 0;
-    while n < NAMES.len() {
-        let mut w = 0;
-        while w < NAMES[n].words.len() {
-            if leads_with_dot(NAMES[n].words[w]) {
+    let mut names = NAMES;
+    while let Some((name, rest_names)) = names.split_first() {
+        let mut words = name.words;
+        while let Some((&word, rest_words)) = words.split_first() {
+            if leads_with_dot(word) {
                 counts.1 += 1;
             } else {
                 counts.0 += 1;
             }
-            w += 1;
+            words = rest_words;
         }
-        n += 1;
+        names = rest_names;
     }
     counts
 };
@@ -505,26 +504,39 @@ const fn bucket(byte: u8) -> usize {
     byte.to_ascii_lowercase() as usize
 }
 
+const fn at_mut<T>(slice: &mut [T], index: usize) -> Option<&mut T> {
+    if index < slice.len()
+        && let Some((slot, _)) = slice.split_at_mut(index).1.split_first_mut()
+    {
+        return Some(slot);
+    }
+    None
+}
+
 /// Where each first byte's words start in [`BY_FIRST`]: the words of byte `b`
 /// sit at `STARTS[b]..STARTS[b + 1]`.
 const STARTS: [usize; 129] = {
     let mut starts = [0; 129];
-    let mut n = 0;
-    while n < NAMES.len() {
-        let mut w = 0;
-        while w < NAMES[n].words.len() {
-            let word = NAMES[n].words[w];
-            if !leads_with_dot(word) {
-                starts[bucket(word.as_bytes()[0]) + 1] += 1;
+    let mut names = NAMES;
+    while let Some((name, rest_names)) = names.split_first() {
+        let mut words = name.words;
+        while let Some((&word, rest_words)) = words.split_first() {
+            if !leads_with_dot(word)
+                && let Some(&first) = word.as_bytes().first()
+                && let Some(slot) = at_mut(&mut starts, bucket(first) + 1)
+            {
+                *slot += 1;
             }
-            w += 1;
+            words = rest_words;
         }
-        n += 1;
+        names = rest_names;
     }
-    let mut b = 1;
-    while b < starts.len() {
-        starts[b] += starts[b - 1];
-        b += 1;
+    let mut prev = 0;
+    let mut tail = starts.as_mut_slice();
+    while let Some((slot, rest)) = tail.split_first_mut() {
+        *slot += prev;
+        prev = *slot;
+        tail = rest;
     }
     starts
 };
@@ -535,19 +547,26 @@ const STARTS: [usize; 129] = {
 const BY_FIRST: [Entry; COUNTS.0] = {
     let mut by_first = [Entry::EMPTY; COUNTS.0];
     let mut next = STARTS;
+    let mut names = NAMES;
     let mut n = 0;
-    while n < NAMES.len() {
+    while let Some((name, rest_names)) = names.split_first() {
+        let mut words = name.words;
         let mut w = 0;
-        while w < NAMES[n].words.len() {
-            let word = NAMES[n].words[w];
-            if !leads_with_dot(word) {
-                let b = bucket(word.as_bytes()[0]);
-                by_first[next[b]] = Entry::of(n, w);
-                next[b] += 1;
+        while let Some((&word, rest_words)) = words.split_first() {
+            if !leads_with_dot(word)
+                && let Some(&first) = word.as_bytes().first()
+                && let Some(cursor) = at_mut(&mut next, bucket(first))
+            {
+                if let Some(slot) = at_mut(&mut by_first, *cursor) {
+                    *slot = Entry::of(n, w, word);
+                }
+                *cursor += 1;
             }
             w += 1;
+            words = rest_words;
         }
         n += 1;
+        names = rest_names;
     }
     by_first
 };
@@ -557,17 +576,23 @@ const BY_FIRST: [Entry; COUNTS.0] = {
 const AFTER_ANY: [Entry; COUNTS.1] = {
     let mut after_any = [Entry::EMPTY; COUNTS.1];
     let mut next = 0;
+    let mut names = NAMES;
     let mut n = 0;
-    while n < NAMES.len() {
+    while let Some((name, rest_names)) = names.split_first() {
+        let mut words = name.words;
         let mut w = 0;
-        while w < NAMES[n].words.len() {
-            if leads_with_dot(NAMES[n].words[w]) {
-                after_any[next] = Entry::of(n, w);
+        while let Some((&word, rest_words)) = words.split_first() {
+            if leads_with_dot(word)
+                && let Some(slot) = at_mut(&mut after_any, next)
+            {
+                *slot = Entry::of(n, w, word);
                 next += 1;
             }
             w += 1;
+            words = rest_words;
         }
         n += 1;
+        names = rest_names;
     }
     after_any
 };
@@ -742,16 +767,16 @@ fn attributes_ok(cx: &Cx<'_>, i: usize, backtick: Option<usize>) -> bool {
     }
 }
 
+fn tail_from<'a>(cx: &'a Cx<'_>, i: usize) -> Option<&'a [u8]> {
+    cx.line.get(i..cx.end.min(cx.line.len()))
+}
+
 /// Whether the attributes at `i` allow a fence of `embed`.
 /// Only Vue's rule has more to check: its attributes hold no tilde.
 #[cfg(feature = "lang-vue")]
 fn vue_attributes_ok(cx: &Cx<'_>, embed: Embed, i: usize) -> bool {
-    let line_end = cx.end.min(cx.line.len());
     !matches!(embed, Embed::Lang(Language::Vue))
-        || cx
-            .line
-            .get(i..line_end)
-            .is_none_or(|rest| memchr(b'~', rest).is_none())
+        || tail_from(cx, i).is_none_or(|rest| memchr(b'~', rest).is_none())
 }
 
 /// Whether the attributes at `i` allow a fence of `embed`: always, with no
@@ -764,16 +789,12 @@ const fn vue_attributes_ok(_: &Cx<'_>, _: Embed, _: usize) -> bool {
 /// The last backtick in the text from `i`, found once per info string so
 /// that each place the attributes may start costs nothing more to check.
 fn last_backtick(cx: &Cx<'_>, i: usize) -> Option<usize> {
-    let line_end = cx.end.min(cx.line.len());
-    let rest = cx.line.get(i..line_end)?;
+    let rest = tail_from(cx, i)?;
     cx.spend(rest.len());
     memchr::memrchr(b'`', rest).map(|at| i + at)
 }
 
 /// Whether a backtick is anywhere in the text from `i`.
 pub(crate) fn has_backtick(cx: &Cx<'_>, i: usize) -> bool {
-    let line_end = cx.end.min(cx.line.len());
-    cx.line
-        .get(i..line_end)
-        .is_some_and(|rest| memchr(b'`', rest).is_some())
+    tail_from(cx, i).is_some_and(|rest| memchr(b'`', rest).is_some())
 }

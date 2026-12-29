@@ -369,9 +369,12 @@ impl RuleDefinition {
             SearchPlace::First => 1,
             SearchPlace::LineStart => 3,
         };
-        let slot = usize::from(self.after[usize::from(prev)]);
-        let (start, len) = self.index[(variant * self.slots() + slot) * 256 + usize::from(byte)];
-        &self.arena[start..start + len]
+        let slot = usize::from(self.after.get(usize::from(prev)).copied().unwrap_or(0));
+        let &(start, len) = self
+            .index
+            .get((variant * self.slots() + slot) * 256 + usize::from(byte))
+            .unwrap_or(&(0, 0));
+        self.arena.get(start..start + len).unwrap_or_default()
     }
 
     fn slots(&self) -> usize {

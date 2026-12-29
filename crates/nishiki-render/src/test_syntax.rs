@@ -111,11 +111,11 @@ fn lex_mini(
     let text = line.text;
     let bytes = text.as_bytes();
     let mut pos = line.start;
-    while pos < bytes.len() {
+    while let Some(&b) = bytes.get(pos) {
         let start = pos;
-        if bytes[pos] == b'"' {
+        if b == b'"' {
             pos += 1;
-            while pos < bytes.len() && bytes[pos] != b'"' {
+            while bytes.get(pos).is_some_and(|&c| c != b'"') {
                 pos += 1;
             }
             if pos < bytes.len() {
@@ -126,8 +126,8 @@ fn lex_mini(
                 .child(base_stack, Scope::new(scope_base, str_idx))
                 .unwrap_or(base_stack);
             cx.out.push(Token::from_parts(pos, Stack::from_raw(stack)));
-        } else if bytes[pos].is_ascii_alphabetic() {
-            while pos < bytes.len() && bytes[pos].is_ascii_alphanumeric() {
+        } else if b.is_ascii_alphabetic() {
+            while bytes.get(pos).is_some_and(u8::is_ascii_alphanumeric) {
                 pos += 1;
             }
             let word = text.get(start..pos).unwrap_or_default();

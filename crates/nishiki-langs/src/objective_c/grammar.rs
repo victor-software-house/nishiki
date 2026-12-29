@@ -12993,6 +12993,155 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    #[expect(clippy::too_many_lines, reason = "a generated table")]
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::AnonymousPattern1 => &table[0],
+            Self::PreprocessorRuleEnabledInterface => &table[1],
+            Self::PreprocessorRuleEnabledInterfaceAt0 => &table[2],
+            Self::Disabled => &table[3],
+            Self::PreprocessorRuleEnabledInterfaceAt1 => &table[4],
+            Self::PreprocessorRuleDisabledInterface => &table[5],
+            Self::PreprocessorRuleDisabledInterfaceAt0 => &table[6],
+            Self::PreprocessorRuleDisabledInterfaceAt1 => &table[7],
+            Self::PreprocessorRuleOtherInterface => &table[8],
+            Self::PropertiesAt0 => &table[9],
+            Self::ProtocolList => &table[10],
+            Self::Method => &table[11],
+            Self::MethodAt0 => &table[12],
+            Self::AnonymousPattern2 => &table[13],
+            Self::PreprocessorRuleEnabledImplementation => &table[14],
+            Self::PreprocessorRuleEnabledImplementationAt0 => &table[15],
+            Self::PreprocessorRuleEnabledImplementationAt1 => &table[16],
+            Self::PreprocessorRuleDisabledImplementation => &table[17],
+            Self::PreprocessorRuleDisabledImplementationAt0 => &table[18],
+            Self::PreprocessorRuleDisabledImplementationAt1 => &table[19],
+            Self::PreprocessorRuleOtherImplementation => &table[20],
+            Self::MethodSuper => &table[21],
+            Self::AnonymousPattern3 => &table[22],
+            Self::AnonymousPattern4 => &table[23],
+            Self::AppleFoundationFunctionalMacros => &table[24],
+            Self::CPreprocessorRuleEnabledAt0 => &table[25],
+            Self::CPreprocessorRuleEnabledAt0At0 => &table[26],
+            Self::CCommentsAt1 => &table[27],
+            Self::CCommentsAt3 => &table[28],
+            Self::CCommentsAt3At0 => &table[29],
+            Self::CStringsAt0 => &table[30],
+            Self::CStringsAt1 => &table[31],
+            Self::CNumbers => &table[32],
+            Self::CPreprocessorRuleConditionalLineAt5 => &table[33],
+            Self::COperatorsAt11 => &table[34],
+            Self::CMethodAccess => &table[35],
+            Self::CFunctionCallInnardsAt5 => &table[36],
+            Self::CFunctionCallInnardsAt6 => &table[37],
+            Self::CPreprocessorRuleEnabledBlockAt0 => &table[38],
+            Self::CPreprocessorRuleEnabledBlockAt0At0 => &table[39],
+            Self::CPreprocessorRuleEnabledBlockAt0At2 => &table[40],
+            Self::CDisabled => &table[41],
+            Self::CPreprocessorRuleEnabledBlockAt0At3 => &table[42],
+            Self::CPreprocessorRuleEnabledBlockAt0At4 => &table[43],
+            Self::CPreprocessorRuleDisabledBlockAt0 => &table[44],
+            Self::CPreprocessorRuleDisabledBlockAt0At0 => &table[45],
+            Self::CPreprocessorRuleEnabledElifBlock => &table[46],
+            Self::CPreprocessorRuleEnabledElifBlockAt0 => &table[47],
+            Self::CPreprocessorRuleEnabledElifBlockAt2 => &table[48],
+            Self::CPreprocessorRuleEnabledElifBlockAt2At0 => &table[49],
+            Self::CPreprocessorRuleEnabledElifBlockAt2At1 => &table[50],
+            Self::CPreprocessorRuleEnabledElseBlock => &table[51],
+            Self::CPreprocessorRuleDisabledElif => &table[52],
+            Self::CPreprocessorRuleDisabledElifAt0 => &table[53],
+            Self::CPreprocessorRuleDisabledElifAt2 => &table[54],
+            Self::CPreprocessorRuleDisabledBlockAt0At5 => &table[55],
+            Self::CPreprocessorRuleDisabledBlockAt0At5At0 => &table[56],
+            Self::CPreprocessorRuleDisabledBlockAt0At6 => &table[57],
+            Self::CPreprocessorRuleConditionalBlockAt0 => &table[58],
+            Self::CPreprocessorRuleConditionalBlockAt0At0 => &table[59],
+            Self::CPreprocessorRuleConditionalBlockAt0At4 => &table[60],
+            Self::CCFunctionCall => &table[61],
+            Self::CBlockInnardsAt6 => &table[62],
+            Self::CBlockInnardsAt7 => &table[63],
+            Self::CParensBlock => &table[64],
+            Self::CPreprocessorRuleConditionalLineAt10 => &table[65],
+            Self::CPreprocessorRuleEnabledAt0At2 => &table[66],
+            Self::CPreprocessorRuleEnabledAt0At3 => &table[67],
+            Self::CPreprocessorRuleEnabledAt0At4 => &table[68],
+            Self::CPreprocessorRuleDisabledAt0 => &table[69],
+            Self::CPreprocessorRuleDisabledAt0At0 => &table[70],
+            Self::CPreprocessorRuleEnabledElif => &table[71],
+            Self::CPreprocessorRuleEnabledElifAt0 => &table[72],
+            Self::CPreprocessorRuleEnabledElifAt2 => &table[73],
+            Self::CPreprocessorRuleEnabledElifAt2At0 => &table[74],
+            Self::CPreprocessorRuleEnabledElifAt2At1 => &table[75],
+            Self::CPreprocessorRuleEnabledElse => &table[76],
+            Self::CPreprocessorRuleDisabledAt0At5 => &table[77],
+            Self::CPreprocessorRuleDisabledAt0At5At0 => &table[78],
+            Self::CPreprocessorRuleDisabledAt0At6 => &table[79],
+            Self::CPreprocessorRuleConditionalAt0 => &table[80],
+            Self::CPreprocessorRuleConditionalAt0At0 => &table[81],
+            Self::CPreprocessorRuleConditionalAt0At4 => &table[82],
+            Self::CSwitchStatement => &table[83],
+            Self::CSwitchStatementAt0 => &table[84],
+            Self::CSwitchConditionalParentheses => &table[85],
+            Self::CSwitchStatementAt1 => &table[86],
+            Self::CDefaultStatement => &table[87],
+            Self::CCaseStatement => &table[88],
+            Self::CSwitchStatementAt2 => &table[89],
+            Self::CLangAt18 => &table[90],
+            Self::CPreprocessorRuleDefineLineContentsAt1 => &table[91],
+            Self::CPreprocessorRuleDefineLineBlocksAt0 => &table[92],
+            Self::CPreprocessorRuleDefineLineContentsAt4 => &table[93],
+            Self::CPreprocessorRuleDefineLineFunctionsAt6 => &table[94],
+            Self::CPreprocessorRuleDefineLineFunctionsAt7 => &table[95],
+            Self::CPreprocessorRuleDefineLineContentsAt5 => &table[96],
+            Self::CPreprocessorRuleDefineLineContentsAt6 => &table[97],
+            Self::CLangAt19 => &table[98],
+            Self::CLangAt19At0 => &table[99],
+            Self::CLangAt19At1 => &table[100],
+            Self::CLangAt19At2 => &table[101],
+            Self::CLangAt20 => &table[102],
+            Self::CLangAt20At1 => &table[103],
+            Self::CLangAt20At2 => &table[104],
+            Self::CLangAt22 => &table[105],
+            Self::CLangAt23 => &table[106],
+            Self::CLangAt24 => &table[107],
+            Self::CBlockAt0 => &table[108],
+            Self::CParens => &table[109],
+            Self::CLangAt33 => &table[110],
+            Self::CFunctionInnardsAt4 => &table[111],
+            Self::CFunctionInnardsAt5 => &table[112],
+            Self::CLangAt35 => &table[113],
+            Self::AnonymousPattern14 => &table[114],
+            Self::BracketedContent => &table[115],
+            Self::BracketedContentAt0 => &table[116],
+            Self::BracketedContentAt0At2 => &table[117],
+            Self::BracketedContentAt1 => &table[118],
+            Self::MethodAt2 => &table[119],
+            Self::CommentAt0 => &table[120],
+            Self::CommentAt1 => &table[121],
+            Self::CommentAt1At0 => &table[122],
+            Self::Root => &table[123],
+            Self::CNumbersAt0Capture2 => &table[124],
+            Self::CNumbersAt0Capture5 => &table[125],
+            Self::CNumbersAt0Capture11 => &table[126],
+            Self::CNumbersAt1Capture2 => &table[127],
+            Self::CNumbersAt1Capture5 => &table[128],
+            Self::CNumbersAt1Capture11 => &table[129],
+            Self::CNumbersAt2Capture2 => &table[130],
+            Self::CNumbersAt3Capture2 => &table[131],
+            Self::CNumbersAt4Capture2 => &table[132],
+            Self::CNumbersAt4Capture8 => &table[133],
+            Self::CNumbersAt5Capture2 => &table[134],
+            Self::CNumbersAt5Capture8 => &table[135],
+            Self::CMethodAccessCapture1 => &table[136],
+            Self::CMemberAccessCapture1 => &table[137],
+            Self::CMemberAccessCapture4At2Capture1 => &table[138],
+            Self::CMemberAccessCapture4 => &table[139],
+            Self::CMethodAccessCapture4At2Capture1 => &table[140],
+            Self::CMethodAccessCapture4 => &table[141],
+        }
+    }
 }
 
 impl rules::Tabled for ObjectiveC {
@@ -13008,12 +13157,8 @@ impl rules::Tabled for ObjectiveC {
 
         static TABLES: [OnceLock<rules::Tables<ObjectiveC>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 
     const BASE_SLOTS: bool = true;
@@ -13027,12 +13172,7 @@ impl rules::Tabled for ObjectiveC {
 
         static TABLES: [OnceLock<Option<rules::Tables<ObjectiveC>>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index]
+        rule.slot(&TABLES)
             .get_or_init(move || rule.base_definition().map(rules::Tables::build))
             .as_ref()
     }

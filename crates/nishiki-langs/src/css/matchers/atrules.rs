@@ -16,7 +16,7 @@ impl<G: CssLike> Lexer<'_, G> {
         self.space_at(p) > 0
             || self.starts(p, b"/*")
             || self.at_eol(p)
-            || (p < self.lim() && set.contains(&self.s[p]))
+            || (p < self.lim() && self.s.get(p).is_some_and(|b| set.contains(b)))
     }
 
     /// `\G` at `p`.
@@ -162,11 +162,15 @@ impl<G: CssLike> Lexer<'_, G> {
     /// the line feed after the line is one of them.
     fn skip_to_any(&self, p: usize, stops: &[u8]) -> usize {
         let lim = self.lim();
-        let mut i = p;
-        while i < lim && !stops.contains(&self.s[i]) {
-            i += 1;
-        }
-        self.spend(i - p + 1);
+        let len = self
+            .s
+            .get(p..lim)
+            .unwrap_or_default()
+            .iter()
+            .take_while(|b| !stops.contains(b))
+            .count();
+        let i = p + len;
+        self.spend(len + 1);
         if i == lim { lim + 1 } else { i }
     }
 

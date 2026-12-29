@@ -25,7 +25,7 @@ impl Lexer<'_> {
         word_group: usize,
     ) -> Option<usize> {
         if p < self.lim() {
-            let b = self.s[p];
+            let b = self.at(p);
             if b > b' ' && b < 0x80 && b != b'/' {
                 if !words.accepts_first(b) {
                     return None;
@@ -57,7 +57,7 @@ impl Lexer<'_> {
     /// comment's parts as groups 1 to 4 and the word as group 5.
     pub(super) fn gap4_word(&mut self, p: usize, words: &WordSet) -> Option<usize> {
         if p < self.lim() {
-            let b = self.s[p];
+            let b = self.at(p);
             if b > b' ' && b < 0x80 && b != b'/' {
                 if !words.accepts_first(b) {
                     return None;

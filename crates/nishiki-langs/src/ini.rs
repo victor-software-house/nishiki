@@ -227,7 +227,7 @@ impl Lexer<'_> {
     /// Scans a string's text from `pos` for its closing quote, and for an
     /// escape when the string has them.
     fn string(&mut self, pos: usize, quote: Quote) -> usize {
-        let rest = &self.bytes[pos..];
+        let rest = self.bytes.get(pos..).unwrap_or_default();
         let found = if quote.escapes() {
             memchr2(quote.byte(), b'\\', rest)
         } else {
@@ -237,7 +237,7 @@ impl Lexer<'_> {
             return self.bytes.len();
         };
         let at = pos + found;
-        if self.bytes[at] == quote.byte() {
+        if self.bytes.get(at) == Some(&quote.byte()) {
             self.tok(at, &[]);
             self.tok(at + 1, &[S::PunctEnd]);
             self.state = self.frame.parent;

@@ -3383,6 +3383,90 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::VariableSetting => &table[0],
+            Self::VariableSettingAt1 => &table[1],
+            Self::CommentBlock => &table[2],
+            Self::CommentLine => &table[3],
+            Self::Map => &table[4],
+            Self::Interpolation => &table[5],
+            Self::StringSingle => &table[6],
+            Self::StringDouble => &table[7],
+            Self::ConstantFunctions => &table[8],
+            Self::ParametersAt1 => &table[9],
+            Self::ConstantSassFunctions => &table[10],
+            Self::PropertyValuesAt13 => &table[11],
+            Self::AtRuleForward => &table[12],
+            Self::AtRuleUse => &table[13],
+            Self::AtRuleUseAt7 => &table[14],
+            Self::AtRuleIncludeAt0 => &table[15],
+            Self::AtRuleImport => &table[16],
+            Self::FunctionsAt0 => &table[17],
+            Self::AtRuleIf => &table[18],
+            Self::AtRuleElse => &table[19],
+            Self::AtRuleWarn => &table[20],
+            Self::AtRuleFor => &table[21],
+            Self::AtRuleWhile => &table[22],
+            Self::AtRuleEach => &table[23],
+            Self::AtRuleReturn => &table[24],
+            Self::AtRuleExtend => &table[25],
+            Self::Nested0 => &table[26],
+            Self::Nested1 => &table[27],
+            Self::SelectorPseudoClassAt0 => &table[28],
+            Self::CssFunctionalPseudoClassesAt0 => &table[29],
+            Self::CssCommentBlock => &table[30],
+            Self::CssEscapesAt1 => &table[31],
+            Self::CssPropertyValuesAt0 => &table[32],
+            Self::CssFunctionsAt0 => &table[33],
+            Self::CssFunctionsAt1 => &table[34],
+            Self::CssFunctionsAt2 => &table[35],
+            Self::CssFunctionsAt3 => &table[36],
+            Self::CssFunctionsAt3At0 => &table[37],
+            Self::CssFunctionsAt4 => &table[38],
+            Self::CssFunctionsAt5 => &table[39],
+            Self::CssFunctionsAt6 => &table[40],
+            Self::CssFunctionsAt7 => &table[41],
+            Self::CssUrl => &table[42],
+            Self::CssStringAt0 => &table[43],
+            Self::CssStringAt0At0 => &table[44],
+            Self::CssStringAt1 => &table[45],
+            Self::CssStringAt1At0 => &table[46],
+            Self::CssFunctionsAt9 => &table[47],
+            Self::CssFunctionsAt10 => &table[48],
+            Self::CssFunctionNesting => &table[49],
+            Self::CssFunctionalPseudoClassesAt1 => &table[50],
+            Self::CssFunctionalPseudoClassesAt1At1 => &table[51],
+            Self::CssFunctionalPseudoClassesAt1At2 => &table[52],
+            Self::CssFunctionalPseudoClassesAt2 => &table[53],
+            Self::CssSelectorInnardsAt11 => &table[54],
+            Self::CssFunctionalPseudoClassesAt3 => &table[55],
+            Self::AtRuleContent => &table[56],
+            Self::AtRuleMediaAt0 => &table[57],
+            Self::AtRuleMediaAt0At4 => &table[58],
+            Self::AtRuleMediaAt0At4At0 => &table[59],
+            Self::AtRuleMediaAt0At4At1 => &table[60],
+            Self::PropertyList => &table[61],
+            Self::PropertiesAt0 => &table[62],
+            Self::PropertiesAt1 => &table[63],
+            Self::AtRuleMixinAt0 => &table[64],
+            Self::AtRuleFunctionAt0 => &table[65],
+            Self::AtRuleCharset => &table[66],
+            Self::AtRuleNamespaceAt0 => &table[67],
+            Self::AtRuleNamespaceAt1 => &table[68],
+            Self::AtRuleFontfaceAt0 => &table[69],
+            Self::AtRulePageAt0 => &table[70],
+            Self::AtRuleKeyframes => &table[71],
+            Self::AtRuleKeyframesAt1 => &table[72],
+            Self::AtRuleKeyframesAt2 => &table[73],
+            Self::AtRuleKeyframesAt3 => &table[74],
+            Self::AtRuleAtRoot => &table[75],
+            Self::AtRuleSupports => &table[76],
+            Self::Root => &table[77],
+        }
+    }
 }
 
 impl rules::Tabled for Scss {
@@ -3398,11 +3482,7 @@ impl rules::Tabled for Scss {
 
         static TABLES: [OnceLock<rules::Tables<Scss>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

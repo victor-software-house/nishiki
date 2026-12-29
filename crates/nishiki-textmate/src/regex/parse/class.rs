@@ -32,7 +32,12 @@ impl Parser {
                     while self.peek().is_some_and(|c| c.is_ascii_alphabetic()) {
                         self.at += 1;
                     }
-                    let name: String = self.chars[start..self.at].iter().collect();
+                    let name: String = self
+                        .chars
+                        .get(start..self.at)
+                        .unwrap_or_default()
+                        .iter()
+                        .collect();
                     if self.starts(":]")
                         && let Some(prop) = property_named(&name)
                     {

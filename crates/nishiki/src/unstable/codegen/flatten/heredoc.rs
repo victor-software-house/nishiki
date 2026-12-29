@@ -98,10 +98,13 @@ fn static_label(begin: &str) -> Option<&str> {
 fn first_backref(end: &str) -> Option<usize> {
     let bytes = end.as_bytes();
     let mut i = 0;
-    while i + 1 < bytes.len() {
-        if bytes[i] == b'\\' {
-            if (b'1'..=b'9').contains(&bytes[i + 1]) {
-                return Some(usize::from(bytes[i + 1] - b'0'));
+    while let Some(&b) = bytes.get(i) {
+        let Some(&next) = bytes.get(i + 1) else {
+            break;
+        };
+        if b == b'\\' {
+            if (b'1'..=b'9').contains(&next) {
+                return Some(usize::from(next - b'0'));
             }
             i += 2;
         } else {
@@ -120,8 +123,7 @@ fn capturing_group_body(begin: &str, group: usize) -> Option<(usize, usize)> {
     let mut open: Vec<Option<usize>> = Vec::new();
     let mut in_class = 0_usize;
     let mut i = 0;
-    while i < bytes.len() {
-        let b = bytes[i];
+    while let Some(&b) = bytes.get(i) {
         if b == b'\\' {
             i += 1 + begin[i + 1..].chars().next().map_or(0, char::len_utf8);
             continue;
@@ -162,8 +164,10 @@ fn capturing_group_body(begin: &str, group: usize) -> Option<(usize, usize)> {
                 }
             }
             b')' => {
-                if let Some(Some(idx)) = open.pop() {
-                    spans[idx].1 = Some(i);
+                if let Some(Some(idx)) = open.pop()
+                    && let Some(span) = spans.get_mut(idx)
+                {
+                    span.1 = Some(i);
                 }
                 i += 1;
             }
@@ -235,7 +239,10 @@ fn parse_alt(src: &str, pos: &mut usize) -> Option<Vec<String>> {
 fn parse_seq(src: &str, pos: &mut usize) -> Option<Vec<String>> {
     let bytes = src.as_bytes();
     let mut acc = vec![String::new()];
-    while *pos < bytes.len() && bytes[*pos] != b'|' && bytes[*pos] != b')' {
+    while let Some(&b) = bytes.get(*pos)
+        && b != b'|'
+        && b != b')'
+    {
         let mut atom = parse_atom(src, pos)?;
         if bytes.get(*pos) == Some(&b'?') {
             *pos += 1;
@@ -262,7 +269,7 @@ fn parse_seq(src: &str, pos: &mut usize) -> Option<Vec<String>> {
 /// Parses one atom: group, character class, escaped literal, or plain char.
 fn parse_atom(src: &str, pos: &mut usize) -> Option<Vec<String>> {
     let bytes = src.as_bytes();
-    match bytes[*pos] {
+    match bytes.get(*pos).copied()? {
         b'(' => {
             *pos += 1;
             if src[*pos..].starts_with("?:") {
@@ -307,10 +314,10 @@ fn parse_class(src: &str, pos: &mut usize) -> Option<Vec<String>> {
     let chars: Vec<char> = body.chars().collect();
     let mut out = Vec::new();
     let mut k = 0;
-    while k < chars.len() {
-        if chars.get(k + 1) == Some(&'-') && k + 2 < chars.len() {
-            let start = chars[k];
-            let end = chars[k + 2];
+    while let Some(&start) = chars.get(k) {
+        if chars.get(k + 1) == Some(&'-')
+            && let Some(&end) = chars.get(k + 2)
+        {
             if start <= end {
                 let span = u32::from(end) - u32::from(start) + 1;
                 let Ok(count) = usize::try_from(span) else {
@@ -328,7 +335,7 @@ fn parse_class(src: &str, pos: &mut usize) -> Option<Vec<String>> {
             if out.len() >= WORD_LIMIT {
                 return None;
             }
-            out.push(chars[k].to_string());
+            out.push(start.to_string());
             k += 1;
         }
     }

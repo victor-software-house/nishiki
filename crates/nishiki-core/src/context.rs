@@ -140,8 +140,10 @@ impl<'a, B> Context<'a, B> {
             self,
             line.text.get(line.start..).unwrap_or_else(|| past_end()),
         );
-        if line.start > 0 {
-            for token in &mut self.out[first..] {
+        if line.start > 0
+            && let Some(emitted) = self.out.get_mut(first..)
+        {
+            for token in emitted {
                 token.end += line.start;
             }
         }
@@ -215,7 +217,8 @@ pub fn cut_tokens(out: &mut Vec<Token>, first: usize, at: usize) {
     let start = keep
         .checked_sub(1)
         .filter(|&last| last >= first)
-        .map_or(0, |last| out[last].end);
+        .and_then(|last| out.get(last))
+        .map_or(0, |token| token.end);
     match out.get_mut(keep) {
         Some(token) if start < at => {
             token.end = at;
@@ -385,7 +388,7 @@ pub fn halt_before(
     };
     let passed = match halted {
         Some(p) => p,
-        None if to < lim => to + utf8::char_len(s[to]),
+        None if to < lim => s.get(to).map_or(lim, |&b| to + utf8::char_len(b)),
         None => lim,
     };
     (halted, passed - from)

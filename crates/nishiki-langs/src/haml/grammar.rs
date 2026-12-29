@@ -998,6 +998,52 @@ impl Rule {
             .copied()
             .unwrap_or(Self::Root)
     }
+
+    /// The slot for `self` in a per-rule table.
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::Root => &table[0],
+            Self::InterpolatedText => &table[1],
+            Self::InterpolatedRubyAt1 => &table[2],
+            Self::NestCurlyAndSelf => &table[3],
+            Self::RubyFilter => &table[4],
+            Self::RubyFilterBody => &table[5],
+            Self::JavascriptFilter => &table[6],
+            Self::JavascriptFilterBody => &table[7],
+            Self::Script => &table[8],
+            Self::ScriptBody => &table[9],
+            Self::RubyFilterAlone => &table[10],
+            Self::RubyFilterAloneBody => &table[11],
+            Self::Comment => &table[12],
+            Self::Tag => &table[13],
+            Self::TagAt0 => &table[14],
+            Self::TagAt3 => &table[15],
+            Self::Rubyline => &table[16],
+            Self::TagAt4 => &table[17],
+            Self::TagAt4At3 => &table[18],
+            Self::TagAt5 => &table[19],
+            Self::InterpolatedRubyLine => &table[20],
+            Self::RubyOrOpalFilter => &table[21],
+            Self::RubyOrOpalFilterBody => &table[22],
+            Self::SassStyleFilter => &table[23],
+            Self::SassStyleFilterBody => &table[24],
+            Self::CoffeeFilter => &table[25],
+            Self::CoffeeFilterBody => &table[26],
+            Self::RubyFilterKeyword => &table[27],
+            Self::RubyFilterKeywordBody => &table[28],
+            Self::SassFilter => &table[29],
+            Self::SassFilterBody => &table[30],
+            Self::SassStylesFilter => &table[31],
+            Self::SassStylesFilterBody => &table[32],
+            Self::RubyStart => &table[33],
+            Self::MarkdownFilter => &table[34],
+            Self::MarkdownFilterBody => &table[35],
+            Self::CssFilter => &table[36],
+            Self::CssFilterBody => &table[37],
+            Self::SassFilterAlone => &table[38],
+            Self::SassFilterAloneBody => &table[39],
+        }
+    }
 }
 
 impl rules::Tabled for Haml {
@@ -1013,11 +1059,7 @@ impl rules::Tabled for Haml {
 
         static TABLES: [OnceLock<rules::Tables<Haml>>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
-        #[expect(
-            clippy::as_conversions,
-            reason = "a fieldless `repr(u8)` enum has no `From` impl"
-        )]
-        let index = rule as usize;
-        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
     }
 }

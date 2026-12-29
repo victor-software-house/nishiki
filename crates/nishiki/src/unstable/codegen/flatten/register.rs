@@ -27,7 +27,9 @@ impl<'a> Walk<'a> {
         rule: RuleId,
         id: &str,
     ) -> Result<Option<Vec<Variant>>, GenerateError> {
-        let object = &self.grammar.rules[rule];
+        let Some(object) = self.grammar.rules.get(rule) else {
+            return Ok(None);
+        };
         let Some(regex) = object.matched.as_deref().or(object.begin.as_deref()) else {
             return Ok(None);
         };
@@ -43,7 +45,8 @@ impl<'a> Walk<'a> {
         let captured = applied
             .unwrap_or_default()
             .iter()
-            .flat_map(|capture| self.grammar.rules[capture.rule].name.iter());
+            .filter_map(|capture| self.grammar.rules.get(capture.rule))
+            .flat_map(|r| r.name.iter());
         let end = object
             .begin
             .as_ref()
@@ -87,7 +90,8 @@ impl<'a> Walk<'a> {
                     .as_deref()
                     .unwrap_or_default()
                     .iter()
-                    .flat_map(|capture| self.grammar.rules[capture.rule].name.iter());
+                    .filter_map(|capture| self.grammar.rules.get(capture.rule))
+                    .flat_map(|r| r.name.iter());
                 split::optional_alternatives(matched, names.map(|name| &**name), id)
             }
             (
@@ -113,7 +117,11 @@ impl<'a> Walk<'a> {
         if let Some(known) = self.known(id, &regex, Act::Match)? {
             return Ok(known);
         }
-        let captures = self.grammar.rules[rule].captures.as_deref();
+        let captures = self
+            .grammar
+            .rules
+            .get(rule)
+            .and_then(|r| r.captures.as_deref());
         let (index, cap_rules) = if self.capture_lists_mode == CaptureLists::OwnerNamed {
             let index = self.put(id.to_owned(), regex, Act::Match)?;
             let cap_rules = self.captures(captures, id)?;
@@ -123,13 +131,19 @@ impl<'a> Walk<'a> {
             let index = self.put(id.to_owned(), regex, Act::Match)?;
             (index, cap_rules)
         };
-        let name = scope_parts(&self.grammar.rules[rule].name, scope_sub);
+        let name = self
+            .grammar
+            .rules
+            .get(rule)
+            .map_or_else(Vec::new, |r| scope_parts(&r.name, scope_sub));
         let cap_scopes = capture_scopes(self.grammar, captures, scope_sub);
         let hand_nested = self.hand_captures(captures);
         self.set_pattern_meta(index, name, cap_scopes, cap_rules, hand_nested);
         let named = captures.unwrap_or_default().iter().any(|capture| {
-            let object = &self.grammar.rules[capture.rule];
-            !object.name.is_empty() || !object.patterns.is_empty()
+            self.grammar
+                .rules
+                .get(capture.rule)
+                .is_some_and(|object| !object.name.is_empty() || !object.patterns.is_empty())
         });
         if named {
             self.named_captures.insert(index);
@@ -203,14 +217,14 @@ impl<'a> Walk<'a> {
                 }
             });
         }
-        let object: &'a UnlinkedRule = &self.grammar.rules[rule];
+        let no_act = || GenerateError::NoAct { id: id.to_owned() };
+        let object: &'a UnlinkedRule = self.grammar.rules.get(rule).ok_or_else(no_act)?;
         if let Some(matched) = &object.matched {
             let regex = variant.unwrap_or_else(|| matched.to_string());
             let index = self.register_match(rule, id, regex, scope_sub)?;
             self.record_content(content, Some(index));
             return Ok(Some(index));
         }
-        let no_act = || GenerateError::NoAct { id: id.to_owned() };
         let begin = object.begin.as_ref().ok_or_else(no_act)?;
         let close = close_spec(object, end_override, id)?;
         let begin = variant.unwrap_or_else(|| begin.to_string());
@@ -245,7 +259,7 @@ impl<'a> Walk<'a> {
             .patterns
             .iter()
             .filter_map(|&pattern| {
-                let inc = self.grammar.rules[pattern].include.as_deref()?;
+                let inc = self.grammar.rules.get(pattern)?.include.as_deref()?;
                 Some((inc, self.external(inc)?))
             })
             .collect();
@@ -402,7 +416,9 @@ impl<'a> Walk<'a> {
         let opened = self.put(id.to_owned(), begin.to_owned(), Act::Begin)?;
         let closed = self.put(format!("{id}End"), end.to_owned(), Act::End)?;
         let rule = self.put_rule(id, Some(closed), None, None)?;
-        self.tables.rules[rule].embed = embed.map(str::to_owned);
+        if let Some(entry) = self.tables.rules.get_mut(rule) {
+            entry.embed = embed.map(str::to_owned);
+        }
         Ok(opened)
     }
 }

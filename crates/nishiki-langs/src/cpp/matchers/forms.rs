@@ -61,7 +61,9 @@ fn is_pthread_name(run: &[u8]) -> bool {
 
 #[inline]
 fn is_posix_t_name(run: &[u8]) -> bool {
-    run.len() >= 3 && (run[0].is_ascii_alphabetic() || run[0] == b'_') && run.ends_with(b"_t")
+    run.len() >= 3
+        && matches!(run.first(), Some(&b) if b.is_ascii_alphabetic() || b == b'_')
+        && run.ends_with(b"_t")
 }
 
 impl Lexer<'_> {
@@ -129,15 +131,13 @@ impl Lexer<'_> {
             if self.at(rest) != open || rest >= self.lim() {
                 continue;
             }
-            let mut run_end = rest + 1;
-            while run_end < self.lim() && self.s[run_end] != limit {
-                run_end += 1;
-            }
+            let tail = self.s.get(rest + 1..self.lim()).unwrap_or_default();
+            let mut run_end = rest + 1 + tail.iter().take_while(|&&b| b != limit).count();
             if run_end >= self.lim() && self.nl {
                 run_end = self.lim() + 1;
             }
             for k in (rest + 1..=run_end).rev() {
-                let closed = (k < self.lim() && self.s[k] == limit).then_some(k + 1);
+                let closed = (k < self.lim() && self.at(k) == limit).then_some(k + 1);
                 for after in [closed, Some(k)].into_iter().flatten() {
                     for gap in self.gaps(after) {
                         let Some(tail) = self.directive_tail(gap.end, TailEnd::Line) else {
@@ -593,9 +593,11 @@ impl Lexer<'_> {
         let mut at = pos + 1;
         loop {
             let before = at;
-            while at < self.lim() && !matches!(self.s[at], b']' | b'[') {
-                at += 1;
-            }
+            let tail = self.s.get(at..self.lim()).unwrap_or_default();
+            at += tail
+                .iter()
+                .take_while(|&&b| !matches!(b, b']' | b'['))
+                .count();
             if self.nl && at == self.lim() {
                 at += 1;
             }
@@ -756,22 +758,20 @@ impl Lexer<'_> {
             };
             let run_start = self.skip_space(after);
             let class = |b: u8| matches!(b, b'#' | b'*' | b'/' | b';' | b'=' | b'C' | b'~');
-            let mut run_end = run_start;
-            while run_end < self.lim() && class(self.s[run_end]) {
-                run_end += 1;
-            }
+            let tail = self.s.get(run_start..self.lim()).unwrap_or_default();
+            let run_end = run_start + tail.iter().take_while(|&&b| class(b)).count();
             if run_end == run_start {
                 continue;
             }
-            let line = self.s;
-            let text = &line[run_start..run_end];
+            let text = self.s.get(run_start..run_end).unwrap_or_default();
             let body = self.skip_space(run_end).min(self.lim());
             let mut found = None;
             for j in (body + 1..=self.lim()).rev() {
-                let mut at = j;
-                while at < self.lim() && is_space(char::from(self.s[at])) {
-                    at += 1;
-                }
+                let tail = self.s.get(j..self.lim()).unwrap_or_default();
+                let at = j + tail
+                    .iter()
+                    .take_while(|&&b| is_space(char::from(b)))
+                    .count();
                 if !self.starts(at, text) {
                     continue;
                 }
