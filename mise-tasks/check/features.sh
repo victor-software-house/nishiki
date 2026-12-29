@@ -179,6 +179,7 @@ run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features lang-mermaid
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-nix
+run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-nushell
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features lang-objective-c
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \

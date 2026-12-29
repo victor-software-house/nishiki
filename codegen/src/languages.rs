@@ -29,6 +29,7 @@ pub(crate) mod lua;
 pub(crate) mod matlab;
 pub(crate) mod mermaid;
 pub(crate) mod nix;
+pub(crate) mod nushell;
 pub(crate) mod objective_c;
 pub(crate) mod objective_cpp;
 pub(crate) mod pascal;

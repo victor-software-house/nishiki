@@ -158,6 +158,8 @@ mod matlab;
 mod mermaid;
 #[cfg(feature = "lang-nix")]
 mod nix;
+#[cfg(feature = "lang-nushell")]
+mod nushell;
 #[cfg(feature = "lang-objective-c")]
 mod objective_c;
 #[cfg(feature = "lang-objective-cpp")]

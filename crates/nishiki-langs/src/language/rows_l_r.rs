@@ -151,6 +151,19 @@ macro_rules! rows_l_r {
     /// - The blank after `...` in a function head belongs to the operator.
     /// - A block comment's first match runs past `**/`, so `/* a **/ b */` is one comment.
     Nix { feature: "lang-nix", names: ["nix"], scope: "source.nix", module: nix }
+    /// Nushell, with the scopes of Shiki's `nushell` grammar.
+    ///
+    /// # Behaviour kept from Shiki
+    ///
+    /// - Raw strings use `r#'...'#` with matching hash counts via carried
+    ///   back-references.
+    Nushell {
+        feature: "lang-nushell",
+        names: ["nushell", "nu"],
+        scope: "source.nushell",
+        module: nushell,
+        reads_line_feed: true,
+    }
     /// Objective-C, with the scopes of Shiki's `objective-c` grammar.
     ///
     /// # Behaviour kept from Shiki

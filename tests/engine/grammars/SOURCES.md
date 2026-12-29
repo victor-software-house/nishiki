@@ -61,6 +61,7 @@ The grammars are test data: `Cargo.toml` leaves `tests/` out of the published cr
 | `matlab` | [mathworks/MATLAB-Language-grammar at 69dbf20c1eb19efd629c0438a2a493e60617e8de][matlab-source] | [BSD-2-Clause][matlab-licence] |
 | `mermaid` | [bpruitt-goddard/vscode-mermaid-syntax-highlight at 8b62f487cb7a89afcd152febfbf47f5d4787657f][mermaid-source] | [MIT][mermaid-licence] |
 | `nix` | [nix-community/vscode-nix-ide at effbf3494a43250a537834805b305793994b9ca8][nix-source] | [MIT][nix-licence] |
+| `nushell` | [nushell/vscode-nushell-lang at dd6145171b0e51963f1e3b0f92ade7e9ddfd1628][nushell-source] | [MIT][nushell-licence] |
 | `objective-c` | [microsoft/vscode at bd1abe08c38bb5deccf65610f8f3c03d2338d20d][objective-c-source] | [MIT][objective-c-licence] |
 | `objective-cpp` | [microsoft/vscode at bd1abe08c38bb5deccf65610f8f3c03d2338d20d][objective-cpp-source] | [MIT][objective-cpp-licence] |
 | `pascal` | [alefragnani/vscode-language-pascal at f2d6345bd9fe83932f4d04fcacf98ce7d74b8034][pascal-source] | [TextMate bundle licence][pascal-licence] |
@@ -209,6 +210,8 @@ The grammars are test data: `Cargo.toml` leaves `tests/` out of the published cr
 [mermaid-licence]: https://github.com/bpruitt-goddard/vscode-mermaid-syntax-highlight/blob/8b62f487cb7a89afcd152febfbf47f5d4787657f/LICENSE
 [nix-source]: https://github.com/nix-community/vscode-nix-ide/tree/effbf3494a43250a537834805b305793994b9ca8
 [nix-licence]: https://github.com/nix-community/vscode-nix-ide/blob/effbf3494a43250a537834805b305793994b9ca8/LICENSE
+[nushell-source]: https://github.com/nushell/vscode-nushell-lang/tree/dd6145171b0e51963f1e3b0f92ade7e9ddfd1628
+[nushell-licence]: https://github.com/nushell/vscode-nushell-lang/blob/dd6145171b0e51963f1e3b0f92ade7e9ddfd1628/LICENSE
 [objective-c-source]: https://github.com/microsoft/vscode/tree/bd1abe08c38bb5deccf65610f8f3c03d2338d20d
 [objective-c-licence]: https://github.com/jeff-hykin/better-objc-syntax/blob/HEAD/LICENSE
 [objective-cpp-source]: https://github.com/microsoft/vscode/tree/bd1abe08c38bb5deccf65610f8f3c03d2338d20d

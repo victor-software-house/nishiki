@@ -304,6 +304,12 @@ export const allowed: Record<string, Allowed> = {
     licence: "MIT",
     file: "LICENSE",
   },
+  nushell: {
+    bundled: "nushell/vscode-nushell-lang@dd6145171b0e51963f1e3b0f92ade7e9ddfd1628",
+    origin: "nushell/vscode-nushell-lang",
+    licence: "MIT",
+    file: "LICENSE",
+  },
   "objective-c": {
     bundled: "microsoft/vscode@bd1abe08c38bb5deccf65610f8f3c03d2338d20d",
     origin: "jeff-hykin/better-objc-syntax",

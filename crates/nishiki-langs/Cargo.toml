@@ -69,6 +69,7 @@ all = [
   "lang-matlab",
   "lang-mermaid",
   "lang-nix",
+  "lang-nushell",
   "lang-objective-c",
   "lang-objective-cpp",
   "lang-pascal",
@@ -513,6 +514,13 @@ lang-nix = [
   "_classes",
   "_test-leaves",
   "_word-set",
+]
+lang-nushell = [
+  "_hand-lexers",
+  "_scope-table",
+  "_rule-tables",
+  "_classes",
+  "_test-leaves",
 ]
 lang-objective-c = [
   "_hand-lexers",

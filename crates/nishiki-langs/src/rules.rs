@@ -78,7 +78,8 @@ mod tables;
     feature = "lang-asm",
     feature = "lang-tex",
     feature = "lang-haml",
-    feature = "lang-astro"
+    feature = "lang-astro",
+    feature = "lang-nushell"
 ))]
 pub(crate) use chars::Chars;
 #[cfg(feature = "lang-haml")]

@@ -88,6 +88,8 @@ run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features json,lang-nix
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
+  --features json,lang-nushell
+run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features json,lang-objective-c
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features json,lang-objective-cpp

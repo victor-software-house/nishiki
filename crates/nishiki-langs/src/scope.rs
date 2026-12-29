@@ -140,6 +140,8 @@ tables! {
     MERMAID = mermaid;
     #[cfg(feature = "lang-nix")]
     NIX = nix;
+    #[cfg(feature = "lang-nushell")]
+    NUSHELL = nushell;
     #[cfg(feature = "lang-objective-c")]
     OBJECTIVE_C = objective_c;
     #[cfg(feature = "lang-objective-cpp")]

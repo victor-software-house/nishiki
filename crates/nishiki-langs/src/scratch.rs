@@ -87,6 +87,8 @@ use crate::matlab;
 use crate::mermaid;
 #[cfg(feature = "lang-nix")]
 use crate::nix;
+#[cfg(feature = "lang-nushell")]
+use crate::nushell;
 #[cfg(feature = "lang-objective-c")]
 use crate::objective_c;
 #[cfg(feature = "lang-objective-cpp")]
@@ -294,6 +296,10 @@ pub struct Scratches {
     /// It is boxed and allocated by the first Nix line, as Dart's is.
     #[cfg(feature = "lang-nix")]
     pub(crate) nix: Option<Box<nix::Scratch>>,
+    /// The Nushell lexer's, for Nushell documents.
+    /// It is boxed and allocated by the first Nushell line, as Nix's is.
+    #[cfg(feature = "lang-nushell")]
+    pub(crate) nushell: Option<Box<nushell::Scratch>>,
     /// The Objective-C lexer's, for Objective-C documents and Markdown
     /// Objective-C fences.
     /// It is boxed and allocated by the first Objective-C line, as Nix's is.

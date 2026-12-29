@@ -65,6 +65,7 @@ import markdownVueFence from "./inputs/markdown-vue-fence.md" with { type: "text
 import matlabCoverage from "./inputs/matlab-coverage.m" with { type: "text" };
 import mermaidCoverage from "./inputs/mermaid-coverage.mmd" with { type: "text" };
 import nixCoverage from "./inputs/nix-coverage.nix" with { type: "text" };
+import nushellCoverage from "./inputs/nushell-coverage.nu" with { type: "text" };
 import objectiveCCoverage from "./inputs/objective-c-coverage.m" with { type: "text" };
 import objectiveCppCoverage from "./inputs/objective-cpp-coverage.mm" with { type: "text" };
 import pascalCoverage from "./inputs/pascal-coverage.pas" with { type: "text" };
@@ -2282,6 +2283,8 @@ export const inputs: Input[] = [
   { lang: "nix", name: "nixpkgs-lists", url: `${nixpkgs}/lib/lists.nix` },
   { lang: "nix", name: "nixpkgs-ripgrep", url: `${nixpkgs}/pkgs/by-name/ri/ripgrep/package.nix` },
   { lang: "nix", name: "sample", url: `${samples}/nix.sample` },
+  // Shiki's Markdown grammar has no Nushell fence, so no Markdown input embeds Nushell.
+  { lang: "nushell", name: "coverage", text: nushellCoverage },
   // Objective-C has a hand lexer.
   {
     lang: "objective-c",

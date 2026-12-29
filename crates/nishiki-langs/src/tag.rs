@@ -175,6 +175,9 @@ tags! {
     /// Nix.
     #[cfg(feature = "lang-nix")]
     NIX = 0x3700,
+    /// Nushell.
+    #[cfg(feature = "lang-nushell")]
+    NUSHELL = 0x5600,
     /// Objective-C.
     #[cfg(feature = "lang-objective-c")]
     OBJECTIVE_C = 0x4000,

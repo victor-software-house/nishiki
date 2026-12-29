@@ -106,6 +106,7 @@ const handLexed = new Map([
   ["mermaid", "Mermaid"],
   ["markdown-vue", "Markdown"],
   ["nix", "Nix"],
+  ["nushell", "Nushell"],
   ["objective-c", "Objective-C"],
   ["objective-cpp", "Objective-C++"],
   ["pascal", "Pascal"],

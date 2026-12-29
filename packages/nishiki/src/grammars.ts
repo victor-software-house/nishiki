@@ -17,7 +17,7 @@ export interface CustomGrammarRegistration {
   readonly grammar: string | Record<string, unknown>;
 }
 
-/** All 74 compiled built-in language IDs in alphabetical order. */
+/** All 75 compiled built-in language IDs in alphabetical order. */
 export const COMPILED_LANGUAGES = [
   "asm",
   "astro",
@@ -64,6 +64,7 @@ export const COMPILED_LANGUAGES = [
   "matlab",
   "mermaid",
   "nix",
+  "nushell",
   "objective-c",
   "objective-cpp",
   "pascal",
