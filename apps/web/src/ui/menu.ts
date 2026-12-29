@@ -270,7 +270,7 @@ export function menu(trigger: HTMLElement, spec: MenuSpec): { readonly toggle: (
 				}
 				const focusables = [
 					...pop.querySelectorAll<HTMLElement>(
-						'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+						'button:not([disabled]):not([tabindex="-1"]), input:not([disabled]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])',
 					),
 				];
 				const current = document.activeElement;
