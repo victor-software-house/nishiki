@@ -1,9 +1,11 @@
 //! Integration tests for `nishiki-diff`.
 
+mod anchored;
 mod edge_cases;
 mod merge3;
 mod merge3_conflicts;
 mod patch;
+mod wu;
 
 use indoc::indoc;
 use insta::assert_snapshot;
@@ -108,7 +110,8 @@ fn round_trip_reconstruction_invariant(
     #[values(
         DiffAlgorithm::Histogram,
         DiffAlgorithm::Patience,
-        DiffAlgorithm::Myers
+        DiffAlgorithm::Myers,
+        DiffAlgorithm::Wu
     )]
     algorithm: DiffAlgorithm,
     #[case] old: &str,

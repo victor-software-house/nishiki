@@ -17,6 +17,9 @@ pub const DIFF_FLAG_ALGORITHM_PATIENCE: u32 = 1;
 /// Flag value selecting [`DiffAlgorithm::Myers`].
 pub const DIFF_FLAG_ALGORITHM_MYERS: u32 = 2;
 
+/// Flag value selecting [`DiffAlgorithm::Wu`].
+pub const DIFF_FLAG_ALGORITHM_WU: u32 = 3;
+
 /// Bitmask for intraline highlight bits (`2..4`).
 pub const DIFF_FLAG_INTRALINE_MASK: u32 = 0b11 << 2;
 
@@ -51,6 +54,7 @@ fn decode_options(flags: u32, context_lines: u32) -> DiffOptions {
     let algorithm = match flags & DIFF_FLAG_ALGORITHM_MASK {
         DIFF_FLAG_ALGORITHM_PATIENCE => DiffAlgorithm::Patience,
         DIFF_FLAG_ALGORITHM_MYERS => DiffAlgorithm::Myers,
+        DIFF_FLAG_ALGORITHM_WU => DiffAlgorithm::Wu,
         _ => DiffAlgorithm::Histogram,
     };
     let intraline = match flags & DIFF_FLAG_INTRALINE_MASK {

@@ -344,6 +344,20 @@ impl<'a> LineInterner<'a> {
         ids
     }
 
+    /// Yields all interned token IDs matching `line` by prefix
+    /// (`git diff --anchored=<text>` semantics) or whitespace-normalized
+    /// equality.
+    pub(crate) fn lookup_matching(&self, line: &str) -> impl Iterator<Item = u32> {
+        let mode = self.mode;
+        self.entries
+            .iter()
+            .enumerate()
+            .filter(move |(_, existing)| {
+                existing.starts_with(line) || lines_equal(existing, line, mode)
+            })
+            .filter_map(|(idx, _)| u32::try_from(idx).ok())
+    }
+
     fn grow(&mut self) {
         let new_cap = self.slots.len().saturating_mul(2).max(64);
         let mask = new_cap.saturating_sub(1);

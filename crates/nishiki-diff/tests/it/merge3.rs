@@ -135,7 +135,8 @@ fn clean_merges_across_algorithms(
     #[values(
         DiffAlgorithm::Histogram,
         DiffAlgorithm::Patience,
-        DiffAlgorithm::Myers
+        DiffAlgorithm::Myers,
+        DiffAlgorithm::Wu
     )]
     algorithm: DiffAlgorithm,
     #[case] base: &str,
