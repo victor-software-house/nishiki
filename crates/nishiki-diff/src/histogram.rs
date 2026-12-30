@@ -67,7 +67,7 @@ enum HistogramStep {
     Insert(usize),
     Delete(usize),
     Patience,
-    Split(CommonRegion),
+    Split(LcsRegion),
     TooFrequent,
     NoCommonLines,
 }
