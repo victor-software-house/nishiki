@@ -63,6 +63,22 @@ pub(crate) fn split_lines(text: &str) -> Vec<&str> {
     lines
 }
 
+/// Checks whether `line` starts with `prefix` under `mode`.
+#[inline]
+#[must_use]
+fn line_starts_with(line: &str, prefix: &str, mode: WhitespaceMode) -> bool {
+    match mode {
+        WhitespaceMode::Exact | WhitespaceMode::IgnoreTrailing => line.starts_with(prefix),
+        WhitespaceMode::IgnoreAll => {
+            let mut left = line.bytes().filter(|&b| !is_horizontal_ws(b));
+            prefix
+                .bytes()
+                .filter(|&b| !is_horizontal_ws(b))
+                .all(|b| left.next() == Some(b))
+        }
+    }
+}
+
 /// Checks whether two lines are equal under `mode`.
 #[inline]
 #[must_use]
@@ -353,7 +369,7 @@ impl<'a> LineInterner<'a> {
             .iter()
             .enumerate()
             .filter(move |(_, existing)| {
-                existing.starts_with(line) || lines_equal(existing, line, mode)
+                line_starts_with(existing, line, mode) || lines_equal(existing, line, mode)
             })
             .filter_map(|(idx, _)| u32::try_from(idx).ok())
     }

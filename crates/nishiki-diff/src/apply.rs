@@ -333,6 +333,7 @@ fn verify_old_line(
         )),
         Some(&actual)
             if actual != expected
+                || (line.missing_newline && !actual_missing_newline)
                 || (line.op == EditOp::Delete
                     && line.missing_newline != actual_missing_newline) =>
         {

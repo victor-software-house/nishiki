@@ -231,3 +231,71 @@ fn anchored_prefix_matches_full_line() {
         "prefix anchor `fn main` must pin `fn main() {{` as Equal"
     );
 }
+
+#[test]
+fn anchored_ignore_trailing_preserves_prefix_space() {
+    let old = indoc! {"
+        returned
+        alpha
+        beta
+    "};
+    let new = indoc! {"
+        alpha
+        beta
+        returned
+    "};
+    let options = DiffOptions::new()
+        .with_whitespace(WhitespaceMode::IgnoreTrailing)
+        .with_anchored_lines(vec!["return ".to_owned()]);
+    let result = diff_lines(old, new, &options);
+
+    assert_eq!(reconstruct_old(&result.lines), split_expected(old));
+    assert_eq!(reconstruct_new(&result.lines), split_expected(new));
+
+    let equal_texts: Vec<&str> = result
+        .lines
+        .iter()
+        .filter(|l| l.op == EditOp::Equal)
+        .map(|l| l.text.as_str())
+        .collect();
+    assert_eq!(
+        equal_texts,
+        vec!["alpha", "beta"],
+        "prefix anchor `return ` must not falsely match `returned`"
+    );
+}
+
+#[test]
+fn anchored_ignore_all_matches_indented_prefix() {
+    let old = indoc! {"
+            fn main() {
+        common_1
+        common_2
+        common_3
+    "};
+    let new = indoc! {"
+        common_1
+        common_2
+        common_3
+            fn main() {
+    "};
+    let options = DiffOptions::new()
+        .with_whitespace(WhitespaceMode::IgnoreAll)
+        .with_anchored_lines(vec!["fn main".to_owned()]);
+    let result = diff_lines(old, new, &options);
+
+    assert_eq!(reconstruct_old(&result.lines), split_expected(old));
+    assert_eq!(reconstruct_new(&result.lines), split_expected(new));
+
+    let anchor_ops: Vec<EditOp> = result
+        .lines
+        .iter()
+        .filter(|l| l.text.contains("fn main() {"))
+        .map(|l| l.op)
+        .collect();
+    assert_eq!(
+        anchor_ops,
+        vec![EditOp::Equal],
+        "IgnoreAll prefix anchor `fn main` must pin indented `fn main() {{` as Equal"
+    );
+}

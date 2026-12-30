@@ -15,7 +15,16 @@ def build-variant [
   }
   let src = ($target_dir | path join "wasm32-unknown-unknown" "wasm-release" "nishiki_sdk_wasm.wasm")
   let dst = ($out_dir | path join $"($name).wasm")
-  ^wasm-opt -Oz --enable-simd $src -o $dst
+  let wasm_opt_flags = [
+    "-Oz"
+    "--enable-simd"
+    "--enable-bulk-memory"
+    "--enable-bulk-memory-opt"
+    "--enable-nontrapping-float-to-int"
+    "--enable-sign-ext"
+    "--enable-mutable-globals"
+  ]
+  ^wasm-opt ...$wasm_opt_flags $src -o $dst
   let size = (ls $dst | get 0.size)
   print $"($dst): ($size)"
 }

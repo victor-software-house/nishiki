@@ -129,6 +129,75 @@ export interface BuildHastOutput {
   readonly context: NishikiTransformerContext;
 }
 
+interface AlignedTokenStyle {
+  readonly style: string;
+  readonly color: string | undefined;
+  readonly bgColor: string | undefined;
+  readonly fontStyle: number;
+}
+
+interface AlignedTokenStyleRange extends AlignedTokenStyle {
+  readonly start: number;
+  readonly end: number;
+}
+
+function resolveAlignedStyle(
+  token: ThemedToken,
+  entry: AlignedTokenStyle | undefined,
+): string | undefined {
+  if (entry === undefined) {
+    return undefined;
+  }
+  if (
+    entry.color !== token.color ||
+    entry.bgColor !== token.bgColor ||
+    entry.fontStyle !== token.fontStyle
+  ) {
+    return undefined;
+  }
+  return entry.style;
+}
+
+function findAlignedStyleByRange(
+  token: ThemedToken,
+  ranges: ReadonlyArray<AlignedTokenStyleRange>,
+): string | undefined {
+  if (ranges.length === 0) {
+    return undefined;
+  }
+  let lo = 0;
+  let hi = ranges.length - 1;
+  let idx = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >>> 1;
+    const midEntry = ranges[mid];
+    if (midEntry !== undefined && midEntry.start <= token.offset) {
+      idx = mid;
+      lo = mid + 1;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  for (let i = idx; i >= 0; i -= 1) {
+    const entry = ranges[i];
+    if (entry === undefined) {
+      continue;
+    }
+    if (token.offset >= entry.end && token.offset > entry.start) {
+      break;
+    }
+    const covers =
+      token.offset === entry.start || (token.offset > entry.start && token.offset < entry.end);
+    if (covers) {
+      const matched = resolveAlignedStyle(token, entry);
+      if (matched !== undefined) {
+        return matched;
+      }
+    }
+  }
+  return undefined;
+}
+
 /**
  * Runs the Shiki v4 transformer pipeline (`preprocess`, `tokens`, `span`,
  * `line`, `code`, `pre`, `root`) and returns the resulting HAST tree.
@@ -162,17 +231,42 @@ export function buildHast(
 
   let preClass: string;
   let preStyle: string;
-  const tokenStyles = new WeakMap<ThemedToken, string>();
+  const tokenStyles = new WeakMap<ThemedToken, AlignedTokenStyle>();
+  const hasTokensTransformer = transformers.some((t) => t.tokens !== undefined);
+  const alignedStyleRanges: Array<AlignedTokenStyleRange> = [];
 
   if (options.themes !== undefined) {
     const resolved = resolveMultiTheme(source, options, tokenize);
     preClass = resolved.preClass;
     preStyle = resolved.preStyle;
     currentTokens = resolved.primaryTokens;
+    let prevStart = -1;
+    let needsSort = false;
     for (const line of resolved.alignedLines) {
       for (const item of line) {
-        tokenStyles.set(item.primary, item.style);
+        const entry: AlignedTokenStyle = {
+          style: item.style,
+          color: item.primary.color,
+          bgColor: item.primary.bgColor,
+          fontStyle: item.primary.fontStyle,
+        };
+        tokenStyles.set(item.primary, entry);
+        if (hasTokensTransformer) {
+          const start = item.primary.offset;
+          if (start < prevStart) {
+            needsSort = true;
+          }
+          prevStart = start;
+          alignedStyleRanges.push({
+            ...entry,
+            start,
+            end: start + item.primary.content.length,
+          });
+        }
       }
+    }
+    if (needsSort) {
+      alignedStyleRanges.sort((a, b) => a.start - b.start);
     }
   } else {
     const result = tokenize(source, options.lang, options.theme);
@@ -205,7 +299,10 @@ export function buildHast(
 
     let col = 0;
     for (const token of lineTokens) {
-      const style = tokenStyles.get(token) ?? formatSingleTokenStyle(token);
+      const style =
+        resolveAlignedStyle(token, tokenStyles.get(token)) ??
+        findAlignedStyleByRange(token, alignedStyleRanges) ??
+        formatSingleTokenStyle(token);
       let spanEl: HastElement = {
         type: "element",
         tagName: "span",

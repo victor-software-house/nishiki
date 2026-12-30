@@ -386,8 +386,9 @@ fn preceding_new_line(lines: &[DiffLine], before: usize) -> usize {
 ///
 /// Unchanged lines appear on both sides, using [`DiffLine::old_text`] on the
 /// left side when whitespace normalization matched differing raw lines.
-/// Adjacent delete and insert runs align via [`pair_block_lines`], with
-/// unmatched lines paired against `None`.
+/// Adjacent delete and insert runs align via
+/// [`pair_block_lines`](crate::pair_block_lines), with unmatched lines paired
+/// against `None`.
 #[must_use]
 pub fn build_split_rows(lines: &[DiffLine]) -> Vec<SplitRow> {
     let mut rows = Vec::with_capacity(lines.len());
