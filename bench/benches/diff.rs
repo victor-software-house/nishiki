@@ -1,11 +1,10 @@
-//! Head-to-head line diff benchmarks for `nishiki-diff` against `imara-diff`
-//! and `similar`.
+//! Line diff benchmarks for `nishiki-diff`.
 //!
-//! Compares Histogram, Patience, and Myers line differences alongside
+//! Measures Histogram, Patience, and Myers line differences alongside
 //! `nishiki-diff` intraline word highlights and exact moved-block detection
 //! across three realistic code diff sizes:
 //! - `small_100`: ~100-line Rust module with a small patch.
-//! - `medium_1000_refactor`: ~1,000-line module with a 40-line moved block and
+//! - `medium_1000_refactor`: ~1,000-line module with a 48-line moved block and
 //!   scattered edits.
 //! - `large_5000_scattered`: ~5,000-line module with scattered edits throughout
 //!   the file.
@@ -13,9 +12,7 @@
 use std::{fmt::Write as _, hint::black_box, time::Duration};
 
 use criterion::{Criterion, Throughput, criterion_group, criterion_main};
-use imara_diff::{Algorithm as ImaraAlgorithm, Diff as ImaraDiff, InternedInput};
 use nishiki_diff::{DiffAlgorithm, DiffOptions, IntralineMode, MoveDetection, diff_lines};
-use similar::{Algorithm as SimilarAlgorithm, TextDiff};
 
 /// One old/new source pair for diff benchmarking.
 struct DiffCase {
@@ -138,8 +135,9 @@ fn medium_refactor_case() -> DiffCase {
     let insert_at = new_blocks.len().saturating_sub(8);
     new_blocks.splice(insert_at..insert_at, moved);
 
-    // Delete one obsolete block and insert a new helper block.
-    new_blocks.remove(40);
+    // Delete one obsolete block (index 41 is original block 45 after the drain
+    // above, which is not in the edit list) and insert a new helper block.
+    new_blocks.remove(41);
     new_blocks.insert(24, edit_block(999));
 
     DiffCase {
@@ -164,20 +162,6 @@ fn large_scattered_case() -> DiffCase {
         old: join_blocks(&old_blocks),
         new: join_blocks(&new_blocks),
     }
-}
-
-fn run_imara(algorithm: ImaraAlgorithm, old: &str, new: &str) -> usize {
-    let input = InternedInput::new(old, new);
-    let mut diff = ImaraDiff::compute(algorithm, &input);
-    diff.postprocess_lines(&input);
-    diff.hunks().count()
-}
-
-fn run_similar(algorithm: SimilarAlgorithm, old: &str, new: &str) -> usize {
-    let diff = TextDiff::configure()
-        .algorithm(algorithm)
-        .diff_lines(old, new);
-    diff.grouped_ops(3).len()
 }
 
 fn bench_case(c: &mut Criterion, case: &DiffCase) {
@@ -230,36 +214,6 @@ fn bench_case(c: &mut Criterion, case: &DiffCase) {
             b.iter(|| {
                 let result = diff_lines(black_box(&case.old), black_box(&case.new), &options);
                 black_box((result.hunks.len(), result.moves.len()))
-            });
-        });
-    }
-
-    for (name, algorithm) in [
-        ("imara_histogram", ImaraAlgorithm::Histogram),
-        ("imara_myers", ImaraAlgorithm::Myers),
-    ] {
-        group.bench_function(name, |b| {
-            b.iter(|| {
-                black_box(run_imara(
-                    algorithm,
-                    black_box(&case.old),
-                    black_box(&case.new),
-                ))
-            });
-        });
-    }
-
-    for (name, algorithm) in [
-        ("similar_myers", SimilarAlgorithm::Myers),
-        ("similar_patience", SimilarAlgorithm::Patience),
-    ] {
-        group.bench_function(name, |b| {
-            b.iter(|| {
-                black_box(run_similar(
-                    algorithm,
-                    black_box(&case.old),
-                    black_box(&case.new),
-                ))
             });
         });
     }
