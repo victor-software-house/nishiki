@@ -81,6 +81,15 @@ fn groups_assert_snapshots(
     #[case] trailing: TrailingLine,
 ) -> Result<(), String> {
     let rendered = emitters::groups_assert(needed, engine, trailing)?;
+    let has_trailing_blank = rendered
+        .strip_suffix('\n')
+        .is_some_and(|rest| rest.ends_with('\n'));
+    let expected_blank = trailing == TrailingLine::Blank;
+    if has_trailing_blank != expected_blank {
+        return Err(format!(
+            "trailing blank mismatch for {label}: expected {expected_blank}, got {rendered:?}"
+        ));
+    }
     assert_snapshot!(format!("groups_assert_{label}"), rendered);
     Ok(())
 }
@@ -120,5 +129,15 @@ fn words_at_start_snapshots(
 fn token_blocks_snapshots(#[case] label: &str, #[case] blocks: &[&str]) -> Result<(), String> {
     let rendered = emitters::token_blocks(blocks)?;
     assert_snapshot!(format!("token_blocks_{label}"), rendered);
+    Ok(())
+}
+
+#[test]
+fn token_blocks_leading_empty_has_no_leading_blank_line() -> Result<(), String> {
+    let rendered = emitters::token_blocks(&["", "pub(crate) const ONLY: usize = 1;"])?;
+    let expected = "pub(crate) const ONLY: usize = 1;\n";
+    if rendered != expected {
+        return Err(format!("expected {expected:?}, got {rendered:?}"));
+    }
     Ok(())
 }

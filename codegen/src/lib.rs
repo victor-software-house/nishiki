@@ -50,13 +50,12 @@ use error::Error;
 /// Pure-Rust codegen emitters exposed for synthetic-fixture snapshot tests.
 pub mod emitters {
     use proc_macro2::TokenStream;
-    use quote::quote;
 
     use crate::emit::{
-        After,
+        After, WordStarts, render_words_at_start,
         simple::{ScopeRow, ScopeTemplate, render_scope_file},
         template::{NestedEnumTemplate, ScImplTemplate},
-        tokens::{append_blocks, render_file},
+        tokens::append_blocks,
         write_groups_assert_const, write_rule_codes, write_rule_codes_bits,
     };
 
@@ -224,16 +223,11 @@ pub mod emitters {
     ///
     /// Returns a formatted error string if token parsing fails.
     pub fn words_at_start(scan: StartWordScan) -> Result<String, String> {
-        let enabled = scan == StartWordScan::Enabled;
-        render_file(
-            quote! {
-                #[doc = " Whether a pattern is tried inside a word at a scan's first position"]
-                #[doc = " though not past it ([`rules::Tabled::WORDS_AT_START`])."]
-                pub(crate) const WORDS_AT_START: bool = #enabled;
-            },
-            "words_at_start",
-        )
-        .map_err(|err| err.to_string())
+        let word_starts = match scan {
+            StartWordScan::Enabled => WordStarts::Used,
+            StartWordScan::Disabled => WordStarts::Unused,
+        };
+        render_words_at_start(word_starts).map_err(|err| err.to_string())
     }
 
     /// Parses and formats multiple Rust source blocks separated by blank lines.

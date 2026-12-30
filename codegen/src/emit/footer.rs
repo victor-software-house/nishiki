@@ -90,6 +90,19 @@ pub(crate) enum OneBlank {
     Omitted,
 }
 
+/// Renders the `WORDS_AT_START` constant declaration.
+pub(crate) fn render_words_at_start(word_starts: WordStarts) -> Result<String, Error> {
+    let words_at_start = word_starts == WordStarts::Used;
+    render_file(
+        quote! {
+            #[doc = " Whether a pattern is tried inside a word at a scan's first position"]
+            #[doc = " though not past it ([`rules::Tabled::WORDS_AT_START`])."]
+            pub(crate) const WORDS_AT_START: bool = #words_at_start;
+        },
+        "words_at_start",
+    )
+}
+
 /// Shared body for `impl Pattern { fn start; const WORDS_AT_START; }` and
 /// optional `Pattern::takes_one_blank`.
 pub(crate) fn write_start_impl(
@@ -110,15 +123,7 @@ pub(crate) fn write_start_impl(
         start_arms,
     );
     out.push('\n');
-    let words_at_start = word_starts == WordStarts::Used;
-    let block = render_file(
-        quote! {
-            #[doc = " Whether a pattern is tried inside a word at a scan's first position"]
-            #[doc = " though not past it ([`rules::Tabled::WORDS_AT_START`])."]
-            pub(crate) const WORDS_AT_START: bool = #words_at_start;
-        },
-        "words_at_start",
-    )?;
+    let block = render_words_at_start(word_starts)?;
     write_indented(out, 4, &block);
     close_block(out);
     if one_blank == OneBlank::Written {

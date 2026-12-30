@@ -18,7 +18,8 @@ pub(crate) mod tokens;
 use std::fmt::Write as _;
 
 pub(crate) use footer::{
-    After, OneBlank, write_groups_assert_const, write_start, write_start_impl,
+    After, OneBlank, WordStarts, render_words_at_start, write_groups_assert_const, write_start,
+    write_start_impl,
 };
 use indoc::indoc;
 use nishiki::unstable::codegen::{

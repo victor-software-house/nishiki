@@ -35,14 +35,16 @@ pub(crate) fn append_blocks(
     groups: &[TokenStream],
     context: &str,
 ) -> Result<(), Error> {
-    for (idx, tokens) in groups.iter().enumerate() {
+    let mut emitted = false;
+    for tokens in groups {
         if tokens.is_empty() {
             continue;
         }
-        if idx > 0 {
+        if emitted {
             out.push('\n');
         }
         out.push_str(&render_file(tokens.clone(), context)?);
+        emitted = true;
     }
     Ok(())
 }
