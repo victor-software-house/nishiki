@@ -66,6 +66,7 @@ mod scss;
 mod shaderlab;
 mod shell;
 mod sql;
+mod ssh_config;
 mod svelte;
 mod swift;
 mod systemd;

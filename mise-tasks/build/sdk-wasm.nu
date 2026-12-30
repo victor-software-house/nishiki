@@ -11,9 +11,9 @@ def build-variant [
 ]: nothing -> nothing {
   let target_dir = $env.CARGO_TARGET_DIR? | default "target/sdk-wasm"
   with-env { CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS: $rustflags } {
-    ^cargo build --locked --release -p nishiki-sdk-wasm --target wasm32-unknown-unknown ...$cargo_args
+    ^cargo build --locked --profile wasm-release -p nishiki-sdk-wasm --target wasm32-unknown-unknown ...$cargo_args
   }
-  let src = ($target_dir | path join "wasm32-unknown-unknown" "release" "nishiki_sdk_wasm.wasm")
+  let src = ($target_dir | path join "wasm32-unknown-unknown" "wasm-release" "nishiki_sdk_wasm.wasm")
   let dst = ($out_dir | path join $"($name).wasm")
   ^wasm-opt -Oz --enable-simd $src -o $dst
   let size = (ls $dst | get 0.size)

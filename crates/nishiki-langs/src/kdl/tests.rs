@@ -79,6 +79,14 @@ fn lexes_slashdash_and_escapes() {
     assert_eq!(leaf_in(&row, r"\u{41}"), "constant.character.escape.kdl");
 }
 
+#[test]
+fn lexes_long_blank_runs_within_budget() {
+    let line = format!(r#"node{}"{}""#, " ".repeat(250), "value");
+    let row = lex(&line);
+    assert_eq!(leaf_in(&row, "node"), "entity.name.tag");
+    assert_eq!(leaf_in(&row, r#""value""#), "string.quoted.double.kdl");
+}
+
 #[cfg(feature = "json")]
 mod probe {
     use crate::{

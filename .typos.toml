@@ -52,6 +52,9 @@ eror = "eror"
 nformation = "nformation"
 # The systemd grammar's deprecated `InaccessableDirectories` spelling.
 Inaccessable = "Inaccessable"
+# The ssh-config grammar spells `ClientAlive*` as `CientAliveCountMax` and
+# `CientAliveInterval`.
+Cient = "Cient"
 
 [files]
 # src/html/words.rs and src/html_words.rs are generated from the html

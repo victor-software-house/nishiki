@@ -328,6 +328,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
         feature = "lang-powershell",
         feature = "lang-ruby",
         feature = "lang-shaderlab",
+        feature = "lang-ssh-config",
         feature = "lang-svelte",
         feature = "lang-swift",
         feature = "lang-systemd",

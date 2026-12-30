@@ -273,7 +273,7 @@ impl Lexer<'_> {
 
     /// Matches `(?<!^)\s*/-\s*`.
     fn match_slashdash_comment(&self, p: usize) -> Option<usize> {
-        if p == 0 {
+        if p == 0 || (p > 1 && p > self.pos && matches!(self.s.get(p - 1), Some(b' ' | b'\t'))) {
             return None;
         }
         let i = self.skip_spaces(p);

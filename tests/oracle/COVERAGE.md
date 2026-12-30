@@ -94,6 +94,7 @@ The [oracle-coverage design](../../openspec/changes/archive/2026-11-10-oracle-co
 | ShaderLab | `shaderlab` | 39 of 39 | 100.0% | 4 of 4 | 100.0% | 0 | 0 | yes |
 | shell | `shellscript` | 172 of 174 | 98.9% | 188 of 199 | 94.5% | 13 | 0 | yes |
 | SQL | `sql` | 72 of 75 | 96.0% | 75 of 79 | 94.9% | 7 | 0 | yes |
+| SSH Config | `ssh-config` | 14 of 14 | 100.0% | 5 of 7 | 71.4% | 2 | 0 | yes |
 | Svelte | `svelte` | 162 of 166 | 97.6% | 70 of 70 | 100.0% | 4 | 0 | yes |
 | Swift | `swift` | 425 of 448 | 94.9% | 441 of 448 | 98.4% | 30 | 0 | yes |
 | Systemd | `systemd` | 40 of 40 | 100.0% | 23 of 23 | 100.0% | 0 | 0 | yes |
@@ -2821,6 +2822,15 @@ patterns[20].end  groups 0
   waived: its begin never matches
 #regexps.patterns[0].patterns[1].match  \\/
   waived: its rule's begin never matches
+```
+
+### `ssh-config`
+
+```text
+patterns[1].begin  groups 1
+  group 1: waived: the group matches only blanks, and the oracle compares no blank
+patterns[2].begin  groups 1
+  group 1: waived: the group matches only blanks, and the oracle compares no blank
 ```
 
 ### `svelte`

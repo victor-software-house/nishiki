@@ -1,0 +1,931 @@
+L # Global SSH configuration
+T 1 source.ssh-config comment.line.number-sign.ssh-config punctuation.definition.comment.ssh-config
+T 26 source.ssh-config comment.line.number-sign.ssh-config
+L   # Indented hash comment
+T 2 source.ssh-config punctuation.whitespace.comment.leading.ssh-config
+T 3 source.ssh-config comment.line.number-sign.ssh-config punctuation.definition.comment.ssh-config
+T 25 source.ssh-config comment.line.number-sign.ssh-config
+L 	# Tab-indented hash comment
+T 1 source.ssh-config punctuation.whitespace.comment.leading.ssh-config
+T 2 source.ssh-config comment.line.number-sign.ssh-config punctuation.definition.comment.ssh-config
+T 28 source.ssh-config comment.line.number-sign.ssh-config
+L // Double-slash comment at start
+T 2 source.ssh-config comment.line.double-slash.ssh-config punctuation.definition.comment.ssh-config
+T 32 source.ssh-config comment.line.double-slash.ssh-config
+L   // Indented double-slash comment
+T 2 source.ssh-config punctuation.whitespace.comment.leading.ssh-config
+T 4 source.ssh-config comment.line.double-slash.ssh-config punctuation.definition.comment.ssh-config
+T 34 source.ssh-config comment.line.double-slash.ssh-config
+L 	// Tab-indented double-slash comment
+T 1 source.ssh-config punctuation.whitespace.comment.leading.ssh-config
+T 3 source.ssh-config comment.line.double-slash.ssh-config punctuation.definition.comment.ssh-config
+T 37 source.ssh-config comment.line.double-slash.ssh-config
+L 
+L Include ~/.ssh/config.d/*
+T 7 source.ssh-config keyword.other.ssh-config
+T 25 source.ssh-config
+L Host prod *.example.com
+T 4 source.ssh-config storage.type.ssh-config
+T 5 source.ssh-config
+T 23 source.ssh-config entity.name.section.ssh-config meta.toc-list.ssh-config
+L     HostName 203.0.113.255 # inline hash comment
+T 4 source.ssh-config
+T 12 source.ssh-config keyword.other.ssh-config
+T 13 source.ssh-config
+T 26 source.ssh-config constant.numeric.ssh-config
+T 27 source.ssh-config
+T 28 source.ssh-config comment.line.number-sign.ssh-config punctuation.definition.comment.ssh-config
+T 48 source.ssh-config comment.line.number-sign.ssh-config
+L     Port 22 // inline double-slash comment
+T 4 source.ssh-config
+T 8 source.ssh-config keyword.other.ssh-config
+T 9 source.ssh-config
+T 11 source.ssh-config constant.numeric.ssh-config
+T 12 source.ssh-config
+T 14 source.ssh-config comment.line.double-slash.ssh-config punctuation.definition.comment.ssh-config
+T 42 source.ssh-config comment.line.double-slash.ssh-config
+L     User deploy
+T 4 source.ssh-config
+T 8 source.ssh-config keyword.other.ssh-config
+T 15 source.ssh-config
+L     IdentityFile ~/.ssh/id_ed25519
+T 4 source.ssh-config
+T 16 source.ssh-config keyword.other.ssh-config
+T 34 source.ssh-config
+L     IdentitiesOnly yes
+T 4 source.ssh-config
+T 18 source.ssh-config keyword.other.ssh-config
+T 19 source.ssh-config
+T 22 source.ssh-config constant.language.ssh-config
+L     ForwardAgent no
+T 4 source.ssh-config
+T 16 source.ssh-config keyword.other.ssh-config
+T 17 source.ssh-config
+T 19 source.ssh-config constant.language.ssh-config
+L     ForwardX11 yes
+T 4 source.ssh-config
+T 14 source.ssh-config keyword.other.ssh-config
+T 15 source.ssh-config
+T 18 source.ssh-config constant.language.ssh-config
+L     ForwardX11Timeout 600
+T 4 source.ssh-config
+T 21 source.ssh-config keyword.other.ssh-config
+T 22 source.ssh-config
+T 25 source.ssh-config constant.numeric.ssh-config
+L     ForwardX11Trusted no
+T 4 source.ssh-config
+T 21 source.ssh-config keyword.other.ssh-config
+T 22 source.ssh-config
+T 24 source.ssh-config constant.language.ssh-config
+L     AddKeysToAgent yes
+T 4 source.ssh-config
+T 18 source.ssh-config keyword.other.ssh-config
+T 19 source.ssh-config
+T 22 source.ssh-config constant.language.ssh-config
+L     AddressFamily any
+T 4 source.ssh-config
+T 17 source.ssh-config keyword.other.ssh-config
+T 21 source.ssh-config
+L     AcceptEnv LANG LC_*
+T 4 source.ssh-config
+T 13 source.ssh-config keyword.other.ssh-config
+T 14 source.ssh-config
+T 18 source.ssh-config constant.language.ssh-config
+T 19 source.ssh-config
+T 22 source.ssh-config constant.language.ssh-config
+T 23 source.ssh-config
+L     AllowAgentForwarding yes
+T 4 source.ssh-config
+T 24 source.ssh-config keyword.other.ssh-config
+T 25 source.ssh-config
+T 28 source.ssh-config constant.language.ssh-config
+L     AllowGroups wheel
+T 4 source.ssh-config
+T 15 source.ssh-config keyword.other.ssh-config
+T 21 source.ssh-config
+L     AllowStreamLocalForwarding no
+T 4 source.ssh-config
+T 30 source.ssh-config keyword.other.ssh-config
+T 31 source.ssh-config
+T 33 source.ssh-config constant.language.ssh-config
+L     AllowTcpForwarding yes
+T 4 source.ssh-config
+T 22 source.ssh-config keyword.other.ssh-config
+T 23 source.ssh-config
+T 26 source.ssh-config constant.language.ssh-config
+L     AllowUsers deploy
+T 4 source.ssh-config
+T 14 source.ssh-config keyword.other.ssh-config
+T 21 source.ssh-config
+L     AuthenticationMethods publickey
+T 4 source.ssh-config
+T 25 source.ssh-config keyword.other.ssh-config
+T 35 source.ssh-config
+L     AuthorizedKeysCommand /usr/bin/ssh-keys
+T 4 source.ssh-config
+T 25 source.ssh-config keyword.other.ssh-config
+T 43 source.ssh-config
+L     AuthorizedKeysCommandUser nobody
+T 4 source.ssh-config
+T 29 source.ssh-config keyword.other.ssh-config
+T 36 source.ssh-config
+L     AuthorizedKeysFile .ssh/authorized_keys
+T 4 source.ssh-config
+T 22 source.ssh-config keyword.other.ssh-config
+T 43 source.ssh-config
+L     AuthorizedPrincipalsCommand /usr/bin/principals
+T 4 source.ssh-config
+T 31 source.ssh-config keyword.other.ssh-config
+T 51 source.ssh-config
+L     AuthorizedPrincipalsCommandUser nobody
+T 4 source.ssh-config
+T 35 source.ssh-config keyword.other.ssh-config
+T 42 source.ssh-config
+L     AuthorizedPrincipalsFile /etc/ssh/principals
+T 4 source.ssh-config
+T 28 source.ssh-config keyword.other.ssh-config
+T 48 source.ssh-config
+L     Banner /etc/issue.net
+T 4 source.ssh-config
+T 10 source.ssh-config keyword.other.ssh-config
+T 25 source.ssh-config
+L     BatchMode yes
+T 4 source.ssh-config
+T 13 source.ssh-config keyword.other.ssh-config
+T 14 source.ssh-config
+T 17 source.ssh-config constant.language.ssh-config
+L     BindAddress 127.0.0.1
+T 4 source.ssh-config
+T 15 source.ssh-config keyword.other.ssh-config
+T 16 source.ssh-config
+T 25 source.ssh-config constant.numeric.ssh-config
+L     BindInterface eth0
+T 4 source.ssh-config
+T 17 source.ssh-config keyword.other.ssh-config
+T 22 source.ssh-config
+L     CanonicalDomains example.com
+T 4 source.ssh-config
+T 20 source.ssh-config keyword.other.ssh-config
+T 32 source.ssh-config
+L     CanonicalizeFallbackLocal yes
+T 4 source.ssh-config
+T 29 source.ssh-config keyword.other.ssh-config
+T 30 source.ssh-config
+T 33 source.ssh-config constant.language.ssh-config
+L     CanonicalizeHostname yes
+T 4 source.ssh-config
+T 24 source.ssh-config keyword.other.ssh-config
+T 25 source.ssh-config
+T 28 source.ssh-config constant.language.ssh-config
+L     CanonicalizeMaxDots 1
+T 4 source.ssh-config
+T 23 source.ssh-config keyword.other.ssh-config
+T 24 source.ssh-config
+T 25 source.ssh-config constant.numeric.ssh-config
+L     CanonicalizePermittedCNAMEs *.a.example.com:*.b.example.com
+T 4 source.ssh-config
+T 31 source.ssh-config keyword.other.ssh-config
+T 63 source.ssh-config
+L     CertificateFile ~/.ssh/id_ed25519-cert.pub
+T 4 source.ssh-config
+T 19 source.ssh-config keyword.other.ssh-config
+T 46 source.ssh-config
+L     ChallengeResponseAuthentication no
+T 4 source.ssh-config
+T 35 source.ssh-config keyword.other.ssh-config
+T 36 source.ssh-config
+T 38 source.ssh-config constant.language.ssh-config
+L     CheckHostIP yes
+T 4 source.ssh-config
+T 15 source.ssh-config keyword.other.ssh-config
+T 16 source.ssh-config
+T 19 source.ssh-config constant.language.ssh-config
+L     ChrootDirectory /var/empty
+T 4 source.ssh-config
+T 19 source.ssh-config keyword.other.ssh-config
+T 30 source.ssh-config
+L     Cipher aes256-ctr
+T 4 source.ssh-config
+T 10 source.ssh-config keyword.other.ssh-config
+T 21 source.ssh-config
+L     Ciphers aes256-gcm@openssh.com
+T 4 source.ssh-config
+T 11 source.ssh-config keyword.other.ssh-config
+T 34 source.ssh-config
+L     ClearAllForwardings no
+T 4 source.ssh-config
+T 23 source.ssh-config keyword.other.ssh-config
+T 24 source.ssh-config
+T 26 source.ssh-config constant.language.ssh-config
+L     ClientAliveCountMax 3
+T 24 source.ssh-config
+T 25 source.ssh-config constant.numeric.ssh-config
+L     ClientAliveInterval 60
+T 24 source.ssh-config
+T 26 source.ssh-config constant.numeric.ssh-config
+L     Compression yes
+T 4 source.ssh-config
+T 15 source.ssh-config keyword.other.ssh-config
+T 16 source.ssh-config
+T 19 source.ssh-config constant.language.ssh-config
+L     CompressionLevel 6
+T 4 source.ssh-config
+T 20 source.ssh-config keyword.other.ssh-config
+T 21 source.ssh-config
+T 22 source.ssh-config constant.numeric.ssh-config
+L     ConnectTimeout 10
+T 4 source.ssh-config
+T 18 source.ssh-config keyword.other.ssh-config
+T 19 source.ssh-config
+T 21 source.ssh-config constant.numeric.ssh-config
+L     ConnectionAttempts 3
+T 4 source.ssh-config
+T 22 source.ssh-config keyword.other.ssh-config
+T 23 source.ssh-config
+T 24 source.ssh-config constant.numeric.ssh-config
+L     ControlMaster auto
+T 4 source.ssh-config
+T 17 source.ssh-config keyword.other.ssh-config
+T 22 source.ssh-config
+L     ControlPath ~/.ssh/cm-%r@%h:%p
+T 4 source.ssh-config
+T 15 source.ssh-config keyword.other.ssh-config
+T 34 source.ssh-config
+L     ControlPersist 600
+T 4 source.ssh-config
+T 18 source.ssh-config keyword.other.ssh-config
+T 19 source.ssh-config
+T 22 source.ssh-config constant.numeric.ssh-config
+L     DenyGroups banned
+T 4 source.ssh-config
+T 14 source.ssh-config keyword.other.ssh-config
+T 21 source.ssh-config
+L     DenyUsers root
+T 4 source.ssh-config
+T 13 source.ssh-config keyword.other.ssh-config
+T 18 source.ssh-config
+L     DisableForwarding no
+T 4 source.ssh-config
+T 21 source.ssh-config keyword.other.ssh-config
+T 22 source.ssh-config
+T 24 source.ssh-config constant.language.ssh-config
+L     DynamicForward 1080
+T 4 source.ssh-config
+T 18 source.ssh-config keyword.other.ssh-config
+T 19 source.ssh-config
+T 23 source.ssh-config constant.numeric.ssh-config
+L     EnableSSHKeysign no
+T 4 source.ssh-config
+T 20 source.ssh-config keyword.other.ssh-config
+T 21 source.ssh-config
+T 23 source.ssh-config constant.language.ssh-config
+L     EscapeChar ~
+T 4 source.ssh-config
+T 14 source.ssh-config keyword.other.ssh-config
+T 16 source.ssh-config
+L     ExitOnForwardFailure yes
+T 4 source.ssh-config
+T 24 source.ssh-config keyword.other.ssh-config
+T 25 source.ssh-config
+T 28 source.ssh-config constant.language.ssh-config
+L     ExposeAuthInfo no
+T 4 source.ssh-config
+T 18 source.ssh-config keyword.other.ssh-config
+T 19 source.ssh-config
+T 21 source.ssh-config constant.language.ssh-config
+L     FingerprintHash sha256
+T 4 source.ssh-config
+T 19 source.ssh-config keyword.other.ssh-config
+T 26 source.ssh-config
+L     ForceCommand internal-sftp
+T 4 source.ssh-config
+T 16 source.ssh-config keyword.other.ssh-config
+T 30 source.ssh-config
+L     GatewayPorts no
+T 4 source.ssh-config
+T 16 source.ssh-config keyword.other.ssh-config
+T 17 source.ssh-config
+T 19 source.ssh-config constant.language.ssh-config
+L     GSSAPIAuthentication no
+T 4 source.ssh-config
+T 24 source.ssh-config keyword.other.ssh-config
+T 25 source.ssh-config
+T 27 source.ssh-config constant.language.ssh-config
+L     GSSAPICleanupCredentials yes
+T 4 source.ssh-config
+T 28 source.ssh-config keyword.other.ssh-config
+T 29 source.ssh-config
+T 32 source.ssh-config constant.language.ssh-config
+L     GSSAPIClientIdentity user@EXAMPLE.COM
+T 4 source.ssh-config
+T 24 source.ssh-config keyword.other.ssh-config
+T 30 source.ssh-config
+T 37 source.ssh-config constant.language.ssh-config
+T 38 source.ssh-config
+T 41 source.ssh-config constant.language.ssh-config
+L     GSSAPIDelegateCredentials no
+T 4 source.ssh-config
+T 29 source.ssh-config keyword.other.ssh-config
+T 30 source.ssh-config
+T 32 source.ssh-config constant.language.ssh-config
+L     GSSAPIKeyExchange no
+T 4 source.ssh-config
+T 21 source.ssh-config keyword.other.ssh-config
+T 22 source.ssh-config
+T 24 source.ssh-config constant.language.ssh-config
+L     GSSAPIRenewalForcesRekey no
+T 4 source.ssh-config
+T 28 source.ssh-config keyword.other.ssh-config
+T 29 source.ssh-config
+T 31 source.ssh-config constant.language.ssh-config
+L     GSSAPIServerIdentity host@EXAMPLE.COM
+T 4 source.ssh-config
+T 24 source.ssh-config keyword.other.ssh-config
+T 30 source.ssh-config
+T 37 source.ssh-config constant.language.ssh-config
+T 38 source.ssh-config
+T 41 source.ssh-config constant.language.ssh-config
+L     GSSAPIStrictAcceptorCheck yes
+T 4 source.ssh-config
+T 29 source.ssh-config keyword.other.ssh-config
+T 30 source.ssh-config
+T 33 source.ssh-config constant.language.ssh-config
+L     GSSAPITrustDns no
+T 4 source.ssh-config
+T 18 source.ssh-config keyword.other.ssh-config
+T 19 source.ssh-config
+T 21 source.ssh-config constant.language.ssh-config
+L     GlobalKnownHostsFile /etc/ssh/ssh_known_hosts
+T 4 source.ssh-config
+T 24 source.ssh-config keyword.other.ssh-config
+T 49 source.ssh-config
+L     HashKnownHosts yes
+T 4 source.ssh-config
+T 18 source.ssh-config keyword.other.ssh-config
+T 19 source.ssh-config
+T 22 source.ssh-config constant.language.ssh-config
+L     HostbasedAcceptedKeyTypes ssh-ed25519
+T 4 source.ssh-config
+T 29 source.ssh-config keyword.other.ssh-config
+T 41 source.ssh-config
+L     HostbasedAuthentication no
+T 4 source.ssh-config
+T 27 source.ssh-config keyword.other.ssh-config
+T 28 source.ssh-config
+T 30 source.ssh-config constant.language.ssh-config
+L     HostbasedKeyTypes ssh-ed25519
+T 4 source.ssh-config
+T 21 source.ssh-config keyword.other.ssh-config
+T 33 source.ssh-config
+L     HostbasedUsesNameFromPacketOnly no
+T 4 source.ssh-config
+T 35 source.ssh-config keyword.other.ssh-config
+T 36 source.ssh-config
+T 38 source.ssh-config constant.language.ssh-config
+L     HostCertificate /etc/ssh/ssh_host_ed25519-cert.pub
+T 4 source.ssh-config
+T 19 source.ssh-config keyword.other.ssh-config
+T 54 source.ssh-config
+L     HostKey /etc/ssh/ssh_host_ed25519_key
+T 4 source.ssh-config
+T 11 source.ssh-config keyword.other.ssh-config
+T 41 source.ssh-config
+L     HostKeyAgent /run/ssh-agent.sock
+T 4 source.ssh-config
+T 16 source.ssh-config keyword.other.ssh-config
+T 36 source.ssh-config
+L     HostKeyAlgorithms ssh-ed25519
+T 4 source.ssh-config
+T 21 source.ssh-config keyword.other.ssh-config
+T 33 source.ssh-config
+L     HostKeyAlias prod-alias
+T 4 source.ssh-config
+T 16 source.ssh-config keyword.other.ssh-config
+T 27 source.ssh-config
+L     IdentityAgent ~/.ssh/agent.sock
+T 4 source.ssh-config
+T 17 source.ssh-config keyword.other.ssh-config
+T 35 source.ssh-config
+L     IgnoreRhosts yes
+T 4 source.ssh-config
+T 16 source.ssh-config keyword.other.ssh-config
+T 17 source.ssh-config
+T 20 source.ssh-config constant.language.ssh-config
+L     IgnoreUnknown UseKeychain
+T 4 source.ssh-config
+T 17 source.ssh-config keyword.other.ssh-config
+T 18 source.ssh-config
+T 29 source.ssh-config keyword.other.ssh-config
+L     IgnoreUserKnownHosts no
+T 4 source.ssh-config
+T 24 source.ssh-config keyword.other.ssh-config
+T 25 source.ssh-config
+T 27 source.ssh-config constant.language.ssh-config
+L     IPQoS lowdelay
+T 4 source.ssh-config
+T 9 source.ssh-config keyword.other.ssh-config
+T 18 source.ssh-config
+L     KbdInteractiveAuthentication no
+T 4 source.ssh-config
+T 32 source.ssh-config keyword.other.ssh-config
+T 33 source.ssh-config
+T 35 source.ssh-config constant.language.ssh-config
+L     KbdInteractiveDevices pam
+T 4 source.ssh-config
+T 25 source.ssh-config keyword.other.ssh-config
+T 29 source.ssh-config
+L     KerberosAuthentication no
+T 4 source.ssh-config
+T 26 source.ssh-config keyword.other.ssh-config
+T 27 source.ssh-config
+T 29 source.ssh-config constant.language.ssh-config
+L     KerberosGetAFSToken no
+T 4 source.ssh-config
+T 23 source.ssh-config keyword.other.ssh-config
+T 24 source.ssh-config
+T 26 source.ssh-config constant.language.ssh-config
+L     KerberosOrLocalPasswd yes
+T 4 source.ssh-config
+T 25 source.ssh-config keyword.other.ssh-config
+T 26 source.ssh-config
+T 29 source.ssh-config constant.language.ssh-config
+L     KerberosTicketCleanup yes
+T 4 source.ssh-config
+T 25 source.ssh-config keyword.other.ssh-config
+T 26 source.ssh-config
+T 29 source.ssh-config constant.language.ssh-config
+L     KexAlgorithms curve25519-sha256
+T 4 source.ssh-config
+T 17 source.ssh-config keyword.other.ssh-config
+T 35 source.ssh-config
+L     ListenAddress 0.0.0.0
+T 4 source.ssh-config
+T 17 source.ssh-config keyword.other.ssh-config
+T 18 source.ssh-config
+T 25 source.ssh-config constant.numeric.ssh-config
+L     LocalCommand echo connected
+T 4 source.ssh-config
+T 16 source.ssh-config keyword.other.ssh-config
+T 31 source.ssh-config
+L     LocalForward 8080 127.0.0.1:80
+T 4 source.ssh-config
+T 16 source.ssh-config keyword.other.ssh-config
+T 17 source.ssh-config
+T 21 source.ssh-config constant.numeric.ssh-config
+T 22 source.ssh-config
+T 31 source.ssh-config constant.numeric.ssh-config
+T 32 source.ssh-config
+T 34 source.ssh-config constant.numeric.ssh-config
+L     LoginGraceTime 120
+T 4 source.ssh-config
+T 18 source.ssh-config keyword.other.ssh-config
+T 19 source.ssh-config
+T 22 source.ssh-config constant.numeric.ssh-config
+L     LogLevel VERBOSE
+T 4 source.ssh-config
+T 12 source.ssh-config keyword.other.ssh-config
+T 13 source.ssh-config
+T 20 source.ssh-config constant.language.ssh-config
+L     MACs hmac-sha2-512
+T 4 source.ssh-config
+T 8 source.ssh-config keyword.other.ssh-config
+T 19 source.ssh-config
+T 22 source.ssh-config constant.numeric.ssh-config
+L     Match host *.internal
+T 4 source.ssh-config
+T 9 source.ssh-config keyword.other.ssh-config
+T 25 source.ssh-config
+L     MaxAuthTries 4
+T 4 source.ssh-config
+T 16 source.ssh-config keyword.other.ssh-config
+T 17 source.ssh-config
+T 18 source.ssh-config constant.numeric.ssh-config
+L     MaxSessions 10
+T 4 source.ssh-config
+T 15 source.ssh-config keyword.other.ssh-config
+T 16 source.ssh-config
+T 18 source.ssh-config constant.numeric.ssh-config
+L     MaxStartups 10:30:100
+T 4 source.ssh-config
+T 15 source.ssh-config keyword.other.ssh-config
+T 16 source.ssh-config
+T 18 source.ssh-config constant.numeric.ssh-config
+T 19 source.ssh-config
+T 21 source.ssh-config constant.numeric.ssh-config
+T 22 source.ssh-config
+T 25 source.ssh-config constant.numeric.ssh-config
+L     NoHostAuthenticationForLocalhost no
+T 4 source.ssh-config
+T 36 source.ssh-config keyword.other.ssh-config
+T 37 source.ssh-config
+T 39 source.ssh-config constant.language.ssh-config
+L     NumberOfPasswordPrompts 3
+T 4 source.ssh-config
+T 27 source.ssh-config keyword.other.ssh-config
+T 28 source.ssh-config
+T 29 source.ssh-config constant.numeric.ssh-config
+L     PKCS11Provider /usr/lib/opensc-pkcs11.so
+T 4 source.ssh-config
+T 18 source.ssh-config keyword.other.ssh-config
+T 44 source.ssh-config
+L     PasswordAuthentication no
+T 4 source.ssh-config
+T 26 source.ssh-config keyword.other.ssh-config
+T 27 source.ssh-config
+T 29 source.ssh-config constant.language.ssh-config
+L     PermitEmptyPasswords no
+T 4 source.ssh-config
+T 24 source.ssh-config keyword.other.ssh-config
+T 25 source.ssh-config
+T 27 source.ssh-config constant.language.ssh-config
+L     PermitLocalCommand no
+T 4 source.ssh-config
+T 22 source.ssh-config keyword.other.ssh-config
+T 23 source.ssh-config
+T 25 source.ssh-config constant.language.ssh-config
+L     PermitOpen 127.0.0.1:5432
+T 4 source.ssh-config
+T 14 source.ssh-config keyword.other.ssh-config
+T 15 source.ssh-config
+T 24 source.ssh-config constant.numeric.ssh-config
+T 25 source.ssh-config
+T 29 source.ssh-config constant.numeric.ssh-config
+L     PermitRootLogin no
+T 4 source.ssh-config
+T 19 source.ssh-config keyword.other.ssh-config
+T 20 source.ssh-config
+T 22 source.ssh-config constant.language.ssh-config
+L     PermitTTY yes
+T 4 source.ssh-config
+T 13 source.ssh-config keyword.other.ssh-config
+T 14 source.ssh-config
+T 17 source.ssh-config constant.language.ssh-config
+L     PermitTunnel no
+T 4 source.ssh-config
+T 16 source.ssh-config keyword.other.ssh-config
+T 17 source.ssh-config
+T 19 source.ssh-config constant.language.ssh-config
+L     PermitUserEnvironment no
+T 4 source.ssh-config
+T 25 source.ssh-config keyword.other.ssh-config
+T 26 source.ssh-config
+T 28 source.ssh-config constant.language.ssh-config
+L     PermitUserRC yes
+T 4 source.ssh-config
+T 16 source.ssh-config keyword.other.ssh-config
+T 17 source.ssh-config
+T 20 source.ssh-config constant.language.ssh-config
+L     PidFile /run/sshd.pid
+T 4 source.ssh-config
+T 11 source.ssh-config keyword.other.ssh-config
+T 25 source.ssh-config
+L     PreferredAuthentications publickey
+T 4 source.ssh-config
+T 28 source.ssh-config keyword.other.ssh-config
+T 38 source.ssh-config
+L     PrintLastLog yes
+T 4 source.ssh-config
+T 16 source.ssh-config keyword.other.ssh-config
+T 17 source.ssh-config
+T 20 source.ssh-config constant.language.ssh-config
+L     PrintMotd no
+T 4 source.ssh-config
+T 13 source.ssh-config keyword.other.ssh-config
+T 14 source.ssh-config
+T 16 source.ssh-config constant.language.ssh-config
+L     Protocol 2
+T 4 source.ssh-config
+T 12 source.ssh-config keyword.other.ssh-config
+T 13 source.ssh-config
+T 14 source.ssh-config constant.numeric.ssh-config
+L     ProxyCommand ssh -W %h:%p bastion
+T 4 source.ssh-config
+T 16 source.ssh-config keyword.other.ssh-config
+T 22 source.ssh-config
+T 23 source.ssh-config constant.language.ssh-config
+T 37 source.ssh-config
+L     ProxyJump bastion
+T 4 source.ssh-config
+T 13 source.ssh-config keyword.other.ssh-config
+T 21 source.ssh-config
+L     ProxyUseFdpass no
+T 4 source.ssh-config
+T 18 source.ssh-config keyword.other.ssh-config
+T 19 source.ssh-config
+T 21 source.ssh-config constant.language.ssh-config
+L     PubkeyAcceptedKeyTypes ssh-ed25519
+T 4 source.ssh-config
+T 26 source.ssh-config keyword.other.ssh-config
+T 38 source.ssh-config
+L     PubkeyAuthentication yes
+T 4 source.ssh-config
+T 24 source.ssh-config keyword.other.ssh-config
+T 25 source.ssh-config
+T 28 source.ssh-config constant.language.ssh-config
+L     RDomain default
+T 4 source.ssh-config
+T 11 source.ssh-config keyword.other.ssh-config
+T 19 source.ssh-config
+L     RSAAuthentication no
+T 4 source.ssh-config
+T 21 source.ssh-config keyword.other.ssh-config
+T 22 source.ssh-config
+T 24 source.ssh-config constant.language.ssh-config
+L     RekeyLimit 1G 1h
+T 4 source.ssh-config
+T 14 source.ssh-config keyword.other.ssh-config
+T 20 source.ssh-config
+L     RemoteCommand uptime
+T 4 source.ssh-config
+T 17 source.ssh-config keyword.other.ssh-config
+T 24 source.ssh-config
+L     RemoteForward 9090 127.0.0.1:90
+T 4 source.ssh-config
+T 17 source.ssh-config keyword.other.ssh-config
+T 18 source.ssh-config
+T 22 source.ssh-config constant.numeric.ssh-config
+T 23 source.ssh-config
+T 32 source.ssh-config constant.numeric.ssh-config
+T 33 source.ssh-config
+T 35 source.ssh-config constant.numeric.ssh-config
+L     RequestTTY auto
+T 4 source.ssh-config
+T 14 source.ssh-config keyword.other.ssh-config
+T 19 source.ssh-config
+L     RevokedKeys /etc/ssh/revoked_keys
+T 4 source.ssh-config
+T 15 source.ssh-config keyword.other.ssh-config
+T 37 source.ssh-config
+L     RevokedHostKeys /etc/ssh/revoked_host_keys
+T 4 source.ssh-config
+T 19 source.ssh-config keyword.other.ssh-config
+T 46 source.ssh-config
+L     RhostsRSAAuthentication no
+T 4 source.ssh-config
+T 27 source.ssh-config keyword.other.ssh-config
+T 28 source.ssh-config
+T 30 source.ssh-config constant.language.ssh-config
+L     SendEnv LANG
+T 4 source.ssh-config
+T 11 source.ssh-config keyword.other.ssh-config
+T 12 source.ssh-config
+T 16 source.ssh-config constant.language.ssh-config
+L     ServerAliveCountMax 3
+T 4 source.ssh-config
+T 23 source.ssh-config keyword.other.ssh-config
+T 24 source.ssh-config
+T 25 source.ssh-config constant.numeric.ssh-config
+L     ServerAliveInterval 30
+T 4 source.ssh-config
+T 23 source.ssh-config keyword.other.ssh-config
+T 24 source.ssh-config
+T 26 source.ssh-config constant.numeric.ssh-config
+L     StreamLocalBindMask 0177
+T 4 source.ssh-config
+T 23 source.ssh-config keyword.other.ssh-config
+T 24 source.ssh-config
+T 28 source.ssh-config constant.numeric.ssh-config
+L     StreamLocalBindUnlink yes
+T 4 source.ssh-config
+T 25 source.ssh-config keyword.other.ssh-config
+T 26 source.ssh-config
+T 29 source.ssh-config constant.language.ssh-config
+L     StrictHostKeyChecking accept-new
+T 4 source.ssh-config
+T 25 source.ssh-config keyword.other.ssh-config
+T 36 source.ssh-config
+L     StrictModes yes
+T 4 source.ssh-config
+T 15 source.ssh-config keyword.other.ssh-config
+T 16 source.ssh-config
+T 19 source.ssh-config constant.language.ssh-config
+L     Subsystem sftp /usr/lib/openssh/sftp-server
+T 4 source.ssh-config
+T 13 source.ssh-config keyword.other.ssh-config
+T 47 source.ssh-config
+L     SyslogFacility AUTH
+T 4 source.ssh-config
+T 18 source.ssh-config keyword.other.ssh-config
+T 19 source.ssh-config
+T 23 source.ssh-config constant.language.ssh-config
+L     TCPKeepAlive yes
+T 4 source.ssh-config
+T 16 source.ssh-config keyword.other.ssh-config
+T 17 source.ssh-config
+T 20 source.ssh-config constant.language.ssh-config
+L     TrustedUserCAKeys /etc/ssh/ca.pub
+T 4 source.ssh-config
+T 21 source.ssh-config keyword.other.ssh-config
+T 37 source.ssh-config
+L     Tunnel point-to-point
+T 4 source.ssh-config
+T 10 source.ssh-config keyword.other.ssh-config
+T 25 source.ssh-config
+L     TunnelDevice 0:0
+T 4 source.ssh-config
+T 16 source.ssh-config keyword.other.ssh-config
+T 17 source.ssh-config
+T 18 source.ssh-config constant.numeric.ssh-config
+T 19 source.ssh-config
+T 20 source.ssh-config constant.numeric.ssh-config
+L     UpdateHostKeys yes
+T 4 source.ssh-config
+T 18 source.ssh-config keyword.other.ssh-config
+T 19 source.ssh-config
+T 22 source.ssh-config constant.language.ssh-config
+L     UseBlacklistedKeys no
+T 4 source.ssh-config
+T 22 source.ssh-config keyword.other.ssh-config
+T 23 source.ssh-config
+T 25 source.ssh-config constant.language.ssh-config
+L     UseDNS no
+T 4 source.ssh-config
+T 10 source.ssh-config keyword.other.ssh-config
+T 11 source.ssh-config
+T 13 source.ssh-config constant.language.ssh-config
+L     UseKeychain yes
+T 4 source.ssh-config
+T 15 source.ssh-config keyword.other.ssh-config
+T 16 source.ssh-config
+T 19 source.ssh-config constant.language.ssh-config
+L     UsePAM yes
+T 4 source.ssh-config
+T 10 source.ssh-config keyword.other.ssh-config
+T 11 source.ssh-config
+T 14 source.ssh-config constant.language.ssh-config
+L     UsePrivilegedPort no
+T 4 source.ssh-config
+T 21 source.ssh-config keyword.other.ssh-config
+T 22 source.ssh-config
+T 24 source.ssh-config constant.language.ssh-config
+L     UserKnownHostsFile ~/.ssh/known_hosts
+T 4 source.ssh-config
+T 22 source.ssh-config keyword.other.ssh-config
+T 41 source.ssh-config
+L     VerifyHostKeyDNS ask
+T 4 source.ssh-config
+T 20 source.ssh-config keyword.other.ssh-config
+T 24 source.ssh-config
+L     VersionAddendum none
+T 4 source.ssh-config
+T 19 source.ssh-config keyword.other.ssh-config
+T 24 source.ssh-config
+L     VisualHostKey no
+T 4 source.ssh-config
+T 17 source.ssh-config keyword.other.ssh-config
+T 18 source.ssh-config
+T 20 source.ssh-config constant.language.ssh-config
+L     X11DisplayOffset 10
+T 4 source.ssh-config
+T 20 source.ssh-config keyword.other.ssh-config
+T 21 source.ssh-config
+T 23 source.ssh-config constant.numeric.ssh-config
+L     X11Forwarding no
+T 4 source.ssh-config
+T 17 source.ssh-config keyword.other.ssh-config
+T 18 source.ssh-config
+T 20 source.ssh-config constant.language.ssh-config
+L     X11UseLocalhost yes
+T 4 source.ssh-config
+T 19 source.ssh-config keyword.other.ssh-config
+T 20 source.ssh-config
+T 23 source.ssh-config constant.language.ssh-config
+L     XAuthLocation /usr/bin/xauth
+T 4 source.ssh-config
+T 17 source.ssh-config keyword.other.ssh-config
+T 32 source.ssh-config
+L 
+L  Host single-space
+T 1 source.ssh-config
+T 5 source.ssh-config storage.type.ssh-config
+T 6 source.ssh-config
+T 18 source.ssh-config entity.name.section.ssh-config meta.toc-list.ssh-config
+L   Host two-spaces
+T 1 source.ssh-config
+T 2 source.ssh-config
+T 6 source.ssh-config storage.type.ssh-config
+T 7 source.ssh-config
+T 17 source.ssh-config entity.name.section.ssh-config meta.toc-list.ssh-config
+L 	Host tabbed-host
+T 1 source.ssh-config
+T 5 source.ssh-config storage.type.ssh-config
+T 6 source.ssh-config
+T 17 source.ssh-config entity.name.section.ssh-config meta.toc-list.ssh-config
+L Host   	  multi-ws
+T 4 source.ssh-config storage.type.ssh-config
+T 10 source.ssh-config
+T 18 source.ssh-config entity.name.section.ssh-config meta.toc-list.ssh-config
+L Host foo # not a comment // still host
+T 4 source.ssh-config storage.type.ssh-config
+T 5 source.ssh-config
+T 38 source.ssh-config entity.name.section.ssh-config meta.toc-list.ssh-config
+L Host   
+T 4 source.ssh-config storage.type.ssh-config
+T 7 source.ssh-config
+L Host
+T 4 source.ssh-config storage.type.ssh-config
+L fooHost not-a-host
+T 18 source.ssh-config
+L 
+L # IPv4, numbers, booleans, and uppercase constants
+T 1 source.ssh-config comment.line.number-sign.ssh-config punctuation.definition.comment.ssh-config
+T 50 source.ssh-config comment.line.number-sign.ssh-config
+L HostName 0.0.0.0
+T 8 source.ssh-config keyword.other.ssh-config
+T 9 source.ssh-config
+T 16 source.ssh-config constant.numeric.ssh-config
+L HostName 255.255.255.255
+T 8 source.ssh-config keyword.other.ssh-config
+T 9 source.ssh-config
+T 24 source.ssh-config constant.numeric.ssh-config
+L HostName 01.002.099.199
+T 8 source.ssh-config keyword.other.ssh-config
+T 9 source.ssh-config
+T 23 source.ssh-config constant.numeric.ssh-config
+L HostName 249.250.254.10
+T 8 source.ssh-config keyword.other.ssh-config
+T 9 source.ssh-config
+T 23 source.ssh-config constant.numeric.ssh-config
+L HostName 256.0.0.1
+T 8 source.ssh-config keyword.other.ssh-config
+T 9 source.ssh-config
+T 12 source.ssh-config constant.numeric.ssh-config
+T 13 source.ssh-config
+T 14 source.ssh-config constant.numeric.ssh-config
+T 15 source.ssh-config
+T 16 source.ssh-config constant.numeric.ssh-config
+T 17 source.ssh-config
+T 18 source.ssh-config constant.numeric.ssh-config
+L HostName 1.2.3.999
+T 8 source.ssh-config keyword.other.ssh-config
+T 9 source.ssh-config
+T 10 source.ssh-config constant.numeric.ssh-config
+T 11 source.ssh-config
+T 12 source.ssh-config constant.numeric.ssh-config
+T 13 source.ssh-config
+T 14 source.ssh-config constant.numeric.ssh-config
+T 15 source.ssh-config
+T 18 source.ssh-config constant.numeric.ssh-config
+L HostName 0000.1.2.3
+T 8 source.ssh-config keyword.other.ssh-config
+T 9 source.ssh-config
+T 13 source.ssh-config constant.numeric.ssh-config
+T 14 source.ssh-config
+T 15 source.ssh-config constant.numeric.ssh-config
+T 16 source.ssh-config
+T 17 source.ssh-config constant.numeric.ssh-config
+T 18 source.ssh-config
+T 19 source.ssh-config constant.numeric.ssh-config
+L HostName a203.0.113.1
+T 8 source.ssh-config keyword.other.ssh-config
+T 14 source.ssh-config
+T 15 source.ssh-config constant.numeric.ssh-config
+T 16 source.ssh-config
+T 19 source.ssh-config constant.numeric.ssh-config
+T 20 source.ssh-config
+T 21 source.ssh-config constant.numeric.ssh-config
+L HostName 203.0.113.1b
+T 8 source.ssh-config keyword.other.ssh-config
+T 9 source.ssh-config
+T 12 source.ssh-config constant.numeric.ssh-config
+T 13 source.ssh-config
+T 14 source.ssh-config constant.numeric.ssh-config
+T 15 source.ssh-config
+T 18 source.ssh-config constant.numeric.ssh-config
+T 21 source.ssh-config
+L Port 65535
+T 4 source.ssh-config keyword.other.ssh-config
+T 5 source.ssh-config
+T 10 source.ssh-config constant.numeric.ssh-config
+L Port 0
+T 4 source.ssh-config keyword.other.ssh-config
+T 5 source.ssh-config
+T 6 source.ssh-config constant.numeric.ssh-config
+L Port foo22 22bar a_123
+T 4 source.ssh-config keyword.other.ssh-config
+T 22 source.ssh-config
+L LogLevel INFO
+T 8 source.ssh-config keyword.other.ssh-config
+T 9 source.ssh-config
+T 13 source.ssh-config constant.language.ssh-config
+L LogLevel DEBUG_LEVEL
+T 8 source.ssh-config keyword.other.ssh-config
+T 9 source.ssh-config
+T 20 source.ssh-config constant.language.ssh-config
+L LogLevel DEBUG3
+T 8 source.ssh-config keyword.other.ssh-config
+T 15 source.ssh-config
+L LogLevel _
+T 8 source.ssh-config keyword.other.ssh-config
+T 9 source.ssh-config
+T 10 source.ssh-config constant.language.ssh-config
+L LogLevel A
+T 8 source.ssh-config keyword.other.ssh-config
+T 9 source.ssh-config
+T 10 source.ssh-config constant.language.ssh-config
+L ForwardAgent yesno yes_no no-way
+T 12 source.ssh-config keyword.other.ssh-config
+T 26 source.ssh-config
+T 28 source.ssh-config constant.language.ssh-config
+T 32 source.ssh-config
+L 

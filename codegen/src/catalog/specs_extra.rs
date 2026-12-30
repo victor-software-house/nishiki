@@ -13,7 +13,8 @@ use crate::{
         cmake::CMAKE, css::CSS, csv::CSV, cue::CUE, dotenv::DOTENV, haml::HAML, haskell::HASKELL,
         hlsl::HLSL, json5::JSON5, kdl::KDL, kotlin::KOTLIN, log::LOG, mermaid::MERMAID, nix::NIX,
         nushell::NUSHELL, pascal::PASCAL, perl::PERL, postcss::POSTCSS, scss::SCSS,
-        shaderlab::SHADERLAB, swift::SWIFT, systemd::SYSTEMD, tsv::TSV, zig::ZIG,
+        shaderlab::SHADERLAB, ssh_config::SSH_CONFIG, swift::SWIFT, systemd::SYSTEMD, tsv::TSV,
+        zig::ZIG,
     },
 };
 
@@ -441,6 +442,20 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
                 entries: SHADERLAB_EMBEDS,
                 after_own: true,
             },
+            ..BASE_EMIT
+        },
+    },
+    Shipped {
+        tables: SSH_CONFIG,
+        emit: EmitSpec {
+            language: "ssh_config",
+            grammar: "ssh-config",
+            engine: "SshConfig",
+            table: "SSH_CONFIG",
+            suffix: "ssh-config",
+            carried_state: true,
+            pattern_all: Some(JSON_PROBE_CFG),
+            one_blank: true,
             ..BASE_EMIT
         },
     },

@@ -50,6 +50,7 @@ pub(crate) mod sass;
 pub(crate) mod scala;
 pub(crate) mod scss;
 pub(crate) mod shaderlab;
+pub(crate) mod ssh_config;
 pub(crate) mod swift;
 pub(crate) mod systemd;
 pub(crate) mod tex;

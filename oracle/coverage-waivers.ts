@@ -1780,6 +1780,8 @@ export const waivers: Waiver[] = [
     path: "#regexps.patterns[0].patterns[1].match",
     reason: "its rule's begin never matches",
   },
+  { grammar: "ssh-config", path: "patterns[1].begin", group: 1, reason: blanks },
+  { grammar: "ssh-config", path: "patterns[2].begin", group: 1, reason: blanks },
   ...[
     { path: "#alias_statement.begin", group: 7 },
     { path: "#array_value.begin", group: 4 },
@@ -2737,6 +2739,7 @@ export const complete: string[] = [
   "shaderlab",
   "shellscript",
   "sql",
+  "ssh-config",
   "svelte",
   "swift",
   "systemd",

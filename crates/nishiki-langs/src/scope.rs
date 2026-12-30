@@ -188,6 +188,8 @@ tables! {
     SHELL = shell;
     #[cfg(feature = "lang-sql")]
     SQL = sql;
+    #[cfg(feature = "lang-ssh-config")]
+    SSH_CONFIG = ssh_config;
     #[cfg(feature = "lang-svelte")]
     SVELTE = svelte;
     #[cfg(feature = "lang-swift")]

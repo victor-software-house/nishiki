@@ -117,7 +117,7 @@ default-features = false
 # Both entries are paths only, so cargo drops them from published manifests.
 [workspace.dependencies.nishiki]
 path = "crates/nishiki"
-version = "0.2.0-rc.4"
+version = "=0.2.0-rc.6"
 default-features = false
 
 [workspace.lints.rust]
@@ -301,19 +301,21 @@ all = { features = "nishiki/all", text = 7530339, data = 2328348 }
 
 # The build-script example's programs, whose nishiki has the default
 # languages and `textmate` but neither `codegen` nor `format`.
+# Budgets refreshed after adding compiled `csv`, `tsv`, `kdl`, `ssh-config`,
+# and `systemd` to `all`.
 # This one loads the grammar's bytes.
 [workspace.metadata.size.tiers.build-script-bytes]
 package = "nishiki-build-script"
 bin = "nishiki-build-script"
-text = 8413539
-data = 2549244
+text = 8625059
+data = 2578372
 
 # This one includes the grammar as Rust.
 [workspace.metadata.size.tiers.build-script-rust]
 package = "nishiki-build-script"
 bin = "nishiki-build-script-rust"
-text = 8386451
-data = 2550644
+text = 8597971
+data = 2580316
 
 # Line tables keep backtraces readable at a fraction of full debug info.
 [profile.dev]

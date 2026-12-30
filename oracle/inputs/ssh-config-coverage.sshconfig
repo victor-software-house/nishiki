@@ -1,0 +1,198 @@
+# Global SSH configuration
+  # Indented hash comment
+	# Tab-indented hash comment
+// Double-slash comment at start
+  // Indented double-slash comment
+	// Tab-indented double-slash comment
+
+Include ~/.ssh/config.d/*
+Host prod *.example.com
+    HostName 203.0.113.255 # inline hash comment
+    Port 22 // inline double-slash comment
+    User deploy
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes
+    ForwardAgent no
+    ForwardX11 yes
+    ForwardX11Timeout 600
+    ForwardX11Trusted no
+    AddKeysToAgent yes
+    AddressFamily any
+    AcceptEnv LANG LC_*
+    AllowAgentForwarding yes
+    AllowGroups wheel
+    AllowStreamLocalForwarding no
+    AllowTcpForwarding yes
+    AllowUsers deploy
+    AuthenticationMethods publickey
+    AuthorizedKeysCommand /usr/bin/ssh-keys
+    AuthorizedKeysCommandUser nobody
+    AuthorizedKeysFile .ssh/authorized_keys
+    AuthorizedPrincipalsCommand /usr/bin/principals
+    AuthorizedPrincipalsCommandUser nobody
+    AuthorizedPrincipalsFile /etc/ssh/principals
+    Banner /etc/issue.net
+    BatchMode yes
+    BindAddress 127.0.0.1
+    BindInterface eth0
+    CanonicalDomains example.com
+    CanonicalizeFallbackLocal yes
+    CanonicalizeHostname yes
+    CanonicalizeMaxDots 1
+    CanonicalizePermittedCNAMEs *.a.example.com:*.b.example.com
+    CertificateFile ~/.ssh/id_ed25519-cert.pub
+    ChallengeResponseAuthentication no
+    CheckHostIP yes
+    ChrootDirectory /var/empty
+    Cipher aes256-ctr
+    Ciphers aes256-gcm@openssh.com
+    ClearAllForwardings no
+    ClientAliveCountMax 3
+    ClientAliveInterval 60
+    Compression yes
+    CompressionLevel 6
+    ConnectTimeout 10
+    ConnectionAttempts 3
+    ControlMaster auto
+    ControlPath ~/.ssh/cm-%r@%h:%p
+    ControlPersist 600
+    DenyGroups banned
+    DenyUsers root
+    DisableForwarding no
+    DynamicForward 1080
+    EnableSSHKeysign no
+    EscapeChar ~
+    ExitOnForwardFailure yes
+    ExposeAuthInfo no
+    FingerprintHash sha256
+    ForceCommand internal-sftp
+    GatewayPorts no
+    GSSAPIAuthentication no
+    GSSAPICleanupCredentials yes
+    GSSAPIClientIdentity user@EXAMPLE.COM
+    GSSAPIDelegateCredentials no
+    GSSAPIKeyExchange no
+    GSSAPIRenewalForcesRekey no
+    GSSAPIServerIdentity host@EXAMPLE.COM
+    GSSAPIStrictAcceptorCheck yes
+    GSSAPITrustDns no
+    GlobalKnownHostsFile /etc/ssh/ssh_known_hosts
+    HashKnownHosts yes
+    HostbasedAcceptedKeyTypes ssh-ed25519
+    HostbasedAuthentication no
+    HostbasedKeyTypes ssh-ed25519
+    HostbasedUsesNameFromPacketOnly no
+    HostCertificate /etc/ssh/ssh_host_ed25519-cert.pub
+    HostKey /etc/ssh/ssh_host_ed25519_key
+    HostKeyAgent /run/ssh-agent.sock
+    HostKeyAlgorithms ssh-ed25519
+    HostKeyAlias prod-alias
+    IdentityAgent ~/.ssh/agent.sock
+    IgnoreRhosts yes
+    IgnoreUnknown UseKeychain
+    IgnoreUserKnownHosts no
+    IPQoS lowdelay
+    KbdInteractiveAuthentication no
+    KbdInteractiveDevices pam
+    KerberosAuthentication no
+    KerberosGetAFSToken no
+    KerberosOrLocalPasswd yes
+    KerberosTicketCleanup yes
+    KexAlgorithms curve25519-sha256
+    ListenAddress 0.0.0.0
+    LocalCommand echo connected
+    LocalForward 8080 127.0.0.1:80
+    LoginGraceTime 120
+    LogLevel VERBOSE
+    MACs hmac-sha2-512
+    Match host *.internal
+    MaxAuthTries 4
+    MaxSessions 10
+    MaxStartups 10:30:100
+    NoHostAuthenticationForLocalhost no
+    NumberOfPasswordPrompts 3
+    PKCS11Provider /usr/lib/opensc-pkcs11.so
+    PasswordAuthentication no
+    PermitEmptyPasswords no
+    PermitLocalCommand no
+    PermitOpen 127.0.0.1:5432
+    PermitRootLogin no
+    PermitTTY yes
+    PermitTunnel no
+    PermitUserEnvironment no
+    PermitUserRC yes
+    PidFile /run/sshd.pid
+    PreferredAuthentications publickey
+    PrintLastLog yes
+    PrintMotd no
+    Protocol 2
+    ProxyCommand ssh -W %h:%p bastion
+    ProxyJump bastion
+    ProxyUseFdpass no
+    PubkeyAcceptedKeyTypes ssh-ed25519
+    PubkeyAuthentication yes
+    RDomain default
+    RSAAuthentication no
+    RekeyLimit 1G 1h
+    RemoteCommand uptime
+    RemoteForward 9090 127.0.0.1:90
+    RequestTTY auto
+    RevokedKeys /etc/ssh/revoked_keys
+    RevokedHostKeys /etc/ssh/revoked_host_keys
+    RhostsRSAAuthentication no
+    SendEnv LANG
+    ServerAliveCountMax 3
+    ServerAliveInterval 30
+    StreamLocalBindMask 0177
+    StreamLocalBindUnlink yes
+    StrictHostKeyChecking accept-new
+    StrictModes yes
+    Subsystem sftp /usr/lib/openssh/sftp-server
+    SyslogFacility AUTH
+    TCPKeepAlive yes
+    TrustedUserCAKeys /etc/ssh/ca.pub
+    Tunnel point-to-point
+    TunnelDevice 0:0
+    UpdateHostKeys yes
+    UseBlacklistedKeys no
+    UseDNS no
+    UseKeychain yes
+    UsePAM yes
+    UsePrivilegedPort no
+    UserKnownHostsFile ~/.ssh/known_hosts
+    VerifyHostKeyDNS ask
+    VersionAddendum none
+    VisualHostKey no
+    X11DisplayOffset 10
+    X11Forwarding no
+    X11UseLocalhost yes
+    XAuthLocation /usr/bin/xauth
+
+ Host single-space
+  Host two-spaces
+	Host tabbed-host
+Host   	  multi-ws
+Host foo # not a comment // still host
+Host   
+Host
+fooHost not-a-host
+
+# IPv4, numbers, booleans, and uppercase constants
+HostName 0.0.0.0
+HostName 255.255.255.255
+HostName 01.002.099.199
+HostName 249.250.254.10
+HostName 256.0.0.1
+HostName 1.2.3.999
+HostName 0000.1.2.3
+HostName a203.0.113.1
+HostName 203.0.113.1b
+Port 65535
+Port 0
+Port foo22 22bar a_123
+LogLevel INFO
+LogLevel DEBUG_LEVEL
+LogLevel DEBUG3
+LogLevel _
+LogLevel A
+ForwardAgent yesno yes_no no-way

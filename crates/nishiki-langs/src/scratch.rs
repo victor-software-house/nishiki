@@ -133,6 +133,8 @@ use crate::shaderlab;
 use crate::shell;
 #[cfg(feature = "lang-sql")]
 use crate::sql;
+#[cfg(feature = "lang-ssh-config")]
+use crate::ssh_config;
 #[cfg(feature = "lang-svelte")]
 use crate::svelte;
 #[cfg(feature = "lang-swift")]
@@ -408,6 +410,10 @@ pub struct Scratches {
     /// It is boxed and allocated by the first SQL line, as Dart's is.
     #[cfg(feature = "lang-sql")]
     pub(crate) sql: Option<Box<sql::Scratch>>,
+    /// The SSH Config lexer's, for SSH Config documents.
+    /// It is boxed and allocated by the first SSH Config line, as Dart's is.
+    #[cfg(feature = "lang-ssh-config")]
+    pub(crate) ssh_config: Option<Box<ssh_config::Scratch>>,
     /// The Svelte lexer's, for Svelte documents.
     /// It is boxed and allocated by the first Svelte line, as Dart's is.
     #[cfg(feature = "lang-svelte")]
@@ -416,6 +422,10 @@ pub struct Scratches {
     /// It is boxed and allocated by the first Swift line, as Dart's is.
     #[cfg(feature = "lang-swift")]
     pub(crate) swift: Option<Box<swift::Scratch>>,
+    /// The Systemd lexer's, for Systemd unit files.
+    /// It is boxed and allocated by the first Systemd line.
+    #[cfg(feature = "lang-systemd")]
+    pub(crate) systemd: Option<Box<systemd::Scratch>>,
     /// The buffers of a test grammar of the rule engine, which has no field
     /// of its own here.
     #[cfg(all(
@@ -428,10 +438,6 @@ pub struct Scratches {
         )
     ))]
     pub(crate) test_grammar: Option<Box<dyn Any + Send>>,
-    /// The Systemd lexer's, for Systemd unit files.
-    /// It is boxed and allocated by the first Systemd line.
-    #[cfg(feature = "lang-systemd")]
-    pub(crate) systemd: Option<Box<systemd::Scratch>>,
     /// The TeX lexer's, for TeX documents.
     /// It is boxed and allocated by the first TeX line, as MATLAB's is.
     #[cfg(feature = "lang-tex")]

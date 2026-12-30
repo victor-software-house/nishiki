@@ -454,6 +454,12 @@ export const allowed: Record<string, Allowed> = {
     licence: "MIT",
     file: "LICENSE.txt",
   },
+  "ssh-config": {
+    bundled: "textmate/ssh-config.tmbundle@212a0000c50e0c877303b2c4fcead539d2af2670",
+    origin: "textmate/ssh-config.tmbundle",
+    licence: "TextMate bundle licence",
+    file: "README.mdown",
+  },
   svelte: {
     bundled: "sveltejs/language-tools@2cfcc15b4c44dfc1128432e20ca663fe20bdd12e",
     origin: "sveltejs/language-tools",

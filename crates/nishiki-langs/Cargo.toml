@@ -93,6 +93,7 @@ all = [
   "lang-shaderlab",
   "lang-shell",
   "lang-sql",
+  "lang-ssh-config",
   "lang-svelte",
   "lang-swift",
   "lang-systemd",
@@ -716,6 +717,14 @@ lang-sql = [
   "_utf8",
   "_frame-rules",
   "_test-scopes",
+]
+lang-ssh-config = [
+  "_hand-lexers",
+  "_scope-table",
+  "_rule-tables",
+  "_classes",
+  "_blank-runs-to-last",
+  "_test-leaves",
 ]
 lang-svelte = [
   "_hand-lexers",

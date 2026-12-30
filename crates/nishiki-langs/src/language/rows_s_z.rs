@@ -119,6 +119,28 @@ macro_rules! rows_s_z {
     /// - A keyword is matched without regard to case, as Shiki's engine does,
     ///   so `ſelect` is `select`.
     Sql { feature: "lang-sql", names: ["sql"], scope: "source.sql", module: sql, halts: true }
+    /// SSH Config, with the scopes of Shiki's `ssh-config` grammar.
+    ///
+    /// # Behaviour kept from Shiki
+    ///
+    /// - Both `#` and `//` start line comments, with leading spaces or tabs
+    ///   scoped as `punctuation.whitespace.comment.leading.ssh-config`.
+    /// - `Host` section lines match to the end of the line, so `#` and `//`
+    ///   after `Host` stay part of the section name rather than starting a
+    ///   comment.
+    /// - A bare `Host` at the end of a line matches its trailing line feed
+    ///   and still scopes `Host` as `storage.type.ssh-config`.
+    /// - The keyword list keeps Shiki's `CientAliveCountMax` and
+    ///   `CientAliveInterval` spellings as written.
+    /// - `\w` and `\s` for non-ASCII characters come from the table measured
+    ///   for JSON (`oracle/classes.ts`).
+    SshConfig {
+        feature: "lang-ssh-config",
+        names: ["ssh-config"],
+        scope: "source.ssh-config",
+        module: ssh_config,
+        reads_line_feed: true,
+    }
     /// Svelte, with the scopes of Shiki's `svelte` grammar.
     /// Its expressions and `<script>` bodies are lexed by the TypeScript and
     /// JavaScript lexers, and its `<style>` bodies by the CSS, PostCSS, SCSS,
