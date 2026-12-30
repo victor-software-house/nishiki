@@ -279,6 +279,8 @@ const EMBEDDED: &[(Language, &[S])] = &[
     (Language::Elixir, &[S::EmbeddedElixir]),
     #[cfg(feature = "lang-git-commit")]
     (Language::GitCommit, &[S::EmbeddedGitCommit]),
+    #[cfg(feature = "lang-git-rebase")]
+    (Language::GitRebase, &[S::EmbeddedGitRebase]),
     #[cfg(feature = "lang-go")]
     (Language::Go, &[S::EmbeddedGo]),
     #[cfg(feature = "lang-html")]

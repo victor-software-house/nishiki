@@ -10,7 +10,8 @@ use crate::{
         RuleOrder, ScopeFormat, ScopeNaming, template::NestedEnumTemplate,
     },
     languages::{
-        cmake::CMAKE, css::CSS, csv::CSV, cue::CUE, dotenv::DOTENV, haml::HAML, haskell::HASKELL,
+        cmake::CMAKE, css::CSS, csv::CSV, cue::CUE, dotenv::DOTENV, git_rebase::GIT_REBASE,
+        haml::HAML, haskell::HASKELL,
         hlsl::HLSL, json5::JSON5, kdl::KDL, kotlin::KOTLIN, log::LOG, mermaid::MERMAID, nix::NIX,
         nushell::NUSHELL, pascal::PASCAL, perl::PERL, postcss::POSTCSS, scss::SCSS,
         shaderlab::SHADERLAB, ssh_config::SSH_CONFIG, swift::SWIFT, systemd::SYSTEMD, tsv::TSV,
@@ -323,6 +324,20 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
             table: "DOTENV",
             suffix: "dotenv",
             carried_state: true,
+            pattern_all: Some(JSON_PROBE_CFG),
+            nested: NestedCaptures::RuleAlias,
+            ..BASE_EMIT
+        },
+    },
+    Shipped {
+        tables: GIT_REBASE,
+        emit: EmitSpec {
+            language: "git_rebase",
+            grammar: "git-rebase",
+            engine: "GitRebase",
+            table: "GIT_REBASE",
+            suffix: "git-rebase",
+            root_scope: "Text",
             pattern_all: Some(JSON_PROBE_CFG),
             nested: NestedCaptures::RuleAlias,
             ..BASE_EMIT

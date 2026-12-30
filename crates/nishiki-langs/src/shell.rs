@@ -81,6 +81,7 @@ pub(crate) struct Text<'a> {
     pub(crate) bytes: &'a [u8],
     pub(crate) start: usize,
     pub(crate) anchored: bool,
+    pub(crate) nl: bool,
 }
 
 /// Lexes one line from `state`, appending its tokens, and returns the state
@@ -97,6 +98,19 @@ pub(crate) fn line(cx: &mut Context<'_>, line: Text<'_>, state: u32) -> Finished
     let (parts, scratch) = cx.parts();
     let scratch = scratch.shell.get_or_insert_with(Box::default);
     Lexer::new(parts, line, state, scratch).run(scratch)
+}
+
+/// Lexes `line` as a capture group slice with no trailing line feed (`nl =
+/// false`), matching vscode-textmate's capture retokenization.
+#[cfg(feature = "lang-git-rebase")]
+pub(crate) fn lex_capture(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished {
+    let text = Text {
+        bytes: line.text.as_bytes(),
+        start: line.start,
+        anchored: line.embedded,
+        nl: false,
+    };
+    self::line(cx, text, state)
 }
 
 #[cfg(test)]
@@ -120,6 +134,7 @@ pub(crate) fn lex_until(
         bytes: line.text.as_bytes(),
         start: line.start,
         anchored: line.embedded,
+        nl: true,
     };
     let halts = (end, after);
     let (parts, scratch) = cx.parts();
@@ -141,6 +156,7 @@ pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished 
         bytes: line.text.as_bytes(),
         start: line.start,
         anchored: line.embedded,
+        nl: true,
     };
     self::line(cx, text, state)
 }

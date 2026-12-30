@@ -48,6 +48,7 @@ all = [
   "lang-erb",
   "lang-gdscript",
   "lang-git-commit",
+  "lang-git-rebase",
   "lang-go",
   "lang-graphql",
   "lang-hack",
@@ -208,6 +209,7 @@ lang-elixir = ["nishiki-langs/lang-elixir", "_embedding"]
 lang-erb = ["nishiki-langs/lang-erb", "lang-html", "lang-ruby", "_embedding"]
 lang-gdscript = ["nishiki-langs/lang-gdscript", "_rule-engine"]
 lang-git-commit = ["nishiki-langs/lang-git-commit", "lang-diff"]
+lang-git-rebase = ["nishiki-langs/lang-git-rebase", "lang-shell", "_embedding"]
 lang-go = ["nishiki-langs/lang-go", "_rule-engine"]
 lang-graphql = ["nishiki-langs/lang-graphql", "lang-javascript", "_embedding"]
 lang-hack = ["nishiki-langs/lang-hack", "lang-html", "lang-sql", "_embedding"]

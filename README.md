@@ -139,6 +139,7 @@ The crate bundles no grammar for this; the caller brings each one.
 | ERB | `Language::Erb` | `lang-erb` | `all` | `erb` |
 | GDScript | `Language::GdScript` | `lang-gdscript` | `all` | `gdscript`, `gd` |
 | Git Commit | `Language::GitCommit` | `lang-git-commit` | `all` | `git-commit` |
+| Git Rebase | `Language::GitRebase` | `lang-git-rebase` | `all` | `git-rebase` |
 | Go | `Language::Go` | `lang-go` | `all` | `go`, `golang` |
 | GraphQL | `Language::GraphQl` | `lang-graphql` | `all` | `graphql`, `gql` |
 | Hack | `Language::Hack` | `lang-hack` | `all` | `hack` |

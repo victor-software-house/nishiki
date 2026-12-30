@@ -47,6 +47,7 @@ all = [
   "lang-erb",
   "lang-gdscript",
   "lang-git-commit",
+  "lang-git-rebase",
   "lang-go",
   "lang-graphql",
   "lang-hack",
@@ -325,6 +326,15 @@ lang-git-commit = [
   "_hand-lexers",
   "_scope-table",
   "lang-diff",
+]
+lang-git-rebase = [
+  "_hand-lexers",
+  "_scope-table",
+  "_rule-tables",
+  "_classes",
+  "_embedding",
+  "lang-shell",
+  "_test-leaves",
 ]
 lang-go = [
   "_hand-lexers",

@@ -111,6 +111,8 @@ mod erb;
 mod gdscript;
 #[cfg(feature = "lang-git-commit")]
 mod git_commit;
+#[cfg(feature = "lang-git-rebase")]
+mod git_rebase;
 #[cfg(feature = "lang-go")]
 mod go;
 #[cfg(feature = "lang-graphql")]
