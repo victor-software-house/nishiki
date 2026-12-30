@@ -11,11 +11,10 @@ use crate::{
     },
     languages::{
         cmake::CMAKE, css::CSS, csv::CSV, cue::CUE, dotenv::DOTENV, git_rebase::GIT_REBASE,
-        haml::HAML, haskell::HASKELL,
-        hlsl::HLSL, json5::JSON5, kdl::KDL, kotlin::KOTLIN, log::LOG, mermaid::MERMAID, nix::NIX,
-        nushell::NUSHELL, pascal::PASCAL, perl::PERL, postcss::POSTCSS, scss::SCSS,
-        shaderlab::SHADERLAB, ssh_config::SSH_CONFIG, swift::SWIFT, systemd::SYSTEMD, tsv::TSV,
-        zig::ZIG,
+        haml::HAML, haskell::HASKELL, hlsl::HLSL, json5::JSON5, kdl::KDL, kotlin::KOTLIN, log::LOG,
+        mermaid::MERMAID, nix::NIX, nushell::NUSHELL, pascal::PASCAL, perl::PERL, postcss::POSTCSS,
+        scss::SCSS, shaderlab::SHADERLAB, ssh_config::SSH_CONFIG, swift::SWIFT, systemd::SYSTEMD,
+        tsv::TSV, zig::ZIG,
     },
 };
 

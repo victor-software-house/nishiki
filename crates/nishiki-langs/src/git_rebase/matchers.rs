@@ -12,6 +12,12 @@ const COMMIT_COMMANDS: &[&[u8]] = &[
     b"pick", b"reword", b"edit", b"squash", b"fixup", b"drop", b"p", b"r", b"e", b"s", b"f", b"d",
 ];
 
+/// Exec commands in alternation order, longest first.
+const EXEC_COMMANDS: &[&[u8]] = &[b"exec", b"x"];
+
+/// Break commands in alternation order, longest first.
+const BREAK_COMMANDS: &[&[u8]] = &[b"break", b"b"];
+
 impl Lexer<'_> {
     /// Whether `pattern` matches at byte `p`, returning its end byte.
     pub(super) fn matcher(&mut self, pattern: Pattern, p: usize) -> Option<usize> {
@@ -24,6 +30,15 @@ impl Lexer<'_> {
             Pattern::RootAt2 => self.match_exec_command(),
             Pattern::RootAt3 => self.match_break_command(),
         }
+    }
+
+    /// Matches the first prefix in `prefixes` at byte `start`, returning its
+    /// end byte.
+    fn match_prefix(&self, start: usize, prefixes: &[&[u8]]) -> Option<usize> {
+        prefixes
+            .iter()
+            .find(|&&prefix| self.starts(start, prefix))
+            .map(|prefix| start + prefix.len())
     }
 
     /// Matches `^\s*(#).*$\n?`.
@@ -41,11 +56,7 @@ impl Lexer<'_> {
     /// s+([0-9a-f]+)\s+(.*)$`.
     fn match_commit_command(&mut self) -> Option<usize> {
         let cmd_start = self.skip_spaces(0);
-        let cmd_len = COMMIT_COMMANDS
-            .iter()
-            .find(|&&cmd| self.starts(cmd_start, cmd))?
-            .len();
-        let cmd_end = cmd_start + cmd_len;
+        let cmd_end = self.match_prefix(cmd_start, COMMIT_COMMANDS)?;
         let ws1_end = self.skip_spaces(cmd_end);
         if ws1_end == cmd_end {
             return None;
@@ -65,14 +76,7 @@ impl Lexer<'_> {
     /// Matches `^\s*(exec|x)\s+(.*)$`.
     fn match_exec_command(&mut self) -> Option<usize> {
         let cmd_start = self.skip_spaces(0);
-        let cmd_len = if self.starts(cmd_start, b"exec") {
-            4
-        } else if self.starts(cmd_start, b"x") {
-            1
-        } else {
-            return None;
-        };
-        let cmd_end = cmd_start + cmd_len;
+        let cmd_end = self.match_prefix(cmd_start, EXEC_COMMANDS)?;
         let (body_start, match_end) = self.match_ws_rest(cmd_end)?;
         self.capture(1, cmd_start, cmd_end);
         self.capture(2, body_start, match_end);
@@ -82,14 +86,7 @@ impl Lexer<'_> {
     /// Matches `^\s*(b(?:reak|))\s*$`.
     fn match_break_command(&mut self) -> Option<usize> {
         let cmd_start = self.skip_spaces(0);
-        let cmd_len = if self.starts(cmd_start, b"break") {
-            5
-        } else if self.starts(cmd_start, b"b") {
-            1
-        } else {
-            return None;
-        };
-        let cmd_end = cmd_start + cmd_len;
+        let cmd_end = self.match_prefix(cmd_start, BREAK_COMMANDS)?;
         let ws_end = self.skip_spaces(cmd_end);
         let lim = self.lim();
         if ws_end != lim {

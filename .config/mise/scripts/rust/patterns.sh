@@ -53,66 +53,34 @@ collect_generated_globs() {
 want_format=1
 run_paths=1
 path_args=()
-scan_args=()
-saw_path_arg=0
 after_double_dash=0
 for arg in "$@"; do
   if [ "$after_double_dash" -eq 1 ]; then
-    saw_path_arg=1
-    if [ -f "$arg" ] && has_generated_header "$arg"; then
-      continue
-    fi
     path_args+=("$arg")
-    scan_args+=("$arg")
     continue
   fi
   case $arg in
     --)
       after_double_dash=1
       path_args+=("$arg")
-      scan_args+=("$arg")
       ;;
     -U | --update-all | -i | --interactive | --format | --format=* | --json | --json=*)
       want_format=0
       run_paths=0
-      scan_args+=("$arg")
       ;;
     -f | --filter | --filter=* | -r | --rule | --rule=*)
       run_paths=0
-      scan_args+=("$arg")
       ;;
     --inline-rules | --inline-rules=* | -c | --config | --config=*)
       run_paths=0
-      scan_args+=("$arg")
       ;;
-    --error | --error=* | --warning | --warning=* | --info | --info=*)
-      scan_args+=("$arg")
-      ;;
-    --hint | --hint=* | --off | --off=*)
-      scan_args+=("$arg")
-      ;;
+    --error | --error=* | --warning | --warning=* | --info | --info=*) ;;
+    --hint | --hint=* | --off | --off=*) ;;
     *)
-      saw_path_arg=1
-      if [ -f "$arg" ] && has_generated_header "$arg"; then
-        continue
-      fi
       path_args+=("$arg")
-      scan_args+=("$arg")
       ;;
   esac
 done
-if [ "$saw_path_arg" -eq 1 ]; then
-  has_non_dash_path=0
-  for p in ${path_args[@]+"${path_args[@]}"}; do
-    if [ "$p" != "--" ]; then
-      has_non_dash_path=1
-      break
-    fi
-  done
-  if [ "$has_non_dash_path" -eq 0 ]; then
-    exit 0
-  fi
-fi
 format_args=()
 if [ "$want_format" -eq 1 ] && [ "${GITHUB_ACTIONS:-}" = "true" ]; then
   format_args=(--format github)
@@ -124,7 +92,7 @@ status=0
 ast-grep scan --globs '*.rs' \
   ${generated_globs[@]+"${generated_globs[@]}"} \
   ${format_args[@]+"${format_args[@]}"} \
-  --error=unused-suppression --error=no-suppress-all ${scan_args[@]+"${scan_args[@]}"} || status=1
+  --error=unused-suppression --error=no-suppress-all "$@" || status=1
 if [ "$run_paths" -eq 1 ] && [ -f .config/mise/scripts/rust/check-paths.py ]; then
   python3 .config/mise/scripts/rust/check-paths.py \
     ${generated_globs[@]+"${generated_globs[@]}"} \

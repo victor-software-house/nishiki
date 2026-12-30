@@ -1,5 +1,7 @@
 //! Unit tests for the Git Rebase lexer.
 
+use rstest::rstest;
+
 use crate::{
     Language,
     test_support::{
@@ -17,56 +19,74 @@ fn the_name_is_known() {
     assert_eq!(Language::from_name("git-rebase"), Some(Language::GitRebase));
 }
 
-#[test]
-fn lexes_comments_and_commit_commands() {
-    let comment = lex("  # Rebase 1a2b3c4..deadbeef onto 0123456");
-    assert_eq!(
-        leaf_in(&comment, "  "),
-        "comment.line.number-sign.git-rebase"
-    );
-    assert_eq!(
-        leaf_in(&comment, "#"),
-        "punctuation.definition.comment.git-rebase"
-    );
-    assert_eq!(
-        leaf_in(&comment, " Rebase 1a2b3c4..deadbeef onto 0123456"),
-        "comment.line.number-sign.git-rebase"
-    );
-
-    let pick = lex("pick 1a2b3c4 Add compiled git-rebase lexer");
-    assert_eq!(leaf_in(&pick, "pick"), "support.function.git-rebase");
-    assert_eq!(leaf_in(&pick, "1a2b3c4"), "constant.sha.git-rebase");
-    assert_eq!(
-        leaf_in(&pick, "Add compiled git-rebase lexer"),
-        "meta.commit-message.git-rebase"
-    );
-
-    let short = lex("f deadbeef fixup typo");
-    assert_eq!(leaf_in(&short, "f"), "support.function.git-rebase");
-    assert_eq!(leaf_in(&short, "deadbeef"), "constant.sha.git-rebase");
-    assert_eq!(
-        leaf_in(&short, "fixup typo"),
-        "meta.commit-message.git-rebase"
-    );
-}
-
-#[test]
-fn lexes_exec_with_embedded_shell_and_break() {
-    let exec = lex(r#"exec echo "hi $USER" | grep -E '^[a-z]+$'"#);
-    assert_eq!(leaf_in(&exec, "exec"), "support.function.git-rebase");
-    assert_eq!(leaf_in(&exec, "|"), "keyword.operator.pipe.shell");
-    assert_eq!(leaf_in(&exec, "grep"), "entity.name.command.shell");
-    assert_eq!(leaf_in(&exec, "-"), "constant.other.option.dash.shell");
-    assert_eq!(leaf_in(&exec, "E"), "constant.other.option");
-
-    let brk = lex("  break  ");
-    assert_eq!(leaf_in(&brk, "break"), "support.function.git-rebase");
-
-    let short_brk = lex("b");
-    assert_eq!(leaf_in(&short_brk, "b"), "support.function.git-rebase");
-
-    let non_matching = lex("label onto");
-    assert_eq!(leaf_in(&non_matching, "label onto"), "text.git-rebase");
+#[rstest]
+#[case::comment_indent(
+    "  # Rebase 1a2b3c4..deadbeef onto 0123456",
+    "  ",
+    "comment.line.number-sign.git-rebase"
+)]
+#[case::comment_hash(
+    "  # Rebase 1a2b3c4..deadbeef onto 0123456",
+    "#",
+    "punctuation.definition.comment.git-rebase"
+)]
+#[case::comment_body(
+    "  # Rebase 1a2b3c4..deadbeef onto 0123456",
+    " Rebase 1a2b3c4..deadbeef onto 0123456",
+    "comment.line.number-sign.git-rebase"
+)]
+#[case::pick_keyword(
+    "pick 1a2b3c4 Add compiled git-rebase lexer",
+    "pick",
+    "support.function.git-rebase"
+)]
+#[case::pick_sha(
+    "pick 1a2b3c4 Add compiled git-rebase lexer",
+    "1a2b3c4",
+    "constant.sha.git-rebase"
+)]
+#[case::pick_message(
+    "pick 1a2b3c4 Add compiled git-rebase lexer",
+    "Add compiled git-rebase lexer",
+    "meta.commit-message.git-rebase"
+)]
+#[case::short_fixup_keyword("f deadbeef fixup typo", "f", "support.function.git-rebase")]
+#[case::short_fixup_sha("f deadbeef fixup typo", "deadbeef", "constant.sha.git-rebase")]
+#[case::short_fixup_message(
+    "f deadbeef fixup typo",
+    "fixup typo",
+    "meta.commit-message.git-rebase"
+)]
+#[case::exec_keyword(
+    r#"exec echo "hi $USER" | grep -E '^[a-z]+$'"#,
+    "exec",
+    "support.function.git-rebase"
+)]
+#[case::exec_shell_pipe(
+    r#"exec echo "hi $USER" | grep -E '^[a-z]+$'"#,
+    "|",
+    "keyword.operator.pipe.shell"
+)]
+#[case::exec_shell_command(
+    r#"exec echo "hi $USER" | grep -E '^[a-z]+$'"#,
+    "grep",
+    "entity.name.command.shell"
+)]
+#[case::exec_shell_dash(
+    r#"exec echo "hi $USER" | grep -E '^[a-z]+$'"#,
+    "-",
+    "constant.other.option.dash.shell"
+)]
+#[case::exec_shell_flag(
+    r#"exec echo "hi $USER" | grep -E '^[a-z]+$'"#,
+    "E",
+    "constant.other.option"
+)]
+#[case::break_full("  break  ", "break", "support.function.git-rebase")]
+#[case::break_short("b", "b", "support.function.git-rebase")]
+#[case::plain_line("label onto", "label onto", "text.git-rebase")]
+fn lexes_git_rebase_lines(#[case] line: &str, #[case] token: &str, #[case] scope: &str) {
+    assert_eq!(leaf_in(&lex(line), token), scope);
 }
 
 #[cfg(feature = "json")]
