@@ -178,7 +178,6 @@ function findAlignedStyleByRange(
       hi = mid - 1;
     }
   }
-  const tokenEnd = token.offset + token.content.length;
   for (let i = idx; i >= 0; i -= 1) {
     const entry = ranges[i];
     if (entry === undefined) {
@@ -188,8 +187,7 @@ function findAlignedStyleByRange(
       break;
     }
     const covers =
-      token.offset === entry.start ||
-      (token.offset > entry.start && token.offset < entry.end && tokenEnd <= entry.end);
+      token.offset === entry.start || (token.offset > entry.start && token.offset < entry.end);
     if (covers) {
       const matched = resolveAlignedStyle(token, entry);
       if (matched !== undefined) {

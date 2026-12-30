@@ -331,11 +331,7 @@ fn verify_old_line(
             hunk.old_count,
             old_lines.len(),
         )),
-        Some(&actual)
-            if actual != expected
-                || (line.op == EditOp::Delete
-                    && line.missing_newline != actual_missing_newline) =>
-        {
+        Some(&actual) if actual != expected || line.missing_newline != actual_missing_newline => {
             Err(PatchApplyError::LineMismatch {
                 hunk: hunk_idx,
                 expected_line: cursor.saturating_add(1),
