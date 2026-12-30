@@ -206,7 +206,7 @@ fn move_detection_survives_slider_shift_into_common_affix() {
             let b = 2;
         }
     "};
-    let options = DiffOptions::new().with_move_detection(MoveDetection::MinLines(3));
+    let options = DiffOptions::new().with_move_detection(MoveDetection::Exact { min_lines: 3 });
     let result = diff_lines(old, new, &options);
     assert!(
         !result.moves.is_empty(),
