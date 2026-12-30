@@ -1,11 +1,12 @@
-//! Word-level and char-level intraline diff highlighting.
+//! Word-level, char-level, and syntax-token-aware intraline diff
+//! highlighting.
 
 #[cfg(not(feature = "std"))]
 use alloc::vec::Vec;
 
 use crate::{
     bitparallel::bitparallel_lcs,
-    hunk::{ByteSpan, DiffLine, EditOp},
+    hunk::{ByteSpan, DiffLine, EditOp, Hunk},
     intern::LineInterner,
     myers::{MyersScratch, diff_myers_with_scratch},
     options::{IntralineMode, WhitespaceMode},
@@ -22,6 +23,184 @@ struct IntralineScratch {
     new_ids: Vec<u32>,
     ops: Vec<EditOp>,
     myers: MyersScratch,
+}
+
+/// Computes changed byte spans for a paired deleted and inserted line using
+/// caller-supplied syntax token spans.
+///
+/// Empty or out-of-bounds spans are skipped; spans crossing UTF-8 character
+/// boundaries or extending past the end of a line are clamped to valid
+/// boundaries without panicking.
+/// Returns empty vectors when either line exceeds `max_line_bytes`.
+#[must_use]
+pub fn compute_intraline_with_tokens(
+    old_line: &str,
+    new_line: &str,
+    old_tokens: &[ByteSpan],
+    new_tokens: &[ByteSpan],
+    max_line_bytes: usize,
+) -> (Vec<ByteSpan>, Vec<ByteSpan>) {
+    if old_line.len() > max_line_bytes || new_line.len() > max_line_bytes {
+        return (Vec::new(), Vec::new());
+    }
+    let mut scratch = IntralineScratch::default();
+    sanitize_tokens_into(old_line, old_tokens, &mut scratch.old_tokens);
+    sanitize_tokens_into(new_line, new_tokens, &mut scratch.new_tokens);
+    diff_token_spans(old_line, new_line, &mut scratch)
+}
+
+/// Populates [`DiffLine::highlights`] across paired delete/insert blocks in
+/// `hunks` using caller-supplied per-line syntax token spans.
+///
+/// `old_tokens` receives `(old_line_number, line_text)` (1-based line number,
+/// or `0` if absent) for each paired deleted line; `new_tokens` receives
+/// `(new_line_number, line_text)` for each paired inserted line.
+/// Multi-line delete/insert runs align via [`pair_block_lines`], and lines
+/// longer than `max_line_bytes` receive empty highlights.
+pub fn apply_intraline_with_tokens<FOld, FNew>(
+    hunks: &mut [Hunk],
+    max_line_bytes: usize,
+    mut old_tokens: FOld,
+    mut new_tokens: FNew,
+) where
+    FOld: FnMut(usize, &str) -> Vec<ByteSpan>,
+    FNew: FnMut(usize, &str) -> Vec<ByteSpan>,
+{
+    let mut scratch = IntralineScratch::default();
+    for hunk in hunks {
+        let lines = &mut hunk.lines;
+        let mut idx = 0;
+        while idx < lines.len() {
+            let del_start = idx;
+            while lines.get(idx).is_some_and(|l| l.op == EditOp::Delete) {
+                idx += 1;
+            }
+            let del_end = idx;
+            let ins_start = idx;
+            while lines.get(idx).is_some_and(|l| l.op == EditOp::Insert) {
+                idx += 1;
+            }
+            let ins_end = idx;
+            if let Some(block) = lines.get_mut(del_start..ins_end) {
+                for line in block {
+                    line.highlights.clear();
+                }
+            }
+            visit_block_pairs(
+                lines,
+                (del_start, del_end),
+                (ins_start, ins_end),
+                max_line_bytes,
+                |lines, del_idx, ins_idx| {
+                    highlight_token_pair(
+                        lines,
+                        del_idx,
+                        ins_idx,
+                        max_line_bytes,
+                        &mut old_tokens,
+                        &mut new_tokens,
+                        &mut scratch,
+                    );
+                },
+            );
+            if del_start == ins_end {
+                idx += 1;
+            }
+        }
+    }
+}
+
+fn visit_block_pairs(
+    lines: &mut [DiffLine],
+    del_range: (usize, usize),
+    ins_range: (usize, usize),
+    max_line_bytes: usize,
+    mut on_pair: impl FnMut(&mut [DiffLine], usize, usize),
+) {
+    let (del_start, del_end) = del_range;
+    let (ins_start, ins_end) = ins_range;
+    let del_count = del_end.saturating_sub(del_start);
+    let ins_count = ins_end.saturating_sub(ins_start);
+    if del_count == 1 && ins_count == 1 {
+        on_pair(lines, del_start, ins_start);
+    } else if del_count > 0 && ins_count > 0 {
+        let collect = |start: usize, end: usize| -> Vec<&str> {
+            lines
+                .get(start..end)
+                .unwrap_or_default()
+                .iter()
+                .map(
+                    |l| {
+                        if l.text.len() > max_line_bytes { "" } else { l.text.as_str() }
+                    },
+                )
+                .collect()
+        };
+        let removed = collect(del_start, del_end);
+        let added = collect(ins_start, ins_end);
+        for (rem_off, add_off) in pair_block_lines(&removed, &added) {
+            on_pair(
+                lines,
+                del_start.saturating_add(rem_off),
+                ins_start.saturating_add(add_off),
+            );
+        }
+    }
+}
+
+fn highlight_token_pair<FOld, FNew>(
+    lines: &mut [DiffLine],
+    del_idx: usize,
+    ins_idx: usize,
+    max_line_bytes: usize,
+    old_tokens: &mut FOld,
+    new_tokens: &mut FNew,
+    scratch: &mut IntralineScratch,
+) where
+    FOld: FnMut(usize, &str) -> Vec<ByteSpan>,
+    FNew: FnMut(usize, &str) -> Vec<ByteSpan>,
+{
+    let Some((old_no, old_text, new_no, new_text)) = lines
+        .get(del_idx)
+        .zip(lines.get(ins_idx))
+        .filter(|(d, i)| d.text.len() <= max_line_bytes && i.text.len() <= max_line_bytes)
+        .map(|(d, i)| {
+            (
+                d.old_line.unwrap_or(0),
+                d.text.as_str(),
+                i.new_line.unwrap_or(0),
+                i.text.as_str(),
+            )
+        })
+    else {
+        return;
+    };
+    let old_raw = old_tokens(old_no, old_text);
+    let new_raw = new_tokens(new_no, new_text);
+    sanitize_tokens_into(old_text, &old_raw, &mut scratch.old_tokens);
+    sanitize_tokens_into(new_text, &new_raw, &mut scratch.new_tokens);
+    let (old_spans, new_spans) = diff_token_spans(old_text, new_text, scratch);
+    if let Some(del_line) = lines.get_mut(del_idx) {
+        del_line.highlights = old_spans;
+    }
+    if let Some(ins_line) = lines.get_mut(ins_idx) {
+        ins_line.highlights = new_spans;
+    }
+}
+
+fn sanitize_tokens_into(line: &str, raw: &[ByteSpan], out: &mut Vec<ByteSpan>) {
+    out.clear();
+    let len = line.len();
+    for &span in raw {
+        if span.is_empty() || span.start >= len {
+            continue;
+        }
+        let start = line.floor_char_boundary(span.start);
+        let end = line.ceil_char_boundary(span.end.min(len));
+        if start < end {
+            out.push(ByteSpan::new(start, end));
+        }
+    }
 }
 
 /// Computes exact changed byte spans for a paired deleted and inserted line.
@@ -45,6 +224,14 @@ fn compute_intraline_spans(
     tokenize_into(old_line, mode, &mut scratch.old_tokens);
     tokenize_into(new_line, mode, &mut scratch.new_tokens);
 
+    diff_token_spans(old_line, new_line, scratch)
+}
+
+fn diff_token_spans(
+    old_line: &str,
+    new_line: &str,
+    scratch: &mut IntralineScratch,
+) -> (Vec<ByteSpan>, Vec<ByteSpan>) {
     let (old_mid, new_mid) =
         trim_common_tokens(old_line, new_line, &scratch.old_tokens, &scratch.new_tokens);
 
@@ -181,49 +368,15 @@ pub(crate) fn apply_intraline_highlights(
         }
         let ins_end = idx;
 
-        let del_count = del_end.saturating_sub(del_start);
-        let ins_count = ins_end.saturating_sub(ins_start);
-        if del_count == 1 && ins_count == 1 {
-            highlight_pair(
-                lines,
-                del_start,
-                ins_start,
-                mode,
-                max_line_bytes,
-                &mut scratch,
-            );
-        } else if del_count > 0 && ins_count > 0 {
-            let removed: Vec<&str> = lines
-                .get(del_start..del_end)
-                .unwrap_or_default()
-                .iter()
-                .map(
-                    |l| {
-                        if l.text.len() > max_line_bytes { "" } else { l.text.as_str() }
-                    },
-                )
-                .collect();
-            let added: Vec<&str> = lines
-                .get(ins_start..ins_end)
-                .unwrap_or_default()
-                .iter()
-                .map(
-                    |l| {
-                        if l.text.len() > max_line_bytes { "" } else { l.text.as_str() }
-                    },
-                )
-                .collect();
-            for (rem_off, add_off) in pair_block_lines(&removed, &added) {
-                highlight_pair(
-                    lines,
-                    del_start.saturating_add(rem_off),
-                    ins_start.saturating_add(add_off),
-                    mode,
-                    max_line_bytes,
-                    &mut scratch,
-                );
-            }
-        }
+        visit_block_pairs(
+            lines,
+            (del_start, del_end),
+            (ins_start, ins_end),
+            max_line_bytes,
+            |lines, del_idx, ins_idx| {
+                highlight_pair(lines, del_idx, ins_idx, mode, max_line_bytes, &mut scratch);
+            },
+        );
 
         if del_start == ins_end {
             idx += 1;
@@ -316,9 +469,11 @@ fn tokenize_words_into(line: &str, spans: &mut Vec<ByteSpan>) {
 fn push_coalesced(spans: &mut Vec<ByteSpan>, span: ByteSpan) {
     if !span.is_empty() {
         if let Some(last) = spans.last_mut()
-            && last.end == span.start
+            && span.start <= last.end
+            && span.end >= last.start
         {
-            last.end = span.end;
+            last.start = last.start.min(span.start);
+            last.end = last.end.max(span.end);
         } else {
             spans.push(span);
         }

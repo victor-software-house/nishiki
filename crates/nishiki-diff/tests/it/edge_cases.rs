@@ -66,11 +66,16 @@ fn eof_missing_newline_is_diffed_and_emits_marker() {
     let parsed = parse_unified_diff(&unified).expect("unified diff with no-newline marker parses");
     assert_eq!(parsed.len(), 1, "one file patch parsed");
     assert!(
-        parsed[0].hunks[0].lines[0].missing_newline,
-        "deleted line keeps missing_newline flag"
+        parsed[0].hunks[0].lines[0].old_missing_newline,
+        "deleted line keeps old_missing_newline flag"
     );
     assert!(
-        !parsed[0].hunks[0].lines[1].missing_newline,
+        !parsed[0].hunks[0].lines[0].new_missing_newline,
+        "deleted line clears new_missing_newline flag"
+    );
+    assert!(
+        !parsed[0].hunks[0].lines[1].old_missing_newline
+            && !parsed[0].hunks[0].lines[1].new_missing_newline,
         "inserted line has trailing newline"
     );
 }

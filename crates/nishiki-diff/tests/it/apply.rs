@@ -4,8 +4,8 @@
 use indoc::indoc;
 use nishiki_diff::{
     DiffLine, DiffOptions, EditOp, Hunk, PatchApplyError, WhitespaceMode, apply_hunks,
-    apply_selected_hunks, diff_hunks, parse_unified_diff, reject_hunks, reverse_hunks,
-    to_unified_string,
+    apply_selected_hunks, diff_hunk_ranges, diff_hunks, parse_unified_diff, reject_hunks,
+    reverse_hunks, to_unified_string,
 };
 use rstest::rstest;
 
@@ -377,7 +377,8 @@ fn apply_reports_line_mismatch_invalid_index_and_out_of_range() {
             new_line: None,
             text: "ghost".to_owned(),
             old_text: None,
-            missing_newline: false,
+            old_missing_newline: false,
+            new_missing_newline: false,
             highlights: Vec::new(),
         }],
     };
@@ -424,8 +425,148 @@ fn apply_ignore_trailing_equal_eof_roundtrip() {
     "};
     let options = DiffOptions::new().with_whitespace(WhitespaceMode::IgnoreTrailing);
     let hunks = diff_hunks(old, new, &options);
-    assert!(
-        apply_hunks(old, &hunks).is_ok(),
-        "applying a whitespace-normalized hunk to its own source must succeed"
+    assert_eq!(
+        apply_hunks(old, &hunks),
+        Ok(new.to_owned()),
+        "applying a whitespace-normalized hunk to its own source must reconstruct new"
     );
+    let reversed = reverse_hunks(&hunks);
+    assert_eq!(
+        apply_hunks(new, &reversed),
+        Ok(old.to_owned()),
+        "reversing a whitespace-normalized hunk must restore old EOF newline state"
+    );
+}
+
+#[rstest]
+#[case::old_has_nl_new_missing("foo\n", "foo")]
+#[case::old_missing_new_has_nl("foo", "foo\n")]
+#[case::both_missing("foo", "foo")]
+#[case::both_present("foo\n", "foo\n")]
+#[case::multiline_old_has_nl_new_missing(
+    indoc! {"
+        alpha
+        foo
+    "},
+    indoc! {"
+        alpha
+        foo
+    "}
+    .trim_end_matches('\n')
+)]
+#[case::multiline_old_missing_new_has_nl(
+    indoc! {"
+        alpha
+        foo
+    "}
+    .trim_end_matches('\n'),
+    indoc! {"
+        alpha
+        foo
+    "}
+)]
+#[case::distant_edit_and_eof_drop(
+    indoc! {"
+        a
+        b
+        c
+        d
+        e
+        foo
+    "},
+    indoc! {"
+        A
+        b
+        c
+        d
+        e
+        foo
+    "}
+    .trim_end_matches('\n')
+)]
+#[case::distant_edit_and_eof_add(
+    indoc! {"
+        a
+        b
+        c
+        d
+        e
+        foo
+    "}
+    .trim_end_matches('\n'),
+    indoc! {"
+        A
+        b
+        c
+        d
+        e
+        foo
+    "}
+)]
+#[case::ws_change_and_eof_drop("foo  \n", "foo")]
+#[case::ws_change_and_eof_add("foo  ", "foo\n")]
+fn eof_newline_state_round_trips_across_whitespace_modes(
+    #[values(
+        WhitespaceMode::Exact,
+        WhitespaceMode::IgnoreTrailing,
+        WhitespaceMode::IgnoreAll
+    )]
+    whitespace: WhitespaceMode,
+    #[values(0, 1, 3)] context_lines: usize,
+    #[case] old: &str,
+    #[case] new: &str,
+) {
+    let options = DiffOptions::new()
+        .with_whitespace(whitespace)
+        .with_context_lines(context_lines);
+    let hunks = diff_hunks(old, new, &options);
+
+    let expected_ranges: Vec<_> = hunks
+        .iter()
+        .map(|h| (h.old_start, h.old_count, h.new_start, h.new_count))
+        .collect();
+    let actual_ranges: Vec<_> = diff_hunk_ranges(old, new, &options)
+        .into_iter()
+        .map(|r| (r.old_start, r.old_count, r.new_start, r.new_count))
+        .collect();
+    assert_eq!(
+        actual_ranges, expected_ranges,
+        "hunk ranges mismatch ({whitespace:?}, ctx={context_lines})"
+    );
+
+    let applied = apply_hunks(old, &hunks).expect("apply_hunks must succeed");
+    if whitespace == WhitespaceMode::Exact || old.trim_end() == new.trim_end() {
+        assert_eq!(
+            applied, new,
+            "forward apply EOF mismatch ({whitespace:?}, ctx={context_lines})"
+        );
+    } else {
+        assert_eq!(
+            applied.ends_with('\n'),
+            new.ends_with('\n'),
+            "forward apply trailing newline mismatch ({whitespace:?}, ctx={context_lines})"
+        );
+    }
+
+    let reversed = reverse_hunks(&hunks);
+    let restored = apply_hunks(&applied, &reversed).expect("reverse apply must succeed");
+    assert_eq!(
+        restored, old,
+        "reverse apply EOF mismatch ({whitespace:?}, ctx={context_lines})"
+    );
+    assert_eq!(
+        reverse_hunks(&reversed),
+        hunks,
+        "double reverse mismatch ({whitespace:?}, ctx={context_lines})"
+    );
+
+    if !hunks.is_empty() {
+        let unified = to_unified_string(&hunks, "a/f.txt", "b/f.txt");
+        let parsed = parse_unified_diff(&unified).expect("formatted unified diff must parse");
+        assert_eq!(
+            apply_hunks(old, &parsed[0].hunks),
+            Ok(applied),
+            "parsed unified diff mismatch ({whitespace:?}, ctx={context_lines})"
+        );
+    }
 }

@@ -55,6 +55,7 @@ pub use hunk::{
     ByteSpan, DiffLine, DiffResult, DiffStats, EditOp, Hunk, HunkRange, MovedBlock, SplitRow,
     build_hunks, build_split_rows, to_unified_string,
 };
+pub use intraline::{apply_intraline_with_tokens, compute_intraline_with_tokens};
 pub use merge3::{
     ConflictStyle, MergeOptions, MergeOptionsBuilder, MergeRegion, MergeResult, merge3,
 };
@@ -141,7 +142,8 @@ pub fn diff_lines(old: &str, new: &str, options: &DiffOptions) -> DiffResult {
             options.max_intraline_line_bytes,
         );
     }
-    let hunks = if has_changes {
+    let has_eof_change = old_eof != new_eof && (!old_lines.is_empty() || !new_lines.is_empty());
+    let hunks = if has_changes || has_eof_change {
         build_hunks_from_edits(&edits, &lines, options.context_lines)
     } else {
         Vec::new()
@@ -172,9 +174,27 @@ pub fn diff_hunk_ranges(old: &str, new: &str, options: &DiffOptions) -> Vec<Hunk
     let old_eof = TrailingNewline::from_text(old);
     let new_eof = TrailingNewline::from_text(new);
     let Some(edits) = compute_edit_script(&old_lines, &new_lines, old_eof, new_eof, options) else {
+        if old_eof != new_eof && !old_lines.is_empty() {
+            let len = old_lines.len();
+            let start = len.saturating_sub(1).saturating_sub(options.context_lines);
+            let count = len.saturating_sub(start);
+            return alloc::vec![HunkRange {
+                old_start: start.saturating_add(1),
+                old_count: count,
+                new_start: start.saturating_add(1),
+                new_count: count,
+            }];
+        }
         return Vec::new();
     };
-    build_hunk_ranges_from_edits(&edits, options.context_lines)
+    build_hunk_ranges_from_edits(
+        &edits,
+        old_lines.len(),
+        new_lines.len(),
+        old_eof,
+        new_eof,
+        options.context_lines,
+    )
 }
 
 /// Computes a normalized, optionally slid line edit script between `old_lines`
@@ -408,17 +428,16 @@ fn materialize_lines(
                 old_idx += 1;
                 new_idx += 1;
                 stats.unchanged += 1;
-                let missing_newline = old_missing_eof
-                    && new_missing_eof
-                    && old_idx == old_lines.len()
-                    && new_idx == new_lines.len();
+                let old_missing_newline = old_missing_eof && old_idx == old_lines.len();
+                let new_missing_newline = new_missing_eof && new_idx == new_lines.len();
                 lines.push(DiffLine {
                     op,
                     old_line: Some(old_idx),
                     new_line: Some(new_idx),
                     text: text.to_owned(),
                     old_text,
-                    missing_newline,
+                    old_missing_newline,
+                    new_missing_newline,
                     highlights: Vec::new(),
                 });
             }
@@ -426,14 +445,15 @@ fn materialize_lines(
                 let text = old_lines.get(old_idx).copied().unwrap_or_default();
                 old_idx += 1;
                 stats.deletions += 1;
-                let missing_newline = old_missing_eof && old_idx == old_lines.len();
+                let old_missing_newline = old_missing_eof && old_idx == old_lines.len();
                 lines.push(DiffLine {
                     op,
                     old_line: Some(old_idx),
                     new_line: None,
                     text: text.to_owned(),
                     old_text: None,
-                    missing_newline,
+                    old_missing_newline,
+                    new_missing_newline: false,
                     highlights: Vec::new(),
                 });
             }
@@ -441,14 +461,15 @@ fn materialize_lines(
                 let text = new_lines.get(new_idx).copied().unwrap_or_default();
                 new_idx += 1;
                 stats.additions += 1;
-                let missing_newline = new_missing_eof && new_idx == new_lines.len();
+                let new_missing_newline = new_missing_eof && new_idx == new_lines.len();
                 lines.push(DiffLine {
                     op,
                     old_line: None,
                     new_line: Some(new_idx),
                     text: text.to_owned(),
                     old_text: None,
-                    missing_newline,
+                    old_missing_newline: false,
+                    new_missing_newline,
                     highlights: Vec::new(),
                 });
             }
