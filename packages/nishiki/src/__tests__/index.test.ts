@@ -84,8 +84,9 @@ describe("@victor-software-house/nishiki core API", () => {
     expect(getThemeInfo("nonexistent")).toBeUndefined();
     expect(() => normalizeThemeJson("   ")).toThrow();
 
-    expect(COMPILED_LANGUAGES.length).toBe(78);
+    expect(COMPILED_LANGUAGES.length).toBe(79);
     expect(isCompiledLanguage("Rust")).toBe(true);
+    expect(isCompiledLanguage("csv")).toBe(true);
     expect(isCompiledLanguage("cue")).toBe(true);
     expect(isCompiledLanguage("dotenv")).toBe(true);
     expect(isCompiledLanguage("env")).toBe(true);

@@ -35,6 +35,7 @@ The [oracle-coverage design](../../openspec/changes/archive/2026-11-10-oracle-co
 | C++ | `cpp-macro` | 593 of 611 | 97.1% | 1532 of 1645 | 93.1% | 131 | 0 | yes |
 | C# | `csharp` | 544 of 547 | 99.5% | 515 of 525 | 98.1% | 13 | 0 | yes |
 | CSS | `css` | 219 of 222 | 98.6% | 181 of 184 | 98.4% | 6 | 0 | yes |
+| CSV | `csv` | 1 of 1 | 100.0% | 10 of 10 | 100.0% | 0 | 0 | yes |
 | CUE | `cue` | 121 of 121 | 100.0% | 90 of 90 | 100.0% | 0 | 0 | yes |
 | Dart | `dart` | 92 of 93 | 98.9% | 18 of 18 | 100.0% | 1 | 0 | yes |
 | diff | `diff` | 16 of 16 | 100.0% | 22 of 23 | 95.7% | 1 | 0 | yes |

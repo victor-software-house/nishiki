@@ -129,6 +129,7 @@ The crate bundles no grammar for this; the caller brings each one.
 | C++ | `Language::Cpp` | `lang-cpp` | `all` | `cpp`, `c++` |
 | C# | `Language::CSharp` | `lang-csharp` | `all` | `csharp`, `c#`, `cs` |
 | CSS | `Language::Css` | `lang-css` | `all` | `css` |
+| CSV | `Language::Csv` | `lang-csv` | `all` | `csv` |
 | CUE | `Language::Cue` | `lang-cue` | `all` | `cue` |
 | Dart | `Language::Dart` | `lang-dart` | `all` | `dart` |
 | Diff | `Language::Diff` | `lang-diff` | `all` | `diff` |

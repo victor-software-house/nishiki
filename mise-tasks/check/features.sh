@@ -138,6 +138,7 @@ run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-cpp
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-csharp
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-css
+run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-csv
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-cue
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-dart
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-diff
