@@ -217,15 +217,18 @@ impl<'a> Lexer<'a> {
     // Bytes and boundaries.
 
     /// The byte at `i`, or 0 past the end.
+    #[inline]
     pub(crate) fn at(&self, i: usize) -> u8 {
         self.s.get(i).copied().unwrap_or(0)
     }
 
     /// The bytes from `i`, or none past the end.
+    #[inline]
     pub(crate) fn rest(&self, i: usize) -> &[u8] {
         self.s.get(i..).unwrap_or_default()
     }
 
+    #[inline]
     pub(crate) fn starts_with(&self, i: usize, prefix: &[u8]) -> bool {
         self.s.get(i..).is_some_and(|rest| rest.starts_with(prefix))
     }

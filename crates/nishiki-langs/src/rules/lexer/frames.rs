@@ -41,7 +41,7 @@ pub(crate) enum TextFrame {
 }
 
 impl<G: Grammar> Lexer<'_, G> {
-    const EMPTY_FRAME: Frame<G> = Frame {
+    pub(super) const EMPTY_FRAME: Frame<G> = Frame {
         rule: G::ROOT,
         enter: None,
         anchor: None,
@@ -60,8 +60,8 @@ impl<G: Grammar> Lexer<'_, G> {
     }
 
     #[inline]
-    pub(super) fn top(&self) -> Frame<G> {
-        self.frames.last().copied().unwrap_or(Self::EMPTY_FRAME)
+    pub(super) fn top(&self) -> &Frame<G> {
+        self.frames.last().unwrap_or(&self.scratch.empty_frame)
     }
 
     /// The innermost rule.

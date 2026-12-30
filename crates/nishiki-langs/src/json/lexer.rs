@@ -211,6 +211,7 @@ impl<'a, H: Mode<'a>> Lexer<'a, H> {
     // Bytes.
 
     /// The byte at `i`, or 0 past the end.
+    #[inline]
     fn at(&self, i: usize) -> u8 {
         self.s.get(i).copied().unwrap_or(0)
     }
@@ -273,10 +274,11 @@ impl<'a, H: Mode<'a>> Lexer<'a, H> {
     fn quoted(&mut self, p: usize, rule: Rule, open_leaf: S, close_leaf: S) -> usize {
         let open = usize::try_from(self.em.frame.depth.saturating_sub(1)).unwrap_or(usize::MAX);
         let body = p + 1;
+        let rest = self.s.get(body..).unwrap_or_default();
         let fast = (!self.em.limits.depth_reached(open))
-            .then(|| memchr2(b'"', b'\\', self.s.get(body..).unwrap_or_default()))
+            .then(|| memchr2(b'"', b'\\', rest))
             .flatten()
-            .filter(|&offset| self.at(body + offset) == b'"')
+            .filter(|&offset| rest.get(offset) == Some(&b'"'))
             .and_then(|offset| {
                 let mut inner = Some(self.em.frame.stack);
                 for &scope in rule.scopes() {
@@ -326,16 +328,15 @@ impl<'a, H: Mode<'a>> Lexer<'a, H> {
 
     fn skip_space(&self, mut p: usize) -> usize {
         let from = p;
-        loop {
-            let rest = self.s.get(p..).unwrap_or_default();
-            let ascii = rest
-                .iter()
-                .take_while(|&&b| b < 0x80 && is_ascii_space(b))
-                .count();
-            p += ascii;
-            let Some(&b) = rest.get(ascii) else {
-                break;
-            };
+        let Some(mut rest) = self.s.get(p..) else {
+            return p;
+        };
+        while let Some((&b, tail)) = rest.split_first() {
+            if is_ascii_space(b) {
+                rest = tail;
+                p += 1;
+                continue;
+            }
             if b < 0x80 {
                 break;
             }
@@ -344,6 +345,7 @@ impl<'a, H: Mode<'a>> Lexer<'a, H> {
                 break;
             }
             p += width;
+            rest = self.s.get(p..).unwrap_or_default();
         }
         self.steps.spend(p - from);
         p
