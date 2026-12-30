@@ -31,7 +31,7 @@ ansi = ["dep:bok"]
 
 [dependencies]
 bok = { workspace = true, optional = true }
-memchr = { workspace = true }
+memchr = { workspace = true, features = ["std"] }
 nishiki-core = { workspace = true }
 
 [dev-dependencies]

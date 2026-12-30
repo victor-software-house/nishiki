@@ -37,8 +37,8 @@ _test-counts = []
 
 [dependencies]
 bok = { workspace = true }
-memchr = { workspace = true }
-serde = { workspace = true, features = ["derive"], optional = true }
+memchr = { workspace = true, features = ["std"] }
+serde = { workspace = true, features = ["derive", "std"], optional = true }
 serde_json = { workspace = true, optional = true }
 
 [dev-dependencies]

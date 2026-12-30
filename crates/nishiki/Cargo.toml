@@ -354,7 +354,7 @@ nishiki-themes = { workspace = true, optional = true }
 indoc = { workspace = true }
 nishiki-alloc-count = { workspace = true }
 rstest = { workspace = true }
-serde = { workspace = true }
+serde = { workspace = true, features = ["std"] }
 serde_json = { workspace = true }
 
 [lints]

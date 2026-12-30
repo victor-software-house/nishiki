@@ -1,6 +1,8 @@
 //! Public diff output types, hunk grouping, split rows, and unified formatting.
 
-use std::fmt::Write as _;
+#[cfg(not(feature = "std"))]
+use alloc::{string::String, vec::Vec};
+use core::fmt::Write as _;
 
 #[cfg(feature = "serde")]
 use serde::{Deserialize, Serialize};

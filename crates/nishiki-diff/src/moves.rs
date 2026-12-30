@@ -1,6 +1,9 @@
 //! Opt-in exact block-move detector across deleted and inserted line runs.
 
-use std::collections::HashMap;
+use alloc::collections::BTreeMap;
+#[cfg(not(feature = "std"))]
+use alloc::vec::Vec;
+use core::iter;
 
 use crate::{
     hunk::{EditOp, MovedBlock},
@@ -49,12 +52,12 @@ pub(crate) fn detect_moved_blocks(
         return Vec::new();
     }
 
-    let mut ins_by_hash: HashMap<u64, Vec<usize>> = HashMap::with_capacity(inserted_runs.len());
+    let mut ins_by_hash: BTreeMap<u64, Vec<usize>> = BTreeMap::new();
     for (idx, run) in inserted_runs.iter().enumerate() {
         ins_by_hash.entry(run.fingerprint).or_default().push(idx);
     }
 
-    let mut matched_ins = vec![false; inserted_runs.len()];
+    let mut matched_ins: Vec<bool> = iter::repeat_n(false, inserted_runs.len()).collect();
     let mut moves = Vec::new();
 
     for del in &deleted_runs {

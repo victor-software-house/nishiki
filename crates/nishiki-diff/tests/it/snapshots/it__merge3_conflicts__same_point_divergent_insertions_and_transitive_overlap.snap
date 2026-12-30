@@ -1,0 +1,23 @@
+---
+source: crates/nishiki-diff/tests/it/merge3_conflicts.rs
+expression: result.render(&options)
+---
+<<<<<<< ours
+1_a
+2_a
+3
+4_a
+5_a
+||||||| base
+1
+2
+3
+4
+5
+=======
+1
+2_b
+3_b
+4_b
+5
+>>>>>>> theirs

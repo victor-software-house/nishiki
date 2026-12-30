@@ -1,5 +1,8 @@
 //! Word-level and char-level intraline diff highlighting.
 
+#[cfg(not(feature = "std"))]
+use alloc::vec::Vec;
+
 use crate::{
     hunk::{ByteSpan, DiffLine, EditOp},
     intern::LineInterner,

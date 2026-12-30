@@ -882,9 +882,9 @@ json = []
 serde = ["dep:serde", "nishiki-core/serde"]
 
 [dependencies]
-memchr = { workspace = true }
+memchr = { workspace = true, features = ["std"] }
 nishiki-core = { workspace = true }
-serde = { workspace = true, optional = true }
+serde = { workspace = true, features = ["std"], optional = true }
 
 [dev-dependencies]
 indoc = { workspace = true }

@@ -24,12 +24,16 @@
 //! );
 //! ```
 
+#![cfg_attr(not(feature = "std"), no_std)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
+
+extern crate alloc;
 
 mod histogram;
 mod hunk;
 mod intern;
 mod intraline;
+mod merge3;
 mod moves;
 mod myers;
 mod options;
@@ -37,9 +41,15 @@ mod patch;
 mod patience;
 mod slider;
 
+#[cfg(not(feature = "std"))]
+use alloc::{borrow::ToOwned, vec::Vec};
+
 pub use hunk::{
     ByteSpan, DiffLine, DiffResult, DiffStats, EditOp, Hunk, HunkRange, MovedBlock, SplitRow,
     build_hunks, build_split_rows, to_unified_string,
+};
+pub use merge3::{
+    ConflictStyle, MergeOptions, MergeOptionsBuilder, MergeRegion, MergeResult, merge3,
 };
 pub use options::{
     DiffAlgorithm, DiffOptions, DiffOptionsBuilder, HunkSlider, IntralineMode, MoveDetection,
@@ -88,19 +98,9 @@ pub fn diff_lines(old: &str, new: &str, options: &DiffOptions) -> DiffResult {
 
     let has_changes = !old_mid.is_empty() || !new_mid.is_empty();
     if has_changes {
-        normalize_edit_runs(&mut edits);
-        if options.slider == HunkSlider::Enabled
-            && slide_edits(
-                &mut edits,
-                &old_lines,
-                &new_lines,
-                old_eof,
-                new_eof,
-                options.whitespace,
-            )
-        {
-            normalize_edit_runs(&mut edits);
-        }
+        finalize_edits(
+            &mut edits, &old_lines, &new_lines, old_eof, new_eof, options,
+        );
     }
 
     let moves = detect_moved_blocks(
@@ -162,9 +162,25 @@ pub fn diff_hunk_ranges(old: &str, new: &str, options: &DiffOptions) -> Vec<Hunk
     let new_lines = split_lines(new);
     let old_eof = TrailingNewline::from_text(old);
     let new_eof = TrailingNewline::from_text(new);
+    let Some(edits) = compute_edit_script(&old_lines, &new_lines, old_eof, new_eof, options) else {
+        return Vec::new();
+    };
+    build_hunk_ranges_from_edits(&edits, options.context_lines)
+}
 
+/// Computes a normalized, optionally slid line edit script between `old_lines`
+/// and `new_lines`.
+///
+/// Returns `None` when both inputs are identical under `options.whitespace`.
+pub(crate) fn compute_edit_script(
+    old_lines: &[&str],
+    new_lines: &[&str],
+    old_eof: TrailingNewline,
+    new_eof: TrailingNewline,
+    options: &DiffOptions,
+) -> Option<Vec<EditOp>> {
     let (prefix, suffix) =
-        common_line_affixes(&old_lines, &new_lines, old_eof, new_eof, options.whitespace);
+        common_line_affixes(old_lines, new_lines, old_eof, new_eof, options.whitespace);
 
     let old_mid_end = old_lines.len().saturating_sub(suffix);
     let new_mid_end = new_lines.len().saturating_sub(suffix);
@@ -172,7 +188,7 @@ pub fn diff_hunk_ranges(old: &str, new: &str, options: &DiffOptions) -> Vec<Hunk
     let new_mid = new_lines.get(prefix..new_mid_end).unwrap_or_default();
 
     if old_mid.is_empty() && new_mid.is_empty() {
-        return Vec::new();
+        return None;
     }
 
     let mut edits = Vec::with_capacity(old_lines.len().saturating_add(new_mid.len()));
@@ -182,21 +198,31 @@ pub fn diff_hunk_ranges(old: &str, new: &str, options: &DiffOptions) -> Vec<Hunk
     );
     push_repeated(&mut edits, EditOp::Equal, suffix);
 
-    normalize_edit_runs(&mut edits);
+    finalize_edits(&mut edits, old_lines, new_lines, old_eof, new_eof, options);
+    Some(edits)
+}
+
+fn finalize_edits(
+    edits: &mut [EditOp],
+    old_lines: &[&str],
+    new_lines: &[&str],
+    old_eof: TrailingNewline,
+    new_eof: TrailingNewline,
+    options: &DiffOptions,
+) {
+    normalize_edit_runs(edits);
     if options.slider == HunkSlider::Enabled
         && slide_edits(
-            &mut edits,
-            &old_lines,
-            &new_lines,
+            edits,
+            old_lines,
+            new_lines,
             old_eof,
             new_eof,
             options.whitespace,
         )
     {
-        normalize_edit_runs(&mut edits);
+        normalize_edit_runs(edits);
     }
-
-    build_hunk_ranges_from_edits(&edits, options.context_lines)
 }
 
 fn compute_middle_edits(

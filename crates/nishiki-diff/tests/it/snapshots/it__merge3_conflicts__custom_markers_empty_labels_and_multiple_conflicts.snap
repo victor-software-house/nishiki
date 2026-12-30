@@ -1,0 +1,15 @@
+---
+source: crates/nishiki-diff/tests/it/merge3_conflicts.rs
+expression: result.render(&options)
+---
+<<<<
+top_a
+====
+top_b
+>>>>
+mid
+<<<<
+bot_a
+====
+bot_b
+>>>>

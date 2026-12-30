@@ -1,0 +1,15 @@
+---
+source: crates/nishiki-diff/tests/it/merge3_conflicts.rs
+expression: result.render(&options)
+---
+keep_top
+ours_a
+<<<<<<< ours
+ours_b
+||||||| base
+a
+b
+=======
+theirs_b
+>>>>>>> theirs
+keep_bottom

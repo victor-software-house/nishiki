@@ -1,6 +1,8 @@
 //! Integration tests for `nishiki-diff`.
 
 mod edge_cases;
+mod merge3;
+mod merge3_conflicts;
 mod patch;
 
 use indoc::indoc;

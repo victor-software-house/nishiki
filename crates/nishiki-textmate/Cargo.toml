@@ -30,14 +30,14 @@ codegen = ["dep:proc-macro2", "dep:quote"]
 format = ["codegen", "dep:prettyplease", "dep:syn"]
 
 [dependencies]
-memchr = { workspace = true }
+memchr = { workspace = true, features = ["std"] }
 nishiki-core = { workspace = true }
 prettyplease = { workspace = true, optional = true }
 proc-macro2 = { workspace = true, optional = true }
 quote = { workspace = true, optional = true }
 regex-automata = { workspace = true }
 regex-syntax = { workspace = true }
-serde = { workspace = true }
+serde = { workspace = true, features = ["std"] }
 serde_json = { workspace = true }
 syn = { workspace = true, optional = true }
 

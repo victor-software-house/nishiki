@@ -1,6 +1,8 @@
 //! Linear-space Myers `O(ND)` divide-and-conquer diff on interned `u32` IDs.
 
-use std::iter;
+#[cfg(not(feature = "std"))]
+use alloc::vec::Vec;
+use core::iter;
 
 use crate::hunk::EditOp;
 
@@ -30,7 +32,7 @@ pub(crate) fn diff_myers(
         return;
     }
 
-    let mut presence = vec![0_u8; num_tokens];
+    let mut presence: Vec<u8> = iter::repeat_n(0_u8, num_tokens).collect();
     for &id in old_ids {
         if let Some(slot) = presence.get_mut(token_idx(id)) {
             *slot |= 1;
