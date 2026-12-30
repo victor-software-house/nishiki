@@ -1,8 +1,9 @@
 //! Line and intraline diff engine and unified patch parser for nishiki.
 //!
-//! `nishiki-diff` computes line diffs with Histogram, Patience, and Myers.
-//! It slides hunk bounds using indent cues and marks word or char edits.
-//! It also finds exact moved blocks and parses unified and `git diff` patches.
+//! `nishiki-diff` computes line differences with Histogram, Patience, Myers,
+//! and Wu. It supports anchored line pinning, indent-aware hunk sliding,
+//! bit-parallel intraline word or char highlights, exact moved blocks, and
+//! unified/`git diff` patch parsing.
 //!
 //! # Quick start
 //!
@@ -29,6 +30,8 @@
 
 extern crate alloc;
 
+mod anchored;
+mod bitparallel;
 mod histogram;
 mod hunk;
 mod intern;
@@ -40,6 +43,7 @@ mod options;
 mod patch;
 mod patience;
 mod slider;
+mod wu;
 
 #[cfg(not(feature = "std"))]
 use alloc::{borrow::ToOwned, vec::Vec};
@@ -58,13 +62,12 @@ pub use options::{
 pub use patch::{FilePatch, ParsePatchError, PatchHeader, parse_unified_diff};
 
 use crate::{
-    histogram::diff_histogram,
+    anchored::{diff_anchored, dispatch_algorithm},
     hunk::{build_hunk_ranges_from_edits, build_hunks_from_edits},
     intern::{LineInterner, TrailingNewline, split_lines},
     intraline::apply_intraline_highlights,
     moves::{SideLines, detect_moved_blocks},
-    myers::{diff_myers, push_repeated},
-    patience::diff_patience,
+    myers::push_repeated,
     slider::slide_edits,
 };
 
@@ -76,7 +79,9 @@ pub fn diff_lines(old: &str, new: &str, options: &DiffOptions) -> DiffResult {
     let old_eof = TrailingNewline::from_text(old);
     let new_eof = TrailingNewline::from_text(new);
 
-    let (prefix, suffix) = if matches!(options.move_detection, MoveDetection::Off) {
+    let (prefix, suffix) = if matches!(options.move_detection, MoveDetection::Off)
+        && options.anchored_lines.is_empty()
+    {
         common_line_affixes(&old_lines, &new_lines, old_eof, new_eof, options.whitespace)
     } else {
         (0, 0)
@@ -179,8 +184,11 @@ pub(crate) fn compute_edit_script(
     new_eof: TrailingNewline,
     options: &DiffOptions,
 ) -> Option<Vec<EditOp>> {
-    let (prefix, suffix) =
-        common_line_affixes(old_lines, new_lines, old_eof, new_eof, options.whitespace);
+    let (prefix, suffix) = if options.anchored_lines.is_empty() {
+        common_line_affixes(old_lines, new_lines, old_eof, new_eof, options.whitespace)
+    } else {
+        (0, 0)
+    };
 
     let old_mid_end = old_lines.len().saturating_sub(suffix);
     let new_mid_end = new_lines.len().saturating_sub(suffix);
@@ -255,34 +263,25 @@ fn compute_middle_edits(
     let new_ids = interner.intern_all(new_mid, new_mid_eof);
     let num_tokens = interner.num_tokens();
 
-    match options.algorithm {
-        DiffAlgorithm::Histogram => {
-            diff_histogram(
-                &old_ids,
-                &new_ids,
-                num_tokens,
-                options.max_edit_distance,
-                edits,
-            );
-        }
-        DiffAlgorithm::Patience => {
-            diff_patience(
-                &old_ids,
-                &new_ids,
-                num_tokens,
-                options.max_edit_distance,
-                edits,
-            );
-        }
-        DiffAlgorithm::Myers => {
-            diff_myers(
-                &old_ids,
-                &new_ids,
-                num_tokens,
-                options.max_edit_distance,
-                edits,
-            );
-        }
+    if options.anchored_lines.is_empty() {
+        dispatch_algorithm(
+            &old_ids,
+            &new_ids,
+            num_tokens,
+            options.algorithm,
+            options.max_edit_distance,
+            edits,
+        );
+    } else {
+        diff_anchored(
+            &old_ids,
+            &new_ids,
+            &interner,
+            &options.anchored_lines,
+            options.algorithm,
+            options.max_edit_distance,
+            edits,
+        );
     }
     (old_ids, new_ids)
 }

@@ -4,6 +4,7 @@
 use alloc::vec::Vec;
 
 use crate::{
+    bitparallel::bitparallel_lcs,
     hunk::{ByteSpan, DiffLine, EditOp},
     intern::LineInterner,
     myers::{MyersScratch, diff_myers_with_scratch},
@@ -69,13 +70,15 @@ fn compute_intraline_spans(
     }
 
     scratch.ops.clear();
-    diff_myers_with_scratch(
-        &scratch.old_ids,
-        &scratch.new_ids,
-        INTRALINE_MAX_EDIT_DISTANCE,
-        &mut scratch.myers,
-        &mut scratch.ops,
-    );
+    if !bitparallel_lcs(&scratch.old_ids, &scratch.new_ids, &mut scratch.ops) {
+        diff_myers_with_scratch(
+            &scratch.old_ids,
+            &scratch.new_ids,
+            INTRALINE_MAX_EDIT_DISTANCE,
+            &mut scratch.myers,
+            &mut scratch.ops,
+        );
+    }
 
     collect_changed_spans(&scratch.ops, old_mid, new_mid)
 }

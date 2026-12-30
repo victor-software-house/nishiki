@@ -1,5 +1,8 @@
 //! Configuration types and builder for [`diff_lines`](crate::diff_lines).
 
+#[cfg(not(feature = "std"))]
+use alloc::{string::String, vec::Vec};
+
 #[cfg(feature = "serde")]
 use serde::{Deserialize, Serialize};
 
@@ -17,6 +20,8 @@ pub enum DiffAlgorithm {
     Patience,
     /// Linear-space Myers `O(ND)` divide-and-conquer shortest edit script.
     Myers,
+    /// Wu, Manber, Myers, and Miller (1990) `O(NP)` shortest edit script.
+    Wu,
 }
 
 /// Granularity of intraline change highlights on paired delete/insert lines.
@@ -80,12 +85,9 @@ pub enum HunkSlider {
 ///
 /// Construct with [`DiffOptions::new`], [`DiffOptions::builder`], or consuming
 /// `with_*` methods.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, bok::Builder, bok::With)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash, bok::Builder, bok::With)]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-#[bok(
-    builder(const, default, overwritable, exact, no_setter_prefix),
-    with(const, exact)
-)]
+#[bok(builder(default, overwritable, exact, no_setter_prefix), with(exact))]
 #[non_exhaustive]
 pub struct DiffOptions {
     /// Line-level diff algorithm (default [`DiffAlgorithm::Histogram`]).
@@ -115,6 +117,11 @@ pub struct DiffOptions {
     /// [`HunkSlider::Enabled`]).
     #[bok(default = HunkSlider::Enabled)]
     pub slider: HunkSlider,
+    /// Optional anchor lines pinned when uniquely present in both inputs
+    /// (`git diff --anchored=<text>` semantics; default empty).
+    #[bok(default = Vec::new())]
+    #[cfg_attr(feature = "serde", serde(default))]
+    pub anchored_lines: Vec<String>,
 }
 
 impl DiffOptions {
@@ -133,6 +140,7 @@ impl DiffOptions {
             max_edit_distance: 16_384,
             max_intraline_line_bytes: 2_048,
             slider: HunkSlider::Enabled,
+            anchored_lines: Vec::new(),
         }
     }
 }

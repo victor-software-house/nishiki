@@ -1,6 +1,6 @@
 //! Line diff benchmarks for `nishiki-diff`.
 //!
-//! Measures Histogram, Patience, and Myers line differences alongside
+//! Measures Histogram, Patience, Myers, and Wu line differences alongside
 //! `nishiki-diff` intraline word highlights and exact moved-block detection
 //! across three realistic code diff sizes:
 //! - `small_100`: ~100-line Rust module with a small patch.
@@ -166,7 +166,7 @@ fn large_scattered_case() -> DiffCase {
     }
 }
 
-fn nishiki_range_configs() -> [(&'static str, DiffOptions); 3] {
+fn nishiki_range_configs() -> [(&'static str, DiffOptions); 4] {
     [
         (
             "nishiki_histogram_ranges",
@@ -186,10 +186,16 @@ fn nishiki_range_configs() -> [(&'static str, DiffOptions); 3] {
                 .with_algorithm(DiffAlgorithm::Myers)
                 .with_intraline(IntralineMode::Off),
         ),
+        (
+            "nishiki_wu_ranges",
+            DiffOptions::new()
+                .with_algorithm(DiffAlgorithm::Wu)
+                .with_intraline(IntralineMode::Off),
+        ),
     ]
 }
 
-fn nishiki_full_configs() -> [(&'static str, DiffOptions); 6] {
+fn nishiki_full_configs() -> [(&'static str, DiffOptions); 7] {
     [
         (
             "nishiki_histogram",
@@ -207,6 +213,12 @@ fn nishiki_full_configs() -> [(&'static str, DiffOptions); 6] {
             "nishiki_myers",
             DiffOptions::new()
                 .with_algorithm(DiffAlgorithm::Myers)
+                .with_intraline(IntralineMode::Off),
+        ),
+        (
+            "nishiki_wu",
+            DiffOptions::new()
+                .with_algorithm(DiffAlgorithm::Wu)
                 .with_intraline(IntralineMode::Off),
         ),
         (
