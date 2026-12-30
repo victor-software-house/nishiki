@@ -284,8 +284,9 @@ impl Detector {
         shell::detect(command)
     }
 
-    /// Classifies `text` by content using the single-pass `<= 4 KiB` quantized
-    /// `int8` classifier with leading comment-header skipping.
+    /// Classifies `text` by content using leading document prefixes (`<?xml`,
+    /// `<?php`) and the single-pass `<= 4 KiB` quantized `int8` classifier with
+    /// leading comment-header skipping.
     #[expect(
         clippy::unused_self,
         reason = "method receiver keeps Detector extensible without breaking callers"

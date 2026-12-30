@@ -3,7 +3,7 @@ use rstest::rstest;
 
 use crate::{
     DetectionSource, Detector,
-    content::skip_leading_comments,
+    content::{detect_prefix, skip_leading_comments},
     filename::{self, COMPOUND_EXTENSIONS, CURATED_EXTENSIONS, EXACT_FILENAMES},
     lookup::{EXTRA_ALIASES, canonical_id},
     shebang::INTERPRETERS,
@@ -609,4 +609,133 @@ fn untagged_fence_tracker_stays_pending_on_comments_and_locks_once() {
         --bg: #fff;
         color: var(--bg);"};
     assert_eq!(skip_leading_comments(css_prop), Some(css_prop));
+}
+
+#[rstest]
+#[case("ext/fast.pyx", "python", DetectionSource::Extension)]
+#[case("demo.gemspec", "ruby", DetectionSource::Extension)]
+#[case("Widget.podspec", "ruby", DetectionSource::Extension)]
+#[case("views/page.phtml", "php", DetectionSource::Extension)]
+#[case("notebooks/analysis.ipynb", "json", DetectionSource::Extension)]
+#[case("ui/MainWindow.xaml", "xml", DetectionSource::Extension)]
+#[case("transforms/report.xslt", "xml", DetectionSource::Extension)]
+#[case("feeds/blog.rss", "xml", DetectionSource::Extension)]
+#[case("public/index.shtml", "html", DetectionSource::Extension)]
+#[case("include/math.inl", "cpp", DetectionSource::Extension)]
+#[case("include/detail.ipp", "cpp", DetectionSource::Extension)]
+#[case("src/legacy.es6", "javascript", DetectionSource::Extension)]
+#[case("paper/main.ltx", "latex", DetectionSource::Extension)]
+#[case("docs/guide.mdown", "markdown", DetectionSource::Extension)]
+#[case(".envrc", "shellscript", DetectionSource::Filename)]
+#[case("repo/.envrc", "shellscript", DetectionSource::Filename)]
+fn detects_nsk_042_extensions_and_filenames(
+    #[case] path: &str,
+    #[case] expected_lang: &str,
+    #[case] expected_src: DetectionSource,
+) {
+    let detector = Detector::new();
+    let allocs = nishiki_alloc_count::measure(|| {
+        let hit = detector.detect_filename(path).expect(path);
+        assert_eq!(hit.language(), expected_lang, "path {path}");
+        assert_eq!(hit.source(), expected_src, "path {path}");
+        let from_detect = detector.detect(Some(path), "").expect(path);
+        assert_eq!(from_detect.language(), expected_lang, "detect {path}");
+        assert_eq!(from_detect.source(), expected_src, "detect {path}");
+    });
+    assert_eq!(allocs.allocations, 0);
+    assert_eq!(allocs.bytes, 0);
+}
+
+const XML_DOC: &str = indoc! {r#"
+    <?xml version="1.0" encoding="UTF-8"?>
+    <root/>"#};
+const PHP_SCRIPT: &str = indoc! {"
+    <?php
+    echo 'hello';"};
+const PHP_UPPER_LEADING_BLANK: &str = indoc! {"
+
+    <?PHP
+    $x = 1;"};
+const BLANK_LINES: &str = indoc! {"
+       
+    \t  "};
+const PROSE_MENTIONING_PREFIXES: &str = indoc! {"
+    This document explains how the highlighter processes streamed source code across lines.
+    It mentions <?xml and <?php only in the middle of ordinary English prose so neither
+    prefix should trigger document-header detection on the hot path."};
+
+#[rstest]
+#[case(XML_DOC, "xml")]
+#[case("<?xml", "xml")]
+#[case("\u{feff}<?xml version=\"1.0\"?>", "xml")]
+#[case("   \t<?xml version=\"1.0\"?>", "xml")]
+#[case(r#"<?XML version="1.0"?>"#, "xml")]
+#[case(r#"<?xml-stylesheet type="text/xsl" href="style.xsl"?>"#, "xml")]
+#[case(PHP_SCRIPT, "php")]
+#[case("<?php", "php")]
+#[case("<?php echo 1; ?>", "php")]
+#[case("\u{feff}<?php echo 1;", "php")]
+#[case(PHP_UPPER_LEADING_BLANK, "php")]
+fn detects_xml_and_php_content_prefixes(#[case] text: &str, #[case] expected: &str) {
+    use crate::{FenceDecision, FenceLockConfig, UntaggedFenceTracker};
+
+    let detector = Detector::new();
+    let allowed = [expected, "rust"];
+    let allocs = nishiki_alloc_count::measure(|| {
+        let hit = detector.detect_content(text).expect(text);
+        assert_eq!(hit.language(), expected, "content {text:?}");
+        assert_eq!(hit.source(), DetectionSource::Content);
+        assert!((hit.confidence() - 1.0).abs() < f32::EPSILON);
+        assert!((hit.margin() - 1.0).abs() < f32::EPSILON);
+
+        let from_detect = detector.detect(None, text).expect(text);
+        assert_eq!(from_detect.language(), expected, "detect {text:?}");
+        assert_eq!(from_detect.source(), DetectionSource::Content);
+
+        let from_unknown = detector
+            .detect(Some("README_WITHOUT_EXT"), text)
+            .expect(text);
+        assert_eq!(from_unknown.language(), expected, "unknown file {text:?}");
+
+        let scoped = detector.detect_content_in(text, &allowed).expect(text);
+        assert_eq!(scoped.language(), expected, "scoped {text:?}");
+
+        let mut tracker = UntaggedFenceTracker::new(FenceLockConfig::new());
+        let FenceDecision::Locked(locked) = tracker.observe(text, Some(&allowed)) else {
+            panic!("expected Locked({expected}) for {text:?}");
+        };
+        assert_eq!(locked.language(), expected, "fence {text:?}");
+    });
+    assert_eq!(allocs.allocations, 0);
+    assert_eq!(allocs.bytes, 0);
+}
+
+#[rstest]
+#[case("")]
+#[case(BLANK_LINES)]
+#[case(PROSE_MENTIONING_PREFIXES)]
+#[case("<?xmlfoo bar")]
+#[case("<?phpinfo()")]
+fn rejects_non_matching_content_prefixes(#[case] text: &str) {
+    let allocs = nishiki_alloc_count::measure(|| {
+        assert!(
+            detect_prefix(text).is_none(),
+            "expected no prefix match for {text:?}"
+        );
+    });
+    assert_eq!(allocs.allocations, 0);
+    assert_eq!(allocs.bytes, 0);
+}
+
+#[test]
+fn plain_prose_mentioning_xml_and_php_prefixes_is_not_misclassified() {
+    let detector = Detector::new();
+    let allocs = nishiki_alloc_count::measure(|| {
+        assert!(detector.detect_content(PROSE_MENTIONING_PREFIXES).is_none());
+        assert!(detector.detect(None, PROSE_MENTIONING_PREFIXES).is_none());
+        assert!(detector.detect_filename("envrc").is_none());
+        assert!(detector.detect_filename("notes.unknownext").is_none());
+    });
+    assert_eq!(allocs.allocations, 0);
+    assert_eq!(allocs.bytes, 0);
 }

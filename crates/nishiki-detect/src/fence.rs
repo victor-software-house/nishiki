@@ -6,7 +6,11 @@
 //! [`FenceDecision::Pending`] until confidence and margin pass
 //! [`FenceLockConfig`], then lock once.
 
-use crate::{Detection, Detector, content::skip_leading_comments, lookup::is_allowed};
+use crate::{
+    Detection, Detector,
+    content::{detect_prefix, skip_leading_comments},
+    lookup::is_allowed,
+};
 
 /// Lock-in thresholds for [`UntaggedFenceTracker`].
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -156,10 +160,12 @@ impl UntaggedFenceTracker {
         }
 
         let detector = Detector::new();
-        // Deterministic shebang or modeline locks immediately when allowed.
+        // Deterministic shebang, modeline, or document-prefix declaration
+        // locks immediately when allowed.
         let deterministic = detector
             .detect_shebang(fence_body)
             .or_else(|| detector.detect_modeline(fence_body))
+            .or_else(|| detect_prefix(fence_body))
             .filter(|hit| allowed.is_none_or(|list| is_allowed(hit.language, list)));
 
         // Comment-only prefixes or very short snippets stay pending.

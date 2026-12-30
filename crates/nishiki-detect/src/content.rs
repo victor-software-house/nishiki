@@ -9,7 +9,7 @@ mod features;
 
 use crate::{
     Detection, DetectionSource,
-    lookup::{canonical_id, scope_of},
+    lookup::{canonical_id, is_allowed, scope_of},
     model::{
         BIASES, FEATURE_HASHES, FEATURE_OFFSETS, LANGUAGES, NUM_LANGS, PLAINTEXT_IDX, WEIGHTS,
     },
@@ -19,18 +19,53 @@ use crate::{
 const BITSET_WORDS: usize = 128;
 const BITSET_MASK: usize = BITSET_WORDS * 64 - 1;
 
+/// Detects deterministic leading document-declaration prefixes (`<?xml` and
+/// `<?php`), skipping an optional leading UTF-8 BOM and leading whitespace.
+pub(crate) fn detect_prefix(text: &str) -> Option<Detection> {
+    let trimmed = text.strip_prefix('\u{feff}').unwrap_or(text).trim_start();
+    let id = if matches_prefix_ci(trimmed, b"<?xml", b"-?") {
+        "xml"
+    } else if matches_prefix_ci(trimmed, b"<?php", b"") {
+        "php"
+    } else {
+        return None;
+    };
+    Some(Detection::deterministic(
+        id,
+        scope_of(id),
+        DetectionSource::Content,
+    ))
+}
+
+fn matches_prefix_ci(text: &str, prefix_lower: &[u8], extra_boundaries: &[u8]) -> bool {
+    let bytes = text.as_bytes();
+    bytes
+        .get(..prefix_lower.len())
+        .is_some_and(|head| head.eq_ignore_ascii_case(prefix_lower))
+        && bytes
+            .get(prefix_lower.len())
+            .is_none_or(|&next| next.is_ascii_whitespace() || extra_boundaries.contains(&next))
+}
+
 /// Classifies `text` by content across all model languages, returning `None`
 /// for comment-only prefixes, empty inputs, or plain English prose.
 pub(crate) fn detect(text: &str) -> Option<Detection> {
-    score_and_pick(text, None)
+    detect_prefix(text).or_else(|| score_and_pick(text, None))
 }
 
 /// Like [`detect`], restricted to candidate languages listed in `allowed`
 /// (each entry may be a canonical Shiki id or alias) with zero allocations.
 pub(crate) fn detect_in(text: &str, allowed: &[&str]) -> Option<Detection> {
-    if allowed.is_empty() {
-        return None;
-    }
+    (!allowed.is_empty()).then_some(())?;
+    detect_prefix(text)
+        .filter(|hit| is_allowed(hit.language, allowed))
+        .or_else(|| {
+            let mask = build_allowed_mask(allowed)?;
+            score_and_pick(text, Some(mask))
+        })
+}
+
+fn build_allowed_mask(allowed: &[&str]) -> Option<[u64; 2]> {
     let mut mask = [0_u64; 2];
     let mut any_valid = false;
     for &entry in allowed {
@@ -55,7 +90,7 @@ pub(crate) fn detect_in(text: &str, allowed: &[&str]) -> Option<Detection> {
     if let Some(word) = mask.get_mut(PLAINTEXT_IDX / 64) {
         *word |= 1_u64 << (PLAINTEXT_IDX % 64);
     }
-    score_and_pick(text, Some(mask))
+    Some(mask)
 }
 
 fn score_and_pick(text: &str, allowed_mask: Option<[u64; 2]>) -> Option<Detection> {
