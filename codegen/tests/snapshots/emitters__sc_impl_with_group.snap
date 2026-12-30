@@ -1,30 +1,26 @@
-/// {{ enum_doc }}
+---
+source: tests/emitters.rs
+expression: rendered
+---
+/// A scope of a rule or a capture group.
 #[derive(Clone, Copy, Debug)]
 pub(crate) enum Sc {
-    /// {{ fixed_doc }}
+    /// A fixed scope.
     S(S),
-{%- if has_group %}
-{%- for line in group_doc %}
-    /// {{ line }}
-{%- endfor %}
+    /// A scope built from a prefix, capture group text, and suffix.
     Group(&'static str, u8, &'static str),
-{%- endif %}
 }
 
 impl Sc {
-{%- for line in code_doc %}
-    /// {{ line }}
-{%- endfor %}
+    /// The code that keys a list of scopes made with `scopes!`.
     #[expect(
         clippy::as_conversions,
-        reason = "{{ as_reason }}"
+        reason = "a fieldless `repr(u16)` enum has no `From` impl for its discriminant"
     )]
     pub(crate) const fn code(self) -> u16 {
         match self {
             Self::S(scope) => scope as u16,
-{%- if has_group %}
             Self::Group(..) => u16::MAX,
-{%- endif %}
         }
     }
 

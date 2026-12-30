@@ -23,7 +23,7 @@ use crate::{
             render_scope_file, write_end_and_backref, write_pattern_slice_field,
             write_rule_definition_method, write_simple_starts,
         },
-        template::{ScImplTemplate, close_block, push_field, render_template, write_indented},
+        template::{ScImplTemplate, close_block, push_field, write_indented},
         write_groups_assert_const, write_match_method, write_rule_codes_bits,
     },
     error::Error,
@@ -203,26 +203,23 @@ fn emit_grammar_file(
 
         "
     ));
-    render_template(
-        &mut out,
-        &ScImplTemplate {
-            enum_doc: "A scope of a rule or a capture group.",
-            fixed_doc: "A fixed scope.",
-            has_group: true,
-            group_doc: &[
-                "A scope made of a prefix, the text of a capture group of the match and",
-                "a suffix.",
-            ],
-            code_doc: &[
-                "The code that keys a list of scopes made with `scopes!`.",
-                "A fixed scope's list has one.",
-                "A scope a capture group spells has none.",
-                "Its lists are never cached.",
-            ],
-            as_reason: "a fieldless `repr(u16)` enum has no `From` impl for its discriminant",
-        },
-        "cpp_sc_impl",
-    )?;
+    ScImplTemplate {
+        enum_doc: "A scope of a rule or a capture group.",
+        fixed_doc: "A fixed scope.",
+        has_group: true,
+        group_doc: &[
+            "A scope made of a prefix, the text of a capture group of the match and",
+            "a suffix.",
+        ],
+        code_doc: &[
+            "The code that keys a list of scopes made with `scopes!`.",
+            "A fixed scope's list has one.",
+            "A scope a capture group spells has none.",
+            "Its lists are never cached.",
+        ],
+        as_reason: "a fieldless `repr(u16)` enum has no `From` impl for its discriminant",
+    }
+    .render(&mut out)?;
     out.push('\n');
     out.push_str(indoc!(
         r"

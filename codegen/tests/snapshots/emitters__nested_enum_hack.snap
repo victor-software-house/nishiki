@@ -1,0 +1,10 @@
+---
+source: tests/emitters.rs
+expression: rendered
+---
+/// Nested capture rules.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Nested {
+    Local(Rule),
+    Host(HostNested),
+}

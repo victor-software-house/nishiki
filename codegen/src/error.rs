@@ -52,17 +52,6 @@ pub(crate) enum Error {
         #[source]
         source: regex::Error,
     },
-    /// An Askama template failed to render.
-    #[error("{}", format_render(context, detail.as_deref(), source))]
-    Render {
-        /// The template name or output path.
-        context: String,
-        /// Optional engine or language detail.
-        detail: Option<String>,
-        /// What Askama reported.
-        #[source]
-        source: askama::Error,
-    },
     /// A Rust source file or token stream failed to parse with `syn`.
     #[error("{context}: {source}")]
     Syn {
@@ -246,13 +235,6 @@ pub(crate) enum Error {
         #[source]
         source: GenerateError,
     },
-}
-
-fn format_render(context: &str, detail: Option<&str>, source: &askama::Error) -> String {
-    detail.map_or_else(
-        || format!("{context}: {source}"),
-        |detail| format!("{context} ({detail}): {source}"),
-    )
 }
 
 fn format_grammar_shape(language: &str, subject: &str, detail: &str) -> String {

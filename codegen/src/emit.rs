@@ -3,6 +3,7 @@
 
 mod extras;
 mod footer;
+mod rule_codes;
 mod rule_gen;
 mod rule_gen_footer;
 mod rule_gen_sections;
@@ -12,18 +13,19 @@ mod sections;
 pub(crate) mod simple;
 mod spec;
 pub(crate) mod template;
+pub(crate) mod tokens;
 
 use std::fmt::Write as _;
 
 pub(crate) use footer::{
-    After, BaseSlots, OneBlank, ordered_rule_ids, write_groups_assert_const, write_rule_codes,
-    write_rule_codes_bits, write_start, write_start_impl,
+    After, OneBlank, write_groups_assert_const, write_start, write_start_impl,
 };
 use indoc::indoc;
 use nishiki::unstable::codegen::{
     GenerateError,
     tables::{Act, HandCapture, Rule, Tables},
 };
+pub(crate) use rule_codes::{BaseSlots, ordered_rule_ids, write_rule_codes, write_rule_codes_bits};
 pub(crate) use rule_gen::{rule_gen_grammar_file, rule_gen_scope_file};
 pub(crate) use rule_gen_spec::{EndHalts, RuleGenSpec, SharedRxSpec};
 pub(crate) use scopes::scope_ident_for;
@@ -37,7 +39,7 @@ pub(crate) use spec::{
     EmbedSpec, Embeds, EmitEndHalt, EmitSpec, EnumLint, GatedPatterns, GrammarExtras, HandMatch,
     HandNested, NestedCaptures, RuleOrder, ScopeFormat, ScopeNaming,
 };
-use template::{GrammarHeaderTemplate, HeaderSource, ScImplTemplate, close_block, render_template};
+use template::{GrammarHeaderTemplate, HeaderSource, ScImplTemplate, close_block};
 pub(crate) use template::{build_arms, write_match_method};
 
 use crate::error::Error;
@@ -62,7 +64,7 @@ pub(crate) fn scope_file(
 /// # Errors
 ///
 /// [`Error::Generate`] when two distinct scopes map to one Rust identifier, or
-/// [`Error::Shape`] if template rendering fails.
+/// [`Error::Syn`] if token emission fails.
 pub(crate) fn scope_file_with_extra(
     tables: &Tables,
     grammar_scope: &str,
@@ -116,8 +118,8 @@ pub(crate) fn scope_file_with_extra(
 ///
 /// # Errors
 ///
-/// [`Error::Generate`] on table or scope errors, or [`Error::Shape`] on
-/// template rendering failure.
+/// [`Error::Generate`] on table or scope errors, or [`Error::Syn`] on
+/// token emission failure.
 pub(crate) fn grammar_file_with_extras(
     tables: &Tables,
     grammar_scope: &str,
@@ -375,13 +377,10 @@ fn write_grammar_header(
     extra_header: &str,
     group: GroupScope,
 ) -> Result<(), Error> {
-    render_template(
-        out,
-        &GrammarHeaderTemplate {
-            source: HeaderSource::Emit(spec),
-        },
-        "grammar_header",
-    )?;
+    GrammarHeaderTemplate {
+        source: HeaderSource::Emit(spec),
+    }
+    .render(out)?;
     out.push('\n');
     out.push_str(extra_header);
     match spec.nested {
@@ -426,23 +425,20 @@ fn write_grammar_header(
             nested_enum,
             included_variants: _,
         } => {
-            render_template(out, &nested_enum, "nested_enum")?;
+            nested_enum.render(out)?;
             out.push('\n');
         }
     }
     if spec.scope_format == ScopeFormat::Dynamic {
-        render_template(
-            out,
-            &ScImplTemplate {
-                enum_doc: "A scope of a rule or a capture group.",
-                fixed_doc: "A fixed scope.",
-                has_group: group == GroupScope::Present,
-                group_doc: &["A scope built from a prefix, capture group text, and suffix."],
-                code_doc: &["The code that keys a list of scopes made with `scopes!`."],
-                as_reason: "a fieldless `repr(u16)` enum has no `From` impl for its discriminant",
-            },
-            "sc_impl",
-        )?;
+        ScImplTemplate {
+            enum_doc: "A scope of a rule or a capture group.",
+            fixed_doc: "A fixed scope.",
+            has_group: group == GroupScope::Present,
+            group_doc: &["A scope built from a prefix, capture group text, and suffix."],
+            code_doc: &["The code that keys a list of scopes made with `scopes!`."],
+            as_reason: "a fieldless `repr(u16)` enum has no `From` impl for its discriminant",
+        }
+        .render(out)?;
         out.push('\n');
     }
     Ok(())

@@ -1,0 +1,8 @@
+---
+source: tests/emitters.rs
+expression: rendered
+---
+const _: () = assert!(
+    8 <= <Demo as rules::Grammar>::GROUPS,
+    "a pattern's table names a capture group past the grammar's GROUPS"
+);

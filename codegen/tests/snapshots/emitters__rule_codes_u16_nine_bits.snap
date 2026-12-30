@@ -1,0 +1,59 @@
+---
+source: tests/emitters.rs
+expression: rendered
+---
+impl Rule {
+    /// The rule as a frame stores it: the language's tag in the high bits, the
+    /// position in [`Rule::ALL`] in the low 9 bits.
+    #[expect(
+        clippy::as_conversions,
+        reason = "a fieldless `repr(u16)` enum has no `From` impl"
+    )]
+    pub(crate) const fn code(self) -> u16 {
+        use crate::tag;
+
+        tag::WIDE | self as u16
+    }
+
+    /// The rule a frame's code names; [`Rule::Root`] for a code that is
+    /// not the language's, such as the empty state's.
+    pub(crate) fn from_code(code: u16) -> Self {
+        use crate::tag;
+
+        if code & 0xfe00 != tag::WIDE {
+            return Self::Root;
+        }
+        Self::ALL
+            .get(usize::from(code & 0x1ff))
+            .copied()
+            .unwrap_or(Self::Root)
+    }
+
+    /// The slot for `self` in a per-rule table.
+    #[inline]
+    fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
+        match self {
+            Self::Root => &table[0],
+            Self::String => &table[1],
+            Self::Comment => &table[2],
+        }
+    }
+}
+
+impl rules::Tabled for Wide {
+    const WORDS_AT_START: bool = Pattern::WORDS_AT_START;
+    const MIXED_BLANK_RUNS: bool = rules::blank_runs::WIDE;
+
+    fn pattern_start(pattern: Pattern) -> Start {
+        pattern.start()
+    }
+
+    fn tables(rule: Rule) -> &'static rules::Tables<Self> {
+        use std::sync::OnceLock;
+
+        static TABLES: [OnceLock<rules::Tables<Wide>>; Rule::ALL.len()] =
+            [const { OnceLock::new() }; Rule::ALL.len()];
+        rule.slot(&TABLES)
+            .get_or_init(move || rules::Tables::build(rule.definition()))
+    }
+}

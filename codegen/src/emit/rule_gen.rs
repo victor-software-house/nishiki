@@ -20,7 +20,7 @@ use super::{
     rule_gen_spec::RuleGenSpec,
     scopes::write_formatted_scopes,
     simple::{ScopeRow, ScopeTemplate, render_scope_file},
-    template::{GrammarHeaderTemplate, HeaderSource, ScImplTemplate, render_template},
+    template::{GrammarHeaderTemplate, HeaderSource, ScImplTemplate},
 };
 use crate::{
     emit::{BaseSlots, GroupScope, ordered_rule_ids},
@@ -309,26 +309,20 @@ pub(super) fn format_doc_shown(regex: &str, position: DocPosition) -> String {
 
 /// Writes the header, `Sc` enum, and `Nested` struct of a `rule_gen` grammar.
 fn write_rg_header(out: &mut String, spec: &RuleGenSpec, group: GroupScope) -> Result<(), Error> {
-    render_template(
-        out,
-        &GrammarHeaderTemplate {
-            source: HeaderSource::RuleGen(spec),
-        },
-        "rg_grammar_header",
-    )?;
+    GrammarHeaderTemplate {
+        source: HeaderSource::RuleGen(spec),
+    }
+    .render(out)?;
     out.push('\n');
-    render_template(
-        out,
-        &ScImplTemplate {
-            enum_doc: "A scope of a rule or a capture group.",
-            fixed_doc: "A fixed scope.",
-            has_group: group == GroupScope::Present,
-            group_doc: &["A scope built from a prefix, capture group text, and suffix."],
-            code_doc: &["The code that keys a list of scopes made with `scopes!`."],
-            as_reason: "a fieldless `repr(u16)` enum has no `From` impl for its discriminant",
-        },
-        "rg_sc_impl",
-    )?;
+    ScImplTemplate {
+        enum_doc: "A scope of a rule or a capture group.",
+        fixed_doc: "A fixed scope.",
+        has_group: group == GroupScope::Present,
+        group_doc: &["A scope built from a prefix, capture group text, and suffix."],
+        code_doc: &["The code that keys a list of scopes made with `scopes!`."],
+        as_reason: "a fieldless `repr(u16)` enum has no `From` impl for its discriminant",
+    }
+    .render(out)?;
     out.push('\n');
     out.push_str(RG_NESTED_STRUCT);
     Ok(())

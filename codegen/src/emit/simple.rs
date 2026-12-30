@@ -1,14 +1,13 @@
-//! Shared Askama `scope.rs` renderer and reusable rule/pattern/start helpers
+//! Shared `scope.rs` renderer and reusable rule/pattern/start helpers
 //! for custom-pipeline languages (`asm`, `julia`, `cpp`, `csharp`, `svelte`,
 //! `astro`).
 
 use std::{
-    collections::{BTreeMap, HashMap},
+    collections::{BTreeMap, HashMap, hash_map::Entry},
     fmt::Write as _,
 };
 
-use askama::Template;
-use indoc::indoc;
+use indoc::{formatdoc, indoc};
 use nishiki::unstable::codegen::{
     starts::{BackrefStart, start},
     tables::{Act, Pattern, Rule, Tables},
@@ -61,9 +60,8 @@ impl ScopeRow {
     }
 }
 
-/// Askama template rendering `crates/nishiki-langs/src/<lang>/scope.rs`.
-#[derive(Debug, Template)]
-#[template(path = "scope.rs.j2", escape = "none")]
+/// Specification for rendering `crates/nishiki-langs/src/<lang>/scope.rs`.
+#[derive(Debug)]
 pub(crate) struct ScopeTemplate<'a> {
     /// Leading `// @generated ...` comment lines.
     pub(crate) header_lines: &'a [&'a str],
@@ -79,19 +77,52 @@ pub(crate) struct ScopeTemplate<'a> {
     pub(crate) entries: Vec<ScopeRow>,
 }
 
-/// Renders a `scope.rs` file via `codegen/templates/scope.rs.j2`, terminating
-/// with a single trailing newline.
+/// Renders a `scope.rs` file, terminating with a single trailing newline.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "callers compose this in Result chains alongside fallible emitters"
+)]
 pub(crate) fn render_scope_file(template: &ScopeTemplate<'_>) -> Result<String, Error> {
-    let mut text = template.render().map_err(|source| Error::Render {
-        context: "scope.rs".to_owned(),
-        detail: Some(template.table.to_owned()),
-        source,
-    })?;
+    let mut text = String::with_capacity(template.entries.len() * 64 + 256);
+    for line in template.header_lines {
+        text.push_str(line);
+        text.push('\n');
+    }
+    text.push_str("//! The scope names the lexer emits, in Shiki's naming.\n");
+    if let Some(extra) = template.extra_doc {
+        let _ = writeln!(text, "//! {extra}");
+    }
     text.push('\n');
+    text.push_str("crate::scope::scope_table! {\n");
+    if let Some(reason) = template.enum_lint_reason {
+        let block = formatdoc! {
+            r#"
+                #[expect(
+                    clippy::enum_variant_names,
+                    reason = "{reason}"
+                )]
+            "#
+        };
+        write_indented(&mut text, 4, &block);
+    }
+    let keyed = if template.keyed { "keyed " } else { "" };
+    let _ = writeln!(text, "    {keyed}{};", template.table);
+    for entry in &template.entries {
+        if let Some(cfg_attr) = &entry.cfg_attr {
+            let _ = writeln!(text, "    {cfg_attr}");
+        }
+        if entry.wrapped {
+            let _ = writeln!(text, "    {}", entry.ident);
+            let _ = writeln!(text, "        {}", entry.literal);
+        } else {
+            let _ = writeln!(text, "    {} {}", entry.ident, entry.literal);
+        }
+    }
+    text.push_str("}\n");
     Ok(text)
 }
 
-/// Renders a sorted `scope.rs` from a `name -> ident` map using `scope.rs.j2`.
+/// Renders a sorted `scope.rs` from a `name -> ident` map.
 pub(crate) fn render_sorted_scope_file(
     header_lines: &[&str],
     table: &str,
@@ -130,22 +161,27 @@ pub(crate) fn collect_simple_scopes<'a>(
     by_name.insert(grammar_scope, "Source".to_owned());
     by_ident.insert("Source".to_owned(), grammar_scope);
     let mut insert = |name: &'a str| -> Result<(), Error> {
-        if by_name.contains_key(name) {
+        let Entry::Vacant(slot) = by_name.entry(name) else {
             return Ok(());
-        }
+        };
         let ident = ident_fn(name);
-        if let Some(&prev) = by_ident.get(&ident)
-            && prev != name
-        {
-            return Err(Error::ScopeClash {
+        match by_ident.entry(ident) {
+            Entry::Occupied(entry) if *entry.get() != name => Err(Error::ScopeClash {
                 language: language.to_owned(),
-                ident,
-                names: Box::new((prev.to_owned(), name.to_owned())),
-            });
+                ident: entry.key().clone(),
+                names: Box::new(((*entry.get()).to_owned(), name.to_owned())),
+            }),
+            Entry::Occupied(entry) => {
+                slot.insert(entry.key().clone());
+                Ok(())
+            }
+            Entry::Vacant(ident_slot) => {
+                let ident_copy = ident_slot.key().clone();
+                ident_slot.insert(name);
+                slot.insert(ident_copy);
+                Ok(())
+            }
         }
-        by_ident.insert(ident.clone(), name);
-        by_name.insert(name, ident);
-        Ok(())
     };
     for rule in &tables.rules {
         for name in &rule.name {
