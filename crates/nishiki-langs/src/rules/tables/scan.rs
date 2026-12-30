@@ -5,7 +5,7 @@ use std::ops::ControlFlow;
 
 #[cfg(any(nishiki_unstable, feature = "_blank-runs-to-last"))]
 use super::CompiledTables;
-use super::{Place, Tables, WORD_BYTE, is_word_byte};
+use super::{Place, Tables, is_word_byte};
 use crate::{
     language::{Halt, NO_HALTS},
     rules::{Act, BlankRuns, Lexer, Tabled, WideSpaceLookbehind, WideSpaces},
@@ -234,35 +234,21 @@ fn scan<G: Tabled + WideSpaceLookbehind, const HALTING: bool>(
                         && byte < 128
                         && !matches!(byte, b' ' | b'\t' | 0x0b | 0x0c | b'\r') =>
                 {
-                    let mut next = p + 1;
-                    if WORD_BYTE.get(usize::from(byte)).copied().unwrap_or(false)
-                        && let Some(rest) = s.get(next..)
-                    {
-                        next += rest
-                            .iter()
-                            .take_while(|&&b| {
-                                tables
-                                    .in_word_skip
-                                    .get(usize::from(b))
-                                    .copied()
-                                    .unwrap_or(false)
-                            })
-                            .count();
+                    if let Some(mut rest) = s.get(p + 1..) {
+                        let start_len = rest.len();
+                        if is_word_byte(byte) {
+                            let in_word = tables.in_word_skip;
+                            let n = rest.iter().take_while(|&&b| in_word.contains(b)).count();
+                            rest = rest.get(n..).unwrap_or_default();
+                        }
+                        let any_place = tables.any_place_skip;
+                        let n = rest.iter().take_while(|&&b| any_place.contains(b)).count();
+                        let skipped = start_len - rest.len() + n;
+                        visited += skipped;
+                        p + 1 + skipped
+                    } else {
+                        p + 1
                     }
-                    if let Some(rest) = s.get(next..) {
-                        next += rest
-                            .iter()
-                            .take_while(|&&b| {
-                                tables
-                                    .any_place_skip
-                                    .get(usize::from(b))
-                                    .copied()
-                                    .unwrap_or(false)
-                            })
-                            .count();
-                    }
-                    visited += next - p - 1;
-                    next
                 }
                 Some(b' ' | b'\t') => match G::BLANK_RUNS {
                     BlankRuns::Skip => lexer.skip(p, |b| matches!(b, b' ' | b'\t')),
