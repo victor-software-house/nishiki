@@ -1,5 +1,11 @@
 # Changelog
 
+## nishiki [0.2.0-rc.9](https://github.com/victor-software-house/nishiki/compare/v0.2.0-rc.8...v0.2.0-rc.9) - 2026-12-30
+
+### Breaking
+
+- Add compiled `git-rebase` lexer with 100% Shiki parity and update `ctl-core` to `0.9.0-rc.31` ([`81adbbe`](https://github.com/victor-software-house/nishiki/commit/81adbbefbfad2221a0d4fee2efcdd7b006df3901)).
+
 ## nishiki [0.2.0-rc.8](https://github.com/victor-software-house/nishiki/compare/v0.2.0-rc.7...v0.2.0-rc.8) - 2026-12-30
 
 ### Breaking
