@@ -68,10 +68,7 @@ pub(crate) fn split_lines(text: &str) -> Vec<&str> {
 #[must_use]
 fn line_starts_with(line: &str, prefix: &str, mode: WhitespaceMode) -> bool {
     match mode {
-        WhitespaceMode::Exact => line.starts_with(prefix),
-        WhitespaceMode::IgnoreTrailing => {
-            trim_trailing_ws(line.as_bytes()).starts_with(trim_trailing_ws(prefix.as_bytes()))
-        }
+        WhitespaceMode::Exact | WhitespaceMode::IgnoreTrailing => line.starts_with(prefix),
         WhitespaceMode::IgnoreAll => {
             let mut left = line.bytes().filter(|&b| !is_horizontal_ws(b));
             prefix

@@ -3,8 +3,9 @@
 
 use indoc::indoc;
 use nishiki_diff::{
-    DiffLine, DiffOptions, EditOp, Hunk, PatchApplyError, apply_hunks, apply_selected_hunks,
-    diff_hunks, parse_unified_diff, reject_hunks, reverse_hunks, to_unified_string,
+    DiffLine, DiffOptions, EditOp, Hunk, PatchApplyError, WhitespaceMode, apply_hunks,
+    apply_selected_hunks, diff_hunks, parse_unified_diff, reject_hunks, reverse_hunks,
+    to_unified_string,
 };
 use rstest::rstest;
 
@@ -407,5 +408,24 @@ fn apply_rejects_delete_missing_newline_mismatch_at_eof() {
             expected_line: 1,
         }),
         "deleting a newline-terminated line against an unterminated EOF line must fail"
+    );
+}
+
+#[test]
+fn apply_ignore_trailing_equal_eof_roundtrip() {
+    let old = indoc! {"
+        a
+        b"}
+    .trim_end_matches('\n');
+    let new = indoc! {"
+        a
+        b
+        c
+    "};
+    let options = DiffOptions::new().with_whitespace(WhitespaceMode::IgnoreTrailing);
+    let hunks = diff_hunks(old, new, &options);
+    assert!(
+        apply_hunks(old, &hunks).is_ok(),
+        "applying a whitespace-normalized hunk to its own source must succeed"
     );
 }
