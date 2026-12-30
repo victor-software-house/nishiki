@@ -11,10 +11,34 @@ export interface ThemeInfo {
   readonly appearance: ThemeAppearance;
 }
 
+/** Style settings for a TextMate theme token color rule. */
+export interface ThemeTokenColorSettings {
+  readonly foreground?: string;
+  readonly background?: string;
+  readonly fontStyle?: string;
+}
+
+/** One token color rule in a TextMate theme JSON object. */
+export interface ThemeTokenColor {
+  readonly name?: string;
+  readonly scope?: string | ReadonlyArray<string>;
+  readonly settings: ThemeTokenColorSettings;
+}
+
+/** Concrete TextMate / VS Code theme JSON object accepted by `registerTheme`. */
+export interface ThemeInput {
+  readonly name?: string;
+  readonly type?: ThemeAppearance;
+  readonly colors?: Readonly<Record<string, string>>;
+  readonly tokenColors?: ReadonlyArray<ThemeTokenColor>;
+  readonly fg?: string;
+  readonly bg?: string;
+}
+
 /** Custom theme registration accepted by `createHighlighter`. */
 export interface CustomThemeRegistration {
   readonly name: string;
-  readonly theme: string | Record<string, unknown>;
+  readonly theme: string | ThemeInput;
 }
 
 /** All 64 bundled permissive Shiki theme IDs in alphabetical order. */
@@ -135,7 +159,7 @@ export function getThemeInfo(name: string): ThemeInfo | undefined {
  * Validates and serializes a custom TextMate theme JSON string or object
  * for `registerTheme`.
  */
-export function normalizeThemeJson(input: string | Record<string, unknown>): string {
+export function normalizeThemeJson(input: string | ThemeInput): string {
   if (typeof input === "string") {
     const trimmed = input.trim();
     if (trimmed.length === 0) {

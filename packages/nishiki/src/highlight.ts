@@ -31,7 +31,7 @@ export interface HighlightGroup {
   readonly styleFlags: number;
   readonly color?: string;
   readonly bgColor?: string;
-  readonly ranges: readonly HighlightRangeOffset[];
+  readonly ranges: ReadonlyArray<HighlightRangeOffset>;
 }
 
 /** Minimal style metadata required to generate `::highlight(...)` CSS rules. */
@@ -55,29 +55,31 @@ export interface HighlightElementOptions {
 /** Result returned by `highlightElement`. */
 export interface HighlightElementResult {
   readonly mode: "css-highlight" | "html-fallback";
-  readonly highlightNames: readonly string[];
+  readonly highlightNames: ReadonlyArray<string>;
   readonly groupCount: number;
   readonly rangeCount: number;
   readonly stylesheet: string;
 }
 
+interface StaticRangeLike {
+  readonly startContainer: Node;
+  readonly startOffset: number;
+  readonly endContainer: Node;
+  readonly endOffset: number;
+}
+
 interface HighlightLike {
-  add(range: unknown): unknown;
+  add(range: StaticRangeLike): void;
 }
 
 interface HighlightRegistryLike {
   keys(): IterableIterator<string>;
-  set(name: string, value: unknown): unknown;
+  set(name: string, value: HighlightLike): void;
   delete(name: string): boolean;
 }
 
 type HighlightConstructorLike = new () => HighlightLike;
-type StaticRangeConstructorLike = new (init: {
-  startContainer: Node;
-  startOffset: number;
-  endContainer: Node;
-  endOffset: number;
-}) => unknown;
+type StaticRangeConstructorLike = new (init: StaticRangeLike) => StaticRangeLike;
 
 const DEFAULT_PREFIX = "nk-hl";
 const DEFAULT_STYLE_ELEMENT_ID = "nishiki-highlight-styles";
@@ -142,7 +144,7 @@ export function groupTokensForHighlights(
   tokenCount: number,
   code: string,
   prefix = DEFAULT_PREFIX,
-): HighlightGroup[] {
+): Array<HighlightGroup> {
   const utf16Map = buildUtf8ToUtf16Map(code);
   const byKey = new Map<
     string,
@@ -151,7 +153,7 @@ export function groupTokensForHighlights(
       readonly fgRgba: number;
       readonly bgRgba: number;
       readonly styleFlags: number;
-      readonly ranges: HighlightRangeOffset[];
+      readonly ranges: Array<HighlightRangeOffset>;
     }
   >();
 
@@ -182,15 +184,15 @@ export function groupTokensForHighlights(
     bucket.ranges.push({ start, end });
   }
 
-  const groups: HighlightGroup[] = [];
+  const groups: Array<HighlightGroup> = [];
   for (const entry of byKey.values()) {
     groups.push({
       name: entry.name,
       fgRgba: entry.fgRgba,
       bgRgba: entry.bgRgba,
       styleFlags: entry.styleFlags,
-      ...(entry.fgRgba !== 0 ? { color: rgbaToCssHex(entry.fgRgba) } : {}),
-      ...(entry.bgRgba !== 0 ? { bgColor: rgbaToCssHex(entry.bgRgba) } : {}),
+      ...(entry.fgRgba !== 0 ? { color: rgbaToCssHex(entry.fgRgba) } : null),
+      ...(entry.bgRgba !== 0 ? { bgColor: rgbaToCssHex(entry.bgRgba) } : null),
       ranges: entry.ranges,
     });
   }
@@ -201,8 +203,8 @@ export function groupTokensForHighlights(
  * Generates minimal `::highlight(nk-hl-...)` CSS rules for the given highlight
  * groups. Pure and deterministic for server rendering or unit testing.
  */
-export function buildHighlightStylesheet(groups: readonly HighlightStyleSpec[]): string {
-  const rules: string[] = [];
+export function buildHighlightStylesheet(groups: ReadonlyArray<HighlightStyleSpec>): string {
+  const rules: Array<string> = [];
   const seen = new Set<string>();
 
   for (const group of groups) {
@@ -211,7 +213,7 @@ export function buildHighlightStylesheet(groups: readonly HighlightStyleSpec[]):
     }
     seen.add(group.name);
 
-    const decls: string[] = [];
+    const decls: Array<string> = [];
     if (group.fgRgba !== 0) {
       decls.push(`color:${rgbaToCssHex(group.fgRgba)}`);
     }
@@ -220,7 +222,7 @@ export function buildHighlightStylesheet(groups: readonly HighlightStyleSpec[]):
       decls.push(`background-color:${rgbaToCssHex(bgRgba)}`);
     }
 
-    const decorations: string[] = [];
+    const decorations: Array<string> = [];
     if ((group.styleFlags & STYLE_FLAG_UNDERLINE) !== 0) {
       decorations.push("underline");
     }
@@ -254,7 +256,7 @@ export function clearHighlights(prefix = `${DEFAULT_PREFIX}-`): number {
   if (registry === undefined) {
     return 0;
   }
-  const toDelete: string[] = [];
+  const toDelete: Array<string> = [];
   for (const key of registry.keys()) {
     if (key.startsWith(prefix)) {
       toDelete.push(key);
@@ -283,12 +285,12 @@ function ensureStyleElement(
     styleEl = doc.createElement("style");
     styleEl.id = id;
     if (doc.head !== null) {
-      doc.head.appendChild(styleEl);
+      doc.head.append(styleEl);
     }
   }
   for (const entry of owners.values()) {
     if (entry.node.parentNode !== styleEl) {
-      styleEl.appendChild(entry.node);
+      styleEl.append(entry.node);
     }
   }
   return styleEl;
@@ -324,13 +326,13 @@ function setOwnerStylesheet(
     existing.css = cssText;
     existing.node.data = formatted;
     if (existing.node.parentNode !== styleEl) {
-      styleEl.appendChild(existing.node);
+      styleEl.append(existing.node);
     }
     return;
   }
   const node = doc.createTextNode(formatted);
   owners.set(ownerKey, { css: cssText, node });
-  styleEl.appendChild(node);
+  styleEl.append(node);
 }
 
 function removeOwnerStylesheet(
@@ -428,6 +430,18 @@ export function disposeHighlightedElement(element: Element, doc: Document | null
   elementNamespaces.delete(element);
 }
 
+function hasCssStyle(
+  element: Element,
+): element is Element & { readonly style: { color: string; backgroundColor: string } } {
+  return (
+    "style" in element &&
+    typeof element.style === "object" &&
+    element.style !== null &&
+    "color" in element.style &&
+    "backgroundColor" in element.style
+  );
+}
+
 /**
  * Highlights `code` inside `element` using the CSS Custom Highlight API
  * (zero `<span>` nodes), automatically falling back to `codeToHtml` when
@@ -467,10 +481,9 @@ export function highlightElement(
   const raw = bridge.highlightTokensRaw(langId, themeId, code);
 
   element.textContent = code;
-  if (colors !== undefined && "style" in element) {
-    const htmlEl = element as HTMLElement;
-    htmlEl.style.color = colors.fg;
-    htmlEl.style.backgroundColor = colors.bg;
+  if (colors !== undefined && hasCssStyle(element)) {
+    element.style.color = colors.fg;
+    element.style.backgroundColor = colors.bg;
   }
 
   const textNode = element.firstChild;
@@ -486,7 +499,7 @@ export function highlightElement(
 
   const groups = groupTokensForHighlights(raw.tokens, raw.tokenCount, code, prefix);
   const stylesheet = buildHighlightStylesheet(groups);
-  const highlightNames: string[] = [];
+  const highlightNames: Array<string> = [];
   let rangeCount = 0;
 
   for (const group of groups) {

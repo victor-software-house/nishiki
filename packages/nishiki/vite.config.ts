@@ -2,19 +2,19 @@ import cloudflareLint from "@cloudflare/oxlint-config/vite-plus";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-  build: {
-    target: "es2024",
-    sourcemap: true,
-    lib: {
-      entry: {
-        index: "src/index.ts",
-        highlight: "src/highlight.ts",
-        wasm: "src/wasm.ts",
-        themes: "src/themes.ts",
-        grammars: "src/grammars.ts",
-      },
-      formats: ["es"],
+  pack: {
+    entry: {
+      index: "src/index.ts",
+      highlight: "src/highlight.ts",
+      wasm: "src/wasm.ts",
+      themes: "src/themes.ts",
+      grammars: "src/grammars.ts",
     },
+    format: ["esm"],
+    fixedExtension: false,
+    dts: true,
+    sourcemap: true,
+    target: "es2024",
   },
   test: {
     environment: "happy-dom",

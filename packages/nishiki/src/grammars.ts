@@ -11,10 +11,45 @@ export interface LanguageInfo {
   readonly tier: GrammarTier;
 }
 
+/** Capture rule inside a TextMate grammar pattern. */
+export interface GrammarCapture {
+  readonly name?: string;
+  readonly patterns?: ReadonlyArray<GrammarPattern>;
+}
+
+/** Pattern rule inside a TextMate grammar JSON object. */
+export interface GrammarPattern {
+  readonly name?: string;
+  readonly match?: string;
+  readonly begin?: string;
+  readonly end?: string;
+  readonly while?: string;
+  readonly contentName?: string;
+  readonly include?: string;
+  readonly captures?: Readonly<Record<string, GrammarCapture>>;
+  readonly beginCaptures?: Readonly<Record<string, GrammarCapture>>;
+  readonly endCaptures?: Readonly<Record<string, GrammarCapture>>;
+  readonly whileCaptures?: Readonly<Record<string, GrammarCapture>>;
+  readonly patterns?: ReadonlyArray<GrammarPattern>;
+  readonly applyEndPatternLast?: number | boolean;
+}
+
+/** Concrete TextMate grammar JSON object accepted by `registerGrammar`. */
+export interface GrammarInput {
+  readonly name?: string;
+  readonly scopeName?: string;
+  readonly fileTypes?: ReadonlyArray<string>;
+  readonly foldingStartMarker?: string;
+  readonly foldingStopMarker?: string;
+  readonly patterns?: ReadonlyArray<GrammarPattern>;
+  readonly repository?: Readonly<Record<string, GrammarPattern>>;
+  readonly injections?: Readonly<Record<string, GrammarPattern>>;
+}
+
 /** Custom grammar registration accepted by `createHighlighter`. */
 export interface CustomGrammarRegistration {
   readonly name: string;
-  readonly grammar: string | Record<string, unknown>;
+  readonly grammar: string | GrammarInput;
 }
 
 /** All 80 compiled built-in language IDs in alphabetical order. */
@@ -143,7 +178,7 @@ export function getLanguageInfo(name: string): LanguageInfo | undefined {
  * Validates and serializes a custom TextMate grammar JSON string or object
  * for `registerGrammar`.
  */
-export function normalizeGrammarJson(input: string | Record<string, unknown>): string {
+export function normalizeGrammarJson(input: string | GrammarInput): string {
   if (typeof input === "string") {
     const trimmed = input.trim();
     if (trimmed.length === 0) {
@@ -151,7 +186,7 @@ export function normalizeGrammarJson(input: string | Record<string, unknown>): s
     }
     return trimmed;
   }
-  const scopeName = input["scopeName"];
+  const { scopeName } = input;
   if (typeof scopeName !== "string" || scopeName.trim().length === 0) {
     throw new Error('Custom TextMate grammar object must define a non-empty "scopeName"');
   }

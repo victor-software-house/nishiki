@@ -10,7 +10,7 @@ import {
   STYLE_FLAG_BOLD,
   STYLE_FLAG_ITALIC,
   TOKEN_STRIDE,
-} from "../wasm.ts";
+} from "@/wasm.ts";
 import { createMockWasm } from "./mock-wasm.ts";
 
 describe("NishikiWasmBridge", () => {
@@ -50,11 +50,11 @@ describe("NishikiWasmBridge", () => {
     expect(raw.tokens.length).toBe(3 * TOKEN_STRIDE);
     expect(raw.tokens[0]).toBe(0);
     expect(raw.tokens[1]).toBe(2);
-    expect(raw.tokens[2]).toBe(0xbb9af7ff);
+    expect(raw.tokens[2]).toBe(0xbb_9a_f7_ff);
     expect(raw.tokens[3]).toBe(STYLE_FLAG_BOLD);
     expect(raw.tokens[4]).toBe(0);
     expect(raw.tokens[2 * TOKEN_STRIDE + 3]).toBe(STYLE_FLAG_ITALIC);
-    expect(raw.tokens[2 * TOKEN_STRIDE + 4]).toBe(0x283457ff);
+    expect(raw.tokens[2 * TOKEN_STRIDE + 4]).toBe(0x28_34_57_ff);
   });
 
   test("unpacks theme colors from 64-bit bigint", () => {
@@ -65,8 +65,8 @@ describe("NishikiWasmBridge", () => {
     expect(colors).toEqual({
       fg: "#c0caf5",
       bg: "#1a1b26",
-      fgRgba: 0xc0caf5ff,
-      bgRgba: 0x1a1b26ff,
+      fgRgba: 0xc0_ca_f5_ff,
+      bgRgba: 0x1a_1b_26_ff,
     });
     expect(bridge.themeColors(999)).toBeUndefined();
   });
@@ -87,8 +87,8 @@ describe("NishikiWasmBridge", () => {
   });
 
   test("formats rgba hex and maps multibyte UTF-8 offsets to UTF-16", () => {
-    expect(rgbaToCssHex(0x7aa2f7ff)).toBe("#7aa2f7");
-    expect(rgbaToCssHex(0x7aa2f780)).toBe("#7aa2f780");
+    expect(rgbaToCssHex(0x7a_a2_f7_ff)).toBe("#7aa2f7");
+    expect(rgbaToCssHex(0x7a_a2_f7_80)).toBe("#7aa2f780");
 
     expect(buildUtf8ToUtf16Map("ascii")).toBeUndefined();
     const text = "a🦀b";

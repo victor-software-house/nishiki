@@ -4,7 +4,7 @@ import {
   getLanguageInfo,
   isCompiledLanguage,
   normalizeGrammarJson,
-} from "../grammars.ts";
+} from "@/grammars.ts";
 import {
   codeToHtml,
   codeToTokens,
@@ -13,9 +13,9 @@ import {
   registerGrammar,
   registerTheme,
   setDefaultHighlighter,
-} from "../index.ts";
-import { BUNDLED_THEMES, getThemeInfo, isBundledTheme, normalizeThemeJson } from "../themes.ts";
-import { CUSTOM_ID_BASE, NishikiWasmBridge } from "../wasm.ts";
+} from "@/index.ts";
+import { BUNDLED_THEMES, getThemeInfo, isBundledTheme, normalizeThemeJson } from "@/themes.ts";
+import { CUSTOM_ID_BASE, NishikiWasmBridge } from "@/wasm.ts";
 import { createMockWasm } from "./mock-wasm.ts";
 
 describe("@victor-software-house/nishiki core API", () => {

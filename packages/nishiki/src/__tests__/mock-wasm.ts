@@ -1,17 +1,15 @@
+import type { FullWasmExports } from "@/wasm.ts";
 import {
   ABI_VERSION,
   CUSTOM_ID_BASE,
-  DIFF_HUNK_STRIDE,
   DIFF_LINE_STRIDE,
-  DIFF_MOVE_STRIDE,
   DIFF_SPAN_STRIDE,
   DIFF_STATS_LEN,
   NOT_FOUND,
   STYLE_FLAG_BOLD,
   STYLE_FLAG_ITALIC,
   TOKEN_STRIDE,
-  type FullWasmExports,
-} from "../wasm.ts";
+} from "@/wasm.ts";
 
 export interface MockWasmState {
   readonly memory: WebAssembly.Memory;
@@ -33,6 +31,43 @@ const DIFF_HUNKS_OFFSET = 65_536;
 const DIFF_SPANS_OFFSET = 69_632;
 const DIFF_MOVES_OFFSET = 73_728;
 const DIFF_STATS_OFFSET = 77_824;
+
+interface CollectedLine {
+  readonly text: string;
+  readonly start: number;
+  readonly len: number;
+}
+
+function collectLines(
+  text: string,
+  encoder: TextEncoder,
+  decoder: TextDecoder,
+): Array<CollectedLine> {
+  if (text.length === 0) {
+    return [];
+  }
+  const bytes = encoder.encode(text);
+  const result: Array<CollectedLine> = [];
+  let start = 0;
+  for (let i = 0; i < bytes.length; i += 1) {
+    if (bytes[i] === 0x0a) {
+      result.push({
+        text: decoder.decode(bytes.subarray(start, i)),
+        start,
+        len: i - start,
+      });
+      start = i + 1;
+    }
+  }
+  if (start < bytes.length) {
+    result.push({
+      text: decoder.decode(bytes.subarray(start)),
+      start,
+      len: bytes.length - start,
+    });
+  }
+  return result;
+}
 
 /**
  * Creates a mock `WasmExports` backed by a real `WebAssembly.Memory` (2 pages = 128 KiB)
@@ -66,8 +101,9 @@ export function createMockWasm(abiVersion = ABI_VERSION): MockWasmState {
     string,
     { readonly id: number; readonly fg: number; readonly bg: number }
   >([
-    ["tokyo-night", { id: 0, fg: 0xc0caf5ff, bg: 0x1a1b26ff }],
-    ["github-dark", { id: 1, fg: 0xe1e4e8ff, bg: 0x24292eff }],
+    ["tokyo-night", { id: 0, fg: 0xc0_ca_f5_ff, bg: 0x1a_1b_26_ff }],
+    ["github-dark", { id: 1, fg: 0xe1_e4_e8_ff, bg: 0x24_29_2e_ff }],
+    ["github-light", { id: 2, fg: 0x24_29_2e_ff, bg: 0xff_ff_ff_ff }],
   ]);
 
   const registeredThemes = new Map<string, { readonly id: number; readonly json: string }>();
@@ -77,14 +113,10 @@ export function createMockWasm(abiVersion = ABI_VERSION): MockWasmState {
   let diffHunkCount = 0;
   let diffMoveCount = 0;
 
-  const state: MockWasmState = {
-    memory,
+  const counters = {
     lastDiffFlags: 0,
     lastDiffContext: 0,
     highlightTokensCalls: 0,
-    registeredThemes,
-    registeredGrammars,
-    exports: null as unknown as FullWasmExports,
   };
 
   const readInput = (offset: number, len: number): string =>
@@ -152,7 +184,7 @@ export function createMockWasm(abiVersion = ABI_VERSION): MockWasmState {
       }
       for (const entry of registeredThemes.values()) {
         if (entry.id === themeId) {
-          return (BigInt(0xffffffff) << 32n) | BigInt(0x101010ff);
+          return (BigInt(0xff_ff_ff_ff) << 32n) | BigInt(0x10_10_10_ff);
         }
       }
       return 0n;
@@ -202,7 +234,7 @@ export function createMockWasm(abiVersion = ABI_VERSION): MockWasmState {
     },
 
     nk_highlight_tokens(langId: number, themeId: number, len: number): number {
-      state.highlightTokensCalls += 1;
+      counters.highlightTokensCalls += 1;
       if (langId === NOT_FOUND || themeId === NOT_FOUND || len === 0) {
         lineCount = 0;
         return 0;
@@ -232,9 +264,20 @@ export function createMockWasm(abiVersion = ABI_VERSION): MockWasmState {
           while (wordEnd < lineEnd && (bytes[wordEnd] === 0x20) === isSpace) {
             wordEnd += 1;
           }
-          const fgRgba = isSpace ? 0 : wordIdx === 0 ? 0xbb9af7ff : 0x7aa2f7ff;
+          const firstColor =
+            themeId === 1 ? 0xf9_75_83_ff : themeId === 2 ? 0xd7_3a_49_ff : 0xbb_9a_f7_ff;
+          const otherColor =
+            themeId === 1 ? 0x79_b8_ff_ff : themeId === 2 ? 0x00_5c_c5_ff : 0x7a_a2_f7_ff;
+          const fgRgba = isSpace ? 0 : wordIdx === 0 ? firstColor : otherColor;
           const styleFlags = isSpace ? 0 : wordIdx === 0 ? STYLE_FLAG_BOLD : STYLE_FLAG_ITALIC;
-          const bgRgba = !isSpace && wordIdx === 1 ? 0x283457ff : 0;
+          const bgRgba =
+            !isSpace && wordIdx === 1
+              ? themeId === 1
+                ? 0x2b_31_37_ff
+                : themeId === 2
+                  ? 0xf1_f8_ff_ff
+                  : 0x28_34_57_ff
+              : 0;
           const base = tokCount * TOKEN_STRIDE;
           tokensBuf[base] = cursor;
           tokensBuf[base + 1] = wordEnd;
@@ -267,44 +310,14 @@ export function createMockWasm(abiVersion = ABI_VERSION): MockWasmState {
     },
 
     nk_diff_lines(oldLen: number, newLen: number, flags: number, contextLines: number): number {
-      state.lastDiffFlags = flags >>> 0;
-      state.lastDiffContext = contextLines >>> 0;
+      counters.lastDiffFlags = flags >>> 0;
+      counters.lastDiffContext = contextLines >>> 0;
 
       const oldText = readInput(INPUT_A_OFFSET, oldLen);
       const newText = readInput(INPUT_B_OFFSET, newLen);
 
-      const collect = (
-        text: string,
-      ): { readonly text: string; readonly start: number; readonly len: number }[] => {
-        if (text.length === 0) {
-          return [];
-        }
-        const bytes = encoder.encode(text);
-        const result: { readonly text: string; readonly start: number; readonly len: number }[] =
-          [];
-        let start = 0;
-        for (let i = 0; i < bytes.length; i += 1) {
-          if (bytes[i] === 0x0a) {
-            result.push({
-              text: decoder.decode(bytes.subarray(start, i)),
-              start,
-              len: i - start,
-            });
-            start = i + 1;
-          }
-        }
-        if (start < bytes.length) {
-          result.push({
-            text: decoder.decode(bytes.subarray(start)),
-            start,
-            len: bytes.length - start,
-          });
-        }
-        return result;
-      };
-
-      const oldLines = collect(oldText);
-      const newLines = collect(newText);
+      const oldLines = collectLines(oldText, encoder, decoder);
+      const newLines = collectLines(newText, encoder, decoder);
 
       const linesBuf = new Uint32Array(memory.buffer, DIFF_LINES_OFFSET, 512);
       const hunksBuf = new Uint32Array(memory.buffer, DIFF_HUNKS_OFFSET, 128);
@@ -420,8 +433,8 @@ export function createMockWasm(abiVersion = ABI_VERSION): MockWasmState {
     },
 
     nk_diff_unified(oldLen: number, newLen: number, flags: number, contextLines: number): number {
-      state.lastDiffFlags = flags >>> 0;
-      state.lastDiffContext = contextLines >>> 0;
+      counters.lastDiffFlags = flags >>> 0;
+      counters.lastDiffContext = contextLines >>> 0;
       const oldText = readInput(INPUT_A_OFFSET, oldLen).trimEnd();
       const newText = readInput(INPUT_B_OFFSET, newLen).trimEnd();
       const out = `--- a
@@ -434,6 +447,28 @@ export function createMockWasm(abiVersion = ABI_VERSION): MockWasmState {
     },
   };
 
-  Object.assign(state, { exports });
-  return state;
+  return {
+    memory,
+    exports,
+    get lastDiffFlags() {
+      return counters.lastDiffFlags;
+    },
+    set lastDiffFlags(value: number) {
+      counters.lastDiffFlags = value;
+    },
+    get lastDiffContext() {
+      return counters.lastDiffContext;
+    },
+    set lastDiffContext(value: number) {
+      counters.lastDiffContext = value;
+    },
+    get highlightTokensCalls() {
+      return counters.highlightTokensCalls;
+    },
+    set highlightTokensCalls(value: number) {
+      counters.highlightTokensCalls = value;
+    },
+    registeredThemes,
+    registeredGrammars,
+  };
 }

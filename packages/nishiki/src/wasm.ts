@@ -6,10 +6,10 @@
 export const ABI_VERSION = 3;
 
 /** Sentinel ID returned when a language, theme, or registration fails. */
-export const NOT_FOUND = 0xffff_ffff;
+export const NOT_FOUND = 0xff_ff_ff_ff;
 
 /** Base ID assigned to custom runtime-registered themes and grammars. */
-export const CUSTOM_ID_BASE = 0x8000_0000;
+export const CUSTOM_ID_BASE = 0x80_00_00_00;
 
 /**
  * Number of `u32` words per token record:
@@ -173,11 +173,11 @@ export function buildUtf8ToUtf16Map(text: string): Uint32Array | undefined {
 
   while (utf16Index < text.length) {
     const codePoint = text.codePointAt(utf16Index) ?? 0;
-    const utf16Width = codePoint > 0xffff ? 2 : 1;
+    const utf16Width = codePoint > 0xff_ff ? 2 : 1;
     let utf8Width = 1;
-    if (codePoint > 0xffff) {
+    if (codePoint > 0xff_ff) {
       utf8Width = 4;
-    } else if (codePoint > 0x7ff) {
+    } else if (codePoint > 0x7_ff) {
       utf8Width = 3;
     } else if (codePoint > 0x7f) {
       utf8Width = 2;
@@ -207,72 +207,95 @@ export function byteOffsetToUtf16(
   return textLength;
 }
 
-const CORE_EXPORT_NAMES = [
-  "nk_abi_version",
-  "nk_input_a_ptr",
-  "nk_input_b_ptr",
-  "nk_output_ptr",
-] as const;
-
-const HIGHLIGHT_EXPORT_NAMES = [
-  "nk_tokens_ptr",
-  "nk_line_offsets_ptr",
-  "nk_line_count",
-  "nk_lang_id",
-  "nk_lang_name",
-  "nk_theme_id",
-  "nk_theme_colors",
-  "nk_detect_lang",
-  "nk_register_theme",
-  "nk_register_grammar",
-  "nk_highlight_tokens",
-  "nk_highlight_html",
-] as const;
-
-const DIFF_EXPORT_NAMES = [
-  "nk_diff_lines_ptr",
-  "nk_diff_hunks_ptr",
-  "nk_diff_hunk_count",
-  "nk_diff_spans_ptr",
-  "nk_diff_moves_ptr",
-  "nk_diff_move_count",
-  "nk_diff_stats_ptr",
-  "nk_diff_lines",
-  "nk_diff_unified",
-] as const;
-
-function hasAllFunctions(candidate: Record<string, unknown>, names: readonly string[]): boolean {
-  for (const name of names) {
-    if (typeof candidate[name] !== "function") {
-      return false;
-    }
-  }
-  return true;
+function hasWebAssemblyMemory(
+  value: WebAssembly.ExportValue | undefined,
+): value is WebAssembly.Memory {
+  return typeof value === "object" && value !== null && "buffer" in value && "grow" in value;
 }
 
-function hasCoreExports(candidate: WebAssembly.Exports): boolean {
+function hasCoreExports(
+  candidate: WebAssembly.Exports,
+): candidate is WebAssembly.Exports & CoreWasmExports {
   return (
-    candidate["memory"] instanceof WebAssembly.Memory &&
-    hasAllFunctions(candidate, CORE_EXPORT_NAMES)
+    hasWebAssemblyMemory(candidate["memory"]) &&
+    typeof candidate["nk_abi_version"] === "function" &&
+    typeof candidate["nk_input_a_ptr"] === "function" &&
+    typeof candidate["nk_input_b_ptr"] === "function" &&
+    typeof candidate["nk_output_ptr"] === "function"
+  );
+}
+
+function hasHighlightWasmExports(candidate: WebAssembly.Exports): boolean {
+  return (
+    typeof candidate["nk_tokens_ptr"] === "function" &&
+    typeof candidate["nk_line_offsets_ptr"] === "function" &&
+    typeof candidate["nk_line_count"] === "function" &&
+    typeof candidate["nk_lang_id"] === "function" &&
+    typeof candidate["nk_lang_name"] === "function" &&
+    typeof candidate["nk_theme_id"] === "function" &&
+    typeof candidate["nk_theme_colors"] === "function" &&
+    typeof candidate["nk_detect_lang"] === "function" &&
+    typeof candidate["nk_register_theme"] === "function" &&
+    typeof candidate["nk_register_grammar"] === "function" &&
+    typeof candidate["nk_highlight_tokens"] === "function" &&
+    typeof candidate["nk_highlight_html"] === "function"
+  );
+}
+
+function hasDiffWasmExports(candidate: WebAssembly.Exports): boolean {
+  return (
+    typeof candidate["nk_diff_lines_ptr"] === "function" &&
+    typeof candidate["nk_diff_hunks_ptr"] === "function" &&
+    typeof candidate["nk_diff_hunk_count"] === "function" &&
+    typeof candidate["nk_diff_spans_ptr"] === "function" &&
+    typeof candidate["nk_diff_moves_ptr"] === "function" &&
+    typeof candidate["nk_diff_move_count"] === "function" &&
+    typeof candidate["nk_diff_stats_ptr"] === "function" &&
+    typeof candidate["nk_diff_lines"] === "function" &&
+    typeof candidate["nk_diff_unified"] === "function"
   );
 }
 
 function hasHighlightExports(
-  candidate: Record<string, unknown>,
-): candidate is Record<string, unknown> & HighlightWasmExports {
-  return hasAllFunctions(candidate, HIGHLIGHT_EXPORT_NAMES);
+  candidate: WasmExports,
+): candidate is CoreWasmExports & HighlightWasmExports {
+  return (
+    typeof candidate.nk_tokens_ptr === "function" &&
+    typeof candidate.nk_line_offsets_ptr === "function" &&
+    typeof candidate.nk_line_count === "function" &&
+    typeof candidate.nk_lang_id === "function" &&
+    typeof candidate.nk_lang_name === "function" &&
+    typeof candidate.nk_theme_id === "function" &&
+    typeof candidate.nk_theme_colors === "function" &&
+    typeof candidate.nk_detect_lang === "function" &&
+    typeof candidate.nk_register_theme === "function" &&
+    typeof candidate.nk_register_grammar === "function" &&
+    typeof candidate.nk_highlight_tokens === "function" &&
+    typeof candidate.nk_highlight_html === "function"
+  );
 }
 
-function hasDiffExports(
-  candidate: Record<string, unknown>,
-): candidate is Record<string, unknown> & DiffWasmExports {
-  return hasAllFunctions(candidate, DIFF_EXPORT_NAMES);
+function hasDiffExports(candidate: WasmExports): candidate is CoreWasmExports & DiffWasmExports {
+  return (
+    typeof candidate.nk_diff_lines_ptr === "function" &&
+    typeof candidate.nk_diff_hunks_ptr === "function" &&
+    typeof candidate.nk_diff_hunk_count === "function" &&
+    typeof candidate.nk_diff_spans_ptr === "function" &&
+    typeof candidate.nk_diff_moves_ptr === "function" &&
+    typeof candidate.nk_diff_move_count === "function" &&
+    typeof candidate.nk_diff_stats_ptr === "function" &&
+    typeof candidate.nk_diff_lines === "function" &&
+    typeof candidate.nk_diff_unified === "function"
+  );
 }
 
 function isWasmExports(
   candidate: WebAssembly.Exports,
 ): candidate is WebAssembly.Exports & WasmExports {
-  return hasCoreExports(candidate) && (hasHighlightExports(candidate) || hasDiffExports(candidate));
+  return (
+    hasCoreExports(candidate) &&
+    (hasHighlightWasmExports(candidate) || hasDiffWasmExports(candidate))
+  );
 }
 
 async function instantiateFromResponse(
@@ -302,26 +325,25 @@ export async function loadWasm(
 ): Promise<NishikiWasmBridge> {
   let instance: WebAssembly.Instance;
 
-  if (source instanceof WebAssembly.Module) {
-    instance = await WebAssembly.instantiate(source, imports);
-  } else if (source instanceof Response) {
+  if (ArrayBuffer.isView(source)) {
+    const view = new Uint8Array(source.buffer, source.byteOffset, source.byteLength);
+    const buffer = new Uint8Array(view.byteLength);
+    buffer.set(view);
+    const result = await WebAssembly.instantiate(buffer, imports);
+    instance = result.instance;
+  } else if ("arrayBuffer" in source && "clone" in source) {
     instance = await instantiateFromResponse(source, imports);
-  } else if (source instanceof URL) {
+  } else if ("href" in source && "protocol" in source) {
     const response = await fetch(source);
     if (!response.ok) {
       throw new Error(`Failed to fetch nishiki wasm (${response.status}): ${source.href}`);
     }
     instance = await instantiateFromResponse(response, imports);
-  } else if (source instanceof Uint8Array) {
-    const buffer =
-      source.byteOffset === 0 && source.byteLength === source.buffer.byteLength
-        ? source
-        : source.slice();
-    const result = await WebAssembly.instantiate(buffer as Uint8Array<ArrayBuffer>, imports);
-    instance = result.instance;
-  } else {
+  } else if ("byteLength" in source) {
     const result = await WebAssembly.instantiate(source, imports);
     instance = result.instance;
+  } else {
+    instance = await WebAssembly.instantiate(source, imports);
   }
 
   if (!isWasmExports(instance.exports)) {
@@ -388,28 +410,26 @@ export class NishikiWasmBridge {
 
   /** Returns whether the loaded WASM binary includes highlight exports. */
   hasHighlight(): boolean {
-    return hasHighlightExports(this.exports as unknown as Record<string, unknown>);
+    return hasHighlightExports(this.exports);
   }
 
   /** Returns whether the loaded WASM binary includes diff exports. */
   hasDiff(): boolean {
-    return hasDiffExports(this.exports as unknown as Record<string, unknown>);
+    return hasDiffExports(this.exports);
   }
 
   #requireHighlight(): HighlightWasmExports {
-    const raw = this.exports as unknown as Record<string, unknown>;
-    if (!hasHighlightExports(raw)) {
+    if (!hasHighlightExports(this.exports)) {
       throw new Error("Loaded nishiki-sdk-wasm binary does not include highlight exports");
     }
-    return raw;
+    return this.exports;
   }
 
   #requireDiff(): DiffWasmExports {
-    const raw = this.exports as unknown as Record<string, unknown>;
-    if (!hasDiffExports(raw)) {
+    if (!hasDiffExports(this.exports)) {
       throw new Error("Loaded nishiki-sdk-wasm binary does not include diff exports");
     }
-    return raw;
+    return this.exports;
   }
 
   /** Returns a zero-copy `Uint32Array` view over `nk_tokens_ptr()`. */
@@ -512,8 +532,8 @@ export class NishikiWasmBridge {
     if (packed === 0n) {
       return undefined;
     }
-    const fgRgba = Number((packed >> 32n) & 0xffff_ffffn) >>> 0;
-    const bgRgba = Number(packed & 0xffff_ffffn) >>> 0;
+    const fgRgba = Number((packed >> 32n) & 0xff_ff_ff_ffn) >>> 0;
+    const bgRgba = Number(packed & 0xff_ff_ff_ffn) >>> 0;
     return {
       fg: rgbaToCssHex(fgRgba),
       bg: rgbaToCssHex(bgRgba),
