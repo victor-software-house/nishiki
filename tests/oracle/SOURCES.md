@@ -831,6 +831,7 @@ The fixtures are test data: `Cargo.toml` leaves `tests/` out of the published cr
 | `toml/tokio-manifest` | [`tokio/Cargo.toml`][tokio-manifest] in tokio-rs/tokio | [MIT][tokio-licence] |
 | `toml/toml-test-inline-table-key-dotted-01` | [`tests/valid/inline-table/key-dotted-01.toml`][toml-test-inline-table-key-dotted-01] in toml-lang/toml-test | [MIT][toml-test-licence] |
 | `toml/toml-test-key-quoted-unicode` | [`tests/valid/key/quoted-unicode.toml`][toml-test-key-quoted-unicode] in toml-lang/toml-test | [MIT][toml-test-licence] |
+| `tsv/coverage` | `oracle/inputs/tsv-coverage.tsv`, written for nishiki | MIT or Apache-2.0, as nishiki |
 | `tsx/coverage` | `oracle/inputs/typescript-coverage.ts`, written for nishiki | MIT or Apache-2.0, as nishiki |
 | `tsx/sample` | [`samples/tsx.sample`][tsx-sample] in shikijs/textmate-grammars-themes | [MIT][shiki-samples-licence] |
 | `tsx/shadcn-chart` | [`apps/v4/registry/new-york-v4/ui/chart.tsx`][shadcn-chart] in shadcn-ui/ui | [MIT][shadcn-licence] |

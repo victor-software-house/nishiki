@@ -154,6 +154,7 @@ const codegenGrammars = [
   "shaderlab",
   "sql",
   "svelte",
+  "tsv",
   "zig",
 ];
 /**

@@ -133,6 +133,7 @@ const handLexed = new Map([
   ["swift", "Swift"],
   ["tex", "TeX"],
   ["toml", "TOML"],
+  ["tsv", "TSV"],
   ["tsx", "TypeScript"],
   ["typescript", "TypeScript"],
   ["vb", "Visual Basic"],

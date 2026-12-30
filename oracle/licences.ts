@@ -472,6 +472,12 @@ export const allowed: Record<string, Allowed> = {
     licence: "TextMate bundle licence",
     file: "README.mdown",
   },
+  tsv: {
+    bundled: "mechatroner/vscode_rainbow_csv@00d4c947f1bbe6a4a73599bd97fb31bdfbe262f3",
+    origin: "mechatroner/vscode_rainbow_csv",
+    licence: "MIT",
+    file: "LICENSE",
+  },
   tsx: {
     bundled: "microsoft/vscode@210541906e5a96ab39f9c753f921b1bd35f4138b",
     origin: "microsoft/TypeScript-TmLanguage",

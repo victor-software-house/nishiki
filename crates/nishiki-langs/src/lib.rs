@@ -229,6 +229,8 @@ mod test_support;
 mod tex;
 #[cfg(feature = "lang-toml")]
 mod toml;
+#[cfg(feature = "lang-tsv")]
+mod tsv;
 #[cfg(any(
     feature = "lang-typescript",
     feature = "lang-javascript",

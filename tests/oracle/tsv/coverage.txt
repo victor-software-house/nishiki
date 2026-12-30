@@ -1,0 +1,120 @@
+L col1	col2	col3	col4	col5	col6	col7	col8	col9	col10	col11	col12
+T 5 text.tsv rainbowgroup rainbow1
+T 10 text.tsv rainbowgroup keyword.rainbow2
+T 15 text.tsv rainbowgroup entity.name.function.rainbow3
+T 20 text.tsv rainbowgroup comment.rainbow4
+T 25 text.tsv rainbowgroup string.rainbow5
+T 30 text.tsv rainbowgroup variable.parameter.rainbow6
+T 35 text.tsv rainbowgroup constant.numeric.rainbow7
+T 40 text.tsv rainbowgroup entity.name.type.rainbow8
+T 45 text.tsv rainbowgroup markup.bold.rainbow9
+T 51 text.tsv rainbowgroup invalid.rainbow10
+T 57 text.tsv rainbowgroup rainbow1
+T 62 text.tsv rainbowgroup keyword.rainbow2
+L alpha	beta	gamma	delta	epsilon	zeta	eta	theta	iota	kappa	lambda	mu
+T 6 text.tsv rainbowgroup rainbow1
+T 11 text.tsv rainbowgroup keyword.rainbow2
+T 17 text.tsv rainbowgroup entity.name.function.rainbow3
+T 23 text.tsv rainbowgroup comment.rainbow4
+T 31 text.tsv rainbowgroup string.rainbow5
+T 36 text.tsv rainbowgroup variable.parameter.rainbow6
+T 40 text.tsv rainbowgroup constant.numeric.rainbow7
+T 46 text.tsv rainbowgroup entity.name.type.rainbow8
+T 51 text.tsv rainbowgroup markup.bold.rainbow9
+T 57 text.tsv rainbowgroup invalid.rainbow10
+T 64 text.tsv rainbowgroup rainbow1
+T 66 text.tsv rainbowgroup keyword.rainbow2
+L single_column_without_tabs
+T 26 text.tsv rainbowgroup rainbow1
+L 
+L a	b	c
+T 2 text.tsv rainbowgroup rainbow1
+T 4 text.tsv rainbowgroup keyword.rainbow2
+T 5 text.tsv rainbowgroup entity.name.function.rainbow3
+L 	leading_tab	third
+T 1 text.tsv rainbowgroup rainbow1
+T 13 text.tsv rainbowgroup keyword.rainbow2
+T 18 text.tsv rainbowgroup entity.name.function.rainbow3
+L first		third		fifth
+T 6 text.tsv rainbowgroup rainbow1
+T 7 text.tsv rainbowgroup keyword.rainbow2
+T 13 text.tsv rainbowgroup entity.name.function.rainbow3
+T 14 text.tsv rainbowgroup comment.rainbow4
+T 19 text.tsv rainbowgroup string.rainbow5
+L trailing_tab	
+T 13 text.tsv rainbowgroup rainbow1
+L only_tabs	
+T 10 text.tsv rainbowgroup rainbow1
+L 			
+T 1 text.tsv rainbowgroup rainbow1
+T 2 text.tsv rainbowgroup keyword.rainbow2
+T 3 text.tsv rainbowgroup entity.name.function.rainbow3
+L 1	2	3	4	5	6	7	8	9	10
+T 2 text.tsv rainbowgroup rainbow1
+T 4 text.tsv rainbowgroup keyword.rainbow2
+T 6 text.tsv rainbowgroup entity.name.function.rainbow3
+T 8 text.tsv rainbowgroup comment.rainbow4
+T 10 text.tsv rainbowgroup string.rainbow5
+T 12 text.tsv rainbowgroup variable.parameter.rainbow6
+T 14 text.tsv rainbowgroup constant.numeric.rainbow7
+T 16 text.tsv rainbowgroup entity.name.type.rainbow8
+T 18 text.tsv rainbowgroup markup.bold.rainbow9
+T 20 text.tsv rainbowgroup invalid.rainbow10
+L 1	2	3	4	5	6	7	8	9	10	
+T 2 text.tsv rainbowgroup rainbow1
+T 4 text.tsv rainbowgroup keyword.rainbow2
+T 6 text.tsv rainbowgroup entity.name.function.rainbow3
+T 8 text.tsv rainbowgroup comment.rainbow4
+T 10 text.tsv rainbowgroup string.rainbow5
+T 12 text.tsv rainbowgroup variable.parameter.rainbow6
+T 14 text.tsv rainbowgroup constant.numeric.rainbow7
+T 16 text.tsv rainbowgroup entity.name.type.rainbow8
+T 18 text.tsv rainbowgroup markup.bold.rainbow9
+T 21 text.tsv rainbowgroup invalid.rainbow10
+L c1	c2	c3	c4	c5	c6	c7	c8	c9	c10	c11	c12	c13	c14	c15	c16	c17	c18	c19	c20	c21
+T 3 text.tsv rainbowgroup rainbow1
+T 6 text.tsv rainbowgroup keyword.rainbow2
+T 9 text.tsv rainbowgroup entity.name.function.rainbow3
+T 12 text.tsv rainbowgroup comment.rainbow4
+T 15 text.tsv rainbowgroup string.rainbow5
+T 18 text.tsv rainbowgroup variable.parameter.rainbow6
+T 21 text.tsv rainbowgroup constant.numeric.rainbow7
+T 24 text.tsv rainbowgroup entity.name.type.rainbow8
+T 27 text.tsv rainbowgroup markup.bold.rainbow9
+T 31 text.tsv rainbowgroup invalid.rainbow10
+T 35 text.tsv rainbowgroup rainbow1
+T 39 text.tsv rainbowgroup keyword.rainbow2
+T 43 text.tsv rainbowgroup entity.name.function.rainbow3
+T 47 text.tsv rainbowgroup comment.rainbow4
+T 51 text.tsv rainbowgroup string.rainbow5
+T 55 text.tsv rainbowgroup variable.parameter.rainbow6
+T 59 text.tsv rainbowgroup constant.numeric.rainbow7
+T 63 text.tsv rainbowgroup entity.name.type.rainbow8
+T 67 text.tsv rainbowgroup markup.bold.rainbow9
+T 71 text.tsv rainbowgroup invalid.rainbow10
+T 74 text.tsv rainbowgroup rainbow1
+L café	日本語	🌈	привет	naïve	über	東京	🚀	αβγ	Ω	extra1	extra2
+T 6 text.tsv rainbowgroup rainbow1
+T 16 text.tsv rainbowgroup keyword.rainbow2
+T 21 text.tsv rainbowgroup entity.name.function.rainbow3
+T 34 text.tsv rainbowgroup comment.rainbow4
+T 41 text.tsv rainbowgroup string.rainbow5
+T 47 text.tsv rainbowgroup variable.parameter.rainbow6
+T 54 text.tsv rainbowgroup constant.numeric.rainbow7
+T 59 text.tsv rainbowgroup entity.name.type.rainbow8
+T 66 text.tsv rainbowgroup markup.bold.rainbow9
+T 69 text.tsv rainbowgroup invalid.rainbow10
+T 76 text.tsv rainbowgroup rainbow1
+T 82 text.tsv rainbowgroup keyword.rainbow2
+L "quoted, value"	plain with spaces	123.45	true	null	a,b,c	semi;colon	path/to/file	user@example.com	end
+T 16 text.tsv rainbowgroup rainbow1
+T 34 text.tsv rainbowgroup keyword.rainbow2
+T 41 text.tsv rainbowgroup entity.name.function.rainbow3
+T 46 text.tsv rainbowgroup comment.rainbow4
+T 51 text.tsv rainbowgroup string.rainbow5
+T 57 text.tsv rainbowgroup variable.parameter.rainbow6
+T 68 text.tsv rainbowgroup constant.numeric.rainbow7
+T 81 text.tsv rainbowgroup entity.name.type.rainbow8
+T 98 text.tsv rainbowgroup markup.bold.rainbow9
+T 101 text.tsv rainbowgroup invalid.rainbow10
+L 

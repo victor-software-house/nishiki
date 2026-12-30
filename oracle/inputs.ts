@@ -108,6 +108,7 @@ import svelteScriptClose from "./inputs/svelte-script-close.svelte" with { type:
 import swiftCoverage from "./inputs/swift-coverage.swift" with { type: "text" };
 import texCoverage from "./inputs/tex-coverage.tex" with { type: "text" };
 import tomlCoverage from "./inputs/toml-coverage.toml" with { type: "text" };
+import tsvCoverage from "./inputs/tsv-coverage.tsv" with { type: "text" };
 import typescriptCoverage from "./inputs/typescript-coverage.ts" with { type: "text" };
 import vueCoverage from "./inputs/vue-coverage.vue" with { type: "text" };
 import vueCoverageBlocks from "./inputs/vue-coverage-blocks.vue" with { type: "text" };
@@ -2962,6 +2963,7 @@ export const inputs: Input[] = [
     name: "toml-test-key-quoted-unicode",
     url: `${tomlTest}/tests/valid/key/quoted-unicode.toml`,
   },
+  { lang: "tsv", name: "coverage", text: tsvCoverage },
   { lang: "tsx", name: "coverage", text: typescriptCoverage },
   { lang: "tsx", name: "sample", url: `${samples}/tsx.sample` },
   { lang: "tsx", name: "shadcn-chart", url: `${shadcn}/apps/v4/registry/new-york-v4/ui/chart.tsx` },

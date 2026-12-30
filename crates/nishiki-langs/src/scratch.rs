@@ -137,6 +137,8 @@ use crate::svelte;
 use crate::swift;
 #[cfg(feature = "lang-tex")]
 use crate::tex;
+#[cfg(feature = "lang-tsv")]
+use crate::tsv;
 #[cfg(any(
     feature = "lang-typescript",
     feature = "lang-javascript",
@@ -422,6 +424,10 @@ pub struct Scratches {
     /// It is boxed and allocated by the first TeX line, as MATLAB's is.
     #[cfg(feature = "lang-tex")]
     pub(crate) tex: Option<Box<tex::Scratch>>,
+    /// The TSV lexer's, for TSV documents.
+    /// It is boxed and allocated by the first TSV line, as CUE's is.
+    #[cfg(feature = "lang-tsv")]
+    pub(crate) tsv: Option<Box<tsv::Scratch>>,
     /// The TypeScript lexer's, for every dialect and the JavaScript of
     /// GraphQL interpolations and Markdown fences.
     #[cfg(any(

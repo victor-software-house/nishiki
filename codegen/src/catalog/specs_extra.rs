@@ -13,7 +13,7 @@ use crate::{
         cmake::CMAKE, css::CSS, csv::CSV, cue::CUE, dotenv::DOTENV, haml::HAML, haskell::HASKELL,
         hlsl::HLSL, json5::JSON5, kotlin::KOTLIN, log::LOG, mermaid::MERMAID, nix::NIX,
         nushell::NUSHELL, pascal::PASCAL, perl::PERL, postcss::POSTCSS, scss::SCSS,
-        shaderlab::SHADERLAB, swift::SWIFT, zig::ZIG,
+        shaderlab::SHADERLAB, swift::SWIFT, tsv::TSV, zig::ZIG,
     },
 };
 
@@ -350,6 +350,20 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
             suffix: "log",
             root_scope: "Text",
             scope_naming: ScopeNaming::TrimComma,
+            carried_state: true,
+            pattern_all: Some(JSON_PROBE_CFG),
+            ..BASE_EMIT
+        },
+    },
+    Shipped {
+        tables: TSV,
+        emit: EmitSpec {
+            language: "tsv",
+            grammar: "tsv",
+            engine: "Tsv",
+            table: "TSV",
+            suffix: "tsv",
+            root_scope: "Text",
             carried_state: true,
             pattern_all: Some(JSON_PROBE_CFG),
             ..BASE_EMIT

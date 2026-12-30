@@ -2740,6 +2740,7 @@ export const complete: string[] = [
   "swift",
   "tex",
   "toml",
+  "tsv",
   "tsx",
   "typescript",
   "vb",

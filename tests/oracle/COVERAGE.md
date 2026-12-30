@@ -97,6 +97,7 @@ The [oracle-coverage design](../../openspec/changes/archive/2026-11-10-oracle-co
 | Swift | `swift` | 425 of 448 | 94.9% | 441 of 448 | 98.4% | 30 | 0 | yes |
 | TeX | `tex` | 40 of 42 | 95.2% | 32 of 34 | 94.1% | 4 | 0 | yes |
 | TOML | `toml` | 54 of 54 | 100.0% | 39 of 53 | 73.6% | 14 | 0 | yes |
+| TSV | `tsv` | 1 of 1 | 100.0% | 10 of 10 | 100.0% | 0 | 0 | yes |
 | TypeScript | `tsx` | 532 of 534 | 99.6% | 600 of 605 | 99.2% | 7 | 0 | yes |
 | TypeScript | `typescript` | 513 of 515 | 99.6% | 571 of 576 | 99.1% | 7 | 0 | yes |
 | Visual Basic | `vb` | 35 of 36 | 97.2% | 15 of 20 | 75.0% | 6 | 0 | yes |
