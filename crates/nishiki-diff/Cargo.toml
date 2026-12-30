@@ -25,9 +25,9 @@ rustdoc-args = ["--cap-lints", "warn"]
 [features]
 default = ["std"]
 # Standard library support and memchr runtime dispatch.
-std = ["memchr/std"]
-# Opt-in serde::Serialize and serde::Deserialize on public data types.
-serde = ["dep:serde"]
+std = ["memchr/std", "serde?/std"]
+# Opt-in serde serialization on public data types.
+serde = ["dep:serde", "serde/alloc"]
 
 [dependencies]
 bok = { workspace = true }

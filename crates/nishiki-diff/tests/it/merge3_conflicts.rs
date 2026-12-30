@@ -3,6 +3,7 @@
 use indoc::indoc;
 use insta::assert_snapshot;
 use nishiki_diff::{ConflictStyle, MergeOptions, MergeRegion, merge3};
+use rstest::rstest;
 
 #[test]
 fn conflict_styles_merge_and_diff3_snapshots() {
@@ -203,4 +204,70 @@ fn same_point_divergent_insertions_and_transitive_overlap() {
         "transitive overlap should coalesce into one conflict cluster"
     );
     assert_snapshot!(result.render(&options));
+}
+
+#[rstest]
+#[case::eof_drop_vs_trailing_blank_line(
+    indoc! {"
+        a
+        b
+    "},
+    indoc! {"
+        a
+        b"},
+    indoc! {"
+        a
+        b
+
+    "},
+    vec!["b"],
+    vec!["b"],
+    vec!["b", ""]
+)]
+#[case::same_last_line_divergent_eof(
+    indoc! {"
+        a
+        b
+    "},
+    indoc! {"
+        a
+        x"},
+    indoc! {"
+        a
+        x
+    "},
+    vec!["b"],
+    vec!["x"],
+    vec!["x"]
+)]
+fn eof_trailing_newline_divergence_conflicts(
+    #[values(ConflictStyle::Merge, ConflictStyle::Diff3, ConflictStyle::ZDiff3)]
+    style: ConflictStyle,
+    #[case] base: &str,
+    #[case] ours: &str,
+    #[case] theirs: &str,
+    #[case] expected_base: Vec<&str>,
+    #[case] expected_ours: Vec<&str>,
+    #[case] expected_theirs: Vec<&str>,
+) {
+    let options = MergeOptions::new().with_conflict_style(style);
+    let result = merge3(base, ours, theirs, &options);
+
+    assert!(
+        result.has_conflicts(),
+        "expected EOF conflict for {style:?}"
+    );
+    assert_eq!(result.conflict_count(), 1, "expected one EOF conflict");
+    assert_eq!(
+        result.regions,
+        vec![
+            MergeRegion::Clean(vec!["a"]),
+            MergeRegion::Conflict {
+                base: expected_base,
+                ours: expected_ours,
+                theirs: expected_theirs,
+            },
+        ],
+        "EOF conflict regions mismatch for {style:?}"
+    );
 }

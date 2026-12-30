@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
     compute_edit_script,
     intern::{TrailingNewline, split_lines},
-    merge3::align::{align_three_way, extract_changes},
+    merge3::align::{MergeEof, align_three_way, extract_changes},
     options::{DiffAlgorithm, DiffOptions},
 };
 
@@ -40,7 +40,7 @@ pub enum ConflictStyle {
 /// Construct with [`MergeOptions::new`], [`MergeOptions::builder`], or
 /// consuming `with_*` methods.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, bok::Builder, bok::With)]
-#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
+#[cfg_attr(feature = "serde", derive(Serialize))]
 #[bok(
     builder(const, default, overwritable, exact, no_setter_prefix),
     with(const, exact)
@@ -97,30 +97,26 @@ impl MergeOptions<'static> {
 
 /// One contiguous region of a three-way merge output.
 #[derive(Clone, Debug, PartialEq, Eq)]
-#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
+#[cfg_attr(feature = "serde", derive(Serialize))]
 pub enum MergeRegion<'a> {
     /// Unconflicted lines in output order, each without its trailing `\n`.
-    Clean(#[cfg_attr(feature = "serde", serde(borrow))] Vec<&'a str>),
+    Clean(Vec<&'a str>),
     /// Divergent overlapping edits from `ours` and `theirs` against `base`.
     Conflict {
         /// Original lines from `base` covered by this conflict.
-        #[cfg_attr(feature = "serde", serde(borrow))]
         base: Vec<&'a str>,
         /// Replacement lines from `ours`.
-        #[cfg_attr(feature = "serde", serde(borrow))]
         ours: Vec<&'a str>,
         /// Replacement lines from `theirs`.
-        #[cfg_attr(feature = "serde", serde(borrow))]
         theirs: Vec<&'a str>,
     },
 }
 
 /// Complete output of [`merge3`].
 #[derive(Clone, Debug, PartialEq, Eq)]
-#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
+#[cfg_attr(feature = "serde", derive(Serialize))]
 pub struct MergeResult<'a> {
     /// Ordered sequence of clean and conflicting regions.
-    #[cfg_attr(feature = "serde", serde(borrow))]
     pub regions: Vec<MergeRegion<'a>>,
     /// Whether the final line of a clean merged output ends with `\n`.
     pub trailing_newline: bool,
@@ -238,12 +234,18 @@ pub fn merge3<'a>(
         compute_edit_script(&base_lines, &theirs_lines, base_eof, theirs_eof, &diff_opts)
             .map_or_else(Vec::new, |edits| extract_changes(&edits));
 
+    let eof = MergeEof {
+        base: base_eof,
+        ours: ours_eof,
+        theirs: theirs_eof,
+    };
     let regions = align_three_way(
         &base_lines,
         &ours_lines,
         &theirs_lines,
         &changes_a,
         &changes_b,
+        eof,
         options.conflict_style,
     );
 

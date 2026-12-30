@@ -285,6 +285,7 @@ version = "0.2.0-rc.7"
 dependencies = [
  "bok",
  "memchr",
+ "serde",
  "thiserror",
 ]
 

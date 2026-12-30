@@ -5,8 +5,16 @@ use alloc::vec::Vec;
 
 use crate::{
     hunk::EditOp,
+    intern::TrailingNewline,
     merge3::{ConflictStyle, MergeRegion},
 };
+
+#[derive(Clone, Copy, Debug)]
+pub(super) struct MergeEof {
+    pub(super) base: TrailingNewline,
+    pub(super) ours: TrailingNewline,
+    pub(super) theirs: TrailingNewline,
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct Change {
@@ -91,6 +99,7 @@ pub(super) fn align_three_way<'a>(
     theirs_lines: &[&'a str],
     changes_a: &[Change],
     changes_b: &[Change],
+    eof: MergeEof,
     style: ConflictStyle,
 ) -> Vec<MergeRegion<'a>> {
     let mut regions: Vec<MergeRegion<'a>> = Vec::new();
@@ -153,7 +162,15 @@ pub(super) fn align_three_way<'a>(
                     cluster.base_start,
                     cluster.base_end,
                 );
-                resolve_cluster(&mut regions, base_slice, ours_slice, theirs_slice, style);
+                let cluster_eof = (cluster.base_end == base_lines.len()).then_some(eof);
+                resolve_cluster(
+                    &mut regions,
+                    base_slice,
+                    ours_slice,
+                    theirs_slice,
+                    cluster_eof,
+                    style,
+                );
                 base_pos = cluster.base_end;
                 ia = cluster.ours_end;
                 ib = cluster.theirs_end;
@@ -244,12 +261,14 @@ fn resolve_cluster<'a>(
     base_slice: &[&'a str],
     ours_slice: &[&'a str],
     theirs_slice: &[&'a str],
+    eof: Option<MergeEof>,
     style: ConflictStyle,
 ) {
-    match (
-        ours_slice == theirs_slice || theirs_slice == base_slice,
-        ours_slice == base_slice,
-    ) {
+    let ours_eq_theirs = ours_slice == theirs_slice && eof.is_none_or(|e| e.ours == e.theirs);
+    let theirs_eq_base = theirs_slice == base_slice && eof.is_none_or(|e| e.theirs == e.base);
+    let ours_eq_base = ours_slice == base_slice && eof.is_none_or(|e| e.ours == e.base);
+
+    match (ours_eq_theirs || theirs_eq_base, ours_eq_base) {
         (true, _) => push_clean(regions, ours_slice),
         (false, true) => push_clean(regions, theirs_slice),
         (false, false) => match style {
@@ -261,7 +280,7 @@ fn resolve_cluster<'a>(
                 });
             }
             ConflictStyle::ZDiff3 => {
-                emit_zdiff3_conflict(regions, base_slice, ours_slice, theirs_slice);
+                emit_zdiff3_conflict(regions, base_slice, ours_slice, theirs_slice, eof);
             }
         },
     }
@@ -272,22 +291,32 @@ fn emit_zdiff3_conflict<'a>(
     base_slice: &[&'a str],
     ours_slice: &[&'a str],
     theirs_slice: &[&'a str],
+    eof: Option<MergeEof>,
 ) {
+    let eof_differs = eof.is_some_and(|e| e.ours != e.theirs);
+    let shared_len = ours_slice.len().min(theirs_slice.len());
+    let max_prefix = if eof_differs { shared_len.saturating_sub(1) } else { shared_len };
     let common_prefix = ours_slice
+        .get(..max_prefix)
+        .unwrap_or_default()
         .iter()
-        .zip(theirs_slice.iter())
+        .zip(theirs_slice.get(..max_prefix).unwrap_or_default().iter())
         .take_while(|(a, b)| a == b)
         .count();
 
     let ours_after_prefix = ours_slice.get(common_prefix..).unwrap_or_default();
     let theirs_after_prefix = theirs_slice.get(common_prefix..).unwrap_or_default();
 
-    let common_suffix = ours_after_prefix
-        .iter()
-        .rev()
-        .zip(theirs_after_prefix.iter().rev())
-        .take_while(|(a, b)| a == b)
-        .count();
+    let common_suffix = if eof_differs {
+        0
+    } else {
+        ours_after_prefix
+            .iter()
+            .rev()
+            .zip(theirs_after_prefix.iter().rev())
+            .take_while(|(a, b)| a == b)
+            .count()
+    };
 
     let prefix_lines = ours_slice.get(..common_prefix).unwrap_or_default();
     let suffix_start = ours_after_prefix.len().saturating_sub(common_suffix);
