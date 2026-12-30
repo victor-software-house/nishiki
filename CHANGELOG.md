@@ -1,5 +1,11 @@
 # Changelog
 
+## nishiki [0.2.0-rc.8](https://github.com/victor-software-house/nishiki/compare/v0.2.0-rc.7...v0.2.0-rc.8) - 2026-12-30
+
+### Breaking
+
+- Add first-class compiled `Language::GitCommit` (`lang-git-commit`) lexer with embedded `diff --git` delegation and Markdown fence support (`COMMIT_EDITMSG`, `MERGE_MSG`) ([`dc61973`](https://github.com/victor-software-house/nishiki/commit/dc61973bd8a4916d84441937059b55ab4d454f76)).
+
 ## nishiki [0.2.0-rc.7](https://github.com/victor-software-house/nishiki/compare/v0.2.0-rc.6...v0.2.0-rc.7) - 2026-12-30
 
 ### Changed
