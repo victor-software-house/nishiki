@@ -507,6 +507,16 @@ impl super::WideSpaceLookbehind for ShaderLab {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
+#[cfg(feature = "lang-ssh-config")]
+pub(crate) const SSH_CONFIG: bool = false;
+
+#[cfg(feature = "lang-ssh-config")]
+use crate::ssh_config::engine::SshConfig;
+#[cfg(feature = "lang-ssh-config")]
+impl super::WideSpaceLookbehind for SshConfig {
+    const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
+}
+
 #[cfg(feature = "lang-svelte")]
 pub(crate) const SVELTE: bool = false;
 

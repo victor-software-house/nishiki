@@ -94,6 +94,7 @@ all = [
   "lang-shaderlab",
   "lang-shell",
   "lang-sql",
+  "lang-ssh-config",
   "lang-svelte",
   "lang-swift",
   "lang-systemd",
@@ -298,6 +299,7 @@ lang-scss = ["nishiki-langs/lang-scss", "lang-css", "_rule-engine"]
 lang-shaderlab = ["nishiki-langs/lang-shaderlab", "lang-hlsl", "_embedding"]
 lang-shell = ["nishiki-langs/lang-shell"]
 lang-sql = ["nishiki-langs/lang-sql", "_rule-engine"]
+lang-ssh-config = ["nishiki-langs/lang-ssh-config", "_rule-engine"]
 lang-svelte = [
   "nishiki-langs/lang-svelte",
   "lang-javascript",

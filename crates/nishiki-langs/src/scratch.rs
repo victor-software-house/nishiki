@@ -133,6 +133,8 @@ use crate::shaderlab;
 use crate::shell;
 #[cfg(feature = "lang-sql")]
 use crate::sql;
+#[cfg(feature = "lang-ssh-config")]
+use crate::ssh_config;
 #[cfg(feature = "lang-svelte")]
 use crate::svelte;
 #[cfg(feature = "lang-swift")]
@@ -408,6 +410,10 @@ pub struct Scratches {
     /// It is boxed and allocated by the first SQL line, as Dart's is.
     #[cfg(feature = "lang-sql")]
     pub(crate) sql: Option<Box<sql::Scratch>>,
+    /// The SSH Config lexer's, for SSH Config documents.
+    /// It is boxed and allocated by the first SSH Config line, as Dart's is.
+    #[cfg(feature = "lang-ssh-config")]
+    pub(crate) ssh_config: Option<Box<ssh_config::Scratch>>,
     /// The Svelte lexer's, for Svelte documents.
     /// It is boxed and allocated by the first Svelte line, as Dart's is.
     #[cfg(feature = "lang-svelte")]

@@ -99,6 +99,7 @@ import shaderlabCoverage from "./inputs/shaderlab-coverage.shader" with { type: 
 import shellscriptCoverage from "./inputs/shellscript-coverage.sh" with { type: "text" };
 import shellscriptUnicodeWords from "./inputs/shellscript-unicode-words.sh" with { type: "text" };
 import sqlCoverage from "./inputs/sql-coverage.sql" with { type: "text" };
+import sshConfigCoverage from "./inputs/ssh-config-coverage.sshconfig" with { type: "text" };
 import svelteCaptureEnds from "./inputs/svelte-capture-ends.svelte" with { type: "text" };
 import svelteCoffeeDollar from "./inputs/svelte-coffee-dollar.svelte" with { type: "text" };
 import svelteCoverage from "./inputs/svelte-coverage.svelte" with { type: "text" };
@@ -2726,6 +2727,7 @@ export const inputs: Input[] = [
     name: "ssms-create-table",
     url: `${sqlServerSamples}/samples/features/ssms-templates/Sql/Table/Create%20Table.sql`,
   },
+  { lang: "ssh-config", name: "coverage", text: sshConfigCoverage },
   { lang: "svelte", name: "capture-ends", text: svelteCaptureEnds },
   { lang: "svelte", name: "coffee-dollar", text: svelteCoffeeDollar },
   { lang: "svelte", name: "coverage", text: svelteCoverage },

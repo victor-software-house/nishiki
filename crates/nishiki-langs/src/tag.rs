@@ -247,6 +247,9 @@ tags! {
     /// SQL.
     #[cfg(feature = "lang-sql")]
     SQL = 0x0f00,
+    /// SSH Config.
+    #[cfg(feature = "lang-ssh-config")]
+    SSH_CONFIG = 0x5d00,
     /// Svelte.
     #[cfg(feature = "lang-svelte")]
     SVELTE = 0x3c00,

@@ -209,6 +209,8 @@ run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features lang-shaderlab
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-shell
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-sql
+run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
+  --features lang-ssh-config
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-svelte
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-swift
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \

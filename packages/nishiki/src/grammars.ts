@@ -88,6 +88,7 @@ export const COMPILED_LANGUAGES = [
   "shaderlab",
   "shellscript",
   "sql",
+  "ssh-config",
   "svelte",
   "swift",
   "systemd",

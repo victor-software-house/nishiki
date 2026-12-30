@@ -219,6 +219,8 @@ mod shaderlab;
 mod shell;
 #[cfg(feature = "lang-sql")]
 mod sql;
+#[cfg(feature = "lang-ssh-config")]
+mod ssh_config;
 #[cfg(feature = "lang-svelte")]
 mod svelte;
 #[cfg(feature = "lang-swift")]

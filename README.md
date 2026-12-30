@@ -187,6 +187,7 @@ The crate bundles no grammar for this; the caller brings each one.
 | ShaderLab | `Language::ShaderLab` | `lang-shaderlab` | `all` | `shaderlab`, `shader` |
 | Shell | `Language::Shell` | `lang-shell` | `all` | `shellscript`, `bash`, `sh`, `shell`, `zsh` |
 | SQL | `Language::Sql` | `lang-sql` | `all` | `sql` |
+| SSH Config | `Language::SshConfig` | `lang-ssh-config` | `all` | `ssh-config` |
 | Svelte | `Language::Svelte` | `lang-svelte` | `all` | `svelte` |
 | Swift | `Language::Swift` | `lang-swift` | `all` | `swift` |
 | Systemd | `Language::Systemd` | `lang-systemd` | `all` | `systemd` |

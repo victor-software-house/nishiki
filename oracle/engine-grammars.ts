@@ -154,6 +154,7 @@ const codegenGrammars = [
   "proto",
   "shaderlab",
   "sql",
+  "ssh-config",
   "svelte",
   "systemd",
   "tsv",

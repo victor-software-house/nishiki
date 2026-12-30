@@ -130,6 +130,7 @@ const handLexed = new Map([
   ["shaderlab", "ShaderLab"],
   ["shellscript", "shell"],
   ["sql", "SQL"],
+  ["ssh-config", "SSH Config"],
   ["svelte", "Svelte"],
   ["swift", "Swift"],
   ["systemd", "Systemd"],
