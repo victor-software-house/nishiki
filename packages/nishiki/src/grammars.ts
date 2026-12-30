@@ -39,6 +39,7 @@ export const COMPILED_LANGUAGES = [
   "elixir",
   "erb",
   "gdscript",
+  "git-commit",
   "go",
   "graphql",
   "hack",

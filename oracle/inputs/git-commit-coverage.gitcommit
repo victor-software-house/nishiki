@@ -1,0 +1,43 @@
+feat(langs): add compiled git-commit lexer
+
+Implements the git-commit lexer with subject length warnings,
+metadata status highlighting, and embedded diff delegation.
+
+# Please enter the commit message for your changes. Lines starting
+# with '#' will be ignored, and an empty message aborts the commit.
+#
+# On branch feat/lang-git-commit
+# Changes to be committed:
+#	modified:   crates/nishiki-langs/src/lib.rs
+#	renamed:    old/path.rs -> new/path.rs
+#	new file:   crates/nishiki-langs/src/git_commit.rs
+#	deleted:    crates/nishiki-langs/src/obsolete.rs
+#	deleted by us: crates/nishiki-langs/src/conflict.rs
+#	copied:     crates/a.rs -> crates/b.rs
+#	typechange: docs/link.md
+#	modified :  space before colon
+#	copied:	tab after colon
+#	:leading colon
+#	plain tabbed comment
+#
+A subject line that exceeds fifty characters but stays under 72 chars
+#
+This subject line is deliberately longer than seventy-two characters so both warnings fire
+#
+éééééééééééééééééééééééééééééééééééééééééééééééééé😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀中中中中中
+#
+# ------------------------ >8 ------------------------
+# Do not modify or remove the line above.
+# Everything below it will be ignored.
+diff --git a/crates/nishiki-langs/src/lib.rs b/crates/nishiki-langs/src/lib.rs
+index 1234567..89abcdef 100644
+--- a/crates/nishiki-langs/src/lib.rs
++++ b/crates/nishiki-langs/src/lib.rs
+@@ -100,4 +100,6 @@ mod erb;
+ #[cfg(feature = "lang-gdscript")]
+ mod gdscript;
++#[cfg(feature = "lang-git-commit")]
++mod git_commit;
+ #[cfg(feature = "lang-go")]
+ mod go;
+# comment inside embedded diff stays diff comment

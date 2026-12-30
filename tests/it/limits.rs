@@ -21,6 +21,7 @@ mod dotenv;
 mod elixir;
 mod erb;
 mod gdscript;
+mod git_commit;
 mod go;
 mod graphql;
 mod hack;

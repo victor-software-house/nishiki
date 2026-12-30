@@ -1,0 +1,117 @@
+L feat(langs): add compiled git-commit lexer
+T 42 text.git-commit meta.scope.message.git-commit meta.scope.subject.git-commit
+L 
+L Implements the git-commit lexer with subject length warnings,
+T 61 text.git-commit meta.scope.message.git-commit
+L metadata status highlighting, and embedded diff delegation.
+T 59 text.git-commit meta.scope.message.git-commit
+L 
+L # Please enter the commit message for your changes. Lines starting
+T 66 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit
+L # with '#' will be ignored, and an empty message aborts the commit.
+T 67 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit
+L #
+T 1 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit
+L # On branch feat/lang-git-commit
+T 32 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit
+L # Changes to be committed:
+T 26 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit
+L #	modified:   crates/nishiki-langs/src/lib.rs
+T 2 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit
+T 45 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit markup.changed.git-commit
+L #	renamed:    old/path.rs -> new/path.rs
+T 2 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit
+T 40 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit markup.changed.git-commit
+L #	new file:   crates/nishiki-langs/src/git_commit.rs
+T 2 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit
+T 52 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit markup.inserted.git-commit
+L #	deleted:    crates/nishiki-langs/src/obsolete.rs
+T 2 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit
+T 50 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit markup.deleted.git-commit
+L #	deleted by us: crates/nishiki-langs/src/conflict.rs
+T 2 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit
+T 53 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit markup.deleted.git-commit
+L #	copied:     crates/a.rs -> crates/b.rs
+T 2 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit
+T 8 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit keyword.other.file-type.git-commit
+T 14 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit
+T 40 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit string.unquoted.filename.git-commit
+L #	typechange: docs/link.md
+T 2 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit
+T 12 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit keyword.other.file-type.git-commit
+T 14 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit
+T 26 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit string.unquoted.filename.git-commit
+L #	modified :  space before colon
+T 2 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit
+T 11 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit keyword.other.file-type.git-commit
+T 14 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit
+T 32 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit string.unquoted.filename.git-commit
+L #	copied:	tab after colon
+T 2 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit
+T 8 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit keyword.other.file-type.git-commit
+T 9 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit
+T 25 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit string.unquoted.filename.git-commit
+L #	:leading colon
+T 16 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit
+L #	plain tabbed comment
+T 22 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit
+L #
+T 1 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit
+L A subject line that exceeds fifty characters but stays under 72 chars
+T 50 text.git-commit meta.scope.message.git-commit meta.scope.subject.git-commit
+T 69 text.git-commit meta.scope.message.git-commit meta.scope.subject.git-commit invalid.deprecated.line-too-long.git-commit
+L #
+T 1 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit
+L This subject line is deliberately longer than seventy-two characters so both warnings fire
+T 50 text.git-commit meta.scope.message.git-commit meta.scope.subject.git-commit
+T 72 text.git-commit meta.scope.message.git-commit meta.scope.subject.git-commit invalid.deprecated.line-too-long.git-commit
+T 90 text.git-commit meta.scope.message.git-commit meta.scope.subject.git-commit invalid.deprecated.line-too-long.git-commit invalid.illegal.line-too-long.git-commit
+L #
+T 1 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit
+L éééééééééééééééééééééééééééééééééééééééééééééééééé😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀中中中中中
+T 100 text.git-commit meta.scope.message.git-commit meta.scope.subject.git-commit
+T 188 text.git-commit meta.scope.message.git-commit meta.scope.subject.git-commit invalid.deprecated.line-too-long.git-commit
+T 203 text.git-commit meta.scope.message.git-commit meta.scope.subject.git-commit invalid.deprecated.line-too-long.git-commit invalid.illegal.line-too-long.git-commit
+L #
+T 1 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit
+L # ------------------------ >8 ------------------------
+T 54 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit
+L # Do not modify or remove the line above.
+T 41 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit
+L # Everything below it will be ignored.
+T 38 text.git-commit meta.scope.metadata.git-commit comment.line.number-sign.git-commit
+L diff --git a/crates/nishiki-langs/src/lib.rs b/crates/nishiki-langs/src/lib.rs
+T 78 text.git-commit meta.embedded.diff.git-commit source.diff meta.diff.header.git
+L index 1234567..89abcdef 100644
+T 30 text.git-commit meta.embedded.diff.git-commit source.diff meta.diff.index.git
+L --- a/crates/nishiki-langs/src/lib.rs
+T 3 text.git-commit meta.embedded.diff.git-commit source.diff meta.diff.header.from-file punctuation.definition.from-file.diff
+T 37 text.git-commit meta.embedded.diff.git-commit source.diff meta.diff.header.from-file
+L +++ b/crates/nishiki-langs/src/lib.rs
+T 3 text.git-commit meta.embedded.diff.git-commit source.diff meta.diff.header.to-file punctuation.definition.to-file.diff
+T 37 text.git-commit meta.embedded.diff.git-commit source.diff meta.diff.header.to-file
+L @@ -100,4 +100,6 @@ mod erb;
+T 2 text.git-commit meta.embedded.diff.git-commit source.diff meta.diff.range.unified punctuation.definition.range.diff
+T 3 text.git-commit meta.embedded.diff.git-commit source.diff meta.diff.range.unified
+T 16 text.git-commit meta.embedded.diff.git-commit source.diff meta.diff.range.unified meta.toc-list.line-number.diff
+T 17 text.git-commit meta.embedded.diff.git-commit source.diff meta.diff.range.unified
+T 19 text.git-commit meta.embedded.diff.git-commit source.diff meta.diff.range.unified punctuation.definition.range.diff
+T 28 text.git-commit meta.embedded.diff.git-commit source.diff
+L  #[cfg(feature = "lang-gdscript")]
+T 34 text.git-commit meta.embedded.diff.git-commit source.diff
+L  mod gdscript;
+T 14 text.git-commit meta.embedded.diff.git-commit source.diff
+L +#[cfg(feature = "lang-git-commit")]
+T 1 text.git-commit meta.embedded.diff.git-commit source.diff markup.inserted.diff punctuation.definition.inserted.diff
+T 36 text.git-commit meta.embedded.diff.git-commit source.diff markup.inserted.diff
+L +mod git_commit;
+T 1 text.git-commit meta.embedded.diff.git-commit source.diff markup.inserted.diff punctuation.definition.inserted.diff
+T 16 text.git-commit meta.embedded.diff.git-commit source.diff markup.inserted.diff
+L  #[cfg(feature = "lang-go")]
+T 28 text.git-commit meta.embedded.diff.git-commit source.diff
+L  mod go;
+T 8 text.git-commit meta.embedded.diff.git-commit source.diff
+L # comment inside embedded diff stays diff comment
+T 1 text.git-commit meta.embedded.diff.git-commit source.diff comment.line.number-sign.diff punctuation.definition.comment.diff
+T 49 text.git-commit meta.embedded.diff.git-commit source.diff comment.line.number-sign.diff
+L 

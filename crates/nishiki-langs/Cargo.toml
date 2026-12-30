@@ -46,6 +46,7 @@ all = [
   "lang-elixir",
   "lang-erb",
   "lang-gdscript",
+  "lang-git-commit",
   "lang-go",
   "lang-graphql",
   "lang-hack",
@@ -319,6 +320,11 @@ lang-gdscript = [
   "_classes",
   "_test-rows",
   "_word-set",
+]
+lang-git-commit = [
+  "_hand-lexers",
+  "_scope-table",
+  "lang-diff",
 ]
 lang-go = [
   "_hand-lexers",

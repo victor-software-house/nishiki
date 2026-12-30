@@ -100,6 +100,8 @@ tables! {
     ELIXIR = elixir;
     #[cfg(feature = "lang-gdscript")]
     GDSCRIPT = gdscript;
+    #[cfg(feature = "lang-git-commit")]
+    GIT_COMMIT = git_commit;
     #[cfg(feature = "lang-go")]
     GO = go;
     #[cfg(feature = "lang-graphql")]

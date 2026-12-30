@@ -80,6 +80,7 @@ const handLexed = new Map([
   ["elixir", "Elixir"],
   ["erb", "ERB"],
   ["gdscript", "GDScript"],
+  ["git-commit", "Git Commit"],
   ["go", "Go"],
   ["graphql", "GraphQL"],
   ["hack", "Hack"],

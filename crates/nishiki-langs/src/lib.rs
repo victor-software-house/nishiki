@@ -109,6 +109,8 @@ mod elixir;
 mod erb;
 #[cfg(feature = "lang-gdscript")]
 mod gdscript;
+#[cfg(feature = "lang-git-commit")]
+mod git_commit;
 #[cfg(feature = "lang-go")]
 mod go;
 #[cfg(feature = "lang-graphql")]
