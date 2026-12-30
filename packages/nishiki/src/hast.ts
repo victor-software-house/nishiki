@@ -162,14 +162,18 @@ export function buildHast(
 
   let preClass: string;
   let preStyle: string;
-  let tokenStylesByLine: Array<ReadonlyArray<string>> | undefined;
+  const tokenStyles = new WeakMap<ThemedToken, string>();
 
   if (options.themes !== undefined) {
     const resolved = resolveMultiTheme(source, options, tokenize);
     preClass = resolved.preClass;
     preStyle = resolved.preStyle;
     currentTokens = resolved.primaryTokens;
-    tokenStylesByLine = resolved.alignedLines.map((line) => line.map((item) => item.style));
+    for (const line of resolved.alignedLines) {
+      for (const item of line) {
+        tokenStyles.set(item.primary, item.style);
+      }
+    }
   } else {
     const result = tokenize(source, options.lang, options.theme);
     preClass = `shiki ${result.themeName}`;
@@ -181,7 +185,6 @@ export function buildHast(
     const next = transformer.tokens?.call(context, currentTokens);
     if (next !== undefined) {
       currentTokens = next;
-      tokenStylesByLine = undefined;
     }
   }
 
@@ -191,7 +194,6 @@ export function buildHast(
       codeChildren.push({ type: "text", value: "\n" });
     }
     const lineTokens = currentTokens[lineIdx] ?? [];
-    const precomputedStyles = tokenStylesByLine?.[lineIdx];
     const lineNum = lineIdx + 1;
 
     let lineEl: HastElement = {
@@ -202,12 +204,8 @@ export function buildHast(
     };
 
     let col = 0;
-    for (let tokIdx = 0; tokIdx < lineTokens.length; tokIdx += 1) {
-      const token = lineTokens[tokIdx];
-      if (token === undefined) {
-        continue;
-      }
-      const style = precomputedStyles?.[tokIdx] ?? formatSingleTokenStyle(token);
+    for (const token of lineTokens) {
+      const style = tokenStyles.get(token) ?? formatSingleTokenStyle(token);
       let spanEl: HastElement = {
         type: "element",
         tagName: "span",
@@ -234,6 +232,10 @@ export function buildHast(
     }
 
     codeChildren.push(lineEl);
+  }
+
+  if (source.endsWith("\n") && currentTokens.length > 0) {
+    codeChildren.push({ type: "text", value: "\n" });
   }
 
   let codeEl: HastElement = {

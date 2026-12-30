@@ -94,9 +94,10 @@ function formatTokenAnsi(token: ThemedToken, includeBackground: boolean): string
  */
 export function tokensToAnsi(
   result: TokensResult,
-  options?: { readonly includeBackground?: boolean },
+  options?: { readonly includeBackground?: boolean; readonly trailingNewline?: boolean },
 ): string {
   const includeBackground = options?.includeBackground ?? true;
+  const trailingNewline = options?.trailingNewline ?? result.trailingNewline ?? false;
   const renderedLines: Array<string> = [];
 
   for (const line of result.lines) {
@@ -107,5 +108,6 @@ export function tokensToAnsi(
     renderedLines.push(rendered);
   }
 
-  return renderedLines.join("\n");
+  const output = renderedLines.join("\n");
+  return trailingNewline && renderedLines.length > 0 ? `${output}\n` : output;
 }

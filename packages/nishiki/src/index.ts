@@ -155,6 +155,7 @@ export class NishikiHighlighter {
         bg,
         themeName: options.theme,
         lang: options.lang,
+        trailingNewline: false,
       };
     }
 
@@ -208,6 +209,7 @@ export class NishikiHighlighter {
       bg,
       themeName: options.theme,
       lang: options.lang,
+      trailingNewline: code.endsWith("\n"),
     };
   }
 

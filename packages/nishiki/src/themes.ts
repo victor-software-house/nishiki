@@ -28,7 +28,7 @@ export interface ThemeTokenColor {
 /** Concrete TextMate / VS Code theme JSON object accepted by `registerTheme`. */
 export interface ThemeInput {
   readonly name?: string;
-  readonly type?: ThemeAppearance;
+  readonly type?: string;
   readonly colors?: Readonly<Record<string, string>>;
   readonly tokenColors?: ReadonlyArray<ThemeTokenColor>;
   readonly fg?: string;

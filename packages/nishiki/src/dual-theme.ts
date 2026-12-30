@@ -33,6 +33,7 @@ export interface ResolvedMultiTheme {
 }
 
 const DEFAULT_CSS_VAR_PREFIX = "--shiki-";
+const UTF8_ENCODER = new TextEncoder();
 
 /** Formats font-style CSS declarations for a single token's style flags. */
 export function formatFontStyleDecls(fontStyle: number, varPrefix?: string): Array<string> {
@@ -163,18 +164,19 @@ function buildMultiPreStyle(
   return decls.join(";");
 }
 
-function findCoveringToken(
-  line: ReadonlyArray<ThemedToken>,
-  sliceStart: number,
-  sliceEnd: number,
-): ThemedToken | undefined {
-  for (const tok of line) {
-    const tokEnd = tok.offset + tok.content.length;
-    if (tok.offset <= sliceStart && tokEnd >= sliceEnd) {
-      return tok;
-    }
+function appendThemeVarDecls(
+  decls: Array<string>,
+  entry: ThemeEntry,
+  tok: ThemedToken | undefined,
+  prefix: string,
+): void {
+  decls.push(`${prefix}${entry.key}:${tok?.color ?? entry.result.fg}`);
+  if (tok?.bgColor !== undefined) {
+    decls.push(`${prefix}${entry.key}-bg:${tok.bgColor}`);
   }
-  return undefined;
+  if (tok !== undefined) {
+    decls.push(...formatFontStyleDecls(tok.fontStyle, `${prefix}${entry.key}-`));
+  }
 }
 
 function buildAlignedTokenStyle(
@@ -208,17 +210,10 @@ function buildAlignedTokenStyle(
     }
     for (let i = 0; i < entries.length; i += 1) {
       const entry = entries[i];
-      const tok = tokensPerTheme[i];
       if (entry === undefined || entry.key === "light" || entry.key === "dark") {
         continue;
       }
-      decls.push(`${prefix}${entry.key}:${tok?.color ?? entry.result.fg}`);
-      if (tok?.bgColor !== undefined) {
-        decls.push(`${prefix}${entry.key}-bg:${tok.bgColor}`);
-      }
-      if (tok !== undefined) {
-        decls.push(...formatFontStyleDecls(tok.fontStyle, `${prefix}${entry.key}-`));
-      }
+      appendThemeVarDecls(decls, entry, tokensPerTheme[i], prefix);
     }
     return decls.join(";");
   }
@@ -226,17 +221,10 @@ function buildAlignedTokenStyle(
   if (defaultColor === false) {
     for (let i = 0; i < entries.length; i += 1) {
       const entry = entries[i];
-      const tok = tokensPerTheme[i];
       if (entry === undefined) {
         continue;
       }
-      decls.push(`${prefix}${entry.key}:${tok?.color ?? entry.result.fg}`);
-      if (tok?.bgColor !== undefined) {
-        decls.push(`${prefix}${entry.key}-bg:${tok.bgColor}`);
-      }
-      if (tok !== undefined) {
-        decls.push(...formatFontStyleDecls(tok.fontStyle, `${prefix}${entry.key}-`));
-      }
+      appendThemeVarDecls(decls, entry, tokensPerTheme[i], prefix);
     }
     return decls.join(";");
   }
@@ -251,17 +239,10 @@ function buildAlignedTokenStyle(
   }
   for (let i = 0; i < entries.length; i += 1) {
     const entry = entries[i];
-    const tok = tokensPerTheme[i];
     if (entry === undefined || i === defIdx) {
       continue;
     }
-    decls.push(`${prefix}${entry.key}:${tok?.color ?? entry.result.fg}`);
-    if (tok?.bgColor !== undefined) {
-      decls.push(`${prefix}${entry.key}-bg:${tok.bgColor}`);
-    }
-    if (tok !== undefined) {
-      decls.push(...formatFontStyleDecls(tok.fontStyle, `${prefix}${entry.key}-`));
-    }
+    appendThemeVarDecls(decls, entry, tokensPerTheme[i], prefix);
   }
   return decls.join(";");
 }
@@ -288,6 +269,12 @@ function alignMultiThemeLine(
   }
 
   const aligned: Array<AlignedToken> = [];
+  const themeLines = entries.map((entry) => entry.result.lines[lineIdx] ?? []);
+  const cursors = new Array<number>(entries.length).fill(0);
+  let lastPrimaryBase: ThemedToken | undefined;
+  let lastPrimaryUtf16 = 0;
+  let lastPrimaryByte = 0;
+
   for (let b = 0; b + 1 < boundaries.length; b += 1) {
     const start = boundaries[b];
     const end = boundaries[b + 1];
@@ -296,22 +283,62 @@ function alignMultiThemeLine(
     }
 
     const tokensPerTheme: Array<ThemedToken | undefined> = [];
-    for (const entry of entries) {
-      const line = entry.result.lines[lineIdx] ?? [];
-      tokensPerTheme.push(findCoveringToken(line, start, end));
+    for (let i = 0; i < entries.length; i += 1) {
+      const line = themeLines[i] ?? [];
+      let cursor = cursors[i] ?? 0;
+      while (cursor < line.length) {
+        const candidate = line[cursor];
+        if (candidate === undefined || candidate.offset + candidate.content.length > start) {
+          break;
+        }
+        cursor += 1;
+      }
+      cursors[i] = cursor;
+      const candidate = line[cursor];
+      const covering =
+        candidate !== undefined &&
+        candidate.offset <= start &&
+        candidate.offset + candidate.content.length >= end
+          ? candidate
+          : undefined;
+      tokensPerTheme.push(covering);
     }
 
     const primaryBase = tokensPerTheme[primaryIdx] ?? tokensPerTheme.find((t) => t !== undefined);
     if (primaryBase === undefined) {
       continue;
     }
-    const sliceOffset = start - primaryBase.offset;
-    const content = primaryBase.content.slice(sliceOffset, sliceOffset + (end - start));
-    const primary: ThemedToken = {
-      ...primaryBase,
-      content,
-      offset: start,
-    };
+    const baseEnd = primaryBase.offset + primaryBase.content.length;
+    let primary: ThemedToken;
+    if (start === primaryBase.offset && end === baseEnd) {
+      primary = { ...primaryBase };
+    } else {
+      const sliceOffset = start - primaryBase.offset;
+      const content = primaryBase.content.slice(sliceOffset, sliceOffset + (end - start));
+      if (primaryBase !== lastPrimaryBase) {
+        lastPrimaryBase = primaryBase;
+        lastPrimaryUtf16 = primaryBase.offset;
+        lastPrimaryByte = primaryBase.byteStart;
+      }
+      if (start > lastPrimaryUtf16) {
+        const skipped = primaryBase.content.slice(
+          lastPrimaryUtf16 - primaryBase.offset,
+          sliceOffset,
+        );
+        lastPrimaryByte += UTF8_ENCODER.encode(skipped).length;
+      }
+      const byteStart = lastPrimaryByte;
+      const byteEnd = byteStart + UTF8_ENCODER.encode(content).length;
+      lastPrimaryByte = byteEnd;
+      lastPrimaryUtf16 = end;
+      primary = {
+        ...primaryBase,
+        content,
+        offset: start,
+        byteStart,
+        byteEnd,
+      };
+    }
 
     const style = buildAlignedTokenStyle(entries, tokensPerTheme, defaultColor, prefix);
     aligned.push({ primary, style });

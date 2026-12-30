@@ -263,12 +263,9 @@ function hasWebAssemblyMemory(
   if (typeof value !== "object" || value === null || !("buffer" in value) || !("grow" in value)) {
     return false;
   }
-  const { buffer } = value;
+  const bufferTag = Object.prototype.toString.call(value.buffer);
   return (
-    // oxlint-disable-next-line @nkzw/no-instanceof -- cross-realm ArrayBuffer / SharedArrayBuffer check
-    (buffer instanceof ArrayBuffer ||
-      // oxlint-disable-next-line @nkzw/no-instanceof -- cross-realm SharedArrayBuffer check
-      (typeof SharedArrayBuffer === "function" && buffer instanceof SharedArrayBuffer)) &&
+    (bufferTag === "[object ArrayBuffer]" || bufferTag === "[object SharedArrayBuffer]") &&
     typeof value.grow === "function"
   );
 }

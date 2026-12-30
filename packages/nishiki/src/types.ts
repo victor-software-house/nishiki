@@ -24,6 +24,7 @@ export interface TokensResult {
   readonly bg: string;
   readonly themeName: string;
   readonly lang: string;
+  readonly trailingNewline?: boolean;
 }
 
 /** Options for `codeToTokens`. */
