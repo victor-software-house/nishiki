@@ -328,9 +328,10 @@ T 3 text.html.markdown markup.fenced_code.block.markdown punctuation.definition.
 L 
 L ```COMMIT_EDITMSG title="example"
 T 3 text.html.markdown markup.fenced_code.block.markdown punctuation.definition.markdown
-T 33 text.html.markdown markup.fenced_code.block.markdown fenced_code.block.language
+T 17 text.html.markdown markup.fenced_code.block.markdown fenced_code.block.language.markdown
+T 33 text.html.markdown markup.fenced_code.block.markdown fenced_code.block.language.attributes.markdown
 L x
-T 1 text.html.markdown markup.fenced_code.block.markdown
+T 1 text.html.markdown markup.fenced_code.block.markdown meta.embedded.block.git_commit meta.scope.message.git-commit meta.scope.subject.git-commit
 L ```
 T 3 text.html.markdown markup.fenced_code.block.markdown punctuation.definition.markdown
 L 

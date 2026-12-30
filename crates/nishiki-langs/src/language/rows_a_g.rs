@@ -400,6 +400,26 @@ macro_rules! rows_a_g {
         module: gdscript,
         reads_line_feed: true,
     }
+    /// Git Commit Message, with the scopes of Shiki's `git-commit` grammar.
+    /// Embedded patches starting at `diff --git` go to the `diff` lexer.
+    ///
+    /// # Behaviour kept from Shiki
+    ///
+    /// - A subject line splits at 50 and 72 Unicode scalar values
+    ///   (`invalid.deprecated.line-too-long.git-commit` and
+    ///   `invalid.illegal.line-too-long.git-commit`).
+    /// - Empty lines leave the state unchanged, so a leading empty line keeps
+    ///   subject highlighting for the first non-empty message line.
+    /// - `diff --git` starts an embedded diff only from the document root
+    ///   (at line 1 or after a `#` metadata block), and runs to end of input.
+    /// - A Markdown fence names `COMMIT_EDITMSG` or `MERGE_MSG`.
+    ///   When a quote or list indents the fence, `^`-anchored rules do not match.
+    GitCommit {
+        feature: "lang-git-commit",
+        names: ["git-commit"],
+        scope: "text.git-commit",
+        module: git_commit,
+    }
     /// Go, with the scopes of Shiki's `go` grammar.
     ///
     /// # Behaviour kept from Shiki

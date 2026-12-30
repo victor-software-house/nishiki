@@ -51,6 +51,8 @@ scope_table! {
     EmbeddedDosbatch "meta.embedded.block.dosbatch"
     #[cfg(feature = "lang-elixir")]
     EmbeddedElixir "meta.embedded.block.elixir"
+    #[cfg(feature = "lang-git-commit")]
+    EmbeddedGitCommit "meta.embedded.block.git_commit"
     #[cfg(feature = "lang-go")]
     EmbeddedGo "meta.embedded.block.go"
     #[cfg(feature = "lang-html")]

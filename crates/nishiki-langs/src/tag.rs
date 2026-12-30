@@ -115,6 +115,9 @@ tags! {
     /// GDScript.
     #[cfg(feature = "lang-gdscript")]
     GDSCRIPT = 0x4600,
+    /// Git Commit Message.
+    #[cfg(feature = "lang-git-commit")]
+    GIT_COMMIT = 0x5f00,
     /// Go.
     #[cfg(feature = "lang-go")]
     GO = 0x2300,

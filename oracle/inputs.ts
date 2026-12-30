@@ -32,6 +32,7 @@ import elixirCoverage from "./inputs/elixir-coverage.ex" with { type: "text" };
 import elixirEmbedded from "./inputs/elixir-embedded.ex" with { type: "text" };
 import erbCoverage from "./inputs/erb-coverage.erb" with { type: "text" };
 import gdscriptCoverage from "./inputs/gdscript-coverage.gd" with { type: "text" };
+import gitCommitCoverage from "./inputs/git-commit-coverage.gitcommit" with { type: "text" };
 import goCoverage from "./inputs/go-coverage.go" with { type: "text" };
 import graphqlCoverage from "./inputs/graphql-coverage.graphql" with { type: "text" };
 import graphqlInterpolation from "./inputs/graphql-interpolation.graphql" with { type: "text" };
@@ -1146,6 +1147,7 @@ export const inputs: Input[] = [
     url: `${godotVscode}/syntaxes/examples/gdscript2.gd`,
   },
   { lang: "gdscript", name: "sample", url: `${samples}/gdscript.sample` },
+  { lang: "git-commit", name: "coverage", text: gitCommitCoverage },
   { lang: "go", name: "cobra-command", url: `${cobra}/command.go` },
   { lang: "go", name: "coverage", text: goCoverage },
   { lang: "go", name: "gin-context", url: `${gin}/context.go` },

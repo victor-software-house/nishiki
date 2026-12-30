@@ -191,6 +191,12 @@ const NAMES: &[Name] = &[
         brace: None,
         embed: Embed::Lang(Language::Diff),
     },
+    #[cfg(feature = "lang-git-commit")]
+    Name {
+        words: &["COMMIT_EDITMSG", "MERGE_MSG"],
+        brace: None,
+        embed: Embed::Lang(Language::GitCommit),
+    },
     #[cfg(feature = "lang-dockerfile")]
     Name {
         words: &["dockerfile"],

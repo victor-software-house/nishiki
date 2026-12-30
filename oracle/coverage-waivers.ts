@@ -61,7 +61,6 @@ const unloadedFences = [
   ["clojure", "source.clojure"],
   ["erlang", "source.erlang"],
   ["fsharp", "source.fsharp"],
-  ["git_commit", "text.git-commit"],
   ["git_rebase", "text.git-rebase"],
   ["groovy", "source.groovy"],
   ["handlebars", "text.html.handlebars"],
@@ -1410,6 +1409,11 @@ export const waivers: Waiver[] = [
       probe: `OperatorsAt1At${rule}`,
     })),
   ),
+  {
+    grammar: "git-commit",
+    path: "patterns[0].end",
+    reason: "end is \\z; vscode-textmate appends a line feed to every line so \\z never matches",
+  },
   { grammar: "go", path: "#generic_param_types.patterns[5].match", group: 3, reason: missing(2) },
   {
     grammar: "go",
@@ -2689,6 +2693,7 @@ export const complete: string[] = [
   "elixir",
   "erb",
   "gdscript",
+  "git-commit",
   "go",
   "graphql",
   "hack",
