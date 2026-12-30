@@ -433,12 +433,17 @@ export function disposeHighlightedElement(element: Element, doc: Document | null
 function hasCssStyle(
   element: Element,
 ): element is Element & { readonly style: { color: string; backgroundColor: string } } {
+  if (!("style" in element)) {
+    return false;
+  }
+  const { style } = element;
   return (
-    "style" in element &&
-    typeof element.style === "object" &&
-    element.style !== null &&
-    "color" in element.style &&
-    "backgroundColor" in element.style
+    typeof style === "object" &&
+    style !== null &&
+    "color" in style &&
+    "backgroundColor" in style &&
+    typeof style.color === "string" &&
+    typeof style.backgroundColor === "string"
   );
 }
 

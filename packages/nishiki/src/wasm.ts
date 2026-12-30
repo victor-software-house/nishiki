@@ -207,95 +207,96 @@ export function byteOffsetToUtf16(
   return textLength;
 }
 
+const CORE_EXPORT_NAMES = [
+  "nk_abi_version",
+  "nk_input_a_ptr",
+  "nk_input_b_ptr",
+  "nk_output_ptr",
+] as const;
+
+const HIGHLIGHT_EXPORT_NAMES = [
+  "nk_tokens_ptr",
+  "nk_line_offsets_ptr",
+  "nk_line_count",
+  "nk_lang_id",
+  "nk_lang_name",
+  "nk_theme_id",
+  "nk_theme_colors",
+  "nk_detect_lang",
+  "nk_register_theme",
+  "nk_register_grammar",
+  "nk_highlight_tokens",
+  "nk_highlight_html",
+] as const;
+
+const DIFF_EXPORT_NAMES = [
+  "nk_diff_lines_ptr",
+  "nk_diff_hunks_ptr",
+  "nk_diff_hunk_count",
+  "nk_diff_spans_ptr",
+  "nk_diff_moves_ptr",
+  "nk_diff_move_count",
+  "nk_diff_stats_ptr",
+  "nk_diff_lines",
+  "nk_diff_unified",
+] as const;
+
+function hasFunctionExports<K extends string>(
+  candidate: Partial<Record<K, WebAssembly.ExportValue>>,
+  names: ReadonlyArray<K>,
+): boolean {
+  for (const name of names) {
+    if (typeof candidate[name] !== "function") {
+      return false;
+    }
+  }
+  return true;
+}
+
 function hasWebAssemblyMemory(
   value: WebAssembly.ExportValue | undefined,
 ): value is WebAssembly.Memory {
-  return typeof value === "object" && value !== null && "buffer" in value && "grow" in value;
+  // oxlint-disable-next-line @nkzw/no-instanceof -- runtime brand check for WebAssembly.Memory
+  if (value instanceof WebAssembly.Memory) {
+    return true;
+  }
+  if (typeof value !== "object" || value === null || !("buffer" in value) || !("grow" in value)) {
+    return false;
+  }
+  const { buffer } = value;
+  return (
+    // oxlint-disable-next-line @nkzw/no-instanceof -- cross-realm ArrayBuffer / SharedArrayBuffer check
+    (buffer instanceof ArrayBuffer ||
+      // oxlint-disable-next-line @nkzw/no-instanceof -- cross-realm SharedArrayBuffer check
+      (typeof SharedArrayBuffer === "function" && buffer instanceof SharedArrayBuffer)) &&
+    typeof value.grow === "function"
+  );
 }
 
 function hasCoreExports(
   candidate: WebAssembly.Exports,
 ): candidate is WebAssembly.Exports & CoreWasmExports {
   return (
-    hasWebAssemblyMemory(candidate["memory"]) &&
-    typeof candidate["nk_abi_version"] === "function" &&
-    typeof candidate["nk_input_a_ptr"] === "function" &&
-    typeof candidate["nk_input_b_ptr"] === "function" &&
-    typeof candidate["nk_output_ptr"] === "function"
+    hasWebAssemblyMemory(candidate["memory"]) && hasFunctionExports(candidate, CORE_EXPORT_NAMES)
   );
 }
 
-function hasHighlightWasmExports(candidate: WebAssembly.Exports): boolean {
-  return (
-    typeof candidate["nk_tokens_ptr"] === "function" &&
-    typeof candidate["nk_line_offsets_ptr"] === "function" &&
-    typeof candidate["nk_line_count"] === "function" &&
-    typeof candidate["nk_lang_id"] === "function" &&
-    typeof candidate["nk_lang_name"] === "function" &&
-    typeof candidate["nk_theme_id"] === "function" &&
-    typeof candidate["nk_theme_colors"] === "function" &&
-    typeof candidate["nk_detect_lang"] === "function" &&
-    typeof candidate["nk_register_theme"] === "function" &&
-    typeof candidate["nk_register_grammar"] === "function" &&
-    typeof candidate["nk_highlight_tokens"] === "function" &&
-    typeof candidate["nk_highlight_html"] === "function"
-  );
+function hasHighlightExports<T extends WebAssembly.Exports | WasmExports>(
+  candidate: T,
+): candidate is T & HighlightWasmExports {
+  return hasFunctionExports(candidate, HIGHLIGHT_EXPORT_NAMES);
 }
 
-function hasDiffWasmExports(candidate: WebAssembly.Exports): boolean {
-  return (
-    typeof candidate["nk_diff_lines_ptr"] === "function" &&
-    typeof candidate["nk_diff_hunks_ptr"] === "function" &&
-    typeof candidate["nk_diff_hunk_count"] === "function" &&
-    typeof candidate["nk_diff_spans_ptr"] === "function" &&
-    typeof candidate["nk_diff_moves_ptr"] === "function" &&
-    typeof candidate["nk_diff_move_count"] === "function" &&
-    typeof candidate["nk_diff_stats_ptr"] === "function" &&
-    typeof candidate["nk_diff_lines"] === "function" &&
-    typeof candidate["nk_diff_unified"] === "function"
-  );
-}
-
-function hasHighlightExports(
-  candidate: WasmExports,
-): candidate is CoreWasmExports & HighlightWasmExports {
-  return (
-    typeof candidate.nk_tokens_ptr === "function" &&
-    typeof candidate.nk_line_offsets_ptr === "function" &&
-    typeof candidate.nk_line_count === "function" &&
-    typeof candidate.nk_lang_id === "function" &&
-    typeof candidate.nk_lang_name === "function" &&
-    typeof candidate.nk_theme_id === "function" &&
-    typeof candidate.nk_theme_colors === "function" &&
-    typeof candidate.nk_detect_lang === "function" &&
-    typeof candidate.nk_register_theme === "function" &&
-    typeof candidate.nk_register_grammar === "function" &&
-    typeof candidate.nk_highlight_tokens === "function" &&
-    typeof candidate.nk_highlight_html === "function"
-  );
-}
-
-function hasDiffExports(candidate: WasmExports): candidate is CoreWasmExports & DiffWasmExports {
-  return (
-    typeof candidate.nk_diff_lines_ptr === "function" &&
-    typeof candidate.nk_diff_hunks_ptr === "function" &&
-    typeof candidate.nk_diff_hunk_count === "function" &&
-    typeof candidate.nk_diff_spans_ptr === "function" &&
-    typeof candidate.nk_diff_moves_ptr === "function" &&
-    typeof candidate.nk_diff_move_count === "function" &&
-    typeof candidate.nk_diff_stats_ptr === "function" &&
-    typeof candidate.nk_diff_lines === "function" &&
-    typeof candidate.nk_diff_unified === "function"
-  );
+function hasDiffExports<T extends WebAssembly.Exports | WasmExports>(
+  candidate: T,
+): candidate is T & DiffWasmExports {
+  return hasFunctionExports(candidate, DIFF_EXPORT_NAMES);
 }
 
 function isWasmExports(
   candidate: WebAssembly.Exports,
 ): candidate is WebAssembly.Exports & WasmExports {
-  return (
-    hasCoreExports(candidate) &&
-    (hasHighlightWasmExports(candidate) || hasDiffWasmExports(candidate))
-  );
+  return hasCoreExports(candidate) && (hasHighlightExports(candidate) || hasDiffExports(candidate));
 }
 
 async function instantiateFromResponse(

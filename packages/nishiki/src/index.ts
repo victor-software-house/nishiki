@@ -32,11 +32,12 @@ import {
   buildUtf8ToUtf16Map,
   byteOffsetToUtf16,
   loadWasm,
+  NishikiWasmBridge,
   rgbaToCssHex,
   STYLE_FLAG_HAS_BG,
   TOKEN_STRIDE,
 } from "./wasm.ts";
-import type { WasmSource, NishikiWasmBridge } from "./wasm.ts";
+import type { WasmSource } from "./wasm.ts";
 
 export { addClassToHast, hastToHtml, tokensToAnsi };
 export type {
@@ -275,10 +276,6 @@ function requireHighlighter(provided: NishikiHighlighter | undefined): NishikiHi
   return active;
 }
 
-function isWasmBridge(value: WasmSource | NishikiWasmBridge): value is NishikiWasmBridge {
-  return typeof value === "object" && value !== null && "highlightTokensRaw" in value;
-}
-
 /**
  * Creates a `NishikiHighlighter` from a wasm source or existing bridge and
  * optionally registers custom themes and grammars.
@@ -286,9 +283,11 @@ function isWasmBridge(value: WasmSource | NishikiWasmBridge): value is NishikiWa
 export async function createHighlighter(
   options: CreateHighlighterOptions,
 ): Promise<NishikiHighlighter> {
-  const bridge = isWasmBridge(options.wasm)
-    ? options.wasm
-    : await loadWasm(options.wasm, options.wasmImports);
+  const bridge =
+    // oxlint-disable-next-line @nkzw/no-instanceof -- runtime brand check for NishikiWasmBridge
+    options.wasm instanceof NishikiWasmBridge
+      ? options.wasm
+      : await loadWasm(options.wasm, options.wasmImports);
   const highlighter = new NishikiHighlighter(bridge);
 
   if (options.themes !== undefined) {

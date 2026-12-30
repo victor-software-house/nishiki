@@ -295,7 +295,15 @@ fn emit_zdiff3_conflict<'a>(
 ) {
     let eof_differs = eof.is_some_and(|e| e.ours != e.theirs);
     let shared_len = ours_slice.len().min(theirs_slice.len());
-    let max_prefix = if eof_differs { shared_len.saturating_sub(1) } else { shared_len };
+    let unterminated_in_shared = eof.is_some_and(|e| {
+        e.ours != e.theirs
+            && if e.ours.is_present() {
+                theirs_slice.len() == shared_len
+            } else {
+                ours_slice.len() == shared_len
+            }
+    });
+    let max_prefix = if unterminated_in_shared { shared_len.saturating_sub(1) } else { shared_len };
     let common_prefix = ours_slice
         .get(..max_prefix)
         .unwrap_or_default()
