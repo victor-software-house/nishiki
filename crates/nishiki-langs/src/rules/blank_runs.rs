@@ -167,6 +167,16 @@ impl super::WideSpaceLookbehind for Gdscript {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
+#[cfg(feature = "lang-git-rebase")]
+pub(crate) const GIT_REBASE: bool = true;
+
+#[cfg(feature = "lang-git-rebase")]
+use crate::git_rebase::engine::GitRebase;
+#[cfg(feature = "lang-git-rebase")]
+impl super::WideSpaceLookbehind for GitRebase {
+    const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
+}
+
 #[cfg(feature = "lang-go")]
 pub(crate) const GO: bool = true;
 

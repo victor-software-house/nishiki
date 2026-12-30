@@ -22,6 +22,7 @@ mod elixir;
 mod erb;
 mod gdscript;
 mod git_commit;
+mod git_rebase;
 mod go;
 mod graphql;
 mod hack;

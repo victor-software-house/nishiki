@@ -420,6 +420,29 @@ macro_rules! rows_a_g {
         scope: "text.git-commit",
         module: git_commit,
     }
+    /// Git Rebase todo files, with the scopes of Shiki's `git-rebase` grammar.
+    /// The Shell lexer lexes the command after `exec` or `x`.
+    ///
+    /// # Behaviour kept from Shiki
+    ///
+    /// - Only `pick`/`p`, `reword`/`r`, `edit`/`e`, `squash`/`s`, `fixup`/`f`,
+    ///   `drop`/`d`, `exec`/`x`, and `break`/`b` match as commands.
+    ///   Newer Git rebase directives such as `label`, `reset`, `merge`, and
+    ///   `update-ref` stay plain `text.git-rebase`.
+    /// - A commit SHA must be lowercase hexadecimal `[0-9a-f]+`.
+    /// - A bare `exec`, `x`, or `pick <sha>` at the end of a line matches its
+    ///   trailing line feed and still scopes the command and SHA.
+    /// - The command after `exec` or `x` is lexed by Shell at its byte offset
+    ///   on the line, so `^` anchors in Shell do not match at the command start.
+    /// - `\s` for non-ASCII characters comes from the table measured for JSON
+    ///   (`oracle/classes.ts`).
+    GitRebase {
+        feature: "lang-git-rebase",
+        names: ["git-rebase"],
+        scope: "text.git-rebase",
+        module: git_rebase,
+        reads_line_feed: true,
+    }
     /// Go, with the scopes of Shiki's `go` grammar.
     ///
     /// # Behaviour kept from Shiki

@@ -144,6 +144,12 @@ export const allowed: Record<string, Allowed> = {
     licence: "MIT",
     file: "LICENSE",
   },
+  "git-rebase": {
+    bundled: "microsoft/vscode@e95c74c4c7af876e79ec58df262464467c06df28",
+    origin: "textmate/git.tmbundle",
+    licence: "MIT",
+    file: "MIT-LICENSE",
+  },
   go: {
     bundled: "microsoft/vscode@091ef378baaa141c8bc4bbe9775d4cb3bd655a80",
     origin: "worlpaker/go-syntax",
@@ -601,12 +607,6 @@ export const testData: Record<string, Allowed> = {
     origin: "walles/git-commit-message-plus",
     licence: "MIT",
     file: "LICENSE",
-  },
-  "git-rebase": {
-    bundled: "microsoft/vscode@e95c74c4c7af876e79ec58df262464467c06df28",
-    origin: "textmate/git.tmbundle",
-    licence: "MIT",
-    file: "MIT-LICENSE",
   },
   handlebars: {
     bundled: "microsoft/vscode@af600487b1e94374d9f48f57cbf2cad24656b07f",

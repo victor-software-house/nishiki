@@ -337,9 +337,10 @@ T 3 text.html.markdown markup.fenced_code.block.markdown punctuation.definition.
 L 
 L ```git-rebase-todo title="example"
 T 3 text.html.markdown markup.fenced_code.block.markdown punctuation.definition.markdown
-T 34 text.html.markdown markup.fenced_code.block.markdown fenced_code.block.language
+T 18 text.html.markdown markup.fenced_code.block.markdown fenced_code.block.language.markdown
+T 34 text.html.markdown markup.fenced_code.block.markdown fenced_code.block.language.attributes.markdown
 L x
-T 1 text.html.markdown markup.fenced_code.block.markdown
+T 1 text.html.markdown markup.fenced_code.block.markdown meta.embedded.block.git_rebase meta.commit-command.git-rebase support.function.git-rebase
 L ```
 T 3 text.html.markdown markup.fenced_code.block.markdown punctuation.definition.markdown
 L 

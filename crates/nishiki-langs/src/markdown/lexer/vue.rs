@@ -186,6 +186,7 @@ pub(super) const fn halts_at_vue_fence(lang: Language) -> bool {
         || opt!("lang-csharp", CSharp)
         || opt!("lang-dart", Dart)
         || opt!("lang-elixir", Elixir)
+        || opt!("lang-git-rebase", GitRebase)
         || opt!("lang-go", Go)
         || opt!("lang-java", Java)
         || opt!("lang-julia", Julia)

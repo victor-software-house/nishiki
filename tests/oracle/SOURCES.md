@@ -212,6 +212,7 @@ The fixtures are test data: `Cargo.toml` leaves `tests/` out of the published cr
 | `gdscript/grammar-example-2` | [`syntaxes/examples/gdscript2.gd`][godot-vscode-example-2] in godotengine/godot-vscode-plugin | [MIT][godot-vscode-licence] |
 | `gdscript/sample` | [`samples/gdscript.sample`][gdscript-sample] in shikijs/textmate-grammars-themes | [MIT][shiki-samples-licence] |
 | `git-commit/coverage` | `oracle/inputs/git-commit-coverage.gitcommit`, written for nishiki | MIT or Apache-2.0, as nishiki |
+| `git-rebase/coverage` | `oracle/inputs/git-rebase-coverage.gitrebase`, written for nishiki | MIT or Apache-2.0, as nishiki |
 | `go/cobra-command` | [`command.go`][cobra-command] in spf13/cobra | [Apache-2.0][cobra-licence] |
 | `go/coverage` | `oracle/inputs/go-coverage.go`, written for nishiki | MIT or Apache-2.0, as nishiki |
 | `go/gin-context` | [`context.go`][gin-context] in gin-gonic/gin | [MIT][gin-licence] |

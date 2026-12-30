@@ -53,6 +53,8 @@ scope_table! {
     EmbeddedElixir "meta.embedded.block.elixir"
     #[cfg(feature = "lang-git-commit")]
     EmbeddedGitCommit "meta.embedded.block.git_commit"
+    #[cfg(feature = "lang-git-rebase")]
+    EmbeddedGitRebase "meta.embedded.block.git_rebase"
     #[cfg(feature = "lang-go")]
     EmbeddedGo "meta.embedded.block.go"
     #[cfg(feature = "lang-html")]

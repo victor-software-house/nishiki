@@ -102,6 +102,8 @@ tables! {
     GDSCRIPT = gdscript;
     #[cfg(feature = "lang-git-commit")]
     GIT_COMMIT = git_commit;
+    #[cfg(feature = "lang-git-rebase")]
+    GIT_REBASE = git_rebase;
     #[cfg(feature = "lang-go")]
     GO = go;
     #[cfg(feature = "lang-graphql")]

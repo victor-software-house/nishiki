@@ -1,0 +1,44 @@
+# Interactive rebase plan for feat/lang-git-rebase
+  # Indented comment with # hash inside
+	# Tab-indented comment
+#
+
+pick 0123456 Add initial lexer skeleton
+p 89abcdef Short pick with lowercase hex
+reword deadbeef0123456789abcdef0123456789abcdef Full 40-char SHA commit message
+r cafe0123 Reword short form with # not a comment
+edit 456789ab Edit commit message
+e cdef0123 Short edit
+squash 11223344 Squash into previous commit
+s 55667788 Short squash
+fixup 99aabbcc Fixup commit
+f ddeeff00 Short fixup
+drop 13579bdf Drop obsolete commit
+d 2468ace0 Short drop
+  pick   a1b2c3d   Extra spaces and tabs	in message
+pick a1b2c3d 
+pick a1b2c3d
+
+exec cargo test --locked -p nishiki --features lang-git-rebase
+x RUST_LOG=debug cargo clippy --all-targets && echo "ok $USER"
+exec echo "hello ${HOME:-/tmp}" | grep -E '^[a-z]+$' # trailing shell comment
+  x   if [ -f Cargo.toml ]; then echo "$(basename "$PWD")"; fi
+exec # leading hash after exec
+exec   
+exec
+
+b
+break
+  b  
+	break	
+
+# Non-matching and newer git rebase commands
+label onto
+reset onto
+merge -C 1a2b3c4 topic # merge topic
+update-ref refs/heads/feature
+pick GHIJKL uppercase hex does not match
+pick 1a2b3c4z non-hex char does not match
+break extra arguments do not match
+picking 1a2b3c4 unknown command
+execute echo hi

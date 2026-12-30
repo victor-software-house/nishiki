@@ -16,6 +16,7 @@ pub(crate) mod dart;
 pub(crate) mod dotenv;
 pub(crate) mod elixir;
 pub(crate) mod gdscript;
+pub(crate) mod git_rebase;
 pub(crate) mod go;
 pub(crate) mod hack;
 pub(crate) mod haml;

@@ -40,6 +40,7 @@ export const COMPILED_LANGUAGES = [
   "erb",
   "gdscript",
   "git-commit",
+  "git-rebase",
   "go",
   "graphql",
   "hack",

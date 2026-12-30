@@ -153,6 +153,8 @@ run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features lang-gdscript
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features lang-git-commit
+run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
+  --features lang-git-rebase
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-go
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features lang-graphql

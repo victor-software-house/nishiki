@@ -1,0 +1,237 @@
+L # Interactive rebase plan for feat/lang-git-rebase
+T 1 text.git-rebase comment.line.number-sign.git-rebase punctuation.definition.comment.git-rebase
+T 50 text.git-rebase comment.line.number-sign.git-rebase
+L   # Indented comment with # hash inside
+T 2 text.git-rebase comment.line.number-sign.git-rebase
+T 3 text.git-rebase comment.line.number-sign.git-rebase punctuation.definition.comment.git-rebase
+T 39 text.git-rebase comment.line.number-sign.git-rebase
+L 	# Tab-indented comment
+T 1 text.git-rebase comment.line.number-sign.git-rebase
+T 2 text.git-rebase comment.line.number-sign.git-rebase punctuation.definition.comment.git-rebase
+T 23 text.git-rebase comment.line.number-sign.git-rebase
+L #
+T 1 text.git-rebase comment.line.number-sign.git-rebase punctuation.definition.comment.git-rebase
+L 
+L pick 0123456 Add initial lexer skeleton
+T 4 text.git-rebase meta.commit-command.git-rebase support.function.git-rebase
+T 5 text.git-rebase meta.commit-command.git-rebase
+T 12 text.git-rebase meta.commit-command.git-rebase constant.sha.git-rebase
+T 13 text.git-rebase meta.commit-command.git-rebase
+T 39 text.git-rebase meta.commit-command.git-rebase meta.commit-message.git-rebase
+L p 89abcdef Short pick with lowercase hex
+T 1 text.git-rebase meta.commit-command.git-rebase support.function.git-rebase
+T 2 text.git-rebase meta.commit-command.git-rebase
+T 10 text.git-rebase meta.commit-command.git-rebase constant.sha.git-rebase
+T 11 text.git-rebase meta.commit-command.git-rebase
+T 40 text.git-rebase meta.commit-command.git-rebase meta.commit-message.git-rebase
+L reword deadbeef0123456789abcdef0123456789abcdef Full 40-char SHA commit message
+T 6 text.git-rebase meta.commit-command.git-rebase support.function.git-rebase
+T 7 text.git-rebase meta.commit-command.git-rebase
+T 47 text.git-rebase meta.commit-command.git-rebase constant.sha.git-rebase
+T 48 text.git-rebase meta.commit-command.git-rebase
+T 79 text.git-rebase meta.commit-command.git-rebase meta.commit-message.git-rebase
+L r cafe0123 Reword short form with # not a comment
+T 1 text.git-rebase meta.commit-command.git-rebase support.function.git-rebase
+T 2 text.git-rebase meta.commit-command.git-rebase
+T 10 text.git-rebase meta.commit-command.git-rebase constant.sha.git-rebase
+T 11 text.git-rebase meta.commit-command.git-rebase
+T 49 text.git-rebase meta.commit-command.git-rebase meta.commit-message.git-rebase
+L edit 456789ab Edit commit message
+T 4 text.git-rebase meta.commit-command.git-rebase support.function.git-rebase
+T 5 text.git-rebase meta.commit-command.git-rebase
+T 13 text.git-rebase meta.commit-command.git-rebase constant.sha.git-rebase
+T 14 text.git-rebase meta.commit-command.git-rebase
+T 33 text.git-rebase meta.commit-command.git-rebase meta.commit-message.git-rebase
+L e cdef0123 Short edit
+T 1 text.git-rebase meta.commit-command.git-rebase support.function.git-rebase
+T 2 text.git-rebase meta.commit-command.git-rebase
+T 10 text.git-rebase meta.commit-command.git-rebase constant.sha.git-rebase
+T 11 text.git-rebase meta.commit-command.git-rebase
+T 21 text.git-rebase meta.commit-command.git-rebase meta.commit-message.git-rebase
+L squash 11223344 Squash into previous commit
+T 6 text.git-rebase meta.commit-command.git-rebase support.function.git-rebase
+T 7 text.git-rebase meta.commit-command.git-rebase
+T 15 text.git-rebase meta.commit-command.git-rebase constant.sha.git-rebase
+T 16 text.git-rebase meta.commit-command.git-rebase
+T 43 text.git-rebase meta.commit-command.git-rebase meta.commit-message.git-rebase
+L s 55667788 Short squash
+T 1 text.git-rebase meta.commit-command.git-rebase support.function.git-rebase
+T 2 text.git-rebase meta.commit-command.git-rebase
+T 10 text.git-rebase meta.commit-command.git-rebase constant.sha.git-rebase
+T 11 text.git-rebase meta.commit-command.git-rebase
+T 23 text.git-rebase meta.commit-command.git-rebase meta.commit-message.git-rebase
+L fixup 99aabbcc Fixup commit
+T 5 text.git-rebase meta.commit-command.git-rebase support.function.git-rebase
+T 6 text.git-rebase meta.commit-command.git-rebase
+T 14 text.git-rebase meta.commit-command.git-rebase constant.sha.git-rebase
+T 15 text.git-rebase meta.commit-command.git-rebase
+T 27 text.git-rebase meta.commit-command.git-rebase meta.commit-message.git-rebase
+L f ddeeff00 Short fixup
+T 1 text.git-rebase meta.commit-command.git-rebase support.function.git-rebase
+T 2 text.git-rebase meta.commit-command.git-rebase
+T 10 text.git-rebase meta.commit-command.git-rebase constant.sha.git-rebase
+T 11 text.git-rebase meta.commit-command.git-rebase
+T 22 text.git-rebase meta.commit-command.git-rebase meta.commit-message.git-rebase
+L drop 13579bdf Drop obsolete commit
+T 4 text.git-rebase meta.commit-command.git-rebase support.function.git-rebase
+T 5 text.git-rebase meta.commit-command.git-rebase
+T 13 text.git-rebase meta.commit-command.git-rebase constant.sha.git-rebase
+T 14 text.git-rebase meta.commit-command.git-rebase
+T 34 text.git-rebase meta.commit-command.git-rebase meta.commit-message.git-rebase
+L d 2468ace0 Short drop
+T 1 text.git-rebase meta.commit-command.git-rebase support.function.git-rebase
+T 2 text.git-rebase meta.commit-command.git-rebase
+T 10 text.git-rebase meta.commit-command.git-rebase constant.sha.git-rebase
+T 11 text.git-rebase meta.commit-command.git-rebase
+T 21 text.git-rebase meta.commit-command.git-rebase meta.commit-message.git-rebase
+L   pick   a1b2c3d   Extra spaces and tabs	in message
+T 2 text.git-rebase meta.commit-command.git-rebase
+T 6 text.git-rebase meta.commit-command.git-rebase support.function.git-rebase
+T 9 text.git-rebase meta.commit-command.git-rebase
+T 16 text.git-rebase meta.commit-command.git-rebase constant.sha.git-rebase
+T 19 text.git-rebase meta.commit-command.git-rebase
+T 51 text.git-rebase meta.commit-command.git-rebase meta.commit-message.git-rebase
+L pick a1b2c3d 
+T 4 text.git-rebase meta.commit-command.git-rebase support.function.git-rebase
+T 5 text.git-rebase meta.commit-command.git-rebase
+T 12 text.git-rebase meta.commit-command.git-rebase constant.sha.git-rebase
+T 13 text.git-rebase meta.commit-command.git-rebase
+L pick a1b2c3d
+T 4 text.git-rebase meta.commit-command.git-rebase support.function.git-rebase
+T 5 text.git-rebase meta.commit-command.git-rebase
+T 12 text.git-rebase meta.commit-command.git-rebase constant.sha.git-rebase
+L 
+L exec cargo test --locked -p nishiki --features lang-git-rebase
+T 4 text.git-rebase meta.commit-command.git-rebase support.function.git-rebase
+T 5 text.git-rebase meta.commit-command.git-rebase
+T 62 text.git-rebase meta.commit-command.git-rebase
+L x RUST_LOG=debug cargo clippy --all-targets && echo "ok $USER"
+T 1 text.git-rebase meta.commit-command.git-rebase support.function.git-rebase
+T 2 text.git-rebase meta.commit-command.git-rebase
+T 10 text.git-rebase meta.commit-command.git-rebase meta.expression.assignment.shell variable.other.assignment.shell
+T 11 text.git-rebase meta.commit-command.git-rebase meta.expression.assignment.shell keyword.operator.assignment.shell
+T 12 text.git-rebase meta.commit-command.git-rebase meta.expression.assignment.shell string.unquoted.shell
+T 13 text.git-rebase meta.commit-command.git-rebase meta.expression.assignment.shell string.unquoted.shell
+T 14 text.git-rebase meta.commit-command.git-rebase meta.expression.assignment.shell string.unquoted.shell
+T 15 text.git-rebase meta.commit-command.git-rebase meta.expression.assignment.shell string.unquoted.shell
+T 16 text.git-rebase meta.commit-command.git-rebase meta.expression.assignment.shell string.unquoted.shell
+T 17 text.git-rebase meta.commit-command.git-rebase meta.expression.assignment.shell
+T 22 text.git-rebase meta.commit-command.git-rebase meta.expression.assignment.shell meta.statement.command.env.shell meta.statement.command.name.shell entity.name.function.call.shell entity.name.command.shell
+T 23 text.git-rebase meta.commit-command.git-rebase meta.expression.assignment.shell meta.statement.command.env.shell meta.argument.shell
+T 29 text.git-rebase meta.commit-command.git-rebase meta.expression.assignment.shell meta.statement.command.env.shell meta.argument.shell string.unquoted.argument.shell
+T 30 text.git-rebase meta.commit-command.git-rebase meta.expression.assignment.shell meta.statement.command.env.shell
+T 31 text.git-rebase meta.commit-command.git-rebase meta.expression.assignment.shell meta.statement.command.env.shell string.unquoted.argument.shell constant.other.option.dash.shell
+T 43 text.git-rebase meta.commit-command.git-rebase meta.expression.assignment.shell meta.statement.command.env.shell string.unquoted.argument constant.other.option
+T 44 text.git-rebase meta.commit-command.git-rebase meta.expression.assignment.shell meta.statement.command.env.shell
+T 46 text.git-rebase meta.commit-command.git-rebase punctuation.separator.statement.and.shell
+T 47 text.git-rebase meta.commit-command.git-rebase meta.statement.shell
+T 51 text.git-rebase meta.commit-command.git-rebase meta.statement.shell meta.statement.command.shell meta.statement.command.name.shell entity.name.function.call.shell entity.name.command.shell support.function.builtin.shell
+T 52 text.git-rebase meta.commit-command.git-rebase meta.statement.shell meta.statement.command.shell meta.argument.shell
+T 53 text.git-rebase meta.commit-command.git-rebase meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell punctuation.definition.string.begin.shell
+T 56 text.git-rebase meta.commit-command.git-rebase meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell
+T 57 text.git-rebase meta.commit-command.git-rebase meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell punctuation.definition.variable.shell variable.other.normal.shell
+T 61 text.git-rebase meta.commit-command.git-rebase meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell variable.other.normal.shell
+T 62 text.git-rebase meta.commit-command.git-rebase meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell punctuation.definition.string.end.shell
+L exec echo "hello ${HOME:-/tmp}" | grep -E '^[a-z]+$' # trailing shell comment
+T 4 text.git-rebase meta.commit-command.git-rebase support.function.git-rebase
+T 5 text.git-rebase meta.commit-command.git-rebase
+T 10 text.git-rebase meta.commit-command.git-rebase
+T 11 text.git-rebase meta.commit-command.git-rebase string.quoted.double.shell punctuation.definition.string.begin.shell
+T 17 text.git-rebase meta.commit-command.git-rebase string.quoted.double.shell
+T 18 text.git-rebase meta.commit-command.git-rebase string.quoted.double.shell punctuation.definition.variable.shell
+T 19 text.git-rebase meta.commit-command.git-rebase string.quoted.double.shell punctuation.section.bracket.curly.variable.begin.shell punctuation.definition.variable.shell
+T 23 text.git-rebase meta.commit-command.git-rebase string.quoted.double.shell meta.parameter-expansion variable.other.normal.shell
+T 25 text.git-rebase meta.commit-command.git-rebase string.quoted.double.shell meta.parameter-expansion keyword.operator.expansion.shell
+T 26 text.git-rebase meta.commit-command.git-rebase string.quoted.double.shell meta.parameter-expansion keyword.operator.expansion.shell
+T 29 text.git-rebase meta.commit-command.git-rebase string.quoted.double.shell meta.parameter-expansion variable.other.normal.shell
+T 30 text.git-rebase meta.commit-command.git-rebase string.quoted.double.shell punctuation.section.bracket.curly.variable.end.shell punctuation.definition.variable.shell
+T 31 text.git-rebase meta.commit-command.git-rebase string.quoted.double.shell punctuation.definition.string.end.shell
+T 32 text.git-rebase meta.commit-command.git-rebase
+T 33 text.git-rebase meta.commit-command.git-rebase keyword.operator.pipe.shell
+T 34 text.git-rebase meta.commit-command.git-rebase meta.statement.shell
+T 38 text.git-rebase meta.commit-command.git-rebase meta.statement.shell meta.statement.command.shell meta.statement.command.name.shell entity.name.function.call.shell entity.name.command.shell
+T 39 text.git-rebase meta.commit-command.git-rebase meta.statement.shell meta.statement.command.shell
+T 40 text.git-rebase meta.commit-command.git-rebase meta.statement.shell meta.statement.command.shell string.unquoted.argument.shell constant.other.option.dash.shell
+T 41 text.git-rebase meta.commit-command.git-rebase meta.statement.shell meta.statement.command.shell string.unquoted.argument constant.other.option
+T 42 text.git-rebase meta.commit-command.git-rebase meta.statement.shell meta.statement.command.shell meta.argument.shell
+T 43 text.git-rebase meta.commit-command.git-rebase meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.single.shell punctuation.definition.string.begin.shell
+T 51 text.git-rebase meta.commit-command.git-rebase meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.single.shell
+T 52 text.git-rebase meta.commit-command.git-rebase meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.single.shell punctuation.definition.string.end.shell
+T 53 text.git-rebase meta.commit-command.git-rebase
+T 54 text.git-rebase meta.commit-command.git-rebase comment.line.number-sign.shell punctuation.definition.comment.shell
+T 77 text.git-rebase meta.commit-command.git-rebase comment.line.number-sign.shell
+L   x   if [ -f Cargo.toml ]; then echo "$(basename "$PWD")"; fi
+T 2 text.git-rebase meta.commit-command.git-rebase
+T 3 text.git-rebase meta.commit-command.git-rebase support.function.git-rebase
+T 6 text.git-rebase meta.commit-command.git-rebase
+T 8 text.git-rebase meta.commit-command.git-rebase meta.scope.if-block.shell keyword.control.if.shell
+T 9 text.git-rebase meta.commit-command.git-rebase meta.scope.if-block.shell
+T 10 text.git-rebase meta.commit-command.git-rebase meta.scope.if-block.shell meta.scope.logical-expression.shell punctuation.definition.logical-expression.shell
+T 11 text.git-rebase meta.commit-command.git-rebase meta.scope.if-block.shell meta.scope.logical-expression.shell
+T 13 text.git-rebase meta.commit-command.git-rebase meta.scope.if-block.shell meta.scope.logical-expression.shell keyword.operator.logical.shell
+T 25 text.git-rebase meta.commit-command.git-rebase meta.scope.if-block.shell meta.scope.logical-expression.shell
+T 26 text.git-rebase meta.commit-command.git-rebase meta.scope.if-block.shell meta.scope.logical-expression.shell punctuation.definition.logical-expression.shell
+T 27 text.git-rebase meta.commit-command.git-rebase meta.scope.if-block.shell punctuation.terminator.statement.semicolon.shell
+T 28 text.git-rebase meta.commit-command.git-rebase meta.scope.if-block.shell
+T 32 text.git-rebase meta.commit-command.git-rebase meta.scope.if-block.shell keyword.control.then.shell
+T 33 text.git-rebase meta.commit-command.git-rebase meta.scope.if-block.shell
+T 37 text.git-rebase meta.commit-command.git-rebase meta.scope.if-block.shell meta.statement.shell meta.statement.command.shell meta.statement.command.name.shell entity.name.function.call.shell entity.name.command.shell support.function.builtin.shell
+T 38 text.git-rebase meta.commit-command.git-rebase meta.scope.if-block.shell meta.statement.shell meta.statement.command.shell meta.argument.shell
+T 39 text.git-rebase meta.commit-command.git-rebase meta.scope.if-block.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell punctuation.definition.string.begin.shell
+T 41 text.git-rebase meta.commit-command.git-rebase meta.scope.if-block.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell meta.scope.subshell punctuation.definition.subshell.single.shell
+T 49 text.git-rebase meta.commit-command.git-rebase meta.scope.if-block.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell meta.scope.subshell meta.statement.shell meta.statement.command.shell meta.statement.command.name.shell entity.name.function.call.shell entity.name.command.shell
+T 50 text.git-rebase meta.commit-command.git-rebase meta.scope.if-block.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell meta.scope.subshell meta.statement.shell meta.statement.command.shell meta.argument.shell
+T 51 text.git-rebase meta.commit-command.git-rebase meta.scope.if-block.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell meta.scope.subshell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell punctuation.definition.string.begin.shell
+T 52 text.git-rebase meta.commit-command.git-rebase meta.scope.if-block.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell meta.scope.subshell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell punctuation.definition.variable.shell variable.other.normal.shell
+T 55 text.git-rebase meta.commit-command.git-rebase meta.scope.if-block.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell meta.scope.subshell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell variable.other.normal.shell
+T 56 text.git-rebase meta.commit-command.git-rebase meta.scope.if-block.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell meta.scope.subshell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell punctuation.definition.string.end.shell
+T 57 text.git-rebase meta.commit-command.git-rebase meta.scope.if-block.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell meta.scope.subshell punctuation.definition.subshell.single.shell
+T 58 text.git-rebase meta.commit-command.git-rebase meta.scope.if-block.shell meta.statement.shell meta.statement.command.shell meta.argument.shell string.quoted.double.shell punctuation.definition.string.end.shell
+T 59 text.git-rebase meta.commit-command.git-rebase meta.scope.if-block.shell punctuation.terminator.statement.semicolon.shell
+T 60 text.git-rebase meta.commit-command.git-rebase meta.scope.if-block.shell meta.statement.shell
+T 62 text.git-rebase meta.commit-command.git-rebase meta.scope.if-block.shell meta.statement.shell keyword.control.fi.shell
+L exec # leading hash after exec
+T 4 text.git-rebase meta.commit-command.git-rebase support.function.git-rebase
+T 5 text.git-rebase meta.commit-command.git-rebase
+T 30 text.git-rebase meta.commit-command.git-rebase
+L exec   
+T 4 text.git-rebase meta.commit-command.git-rebase support.function.git-rebase
+T 7 text.git-rebase meta.commit-command.git-rebase
+L exec
+T 4 text.git-rebase meta.commit-command.git-rebase support.function.git-rebase
+L 
+L b
+T 1 text.git-rebase meta.commit-command.git-rebase support.function.git-rebase
+L break
+T 5 text.git-rebase meta.commit-command.git-rebase support.function.git-rebase
+L   b  
+T 2 text.git-rebase meta.commit-command.git-rebase
+T 3 text.git-rebase meta.commit-command.git-rebase support.function.git-rebase
+T 5 text.git-rebase meta.commit-command.git-rebase
+L 	break	
+T 1 text.git-rebase meta.commit-command.git-rebase
+T 6 text.git-rebase meta.commit-command.git-rebase support.function.git-rebase
+T 7 text.git-rebase meta.commit-command.git-rebase
+L 
+L # Non-matching and newer git rebase commands
+T 1 text.git-rebase comment.line.number-sign.git-rebase punctuation.definition.comment.git-rebase
+T 44 text.git-rebase comment.line.number-sign.git-rebase
+L label onto
+T 10 text.git-rebase
+L reset onto
+T 10 text.git-rebase
+L merge -C 1a2b3c4 topic # merge topic
+T 36 text.git-rebase
+L update-ref refs/heads/feature
+T 29 text.git-rebase
+L pick GHIJKL uppercase hex does not match
+T 40 text.git-rebase
+L pick 1a2b3c4z non-hex char does not match
+T 41 text.git-rebase
+L break extra arguments do not match
+T 34 text.git-rebase
+L picking 1a2b3c4 unknown command
+T 31 text.git-rebase
+L execute echo hi
+T 15 text.git-rebase
+L 

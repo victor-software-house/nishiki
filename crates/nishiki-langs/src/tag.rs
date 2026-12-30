@@ -118,6 +118,9 @@ tags! {
     /// Git Commit Message.
     #[cfg(feature = "lang-git-commit")]
     GIT_COMMIT = 0x5f00,
+    /// Git Rebase.
+    #[cfg(feature = "lang-git-rebase")]
+    GIT_REBASE = 0x6000,
     /// Go.
     #[cfg(feature = "lang-go")]
     GO = 0x2300,

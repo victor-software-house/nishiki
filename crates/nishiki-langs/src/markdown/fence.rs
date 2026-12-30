@@ -418,6 +418,12 @@ const NAMES: &[Name] = &[
         brace: None,
         embed: Embed::Lang(Language::Latex),
     },
+    #[cfg(feature = "lang-git-rebase")]
+    Name {
+        words: &["git-rebase-todo"],
+        brace: None,
+        embed: Embed::Lang(Language::GitRebase),
+    },
 ];
 
 /// A language found in an info string.

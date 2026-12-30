@@ -169,7 +169,7 @@ impl<'a> Lexer<'a> {
         let mut lexer = Lexer {
             s,
             lim: s.len(),
-            nl: true,
+            nl: text.nl,
             parts,
             steps,
             last: start,

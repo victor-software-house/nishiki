@@ -53,6 +53,8 @@ use crate::dotenv;
 use crate::elixir;
 #[cfg(feature = "lang-gdscript")]
 use crate::gdscript;
+#[cfg(feature = "lang-git-rebase")]
+use crate::git_rebase;
 #[cfg(feature = "lang-go")]
 use crate::go;
 #[cfg(feature = "lang-graphql")]
@@ -242,6 +244,10 @@ pub struct Scratches {
     /// It is boxed and allocated by the first GDScript line, as Haskell's is.
     #[cfg(feature = "lang-gdscript")]
     pub(crate) gdscript: Option<Box<gdscript::Scratch>>,
+    /// The Git Rebase lexer's, for Git Rebase documents.
+    /// It is boxed and allocated by the first Git Rebase line, as Dart's is.
+    #[cfg(feature = "lang-git-rebase")]
+    pub(crate) git_rebase: Option<Box<git_rebase::Scratch>>,
     /// The Go lexer's, for Go documents.
     /// It is boxed and allocated by the first Go line, as Dart's is.
     #[cfg(feature = "lang-go")]

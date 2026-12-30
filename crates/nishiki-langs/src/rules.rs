@@ -88,6 +88,7 @@ pub(crate) use embed::EndText;
 #[cfg(any(
     feature = "lang-astro",
     feature = "lang-coffee",
+    feature = "lang-git-rebase",
     feature = "lang-graphql",
     feature = "lang-hack",
     feature = "lang-haml",

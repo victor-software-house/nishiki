@@ -45,6 +45,7 @@ The [oracle-coverage design](../../openspec/changes/archive/2026-11-10-oracle-co
 | ERB | `erb` | 12 of 12 | 100.0% | 10 of 14 | 71.4% | 4 | 0 | yes |
 | GDScript | `gdscript` | 102 of 105 | 97.1% | 94 of 99 | 94.9% | 8 | 0 | yes |
 | Git Commit | `git-commit` | 10 of 11 | 90.9% | 7 of 7 | 100.0% | 1 | 0 | yes |
+| Git Rebase | `git-rebase` | 4 of 4 | 100.0% | 7 of 7 | 100.0% | 0 | 0 | yes |
 | Go | `go` | 317 of 336 | 94.3% | 240 of 250 | 96.0% | 29 | 0 | yes |
 | GraphQL | `graphql` | 84 of 88 | 95.5% | 90 of 113 | 79.6% | 27 | 0 | yes |
 | Hack | `hack` | 354 of 355 | 99.7% | 193 of 195 | 99.0% | 3 | 0 | yes |
@@ -71,7 +72,7 @@ The [oracle-coverage design](../../openspec/changes/archive/2026-11-10-oracle-co
 | Log | `log` | 31 of 31 | 100.0% | 0 of 0 | - | 0 | 0 | yes |
 | Lua | `lua` | 147 of 152 | 96.7% | 72 of 74 | 97.3% | 7 | 0 | yes |
 | Make | `make` | 75 of 75 | 100.0% | 28 of 32 | 87.5% | 4 | 0 | yes |
-| Markdown | `markdown` | 241 of 311 | 77.5% | 302 of 373 | 81.0% | 141 | 0 | yes |
+| Markdown | `markdown` | 245 of 311 | 78.8% | 306 of 373 | 82.0% | 133 | 0 | yes |
 | Markdown | `markdown-vue` | 2 of 2 | 100.0% | 4 of 4 | 100.0% | 0 | 0 | yes |
 | MATLAB | `matlab` | 127 of 132 | 96.2% | 77 of 91 | 84.6% | 19 | 0 | yes |
 | Mermaid | `mermaid` | 282 of 287 | 98.3% | 699 of 715 | 97.8% | 21 | 0 | yes |
@@ -1775,18 +1776,6 @@ patterns[17].match  \b(function)\b(?![,:])
     vscode-textmate drops the rule
 #fenced_code_block_fsharp.patterns[0].while  (^|\G)(?!\s*([`~]{3,})\s*$)
   waived: the fence's only pattern includes `source.fsharp`, which the oracle does not load, so
-    vscode-textmate drops the rule
-#fenced_code_block_git_rebase.begin  (^|\G)(\s*)(`{3,}|~{3,})\s*(?i:(git-rebase-todo)((\s+|[,:?{…
-  waived: the fence's only pattern includes `text.git-rebase`, which the oracle does not load, so
-    vscode-textmate drops the rule
-#fenced_code_block_git_rebase.end  (^|\G)(\2|\s{0,3})(\3)\s*$
-  waived: the fence's only pattern includes `text.git-rebase`, which the oracle does not load, so
-    vscode-textmate drops the rule
-#fenced_code_block_git_rebase.patterns[0].begin  (^|\G)(\s*)(.*)
-  waived: the fence's only pattern includes `text.git-rebase`, which the oracle does not load, so
-    vscode-textmate drops the rule
-#fenced_code_block_git_rebase.patterns[0].while  (^|\G)(?!\s*([`~]{3,})\s*$)
-  waived: the fence's only pattern includes `text.git-rebase`, which the oracle does not load, so
     vscode-textmate drops the rule
 #fenced_code_block_groovy.begin  (^|\G)(\s*)(`{3,}|~{3,})\s*(?i:(g(?:roovy|vy))((\s+|[,:?{])…
   waived: the fence's only pattern includes `source.groovy`, which the oracle does not load, so
