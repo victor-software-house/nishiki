@@ -1,5 +1,19 @@
 # Changelog
 
+## nishiki [0.2.0-rc.7](https://github.com/victor-software-house/nishiki/compare/v0.2.0-rc.6...v0.2.0-rc.7) - 2026-12-30
+
+### Changed
+
+- Updated dependencies:
+  - nishiki@0.2.0-rc.7
+
+### Breaking
+
+- Add lean diff-only WebAssembly SDK builds and five compiled daily languages ([`eb02f0a`](https://github.com/victor-software-house/nishiki/commit/eb02f0ae3d590584bc411ac3d05710701731d8ed)):
+
+  - Gate `nishiki-sdk-wasm` on `highlight` and `diff` Cargo features so diff-only bundles exclude the syntax highlighter.
+  - Add first-class compiled lexers for `Language::Csv` (`lang-csv`), `Language::Tsv` (`lang-tsv`), `Language::Kdl` (`lang-kdl`), `Language::SshConfig` (`lang-ssh-config`), and `Language::Systemd` (`lang-systemd`).
+
 ## nishiki [0.2.0-rc.6](https://github.com/victor-software-house/nishiki/compare/v0.2.0-rc.5...v0.2.0-rc.6) - 2026-12-29
 
 ### Changed
