@@ -1,0 +1,58 @@
+# Top-level hash comment
+  ; Indented semicolon comment
+
+[Unit]
+Description=Worker %i (%%) for $USER in ${HOME}
+After=network-online.target
+BindTo=base.target
+InaccessibleDirectories=/var/secret
+StartLimitInterval=10s
+Capabilities=true 42 512M 5s "deprecated" 'single' $VAR %u
+
+[Service]
+Type=notify-reload
+Type=simple exec forking oneshot dbus notify idle ap-vlan p2p-client ad-hoc
+Restart=on-failure
+Restart=no always on-success on-abnormal on-abort on-watchdog
+Environment=FOO=bar BAZ=true COUNT=42
+Environment="APP_ENV=prod" 'LOG_LEVEL=debug' $HOME ${USER} %u %%
+Environment=A=1 \
+# Comment inside Environment continuation
+  B=2
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE CAP_SYS_ADMIN ~CAP_SYS_PTRACE
+AmbientCapabilities=CAP_NET_RAW CAP_CHOWN
+ExecStart=-@/usr/bin/app --flag "arg \n \x41 \012 \u0042 \U00000043" 'single \' \800' $ARGS ${PORT} %i %% true 8080
+ExecStartPre=+/usr/bin/setup
+ExecStartPost=!!:/usr/bin/check
+ExecReload=!-@/bin/kill -HUP $MAINPID
+ExecStop=:/usr/bin/stop
+ExecStopPost=-+ /usr/bin/cleanup
+ExecStart=/usr/bin/run "line1 \
+line2" 's1 \
+s2'
+MemoryMax=infinity
+MemoryHigh=512M 1.5G 1024K 2T
+TimeoutStartSec=100us 200μs 500ms 30s 2min 1h30min 1d 2weeks 3months 1year 1M
+Nice=10
+CPUWeight=100.5
+PrivateTmp=yes
+ProtectSystem=true false on off yes no
+NonBoolean=true-ish foo.no /yes/no
+Key.With-Dash=42:80 "unterminated double
+SingleUnterm='unterminated single
+Continued=first \
+; Semicolon comment in continuation
+  second 123
+
+[Timer]
+OnCalendar=daily
+OnCalendar=minutely hourly weekly monthly quarterly semiannually
+OnCalendar=2026-12-29 12:30:00 %i $TZ
+
+[Time]
+[D-BUS Service]
+[Install]
+WantedBy=multi-user.target
+
+[X-Custom-Section]
+  [Unknown_Section]

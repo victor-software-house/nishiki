@@ -189,6 +189,7 @@ The crate bundles no grammar for this; the caller brings each one.
 | SQL | `Language::Sql` | `lang-sql` | `all` | `sql` |
 | Svelte | `Language::Svelte` | `lang-svelte` | `all` | `svelte` |
 | Swift | `Language::Swift` | `lang-swift` | `all` | `swift` |
+| Systemd | `Language::Systemd` | `lang-systemd` | `all` | `systemd` |
 | TeX | `Language::Tex` | `lang-tex` | `all` | `tex` |
 | TOML | `Language::Toml` | `lang-toml` | `all` | `toml` |
 | TSV | `Language::Tsv` | `lang-tsv` | `all` | `tsv` |

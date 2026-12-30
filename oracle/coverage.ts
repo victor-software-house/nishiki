@@ -132,6 +132,7 @@ const handLexed = new Map([
   ["sql", "SQL"],
   ["svelte", "Svelte"],
   ["swift", "Swift"],
+  ["systemd", "Systemd"],
   ["tex", "TeX"],
   ["toml", "TOML"],
   ["tsv", "TSV"],

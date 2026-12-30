@@ -13,7 +13,7 @@ use crate::{
         cmake::CMAKE, css::CSS, csv::CSV, cue::CUE, dotenv::DOTENV, haml::HAML, haskell::HASKELL,
         hlsl::HLSL, json5::JSON5, kdl::KDL, kotlin::KOTLIN, log::LOG, mermaid::MERMAID, nix::NIX,
         nushell::NUSHELL, pascal::PASCAL, perl::PERL, postcss::POSTCSS, scss::SCSS,
-        shaderlab::SHADERLAB, swift::SWIFT, tsv::TSV, zig::ZIG,
+        shaderlab::SHADERLAB, swift::SWIFT, systemd::SYSTEMD, tsv::TSV, zig::ZIG,
     },
 };
 
@@ -441,6 +441,19 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
                 entries: SHADERLAB_EMBEDS,
                 after_own: true,
             },
+            ..BASE_EMIT
+        },
+    },
+    Shipped {
+        tables: SYSTEMD,
+        emit: EmitSpec {
+            language: "systemd",
+            grammar: "systemd",
+            engine: "Systemd",
+            table: "SYSTEMD",
+            suffix: "systemd",
+            carried_state: true,
+            pattern_all: Some(JSON_PROBE_CFG),
             ..BASE_EMIT
         },
     },

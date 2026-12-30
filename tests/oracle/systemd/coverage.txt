@@ -1,0 +1,385 @@
+L # Top-level hash comment
+T 24 source.systemd comment.line.number-sign
+L   ; Indented semicolon comment
+T 30 source.systemd comment.line.number-sign
+L 
+L [Unit]
+T 6 source.systemd entity.name.section
+L Description=Worker %i (%%) for $USER in ${HOME}
+T 11 source.systemd meta.config-entry.systemd entity.name.tag
+T 12 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 19 source.systemd meta.config-entry.systemd
+T 21 source.systemd meta.config-entry.systemd constant.other.placeholder
+T 23 source.systemd meta.config-entry.systemd
+T 25 source.systemd meta.config-entry.systemd constant.other.placeholder
+T 31 source.systemd meta.config-entry.systemd
+T 32 source.systemd meta.config-entry.systemd punctuation.definition.variable.systemd
+T 36 source.systemd meta.config-entry.systemd variable.other
+T 40 source.systemd meta.config-entry.systemd
+T 42 source.systemd meta.config-entry.systemd punctuation.definition.variable.systemd
+T 46 source.systemd meta.config-entry.systemd variable.other
+T 47 source.systemd meta.config-entry.systemd punctuation.definition.variable.systemd
+L After=network-online.target
+T 5 source.systemd meta.config-entry.systemd entity.name.tag
+T 6 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 27 source.systemd meta.config-entry.systemd
+L BindTo=base.target
+T 6 source.systemd invalid.deprecated
+T 7 source.systemd keyword.operator.assignment
+T 18 source.systemd
+L InaccessibleDirectories=/var/secret
+T 23 source.systemd invalid.deprecated
+T 24 source.systemd keyword.operator.assignment
+T 35 source.systemd
+L StartLimitInterval=10s
+T 18 source.systemd invalid.deprecated
+T 19 source.systemd keyword.operator.assignment
+T 22 source.systemd constant.numeric
+L Capabilities=true 42 512M 5s "deprecated" 'single' $VAR %u
+T 12 source.systemd invalid.deprecated
+T 13 source.systemd keyword.operator.assignment
+T 17 source.systemd constant.language
+T 18 source.systemd
+T 20 source.systemd constant.numeric
+T 21 source.systemd
+T 25 source.systemd constant.numeric
+T 26 source.systemd
+T 28 source.systemd constant.numeric
+T 29 source.systemd
+T 30 source.systemd string.quoted.double
+T 40 source.systemd string.quoted.double
+T 41 source.systemd string.quoted.double
+T 42 source.systemd
+T 43 source.systemd string.quoted.single
+T 49 source.systemd string.quoted.single
+T 50 source.systemd string.quoted.single
+T 51 source.systemd
+T 52 source.systemd punctuation.definition.variable.systemd
+T 55 source.systemd variable.other
+T 56 source.systemd
+T 58 source.systemd constant.other.placeholder
+L 
+L [Service]
+T 9 source.systemd entity.name.section
+L Type=notify-reload
+T 4 source.systemd meta.config-entry.systemd entity.name.tag
+T 5 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 18 source.systemd meta.config-entry.systemd constant.language
+L Type=simple exec forking oneshot dbus notify idle ap-vlan p2p-client ad-hoc
+T 4 source.systemd meta.config-entry.systemd entity.name.tag
+T 5 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 11 source.systemd meta.config-entry.systemd constant.language
+T 12 source.systemd meta.config-entry.systemd
+T 16 source.systemd meta.config-entry.systemd constant.language
+T 17 source.systemd meta.config-entry.systemd
+T 24 source.systemd meta.config-entry.systemd constant.language
+T 25 source.systemd meta.config-entry.systemd
+T 32 source.systemd meta.config-entry.systemd constant.language
+T 33 source.systemd meta.config-entry.systemd
+T 37 source.systemd meta.config-entry.systemd constant.language
+T 38 source.systemd meta.config-entry.systemd
+T 44 source.systemd meta.config-entry.systemd constant.language
+T 45 source.systemd meta.config-entry.systemd
+T 49 source.systemd meta.config-entry.systemd constant.language
+T 50 source.systemd meta.config-entry.systemd
+T 57 source.systemd meta.config-entry.systemd constant.language
+T 58 source.systemd meta.config-entry.systemd
+T 68 source.systemd meta.config-entry.systemd constant.language
+T 69 source.systemd meta.config-entry.systemd
+T 75 source.systemd meta.config-entry.systemd constant.language
+L Restart=on-failure
+T 7 source.systemd meta.config-entry.systemd entity.name.tag
+T 8 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 18 source.systemd meta.config-entry.systemd constant.language
+L Restart=no always on-success on-abnormal on-abort on-watchdog
+T 7 source.systemd meta.config-entry.systemd entity.name.tag
+T 8 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 10 source.systemd meta.config-entry.systemd constant.language
+T 11 source.systemd meta.config-entry.systemd
+T 17 source.systemd meta.config-entry.systemd constant.language
+T 18 source.systemd meta.config-entry.systemd
+T 28 source.systemd meta.config-entry.systemd constant.language
+T 29 source.systemd meta.config-entry.systemd
+T 40 source.systemd meta.config-entry.systemd constant.language
+T 41 source.systemd meta.config-entry.systemd
+T 49 source.systemd meta.config-entry.systemd constant.language
+T 50 source.systemd meta.config-entry.systemd
+T 61 source.systemd meta.config-entry.systemd constant.language
+L Environment=FOO=bar BAZ=true COUNT=42
+T 11 source.systemd meta.config-entry.systemd entity.name.tag
+T 12 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 15 source.systemd meta.config-entry.systemd variable.parameter
+T 16 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 20 source.systemd meta.config-entry.systemd
+T 23 source.systemd meta.config-entry.systemd variable.parameter
+T 24 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 28 source.systemd meta.config-entry.systemd constant.language
+T 29 source.systemd meta.config-entry.systemd
+T 34 source.systemd meta.config-entry.systemd variable.parameter
+T 35 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 37 source.systemd meta.config-entry.systemd constant.numeric
+L Environment="APP_ENV=prod" 'LOG_LEVEL=debug' $HOME ${USER} %u %%
+T 11 source.systemd meta.config-entry.systemd entity.name.tag
+T 12 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 13 source.systemd meta.config-entry.systemd
+T 20 source.systemd meta.config-entry.systemd variable.parameter
+T 21 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 28 source.systemd meta.config-entry.systemd
+T 37 source.systemd meta.config-entry.systemd variable.parameter
+T 38 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 45 source.systemd meta.config-entry.systemd
+T 46 source.systemd meta.config-entry.systemd punctuation.definition.variable.systemd
+T 50 source.systemd meta.config-entry.systemd variable.other
+T 51 source.systemd meta.config-entry.systemd
+T 53 source.systemd meta.config-entry.systemd punctuation.definition.variable.systemd
+T 57 source.systemd meta.config-entry.systemd variable.other
+T 58 source.systemd meta.config-entry.systemd punctuation.definition.variable.systemd
+T 59 source.systemd meta.config-entry.systemd
+T 61 source.systemd meta.config-entry.systemd constant.other.placeholder
+T 62 source.systemd meta.config-entry.systemd
+T 64 source.systemd meta.config-entry.systemd constant.other.placeholder
+L Environment=A=1 \
+T 11 source.systemd meta.config-entry.systemd entity.name.tag
+T 12 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 13 source.systemd meta.config-entry.systemd variable.parameter
+T 14 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 15 source.systemd meta.config-entry.systemd constant.numeric
+T 17 source.systemd meta.config-entry.systemd
+L # Comment inside Environment continuation
+T 41 source.systemd meta.config-entry.systemd comment.line.number-sign
+L   B=2
+T 2 source.systemd meta.config-entry.systemd
+T 3 source.systemd meta.config-entry.systemd variable.parameter
+T 4 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 5 source.systemd meta.config-entry.systemd constant.numeric
+L CapabilityBoundingSet=CAP_NET_BIND_SERVICE CAP_SYS_ADMIN ~CAP_SYS_PTRACE
+T 21 source.systemd meta.config-entry.systemd entity.name.tag
+T 22 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 42 source.systemd meta.config-entry.systemd constant.other.systemd
+T 43 source.systemd meta.config-entry.systemd
+T 56 source.systemd meta.config-entry.systemd constant.other.systemd
+T 58 source.systemd meta.config-entry.systemd
+T 72 source.systemd meta.config-entry.systemd constant.other.systemd
+L AmbientCapabilities=CAP_NET_RAW CAP_CHOWN
+T 19 source.systemd meta.config-entry.systemd entity.name.tag
+T 20 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 31 source.systemd meta.config-entry.systemd constant.other.systemd
+T 32 source.systemd meta.config-entry.systemd
+T 41 source.systemd meta.config-entry.systemd constant.other.systemd
+L ExecStart=-@/usr/bin/app --flag "arg \n \x41 \012 \u0042 \U00000043" 'single \' \800' $ARGS ${PORT} %i %% true 8080
+T 9 source.systemd meta.config-entry.systemd entity.name.tag
+T 10 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 12 source.systemd meta.config-entry.systemd keyword.operator.prefix.systemd
+T 32 source.systemd meta.config-entry.systemd
+T 33 source.systemd meta.config-entry.systemd string.quoted.double
+T 37 source.systemd meta.config-entry.systemd string.quoted.double
+T 39 source.systemd meta.config-entry.systemd string.quoted.double constant.character.escape
+T 40 source.systemd meta.config-entry.systemd string.quoted.double
+T 44 source.systemd meta.config-entry.systemd string.quoted.double constant.character.escape
+T 45 source.systemd meta.config-entry.systemd string.quoted.double
+T 49 source.systemd meta.config-entry.systemd string.quoted.double constant.character.escape
+T 50 source.systemd meta.config-entry.systemd string.quoted.double
+T 56 source.systemd meta.config-entry.systemd string.quoted.double constant.character.escape
+T 57 source.systemd meta.config-entry.systemd string.quoted.double
+T 67 source.systemd meta.config-entry.systemd string.quoted.double constant.character.escape
+T 68 source.systemd meta.config-entry.systemd string.quoted.double
+T 69 source.systemd meta.config-entry.systemd
+T 70 source.systemd meta.config-entry.systemd string.quoted.single
+T 77 source.systemd meta.config-entry.systemd string.quoted.single
+T 79 source.systemd meta.config-entry.systemd string.quoted.single constant.character.escape
+T 80 source.systemd meta.config-entry.systemd string.quoted.single
+T 84 source.systemd meta.config-entry.systemd string.quoted.single constant.character.escape
+T 85 source.systemd meta.config-entry.systemd string.quoted.single
+T 86 source.systemd meta.config-entry.systemd
+T 87 source.systemd meta.config-entry.systemd punctuation.definition.variable.systemd
+T 91 source.systemd meta.config-entry.systemd variable.other
+T 92 source.systemd meta.config-entry.systemd
+T 94 source.systemd meta.config-entry.systemd punctuation.definition.variable.systemd
+T 98 source.systemd meta.config-entry.systemd variable.other
+T 99 source.systemd meta.config-entry.systemd punctuation.definition.variable.systemd
+T 100 source.systemd meta.config-entry.systemd
+T 102 source.systemd meta.config-entry.systemd constant.other.placeholder
+T 103 source.systemd meta.config-entry.systemd
+T 105 source.systemd meta.config-entry.systemd constant.other.placeholder
+T 106 source.systemd meta.config-entry.systemd
+T 110 source.systemd meta.config-entry.systemd constant.language
+T 111 source.systemd meta.config-entry.systemd
+T 115 source.systemd meta.config-entry.systemd constant.numeric
+L ExecStartPre=+/usr/bin/setup
+T 12 source.systemd meta.config-entry.systemd entity.name.tag
+T 13 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 14 source.systemd meta.config-entry.systemd keyword.operator.prefix.systemd
+T 28 source.systemd meta.config-entry.systemd
+L ExecStartPost=!!:/usr/bin/check
+T 13 source.systemd meta.config-entry.systemd entity.name.tag
+T 14 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 17 source.systemd meta.config-entry.systemd keyword.operator.prefix.systemd
+T 31 source.systemd meta.config-entry.systemd
+L ExecReload=!-@/bin/kill -HUP $MAINPID
+T 10 source.systemd meta.config-entry.systemd entity.name.tag
+T 11 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 14 source.systemd meta.config-entry.systemd keyword.operator.prefix.systemd
+T 29 source.systemd meta.config-entry.systemd
+T 30 source.systemd meta.config-entry.systemd punctuation.definition.variable.systemd
+T 37 source.systemd meta.config-entry.systemd variable.other
+L ExecStop=:/usr/bin/stop
+T 8 source.systemd meta.config-entry.systemd entity.name.tag
+T 9 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 10 source.systemd meta.config-entry.systemd keyword.operator.prefix.systemd
+T 23 source.systemd meta.config-entry.systemd
+L ExecStopPost=-+ /usr/bin/cleanup
+T 12 source.systemd meta.config-entry.systemd entity.name.tag
+T 13 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 15 source.systemd meta.config-entry.systemd keyword.operator.prefix.systemd
+T 32 source.systemd meta.config-entry.systemd
+L ExecStart=/usr/bin/run "line1 \
+T 9 source.systemd meta.config-entry.systemd entity.name.tag
+T 10 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 23 source.systemd meta.config-entry.systemd
+T 24 source.systemd meta.config-entry.systemd string.quoted.double
+T 30 source.systemd meta.config-entry.systemd string.quoted.double
+T 31 source.systemd meta.config-entry.systemd string.quoted.double constant.character.escape
+L line2" 's1 \
+T 5 source.systemd meta.config-entry.systemd string.quoted.double
+T 6 source.systemd meta.config-entry.systemd string.quoted.double
+T 7 source.systemd meta.config-entry.systemd
+T 8 source.systemd meta.config-entry.systemd string.quoted.single
+T 11 source.systemd meta.config-entry.systemd string.quoted.single
+T 12 source.systemd meta.config-entry.systemd string.quoted.single constant.character.escape
+L s2'
+T 2 source.systemd meta.config-entry.systemd string.quoted.single
+T 3 source.systemd meta.config-entry.systemd string.quoted.single
+L MemoryMax=infinity
+T 9 source.systemd meta.config-entry.systemd entity.name.tag
+T 10 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 18 source.systemd meta.config-entry.systemd constant.numeric
+L MemoryHigh=512M 1.5G 1024K 2T
+T 10 source.systemd meta.config-entry.systemd entity.name.tag
+T 11 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 15 source.systemd meta.config-entry.systemd constant.numeric
+T 16 source.systemd meta.config-entry.systemd
+T 20 source.systemd meta.config-entry.systemd constant.numeric
+T 21 source.systemd meta.config-entry.systemd
+T 26 source.systemd meta.config-entry.systemd constant.numeric
+T 27 source.systemd meta.config-entry.systemd
+T 29 source.systemd meta.config-entry.systemd constant.numeric
+L TimeoutStartSec=100us 200μs 500ms 30s 2min 1h30min 1d 2weeks 3months 1year 1M
+T 15 source.systemd meta.config-entry.systemd entity.name.tag
+T 16 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 21 source.systemd meta.config-entry.systemd constant.numeric
+T 22 source.systemd meta.config-entry.systemd
+T 28 source.systemd meta.config-entry.systemd constant.numeric
+T 29 source.systemd meta.config-entry.systemd
+T 34 source.systemd meta.config-entry.systemd constant.numeric
+T 35 source.systemd meta.config-entry.systemd
+T 38 source.systemd meta.config-entry.systemd constant.numeric
+T 39 source.systemd meta.config-entry.systemd
+T 43 source.systemd meta.config-entry.systemd constant.numeric
+T 44 source.systemd meta.config-entry.systemd
+T 51 source.systemd meta.config-entry.systemd constant.numeric
+T 52 source.systemd meta.config-entry.systemd
+T 54 source.systemd meta.config-entry.systemd constant.numeric
+T 55 source.systemd meta.config-entry.systemd
+T 61 source.systemd meta.config-entry.systemd constant.numeric
+T 62 source.systemd meta.config-entry.systemd
+T 69 source.systemd meta.config-entry.systemd constant.numeric
+T 70 source.systemd meta.config-entry.systemd
+T 75 source.systemd meta.config-entry.systemd constant.numeric
+T 76 source.systemd meta.config-entry.systemd
+T 78 source.systemd meta.config-entry.systemd constant.numeric
+L Nice=10
+T 4 source.systemd meta.config-entry.systemd entity.name.tag
+T 5 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 7 source.systemd meta.config-entry.systemd constant.numeric
+L CPUWeight=100.5
+T 9 source.systemd meta.config-entry.systemd entity.name.tag
+T 10 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 15 source.systemd meta.config-entry.systemd constant.numeric
+L PrivateTmp=yes
+T 10 source.systemd meta.config-entry.systemd entity.name.tag
+T 11 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 14 source.systemd meta.config-entry.systemd constant.language
+L ProtectSystem=true false on off yes no
+T 13 source.systemd meta.config-entry.systemd entity.name.tag
+T 14 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 18 source.systemd meta.config-entry.systemd constant.language
+T 19 source.systemd meta.config-entry.systemd
+T 24 source.systemd meta.config-entry.systemd constant.language
+T 25 source.systemd meta.config-entry.systemd
+T 27 source.systemd meta.config-entry.systemd constant.language
+T 28 source.systemd meta.config-entry.systemd
+T 31 source.systemd meta.config-entry.systemd constant.language
+T 32 source.systemd meta.config-entry.systemd
+T 35 source.systemd meta.config-entry.systemd constant.language
+T 36 source.systemd meta.config-entry.systemd
+T 38 source.systemd meta.config-entry.systemd constant.language
+L NonBoolean=true-ish foo.no /yes/no
+T 10 source.systemd meta.config-entry.systemd entity.name.tag
+T 11 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 34 source.systemd meta.config-entry.systemd
+L Key.With-Dash=42:80 "unterminated double
+T 13 source.systemd meta.config-entry.systemd entity.name.tag
+T 14 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 16 source.systemd meta.config-entry.systemd constant.numeric
+T 20 source.systemd meta.config-entry.systemd
+T 21 source.systemd meta.config-entry.systemd string.quoted.double
+T 40 source.systemd meta.config-entry.systemd string.quoted.double
+L SingleUnterm='unterminated single
+T 33 source.systemd meta.config-entry.systemd
+L Continued=first \
+T 9 source.systemd meta.config-entry.systemd entity.name.tag
+T 10 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 17 source.systemd meta.config-entry.systemd
+L ; Semicolon comment in continuation
+T 35 source.systemd meta.config-entry.systemd comment.line.number-sign
+L   second 123
+T 9 source.systemd meta.config-entry.systemd
+T 12 source.systemd meta.config-entry.systemd constant.numeric
+L 
+L [Timer]
+T 7 source.systemd entity.name.section
+L OnCalendar=daily
+T 10 source.systemd meta.config-entry.systemd entity.name.tag
+T 11 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 16 source.systemd meta.config-entry.systemd constant.language
+L OnCalendar=minutely hourly weekly monthly quarterly semiannually
+T 10 source.systemd meta.config-entry.systemd entity.name.tag
+T 11 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 19 source.systemd meta.config-entry.systemd constant.language
+T 20 source.systemd meta.config-entry.systemd
+T 26 source.systemd meta.config-entry.systemd constant.language
+T 27 source.systemd meta.config-entry.systemd
+T 33 source.systemd meta.config-entry.systemd constant.language
+T 34 source.systemd meta.config-entry.systemd
+T 41 source.systemd meta.config-entry.systemd constant.language
+T 42 source.systemd meta.config-entry.systemd
+T 51 source.systemd meta.config-entry.systemd constant.language
+T 52 source.systemd meta.config-entry.systemd
+T 64 source.systemd meta.config-entry.systemd constant.language
+L OnCalendar=2026-12-29 12:30:00 %i $TZ
+T 10 source.systemd meta.config-entry.systemd entity.name.tag
+T 11 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 22 source.systemd meta.config-entry.systemd
+T 24 source.systemd meta.config-entry.systemd constant.numeric
+T 31 source.systemd meta.config-entry.systemd
+T 33 source.systemd meta.config-entry.systemd constant.other.placeholder
+T 34 source.systemd meta.config-entry.systemd
+T 35 source.systemd meta.config-entry.systemd punctuation.definition.variable.systemd
+T 37 source.systemd meta.config-entry.systemd variable.other
+L 
+L [Time]
+T 6 source.systemd entity.name.section
+L [D-BUS Service]
+T 15 source.systemd entity.name.section
+L [Install]
+T 9 source.systemd entity.name.section
+L WantedBy=multi-user.target
+T 8 source.systemd meta.config-entry.systemd entity.name.tag
+T 9 source.systemd meta.config-entry.systemd keyword.operator.assignment
+T 26 source.systemd meta.config-entry.systemd
+L 
+L [X-Custom-Section]
+T 18 source.systemd entity.name.unknown-section
+L   [Unknown_Section]
+T 19 source.systemd entity.name.unknown-section
+L 

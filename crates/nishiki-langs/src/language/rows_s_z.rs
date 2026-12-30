@@ -186,6 +186,22 @@ macro_rules! rows_s_z {
         module: swift,
         halts: true,
     }
+    /// Systemd unit files, with the scopes of Shiki's `systemd` grammar.
+    ///
+    /// # Behaviour kept from Shiki
+    ///
+    /// - Known section headers include `[Time]` alongside `[Timer]` because the
+    ///   grammar writes `Timer??`.
+    /// - Escape sequences in quoted strings accept octal digits `0` through `8`
+    ///   (`[0-8]{3}`), matching the grammar.
+    /// - `infinity` is numeric only directly after `=` (`(?<==)infinity`), not
+    ///   after whitespace.
+    Systemd {
+        feature: "lang-systemd",
+        names: ["systemd"],
+        scope: "source.systemd",
+        module: systemd,
+    }
     /// TeX, with the scopes of Shiki's `tex` grammar.
     /// LaTeX's lexer runs the same rules for the TeX its grammar includes.
     ///

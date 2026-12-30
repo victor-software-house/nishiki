@@ -223,6 +223,8 @@ mod sql;
 mod svelte;
 #[cfg(feature = "lang-swift")]
 mod swift;
+#[cfg(feature = "lang-systemd")]
+mod systemd;
 mod tag;
 #[cfg(test)]
 #[cfg(feature = "_hand-lexers")]
