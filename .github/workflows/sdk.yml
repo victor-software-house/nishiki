@@ -1,0 +1,125 @@
+name: SDK
+
+# Builds nishiki-sdk-wasm and verifies @victor-software-house/nishiki end to end:
+# formatting, typechecking, real-WASM tests, bundling, publint, and attw.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "packages/nishiki/**"
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - "mise*.toml"
+      - "mise*.lock"
+      - "mise-tasks/build/sdk-wasm.nu"
+      - ".github/workflows/sdk.yml"
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "packages/nishiki/**"
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - "mise*.toml"
+      - "mise*.lock"
+      - "mise-tasks/build/sdk-wasm.nu"
+      - ".github/workflows/sdk.yml"
+  merge_group:
+  workflow_dispatch:
+
+permissions: {}
+
+env:
+  MISE_ENV: ci
+
+concurrency:
+  # Every merge queue entry shares one group under HEADGREEN.
+  # Outside the queue, a draft run gets a group of its own so it never cancels
+  # the ready run.
+  group: >-
+    sdk-${{ github.event_name == 'merge_group' && format('queue-{0}',
+    github.event.merge_group.base_ref) || format('{0}-{1}{2}', github.event_name,
+    github.event.pull_request.number || github.ref_name, github.event.pull_request.draft && '-draft'
+    || '') }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
+
+jobs:
+  sdk:
+    name: SDK WASM & package
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out repository
+        timeout-minutes: 3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set mise Rust homes
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          data_dir=${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}
+          {
+            echo "MISE_RUSTUP_HOME=$data_dir/rustup"
+            echo "MISE_CARGO_HOME=$data_dir/cargo"
+          } >> "$GITHUB_ENV"
+
+      - name: Install locked toolchain
+        timeout-minutes: 5
+        uses: victor-software-house/actions/mise@411da5b4f0ff9b04f3ae71e496ab112202f9c007 # main, 2026-12-30
+        env:
+          RUSTUP_DOWNLOAD_TIMEOUT: "30"
+        with:
+          mirror-url: ${{ secrets.RELEASE_MIRROR_URL }}
+          version: 2026.12.20
+          cache_save_post: "false"
+          cache_key: >-
+            {{cache_key_prefix}}-{{platform}}-{{version}}-{{mise_env}}-lock-${{
+            hashFiles('./mise*.lock') }}-rustup
+
+      - name: Cache builds with mbx
+        continue-on-error: true
+        timeout-minutes: 3
+        uses: victor-software-house/actions/mbx-cache@411da5b4f0ff9b04f3ae71e496ab112202f9c007 # main, 2026-12-30
+        with:
+          endpoint: ${{ secrets.RELEASE_MIRROR_URL }}
+          ttl-minutes: 60
+
+      - name: Build nishiki-sdk-wasm release binaries
+        timeout-minutes: 10
+        run: |
+          rustup target add wasm32-unknown-unknown
+          mise install --locked binaryen
+          mise run build:sdk-wasm
+
+      - name: Install SDK package dependencies
+        timeout-minutes: 3
+        working-directory: packages/nishiki
+        run: bun install --frozen-lockfile
+
+      - name: Check and test SDK against real WASM
+        timeout-minutes: 5
+        working-directory: packages/nishiki
+        env:
+          NISHIKI_REQUIRE_REAL_WASM: "1"
+          NISHIKI_WASM_PATH: ${{ github.workspace }}/target/sdk-wasm/dist/nishiki-sdk.wasm
+        run: |
+          bun run check
+          bun test
+
+      - name: Pack and validate npm package exports
+        timeout-minutes: 3
+        working-directory: packages/nishiki
+        run: |
+          bun run build
+          bunx publint
+          bunx attw --pack --profile esm-only

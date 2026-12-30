@@ -244,4 +244,77 @@ describe("Shiki v4 parity regressions", () => {
     expect(json).toContain('"type":"hc-black"');
     expect(registerTheme("imported-theme", importedTheme, hl)).toBeGreaterThan(0);
   });
+
+  test("cloned tokens keep multi-theme styles unless style fields are overridden", async () => {
+    const mock = createMockWasm();
+    const hl = await createHighlighter({ wasm: new NishikiWasmBridge(mock.exports) });
+
+    const cloneTokens: NishikiTransformer = {
+      name: "clone-tokens",
+      tokens(lines) {
+        return lines.map((line) =>
+          line.map((tok) => {
+            if (tok.content === "fn") {
+              return { ...tok, content: "x" };
+            }
+            if (tok.content === "main") {
+              return { ...tok, color: "#999999" };
+            }
+            return tok;
+          }),
+        );
+      },
+    };
+
+    const html = codeToHtml("fn main", {
+      lang: "rust",
+      themes: { light: "github-light", dark: "github-dark" },
+      transformers: [cloneTokens],
+      highlighter: hl,
+    });
+
+    const expectedKept =
+      'style="color:#d73a49;font-weight:bold;' +
+      '--shiki-dark:#f97583;--shiki-dark-font-weight:bold">x</span>';
+    expect(html).toContain(expectedKept);
+    expect(html).toContain(
+      'style="color:#999999;background-color:#f1f8ff;font-style:italic">main</span>',
+    );
+    expect(html).not.toContain("--shiki-dark:#79b8ff");
+  });
+
+  test("split cloned tokens inherit aligned multi-theme styles", async () => {
+    const mock = createMockWasm();
+    const hl = await createHighlighter({ wasm: new NishikiWasmBridge(mock.exports) });
+
+    const splitTokens: NishikiTransformer = {
+      name: "split-tokens",
+      tokens(lines) {
+        return lines.map((line) =>
+          line.flatMap((tok) => {
+            if (tok.content === "main") {
+              return [
+                { ...tok, content: tok.content.slice(0, 2), offset: tok.offset },
+                { ...tok, content: tok.content.slice(2), offset: tok.offset + 2 },
+              ];
+            }
+            return [tok];
+          }),
+        );
+      },
+    };
+
+    const html = codeToHtml("fn main", {
+      lang: "rust",
+      themes: { light: "github-light", dark: "github-dark" },
+      transformers: [splitTokens],
+      highlighter: hl,
+    });
+
+    const expectedPrefix =
+      'style="color:#005cc5;background-color:#f1f8ff;font-style:italic;' +
+      '--shiki-dark:#79b8ff;--shiki-dark-bg:#2b3137;--shiki-dark-font-style:italic">';
+    expect(html).toContain(`${expectedPrefix}ma</span>`);
+    expect(html).toContain(`${expectedPrefix}in</span>`);
+  });
 });

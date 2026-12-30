@@ -19,6 +19,9 @@ packages:
     prerelease: rc
 
 patterns:
+  package-json-version:
+    match: '"version": "{version}"'
+    occurrences: once
   nishiki-core-requirement:
     match: |
       path = "crates/nishiki-core"
@@ -72,6 +75,12 @@ pins:
       - nishiki-render-requirement
       - nishiki-textmate-requirement
       - nishiki-themes-requirement
+  # Keep the JS/TS SDK package version in lockstep with the workspace version
+  # under the single v{version} tag until npm publishing is bootstrapped.
+  - file: packages/nishiki/package.json
+    package: nishiki
+    patterns:
+      - package-json-version
 
 # Maintainers and Apps a changelog never credits.
 changelog:
