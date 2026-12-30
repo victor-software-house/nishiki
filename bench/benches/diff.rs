@@ -12,7 +12,9 @@
 use std::{fmt::Write as _, hint::black_box, time::Duration};
 
 use criterion::{Criterion, Throughput, criterion_group, criterion_main};
-use nishiki_diff::{DiffAlgorithm, DiffOptions, IntralineMode, MoveDetection, diff_lines};
+use nishiki_diff::{
+    DiffAlgorithm, DiffOptions, IntralineMode, MoveDetection, diff_hunk_ranges, diff_lines,
+};
 
 /// One old/new source pair for diff benchmarking.
 struct DiffCase {
@@ -164,8 +166,31 @@ fn large_scattered_case() -> DiffCase {
     }
 }
 
-fn bench_case(c: &mut Criterion, case: &DiffCase) {
-    let nishiki_configs = [
+fn nishiki_range_configs() -> [(&'static str, DiffOptions); 3] {
+    [
+        (
+            "nishiki_histogram_ranges",
+            DiffOptions::new()
+                .with_algorithm(DiffAlgorithm::Histogram)
+                .with_intraline(IntralineMode::Off),
+        ),
+        (
+            "nishiki_patience_ranges",
+            DiffOptions::new()
+                .with_algorithm(DiffAlgorithm::Patience)
+                .with_intraline(IntralineMode::Off),
+        ),
+        (
+            "nishiki_myers_ranges",
+            DiffOptions::new()
+                .with_algorithm(DiffAlgorithm::Myers)
+                .with_intraline(IntralineMode::Off),
+        ),
+    ]
+}
+
+fn nishiki_full_configs() -> [(&'static str, DiffOptions); 6] {
+    [
         (
             "nishiki_histogram",
             DiffOptions::new()
@@ -204,12 +229,24 @@ fn bench_case(c: &mut Criterion, case: &DiffCase) {
                 .with_intraline(IntralineMode::Word)
                 .with_move_detection(MoveDetection::Exact { min_lines: 3 }),
         ),
-    ];
+    ]
+}
 
+fn bench_case(c: &mut Criterion, case: &DiffCase) {
     let mut group = c.benchmark_group(format!("diff/{}", case.name));
     group.throughput(Throughput::Bytes(case.total_bytes()));
 
-    for (name, options) in nishiki_configs {
+    for (name, options) in nishiki_range_configs() {
+        group.bench_function(name, |b| {
+            b.iter(|| {
+                black_box(
+                    diff_hunk_ranges(black_box(&case.old), black_box(&case.new), &options).len(),
+                )
+            });
+        });
+    }
+
+    for (name, options) in nishiki_full_configs() {
         group.bench_function(name, |b| {
             b.iter(|| {
                 let result = diff_lines(black_box(&case.old), black_box(&case.new), &options);

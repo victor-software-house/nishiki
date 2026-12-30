@@ -1,6 +1,6 @@
 //! Git `xdiff`-style indent-aware hunk slider heuristic.
 
-use crate::hunk::EditOp;
+use crate::{hunk::EditOp, intern::lines_equal, options::WhitespaceMode};
 
 const MAX_INDENT: i32 = 200;
 const MAX_BLANKS: i32 = 20;
@@ -19,29 +19,42 @@ const INDENT_WEIGHT: i32 = 60;
 
 /// Shifts pure delete and pure insert groups across identical neighbouring
 /// lines toward blank or lower-indentation boundaries.
+///
+/// Returns `true` if any group changed position.
 pub(crate) fn slide_edits(
     edits: &mut [EditOp],
-    old_ids: &[u32],
-    new_ids: &[u32],
     old_lines: &[&str],
     new_lines: &[&str],
-) {
-    slide_side(edits, EditOp::Delete, old_ids, old_lines);
-    slide_side(edits, EditOp::Insert, new_ids, new_lines);
+    whitespace: WhitespaceMode,
+) -> bool {
+    let moved_del = slide_side(edits, EditOp::Delete, old_lines, whitespace);
+    let moved_ins = slide_side(edits, EditOp::Insert, new_lines, whitespace);
+    moved_del || moved_ins
 }
 
-fn slide_side(edits: &mut [EditOp], target: EditOp, ids: &[u32], lines: &[&str]) {
-    let mut positions = build_side_positions(edits, target);
+fn slide_side(
+    edits: &mut [EditOp],
+    target: EditOp,
+    lines: &[&str],
+    whitespace: WhitespaceMode,
+) -> bool {
     let mut cursor = 0;
+    let mut line_idx = 0;
+    let mut moved = false;
 
-    while cursor < edits.len() {
-        if edits.get(cursor) != Some(&target) {
+    while let Some(&op) = edits.get(cursor) {
+        if op != target {
+            if op == EditOp::Equal {
+                line_idx += 1;
+            }
             cursor += 1;
             continue;
         }
         let group_start = cursor;
+        let group_line_start = line_idx;
         while edits.get(cursor) == Some(&target) {
             cursor += 1;
+            line_idx += 1;
         }
         let group_end = cursor;
 
@@ -49,31 +62,31 @@ fn slide_side(edits: &mut [EditOp], target: EditOp, ids: &[u32], lines: &[&str])
             continue;
         }
 
-        let Some((best_start, new_end)) = relocate_group(
+        if let Some((best_start, new_end)) = relocate_group(
             edits,
-            &mut positions,
             target,
-            ids,
             lines,
+            whitespace,
             group_start,
             group_end,
-        ) else {
-            continue;
-        };
-        cursor = new_end.max(best_start.saturating_add(1));
-    }
-}
-
-fn build_side_positions(edits: &[EditOp], target: EditOp) -> Vec<usize> {
-    let mut positions = Vec::with_capacity(edits.len());
-    let mut line_idx = 0;
-    for &op in edits {
-        positions.push(line_idx);
-        if op == EditOp::Equal || op == target {
-            line_idx += 1;
+            group_line_start,
+        ) {
+            if best_start != group_start {
+                moved = true;
+            }
+            let next_cursor = new_end.max(best_start.saturating_add(1));
+            if next_cursor > cursor {
+                for &skipped in edits.get(cursor..next_cursor).unwrap_or_default() {
+                    if skipped == EditOp::Equal || skipped == target {
+                        line_idx += 1;
+                    }
+                }
+                cursor = next_cursor;
+            }
         }
     }
-    positions
+
+    moved
 }
 
 fn is_adjacent_to_other_change(edits: &[EditOp], start: usize, end: usize, target: EditOp) -> bool {
@@ -88,41 +101,56 @@ fn is_adjacent_to_other_change(edits: &[EditOp], start: usize, end: usize, targe
 
 fn relocate_group(
     edits: &mut [EditOp],
-    positions: &mut [usize],
     target: EditOp,
-    ids: &[u32],
     lines: &[&str],
+    whitespace: WhitespaceMode,
     group_start: usize,
     group_end: usize,
+    group_line_start: usize,
 ) -> Option<(usize, usize)> {
     let len = group_end.saturating_sub(group_start);
+
+    // Every edit in `[earliest..latest + len]` is either `Equal` or `target`,
+    // so edit index `p` corresponds directly to line `group_line_start + p -
+    // group_start`.
     let mut earliest = group_start;
-    while earliest > 0 {
+    let mut earliest_line = group_line_start;
+    while earliest > 0 && earliest_line > 0 {
         let prev = earliest - 1;
-        let tail = earliest.saturating_add(len).saturating_sub(1);
         if edits.get(prev) != Some(&EditOp::Equal) {
             break;
         }
-        let prev_id = positions.get(prev).and_then(|&i| ids.get(i));
-        let tail_id = positions.get(tail).and_then(|&i| ids.get(i));
-        if prev_id != tail_id {
+        let prev_line = earliest_line - 1;
+        let tail_line = earliest_line.saturating_add(len).saturating_sub(1);
+        let same = lines
+            .get(prev_line)
+            .zip(lines.get(tail_line))
+            .is_some_and(|(&a, &b)| lines_equal(a, b, whitespace));
+        if !same {
             break;
         }
         earliest = prev;
+        earliest_line = prev_line;
     }
 
     let mut latest = group_start;
+    let mut latest_line = group_line_start;
     while latest.saturating_add(len) < edits.len() {
         let next = latest.saturating_add(len);
         if edits.get(next) != Some(&EditOp::Equal) {
             break;
         }
-        let head_id = positions.get(latest).and_then(|&i| ids.get(i));
-        let next_id = positions.get(next).and_then(|&i| ids.get(i));
-        if head_id != next_id {
+        let head_line = latest_line;
+        let next_line = latest_line.saturating_add(len);
+        let same = lines
+            .get(head_line)
+            .zip(lines.get(next_line))
+            .is_some_and(|(&a, &b)| lines_equal(a, b, whitespace));
+        if !same {
             break;
         }
         latest += 1;
+        latest_line += 1;
     }
 
     if earliest == latest {
@@ -131,9 +159,10 @@ fn relocate_group(
 
     let scan_start = earliest.max(latest.saturating_sub(MAX_SLIDING));
     let mut best_start = latest;
-    let mut best_score = split_score(lines, positions, latest, len);
+    let mut best_score = split_score(lines, latest_line, len);
     for cand in scan_start..latest {
-        let score = split_score(lines, positions, cand, len);
+        let cand_line = earliest_line.saturating_add(cand.saturating_sub(earliest));
+        let score = split_score(lines, cand_line, len);
         if score.is_better_than(best_score) {
             best_score = score;
             best_start = cand;
@@ -143,35 +172,13 @@ fn relocate_group(
     if best_start == group_start {
         Some((group_start, group_end))
     } else {
-        for idx in group_start..group_end {
-            if let Some(slot) = edits.get_mut(idx) {
-                *slot = EditOp::Equal;
-            }
+        if let Some(old_run) = edits.get_mut(group_start..group_end) {
+            old_run.fill(EditOp::Equal);
         }
         let best_end = best_start.saturating_add(len);
-        for idx in best_start..best_end {
-            if let Some(slot) = edits.get_mut(idx) {
-                *slot = target;
-            }
+        if let Some(new_run) = edits.get_mut(best_start..best_end) {
+            new_run.fill(target);
         }
-
-        let mut line_idx = positions.get(earliest).copied().unwrap_or(0);
-        for idx in earliest
-            ..=latest
-                .saturating_add(len)
-                .min(edits.len().saturating_sub(1))
-        {
-            if let Some(pos_slot) = positions.get_mut(idx) {
-                *pos_slot = line_idx;
-            }
-            if edits
-                .get(idx)
-                .is_some_and(|&op| op == EditOp::Equal || op == target)
-            {
-                line_idx += 1;
-            }
-        }
-
         Some((best_start, best_end))
     }
 }
@@ -192,8 +199,7 @@ impl SplitScore {
     }
 }
 
-fn split_score(lines: &[&str], positions: &[usize], start: usize, len: usize) -> SplitScore {
-    let top_line = positions.get(start).copied().unwrap_or(0);
+fn split_score(lines: &[&str], top_line: usize, len: usize) -> SplitScore {
     let bottom_line = top_line.saturating_add(len);
     let top = score_measurement(measure_split(lines, top_line));
     let bottom = score_measurement(measure_split(lines, bottom_line));

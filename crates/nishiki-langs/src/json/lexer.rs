@@ -328,10 +328,7 @@ impl<'a, H: Mode<'a>> Lexer<'a, H> {
 
     fn skip_space(&self, mut p: usize) -> usize {
         let from = p;
-        loop {
-            let Some(rest) = self.s.get(p..) else {
-                break;
-            };
+        while let Some(rest) = self.s.get(p..) {
             let mut non_ascii = false;
             for &b in rest {
                 if is_ascii_space(b) {
