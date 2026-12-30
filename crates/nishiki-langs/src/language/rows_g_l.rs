@@ -384,6 +384,27 @@ macro_rules! rows_g_l {
         reads_line_feed: true,
         halts: true,
     }
+    /// KDL, with the scopes of Shiki's `kdl` grammar.
+    ///
+    /// # Behaviour kept from Shiki
+    ///
+    /// - Raw string closing delimiters repeat both the quote sequence (`"` or
+    ///   `"""`) and the `#` count of the opening delimiter.
+    /// - String escapes follow `\\(:?["\\bfnrst]|u\{\h{1,6}})` as written in
+    ///   the grammar, so an optional `:` before the escape letter also matches.
+    /// - At root level, `/*` is tried before `/**` and `/*!`, so documentation
+    ///   block comments match only when nested inside another block comment.
+    /// - Slashdash node and argument comments can consume the trailing line
+    ///   feed when one is present, as in Shiki.
+    /// - `\w` and `\s` for non-ASCII characters come from the table measured
+    ///   for JSON (`oracle/classes.ts`).
+    Kdl {
+        feature: "lang-kdl",
+        names: ["kdl"],
+        scope: "source.kdl",
+        module: kdl,
+        reads_line_feed: true,
+    }
     /// Kotlin, with the scopes of Shiki's `kotlin` grammar.
     ///
     /// # Behaviour kept from Shiki

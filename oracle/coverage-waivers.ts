@@ -2706,6 +2706,7 @@ export const complete: string[] = [
   "jsonl",
   "jsx",
   "julia",
+  "kdl",
   "kotlin",
   "latex",
   "less",

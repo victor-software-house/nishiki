@@ -157,6 +157,9 @@ tags! {
     /// Julia.
     #[cfg(feature = "lang-julia")]
     JULIA = 0x3400,
+    /// KDL.
+    #[cfg(feature = "lang-kdl")]
+    KDL = 0x5c00,
     /// Kotlin.
     #[cfg(feature = "lang-kotlin")]
     KOTLIN = 0x2a00,

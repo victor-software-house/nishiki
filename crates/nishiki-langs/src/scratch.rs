@@ -75,6 +75,8 @@ use crate::jinja;
 use crate::json5;
 #[cfg(feature = "lang-julia")]
 use crate::julia;
+#[cfg(feature = "lang-kdl")]
+use crate::kdl;
 #[cfg(feature = "lang-kotlin")]
 use crate::kotlin;
 #[cfg(feature = "lang-latex")]
@@ -283,6 +285,10 @@ pub struct Scratches {
     /// It is boxed and allocated by the first Julia line, as GraphQL's is.
     #[cfg(feature = "lang-julia")]
     pub(crate) julia: Option<Box<julia::Scratch>>,
+    /// The KDL lexer's, for KDL documents.
+    /// It is boxed and allocated by the first KDL line, as Dotenv's is.
+    #[cfg(feature = "lang-kdl")]
+    pub(crate) kdl: Option<Box<kdl::Scratch>>,
     /// The Kotlin lexer's, for Kotlin documents.
     /// It is boxed and allocated by the first Kotlin line, as Dart's is.
     #[cfg(feature = "lang-kotlin")]

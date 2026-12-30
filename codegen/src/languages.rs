@@ -25,6 +25,7 @@ pub(crate) mod java;
 pub(crate) mod jinja;
 pub(crate) mod json5;
 pub(crate) mod julia;
+pub(crate) mod kdl;
 pub(crate) mod kotlin;
 pub(crate) mod latex;
 pub(crate) mod less;

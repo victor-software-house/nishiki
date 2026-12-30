@@ -257,6 +257,16 @@ impl super::WideSpaceLookbehind for Julia {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
 }
 
+#[cfg(feature = "lang-kdl")]
+pub(crate) const KDL: bool = false;
+
+#[cfg(feature = "lang-kdl")]
+use crate::kdl::engine::Kdl;
+#[cfg(feature = "lang-kdl")]
+impl super::WideSpaceLookbehind for Kdl {
+    const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
+}
+
 #[cfg(feature = "lang-kotlin")]
 pub(crate) const KOTLIN: bool = true;
 

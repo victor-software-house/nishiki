@@ -100,6 +100,7 @@ impl<G: Grammar> Lexer<'_, G> {
         feature = "lang-elixir",
         feature = "lang-haml",
         feature = "lang-haskell",
+        feature = "lang-kdl",
         feature = "lang-lua",
         feature = "lang-objective-cpp",
         feature = "lang-perl",

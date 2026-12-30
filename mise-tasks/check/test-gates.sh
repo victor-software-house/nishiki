@@ -84,6 +84,8 @@ run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features json,lang-julia
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
+  --features json,lang-kdl
+run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features json,lang-latex
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features json,lang-log

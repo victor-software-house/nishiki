@@ -128,6 +128,8 @@ tables! {
     JSON5 = json5;
     #[cfg(feature = "lang-julia")]
     JULIA = julia;
+    #[cfg(feature = "lang-kdl")]
+    KDL = kdl;
     #[cfg(feature = "lang-kotlin")]
     KOTLIN = kotlin;
     #[cfg(feature = "lang-latex")]

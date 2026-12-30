@@ -1,0 +1,57 @@
+// KDL coverage fixture covering every pattern in Shiki's kdl grammar.
+
+// Booleans, null, float keywords, and forbidden bare identifiers
+keywords #null #true #false #nan #inf #-inf
+forbidden true false null nan inf -inf
+
+// Numbers: float_fraction, float_exp, decimal, hex, octal, binary
+numbers 3.14_15 0.25e-2 1_000.5E+3 1e10 2_0E-3 42 1_000_000 0xdead_beef 0o755 0b1010_0101
+signed-boundary x-1.5 x+.5 123-abc a+7
+
+// Attributes and unquoted identifier strings
+server host="localhost" port=8080 tls=#true mode=fast-path $tag=v1.0
+  child-node key=value; sibling-node { nested-node bare_ident }
+
+// Single-line strings and escapes (including colon typo and unicode)
+strings "hello \"world\" \\ \b \f \n \r \s \t \:n \u{41} \u{1F600}"
+
+// Multi-line strings and escapes
+multiline """
+    line one \n \r \t \\ \" \b \f \s \:t
+    unicode \u{0041} \u{10FFFF}
+    """
+
+// Raw strings: single and triple quotes with varying hash counts
+raw-single #"raw "quoted" \n not escape"#
+raw-multi-hash ###"contains "# and ""# inside"###
+raw-triple #"""
+    triple raw line
+    """#
+raw-triple-two ##"""
+    contains """# inside
+    """##
+
+// Block comments and nested block doc comments
+/* outer block comment
+   /** nested doc comment
+      /* block inside doc */
+      /*! bang doc inside doc */
+   */
+   /* nested plain block */
+*/
+
+// Slashdash comments: all four forms
+/- {
+    skipped-block 1 2
+}
+node /- skipped-arg kept-arg
+node /-
+  after-eol-slashdash
+/- skipped-node 1 2 3
+  /- indented-skipped-node key="val"
+/- skipped-with-semi; after-semi
+/- skipped-with-backslash \
+after-backslash
+/- skipped-parent arg {
+    skipped-child 1
+}

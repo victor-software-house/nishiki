@@ -5,7 +5,7 @@
 # verify depends on check:features, and CI shards it with --shard / SHARD.
 # Clippy runs on empty sets, tiers, json, textmate, codegen, and format.
 #
-# Each of the 74 individual languages compiles with cargo check (full clippy
+# Each of the 75 individual languages compiles with cargo check (full clippy
 # runs in lint with --all-features --all-targets).
 # Dead code stays allowed on single languages: a language built without the
 # ones that embed it leaves some of their helpers unused.
@@ -172,6 +172,7 @@ run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-json5
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-jsx
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-julia
+run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-kdl
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-kotlin
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-latex
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features --features lang-less

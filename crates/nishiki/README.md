@@ -157,6 +157,7 @@ The crate bundles no grammar for this; the caller brings each one.
 | JSON Lines | `Language::Jsonl` | `lang-json` | `all` | `jsonl` |
 | JSX | `Language::Jsx` | `lang-jsx` | `all` | `jsx` |
 | Julia | `Language::Julia` | `lang-julia` | `all` | `julia`, `jl` |
+| KDL | `Language::Kdl` | `lang-kdl` | `all` | `kdl` |
 | Kotlin | `Language::Kotlin` | `lang-kotlin` | `all` | `kotlin`, `kt`, `kts` |
 | LaTeX | `Language::Latex` | `lang-latex` | `all` | `latex` |
 | Less | `Language::Less` | `lang-less` | `all` | `less` |

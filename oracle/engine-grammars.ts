@@ -143,6 +143,7 @@ const codegenGrammars = [
   "haskell",
   "hlsl",
   "json5",
+  "kdl",
   "kotlin",
   "less",
   "mermaid",

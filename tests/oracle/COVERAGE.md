@@ -63,6 +63,7 @@ The [oracle-coverage design](../../openspec/changes/archive/2026-11-10-oracle-co
 | JSON | `jsonl` | 23 of 23 | 100.0% | 15 of 15 | 100.0% | 0 | 0 | yes |
 | TypeScript | `jsx` | 532 of 534 | 99.6% | 600 of 605 | 99.2% | 7 | 0 | yes |
 | Julia | `julia` | 105 of 106 | 99.1% | 95 of 95 | 100.0% | 1 | 0 | yes |
+| KDL | `kdl` | 35 of 35 | 100.0% | 1 of 1 | 100.0% | 0 | 0 | yes |
 | Kotlin | `kotlin` | 63 of 65 | 96.9% | 35 of 35 | 100.0% | 2 | 0 | yes |
 | LaTeX | `latex` | 419 of 453 | 92.5% | 464 of 495 | 93.7% | 65 | 0 | yes |
 | Less | `less` | 581 of 590 | 98.5% | 417 of 437 | 95.4% | 29 | 0 | yes |

@@ -123,7 +123,7 @@ pub enum BlankRuns {
     /// Sound for every grammar.
     /// A grammar takes it when a lookbehind on the blank before a pattern
     /// rules out [`BlankRuns::ToLast`], as Objective-C's parameter name does.
-    #[cfg(any(nishiki_unstable, feature = "lang-objective-c"))]
+    #[cfg(any(nishiki_unstable, feature = "lang-kdl", feature = "lang-objective-c"))]
     Visit,
 }
 
