@@ -1,5 +1,11 @@
 # Changelog
 
+## nishiki [0.2.0-rc.10](https://github.com/victor-software-house/nishiki/compare/v0.2.0-rc.9...v0.2.0-rc.10) - 2026-12-30
+
+### Breaking
+
+- Add `DiffAlgorithm::Wu`, Hyyrö bit-parallel longest common subsequence intraline refinement, `--anchored` line pinning, hunk apply/reject/reverse, Dice bigram line pairing, and real WebAssembly end-to-end tests for `@victor-software-house/nishiki` ([`7ed7a38`](https://github.com/victor-software-house/nishiki/commit/7ed7a387d58a323408e4e19070901051a7dca9c4)).
+
 ## nishiki [0.2.0-rc.9](https://github.com/victor-software-house/nishiki/compare/v0.2.0-rc.8...v0.2.0-rc.9) - 2026-12-30
 
 ### Breaking
