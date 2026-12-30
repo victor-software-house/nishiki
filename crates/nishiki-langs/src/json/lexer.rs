@@ -326,19 +326,20 @@ impl<'a, H: Mode<'a>> Lexer<'a, H> {
         }
     }
 
+    #[inline]
     fn skip_space(&self, mut p: usize) -> usize {
         let from = p;
-        loop {
-            let rest = self.s.get(p..).unwrap_or_default();
-            let ascii = rest
-                .iter()
-                .take_while(|&&b| b < 0x80 && is_ascii_space(b))
-                .count();
-            p += ascii;
-            let Some(&b) = rest.get(ascii) else {
-                break;
-            };
-            if b < 0x80 {
+        while let Some(rest) = self.s.get(p..) {
+            let mut stop = 0_u8;
+            for &b in rest {
+                if is_ascii_space(b) {
+                    p += 1;
+                } else {
+                    stop = b;
+                    break;
+                }
+            }
+            if stop < 0x80 {
                 break;
             }
             let width = space_width(self.s, p);
