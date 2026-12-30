@@ -19,11 +19,6 @@ packages:
     prerelease: rc
 
 patterns:
-  nishiki-requirement:
-    match: |
-      path = "crates/nishiki"
-      version = "={version}"
-    occurrences: once
   nishiki-core-requirement:
     match: |
       path = "crates/nishiki-core"
@@ -69,7 +64,6 @@ pins:
   - file: Cargo.toml
     package: nishiki
     patterns:
-      - nishiki-requirement
       - nishiki-core-requirement
       - nishiki-detect-requirement
       - nishiki-diff-requirement
