@@ -51,10 +51,18 @@ describe("Shiki v4 parity regressions", () => {
       highlighter: hl,
     });
 
+    const expectedMainStyle = [
+      "color:#005cc5",
+      "background-color:#f1f8ff",
+      "font-style:italic",
+      "--shiki-dark:#79b8ff",
+      "--shiki-dark-bg:#2b3137",
+      "--shiki-dark-font-style:italic",
+    ].join(";");
+    const expectedMainSpan = `style="${expectedMainStyle}">main</span>`;
+
     // Existing tokens keep their exact multi-theme CSS variable styles after reordering.
-    expect(htmlReturned).toContain(
-      'style="color:#005cc5;background-color:#f1f8ff;font-style:italic;--shiki-dark:#79b8ff;--shiki-dark-bg:#2b3137;--shiki-dark-font-style:italic">main</span>',
-    );
+    expect(htmlReturned).toContain(expectedMainSpan);
     expect(htmlReturned).toContain(
       'style="color:#d73a49;font-weight:bold;--shiki-dark:#f97583;--shiki-dark-font-weight:bold">fn</span>',
     );
@@ -80,9 +88,7 @@ describe("Shiki v4 parity regressions", () => {
       transformers: [mutateInPlace],
     });
 
-    expect(htmlMutated).toContain(
-      'style="color:#005cc5;background-color:#f1f8ff;font-style:italic;--shiki-dark:#79b8ff;--shiki-dark-bg:#2b3137;--shiki-dark-font-style:italic">main</span>',
-    );
+    expect(htmlMutated).toContain(expectedMainSpan);
     expect(htmlMutated).toContain(
       'style="color:#d73a49;font-weight:bold;--shiki-dark:#f97583;--shiki-dark-font-weight:bold">fn</span>',
     );
