@@ -234,39 +234,35 @@ fn scan<G: Tabled + WideSpaceLookbehind, const HALTING: bool>(
                         && byte < 128
                         && !matches!(byte, b' ' | b'\t' | 0x0b | 0x0c | b'\r') =>
                 {
-                    if let Some(rest) = s.get(p + 1..) {
-                        let mut skipped = 0;
-                        if WORD_BYTE.get(usize::from(byte)).copied().unwrap_or(false) {
-                            for &b in rest {
-                                if !tables
+                    let mut next = p + 1;
+                    if WORD_BYTE.get(usize::from(byte)).copied().unwrap_or(false)
+                        && let Some(rest) = s.get(next..)
+                    {
+                        next += rest
+                            .iter()
+                            .take_while(|&&b| {
+                                tables
                                     .in_word_skip
                                     .get(usize::from(b))
                                     .copied()
                                     .unwrap_or(false)
-                                {
-                                    break;
-                                }
-                                skipped += 1;
-                            }
-                        }
-                        if let Some(tail) = rest.get(skipped..) {
-                            for &b in tail {
-                                if !tables
+                            })
+                            .count();
+                    }
+                    if let Some(rest) = s.get(next..) {
+                        next += rest
+                            .iter()
+                            .take_while(|&&b| {
+                                tables
                                     .any_place_skip
                                     .get(usize::from(b))
                                     .copied()
                                     .unwrap_or(false)
-                                {
-                                    break;
-                                }
-                                skipped += 1;
-                            }
-                        }
-                        visited += skipped;
-                        p + 1 + skipped
-                    } else {
-                        p + 1
+                            })
+                            .count();
                     }
+                    visited += next - p - 1;
+                    next
                 }
                 Some(b' ' | b'\t') => match G::BLANK_RUNS {
                     BlankRuns::Skip => lexer.skip(p, |b| matches!(b, b' ' | b'\t')),

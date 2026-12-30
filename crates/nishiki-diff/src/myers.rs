@@ -184,49 +184,46 @@ fn diff_range(
             .unwrap_or_default();
 
         push_repeated(out, EditOp::Equal, prefix);
+        pending_suffix = pending_suffix.saturating_add(suffix);
 
-        match (old_mid.is_empty(), new_mid.is_empty()) {
-            (true, _) => {
-                push_repeated(out, EditOp::Insert, new_mid.len());
-                pending_suffix = pending_suffix.saturating_add(suffix);
-                break;
-            }
-            (false, true) => {
-                push_repeated(out, EditOp::Delete, old_mid.len());
-                pending_suffix = pending_suffix.saturating_add(suffix);
-                break;
-            }
-            (false, false) => {
-                if let Some(snake) = find_middle_snake(old_mid, new_mid, max_edit_distance, scratch)
-                {
-                    let made_progress = snake.x_start > 0
-                        || snake.y_start > 0
-                        || snake.x_end < old_mid.len()
-                        || snake.y_end < new_mid.len();
-                    if made_progress {
-                        let old_left = old_mid.get(..snake.x_start).unwrap_or_default();
-                        let new_left = new_mid.get(..snake.y_start).unwrap_or_default();
-                        let old_right = old_mid.get(snake.x_end..).unwrap_or_default();
-                        let new_right = new_mid.get(snake.y_end..).unwrap_or_default();
-
-                        diff_range(old_left, new_left, max_edit_distance, scratch, out);
-                        push_repeated(
-                            out,
-                            EditOp::Equal,
-                            snake.x_end.saturating_sub(snake.x_start),
-                        );
-                        pending_suffix = pending_suffix.saturating_add(suffix);
-                        old_ids = old_right;
-                        new_ids = new_right;
-                        continue;
-                    }
-                }
-                push_repeated(out, EditOp::Delete, old_mid.len());
-                push_repeated(out, EditOp::Insert, new_mid.len());
-                pending_suffix = pending_suffix.saturating_add(suffix);
-                break;
-            }
+        if old_mid.is_empty() {
+            push_repeated(out, EditOp::Insert, new_mid.len());
+            break;
         }
+        if new_mid.is_empty() {
+            push_repeated(out, EditOp::Delete, old_mid.len());
+            break;
+        }
+
+        let Some(snake) = find_middle_snake(old_mid, new_mid, max_edit_distance, scratch) else {
+            push_repeated(out, EditOp::Delete, old_mid.len());
+            push_repeated(out, EditOp::Insert, new_mid.len());
+            break;
+        };
+
+        let made_progress = snake.x_start > 0
+            || snake.y_start > 0
+            || snake.x_end < old_mid.len()
+            || snake.y_end < new_mid.len();
+        if !made_progress {
+            push_repeated(out, EditOp::Delete, old_mid.len());
+            push_repeated(out, EditOp::Insert, new_mid.len());
+            break;
+        }
+
+        let old_left = old_mid.get(..snake.x_start).unwrap_or_default();
+        let new_left = new_mid.get(..snake.y_start).unwrap_or_default();
+        let old_right = old_mid.get(snake.x_end..).unwrap_or_default();
+        let new_right = new_mid.get(snake.y_end..).unwrap_or_default();
+
+        diff_range(old_left, new_left, max_edit_distance, scratch, out);
+        push_repeated(
+            out,
+            EditOp::Equal,
+            snake.x_end.saturating_sub(snake.x_start),
+        );
+        old_ids = old_right;
+        new_ids = new_right;
     }
 
     push_repeated(out, EditOp::Equal, pending_suffix);

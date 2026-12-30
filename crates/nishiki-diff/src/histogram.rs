@@ -88,68 +88,60 @@ fn diff_histogram_bounded(
             .unwrap_or_default();
 
         push_repeated(out, EditOp::Equal, prefix);
+        pending_suffix = pending_suffix.saturating_add(suffix);
 
-        match (old_mid.is_empty(), new_mid.is_empty()) {
-            (true, _) => {
-                push_repeated(out, EditOp::Insert, new_mid.len());
-                pending_suffix = pending_suffix.saturating_add(suffix);
+        if old_mid.is_empty() {
+            push_repeated(out, EditOp::Insert, new_mid.len());
+            break;
+        }
+        if new_mid.is_empty() {
+            push_repeated(out, EditOp::Delete, old_mid.len());
+            break;
+        }
+        if *splits_left == 0 {
+            diff_patience(old_mid, new_mid, num_tokens, max_edit_distance, out);
+            break;
+        }
+
+        match find_histogram_lcs(old_mid, new_mid, scratch) {
+            HistogramSearch::Found(region) => {
+                *splits_left = splits_left.saturating_sub(1);
+                let old_left = old_mid.get(..region.old_start).unwrap_or_default();
+                let new_left = new_mid.get(..region.new_start).unwrap_or_default();
+                let old_right = old_mid.get(region.old_end..).unwrap_or_default();
+                let new_right = new_mid.get(region.new_end..).unwrap_or_default();
+
+                diff_histogram_bounded(
+                    old_left,
+                    new_left,
+                    num_tokens,
+                    max_edit_distance,
+                    splits_left,
+                    scratch,
+                    out,
+                );
+                push_repeated(
+                    out,
+                    EditOp::Equal,
+                    region.old_end.saturating_sub(region.old_start),
+                );
+                old_ids = old_right;
+                new_ids = new_right;
+            }
+            HistogramSearch::TooFrequent => {
+                diff_myers_with_scratch(
+                    old_mid,
+                    new_mid,
+                    max_edit_distance,
+                    &mut scratch.myers,
+                    out,
+                );
                 break;
             }
-            (false, true) => {
+            HistogramSearch::NoCommonLines => {
                 push_repeated(out, EditOp::Delete, old_mid.len());
-                pending_suffix = pending_suffix.saturating_add(suffix);
+                push_repeated(out, EditOp::Insert, new_mid.len());
                 break;
-            }
-            (false, false) => {
-                if *splits_left == 0 {
-                    diff_patience(old_mid, new_mid, num_tokens, max_edit_distance, out);
-                    pending_suffix = pending_suffix.saturating_add(suffix);
-                    break;
-                }
-                match find_histogram_lcs(old_mid, new_mid, scratch) {
-                    HistogramSearch::Found(region) => {
-                        *splits_left = splits_left.saturating_sub(1);
-                        let old_left = old_mid.get(..region.old_start).unwrap_or_default();
-                        let new_left = new_mid.get(..region.new_start).unwrap_or_default();
-                        let old_right = old_mid.get(region.old_end..).unwrap_or_default();
-                        let new_right = new_mid.get(region.new_end..).unwrap_or_default();
-
-                        diff_histogram_bounded(
-                            old_left,
-                            new_left,
-                            num_tokens,
-                            max_edit_distance,
-                            splits_left,
-                            scratch,
-                            out,
-                        );
-                        push_repeated(
-                            out,
-                            EditOp::Equal,
-                            region.old_end.saturating_sub(region.old_start),
-                        );
-                        pending_suffix = pending_suffix.saturating_add(suffix);
-                        old_ids = old_right;
-                        new_ids = new_right;
-                    }
-                    HistogramSearch::TooFrequent => {
-                        diff_myers_with_scratch(
-                            old_mid,
-                            new_mid,
-                            max_edit_distance,
-                            &mut scratch.myers,
-                            out,
-                        );
-                        pending_suffix = pending_suffix.saturating_add(suffix);
-                        break;
-                    }
-                    HistogramSearch::NoCommonLines => {
-                        push_repeated(out, EditOp::Delete, old_mid.len());
-                        push_repeated(out, EditOp::Insert, new_mid.len());
-                        pending_suffix = pending_suffix.saturating_add(suffix);
-                        break;
-                    }
-                }
             }
         }
     }

@@ -40,45 +40,13 @@ fn compute_intraline_spans(
     tokenize_into(old_line, mode, &mut scratch.old_tokens);
     tokenize_into(new_line, mode, &mut scratch.new_tokens);
 
-    // Trim identical leading and trailing tokens before interning.
-    let prefix = scratch
-        .old_tokens
-        .iter()
-        .zip(scratch.new_tokens.iter())
-        .take_while(|(a, b)| old_line.get(a.start..a.end) == new_line.get(b.start..b.end))
-        .count();
-    let old_rem = scratch.old_tokens.get(prefix..).unwrap_or_default();
-    let new_rem = scratch.new_tokens.get(prefix..).unwrap_or_default();
-    let suffix = old_rem
-        .iter()
-        .rev()
-        .zip(new_rem.iter().rev())
-        .take_while(|(a, b)| old_line.get(a.start..a.end) == new_line.get(b.start..b.end))
-        .count();
-
-    let old_mid = old_rem
-        .get(..old_rem.len().saturating_sub(suffix))
-        .unwrap_or_default();
-    let new_mid = new_rem
-        .get(..new_rem.len().saturating_sub(suffix))
-        .unwrap_or_default();
+    let (old_mid, new_mid) =
+        trim_common_tokens(old_line, new_line, &scratch.old_tokens, &scratch.new_tokens);
 
     match (old_mid.is_empty(), new_mid.is_empty()) {
         (true, true) => return (Vec::new(), Vec::new()),
-        (true, false) => {
-            let mut new_spans = Vec::new();
-            for &span in new_mid {
-                push_coalesced(&mut new_spans, span);
-            }
-            return (Vec::new(), new_spans);
-        }
-        (false, true) => {
-            let mut old_spans = Vec::new();
-            for &span in old_mid {
-                push_coalesced(&mut old_spans, span);
-            }
-            return (old_spans, Vec::new());
-        }
+        (true, false) => return (Vec::new(), coalesce_all(new_mid)),
+        (false, true) => return (coalesce_all(old_mid), Vec::new()),
         (false, false) => {}
     }
 
@@ -106,12 +74,56 @@ fn compute_intraline_spans(
         &mut scratch.ops,
     );
 
+    collect_changed_spans(&scratch.ops, old_mid, new_mid)
+}
+
+fn trim_common_tokens<'a>(
+    old_line: &str,
+    new_line: &str,
+    old_tokens: &'a [ByteSpan],
+    new_tokens: &'a [ByteSpan],
+) -> (&'a [ByteSpan], &'a [ByteSpan]) {
+    let prefix = old_tokens
+        .iter()
+        .zip(new_tokens.iter())
+        .take_while(|(a, b)| old_line.get(a.start..a.end) == new_line.get(b.start..b.end))
+        .count();
+    let old_rem = old_tokens.get(prefix..).unwrap_or_default();
+    let new_rem = new_tokens.get(prefix..).unwrap_or_default();
+    let suffix = old_rem
+        .iter()
+        .rev()
+        .zip(new_rem.iter().rev())
+        .take_while(|(a, b)| old_line.get(a.start..a.end) == new_line.get(b.start..b.end))
+        .count();
+    let old_mid = old_rem
+        .get(..old_rem.len().saturating_sub(suffix))
+        .unwrap_or_default();
+    let new_mid = new_rem
+        .get(..new_rem.len().saturating_sub(suffix))
+        .unwrap_or_default();
+    (old_mid, new_mid)
+}
+
+fn coalesce_all(tokens: &[ByteSpan]) -> Vec<ByteSpan> {
+    let mut spans = Vec::new();
+    for &span in tokens {
+        push_coalesced(&mut spans, span);
+    }
+    spans
+}
+
+fn collect_changed_spans(
+    ops: &[EditOp],
+    old_mid: &[ByteSpan],
+    new_mid: &[ByteSpan],
+) -> (Vec<ByteSpan>, Vec<ByteSpan>) {
     let mut old_spans = Vec::new();
     let mut new_spans = Vec::new();
     let mut old_pos = 0;
     let mut new_pos = 0;
 
-    for &op in &scratch.ops {
+    for &op in ops {
         match op {
             EditOp::Equal => {
                 old_pos += 1;
