@@ -1,5 +1,11 @@
 # Changelog
 
+## nishiki [0.2.0-rc.11](https://github.com/victor-software-house/nishiki/compare/v0.2.0-rc.10...v0.2.0-rc.11) - 2026-12-30
+
+### Breaking
+
+- Split `DiffLine::missing_newline` into `old_missing_newline` and `new_missing_newline` so whitespace-insensitive comparisons preserve exact EOF newline state on both sides during hunk application and reversal, and add `#![no_std]` syntax-token-aware intraline highlighting (`compute_intraline_with_tokens`, `apply_intraline_with_tokens`) ([`f03700c`](https://github.com/victor-software-house/nishiki/commit/f03700ce54294540f28c4326cfb38a7e2ff8b277)).
+
 ## nishiki [0.2.0-rc.10](https://github.com/victor-software-house/nishiki/compare/v0.2.0-rc.9...v0.2.0-rc.10) - 2026-12-30
 
 ### Breaking
