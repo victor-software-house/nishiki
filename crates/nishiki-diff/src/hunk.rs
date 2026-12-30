@@ -7,6 +7,8 @@ use core::fmt::Write as _;
 #[cfg(feature = "serde")]
 use serde::{Deserialize, Serialize};
 
+use crate::pairing::push_paired_split_rows;
+
 /// Line-level edit operation in a diff script.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
@@ -384,8 +386,8 @@ fn preceding_new_line(lines: &[DiffLine], before: usize) -> usize {
 ///
 /// Unchanged lines appear on both sides, using [`DiffLine::old_text`] on the
 /// left side when whitespace normalization matched differing raw lines.
-/// Adjacent delete and insert runs are paired 1-to-1 in order, with surplus
-/// lines on either side paired against `None`.
+/// Adjacent delete and insert runs align via [`pair_block_lines`], with
+/// unmatched lines paired against `None`.
 #[must_use]
 pub fn build_split_rows(lines: &[DiffLine]) -> Vec<SplitRow> {
     let mut rows = Vec::with_capacity(lines.len());
@@ -423,14 +425,7 @@ pub fn build_split_rows(lines: &[DiffLine]) -> Vec<SplitRow> {
 
         let dels = lines.get(del_start..del_end).unwrap_or_default();
         let ins = lines.get(ins_start..ins_end).unwrap_or_default();
-        let row_count = dels.len().max(ins.len());
-
-        for offset in 0..row_count {
-            rows.push(SplitRow {
-                left: dels.get(offset).cloned(),
-                right: ins.get(offset).cloned(),
-            });
-        }
+        push_paired_split_rows(dels, ins, &mut rows);
     }
 
     rows

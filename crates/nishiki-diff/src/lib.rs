@@ -31,6 +31,7 @@
 extern crate alloc;
 
 mod anchored;
+mod apply;
 mod bitparallel;
 mod histogram;
 mod hunk;
@@ -40,6 +41,7 @@ mod merge3;
 mod moves;
 mod myers;
 mod options;
+mod pairing;
 mod patch;
 mod patience;
 mod slider;
@@ -48,6 +50,7 @@ mod wu;
 #[cfg(not(feature = "std"))]
 use alloc::{borrow::ToOwned, vec::Vec};
 
+pub use apply::{PatchApplyError, apply_hunks, apply_selected_hunks, reject_hunks, reverse_hunks};
 pub use hunk::{
     ByteSpan, DiffLine, DiffResult, DiffStats, EditOp, Hunk, HunkRange, MovedBlock, SplitRow,
     build_hunks, build_split_rows, to_unified_string,
@@ -59,6 +62,7 @@ pub use options::{
     DiffAlgorithm, DiffOptions, DiffOptionsBuilder, HunkSlider, IntralineMode, MoveDetection,
     WhitespaceMode,
 };
+pub use pairing::pair_block_lines;
 pub use patch::{FilePatch, ParsePatchError, PatchHeader, parse_unified_diff};
 
 use crate::{

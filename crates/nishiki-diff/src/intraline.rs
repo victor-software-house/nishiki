@@ -9,6 +9,7 @@ use crate::{
     intern::LineInterner,
     myers::{MyersScratch, diff_myers_with_scratch},
     options::{IntralineMode, WhitespaceMode},
+    pairing::pair_block_lines,
 };
 
 const INTRALINE_MAX_EDIT_DISTANCE: usize = 512;
@@ -180,32 +181,78 @@ pub(crate) fn apply_intraline_highlights(
         }
         let ins_end = idx;
 
-        let pair_count = del_end
-            .saturating_sub(del_start)
-            .min(ins_end.saturating_sub(ins_start));
-        for offset in 0..pair_count {
-            let del_idx = del_start.saturating_add(offset);
-            let ins_idx = ins_start.saturating_add(offset);
-            let Some((old_text, new_text)) = lines
-                .get(del_idx)
-                .zip(lines.get(ins_idx))
-                .map(|(d, i)| (d.text.as_str(), i.text.as_str()))
-            else {
-                continue;
-            };
-            let (old_spans, new_spans) =
-                compute_intraline_spans(old_text, new_text, mode, max_line_bytes, &mut scratch);
-            if let Some(del_line) = lines.get_mut(del_idx) {
-                del_line.highlights = old_spans;
-            }
-            if let Some(ins_line) = lines.get_mut(ins_idx) {
-                ins_line.highlights = new_spans;
+        let del_count = del_end.saturating_sub(del_start);
+        let ins_count = ins_end.saturating_sub(ins_start);
+        if del_count == 1 && ins_count == 1 {
+            highlight_pair(
+                lines,
+                del_start,
+                ins_start,
+                mode,
+                max_line_bytes,
+                &mut scratch,
+            );
+        } else if del_count > 0 && ins_count > 0 {
+            let removed: Vec<&str> = lines
+                .get(del_start..del_end)
+                .unwrap_or_default()
+                .iter()
+                .map(
+                    |l| {
+                        if l.text.len() > max_line_bytes { "" } else { l.text.as_str() }
+                    },
+                )
+                .collect();
+            let added: Vec<&str> = lines
+                .get(ins_start..ins_end)
+                .unwrap_or_default()
+                .iter()
+                .map(
+                    |l| {
+                        if l.text.len() > max_line_bytes { "" } else { l.text.as_str() }
+                    },
+                )
+                .collect();
+            for (rem_off, add_off) in pair_block_lines(&removed, &added) {
+                highlight_pair(
+                    lines,
+                    del_start.saturating_add(rem_off),
+                    ins_start.saturating_add(add_off),
+                    mode,
+                    max_line_bytes,
+                    &mut scratch,
+                );
             }
         }
 
         if del_start == ins_end {
             idx += 1;
         }
+    }
+}
+
+fn highlight_pair(
+    lines: &mut [DiffLine],
+    del_idx: usize,
+    ins_idx: usize,
+    mode: IntralineMode,
+    max_line_bytes: usize,
+    scratch: &mut IntralineScratch,
+) {
+    let Some((old_text, new_text)) = lines
+        .get(del_idx)
+        .zip(lines.get(ins_idx))
+        .map(|(d, i)| (d.text.as_str(), i.text.as_str()))
+    else {
+        return;
+    };
+    let (old_spans, new_spans) =
+        compute_intraline_spans(old_text, new_text, mode, max_line_bytes, scratch);
+    if let Some(del_line) = lines.get_mut(del_idx) {
+        del_line.highlights = old_spans;
+    }
+    if let Some(ins_line) = lines.get_mut(ins_idx) {
+        ins_line.highlights = new_spans;
     }
 }
 

@@ -1,9 +1,11 @@
 //! Integration tests for `nishiki-diff`.
 
 mod anchored;
+mod apply;
 mod edge_cases;
 mod merge3;
 mod merge3_conflicts;
+mod pairing;
 mod patch;
 mod wu;
 
@@ -401,25 +403,37 @@ fn split_rows_and_unified_snapshot() {
 
     let result = diff_lines(old, new, &DiffOptions::new().with_context_lines(1));
     let rows = result.split_rows();
-    assert_eq!(rows.len(), 5, "2 equal + 2 paired/unpaired + 1 equal");
+    assert_eq!(
+        rows.len(),
+        6,
+        "2 equal + 2 unmatched deletes + 1 unmatched insert + 1 equal"
+    );
     assert_eq!(
         rows[2].left.as_ref().map(|l| l.text.as_str()),
         Some("old 3"),
-        "first deleted line on left"
+        "first unmatched deleted line on left"
     );
-    assert_eq!(
-        rows[2].right.as_ref().map(|l| l.text.as_str()),
-        Some("new 3"),
-        "first inserted line paired on right"
+    assert!(
+        rows[2].right.is_none(),
+        "unmatched deleted line has no right pair"
     );
     assert_eq!(
         rows[3].left.as_ref().map(|l| l.text.as_str()),
         Some("old 4"),
-        "surplus deleted line on left"
+        "second unmatched deleted line on left"
     );
     assert!(
         rows[3].right.is_none(),
-        "surplus deleted line has no right pair"
+        "second unmatched deleted line has no right pair"
+    );
+    assert!(
+        rows[4].left.is_none(),
+        "unmatched inserted line has no left pair"
+    );
+    assert_eq!(
+        rows[4].right.as_ref().map(|l| l.text.as_str()),
+        Some("new 3"),
+        "unmatched inserted line on right"
     );
 
     let unified = result.to_unified_string("a/demo.txt", "b/demo.txt");
