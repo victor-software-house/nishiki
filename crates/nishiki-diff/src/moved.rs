@@ -331,7 +331,12 @@ fn collect_run_candidates(
     ctx: &MatchContext<'_>,
     heap: &mut BinaryHeap<Candidate>,
 ) {
-    let mut budget = MAX_MATCH_COMPARISONS_PER_RUN;
+    let mut budget = del_run
+        .ids
+        .len()
+        .saturating_mul(MAX_POSITIONS_PER_TOKEN)
+        .saturating_mul(4)
+        .max(MAX_MATCH_COMPARISONS_PER_RUN);
     for (del_pos, &id) in del_run.ids.iter().enumerate() {
         if budget == 0 {
             break;
