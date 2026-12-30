@@ -1,6 +1,10 @@
 //! Git `xdiff`-style indent-aware hunk slider heuristic.
 
-use crate::{hunk::EditOp, intern::lines_equal, options::WhitespaceMode};
+use crate::{
+    hunk::EditOp,
+    intern::{TrailingNewline, lines_equal},
+    options::WhitespaceMode,
+};
 
 const MAX_INDENT: i32 = 200;
 const MAX_BLANKS: i32 = 20;
@@ -17,6 +21,13 @@ const RELATIVE_DEDENT_PENALTY: i32 = 23;
 const RELATIVE_DEDENT_WITH_BLANK_PENALTY: i32 = 17;
 const INDENT_WEIGHT: i32 = 60;
 
+struct SlideSide<'a> {
+    target: EditOp,
+    lines: &'a [&'a str],
+    eof: TrailingNewline,
+    whitespace: WhitespaceMode,
+}
+
 /// Shifts pure delete and pure insert groups across identical neighbouring
 /// lines toward blank or lower-indentation boundaries.
 ///
@@ -25,25 +36,38 @@ pub(crate) fn slide_edits(
     edits: &mut [EditOp],
     old_lines: &[&str],
     new_lines: &[&str],
+    old_eof: TrailingNewline,
+    new_eof: TrailingNewline,
     whitespace: WhitespaceMode,
 ) -> bool {
-    let moved_del = slide_side(edits, EditOp::Delete, old_lines, whitespace);
-    let moved_ins = slide_side(edits, EditOp::Insert, new_lines, whitespace);
+    let moved_del = slide_side(
+        edits,
+        &SlideSide {
+            target: EditOp::Delete,
+            lines: old_lines,
+            eof: old_eof,
+            whitespace,
+        },
+    );
+    let moved_ins = slide_side(
+        edits,
+        &SlideSide {
+            target: EditOp::Insert,
+            lines: new_lines,
+            eof: new_eof,
+            whitespace,
+        },
+    );
     moved_del || moved_ins
 }
 
-fn slide_side(
-    edits: &mut [EditOp],
-    target: EditOp,
-    lines: &[&str],
-    whitespace: WhitespaceMode,
-) -> bool {
+fn slide_side(edits: &mut [EditOp], side: &SlideSide<'_>) -> bool {
     let mut cursor = 0;
     let mut line_idx = 0;
     let mut moved = false;
 
     while let Some(&op) = edits.get(cursor) {
-        if op != target {
+        if op != side.target {
             if op == EditOp::Equal {
                 line_idx += 1;
             }
@@ -52,32 +76,26 @@ fn slide_side(
         }
         let group_start = cursor;
         let group_line_start = line_idx;
-        while edits.get(cursor) == Some(&target) {
+        while edits.get(cursor) == Some(&side.target) {
             cursor += 1;
             line_idx += 1;
         }
         let group_end = cursor;
 
-        if is_adjacent_to_other_change(edits, group_start, group_end, target) {
+        if is_adjacent_to_other_change(edits, group_start, group_end, side.target) {
             continue;
         }
 
-        if let Some((best_start, new_end)) = relocate_group(
-            edits,
-            target,
-            lines,
-            whitespace,
-            group_start,
-            group_end,
-            group_line_start,
-        ) {
+        if let Some((best_start, new_end)) =
+            relocate_group(edits, side, group_start, group_end, group_line_start)
+        {
             if best_start != group_start {
                 moved = true;
             }
             let next_cursor = new_end.max(best_start.saturating_add(1));
             if next_cursor > cursor {
                 for &skipped in edits.get(cursor..next_cursor).unwrap_or_default() {
-                    if skipped == EditOp::Equal || skipped == target {
+                    if skipped == EditOp::Equal || skipped == side.target {
                         line_idx += 1;
                     }
                 }
@@ -101,18 +119,16 @@ fn is_adjacent_to_other_change(edits: &[EditOp], start: usize, end: usize, targe
 
 fn relocate_group(
     edits: &mut [EditOp],
-    target: EditOp,
-    lines: &[&str],
-    whitespace: WhitespaceMode,
+    side: &SlideSide<'_>,
     group_start: usize,
     group_end: usize,
     group_line_start: usize,
 ) -> Option<(usize, usize)> {
     let len = group_end.saturating_sub(group_start);
 
-    // Every edit in `[earliest..latest + len]` is either `Equal` or `target`,
-    // so edit index `p` corresponds directly to line `group_line_start + p -
-    // group_start`.
+    // Every edit in `[earliest..latest + len]` is either `Equal` or
+    // `side.target`, so edit index `p` corresponds directly to line
+    // `group_line_start + p - group_start`.
     let mut earliest = group_start;
     let mut earliest_line = group_line_start;
     while earliest > 0 && earliest_line > 0 {
@@ -122,10 +138,15 @@ fn relocate_group(
         }
         let prev_line = earliest_line - 1;
         let tail_line = earliest_line.saturating_add(len).saturating_sub(1);
-        let same = lines
-            .get(prev_line)
-            .zip(lines.get(tail_line))
-            .is_some_and(|(&a, &b)| lines_equal(a, b, whitespace));
+        let crosses_missing_eof = side.whitespace == WhitespaceMode::Exact
+            && side.eof == TrailingNewline::Missing
+            && tail_line.saturating_add(1) == side.lines.len();
+        let same = !crosses_missing_eof
+            && side
+                .lines
+                .get(prev_line)
+                .zip(side.lines.get(tail_line))
+                .is_some_and(|(&a, &b)| lines_equal(a, b, side.whitespace));
         if !same {
             break;
         }
@@ -142,10 +163,15 @@ fn relocate_group(
         }
         let head_line = latest_line;
         let next_line = latest_line.saturating_add(len);
-        let same = lines
-            .get(head_line)
-            .zip(lines.get(next_line))
-            .is_some_and(|(&a, &b)| lines_equal(a, b, whitespace));
+        let crosses_missing_eof = side.whitespace == WhitespaceMode::Exact
+            && side.eof == TrailingNewline::Missing
+            && next_line.saturating_add(1) == side.lines.len();
+        let same = !crosses_missing_eof
+            && side
+                .lines
+                .get(head_line)
+                .zip(side.lines.get(next_line))
+                .is_some_and(|(&a, &b)| lines_equal(a, b, side.whitespace));
         if !same {
             break;
         }
@@ -159,10 +185,10 @@ fn relocate_group(
 
     let scan_start = earliest.max(latest.saturating_sub(MAX_SLIDING));
     let mut best_start = latest;
-    let mut best_score = split_score(lines, latest_line, len);
+    let mut best_score = split_score(side.lines, latest_line, len);
     for cand in scan_start..latest {
         let cand_line = earliest_line.saturating_add(cand.saturating_sub(earliest));
-        let score = split_score(lines, cand_line, len);
+        let score = split_score(side.lines, cand_line, len);
         if score.is_better_than(best_score) {
             best_score = score;
             best_start = cand;
@@ -177,7 +203,7 @@ fn relocate_group(
         }
         let best_end = best_start.saturating_add(len);
         if let Some(new_run) = edits.get_mut(best_start..best_end) {
-            new_run.fill(target);
+            new_run.fill(side.target);
         }
         Some((best_start, best_end))
     }

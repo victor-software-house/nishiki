@@ -66,8 +66,11 @@ pub fn diff_lines(old: &str, new: &str, options: &DiffOptions) -> DiffResult {
     let old_eof = TrailingNewline::from_text(old);
     let new_eof = TrailingNewline::from_text(new);
 
-    let (prefix, suffix) =
-        common_line_affixes(&old_lines, &new_lines, old_eof, new_eof, options.whitespace);
+    let (prefix, suffix) = if matches!(options.move_detection, MoveDetection::Off) {
+        common_line_affixes(&old_lines, &new_lines, old_eof, new_eof, options.whitespace)
+    } else {
+        (0, 0)
+    };
 
     let old_mid_end = old_lines.len().saturating_sub(suffix);
     let new_mid_end = new_lines.len().saturating_sub(suffix);
@@ -87,7 +90,14 @@ pub fn diff_lines(old: &str, new: &str, options: &DiffOptions) -> DiffResult {
     if has_changes {
         normalize_edit_runs(&mut edits);
         if options.slider == HunkSlider::Enabled
-            && slide_edits(&mut edits, &old_lines, &new_lines, options.whitespace)
+            && slide_edits(
+                &mut edits,
+                &old_lines,
+                &new_lines,
+                old_eof,
+                new_eof,
+                options.whitespace,
+            )
         {
             normalize_edit_runs(&mut edits);
         }
@@ -162,7 +172,14 @@ pub fn diff_hunk_ranges(old: &str, new: &str, options: &DiffOptions) -> Vec<Hunk
 
     normalize_edit_runs(&mut edits);
     if options.slider == HunkSlider::Enabled
-        && slide_edits(&mut edits, &old_lines, &new_lines, options.whitespace)
+        && slide_edits(
+            &mut edits,
+            &old_lines,
+            &new_lines,
+            old_eof,
+            new_eof,
+            options.whitespace,
+        )
     {
         normalize_edit_runs(&mut edits);
     }

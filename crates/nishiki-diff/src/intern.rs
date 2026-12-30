@@ -105,8 +105,15 @@ fn fxhash_bytes(bytes: &[u8]) -> u64 {
     if let Some(&byte) = rem.first() {
         hash = (hash.rotate_left(5) ^ u64::from(byte)).wrapping_mul(FX_SEED);
     }
-    // Mix high bits into low bits for power-of-two table masking.
-    hash ^ (hash >> 32)
+    finalize_fxhash(hash)
+}
+
+#[inline]
+const fn finalize_fxhash(hash: u64) -> u64 {
+    // Fold, multiply, and fold again so differences confined to the top bits
+    // of the last word reach the low bits used for table masking.
+    let mixed = (hash ^ (hash >> 32)).wrapping_mul(FX_SEED);
+    mixed ^ (mixed >> 32)
 }
 
 #[inline]
@@ -121,7 +128,7 @@ fn hash_line_normalized(line: &str, mode: WhitespaceMode) -> u64 {
                     hash = (hash.rotate_left(5) ^ u64::from(byte)).wrapping_mul(FX_SEED);
                 }
             }
-            hash ^ (hash >> 32)
+            finalize_fxhash(hash)
         }
     }
 }

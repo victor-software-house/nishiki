@@ -6,7 +6,8 @@ use std::fmt::Write as _;
 use indoc::indoc;
 use insta::assert_snapshot;
 use nishiki_diff::{
-    DiffAlgorithm, DiffOptions, EditOp, WhitespaceMode, diff_lines, parse_unified_diff,
+    DiffAlgorithm, DiffOptions, EditOp, MoveDetection, WhitespaceMode, diff_lines,
+    parse_unified_diff,
 };
 
 #[test]
@@ -154,5 +155,61 @@ fn histogram_handles_large_alternating_and_disjoint_inputs() {
     assert!(
         disjoint.lines.iter().all(|l| l.op != EditOp::Equal),
         "disjoint diff emits no Equal lines"
+    );
+}
+
+#[test]
+fn slider_does_not_pair_unterminated_eof_line_with_terminated_line() {
+    let old = "a\n";
+    let new = indoc! {"
+        a
+          b
+        a
+    "}
+    .trim_end_matches('\n');
+    let result = diff_lines(old, new, &DiffOptions::new());
+
+    // The trailing unterminated `a` in `new` must stay an Insert rather than
+    // sliding into `Equal` with `old`'s newline-terminated `a`.
+    assert_eq!(
+        result.lines.last().map(|l| (l.op, l.text.as_str())),
+        Some((EditOp::Insert, "a")),
+        "unterminated final line stays inserted in Exact mode"
+    );
+}
+
+#[test]
+fn move_detection_survives_slider_shift_into_common_affix() {
+    let old = indoc! {"
+        // header
+
+        fn alpha() {
+            let a = 1;
+            let b = 2;
+        }
+
+        fn beta() {
+            let c = 3;
+            let d = 4;
+        }
+    "};
+    let new = indoc! {"
+        // header
+
+        fn beta() {
+            let c = 3;
+            let d = 4;
+        }
+
+        fn alpha() {
+            let a = 1;
+            let b = 2;
+        }
+    "};
+    let options = DiffOptions::new().with_move_detection(MoveDetection::MinLines(3));
+    let result = diff_lines(old, new, &options);
+    assert!(
+        !result.moves.is_empty(),
+        "swapped functions separated by leading blank lines produce a MovedBlock"
     );
 }
