@@ -338,3 +338,61 @@ fn normal_edits_report_zero_moved_blocks() {
     let blocks = detect_moved_blocks(&hunks, MovedBlockOptions::default());
     assert!(blocks.is_empty(), "normal edits should report no moves");
 }
+
+#[test]
+fn moved_block_after_256_common_leading_lines_is_still_detected() {
+    let anchors = indoc! {"
+        // anchor-mid-0
+        // anchor-mid-1
+        // anchor-mid-2
+        // anchor-mid-3
+        // anchor-mid-4
+        // anchor-mid-5
+        // anchor-mid-6
+        // anchor-mid-7
+    "};
+    let moved_fn = indoc! {"
+        }
+        fn unique_moved_after_braces() {
+            let sentinel = 42_000;
+            render_sentinel(sentinel);
+    "};
+    let braces = "}\n".repeat(270);
+    let old = indoc::formatdoc! {"
+        // anchor-top
+        {moved_fn}{anchors}// anchor-bottom
+    "};
+    let new = indoc::formatdoc! {"
+        // anchor-top
+        {anchors}{braces}{moved_fn}// anchor-bottom
+    "};
+
+    let hunks = diff_hunks(&old, &new, &DiffOptions::new().with_context_lines(1));
+    let blocks = detect_moved_blocks(&hunks, MovedBlockOptions::default());
+    assert!(
+        blocks.iter().any(|b| b.line_count >= 3),
+        "unique body lines must still be detected even when leading `}}` exceeded 256 occurrences: {blocks:?}"
+    );
+}
+
+#[test]
+fn repetitive_identical_lines_finish_within_comparison_budget() {
+    let repeated = "let repeated_statement_value = 12345;\n".repeat(600);
+    let old = indoc::formatdoc! {"
+        // top
+        {repeated}// mid
+        // bottom
+    "};
+    let new = indoc::formatdoc! {"
+        // top
+        // mid
+        {repeated}// bottom
+    "};
+
+    let hunks = diff_hunks(&old, &new, &DiffOptions::new().with_context_lines(1));
+    let blocks = detect_moved_blocks(&hunks, MovedBlockOptions::default());
+    assert!(
+        !blocks.is_empty(),
+        "bounded comparison budget must still find the primary moved block"
+    );
+}

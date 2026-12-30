@@ -20,6 +20,7 @@ import {
 } from "@/index.ts";
 import type { NishikiHighlighter, NishikiTransformer } from "@/index.ts";
 import {
+  DIFF_FLAG_INCLUDE_EOF_FLAGS,
   DIFF_LINE_FLAG_NEW_MISSING_NEWLINE,
   DIFF_LINE_FLAG_OLD_MISSING_NEWLINE,
   DIFF_LINE_OP_MASK,
@@ -349,10 +350,15 @@ let b = 2;
     }
   });
 
-  test("diffLinesRaw encodes per-side EOF missing-newline flags accurately", () => {
+  test("diffLinesRaw encodes per-side EOF missing-newline flags when opted in", () => {
     const bridge = highlighter.getBridge();
 
-    const oldMissing = bridge.diffLinesRaw("alpha", "alpha\n", 0, 3);
+    const compat = bridge.diffLinesRaw("alpha", "alpha\n", 0, 3);
+    expect(compat.lineCount).toBe(2);
+    expect(compat.lines[0]).toBe(1);
+    expect(compat.lines[DIFF_LINE_STRIDE]).toBe(2);
+
+    const oldMissing = bridge.diffLinesRaw("alpha", "alpha\n", DIFF_FLAG_INCLUDE_EOF_FLAGS, 3);
     expect(oldMissing.lineCount).toBe(2);
     const delWord = oldMissing.lines[0] ?? 0;
     const insWord = oldMissing.lines[DIFF_LINE_STRIDE] ?? 0;
@@ -363,14 +369,14 @@ let b = 2;
     expect((insWord & DIFF_LINE_FLAG_OLD_MISSING_NEWLINE) !== 0).toBe(false);
     expect((insWord & DIFF_LINE_FLAG_NEW_MISSING_NEWLINE) !== 0).toBe(false);
 
-    const newMissing = bridge.diffLinesRaw("alpha\n", "alpha", 0, 3);
+    const newMissing = bridge.diffLinesRaw("alpha\n", "alpha", DIFF_FLAG_INCLUDE_EOF_FLAGS, 3);
     expect(newMissing.lineCount).toBe(2);
     const delWord2 = newMissing.lines[0] ?? 0;
     const insWord2 = newMissing.lines[DIFF_LINE_STRIDE] ?? 0;
     expect((delWord2 & DIFF_LINE_FLAG_OLD_MISSING_NEWLINE) !== 0).toBe(false);
     expect((insWord2 & DIFF_LINE_FLAG_NEW_MISSING_NEWLINE) !== 0).toBe(true);
 
-    const bothMissing = bridge.diffLinesRaw("same", "same", 0, 3);
+    const bothMissing = bridge.diffLinesRaw("same", "same", DIFF_FLAG_INCLUDE_EOF_FLAGS, 3);
     expect(bothMissing.lineCount).toBe(1);
     const eqWord = bothMissing.lines[0] ?? 0;
     expect(eqWord & DIFF_LINE_OP_MASK).toBe(0);

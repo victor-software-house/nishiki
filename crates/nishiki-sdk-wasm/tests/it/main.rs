@@ -13,9 +13,9 @@ use nishiki_sdk_wasm::{CUSTOM_ID_BASE, NOT_FOUND, STYLE_FLAG_HAS_BG, TOKEN_STRID
 #[cfg(feature = "diff")]
 use nishiki_sdk_wasm::{
     DIFF_FLAG_ALGORITHM_MYERS, DIFF_FLAG_ALGORITHM_PATIENCE, DIFF_FLAG_ENABLE_MOVES,
-    DIFF_FLAG_WHITESPACE_TRAILING, DIFF_HUNK_STRIDE, DIFF_LINE_FLAG_NEW_MISSING_NEWLINE,
-    DIFF_LINE_FLAG_OLD_MISSING_NEWLINE, DIFF_LINE_OP_MASK, DIFF_LINE_STRIDE, DIFF_MOVE_STRIDE,
-    DIFF_SPAN_STRIDE, abi,
+    DIFF_FLAG_INCLUDE_EOF_FLAGS, DIFF_FLAG_WHITESPACE_TRAILING, DIFF_HUNK_STRIDE,
+    DIFF_LINE_FLAG_NEW_MISSING_NEWLINE, DIFF_LINE_FLAG_OLD_MISSING_NEWLINE, DIFF_LINE_OP_MASK,
+    DIFF_LINE_STRIDE, DIFF_MOVE_STRIDE, DIFF_SPAN_STRIDE, abi,
 };
 #[cfg(any(feature = "highlight", feature = "diff"))]
 use rstest::rstest;
@@ -536,7 +536,16 @@ fn highlight_html_escapes_custom_css_theme_colors() {
 #[test]
 fn diff_lines_encodes_per_side_eof_missing_newline_flags() {
     let mut engine = SdkEngine::new();
-    let count = engine.diff_lines("alpha", "alpha\n", 0, 3);
+    let compat_count = engine.diff_lines("alpha", "alpha\n", 0, 3);
+    assert_eq!(compat_count, 2);
+    assert_eq!(
+        engine.diff_lines_buf()[0],
+        1,
+        "without DIFF_FLAG_INCLUDE_EOF_FLAGS word 0 holds bare EditOp code"
+    );
+    assert_eq!(engine.diff_lines_buf()[DIFF_LINE_STRIDE], 2);
+
+    let count = engine.diff_lines("alpha", "alpha\n", DIFF_FLAG_INCLUDE_EOF_FLAGS, 3);
     assert_eq!(
         count, 2,
         "unterminated vs terminated line emits Delete + Insert"
@@ -561,7 +570,7 @@ fn diff_lines_encodes_per_side_eof_missing_newline_flags() {
         "terminated inserted row has neither missing-newline flag"
     );
 
-    let both_missing = engine.diff_lines("same", "same", 0, 3);
+    let both_missing = engine.diff_lines("same", "same", DIFF_FLAG_INCLUDE_EOF_FLAGS, 3);
     assert_eq!(both_missing, 1);
     let eq_word = engine.diff_lines_buf()[0];
     assert_eq!(eq_word & DIFF_LINE_OP_MASK, 0, "equal row op is 0");

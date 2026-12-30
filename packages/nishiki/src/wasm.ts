@@ -31,6 +31,9 @@ export const DIFF_LINE_STRIDE = 9;
 /** Bitmask extracting the edit op code (`0..2`) from word 0 of a diff line record. */
 export const DIFF_LINE_OP_MASK = 0b11;
 
+/** Flag bit opting into packed per-side EOF missing-newline flags in word 0 (`1 << 8`). */
+export const DIFF_FLAG_INCLUDE_EOF_FLAGS = 1 << 8;
+
 /** Flag bit in word 0 of a diff line record: final line lacked `\n` in old input (`1 << 2`). */
 export const DIFF_LINE_FLAG_OLD_MISSING_NEWLINE = 1 << 2;
 

@@ -19,6 +19,10 @@ use crate::{
 /// keep worst-case candidate generation bounded on pathological inputs.
 const MAX_POSITIONS_PER_TOKEN: usize = 256;
 
+/// Upper bound on total token comparisons performed during candidate matching
+/// so repetitive inputs cannot trigger quadratic stalls.
+const MAX_MATCH_COMPARISONS: usize = 250_000;
+
 /// A contiguous block of deleted lines matched to an inserted block across
 /// unified [`Hunk`]s.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -315,8 +319,12 @@ fn collect_initial_candidates(
     ctx: &MatchContext<'_>,
 ) -> BinaryHeap<Candidate> {
     let mut heap = BinaryHeap::new();
+    let mut budget = MAX_MATCH_COMPARISONS;
     for (del_run_idx, del_run) in deleted_runs.iter().enumerate() {
-        collect_run_candidates(del_run_idx, del_run, ctx, &mut heap);
+        if budget == 0 {
+            break;
+        }
+        collect_run_candidates(del_run_idx, del_run, ctx, &mut budget, &mut heap);
     }
     heap
 }
@@ -325,16 +333,43 @@ fn collect_run_candidates(
     del_run_idx: usize,
     del_run: &LineRun,
     ctx: &MatchContext<'_>,
+    budget: &mut usize,
     heap: &mut BinaryHeap<Candidate>,
 ) {
     for (del_pos, &id) in del_run.ids.iter().enumerate() {
+        if *budget == 0 {
+            break;
+        }
         let matches = usize::try_from(id)
             .ok()
             .and_then(|idx| ctx.ins_positions.get(idx))
             .map_or(&[][..], Vec::as_slice);
-        heap.extend(matches.iter().filter_map(|&(ins_run_idx, ins_pos)| {
-            try_make_candidate(del_run_idx, del_run, del_pos, ins_run_idx, ins_pos, ctx)
-        }));
+        push_pos_candidates(del_run_idx, del_run, del_pos, matches, ctx, budget, heap);
+    }
+}
+
+fn push_pos_candidates(
+    del_run_idx: usize,
+    del_run: &LineRun,
+    del_pos: usize,
+    matches: &[(usize, usize)],
+    ctx: &MatchContext<'_>,
+    budget: &mut usize,
+    heap: &mut BinaryHeap<Candidate>,
+) {
+    for &(ins_run_idx, ins_pos) in matches {
+        if *budget == 0 {
+            break;
+        }
+        heap.extend(try_make_candidate(
+            del_run_idx,
+            del_run,
+            del_pos,
+            ins_run_idx,
+            ins_pos,
+            ctx,
+            budget,
+        ));
     }
 }
 
@@ -345,10 +380,13 @@ fn try_make_candidate(
     ins_run_idx: usize,
     ins_pos: usize,
     ctx: &MatchContext<'_>,
+    budget: &mut usize,
 ) -> Option<Candidate> {
     let ins_run = ctx.inserted_runs.get(ins_run_idx)?;
-    let len = (!is_diagonal_continuation(del_run, del_pos, ins_run, ins_pos))
-        .then(|| match_length(del_run, del_pos, ins_run, ins_pos))
+    let skip = is_diagonal_continuation(del_run, del_pos, ins_run, ins_pos)
+        && previous_pos_was_indexed(ins_run, ins_run_idx, ins_pos, ctx.ins_positions);
+    let len = (!skip)
+        .then(|| match_length(del_run, del_pos, ins_run, ins_pos, budget))
         .filter(|&n| {
             n >= ctx.min_lines && del_run.non_ws_range(del_pos, n) >= ctx.min_non_ws_chars
         })?;
@@ -361,6 +399,26 @@ fn try_make_candidate(
         ins_pos,
         len,
     ))
+}
+
+#[inline]
+fn previous_pos_was_indexed(
+    ins_run: &LineRun,
+    ins_run_idx: usize,
+    ins_pos: usize,
+    ins_positions: &[Vec<(usize, usize)>],
+) -> bool {
+    ins_pos
+        .checked_sub(1)
+        .and_then(|prev| {
+            let prev_id = *ins_run.ids.get(prev)?;
+            let idx = usize::try_from(prev_id).ok()?;
+            ins_positions
+                .get(idx)?
+                .binary_search(&(ins_run_idx, prev))
+                .ok()
+        })
+        .is_some()
 }
 
 #[inline]
@@ -377,14 +435,25 @@ fn is_diagonal_continuation(
 }
 
 #[inline]
-fn match_length(del_run: &LineRun, del_pos: usize, ins_run: &LineRun, ins_pos: usize) -> usize {
+fn match_length(
+    del_run: &LineRun,
+    del_pos: usize,
+    ins_run: &LineRun,
+    ins_pos: usize,
+    budget: &mut usize,
+) -> usize {
     let del_tail = del_run.ids.get(del_pos..).unwrap_or_default();
     let ins_tail = ins_run.ids.get(ins_pos..).unwrap_or_default();
-    del_tail
-        .iter()
-        .zip(ins_tail.iter())
-        .take_while(|(a, b)| a == b)
-        .count()
+    let max_cmp = del_tail.len().min(ins_tail.len()).min(*budget);
+    let mut matched = 0;
+    for (a, b) in del_tail.iter().zip(ins_tail.iter()).take(max_cmp) {
+        *budget = budget.saturating_sub(1);
+        if a != b {
+            break;
+        }
+        matched += 1;
+    }
+    matched
 }
 
 #[inline]

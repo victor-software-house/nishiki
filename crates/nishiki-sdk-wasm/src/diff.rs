@@ -52,6 +52,14 @@ pub const DIFF_FLAG_DISABLE_SLIDER: u32 = 1 << 6;
 /// (`1 << 7`).
 pub const DIFF_FLAG_ENABLE_MOVES: u32 = 1 << 7;
 
+/// Flag bit opting into packed per-side EOF missing-newline flags in word 0
+/// (`DIFF_LINE_FLAG_OLD_MISSING_NEWLINE` and
+/// `DIFF_LINE_FLAG_NEW_MISSING_NEWLINE`, `1 << 8`).
+///
+/// When unset, word 0 stores only the bare `EditOp` code (`0..=2`), keeping
+/// callers that decode word 0 without [`DIFF_LINE_OP_MASK`] compatible.
+pub const DIFF_FLAG_INCLUDE_EOF_FLAGS: u32 = 1 << 8;
+
 /// Bitmask extracting the `EditOp` code (`0` = Equal, `1` = Delete,
 /// `2` = Insert) from word 0 of each packed diff line record.
 pub const DIFF_LINE_OP_MASK: u32 = 0b11;
@@ -130,15 +138,38 @@ fn collect_line_spans(text: &str) -> Vec<(u32, u32)> {
     spans
 }
 
-const fn encode_op_word(line: &DiffLine) -> u32 {
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum EofFlags {
+    Omit,
+    Include,
+}
+
+impl EofFlags {
+    const fn from_flags(flags: u32) -> Self {
+        if flags & DIFF_FLAG_INCLUDE_EOF_FLAGS != 0 {
+            Self::Include
+        } else {
+            Self::Omit
+        }
+    }
+}
+
+const fn encode_op_word(line: &DiffLine, eof_flags: EofFlags) -> u32 {
     let op_code = match line.op {
         EditOp::Equal => 0,
         EditOp::Delete => 1,
         EditOp::Insert | _ => 2,
     };
-    let old_flag = if line.old_missing_newline { DIFF_LINE_FLAG_OLD_MISSING_NEWLINE } else { 0 };
-    let new_flag = if line.new_missing_newline { DIFF_LINE_FLAG_NEW_MISSING_NEWLINE } else { 0 };
-    op_code | old_flag | new_flag
+    match eof_flags {
+        EofFlags::Omit => op_code,
+        EofFlags::Include => {
+            let old_flag =
+                if line.old_missing_newline { DIFF_LINE_FLAG_OLD_MISSING_NEWLINE } else { 0 };
+            let new_flag =
+                if line.new_missing_newline { DIFF_LINE_FLAG_NEW_MISSING_NEWLINE } else { 0 };
+            op_code | old_flag | new_flag
+        }
+    }
 }
 
 #[cfg(feature = "highlight")]
@@ -251,7 +282,7 @@ impl SdkEngine {
     pub fn diff_lines(&mut self, old: &str, new: &str, flags: u32, context_lines: u32) -> usize {
         let options = decode_options(flags, context_lines);
         let result = compute_diff_lines(old, new, &options);
-        self.pack_diff_result(old, new, &result)
+        self.pack_diff_result(old, new, &result, EofFlags::from_flags(flags))
     }
 
     /// Computes a packed line diff between `old` and `new`, snapping intraline
@@ -269,13 +300,14 @@ impl SdkEngine {
         flags: u32,
         context_lines: u32,
     ) -> usize {
+        let eof_flags = EofFlags::from_flags(flags);
         let options = decode_options(flags, context_lines);
         if options.intraline == IntralineMode::Off
             || lang_id == NOT_FOUND
             || !self.ensure_highlighter(lang_id)
         {
             let result = compute_diff_lines(old, new, &options);
-            return self.pack_diff_result(old, new, &result);
+            return self.pack_diff_result(old, new, &result, eof_flags);
         }
 
         let max_line_bytes = options.max_intraline_line_bytes;
@@ -303,7 +335,7 @@ impl SdkEngine {
             },
         );
         sync_hunk_highlights(&mut result);
-        self.pack_diff_result(old, new, &result)
+        self.pack_diff_result(old, new, &result, eof_flags)
     }
 
     #[cfg(feature = "highlight")]
@@ -320,7 +352,13 @@ impl SdkEngine {
         }
     }
 
-    fn pack_diff_result(&mut self, old: &str, new: &str, result: &DiffResult) -> usize {
+    fn pack_diff_result(
+        &mut self,
+        old: &str,
+        new: &str,
+        result: &DiffResult,
+        eof_flags: EofFlags,
+    ) -> usize {
         let old_spans = collect_line_spans(old);
         let new_spans = collect_line_spans(new);
 
@@ -334,7 +372,7 @@ impl SdkEngine {
             .reserve(result.lines.len().saturating_mul(DIFF_LINE_STRIDE));
 
         for line in &result.lines {
-            let op_word = encode_op_word(line);
+            let op_word = encode_op_word(line, eof_flags);
             let old_line = line.old_line.map_or(0, to_u32);
             let new_line = line.new_line.map_or(0, to_u32);
             let (byte_start, byte_len, old_byte_start, old_byte_len) = match line.op {
