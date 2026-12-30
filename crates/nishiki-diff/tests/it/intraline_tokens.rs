@@ -277,3 +277,22 @@ fn apply_intraline_with_tokens_pairs_multiline_block_and_passes_line_numbers() {
         "paired third inserted line snaps to whole operator token"
     );
 }
+
+#[test]
+fn unordered_overlapping_spans_are_sorted_and_coalesced() {
+    let old = "abcdefgh";
+    let new = "ZZZZZZZZ";
+    let unordered = [
+        ByteSpan::new(5, 8),
+        ByteSpan::new(0, 3),
+        ByteSpan::new(2, 6),
+    ];
+    let (old_spans, new_spans) =
+        compute_intraline_with_tokens(old, new, &unordered, &[ByteSpan::new(0, 8)], 2_048);
+    assert_eq!(
+        old_spans,
+        vec![ByteSpan::new(0, 8)],
+        "unordered overlapping spans must sort and coalesce into non-overlapping order"
+    );
+    assert_eq!(new_spans, vec![ByteSpan::new(0, 8)]);
+}

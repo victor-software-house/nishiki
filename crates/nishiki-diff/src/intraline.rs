@@ -201,6 +201,7 @@ fn sanitize_tokens_into(line: &str, raw: &[ByteSpan], out: &mut Vec<ByteSpan>) {
             out.push(ByteSpan::new(start, end));
         }
     }
+    out.sort_unstable_by_key(|span| (span.start, span.end));
 }
 
 /// Computes exact changed byte spans for a paired deleted and inserted line.
