@@ -126,12 +126,13 @@ impl SdkEngine {
         let old_spans = collect_line_spans(old);
         let new_spans = collect_line_spans(new);
 
-        self.diff_lines_u32.clear();
-        self.diff_hunks_u32.clear();
-        self.diff_spans_u32.clear();
-        self.diff_moves_u32.clear();
+        self.diff.lines.clear();
+        self.diff.hunks.clear();
+        self.diff.spans.clear();
+        self.diff.moves.clear();
 
-        self.diff_lines_u32
+        self.diff
+            .lines
             .reserve(result.lines.len().saturating_mul(DIFF_LINE_STRIDE));
 
         for line in &result.lines {
@@ -169,13 +170,13 @@ impl SdkEngine {
                     (start, len, 0, 0)
                 }
             };
-            let span_start_idx = to_u32(self.diff_spans_u32.len() / 2);
+            let span_start_idx = to_u32(self.diff.spans.len() / 2);
             let span_count = to_u32(line.highlights.len());
             for span in &line.highlights {
-                self.diff_spans_u32.push(to_u32(span.start));
-                self.diff_spans_u32.push(to_u32(span.end));
+                self.diff.spans.push(to_u32(span.start));
+                self.diff.spans.push(to_u32(span.end));
             }
-            self.diff_lines_u32.extend([
+            self.diff.lines.extend([
                 op_code,
                 old_line,
                 new_line,
@@ -203,7 +204,7 @@ impl SdkEngine {
                 }
                 search_from = line_start_idx.saturating_add(hunk.lines.len());
             }
-            self.diff_hunks_u32.extend([
+            self.diff.hunks.extend([
                 to_u32(hunk.old_start),
                 to_u32(hunk.old_count),
                 to_u32(hunk.new_start),
@@ -214,12 +215,12 @@ impl SdkEngine {
         }
 
         for moved in &result.moves {
-            self.diff_moves_u32.push(to_u32(moved.old_start));
-            self.diff_moves_u32.push(to_u32(moved.new_start));
-            self.diff_moves_u32.push(to_u32(moved.line_count));
+            self.diff.moves.push(to_u32(moved.old_start));
+            self.diff.moves.push(to_u32(moved.new_start));
+            self.diff.moves.push(to_u32(moved.line_count));
         }
 
-        self.diff_stats_u32 = [
+        self.diff.stats = [
             to_u32(result.stats.additions),
             to_u32(result.stats.deletions),
             to_u32(result.stats.unchanged),

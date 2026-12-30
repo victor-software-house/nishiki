@@ -66,7 +66,7 @@ jobs:
       - name: Cache builds with mbx
         continue-on-error: true
         timeout-minutes: 3
-        uses: victor-software-house/actions/mbx-cache@25b3b3835d5dd29be9c32049ffac77fc6b9d4949 # main, 2026-12-03
+        uses: victor-software-house/actions/mbx-cache@9ba015b38d940ed2341c1432d01bb101b305e87e # main, 2026-12-29
         with:
           endpoint: ${{ secrets.RELEASE_MIRROR_URL }}
           key: ${{ secrets.RELEASE_MIRROR_CI_KEY }}

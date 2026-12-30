@@ -48,6 +48,7 @@ includes = [
 # Only that release reads and writes zstd-compressed v1 objects in the shared R2 cache.
 [tool_alias]
 mr-boxington = "packslip:victor-software-house/mr-boxington"
+binaryen = "aqua:WebAssembly/binaryen"
 
 # The toolchain lives here instead of in mise.dev.toml, because CI loads only
 # MISE_ENV=ci. The stable pin equals rust-toolchain.toml and rust-version.
@@ -67,6 +68,8 @@ bun = "1.5.0"
 node = "26.15.1"
 taplo = "0.10.0"
 "aqua:oxc-project/oxc/oxfmt" = "0.84.0"
+binaryen = { version = "133", lazy = true, lazy_bins = ["wasm-opt"] }
+nushell = "0.118.0"
 
 # The shared Rust tasks read their toolchains from here and name none.
 [env]

@@ -5,12 +5,14 @@
 //! [`nk_input_a_ptr`] and [`nk_input_b_ptr`], invoke an operation, and read
 //! packed results directly from the exported output pointers.
 
+#[cfg(any(feature = "highlight", feature = "diff"))]
 use std::str;
 
-use crate::{
-    ABI_VERSION, NOT_FOUND,
-    state::{STATE, SdkState},
-};
+#[cfg(feature = "highlight")]
+use crate::NOT_FOUND;
+#[cfg(any(feature = "highlight", feature = "diff"))]
+use crate::state::SdkState;
+use crate::{ABI_VERSION, state::STATE};
 
 /// Returns the binary ABI version (`1`).
 #[expect(unsafe_code, reason = "C ABI WebAssembly export")]
@@ -60,22 +62,25 @@ pub extern "C" fn nk_output_ptr() -> *const u8 {
 }
 
 /// Returns the pointer to the latest packed `u32` token buffer.
+#[cfg(feature = "highlight")]
 #[expect(unsafe_code, reason = "C ABI WebAssembly export")]
 #[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn nk_tokens_ptr() -> *const u32 {
-    STATE.with(|cell| cell.borrow().engine.tokens_u32.as_ptr())
+    STATE.with(|cell| cell.borrow().engine.highlight.tokens_u32.as_ptr())
 }
 
 /// Returns the pointer to the latest `u32` line-offset buffer.
+#[cfg(feature = "highlight")]
 #[expect(unsafe_code, reason = "C ABI WebAssembly export")]
 #[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn nk_line_offsets_ptr() -> *const u32 {
-    STATE.with(|cell| cell.borrow().engine.line_offsets_u32.as_ptr())
+    STATE.with(|cell| cell.borrow().engine.highlight.line_offsets_u32.as_ptr())
 }
 
 /// Returns the number of lines in the latest highlight result.
+#[cfg(feature = "highlight")]
 #[expect(unsafe_code, reason = "C ABI WebAssembly export")]
 #[must_use]
 #[unsafe(no_mangle)]
@@ -84,22 +89,25 @@ pub extern "C" fn nk_line_count() -> usize {
 }
 
 /// Returns the pointer to the latest packed `u32` diff lines buffer.
+#[cfg(feature = "diff")]
 #[expect(unsafe_code, reason = "C ABI WebAssembly export")]
 #[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn nk_diff_lines_ptr() -> *const u32 {
-    STATE.with(|cell| cell.borrow().engine.diff_lines_u32.as_ptr())
+    STATE.with(|cell| cell.borrow().engine.diff.lines.as_ptr())
 }
 
 /// Returns the pointer to the latest packed `u32` diff hunks buffer.
+#[cfg(feature = "diff")]
 #[expect(unsafe_code, reason = "C ABI WebAssembly export")]
 #[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn nk_diff_hunks_ptr() -> *const u32 {
-    STATE.with(|cell| cell.borrow().engine.diff_hunks_u32.as_ptr())
+    STATE.with(|cell| cell.borrow().engine.diff.hunks.as_ptr())
 }
 
 /// Returns the number of hunks in the latest diff result.
+#[cfg(feature = "diff")]
 #[expect(unsafe_code, reason = "C ABI WebAssembly export")]
 #[must_use]
 #[unsafe(no_mangle)]
@@ -108,22 +116,25 @@ pub extern "C" fn nk_diff_hunk_count() -> usize {
 }
 
 /// Returns the pointer to the latest packed `u32` intraline spans buffer.
+#[cfg(feature = "diff")]
 #[expect(unsafe_code, reason = "C ABI WebAssembly export")]
 #[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn nk_diff_spans_ptr() -> *const u32 {
-    STATE.with(|cell| cell.borrow().engine.diff_spans_u32.as_ptr())
+    STATE.with(|cell| cell.borrow().engine.diff.spans.as_ptr())
 }
 
 /// Returns the pointer to the latest packed `u32` moved blocks buffer.
+#[cfg(feature = "diff")]
 #[expect(unsafe_code, reason = "C ABI WebAssembly export")]
 #[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn nk_diff_moves_ptr() -> *const u32 {
-    STATE.with(|cell| cell.borrow().engine.diff_moves_u32.as_ptr())
+    STATE.with(|cell| cell.borrow().engine.diff.moves.as_ptr())
 }
 
 /// Returns the number of moved blocks in the latest diff result.
+#[cfg(feature = "diff")]
 #[expect(unsafe_code, reason = "C ABI WebAssembly export")]
 #[must_use]
 #[unsafe(no_mangle)]
@@ -132,19 +143,22 @@ pub extern "C" fn nk_diff_move_count() -> usize {
 }
 
 /// Returns the pointer to the latest 4-element `u32` diff stats summary.
+#[cfg(feature = "diff")]
 #[expect(unsafe_code, reason = "C ABI WebAssembly export")]
 #[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn nk_diff_stats_ptr() -> *const u32 {
-    STATE.with(|cell| cell.borrow().engine.diff_stats_u32.as_ptr())
+    STATE.with(|cell| cell.borrow().engine.diff.stats.as_ptr())
 }
 
+#[cfg(any(feature = "highlight", feature = "diff"))]
 fn input_str(buf: &[u8], len: usize) -> Option<&str> {
     buf.get(..len).and_then(|bytes| str::from_utf8(bytes).ok())
 }
 
 /// Resolves the language name in `input_a[..len]` to a `u32` ID (`NOT_FOUND`
 /// when unknown).
+#[cfg(feature = "highlight")]
 #[expect(unsafe_code, reason = "C ABI WebAssembly export")]
 #[must_use]
 #[unsafe(no_mangle)]
@@ -157,6 +171,7 @@ pub extern "C" fn nk_lang_id(len: usize) -> u32 {
 
 /// Writes the canonical language name for `lang_id` into `nk_output_ptr()`
 /// and returns its UTF-8 byte length (`0` when `lang_id` is invalid).
+#[cfg(feature = "highlight")]
 #[expect(unsafe_code, reason = "C ABI WebAssembly export")]
 #[must_use]
 #[unsafe(no_mangle)]
@@ -166,6 +181,7 @@ pub extern "C" fn nk_lang_name(lang_id: u32) -> usize {
 
 /// Resolves the theme name in `input_a[..len]` to a `u32` ID (`NOT_FOUND` when
 /// unknown).
+#[cfg(feature = "highlight")]
 #[expect(unsafe_code, reason = "C ABI WebAssembly export")]
 #[must_use]
 #[unsafe(no_mangle)]
@@ -178,6 +194,7 @@ pub extern "C" fn nk_theme_id(len: usize) -> u32 {
 
 /// Returns the packed foreground (high 32 bits) and background (low 32 bits)
 /// `0xRRGGBBAA` colours for `theme_id`, or `0` if invalid.
+#[cfg(feature = "highlight")]
 #[expect(unsafe_code, reason = "C ABI WebAssembly export")]
 #[must_use]
 #[unsafe(no_mangle)]
@@ -187,6 +204,7 @@ pub extern "C" fn nk_theme_colors(theme_id: u32) -> u64 {
 
 /// Detects the language from optional filename in `input_a[..filename_len]`
 /// and content in `input_b[..content_len]`.
+#[cfg(feature = "highlight")]
 #[expect(unsafe_code, reason = "C ABI WebAssembly export")]
 #[must_use]
 #[unsafe(no_mangle)]
@@ -207,6 +225,7 @@ pub extern "C" fn nk_detect_lang(filename_len: usize, content_len: usize) -> u32
 
 /// Registers a custom JSON theme with name in `input_a[..name_len]` and JSON
 /// in `input_b[..json_len]`, returning its `u32` ID or [`NOT_FOUND`].
+#[cfg(feature = "highlight")]
 #[expect(unsafe_code, reason = "C ABI WebAssembly export")]
 #[must_use]
 #[unsafe(no_mangle)]
@@ -228,6 +247,7 @@ pub extern "C" fn nk_register_theme(name_len: usize, json_len: usize) -> u32 {
 /// Registers a custom `TextMate` JSON grammar with name in
 /// `input_a[..name_len]` and JSON in `input_b[..json_len]`, returning its
 /// `u32` ID or [`NOT_FOUND`].
+#[cfg(feature = "highlight")]
 #[expect(unsafe_code, reason = "C ABI WebAssembly export")]
 #[must_use]
 #[unsafe(no_mangle)]
@@ -248,6 +268,7 @@ pub extern "C" fn nk_register_grammar(name_len: usize, json_len: usize) -> u32 {
 
 /// Highlights `input_a[..len]` into packed `u32` tokens and returns the token
 /// count.
+#[cfg(feature = "highlight")]
 #[expect(unsafe_code, reason = "C ABI WebAssembly export")]
 #[must_use]
 #[unsafe(no_mangle)]
@@ -270,6 +291,7 @@ pub extern "C" fn nk_highlight_tokens(lang_id: u32, theme_id: u32, len: usize) -
 
 /// Highlights `input_a[..len]` into Shiki-compatible HTML in `nk_output_ptr()`
 /// and returns its UTF-8 byte length.
+#[cfg(feature = "highlight")]
 #[expect(unsafe_code, reason = "C ABI WebAssembly export")]
 #[must_use]
 #[unsafe(no_mangle)]
@@ -292,6 +314,7 @@ pub extern "C" fn nk_highlight_html(lang_id: u32, theme_id: u32, len: usize) -> 
 
 /// Computes a packed line diff between `input_a[..old_len]` and
 /// `input_b[..new_len]`, returning the diff line count.
+#[cfg(feature = "diff")]
 #[expect(unsafe_code, reason = "C ABI WebAssembly export")]
 #[must_use]
 #[unsafe(no_mangle)]
@@ -319,6 +342,7 @@ pub extern "C" fn nk_diff_lines(
 
 /// Computes a unified diff between `input_a[..old_len]` and
 /// `input_b[..new_len]` in `nk_output_ptr()`, returning its UTF-8 byte length.
+#[cfg(feature = "diff")]
 #[expect(unsafe_code, reason = "C ABI WebAssembly export")]
 #[must_use]
 #[unsafe(no_mangle)]

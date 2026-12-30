@@ -9,16 +9,20 @@
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
 pub mod abi;
+#[cfg(feature = "diff")]
 mod diff;
+#[cfg(feature = "highlight")]
 mod highlight;
 mod state;
 
+#[cfg(feature = "diff")]
 pub use diff::{
     DIFF_FLAG_ALGORITHM_MASK, DIFF_FLAG_ALGORITHM_MYERS, DIFF_FLAG_ALGORITHM_PATIENCE,
     DIFF_FLAG_DISABLE_SLIDER, DIFF_FLAG_ENABLE_MOVES, DIFF_FLAG_INTRALINE_CHAR,
     DIFF_FLAG_INTRALINE_MASK, DIFF_FLAG_INTRALINE_OFF, DIFF_FLAG_WHITESPACE_ALL,
     DIFF_FLAG_WHITESPACE_MASK, DIFF_FLAG_WHITESPACE_TRAILING,
 };
+#[cfg(feature = "highlight")]
 pub use highlight::{
     STYLE_FLAG_BOLD, STYLE_FLAG_HAS_BG, STYLE_FLAG_ITALIC, STYLE_FLAG_STRIKETHROUGH,
     STYLE_FLAG_UNDERLINE,
