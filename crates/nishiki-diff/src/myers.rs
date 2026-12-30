@@ -161,6 +161,34 @@ struct SearchCtx<'a> {
     parity: DeltaParity,
 }
 
+enum MyersStep {
+    Insert(usize),
+    Delete(usize),
+    Split(MiddleSnake),
+    Replace,
+}
+
+#[inline]
+fn next_myers_step(
+    old_mid: &[u32],
+    new_mid: &[u32],
+    max_edit_distance: usize,
+    scratch: &mut MyersScratch,
+) -> MyersStep {
+    match (old_mid.is_empty(), new_mid.is_empty()) {
+        (true, _) => MyersStep::Insert(new_mid.len()),
+        (false, true) => MyersStep::Delete(old_mid.len()),
+        (false, false) => find_middle_snake(old_mid, new_mid, max_edit_distance, scratch)
+            .filter(|snake| {
+                snake.x_start > 0
+                    || snake.y_start > 0
+                    || snake.x_end < old_mid.len()
+                    || snake.y_end < new_mid.len()
+            })
+            .map_or(MyersStep::Replace, MyersStep::Split),
+    }
+}
+
 fn diff_range(
     mut old_ids: &[u32],
     mut new_ids: &[u32],
@@ -186,44 +214,36 @@ fn diff_range(
         push_repeated(out, EditOp::Equal, prefix);
         pending_suffix = pending_suffix.saturating_add(suffix);
 
-        if old_mid.is_empty() {
-            push_repeated(out, EditOp::Insert, new_mid.len());
-            break;
+        match next_myers_step(old_mid, new_mid, max_edit_distance, scratch) {
+            MyersStep::Insert(count) => {
+                push_repeated(out, EditOp::Insert, count);
+                break;
+            }
+            MyersStep::Delete(count) => {
+                push_repeated(out, EditOp::Delete, count);
+                break;
+            }
+            MyersStep::Replace => {
+                push_repeated(out, EditOp::Delete, old_mid.len());
+                push_repeated(out, EditOp::Insert, new_mid.len());
+                break;
+            }
+            MyersStep::Split(snake) => {
+                let old_left = old_mid.get(..snake.x_start).unwrap_or_default();
+                let new_left = new_mid.get(..snake.y_start).unwrap_or_default();
+                let old_right = old_mid.get(snake.x_end..).unwrap_or_default();
+                let new_right = new_mid.get(snake.y_end..).unwrap_or_default();
+
+                diff_range(old_left, new_left, max_edit_distance, scratch, out);
+                push_repeated(
+                    out,
+                    EditOp::Equal,
+                    snake.x_end.saturating_sub(snake.x_start),
+                );
+                old_ids = old_right;
+                new_ids = new_right;
+            }
         }
-        if new_mid.is_empty() {
-            push_repeated(out, EditOp::Delete, old_mid.len());
-            break;
-        }
-
-        let Some(snake) = find_middle_snake(old_mid, new_mid, max_edit_distance, scratch) else {
-            push_repeated(out, EditOp::Delete, old_mid.len());
-            push_repeated(out, EditOp::Insert, new_mid.len());
-            break;
-        };
-
-        let made_progress = snake.x_start > 0
-            || snake.y_start > 0
-            || snake.x_end < old_mid.len()
-            || snake.y_end < new_mid.len();
-        if !made_progress {
-            push_repeated(out, EditOp::Delete, old_mid.len());
-            push_repeated(out, EditOp::Insert, new_mid.len());
-            break;
-        }
-
-        let old_left = old_mid.get(..snake.x_start).unwrap_or_default();
-        let new_left = new_mid.get(..snake.y_start).unwrap_or_default();
-        let old_right = old_mid.get(snake.x_end..).unwrap_or_default();
-        let new_right = new_mid.get(snake.y_end..).unwrap_or_default();
-
-        diff_range(old_left, new_left, max_edit_distance, scratch, out);
-        push_repeated(
-            out,
-            EditOp::Equal,
-            snake.x_end.saturating_sub(snake.x_start),
-        );
-        old_ids = old_right;
-        new_ids = new_right;
     }
 
     push_repeated(out, EditOp::Equal, pending_suffix);

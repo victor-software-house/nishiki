@@ -63,6 +63,34 @@ pub(crate) fn diff_histogram(
     );
 }
 
+enum HistogramStep {
+    Insert(usize),
+    Delete(usize),
+    Patience,
+    Split(CommonRegion),
+    TooFrequent,
+    NoCommonLines,
+}
+
+#[inline]
+fn next_histogram_step(
+    old_mid: &[u32],
+    new_mid: &[u32],
+    splits_left: usize,
+    scratch: &mut HistogramScratch,
+) -> HistogramStep {
+    match (old_mid.is_empty(), new_mid.is_empty(), splits_left) {
+        (true, _, _) => HistogramStep::Insert(new_mid.len()),
+        (false, true, _) => HistogramStep::Delete(old_mid.len()),
+        (false, false, 0) => HistogramStep::Patience,
+        (false, false, _) => match find_histogram_lcs(old_mid, new_mid, scratch) {
+            HistogramSearch::Found(region) => HistogramStep::Split(region),
+            HistogramSearch::TooFrequent => HistogramStep::TooFrequent,
+            HistogramSearch::NoCommonLines => HistogramStep::NoCommonLines,
+        },
+    }
+}
+
 fn diff_histogram_bounded(
     mut old_ids: &[u32],
     mut new_ids: &[u32],
@@ -90,21 +118,20 @@ fn diff_histogram_bounded(
         push_repeated(out, EditOp::Equal, prefix);
         pending_suffix = pending_suffix.saturating_add(suffix);
 
-        if old_mid.is_empty() {
-            push_repeated(out, EditOp::Insert, new_mid.len());
-            break;
-        }
-        if new_mid.is_empty() {
-            push_repeated(out, EditOp::Delete, old_mid.len());
-            break;
-        }
-        if *splits_left == 0 {
-            diff_patience(old_mid, new_mid, num_tokens, max_edit_distance, out);
-            break;
-        }
-
-        match find_histogram_lcs(old_mid, new_mid, scratch) {
-            HistogramSearch::Found(region) => {
+        match next_histogram_step(old_mid, new_mid, *splits_left, scratch) {
+            HistogramStep::Insert(count) => {
+                push_repeated(out, EditOp::Insert, count);
+                break;
+            }
+            HistogramStep::Delete(count) => {
+                push_repeated(out, EditOp::Delete, count);
+                break;
+            }
+            HistogramStep::Patience => {
+                diff_patience(old_mid, new_mid, num_tokens, max_edit_distance, out);
+                break;
+            }
+            HistogramStep::Split(region) => {
                 *splits_left = splits_left.saturating_sub(1);
                 let old_left = old_mid.get(..region.old_start).unwrap_or_default();
                 let new_left = new_mid.get(..region.new_start).unwrap_or_default();
@@ -128,7 +155,7 @@ fn diff_histogram_bounded(
                 old_ids = old_right;
                 new_ids = new_right;
             }
-            HistogramSearch::TooFrequent => {
+            HistogramStep::TooFrequent => {
                 diff_myers_with_scratch(
                     old_mid,
                     new_mid,
@@ -138,7 +165,7 @@ fn diff_histogram_bounded(
                 );
                 break;
             }
-            HistogramSearch::NoCommonLines => {
+            HistogramStep::NoCommonLines => {
                 push_repeated(out, EditOp::Delete, old_mid.len());
                 push_repeated(out, EditOp::Insert, new_mid.len());
                 break;
