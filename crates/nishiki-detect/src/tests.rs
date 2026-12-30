@@ -618,7 +618,7 @@ fn untagged_fence_tracker_stays_pending_on_comments_and_locks_once() {
 #[case("views/page.phtml", "php", DetectionSource::Extension)]
 #[case("notebooks/analysis.ipynb", "json", DetectionSource::Extension)]
 #[case("ui/MainWindow.xaml", "xml", DetectionSource::Extension)]
-#[case("transforms/report.xslt", "xml", DetectionSource::Extension)]
+#[case("transforms/report.xslt", "xsl", DetectionSource::Extension)]
 #[case("feeds/blog.rss", "xml", DetectionSource::Extension)]
 #[case("public/index.shtml", "html", DetectionSource::Extension)]
 #[case("include/math.inl", "cpp", DetectionSource::Extension)]

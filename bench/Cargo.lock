@@ -267,6 +267,7 @@ dependencies = [
  "criterion",
  "nishiki",
  "nishiki-alloc-count",
+ "nishiki-diff",
 ]
 
 [[package]]
@@ -276,6 +277,15 @@ dependencies = [
  "bok",
  "memchr",
  "serde_json",
+]
+
+[[package]]
+name = "nishiki-diff"
+version = "0.2.0-rc.6"
+dependencies = [
+ "bok",
+ "memchr",
+ "thiserror",
 ]
 
 [[package]]

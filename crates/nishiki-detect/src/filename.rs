@@ -372,7 +372,7 @@ pub(crate) const CURATED_EXTENSIONS: &[(&str, &str)] = &[
     ("xml", "xml"),
     ("xsd", "xml"),
     ("xsl", "xsl"),
-    ("xslt", "xml"),
+    ("xslt", "xsl"),
     ("yaml", "yaml"),
     ("yml", "yaml"),
     ("zig", "zig"),

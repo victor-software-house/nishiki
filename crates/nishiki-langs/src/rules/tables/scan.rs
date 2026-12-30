@@ -234,29 +234,34 @@ fn scan<G: Tabled + WideSpaceLookbehind, const HALTING: bool>(
                         && byte < 128
                         && !matches!(byte, b' ' | b'\t' | 0x0b | 0x0c | b'\r') =>
                 {
-                    if let Some(mut rest) = s.get(p + 1..) {
-                        let start_len = rest.len();
+                    if let Some(rest) = s.get(p + 1..) {
+                        let mut skipped = 0;
                         if WORD_BYTE.get(usize::from(byte)).copied().unwrap_or(false) {
-                            while let Some((&b, tail)) = rest.split_first()
-                                && tables
+                            for &b in rest {
+                                if !tables
                                     .in_word_skip
                                     .get(usize::from(b))
                                     .copied()
                                     .unwrap_or(false)
-                            {
-                                rest = tail;
+                                {
+                                    break;
+                                }
+                                skipped += 1;
                             }
                         }
-                        while let Some((&b, tail)) = rest.split_first()
-                            && tables
-                                .any_place_skip
-                                .get(usize::from(b))
-                                .copied()
-                                .unwrap_or(false)
-                        {
-                            rest = tail;
+                        if let Some(tail) = rest.get(skipped..) {
+                            for &b in tail {
+                                if !tables
+                                    .any_place_skip
+                                    .get(usize::from(b))
+                                    .copied()
+                                    .unwrap_or(false)
+                                {
+                                    break;
+                                }
+                                skipped += 1;
+                            }
                         }
-                        let skipped = start_len - rest.len();
                         visited += skipped;
                         p + 1 + skipped
                     } else {
