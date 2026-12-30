@@ -93,31 +93,19 @@ fn word_byte_table_matches_ascii_word_definition() {
 fn any_place_skip_holds_back_blanks_when_either_space_or_tab_has_candidates() {
     let mut byte_class = [0_u16; 768];
     let (_, both_empty) = build_skip_tables(&byte_class, BlankRuns::Skip);
-    assert_eq!(
-        (both_empty.contains(b' '), both_empty.contains(b'\t')),
-        (true, true)
-    );
+    assert!(both_empty[usize::from(b' ')]);
+    assert!(both_empty[usize::from(b'\t')]);
 
     byte_class[Place::Away.index() * 256 + usize::from(b'\t')] = 1;
     let (_, tab_has_candidate) = build_skip_tables(&byte_class, BlankRuns::Skip);
-    assert_eq!(
-        (
-            tab_has_candidate.contains(b' '),
-            tab_has_candidate.contains(b'\t')
-        ),
-        (false, false)
-    );
+    assert!(!tab_has_candidate[usize::from(b' ')]);
+    assert!(!tab_has_candidate[usize::from(b'\t')]);
 
     byte_class[Place::Away.index() * 256 + usize::from(b'\t')] = 0;
     byte_class[Place::Away.index() * 256 + usize::from(b' ')] = 1;
     let (_, space_has_candidate) = build_skip_tables(&byte_class, BlankRuns::Skip);
-    assert_eq!(
-        (
-            space_has_candidate.contains(b' '),
-            space_has_candidate.contains(b'\t')
-        ),
-        (false, false)
-    );
+    assert!(!space_has_candidate[usize::from(b' ')]);
+    assert!(!space_has_candidate[usize::from(b'\t')]);
 }
 
 mod tab_grammar {

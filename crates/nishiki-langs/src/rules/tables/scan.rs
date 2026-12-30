@@ -5,7 +5,7 @@ use std::ops::ControlFlow;
 
 #[cfg(any(nishiki_unstable, feature = "_blank-runs-to-last"))]
 use super::CompiledTables;
-use super::{Place, Tables, is_word_byte};
+use super::{Place, Tables, WORD_BYTE, is_word_byte};
 use crate::{
     language::{Halt, NO_HALTS},
     rules::{Act, BlankRuns, Lexer, Tabled, WideSpaceLookbehind, WideSpaces},
@@ -236,14 +236,27 @@ fn scan<G: Tabled + WideSpaceLookbehind, const HALTING: bool>(
                 {
                     if let Some(mut rest) = s.get(p + 1..) {
                         let start_len = rest.len();
-                        if is_word_byte(byte) {
-                            let in_word = tables.in_word_skip;
-                            let n = rest.iter().take_while(|&&b| in_word.contains(b)).count();
-                            rest = rest.get(n..).unwrap_or_default();
+                        if WORD_BYTE.get(usize::from(byte)).copied().unwrap_or(false) {
+                            while let Some((&b, tail)) = rest.split_first()
+                                && tables
+                                    .in_word_skip
+                                    .get(usize::from(b))
+                                    .copied()
+                                    .unwrap_or(false)
+                            {
+                                rest = tail;
+                            }
                         }
-                        let any_place = tables.any_place_skip;
-                        let n = rest.iter().take_while(|&&b| any_place.contains(b)).count();
-                        let skipped = start_len - rest.len() + n;
+                        while let Some((&b, tail)) = rest.split_first()
+                            && tables
+                                .any_place_skip
+                                .get(usize::from(b))
+                                .copied()
+                                .unwrap_or(false)
+                        {
+                            rest = tail;
+                        }
+                        let skipped = start_len - rest.len();
                         visited += skipped;
                         p + 1 + skipped
                     } else {

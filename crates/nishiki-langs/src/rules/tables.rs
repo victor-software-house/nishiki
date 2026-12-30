@@ -75,35 +75,38 @@ impl PlaceSet {
     }
 }
 
-/// 128-bit ASCII byte membership set stored in two 64-bit registers.
-#[derive(Clone, Copy, Debug, Default)]
-pub(super) struct AsciiBitset(u128);
-
-impl AsciiBitset {
-    #[inline]
-    pub(super) const fn set(&mut self, byte: u8) {
-        if byte < 128 {
-            self.0 |= 1_u128 << byte;
-        }
+/// Lookup table of ASCII word bytes (`[A-Za-z0-9_]`).
+pub(super) const WORD_BYTE: [bool; 256] = {
+    const fn is_word(byte: usize) -> bool {
+        matches!(byte, 97..=122 | 65..=90 | 48..=57 | 95)
     }
 
-    #[inline]
-    pub(super) const fn contains(self, byte: u8) -> bool {
-        byte < 128 && ((self.0 >> byte) & 1) != 0
+    macro_rules! rows {
+        ($($hi:expr),* $(,)?) => {
+            [$(
+                is_word($hi),
+                is_word($hi + 1),
+                is_word($hi + 2),
+                is_word($hi + 3),
+                is_word($hi + 4),
+                is_word($hi + 5),
+                is_word($hi + 6),
+                is_word($hi + 7),
+                is_word($hi + 8),
+                is_word($hi + 9),
+                is_word($hi + 10),
+                is_word($hi + 11),
+                is_word($hi + 12),
+                is_word($hi + 13),
+                is_word($hi + 14),
+                is_word($hi + 15),
+            )*]
+        };
     }
-}
 
-/// Bitset of ASCII word bytes (`[A-Za-z0-9_]`).
-const WORD_BITS: AsciiBitset = {
-    let mut bits = AsciiBitset(0);
-    let mut byte: u8 = 0;
-    while byte < 128 {
-        if matches!(byte, b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'_') {
-            bits.set(byte);
-        }
-        byte += 1;
-    }
-    bits
+    rows!(
+        0, 16, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240,
+    )
 };
 
 /// Heap-allocated byte lookup tables and candidate slices for one rule.
@@ -117,11 +120,11 @@ pub(super) struct CompiledTables<G: Tabled> {
     /// (`Away`, `LineStart`, `InWord`).
     /// Class 0 always refers to the empty candidate slice.
     pub(super) byte_class: [u16; 768],
-    /// ASCII word bytes whose `Place::InWord` candidate list is empty.
-    pub(super) in_word_skip: AsciiBitset,
-    /// ASCII bytes whose `Place::Away` and `Place::InWord` candidate
+    /// True for ASCII word bytes whose `Place::InWord` candidate list is empty.
+    pub(super) in_word_skip: [bool; 256],
+    /// True for ASCII bytes whose `Place::Away` and `Place::InWord` candidate
     /// lists are both empty and that are safe to skip in tight loops.
-    pub(super) any_place_skip: AsciiBitset,
+    pub(super) any_place_skip: [bool; 256],
     /// Distinct candidate lists referenced by `byte_class`; entry 0 is empty.
     distinct: Box<[&'static [G::Pattern]]>,
     /// The patterns tried at the last blank of a run for [`BlankRuns::ToLast`].
@@ -320,9 +323,9 @@ fn set_bits(words: &[u64]) -> impl Iterator<Item = usize> + '_ {
 /// only when both bytes have empty `Place::Away` lists.
 /// Otherwise a space could skip ahead into a tab in the same run.
 /// That would break the rule that a blank run is decided at its first blank.
-fn build_skip_tables(byte_class: &[u16; 768], blank_runs: BlankRuns) -> (AsciiBitset, AsciiBitset) {
-    let mut in_word_skip = AsciiBitset(0);
-    let mut any_place_skip = AsciiBitset(0);
+fn build_skip_tables(byte_class: &[u16; 768], blank_runs: BlankRuns) -> ([bool; 256], [bool; 256]) {
+    let mut in_word_skip = [false; 256];
+    let mut any_place_skip = [false; 256];
     let allow_blank_skip = matches!(blank_runs, BlankRuns::Skip)
         && byte_class
             .get(Place::Away.index() * 256 + usize::from(b' '))
@@ -334,23 +337,22 @@ fn build_skip_tables(byte_class: &[u16; 768], blank_runs: BlankRuns) -> (AsciiBi
             .copied()
             .unwrap_or(1)
             == 0;
-    for byte in 0..128_u8 {
-        let idx = usize::from(byte);
+    for byte in 0..128 {
         let in_word_empty = byte_class
-            .get(Place::InWord.index() * 256 + idx)
+            .get(Place::InWord.index() * 256 + byte)
             .copied()
             .unwrap_or(1)
             == 0;
         let away_empty = byte_class
-            .get(Place::Away.index() * 256 + idx)
+            .get(Place::Away.index() * 256 + byte)
             .copied()
             .unwrap_or(1)
             == 0;
-        if is_word_byte(byte) && in_word_empty {
-            in_word_skip.set(byte);
+        if let Some(slot) = in_word_skip.get_mut(byte) {
+            *slot = WORD_BYTE.get(byte).copied().unwrap_or(false) && in_word_empty;
         }
-        if away_empty && in_word_empty && (allow_blank_skip || !matches!(byte, b' ' | b'\t')) {
-            any_place_skip.set(byte);
+        if let Some(slot) = any_place_skip.get_mut(byte) {
+            *slot = away_empty && in_word_empty && (allow_blank_skip || !matches!(byte, 32 | 9));
         }
     }
     (in_word_skip, any_place_skip)
@@ -358,6 +360,6 @@ fn build_skip_tables(byte_class: &[u16; 768], blank_runs: BlankRuns) -> (AsciiBi
 
 /// Whether `byte` is an ASCII word character.
 #[inline]
-pub(super) const fn is_word_byte(byte: u8) -> bool {
-    WORD_BITS.contains(byte)
+pub(super) fn is_word_byte(byte: u8) -> bool {
+    WORD_BYTE.get(usize::from(byte)).copied().unwrap_or(false)
 }
