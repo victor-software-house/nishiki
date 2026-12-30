@@ -4,6 +4,7 @@
 #[cfg(feature = "_embedding")]
 use std::mem;
 
+use super::Lexer;
 #[cfg(feature = "_embedding")]
 use crate::rules::{Embedding, Embeds};
 #[cfg(feature = "_embedding")]
@@ -277,7 +278,7 @@ impl<G: Grammar> Default for Scratch<G> {
             resume_frames: Vec::new(),
             paths: Vec::new(),
             pushes: Vec::new(),
-            empty_frame: super::Lexer::<G>::EMPTY_FRAME,
+            empty_frame: Lexer::<G>::EMPTY_FRAME,
             kept: G::Kept::default(),
         }
     }
