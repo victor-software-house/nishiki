@@ -422,6 +422,10 @@ pub struct Scratches {
     /// It is boxed and allocated by the first Swift line, as Dart's is.
     #[cfg(feature = "lang-swift")]
     pub(crate) swift: Option<Box<swift::Scratch>>,
+    /// The Systemd lexer's, for Systemd unit files.
+    /// It is boxed and allocated by the first Systemd line.
+    #[cfg(feature = "lang-systemd")]
+    pub(crate) systemd: Option<Box<systemd::Scratch>>,
     /// The buffers of a test grammar of the rule engine, which has no field
     /// of its own here.
     #[cfg(all(
@@ -434,10 +438,6 @@ pub struct Scratches {
         )
     ))]
     pub(crate) test_grammar: Option<Box<dyn Any + Send>>,
-    /// The Systemd lexer's, for Systemd unit files.
-    /// It is boxed and allocated by the first Systemd line.
-    #[cfg(feature = "lang-systemd")]
-    pub(crate) systemd: Option<Box<systemd::Scratch>>,
     /// The TeX lexer's, for TeX documents.
     /// It is boxed and allocated by the first TeX line, as MATLAB's is.
     #[cfg(feature = "lang-tex")]
