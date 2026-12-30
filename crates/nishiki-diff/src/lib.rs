@@ -52,7 +52,7 @@ use crate::{
     hunk::{build_hunk_ranges_from_edits, build_hunks_from_edits},
     intern::{LineInterner, TrailingNewline, split_lines},
     intraline::apply_intraline_highlights,
-    moves::detect_moved_blocks,
+    moves::{SideLines, detect_moved_blocks},
     myers::{diff_myers, push_repeated},
     patience::diff_patience,
     slider::slide_edits,
@@ -103,7 +103,19 @@ pub fn diff_lines(old: &str, new: &str, options: &DiffOptions) -> DiffResult {
         }
     }
 
-    let moves = detect_moved_blocks(&edits, &old_ids, &new_ids, prefix, options.move_detection);
+    let moves = detect_moved_blocks(
+        &edits,
+        SideLines {
+            lines: &old_lines,
+            ids: &old_ids,
+        },
+        SideLines {
+            lines: &new_lines,
+            ids: &new_ids,
+        },
+        prefix,
+        options.move_detection,
+    );
     let (mut lines, stats) = materialize_lines(
         &edits,
         &old_lines,
