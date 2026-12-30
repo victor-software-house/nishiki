@@ -99,18 +99,18 @@ pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished 
     let frame = cx.arena.frame(state);
     let rule = Rule::decode(frame.rule);
 
-    match (rule, start) {
+    match (rule, start == 0) {
         (Rule::EmbeddedDiff, _) => {
             lex_embedded_diff(cx, line, state, frame.parent, frame.stack, frame.carried)
         }
         // All three region begin/end patterns are anchored with `^`.
         // When a Markdown container indents the fence, `^` never matches.
-        (_, s) if s > 0 => {
+        (Rule::Root | Rule::Message | Rule::Metadata, false) => {
             emit_span(cx, frame.stack, bytes.len());
             Finished::unspent(state)
         }
-        (Rule::Root, 0) => lex_at_root(cx, state, line),
-        (Rule::Message, 0) => {
+        (Rule::Root, true) => lex_at_root(cx, state, line),
+        (Rule::Message, true) => {
             if bytes.starts_with(b"#") {
                 enter_metadata(cx, frame.parent, bytes)
             } else {
@@ -118,17 +118,13 @@ pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished 
                 Finished::unspent(state)
             }
         }
-        (Rule::Metadata, 0) => {
+        (Rule::Metadata, true) => {
             if bytes.starts_with(b"#") {
                 lex_metadata(cx, frame.stack, bytes);
                 Finished::unspent(state)
             } else {
                 lex_at_root(cx, frame.parent, line)
             }
-        }
-        _ => {
-            emit_span(cx, frame.stack, bytes.len());
-            Finished::unspent(state)
         }
     }
 }
