@@ -126,6 +126,7 @@ pub(crate) struct Scratch<G: Grammar> {
     pub(super) resume_frames: Vec<Frame<G>>,
     pub(super) paths: Vec<Option<PathEntry>>,
     pub(super) pushes: Vec<Option<PushEntry>>,
+    pub(super) empty_frame: Frame<G>,
     /// What the matchers kept from the last line ([`Grammar::Kept`]).
     pub(super) kept: G::Kept,
 }
@@ -276,6 +277,7 @@ impl<G: Grammar> Default for Scratch<G> {
             resume_frames: Vec::new(),
             paths: Vec::new(),
             pushes: Vec::new(),
+            empty_frame: super::Lexer::<G>::EMPTY_FRAME,
             kept: G::Kept::default(),
         }
     }

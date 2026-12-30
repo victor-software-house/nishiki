@@ -144,11 +144,8 @@ impl<G: Tabled> CompiledTables<G> {
 
     /// The patterns of non-empty class `class`.
     #[inline]
-    pub(super) fn candidates_by_class(&self, class: u16) -> &[G::Pattern] {
-        self.distinct
-            .get(usize::from(class))
-            .copied()
-            .unwrap_or(&[])
+    pub(super) fn candidates_by_class(&self, class: u16) -> Option<&[G::Pattern]> {
+        self.distinct.get(usize::from(class)).copied()
     }
 
     /// The patterns that can match where no byte stands, the end pattern

@@ -2780,6 +2780,7 @@ impl Rule {
     }
 
     /// The slot for `self` in a per-rule table.
+    #[inline]
     fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
         match self {
             Self::CommentBlock => &table[0],

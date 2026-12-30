@@ -257,7 +257,7 @@ impl<G: Grammar> Lexer<'_, G> {
         progress: Progress,
         line_length: usize,
     ) -> bool {
-        let top = self.top();
+        let top = *self.top();
         self.emit(start, top.resolved.content);
         self.emit_match(table, top.resolved.name, start, end);
         let popped = self.pop_frame();

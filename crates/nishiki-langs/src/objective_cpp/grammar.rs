@@ -18210,6 +18210,7 @@ impl Rule {
 
     /// The slot for `self` in a per-rule table.
     #[expect(clippy::too_many_lines, reason = "a generated table")]
+    #[inline]
     fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
         match self {
             Self::CppSpecialBlockAt0 => &table[0],

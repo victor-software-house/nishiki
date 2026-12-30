@@ -172,6 +172,7 @@ impl Arena {
     /// populates `slot`.
     #[inline(never)]
     fn child_miss(&mut self, parent: u32, scope: Scope, packed: u64, slot: usize) -> Option<u32> {
+        let slot = slot & 63;
         let key = (parent, scope.id());
         let id = if let Some(&id) = self.scope_ids.get(&key) {
             id

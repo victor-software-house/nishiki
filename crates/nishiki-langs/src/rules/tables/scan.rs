@@ -177,7 +177,7 @@ fn scan<G: Tabled + WideSpaceLookbehind, const HALTING: bool>(
                     if class == 0 {
                         None
                     } else {
-                        Some(tables.candidates_by_class(class))
+                        tables.candidates_by_class(class)
                     }
                 }
                 None if p == lim && nl == 1 => {
@@ -190,7 +190,7 @@ fn scan<G: Tabled + WideSpaceLookbehind, const HALTING: bool>(
                     if class == 0 {
                         None
                     } else {
-                        Some(tables.candidates_by_class(class))
+                        tables.candidates_by_class(class)
                     }
                 }
                 None => {
@@ -234,35 +234,34 @@ fn scan<G: Tabled + WideSpaceLookbehind, const HALTING: bool>(
                         && byte < 128
                         && !matches!(byte, b' ' | b'\t' | 0x0b | 0x0c | b'\r') =>
                 {
-                    let mut next = p + 1;
-                    if WORD_BYTE.get(usize::from(byte)).copied().unwrap_or(false)
-                        && let Some(rest) = s.get(next..)
-                    {
-                        next += rest
-                            .iter()
-                            .take_while(|&&b| {
-                                tables
+                    if let Some(mut rest) = s.get(p + 1..) {
+                        let start_len = rest.len();
+                        if WORD_BYTE.get(usize::from(byte)).copied().unwrap_or(false) {
+                            while let Some((&b, tail)) = rest.split_first()
+                                && tables
                                     .in_word_skip
                                     .get(usize::from(b))
                                     .copied()
                                     .unwrap_or(false)
-                            })
-                            .count();
+                            {
+                                rest = tail;
+                            }
+                        }
+                        while let Some((&b, tail)) = rest.split_first()
+                            && tables
+                                .any_place_skip
+                                .get(usize::from(b))
+                                .copied()
+                                .unwrap_or(false)
+                        {
+                            rest = tail;
+                        }
+                        let skipped = start_len - rest.len();
+                        visited += skipped;
+                        p + 1 + skipped
+                    } else {
+                        p + 1
                     }
-                    if let Some(rest) = s.get(next..) {
-                        next += rest
-                            .iter()
-                            .take_while(|&&b| {
-                                tables
-                                    .any_place_skip
-                                    .get(usize::from(b))
-                                    .copied()
-                                    .unwrap_or(false)
-                            })
-                            .count();
-                    }
-                    visited += next - p - 1;
-                    next
                 }
                 Some(b' ' | b'\t') => match G::BLANK_RUNS {
                     BlankRuns::Skip => lexer.skip(p, |b| matches!(b, b' ' | b'\t')),

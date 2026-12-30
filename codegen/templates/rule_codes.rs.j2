@@ -29,6 +29,7 @@ impl Rule {
 {%- if slot_too_many_lines %}
     #[expect(clippy::too_many_lines, reason = "a generated table")]
 {%- endif %}
+    #[inline]
     fn slot<T>(self, table: &[T; Self::ALL.len()]) -> &T {
         match self {
 {{ slot_arms }}        }
