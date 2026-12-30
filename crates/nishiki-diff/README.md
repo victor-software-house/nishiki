@@ -7,8 +7,9 @@ It refines hunk boundaries with an indent-aware slider, computes word- and chara
 
 ## Contents
 
-- `diff_lines` and `diff_hunks`: compute structured line diffs, grouped hunks, split rows, stats, and unified diff output.
-- `DiffOptions`, `DiffAlgorithm`, `IntralineMode`, `MoveDetection`, `WhitespaceMode`, and `HunkSlider`: configurable diff behaviour with builder and `with_*` APIs.
+- `diff_lines` and `diff_hunks`: compute structured line edits, grouped hunks, split rows, stats, and unified patch output.
+- `DiffOptions`, `DiffAlgorithm`, `IntralineMode`, `MoveDetection`, `WhitespaceMode`, and `HunkSlider`: configurable comparison behaviour with builder and `with_*` APIs.
+- `merge3`, `MergeOptions`, `MergeResult`, `MergeRegion`, and `ConflictStyle`: three-way merge with `Merge`, `Diff3`, and zealous `ZDiff3` conflict styles.
 - `parse_unified_diff`, `FilePatch`, `PatchHeader`, and `ParsePatchError`: strict parser for unified and `git diff` patches.
 
 ## Example
@@ -27,7 +28,9 @@ assert_eq!(result.hunks.len(), 1);
 
 ## Features
 
-- `serde`: enables `Serialize` and `Deserialize` on public diff and patch types.
+- `std`: standard library support, enabled by default.
+  Disable default features (`--no-default-features`) for `#![no_std]` with `alloc`.
+- `serde`: enables `Serialize` and `Deserialize` on public types.
   Off by default.
 
 ## Documentation

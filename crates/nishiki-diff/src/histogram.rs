@@ -1,5 +1,9 @@
 //! Histogram line-diff algorithm with Patience and Myers fallbacks.
 
+#[cfg(not(feature = "std"))]
+use alloc::vec::Vec;
+use core::iter;
+
 use crate::{
     hunk::EditOp,
     myers::{
@@ -34,8 +38,8 @@ struct HistogramScratch {
 impl HistogramScratch {
     fn new(num_tokens: usize, max_old_len: usize) -> Self {
         Self {
-            tokens: vec![TokenHead::EMPTY; num_tokens],
-            next: vec![NONE; max_old_len],
+            tokens: iter::repeat_n(TokenHead::EMPTY, num_tokens).collect(),
+            next: iter::repeat_n(NONE, max_old_len).collect(),
             myers: MyersScratch::default(),
         }
     }

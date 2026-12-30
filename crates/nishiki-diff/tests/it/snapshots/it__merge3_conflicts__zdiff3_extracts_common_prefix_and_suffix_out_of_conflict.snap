@@ -1,0 +1,17 @@
+---
+source: crates/nishiki-diff/tests/it/merge3_conflicts.rs
+expression: result.render(&options)
+---
+fn config() {
+    shared_prefix();
+<<<<<<< ours
+    ours_mid();
+||||||| base
+    old_prefix();
+    old_mid();
+    old_suffix();
+=======
+    theirs_mid();
+>>>>>>> theirs
+    shared_suffix();
+}

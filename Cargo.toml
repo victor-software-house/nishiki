@@ -47,7 +47,7 @@ ctl-core = { version = "0.9.0-rc.31", default-features = false, features = [
 indoc = "2.0.9"
 # Snapshot tests for rendered ANSI output, kept plain for clean review diffs.
 insta = { version = "=1.49.0", default-features = false }
-memchr = "2.8.4"
+memchr = { version = "2.8.4", default-features = false }
 prettyplease = { version = "0.3.0", default-features = false }
 proc-macro2 = { version = "1.0.107", default-features = false }
 quote = { version = "1.0.47", default-features = false }

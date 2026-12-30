@@ -1,5 +1,9 @@
 //! Patience line-diff algorithm with Myers fallback.
 
+#[cfg(not(feature = "std"))]
+use alloc::vec::Vec;
+use core::iter;
+
 use crate::{
     hunk::EditOp,
     myers::{
@@ -22,8 +26,8 @@ struct PatienceScratch {
 impl PatienceScratch {
     fn new(num_tokens: usize) -> Self {
         Self {
-            old_pos: vec![NONE; num_tokens],
-            new_pos: vec![NONE; num_tokens],
+            old_pos: iter::repeat_n(NONE, num_tokens).collect(),
+            new_pos: iter::repeat_n(NONE, num_tokens).collect(),
             pairs: Vec::new(),
             tail_indices: Vec::new(),
             predecessors: Vec::new(),

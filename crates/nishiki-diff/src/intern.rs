@@ -1,5 +1,9 @@
 //! Fast line splitting and interning into compact `u32` IDs.
 
+#[cfg(not(feature = "std"))]
+use alloc::vec::Vec;
+use core::iter;
+
 use memchr::memchr_iter;
 
 use crate::options::WhitespaceMode;
@@ -185,7 +189,7 @@ impl<'a> LineInterner<'a> {
         Self {
             mode,
             entries: Vec::with_capacity(expected_unique),
-            slots: vec![Slot::EMPTY; cap],
+            slots: iter::repeat_n(Slot::EMPTY, cap).collect(),
             missing_eof: None,
         }
     }
@@ -343,7 +347,7 @@ impl<'a> LineInterner<'a> {
     fn grow(&mut self) {
         let new_cap = self.slots.len().saturating_mul(2).max(64);
         let mask = new_cap.saturating_sub(1);
-        let mut new_slots = vec![Slot::EMPTY; new_cap];
+        let mut new_slots: Vec<Slot> = iter::repeat_n(Slot::EMPTY, new_cap).collect();
         let missing_id = self.missing_eof.map(|(_, id)| id);
 
         for (idx, &text) in self.entries.iter().enumerate() {
