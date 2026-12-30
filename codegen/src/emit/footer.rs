@@ -3,24 +3,19 @@
 
 use std::{collections::HashMap, fmt::Write as _};
 
-use askama::Template;
-use indoc::indoc;
+use indoc::{formatdoc, indoc};
 use nishiki::unstable::codegen::{
     starts::{BackrefStart, Start, start, takes_one_blank},
     tables::Tables,
 };
+use quote::quote;
 
 use super::{
     EmitSpec, NestedCaptures, ScopeFormat, ScopeRef, build_arms, is_gated_pattern, parse_scope_ref,
-    template::{close_block, render_template, write_indented, write_match_method},
+    template::{close_block, write_indented, write_match_method},
+    tokens::render_file,
 };
 use crate::{error::Error, format::fmt_hex_word};
-
-#[derive(Debug, Template)]
-#[template(path = "words_at_start.rs.j2", escape = "none")]
-struct WordsAtStartTemplate {
-    words_at_start: bool,
-}
 
 const TAKES_ONE_BLANK_HEADER: &str = indoc!(
     r"
@@ -32,29 +27,6 @@ const TAKES_ONE_BLANK_HEADER: &str = indoc!(
             pub(crate) const fn takes_one_blank(self) -> bool {
     "
 );
-
-#[derive(Debug, Template)]
-#[template(path = "groups_assert.rs.j2", escape = "none")]
-struct GroupsAssertTemplate<'a> {
-    needed: usize,
-    engine: &'a str,
-}
-
-#[derive(Debug, Template)]
-#[template(path = "rule_codes.rs.j2", escape = "none")]
-struct RuleCodesTemplate<'a> {
-    high_desc: &'a str,
-    low_desc: String,
-    repr: &'a str,
-    code_reason_tail: &'a str,
-    table: &'a str,
-    high_hex: String,
-    low_hex: String,
-    engine: &'a str,
-    has_base_slots: bool,
-    slot_arms: String,
-    slot_too_many_lines: bool,
-}
 
 /// Writes `impl Pattern { fn start; const WORDS_AT_START; }` and optional
 /// `Pattern::takes_one_blank`.
@@ -118,6 +90,19 @@ pub(crate) enum OneBlank {
     Omitted,
 }
 
+/// Renders the `WORDS_AT_START` constant declaration.
+pub(crate) fn render_words_at_start(word_starts: WordStarts) -> Result<String, Error> {
+    let words_at_start = word_starts == WordStarts::Used;
+    render_file(
+        quote! {
+            #[doc = " Whether a pattern is tried inside a word at a scan's first position"]
+            #[doc = " though not past it ([`rules::Tabled::WORDS_AT_START`])."]
+            pub(crate) const WORDS_AT_START: bool = #words_at_start;
+        },
+        "words_at_start",
+    )
+}
+
 /// Shared body for `impl Pattern { fn start; const WORDS_AT_START; }` and
 /// optional `Pattern::takes_one_blank`.
 pub(crate) fn write_start_impl(
@@ -138,14 +123,7 @@ pub(crate) fn write_start_impl(
         start_arms,
     );
     out.push('\n');
-    let mut block = String::new();
-    render_template(
-        &mut block,
-        &WordsAtStartTemplate {
-            words_at_start: word_starts == WordStarts::Used,
-        },
-        "words_at_start",
-    )?;
+    let block = render_words_at_start(word_starts)?;
     write_indented(out, 4, &block);
     close_block(out);
     if one_blank == OneBlank::Written {
@@ -351,141 +329,27 @@ pub(crate) enum After {
 
 /// Writes `const _: () = assert!(needed <= <Engine as rules::Grammar>::GROUPS,
 /// ...)`.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "callers compose this in Result chains alongside fallible emitters"
+)]
 pub(crate) fn write_groups_assert_const(
     out: &mut String,
     needed: usize,
     engine: &str,
     after: After,
 ) -> Result<(), Error> {
-    let rendered = GroupsAssertTemplate { needed, engine }
-        .render()
-        .map_err(|source| Error::Render {
-            context: "groups_assert".to_owned(),
-            detail: Some(engine.to_owned()),
-            source,
-        })?;
-    out.push_str(&rendered);
-    out.push('\n');
+    let block = formatdoc! {
+        r#"
+            const _: () = assert!(
+                {needed} <= <{engine} as rules::Grammar>::GROUPS,
+                "a pattern's table names a capture group past the grammar's GROUPS"
+            );
+        "#
+    };
+    out.push_str(&block);
     if after == After::BlankLine {
         out.push('\n');
     }
-    Ok(())
-}
-
-/// Collects the rule variant names in `order`.
-pub(crate) fn ordered_rule_ids<'a>(tables: &'a Tables, order: &[usize]) -> Vec<&'a str> {
-    order
-        .iter()
-        .filter_map(|&idx| tables.rules.get(idx).map(|rule| rule.id.as_str()))
-        .collect()
-}
-
-/// Formats `match self` arms for `Rule::slot`, wrapping any arm past 100
-/// columns onto two lines.
-fn format_slot_arms(rule_ids: &[&str]) -> (String, bool) {
-    let mut arms = String::with_capacity(rule_ids.len() * 36);
-    for (index, id) in rule_ids.iter().enumerate() {
-        let single = format!("            Self::{id} => &table[{index}],");
-        if single.len() > 100 {
-            let _ = writeln!(arms, "            Self::{id} =>");
-            let _ = writeln!(arms, "                &table[{index}],");
-        } else {
-            arms.push_str(&single);
-            arms.push('\n');
-        }
-    }
-    let too_many_lines = arms.lines().count() + 2 > 100;
-    (arms, too_many_lines)
-}
-
-/// Writes `impl Rule { code; from_code; slot }` and `impl rules::Tabled for
-/// <Engine>`.
-pub(crate) fn write_rule_codes(
-    out: &mut String,
-    engine: &str,
-    table: &str,
-    rule_ids: &[&str],
-) -> Result<(), Error> {
-    write_rule_codes_impl(out, engine, table, BaseSlots::Unused, rule_ids)
-}
-
-/// Whether the grammar has `$base` slots.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum BaseSlots {
-    /// A rule has a `$base` include.
-    Used,
-    /// None has.
-    Unused,
-}
-
-/// Writes `impl Rule { code; from_code; slot }` and `impl rules::Tabled for
-/// <Engine>` with optional `BASE_SLOTS` methods.
-pub(super) fn write_rule_codes_impl(
-    out: &mut String,
-    engine: &str,
-    table: &str,
-    base_slots: BaseSlots,
-    rule_ids: &[&str],
-) -> Result<(), Error> {
-    let (slot_arms, slot_too_many_lines) = format_slot_arms(rule_ids);
-    let rendered = RuleCodesTemplate {
-        high_desc: "byte",
-        low_desc: "one".to_owned(),
-        repr: "u8",
-        code_reason_tail: " for its discriminant",
-        table,
-        high_hex: "0xff00".to_owned(),
-        low_hex: "0xff".to_owned(),
-        engine,
-        has_base_slots: base_slots == BaseSlots::Used,
-        slot_arms,
-        slot_too_many_lines,
-    }
-    .render()
-    .map_err(|source| Error::Render {
-        context: "rule_codes".to_owned(),
-        detail: Some(engine.to_owned()),
-        source,
-    })?;
-    out.push_str(&rendered);
-    out.push('\n');
-    Ok(())
-}
-
-/// Writes `impl Rule { code; from_code; slot }` and `impl rules::Tabled for
-/// <Engine>` for a rule enum wider than 8 bits (for example C++'s 9-bit
-/// `repr(u16)`).
-pub(crate) fn write_rule_codes_bits(
-    out: &mut String,
-    engine: &str,
-    table: &str,
-    bits: u32,
-    rule_ids: &[&str],
-) -> Result<(), Error> {
-    let low_mask = (1_u16 << bits) - 1;
-    let high_mask = !low_mask;
-    let repr = if bits > 8 { "u16" } else { "u8" };
-    let (slot_arms, slot_too_many_lines) = format_slot_arms(rule_ids);
-    let rendered = RuleCodesTemplate {
-        high_desc: "bits",
-        low_desc: format!("{bits} bits"),
-        repr,
-        code_reason_tail: "",
-        table,
-        high_hex: format!("0x{high_mask:x}"),
-        low_hex: format!("0x{low_mask:x}"),
-        engine,
-        has_base_slots: false,
-        slot_arms,
-        slot_too_many_lines,
-    }
-    .render()
-    .map_err(|source| Error::Render {
-        context: "rule_codes".to_owned(),
-        detail: Some(engine.to_owned()),
-        source,
-    })?;
-    out.push_str(&rendered);
-    out.push('\n');
     Ok(())
 }

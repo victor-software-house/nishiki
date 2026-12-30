@@ -2,12 +2,17 @@
 
 use std::fmt::Write as _;
 
-use askama::Template;
+use indoc::{formatdoc, indoc};
 use nishiki::unstable::codegen::tables::Tables;
+use proc_macro2::TokenStream;
+use quote::quote;
 
 use super::php_words::{PhpWordPlan, ResolvedTable};
 use crate::{
-    emit::template::{build_arms, close_block, render_template, write_match_method},
+    emit::{
+        template::{build_arms, close_block, write_match_method},
+        tokens::{append_blocks, doc_attr, parse_ident},
+    },
     error::Error,
     format,
 };
@@ -18,21 +23,6 @@ struct PhpTableMeta<'a> {
     upper: String,
     ids: Vec<&'a str>,
     inline_list: Option<String>,
-}
-
-#[derive(Template)]
-#[template(path = "php_pattern_lists.rs.j2", escape = "none")]
-struct PhpPatternListsTemplate<'a> {
-    pattern_ids: &'a [&'a str],
-    first_pattern: &'a str,
-    tables: &'a [PhpTableMeta<'a>],
-}
-
-#[derive(Template)]
-#[template(path = "php_words.rs.j2", escape = "none")]
-struct PhpWordsTemplate<'a> {
-    language: &'a str,
-    tables: &'a [PhpTableMeta<'a>],
 }
 
 /// Renders the PHP-family post-pattern items (`Pattern::words`,
@@ -83,16 +73,86 @@ pub(super) fn extra_after_patterns(tables: &Tables, plan: &PhpWordPlan) -> Resul
         .first()
         .copied()
         .ok_or_else(|| Error::Shape("php_pattern_lists: no word patterns".to_owned()))?;
-    render_template(
-        &mut out,
-        &PhpPatternListsTemplate {
-            pattern_ids: &pattern_ids,
-            first_pattern,
-            tables: &table_meta,
-        },
-        "php_pattern_lists",
-    )?;
+    write_pattern_lists_section(&mut out, &pattern_ids, first_pattern, &table_meta);
     Ok(out)
+}
+
+/// Appends `macro_rules! table_patterns!`, `Pattern::of_list`, and `*_LISTS`
+/// statics into `out`.
+fn write_pattern_lists_section(
+    out: &mut String,
+    pattern_ids: &[&str],
+    first_pattern: &str,
+    table_meta: &[PhpTableMeta<'_>],
+) {
+    out.push_str(indoc! {"
+        /// Every pattern that is a list of a word table, as a match arm.
+        macro_rules! table_patterns {
+            () => {
+    "});
+    for (idx, id) in pattern_ids.iter().enumerate() {
+        let prefix = if idx == 0 { "        Pattern::" } else { "        | Pattern::" };
+        let _ = writeln!(out, "{prefix}{id}");
+    }
+    out.push_str(indoc! {"
+            };
+        }
+        pub(crate) use table_patterns;
+
+    "});
+    out.push_str(indoc! {"
+        impl Pattern {
+            /// The pattern of a table's list, by its place in the table.
+            pub(crate) fn of_list(table: super::words::Table, list: u8) -> Self {
+                let lists: &[Self] = match table {
+    "});
+    for table in table_meta {
+        let _ = writeln!(
+            out,
+            "            super::words::Table::{} => &{}_LISTS,",
+            table.name, table.upper
+        );
+    }
+    let of_list_tail = formatdoc! {
+        "
+                    }};
+                    lists
+                        .get(usize::from(list))
+                        .copied()
+                        .unwrap_or(Self::{first_pattern})
+                }}
+            }}
+        "
+    };
+    out.push_str(&of_list_tail);
+    for table in table_meta {
+        out.push('\n');
+        let _ = writeln!(
+            out,
+            "/// The patterns of the `{}` lists, in table order.",
+            table.key
+        );
+        if let Some(inline) = &table.inline_list {
+            let _ = writeln!(
+                out,
+                "static {}_LISTS: [Pattern; {}] = [{inline}];",
+                table.upper,
+                table.ids.len()
+            );
+        } else {
+            let _ = writeln!(
+                out,
+                "static {}_LISTS: [Pattern; {}] = [",
+                table.upper,
+                table.ids.len()
+            );
+            for id in &table.ids {
+                let _ = writeln!(out, "    Pattern::{id},");
+            }
+            out.push_str("];\n");
+        }
+    }
+    out.push('\n');
 }
 
 /// Appends `impl Pattern { pub(crate) fn words(self) -> Option<...> }`.
@@ -127,24 +187,55 @@ fn write_pattern_words_fn(out: &mut String, tables: &Tables, plan: &PhpWordPlan)
 /// Renders `crates/nishiki-langs/src/<language>/words.rs` for a PHP-family
 /// grammar.
 pub(super) fn words_file(language: &str, plan: &PhpWordPlan) -> Result<String, Error> {
-    let table_meta: Vec<PhpTableMeta<'_>> = plan
-        .tables
-        .iter()
-        .map(|table| PhpTableMeta {
-            key: table.spec.key,
-            name: table.spec.name,
-            upper: table.spec.name.to_ascii_uppercase(),
-            ids: Vec::new(),
-            inline_list: None,
-        })
-        .collect();
+    let mut variants: Vec<TokenStream> = Vec::with_capacity(plan.tables.len());
+    let mut word_arms: Vec<TokenStream> = Vec::with_capacity(plan.tables.len());
+    for table in &plan.tables {
+        let doc = doc_attr(&format!(
+            "The lists of the grammar's `{}` entry.",
+            table.spec.key
+        ));
+        let name = parse_ident(table.spec.name, "php_words")?;
+        let upper = parse_ident(&table.spec.name.to_ascii_uppercase(), "php_words")?;
+        variants.push(quote! {
+            #doc
+            #name,
+        });
+        word_arms.push(quote!(Self::#name => &#upper,));
+    }
     let mut out = String::with_capacity(65536);
-    render_template(
+    out.push_str("// @generated by codegen/src/catalog/php_family.rs\n");
+    let _ = writeln!(out, "// from tests/engine/grammars/{language}.json.");
+    out.push_str("// Regenerate with `mise run codegen`; do not edit.\n");
+    append_blocks(
         &mut out,
-        &PhpWordsTemplate {
-            language,
-            tables: &table_meta,
-        },
+        &[
+            quote! {
+                #![doc = " The grammar's long word lists."]
+                #![doc = ""]
+                #![doc = " A table holds every word of its lists, sorted, in one text."]
+                #![doc = " Each word has the list that holds it first, in the grammar's order."]
+            },
+            quote! {
+                #[doc = " Which table a word list is in."]
+                #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+                pub(crate) enum Table {
+                    #(#variants)*
+                }
+            },
+            quote! {
+                impl Table {
+                    #[doc = " The table's words."]
+                    pub(crate) fn words(self) -> &'static Words {
+                        match self {
+                            #(#word_arms)*
+                        }
+                    }
+                }
+            },
+            quote!(
+                pub(crate) use crate::php_family::words::{Backslash, Case, Words};
+            ),
+        ],
         "php_words",
     )?;
     for table in &plan.tables {

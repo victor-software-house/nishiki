@@ -2,16 +2,19 @@
 
 use std::{collections::HashMap, fmt::Write as _};
 
-use askama::Template;
 use nishiki::unstable::codegen::{GenerateError, starts::start, tables::Tables};
+use proc_macro2::{Literal, TokenStream};
+use quote::quote;
 
 use super::{
     build_arms,
     extras::matches_parts,
-    footer::{write_groups_assert_const, write_rule_codes_impl, write_start, write_start_impl},
+    footer::{write_groups_assert_const, write_start, write_start_impl},
+    rule_codes::write_rule_codes_impl,
     rule_gen::{format_doc_shown, resolve_rule_gen_embed},
     rule_gen_spec::RuleGenSpec,
-    template::{close_block, render_template, write_match_method},
+    template::{close_block, write_match_method},
+    tokens::{append_blocks, doc_attr, parse_ident},
 };
 use crate::{
     emit::{
@@ -24,13 +27,6 @@ use crate::{
 struct RxEntry<'a> {
     doc: String,
     id: &'a str,
-}
-
-#[derive(Template)]
-#[template(path = "rx_section.rs.j2", escape = "none")]
-struct RxSectionTemplate<'a> {
-    rx_entries: &'a [RxEntry<'a>],
-    shared_rx_path: Option<&'a str>,
 }
 
 /// Builds `regex -> first pattern id` for a grammar's patterns.
@@ -65,17 +61,68 @@ pub(super) fn write_rx_section(
             });
         }
     }
-    render_template(
-        out,
-        &RxSectionTemplate {
-            rx_entries: &rx_entries,
-            shared_rx_path: spec.shared_rx.map(|shared| shared.path),
-        },
-        "rx_section",
-    )?;
+    write_rx_enums(out, &rx_entries, spec.shared_rx.map(|shared| shared.path))?;
     out.push('\n');
     write_rx_dispatch(out, tables, spec, shared_ids.as_ref(), &rx_of);
     Ok(())
+}
+
+/// Renders `enum Rx`, `impl Rx { const ALL }`, and optional `enum Expr`.
+fn write_rx_enums(
+    out: &mut String,
+    rx_entries: &[RxEntry<'_>],
+    shared_rx_path: Option<&str>,
+) -> Result<(), Error> {
+    let mut variants = Vec::with_capacity(rx_entries.len());
+    let mut idents = Vec::with_capacity(rx_entries.len());
+    for entry in rx_entries {
+        let doc = doc_attr(&format!("{}.", entry.doc));
+        let ident = parse_ident(entry.id, "rx_section")?;
+        variants.push(quote! {
+            #doc
+            #ident,
+        });
+        idents.push(ident);
+    }
+    let count = Literal::usize_unsuffixed(idents.len());
+    let expr_enum = shared_rx_path.map_or_else(TokenStream::new, |path| {
+        let shared_doc = doc_attr(&format!(
+            "An expression of `{path}`, whose matchers answer it."
+        ));
+        quote! {
+            #[doc = " The matchers that answer an expression."]
+            #[derive(Clone, Copy, Debug)]
+            pub(crate) enum Expr {
+                #shared_doc
+                Shared(SharedRx),
+                #[doc = " An expression of this grammar alone."]
+                Own(Rx),
+            }
+        }
+    });
+    let mut groups = vec![
+        quote! {
+            #[doc = " A regular expression of the grammar, which several patterns can share."]
+            #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+            #[repr(u16)]
+            pub(crate) enum Rx {
+                #(#variants)*
+            }
+        },
+        quote! {
+            impl Rx {
+                #[doc = " Every expression, in code order."]
+                #[cfg(all(test, feature = "json"))]
+                pub(crate) const ALL: [Self; #count] = [
+                    #(Self::#idents,)*
+                ];
+            }
+        },
+    ];
+    if !expr_enum.is_empty() {
+        groups.push(expr_enum);
+    }
+    append_blocks(out, &groups, "rx_section")
 }
 
 /// Writes `Pattern::expr` (when `shared_rx` is set) or `Pattern::rx`.

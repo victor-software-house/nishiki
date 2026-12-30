@@ -1,0 +1,10 @@
+---
+source: tests/emitters.rs
+expression: rendered
+---
+/// The patterns a capture group is tokenized with.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Nested {
+    Own(Rule),
+    Css(CssNested),
+}

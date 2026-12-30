@@ -1,0 +1,7 @@
+---
+source: tests/emitters.rs
+expression: rendered
+---
+use super::scope::S;
+
+pub(crate) const LIMIT: usize = 42;

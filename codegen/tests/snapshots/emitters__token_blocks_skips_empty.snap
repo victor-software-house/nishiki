@@ -1,0 +1,10 @@
+---
+source: tests/emitters.rs
+expression: rendered
+---
+pub(crate) enum Alpha {
+    One,
+    Two,
+}
+
+pub(crate) type Beta = Alpha;

@@ -16,7 +16,7 @@ use crate::{
     emit::{
         build_arms,
         simple::{ScopeRow, ScopeTemplate, render_scope_file},
-        template::{ScImplTemplate, close_block, push_field, render_template},
+        template::{ScImplTemplate, close_block, push_field},
         write_match_method,
     },
     error::Error,
@@ -128,21 +128,18 @@ fn write_header(out: &mut String, opts: &CompEmitOpts<'_>) -> Result<(), Error> 
     );
     let _ = writeln!(out, "pub(crate) use crate::rules::Start;\n");
     if opts.scope_source == ScopeSource::Dynamic {
-        render_template(
-            out,
-            &ScImplTemplate {
-                enum_doc: "A scope of a rule or a capture group.",
-                fixed_doc: "A fixed scope.",
-                has_group: true,
-                group_doc: &[
-                    "A scope made of a prefix, the text of a capture group of the match and",
-                    "a suffix.",
-                ],
-                code_doc: &["The code that keys a list of scopes made with `scopes!`."],
-                as_reason: "a fieldless `repr(u16)` enum has no `From` impl",
-            },
-            "component_sc_impl",
-        )?;
+        ScImplTemplate {
+            enum_doc: "A scope of a rule or a capture group.",
+            fixed_doc: "A fixed scope.",
+            has_group: true,
+            group_doc: &[
+                "A scope made of a prefix, the text of a capture group of the match and",
+                "a suffix.",
+            ],
+            code_doc: &["The code that keys a list of scopes made with `scopes!`."],
+            as_reason: "a fieldless `repr(u16)` enum has no `From` impl",
+        }
+        .render(out)?;
         out.push('\n');
     }
     out.push_str(indoc! {"

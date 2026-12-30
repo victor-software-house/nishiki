@@ -298,7 +298,7 @@ fn build_wide_tables(wide: BTreeSet<u32>) -> Result<WideTables, Error> {
     for (index, (lead, mut tails)) in tails_of.into_iter().enumerate() {
         let slot = wide_lead
             .get_mut(usize::from(lead))
-            .ok_or(Error::CodePoint {
+            .ok_or_else(|| Error::CodePoint {
                 code_point: u32::from(lead),
                 detail: "no lead byte slot",
             })?;
