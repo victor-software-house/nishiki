@@ -19,9 +19,9 @@ use crate::{
 /// keep worst-case candidate generation bounded on pathological inputs.
 const MAX_POSITIONS_PER_TOKEN: usize = 256;
 
-/// Upper bound on total token comparisons performed during candidate matching
-/// so repetitive inputs cannot trigger quadratic stalls.
-const MAX_MATCH_COMPARISONS: usize = 250_000;
+/// Upper bound on token comparisons per deleted run so a repetitive run
+/// cannot stall scanning or starve later unique runs.
+const MAX_MATCH_COMPARISONS_PER_RUN: usize = 65_536;
 
 /// A contiguous block of deleted lines matched to an inserted block across
 /// unified [`Hunk`]s.
@@ -319,12 +319,8 @@ fn collect_initial_candidates(
     ctx: &MatchContext<'_>,
 ) -> BinaryHeap<Candidate> {
     let mut heap = BinaryHeap::new();
-    let mut budget = MAX_MATCH_COMPARISONS;
     for (del_run_idx, del_run) in deleted_runs.iter().enumerate() {
-        if budget == 0 {
-            break;
-        }
-        collect_run_candidates(del_run_idx, del_run, ctx, &mut budget, &mut heap);
+        collect_run_candidates(del_run_idx, del_run, ctx, &mut heap);
     }
     heap
 }
@@ -333,18 +329,26 @@ fn collect_run_candidates(
     del_run_idx: usize,
     del_run: &LineRun,
     ctx: &MatchContext<'_>,
-    budget: &mut usize,
     heap: &mut BinaryHeap<Candidate>,
 ) {
+    let mut budget = MAX_MATCH_COMPARISONS_PER_RUN;
     for (del_pos, &id) in del_run.ids.iter().enumerate() {
-        if *budget == 0 {
+        if budget == 0 {
             break;
         }
         let matches = usize::try_from(id)
             .ok()
             .and_then(|idx| ctx.ins_positions.get(idx))
             .map_or(&[][..], Vec::as_slice);
-        push_pos_candidates(del_run_idx, del_run, del_pos, matches, ctx, budget, heap);
+        push_pos_candidates(
+            del_run_idx,
+            del_run,
+            del_pos,
+            matches,
+            ctx,
+            &mut budget,
+            heap,
+        );
     }
 }
 
@@ -383,22 +387,52 @@ fn try_make_candidate(
     budget: &mut usize,
 ) -> Option<Candidate> {
     let ins_run = ctx.inserted_runs.get(ins_run_idx)?;
-    let skip = is_diagonal_continuation(del_run, del_pos, ins_run, ins_pos)
-        && previous_pos_was_indexed(ins_run, ins_run_idx, ins_pos, ctx.ins_positions);
-    let len = (!skip)
-        .then(|| match_length(del_run, del_pos, ins_run, ins_pos, budget))
-        .filter(|&n| {
-            n >= ctx.min_lines && del_run.non_ws_range(del_pos, n) >= ctx.min_non_ws_chars
-        })?;
-    Some(make_candidate(
-        del_run_idx,
+    let (start_del, start_ins) = extend_backward_start(
         del_run,
         del_pos,
-        ins_run_idx,
         ins_run,
+        ins_run_idx,
         ins_pos,
-        len,
-    ))
+        ctx.ins_positions,
+        budget,
+    )?;
+    let len = match_length(del_run, start_del, ins_run, start_ins, budget);
+    let meets_min =
+        len >= ctx.min_lines && del_run.non_ws_range(start_del, len) >= ctx.min_non_ws_chars;
+    meets_min.then(|| {
+        make_candidate(
+            del_run_idx,
+            del_run,
+            start_del,
+            ins_run_idx,
+            ins_run,
+            start_ins,
+            len,
+        )
+    })
+}
+
+/// Walks `(del_pos, ins_pos)` backward over equal predecessors that were not
+/// indexed due to `MAX_POSITIONS_PER_TOKEN`.
+/// Returns `None` if an equal predecessor was indexed (already covered).
+fn extend_backward_start(
+    del_run: &LineRun,
+    mut del_pos: usize,
+    ins_run: &LineRun,
+    ins_run_idx: usize,
+    mut ins_pos: usize,
+    ins_positions: &[Vec<(usize, usize)>],
+    budget: &mut usize,
+) -> Option<(usize, usize)> {
+    while is_diagonal_continuation(del_run, del_pos, ins_run, ins_pos) {
+        if previous_pos_was_indexed(ins_run, ins_run_idx, ins_pos, ins_positions) {
+            return None;
+        }
+        *budget = budget.saturating_sub(1);
+        del_pos = del_pos.saturating_sub(1);
+        ins_pos = ins_pos.saturating_sub(1);
+    }
+    Some((del_pos, ins_pos))
 }
 
 #[inline]
@@ -444,9 +478,8 @@ fn match_length(
 ) -> usize {
     let del_tail = del_run.ids.get(del_pos..).unwrap_or_default();
     let ins_tail = ins_run.ids.get(ins_pos..).unwrap_or_default();
-    let max_cmp = del_tail.len().min(ins_tail.len()).min(*budget);
     let mut matched = 0;
-    for (a, b) in del_tail.iter().zip(ins_tail.iter()).take(max_cmp) {
+    for (a, b) in del_tail.iter().zip(ins_tail.iter()) {
         *budget = budget.saturating_sub(1);
         if a != b {
             break;

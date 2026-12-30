@@ -370,29 +370,48 @@ fn moved_block_after_256_common_leading_lines_is_still_detected() {
     let hunks = diff_hunks(&old, &new, &DiffOptions::new().with_context_lines(1));
     let blocks = detect_moved_blocks(&hunks, MovedBlockOptions::default());
     assert!(
-        blocks.iter().any(|b| b.line_count >= 3),
-        "unique body lines must still be detected even when leading `}}` exceeded 256 occurrences: {blocks:?}"
+        blocks.iter().any(|b| b.line_count == 4),
+        "backward extension must recover the unindexed leading `}}` for a full 4-line move: {blocks:?}"
     );
 }
 
 #[test]
-fn repetitive_identical_lines_finish_within_comparison_budget() {
+fn repetitive_identical_lines_do_not_starve_later_unique_moves() {
     let repeated = "let repeated_statement_value = 12345;\n".repeat(600);
+    let later_anchors = indoc! {"
+        // sep-0
+        // sep-1
+        // sep-2
+        // sep-3
+        // sep-4
+    "};
+    let unique_move = indoc! {"
+        fn later_unique_function() {
+            let result = compute_later_unique();
+            finalize_later_unique(result);
+        }
+    "};
     let old = indoc::formatdoc! {"
         // top
         {repeated}// mid
-        // bottom
+        // sep-a
+        {unique_move}{later_anchors}// bottom
     "};
     let new = indoc::formatdoc! {"
         // top
         // mid
-        {repeated}// bottom
+        {repeated}// sep-a
+        {later_anchors}{unique_move}// bottom
     "};
 
     let hunks = diff_hunks(&old, &new, &DiffOptions::new().with_context_lines(1));
     let blocks = detect_moved_blocks(&hunks, MovedBlockOptions::default());
     assert!(
-        !blocks.is_empty(),
-        "bounded comparison budget must still find the primary moved block"
+        blocks.iter().any(|b| b.line_count == 600),
+        "repetitive run must not be truncated mid-match: {blocks:?}"
+    );
+    assert!(
+        blocks.iter().any(|b| b.line_count == 4),
+        "per-run budget must not starve later unique moved blocks: {blocks:?}"
     );
 }
