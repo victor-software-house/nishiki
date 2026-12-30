@@ -2,6 +2,8 @@ import type { FullWasmExports } from "@/wasm.ts";
 import {
   ABI_VERSION,
   CUSTOM_ID_BASE,
+  DIFF_LINE_FLAG_NEW_MISSING_NEWLINE,
+  DIFF_LINE_FLAG_OLD_MISSING_NEWLINE,
   DIFF_LINE_STRIDE,
   DIFF_SPAN_STRIDE,
   DIFF_STATS_LEN,
@@ -331,6 +333,8 @@ export function createMockWasm(abiVersion = ABI_VERSION): MockWasmState {
       let deletions = 0;
       let unchanged = 0;
 
+      const oldMissingEof = oldText.length > 0 && !oldText.endsWith("\n");
+      const newMissingEof = newText.length > 0 && !newText.endsWith("\n");
       const ignoreTrailing = (flags & (1 << 4)) !== 0;
       const linesMatch = (a: string, b: string): boolean =>
         ignoreTrailing ? a.trimEnd() === b.trimEnd() : a === b;
@@ -339,13 +343,17 @@ export function createMockWasm(abiVersion = ABI_VERSION): MockWasmState {
       for (let i = 0; i < maxLen; i += 1) {
         const oldEntry = oldLines[i];
         const newEntry = newLines[i];
+        const oldFlag =
+          oldMissingEof && i + 1 === oldLines.length ? DIFF_LINE_FLAG_OLD_MISSING_NEWLINE : 0;
+        const newFlag =
+          newMissingEof && i + 1 === newLines.length ? DIFF_LINE_FLAG_NEW_MISSING_NEWLINE : 0;
         if (
           oldEntry !== undefined &&
           newEntry !== undefined &&
           linesMatch(oldEntry.text, newEntry.text)
         ) {
           const base = outLines * DIFF_LINE_STRIDE;
-          linesBuf[base] = 0;
+          linesBuf[base] = 0 | oldFlag | newFlag;
           linesBuf[base + 1] = i + 1;
           linesBuf[base + 2] = i + 1;
           linesBuf[base + 3] = newEntry.start;
@@ -360,7 +368,7 @@ export function createMockWasm(abiVersion = ABI_VERSION): MockWasmState {
           if (oldEntry !== undefined) {
             const base = outLines * DIFF_LINE_STRIDE;
             const hasSpan = newEntry !== undefined && oldEntry.len > 0;
-            linesBuf[base] = 1;
+            linesBuf[base] = 1 | oldFlag;
             linesBuf[base + 1] = i + 1;
             linesBuf[base + 2] = 0;
             linesBuf[base + 3] = oldEntry.start;
@@ -381,7 +389,7 @@ export function createMockWasm(abiVersion = ABI_VERSION): MockWasmState {
           if (newEntry !== undefined) {
             const base = outLines * DIFF_LINE_STRIDE;
             const hasSpan = oldEntry !== undefined && newEntry.len > 0;
-            linesBuf[base] = 2;
+            linesBuf[base] = 2 | newFlag;
             linesBuf[base + 1] = 0;
             linesBuf[base + 2] = i + 1;
             linesBuf[base + 3] = newEntry.start;
@@ -430,6 +438,16 @@ export function createMockWasm(abiVersion = ABI_VERSION): MockWasmState {
       statsBuf[3] = diffHunkCount;
 
       return outLines;
+    },
+
+    nk_diff_lines_with_lang(
+      oldLen: number,
+      newLen: number,
+      _langId: number,
+      flags: number,
+      contextLines: number,
+    ): number {
+      return exports.nk_diff_lines(oldLen, newLen, flags, contextLines);
     },
 
     nk_diff_unified(oldLen: number, newLen: number, flags: number, contextLines: number): number {

@@ -137,7 +137,7 @@ pub struct DiffStats {
 /// An exact block of lines deleted at `old_start` and inserted at `new_start`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-pub struct MovedBlock {
+pub struct MovedRange {
     /// 1-based starting line in the old input.
     pub old_start: usize,
     /// 1-based starting line in the new input.
@@ -157,7 +157,7 @@ pub struct DiffResult {
     /// Summary line counts.
     pub stats: DiffStats,
     /// Detected moved blocks (empty when move detection is off).
-    pub moves: Vec<MovedBlock>,
+    pub moves: Vec<MovedRange>,
     /// Whether the old input ended with `\n` (or was empty).
     pub old_trailing_newline: bool,
     /// Whether the new input ended with `\n` (or was empty).

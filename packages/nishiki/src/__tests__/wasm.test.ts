@@ -4,6 +4,9 @@ import {
   buildUtf8ToUtf16Map,
   byteOffsetToUtf16,
   CUSTOM_ID_BASE,
+  DIFF_LINE_FLAG_NEW_MISSING_NEWLINE,
+  DIFF_LINE_FLAG_OLD_MISSING_NEWLINE,
+  DIFF_LINE_OP_MASK,
   DIFF_LINE_STRIDE,
   NishikiWasmBridge,
   rgbaToCssHex,
@@ -15,7 +18,7 @@ import { createMockWasm } from "./mock-wasm.ts";
 
 describe("NishikiWasmBridge", () => {
   test("rejects mismatched ABI version", () => {
-    expect(ABI_VERSION).toBe(3);
+    expect(ABI_VERSION).toBe(4);
     const mock = createMockWasm(ABI_VERSION + 1);
     expect(() => new NishikiWasmBridge(mock.exports)).toThrow(/ABI version/);
   });
@@ -120,9 +123,26 @@ describe("NishikiWasmBridge", () => {
     };
     const bridge = new NishikiWasmBridge(diffOnly);
     expect(bridge.hasDiff()).toBe(true);
+    expect(bridge.hasDiffWithLang()).toBe(false);
     expect(bridge.hasHighlight()).toBe(false);
     expect(() => bridge.langId("rust")).toThrow(
       "Loaded nishiki-sdk-wasm binary does not include highlight exports",
     );
+    expect(() => bridge.diffLinesWithLangRaw("a", "b", 0, 0, 3)).toThrow(
+      "Loaded nishiki-sdk-wasm binary does not include syntax-token-aware diff exports",
+    );
+  });
+
+  test("packs per-side EOF missing newline flags and supports diffLinesWithLangRaw", () => {
+    const mock = createMockWasm();
+    const bridge = new NishikiWasmBridge(mock.exports);
+    expect(bridge.hasDiffWithLang()).toBe(true);
+
+    const raw = bridge.diffLinesWithLangRaw("alpha", "alpha\n", 0, 0, 3);
+    expect(raw.lineCount).toBe(1);
+    const word0 = raw.lines[0] ?? 0;
+    expect(word0 & DIFF_LINE_OP_MASK).toBe(0);
+    expect(word0 & DIFF_LINE_FLAG_OLD_MISSING_NEWLINE).not.toBe(0);
+    expect(word0 & DIFF_LINE_FLAG_NEW_MISSING_NEWLINE).toBe(0);
   });
 });

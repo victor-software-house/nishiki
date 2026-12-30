@@ -6,7 +6,7 @@ use alloc::vec::Vec;
 use core::iter;
 
 use crate::{
-    hunk::{EditOp, MovedBlock},
+    hunk::{EditOp, MovedRange},
     options::MoveDetection,
 };
 
@@ -35,13 +35,13 @@ pub(crate) struct SideLines<'a> {
 /// `old.ids` and `new.ids` cover the middle slices starting at 0-based line
 /// index `prefix`.
 #[must_use]
-pub(crate) fn detect_moved_blocks(
+pub(crate) fn detect_exact_moves(
     edits: &[EditOp],
     old: SideLines<'_>,
     new: SideLines<'_>,
     prefix: usize,
     mode: MoveDetection,
-) -> Vec<MovedBlock> {
+) -> Vec<MovedRange> {
     let min_lines = match mode {
         MoveDetection::Exact { min_lines } if min_lines > 0 => min_lines,
         MoveDetection::Off | MoveDetection::Exact { min_lines: _ } => return Vec::new(),
@@ -174,8 +174,8 @@ fn push_trimmed_run(
 }
 
 #[inline]
-const fn make_moved_block(old_start: usize, new_start: usize, line_count: usize) -> MovedBlock {
-    MovedBlock {
+const fn make_moved_block(old_start: usize, new_start: usize, line_count: usize) -> MovedRange {
+    MovedRange {
         old_start,
         new_start,
         line_count,

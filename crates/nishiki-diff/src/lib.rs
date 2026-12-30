@@ -38,6 +38,7 @@ mod hunk;
 mod intern;
 mod intraline;
 mod merge3;
+mod moved;
 mod moves;
 mod myers;
 mod options;
@@ -52,13 +53,14 @@ use alloc::{borrow::ToOwned, vec::Vec};
 
 pub use apply::{PatchApplyError, apply_hunks, apply_selected_hunks, reject_hunks, reverse_hunks};
 pub use hunk::{
-    ByteSpan, DiffLine, DiffResult, DiffStats, EditOp, Hunk, HunkRange, MovedBlock, SplitRow,
+    ByteSpan, DiffLine, DiffResult, DiffStats, EditOp, Hunk, HunkRange, MovedRange, SplitRow,
     build_hunks, build_split_rows, to_unified_string,
 };
 pub use intraline::{apply_intraline_with_tokens, compute_intraline_with_tokens};
 pub use merge3::{
     ConflictStyle, MergeOptions, MergeOptionsBuilder, MergeRegion, MergeResult, merge3,
 };
+pub use moved::{MovedBlock, MovedBlockOptions, detect_moved_blocks};
 pub use options::{
     DiffAlgorithm, DiffOptions, DiffOptionsBuilder, HunkSlider, IntralineMode, MoveDetection,
     WhitespaceMode,
@@ -71,7 +73,7 @@ use crate::{
     hunk::{build_hunk_ranges_from_edits, build_hunks_from_edits},
     intern::{LineInterner, TrailingNewline, split_lines},
     intraline::apply_intraline_highlights,
-    moves::{SideLines, detect_moved_blocks},
+    moves::{SideLines, detect_exact_moves},
     myers::push_repeated,
     slider::slide_edits,
 };
@@ -113,7 +115,7 @@ pub fn diff_lines(old: &str, new: &str, options: &DiffOptions) -> DiffResult {
         );
     }
 
-    let moves = detect_moved_blocks(
+    let moves = detect_exact_moves(
         &edits,
         SideLines {
             lines: &old_lines,

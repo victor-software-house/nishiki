@@ -19,7 +19,14 @@ import {
   tokensToAnsi,
 } from "@/index.ts";
 import type { NishikiHighlighter, NishikiTransformer } from "@/index.ts";
-import { loadWasm } from "@/wasm.ts";
+import {
+  DIFF_LINE_FLAG_NEW_MISSING_NEWLINE,
+  DIFF_LINE_FLAG_OLD_MISSING_NEWLINE,
+  DIFF_LINE_OP_MASK,
+  DIFF_LINE_STRIDE,
+  DIFF_SPAN_STRIDE,
+  loadWasm,
+} from "@/wasm.ts";
 
 function resolveRealWasmPath(): string | undefined {
   const envPath = process.env["NISHIKI_WASM_PATH"];
@@ -340,5 +347,75 @@ let b = 2;
       const hastLineCount = hastHtml.split('<span class="line">').length - 1;
       expect(hastLineCount).toBe(nativeLineCount);
     }
+  });
+
+  test("diffLinesRaw encodes per-side EOF missing-newline flags accurately", () => {
+    const bridge = highlighter.getBridge();
+
+    const oldMissing = bridge.diffLinesRaw("alpha", "alpha\n", 0, 3);
+    expect(oldMissing.lineCount).toBe(2);
+    const delWord = oldMissing.lines[0] ?? 0;
+    const insWord = oldMissing.lines[DIFF_LINE_STRIDE] ?? 0;
+    expect(delWord & DIFF_LINE_OP_MASK).toBe(1);
+    expect((delWord & DIFF_LINE_FLAG_OLD_MISSING_NEWLINE) !== 0).toBe(true);
+    expect((delWord & DIFF_LINE_FLAG_NEW_MISSING_NEWLINE) !== 0).toBe(false);
+    expect(insWord & DIFF_LINE_OP_MASK).toBe(2);
+    expect((insWord & DIFF_LINE_FLAG_OLD_MISSING_NEWLINE) !== 0).toBe(false);
+    expect((insWord & DIFF_LINE_FLAG_NEW_MISSING_NEWLINE) !== 0).toBe(false);
+
+    const newMissing = bridge.diffLinesRaw("alpha\n", "alpha", 0, 3);
+    expect(newMissing.lineCount).toBe(2);
+    const delWord2 = newMissing.lines[0] ?? 0;
+    const insWord2 = newMissing.lines[DIFF_LINE_STRIDE] ?? 0;
+    expect((delWord2 & DIFF_LINE_FLAG_OLD_MISSING_NEWLINE) !== 0).toBe(false);
+    expect((insWord2 & DIFF_LINE_FLAG_NEW_MISSING_NEWLINE) !== 0).toBe(true);
+
+    const bothMissing = bridge.diffLinesRaw("same", "same", 0, 3);
+    expect(bothMissing.lineCount).toBe(1);
+    const eqWord = bothMissing.lines[0] ?? 0;
+    expect(eqWord & DIFF_LINE_OP_MASK).toBe(0);
+    expect((eqWord & DIFF_LINE_FLAG_OLD_MISSING_NEWLINE) !== 0).toBe(true);
+    expect((eqWord & DIFF_LINE_FLAG_NEW_MISSING_NEWLINE) !== 0).toBe(true);
+  });
+
+  test("diffLinesWithLangRaw snaps intraline spans to real Rust and TypeScript syntax tokens", () => {
+    const bridge = highlighter.getBridge();
+    expect(bridge.hasDiffWithLang()).toBe(true);
+
+    const rustId = highlighter.resolveLangId("rust");
+    const rustOld = "let foo_bar = compute(alpha);\n";
+    const rustNew = "let foo_baz = compute(alpha);\n";
+    const rustDiff = bridge.diffLinesWithLangRaw(rustOld, rustNew, rustId, 0, 3);
+    expect(rustDiff.lineCount).toBe(2);
+
+    const delSpanIdx = (rustDiff.lines[5] ?? 0) * DIFF_SPAN_STRIDE;
+    const delSpanCount = rustDiff.lines[6] ?? 0;
+    expect(delSpanCount).toBe(1);
+    expect(
+      rustOld.slice(rustDiff.spans[delSpanIdx] ?? 0, rustDiff.spans[delSpanIdx + 1] ?? 0),
+    ).toBe("foo_bar");
+
+    const insBase = DIFF_LINE_STRIDE;
+    const insSpanIdx = (rustDiff.lines[insBase + 5] ?? 0) * DIFF_SPAN_STRIDE;
+    const insSpanCount = rustDiff.lines[insBase + 6] ?? 0;
+    expect(insSpanCount).toBe(1);
+    expect(
+      rustNew.slice(rustDiff.spans[insSpanIdx] ?? 0, rustDiff.spans[insSpanIdx + 1] ?? 0),
+    ).toBe("foo_baz");
+
+    const tsId = highlighter.resolveLangId("typescript");
+    const tsOld = "const foo_bar = compute(alpha);\n";
+    const tsNew = "const foo_baz = compute(alpha);\n";
+    const tsDiff = bridge.diffLinesWithLangRaw(tsOld, tsNew, tsId, 0, 3);
+    expect(tsDiff.lineCount).toBe(2);
+
+    const tsDelIdx = (tsDiff.lines[5] ?? 0) * DIFF_SPAN_STRIDE;
+    expect(tsOld.slice(tsDiff.spans[tsDelIdx] ?? 0, tsDiff.spans[tsDelIdx + 1] ?? 0)).toBe(
+      "foo_bar",
+    );
+    const tsInsIdx = (tsDiff.lines[DIFF_LINE_STRIDE + 5] ?? 0) * DIFF_SPAN_STRIDE;
+    expect(tsNew.slice(tsDiff.spans[tsInsIdx] ?? 0, tsDiff.spans[tsInsIdx + 1] ?? 0)).toBe(
+      "foo_baz",
+    );
   });
 });

@@ -340,6 +340,36 @@ pub extern "C" fn nk_diff_lines(
     })
 }
 
+/// Computes a packed line diff between `input_a[..old_len]` and
+/// `input_b[..new_len]` with syntax-token-aware intraline highlights for
+/// `lang_id`, returning the diff line count.
+#[cfg(all(feature = "highlight", feature = "diff"))]
+#[expect(unsafe_code, reason = "C ABI WebAssembly export")]
+#[must_use]
+#[unsafe(no_mangle)]
+pub extern "C" fn nk_diff_lines_with_lang(
+    old_len: usize,
+    new_len: usize,
+    lang_id: u32,
+    flags: u32,
+    context_lines: u32,
+) -> usize {
+    STATE.with(|cell| {
+        let mut state = cell.borrow_mut();
+        let SdkState {
+            input_a,
+            input_b,
+            engine,
+        } = &mut *state;
+        if let (Some(old), Some(new)) = (input_str(input_a, old_len), input_str(input_b, new_len)) {
+            engine.diff_lines_with_lang(old, new, lang_id, flags, context_lines)
+        } else {
+            engine.clear_diff();
+            0
+        }
+    })
+}
+
 /// Computes a unified diff between `input_a[..old_len]` and
 /// `input_b[..new_len]` in `nk_output_ptr()`, returning its UTF-8 byte length.
 #[cfg(feature = "diff")]

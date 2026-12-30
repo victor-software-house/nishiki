@@ -6,6 +6,7 @@ mod edge_cases;
 mod intraline_tokens;
 mod merge3;
 mod merge3_conflicts;
+mod moved;
 mod pairing;
 mod patch;
 mod wu;
