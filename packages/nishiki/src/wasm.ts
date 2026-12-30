@@ -3,7 +3,7 @@
  */
 
 /** Binary ABI version expected from `nk_abi_version()`. */
-export const ABI_VERSION = 3;
+export const ABI_VERSION = 4;
 
 /** Sentinel ID returned when a language, theme, or registration fails. */
 export const NOT_FOUND = 0xff_ff_ff_ff;
@@ -19,10 +19,23 @@ export const TOKEN_STRIDE = 5;
 
 /**
  * Number of `u32` words per diff line record:
- * `[op, old_line, new_line, byte_start, byte_len, span_start_idx, span_count,
- * old_byte_start, old_byte_len]`.
+ * `[op_and_flags, old_line, new_line, byte_start, byte_len, span_start_idx,
+ * span_count, old_byte_start, old_byte_len]`.
+ *
+ * `op_and_flags` stores the op code (`0` = equal, `1` = delete, `2` = insert)
+ * in bits `0..2` (`DIFF_LINE_OP_MASK`), `DIFF_LINE_FLAG_OLD_MISSING_NEWLINE`
+ * in bit `2`, and `DIFF_LINE_FLAG_NEW_MISSING_NEWLINE` in bit `3`.
  */
 export const DIFF_LINE_STRIDE = 9;
+
+/** Bitmask extracting the edit op code (`0..2`) from word 0 of a diff line record. */
+export const DIFF_LINE_OP_MASK = 0b11;
+
+/** Flag bit in word 0 of a diff line record: final line lacked `\n` in old input (`1 << 2`). */
+export const DIFF_LINE_FLAG_OLD_MISSING_NEWLINE = 1 << 2;
+
+/** Flag bit in word 0 of a diff line record: final line lacked `\n` in new input (`1 << 3`). */
+export const DIFF_LINE_FLAG_NEW_MISSING_NEWLINE = 1 << 3;
 
 /**
  * Number of `u32` words per diff hunk record:
@@ -92,8 +105,22 @@ export interface DiffWasmExports {
   nk_diff_unified(oldLen: number, newLen: number, flags: number, contextLines: number): number;
 }
 
+/** Syntax-token-aware line-diff exports (features `highlight` + `diff`). */
+export interface DiffWithLangWasmExports {
+  nk_diff_lines_with_lang(
+    oldLen: number,
+    newLen: number,
+    langId: number,
+    flags: number,
+    contextLines: number,
+  ): number;
+}
+
 /** Full WebAssembly exports combining core, highlight, and diff capabilities. */
-export type FullWasmExports = CoreWasmExports & HighlightWasmExports & DiffWasmExports;
+export type FullWasmExports = CoreWasmExports &
+  HighlightWasmExports &
+  DiffWasmExports &
+  DiffWithLangWasmExports;
 
 /**
  * Raw WebAssembly exports for a full, highlight-only, or diff-only
@@ -101,7 +128,8 @@ export type FullWasmExports = CoreWasmExports & HighlightWasmExports & DiffWasmE
  */
 export type WasmExports = CoreWasmExports &
   Partial<HighlightWasmExports> &
-  Partial<DiffWasmExports>;
+  Partial<DiffWasmExports> &
+  Partial<DiffWithLangWasmExports>;
 
 /** Supported sources for loading a `nishiki-sdk-wasm` binary. */
 export type WasmSource = WebAssembly.Module | ArrayBuffer | Uint8Array | Response | URL;
@@ -241,6 +269,8 @@ const DIFF_EXPORT_NAMES = [
   "nk_diff_unified",
 ] as const;
 
+const DIFF_WITH_LANG_EXPORT_NAMES = ["nk_diff_lines_with_lang"] as const;
+
 function hasFunctionExports<K extends string>(
   candidate: Partial<Record<K, WebAssembly.ExportValue>>,
   names: ReadonlyArray<K>,
@@ -288,6 +318,12 @@ function hasDiffExports<T extends WebAssembly.Exports | WasmExports>(
   candidate: T,
 ): candidate is T & DiffWasmExports {
   return hasFunctionExports(candidate, DIFF_EXPORT_NAMES);
+}
+
+function hasDiffWithLangExports<T extends WebAssembly.Exports | WasmExports>(
+  candidate: T,
+): candidate is T & DiffWithLangWasmExports {
+  return hasFunctionExports(candidate, DIFF_WITH_LANG_EXPORT_NAMES);
 }
 
 function isWasmExports(
@@ -416,6 +452,11 @@ export class NishikiWasmBridge {
     return hasDiffExports(this.exports);
   }
 
+  /** Returns whether the loaded WASM binary includes syntax-token-aware diff exports. */
+  hasDiffWithLang(): boolean {
+    return hasDiffExports(this.exports) && hasDiffWithLangExports(this.exports);
+  }
+
   #requireHighlight(): HighlightWasmExports {
     if (!hasHighlightExports(this.exports)) {
       throw new Error("Loaded nishiki-sdk-wasm binary does not include highlight exports");
@@ -426,6 +467,15 @@ export class NishikiWasmBridge {
   #requireDiff(): DiffWasmExports {
     if (!hasDiffExports(this.exports)) {
       throw new Error("Loaded nishiki-sdk-wasm binary does not include diff exports");
+    }
+    return this.exports;
+  }
+
+  #requireDiffWithLang(): DiffWasmExports & DiffWithLangWasmExports {
+    if (!hasDiffExports(this.exports) || !hasDiffWithLangExports(this.exports)) {
+      throw new Error(
+        "Loaded nishiki-sdk-wasm binary does not include syntax-token-aware diff exports",
+      );
     }
     return this.exports;
   }
@@ -596,17 +646,7 @@ export class NishikiWasmBridge {
     return this.readOutputString(outLen);
   }
 
-  /** Computes a packed line diff and returns zero-copy `Uint32Array` views. */
-  diffLinesRaw(
-    oldText: string,
-    newText: string,
-    flags: number,
-    contextLines: number,
-  ): RawDiffResult {
-    const diff = this.#requireDiff();
-    const oldLen = this.writeInputA(oldText);
-    const newLen = this.writeInputB(newText);
-    const lineCount = diff.nk_diff_lines(oldLen, newLen, flags >>> 0, contextLines >>> 0) >>> 0;
+  #collectDiffResult(lineCount: number): RawDiffResult {
     const lines = this.diffLinesView(lineCount);
     let maxSpanEnd = 0;
     for (let i = 0; i < lineCount; i += 1) {
@@ -626,6 +666,45 @@ export class NishikiWasmBridge {
       moves: this.diffMovesView(),
       stats: this.diffStatsView(),
     };
+  }
+
+  /** Computes a packed line diff and returns zero-copy `Uint32Array` views. */
+  diffLinesRaw(
+    oldText: string,
+    newText: string,
+    flags: number,
+    contextLines: number,
+  ): RawDiffResult {
+    const diff = this.#requireDiff();
+    const oldLen = this.writeInputA(oldText);
+    const newLen = this.writeInputB(newText);
+    const lineCount = diff.nk_diff_lines(oldLen, newLen, flags >>> 0, contextLines >>> 0) >>> 0;
+    return this.#collectDiffResult(lineCount);
+  }
+
+  /**
+   * Computes a packed line diff with syntax-token-aware intraline highlights
+   * for `langId` and returns zero-copy `Uint32Array` views.
+   */
+  diffLinesWithLangRaw(
+    oldText: string,
+    newText: string,
+    langId: number,
+    flags: number,
+    contextLines: number,
+  ): RawDiffResult {
+    const diff = this.#requireDiffWithLang();
+    const oldLen = this.writeInputA(oldText);
+    const newLen = this.writeInputB(newText);
+    const lineCount =
+      diff.nk_diff_lines_with_lang(
+        oldLen,
+        newLen,
+        langId >>> 0,
+        flags >>> 0,
+        contextLines >>> 0,
+      ) >>> 0;
+    return this.#collectDiffResult(lineCount);
   }
 
   /** Computes a unified diff string between `oldText` and `newText`. */

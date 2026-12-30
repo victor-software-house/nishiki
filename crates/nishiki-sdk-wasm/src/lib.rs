@@ -21,6 +21,7 @@ pub use diff::{
     DIFF_FLAG_ALGORITHM_WU, DIFF_FLAG_DISABLE_SLIDER, DIFF_FLAG_ENABLE_MOVES,
     DIFF_FLAG_INTRALINE_CHAR, DIFF_FLAG_INTRALINE_MASK, DIFF_FLAG_INTRALINE_OFF,
     DIFF_FLAG_WHITESPACE_ALL, DIFF_FLAG_WHITESPACE_MASK, DIFF_FLAG_WHITESPACE_TRAILING,
+    DIFF_LINE_FLAG_NEW_MISSING_NEWLINE, DIFF_LINE_FLAG_OLD_MISSING_NEWLINE, DIFF_LINE_OP_MASK,
 };
 #[cfg(feature = "highlight")]
 pub use highlight::{
@@ -30,7 +31,7 @@ pub use highlight::{
 pub use state::SdkEngine;
 
 /// Current binary ABI version returned by [`abi::nk_abi_version`].
-pub const ABI_VERSION: u32 = 3;
+pub const ABI_VERSION: u32 = 4;
 
 /// Sentinel ID returned when a language, theme, or registration fails.
 pub const NOT_FOUND: u32 = u32::MAX;
@@ -43,8 +44,12 @@ pub const CUSTOM_ID_BASE: u32 = 0x8000_0000;
 pub const TOKEN_STRIDE: usize = 5;
 
 /// Number of `u32` words per diff line record:
-/// `[op, old_line, new_line, byte_start, byte_len, span_start_idx,
+/// `[op_and_flags, old_line, new_line, byte_start, byte_len, span_start_idx,
 /// span_count, old_byte_start, old_byte_len]`.
+///
+/// `op_and_flags` stores the [`EditOp`](nishiki::diff::EditOp) code in bits
+/// `0..2` (`DIFF_LINE_OP_MASK`), `DIFF_LINE_FLAG_OLD_MISSING_NEWLINE` in bit
+/// `2`, and `DIFF_LINE_FLAG_NEW_MISSING_NEWLINE` in bit `3`.
 pub const DIFF_LINE_STRIDE: usize = 9;
 
 /// Number of `u32` words per diff hunk record:

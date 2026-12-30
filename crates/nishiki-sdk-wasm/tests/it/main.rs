@@ -13,7 +13,8 @@ use nishiki_sdk_wasm::{CUSTOM_ID_BASE, NOT_FOUND, STYLE_FLAG_HAS_BG, TOKEN_STRID
 #[cfg(feature = "diff")]
 use nishiki_sdk_wasm::{
     DIFF_FLAG_ALGORITHM_MYERS, DIFF_FLAG_ALGORITHM_PATIENCE, DIFF_FLAG_ENABLE_MOVES,
-    DIFF_FLAG_WHITESPACE_TRAILING, DIFF_HUNK_STRIDE, DIFF_LINE_STRIDE, DIFF_MOVE_STRIDE,
+    DIFF_FLAG_WHITESPACE_TRAILING, DIFF_HUNK_STRIDE, DIFF_LINE_FLAG_NEW_MISSING_NEWLINE,
+    DIFF_LINE_FLAG_OLD_MISSING_NEWLINE, DIFF_LINE_OP_MASK, DIFF_LINE_STRIDE, DIFF_MOVE_STRIDE,
     DIFF_SPAN_STRIDE, abi,
 };
 #[cfg(any(feature = "highlight", feature = "diff"))]
@@ -529,4 +530,72 @@ fn highlight_html_escapes_custom_css_theme_colors() {
         html.contains("background-color:var(--shiki-background);color:var(--shiki-foreground)"),
         "expected CSS custom properties in HTML output: {html}"
     );
+}
+
+#[cfg(feature = "diff")]
+#[test]
+fn diff_lines_encodes_per_side_eof_missing_newline_flags() {
+    let mut engine = SdkEngine::new();
+    let count = engine.diff_lines("alpha", "alpha\n", 0, 3);
+    assert_eq!(
+        count, 2,
+        "unterminated vs terminated line emits Delete + Insert"
+    );
+    let del_word = engine.diff_lines_buf()[0];
+    let ins_word = engine.diff_lines_buf()[DIFF_LINE_STRIDE];
+    assert_eq!(del_word & DIFF_LINE_OP_MASK, 1, "first row is Delete");
+    assert_ne!(
+        del_word & DIFF_LINE_FLAG_OLD_MISSING_NEWLINE,
+        0,
+        "deleted row sets OLD_MISSING_NEWLINE"
+    );
+    assert_eq!(
+        del_word & DIFF_LINE_FLAG_NEW_MISSING_NEWLINE,
+        0,
+        "deleted row clears NEW_MISSING_NEWLINE"
+    );
+    assert_eq!(ins_word & DIFF_LINE_OP_MASK, 2, "second row is Insert");
+    assert_eq!(
+        ins_word & (DIFF_LINE_FLAG_OLD_MISSING_NEWLINE | DIFF_LINE_FLAG_NEW_MISSING_NEWLINE),
+        0,
+        "terminated inserted row has neither missing-newline flag"
+    );
+
+    let both_missing = engine.diff_lines("same", "same", 0, 3);
+    assert_eq!(both_missing, 1);
+    let eq_word = engine.diff_lines_buf()[0];
+    assert_eq!(eq_word & DIFF_LINE_OP_MASK, 0, "equal row op is 0");
+    assert_ne!(eq_word & DIFF_LINE_FLAG_OLD_MISSING_NEWLINE, 0);
+    assert_ne!(eq_word & DIFF_LINE_FLAG_NEW_MISSING_NEWLINE, 0);
+}
+
+#[cfg(all(feature = "highlight", feature = "diff"))]
+#[test]
+fn diff_lines_with_lang_snaps_intraline_spans_to_syntax_tokens() {
+    let mut engine = SdkEngine::new();
+    let rust_id = engine.lang_id("rust");
+    assert_ne!(rust_id, NOT_FOUND);
+
+    let old = "let foo_bar = compute(alpha);\n";
+    let new = "let foo_baz = compute(alpha);\n";
+    let count = engine.diff_lines_with_lang(old, new, rust_id, 0, 3);
+    assert_eq!(count, 2, "single changed line emits Delete + Insert");
+
+    let lines = engine.diff_lines_buf();
+    let spans = engine.diff_spans_buf();
+
+    let del_span_start = usize::try_from(lines[5]).unwrap_or(0) * DIFF_SPAN_STRIDE;
+    let del_span_count = usize::try_from(lines[6]).unwrap_or(0);
+    assert_eq!(del_span_count, 1, "expected one deleted token span");
+    let del_start = usize::try_from(spans[del_span_start]).unwrap_or(0);
+    let del_end = usize::try_from(spans[del_span_start + 1]).unwrap_or(0);
+    assert_eq!(&old[del_start..del_end], "foo_bar");
+
+    let ins_base = DIFF_LINE_STRIDE;
+    let ins_span_start = usize::try_from(lines[ins_base + 5]).unwrap_or(0) * DIFF_SPAN_STRIDE;
+    let ins_span_count = usize::try_from(lines[ins_base + 6]).unwrap_or(0);
+    assert_eq!(ins_span_count, 1, "expected one inserted token span");
+    let ins_start = usize::try_from(spans[ins_span_start]).unwrap_or(0);
+    let ins_end = usize::try_from(spans[ins_span_start + 1]).unwrap_or(0);
+    assert_eq!(&new[ins_start..ins_end], "foo_baz");
 }
