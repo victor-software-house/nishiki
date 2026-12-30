@@ -3,19 +3,30 @@
 use crate::{
     hunk::{ByteSpan, DiffLine, EditOp},
     intern::LineInterner,
-    myers::diff_myers,
+    myers::{MyersScratch, diff_myers_with_scratch},
     options::{IntralineMode, WhitespaceMode},
 };
 
 const INTRALINE_MAX_EDIT_DISTANCE: usize = 512;
 
+#[derive(Default)]
+struct IntralineScratch {
+    old_tokens: Vec<ByteSpan>,
+    new_tokens: Vec<ByteSpan>,
+    old_ids: Vec<u32>,
+    new_ids: Vec<u32>,
+    ops: Vec<EditOp>,
+    myers: MyersScratch,
+}
+
 /// Computes exact changed byte spans for a paired deleted and inserted line.
 #[must_use]
-pub(crate) fn compute_intraline_spans(
+fn compute_intraline_spans(
     old_line: &str,
     new_line: &str,
     mode: IntralineMode,
     max_line_bytes: usize,
+    scratch: &mut IntralineScratch,
 ) -> (Vec<ByteSpan>, Vec<ByteSpan>) {
     if mode == IntralineMode::Off
         || old_line.len() > max_line_bytes
@@ -24,44 +35,108 @@ pub(crate) fn compute_intraline_spans(
         return (Vec::new(), Vec::new());
     }
 
-    let old_tokens = tokenize(old_line, mode);
-    let new_tokens = tokenize(new_line, mode);
+    scratch.old_tokens.clear();
+    scratch.new_tokens.clear();
+    tokenize_into(old_line, mode, &mut scratch.old_tokens);
+    tokenize_into(new_line, mode, &mut scratch.new_tokens);
 
-    let mut interner = LineInterner::with_capacity(
-        WhitespaceMode::Exact,
-        old_tokens.len().saturating_add(new_tokens.len()),
+    let (old_mid, new_mid) =
+        trim_common_tokens(old_line, new_line, &scratch.old_tokens, &scratch.new_tokens);
+
+    match (old_mid.is_empty(), new_mid.is_empty()) {
+        (true, true) => return (Vec::new(), Vec::new()),
+        (true, false) => return (Vec::new(), coalesce_all(new_mid)),
+        (false, true) => return (coalesce_all(old_mid), Vec::new()),
+        (false, false) => {}
+    }
+
+    let mut interner =
+        LineInterner::with_capacity(WhitespaceMode::Exact, old_mid.len().max(new_mid.len()));
+    scratch.old_ids.clear();
+    for span in old_mid {
+        scratch
+            .old_ids
+            .push(interner.intern(old_line.get(span.start..span.end).unwrap_or_default()));
+    }
+    scratch.new_ids.clear();
+    for span in new_mid {
+        scratch
+            .new_ids
+            .push(interner.intern(new_line.get(span.start..span.end).unwrap_or_default()));
+    }
+
+    scratch.ops.clear();
+    diff_myers_with_scratch(
+        &scratch.old_ids,
+        &scratch.new_ids,
+        INTRALINE_MAX_EDIT_DISTANCE,
+        &mut scratch.myers,
+        &mut scratch.ops,
     );
-    let old_ids: Vec<u32> = old_tokens
-        .iter()
-        .map(|span| interner.intern(old_line.get(span.start..span.end).unwrap_or_default()))
-        .collect();
-    let new_ids: Vec<u32> = new_tokens
-        .iter()
-        .map(|span| interner.intern(new_line.get(span.start..span.end).unwrap_or_default()))
-        .collect();
 
-    let mut ops = Vec::with_capacity(old_ids.len().saturating_add(new_ids.len()));
-    diff_myers(&old_ids, &new_ids, INTRALINE_MAX_EDIT_DISTANCE, &mut ops);
+    collect_changed_spans(&scratch.ops, old_mid, new_mid)
+}
 
+fn trim_common_tokens<'a>(
+    old_line: &str,
+    new_line: &str,
+    old_tokens: &'a [ByteSpan],
+    new_tokens: &'a [ByteSpan],
+) -> (&'a [ByteSpan], &'a [ByteSpan]) {
+    let prefix = old_tokens
+        .iter()
+        .zip(new_tokens.iter())
+        .take_while(|(a, b)| old_line.get(a.start..a.end) == new_line.get(b.start..b.end))
+        .count();
+    let old_rem = old_tokens.get(prefix..).unwrap_or_default();
+    let new_rem = new_tokens.get(prefix..).unwrap_or_default();
+    let suffix = old_rem
+        .iter()
+        .rev()
+        .zip(new_rem.iter().rev())
+        .take_while(|(a, b)| old_line.get(a.start..a.end) == new_line.get(b.start..b.end))
+        .count();
+    let old_mid = old_rem
+        .get(..old_rem.len().saturating_sub(suffix))
+        .unwrap_or_default();
+    let new_mid = new_rem
+        .get(..new_rem.len().saturating_sub(suffix))
+        .unwrap_or_default();
+    (old_mid, new_mid)
+}
+
+fn coalesce_all(tokens: &[ByteSpan]) -> Vec<ByteSpan> {
+    let mut spans = Vec::new();
+    for &span in tokens {
+        push_coalesced(&mut spans, span);
+    }
+    spans
+}
+
+fn collect_changed_spans(
+    ops: &[EditOp],
+    old_mid: &[ByteSpan],
+    new_mid: &[ByteSpan],
+) -> (Vec<ByteSpan>, Vec<ByteSpan>) {
     let mut old_spans = Vec::new();
     let mut new_spans = Vec::new();
     let mut old_pos = 0;
     let mut new_pos = 0;
 
-    for op in ops {
+    for &op in ops {
         match op {
             EditOp::Equal => {
                 old_pos += 1;
                 new_pos += 1;
             }
             EditOp::Delete => {
-                if let Some(&span) = old_tokens.get(old_pos) {
+                if let Some(&span) = old_mid.get(old_pos) {
                     push_coalesced(&mut old_spans, span);
                 }
                 old_pos += 1;
             }
             EditOp::Insert => {
-                if let Some(&span) = new_tokens.get(new_pos) {
+                if let Some(&span) = new_mid.get(new_pos) {
                     push_coalesced(&mut new_spans, span);
                 }
                 new_pos += 1;
@@ -72,8 +147,10 @@ pub(crate) fn compute_intraline_spans(
     (old_spans, new_spans)
 }
 
-/// Populates `highlights` on paired delete/insert runs in `lines`.
+/// Populates `highlights` on paired delete/insert runs in `lines`, scanning
+/// the compact `edits` slice to skip unchanged lines quickly.
 pub(crate) fn apply_intraline_highlights(
+    edits: &[EditOp],
     lines: &mut [DiffLine],
     mode: IntralineMode,
     max_line_bytes: usize,
@@ -82,15 +159,17 @@ pub(crate) fn apply_intraline_highlights(
         return;
     }
 
+    let mut scratch = IntralineScratch::default();
     let mut idx = 0;
-    while idx < lines.len() {
+    let len = edits.len().min(lines.len());
+    while idx < len {
         let del_start = idx;
-        while lines.get(idx).is_some_and(|l| l.op == EditOp::Delete) {
+        while idx < len && edits.get(idx) == Some(&EditOp::Delete) {
             idx += 1;
         }
         let del_end = idx;
         let ins_start = idx;
-        while lines.get(idx).is_some_and(|l| l.op == EditOp::Insert) {
+        while idx < len && edits.get(idx) == Some(&EditOp::Insert) {
             idx += 1;
         }
         let ins_end = idx;
@@ -109,7 +188,7 @@ pub(crate) fn apply_intraline_highlights(
                 continue;
             };
             let (old_spans, new_spans) =
-                compute_intraline_spans(old_text, new_text, mode, max_line_bytes);
+                compute_intraline_spans(old_text, new_text, mode, max_line_bytes, &mut scratch);
             if let Some(del_line) = lines.get_mut(del_idx) {
                 del_line.highlights = old_spans;
             }
@@ -142,19 +221,20 @@ fn classify_char(ch: char) -> TokenClass {
     }
 }
 
-fn tokenize(line: &str, mode: IntralineMode) -> Vec<ByteSpan> {
+fn tokenize_into(line: &str, mode: IntralineMode, spans: &mut Vec<ByteSpan>) {
     match mode {
-        IntralineMode::Off => Vec::new(),
-        IntralineMode::Char => line
-            .char_indices()
-            .map(|(start, ch)| ByteSpan::new(start, start.saturating_add(ch.len_utf8())))
-            .collect(),
-        IntralineMode::Word => tokenize_words(line),
+        IntralineMode::Off => {}
+        IntralineMode::Char => {
+            spans.extend(
+                line.char_indices()
+                    .map(|(start, ch)| ByteSpan::new(start, start.saturating_add(ch.len_utf8()))),
+            );
+        }
+        IntralineMode::Word => tokenize_words_into(line, spans),
     }
 }
 
-fn tokenize_words(line: &str) -> Vec<ByteSpan> {
-    let mut spans = Vec::new();
+fn tokenize_words_into(line: &str, spans: &mut Vec<ByteSpan>) {
     let mut current: Option<(usize, usize, TokenClass)> = None;
 
     for (start, ch) in line.char_indices() {
@@ -177,8 +257,6 @@ fn tokenize_words(line: &str) -> Vec<ByteSpan> {
     if let Some((run_start, run_end, _)) = current {
         spans.push(ByteSpan::new(run_start, run_end));
     }
-
-    spans
 }
 
 #[inline]

@@ -4,8 +4,7 @@ use memchr::memchr_iter;
 
 use crate::options::WhitespaceMode;
 
-const FNV_OFFSET_BASIS: u64 = 0xcbf2_9ce4_8422_2325;
-const FNV_PRIME: u64 = 0x0100_0000_01b3;
+const FX_SEED: u64 = 0x517c_c1b7_2722_0a95;
 const EMPTY_SLOT: u32 = u32::MAX;
 
 /// Whether a line ended with a trailing `\n` in its source text.
@@ -40,7 +39,8 @@ pub(crate) fn split_lines(text: &str) -> Vec<&str> {
         return Vec::new();
     }
     let bytes = text.as_bytes();
-    let mut lines = Vec::new();
+    let est_lines = (bytes.len() / 32).max(16);
+    let mut lines = Vec::with_capacity(est_lines);
     let mut start = 0;
 
     for nl in memchr_iter(b'\n', bytes) {
@@ -57,31 +57,6 @@ pub(crate) fn split_lines(text: &str) -> Vec<&str> {
     }
 
     lines
-}
-
-/// Computes FNV-1a 64-bit hash of `line` under `mode` and `trailing`.
-#[inline]
-#[must_use]
-pub(crate) fn hash_line(line: &str, mode: WhitespaceMode, trailing: TrailingNewline) -> u64 {
-    let base = match mode {
-        WhitespaceMode::Exact => fnv1a_bytes(line.as_bytes()),
-        WhitespaceMode::IgnoreTrailing => fnv1a_bytes(trim_trailing_ws(line.as_bytes())),
-        WhitespaceMode::IgnoreAll => {
-            let mut hash = FNV_OFFSET_BASIS;
-            for &byte in line.as_bytes() {
-                if !is_horizontal_ws(byte) {
-                    hash ^= u64::from(byte);
-                    hash = hash.wrapping_mul(FNV_PRIME);
-                }
-            }
-            hash
-        }
-    };
-    let tag: u64 = match trailing {
-        TrailingNewline::Present => 0,
-        TrailingNewline::Missing => 1,
-    };
-    (base ^ tag).wrapping_mul(FNV_PRIME)
 }
 
 /// Checks whether two lines are equal under `mode`.
@@ -101,14 +76,61 @@ pub(crate) fn lines_equal(lhs: &str, rhs: &str, mode: WhitespaceMode) -> bool {
     }
 }
 
+/// Fast 64-bit non-cryptographic hash of `bytes`, reading eight bytes at a
+/// time.
 #[inline]
-fn fnv1a_bytes(bytes: &[u8]) -> u64 {
-    let mut hash = FNV_OFFSET_BASIS;
-    for &byte in bytes {
-        hash ^= u64::from(byte);
-        hash = hash.wrapping_mul(FNV_PRIME);
+fn fxhash_bytes(bytes: &[u8]) -> u64 {
+    let mut hash: u64 = 0;
+    let (chunks, mut rem) = bytes.as_chunks::<8>();
+    for &chunk in chunks {
+        let word = u64::from_ne_bytes(chunk);
+        hash = (hash.rotate_left(5) ^ word).wrapping_mul(FX_SEED);
     }
-    hash
+    if let Some((head, tail)) = rem.split_at_checked(4) {
+        let word = match head {
+            &[b0, b1, b2, b3] => u64::from(u32::from_ne_bytes([b0, b1, b2, b3])),
+            _ => 0,
+        };
+        hash = (hash.rotate_left(5) ^ word).wrapping_mul(FX_SEED);
+        rem = tail;
+    }
+    if let Some((head, tail)) = rem.split_at_checked(2) {
+        let word = match head {
+            &[b0, b1] => u64::from(u16::from_ne_bytes([b0, b1])),
+            _ => 0,
+        };
+        hash = (hash.rotate_left(5) ^ word).wrapping_mul(FX_SEED);
+        rem = tail;
+    }
+    if let Some(&byte) = rem.first() {
+        hash = (hash.rotate_left(5) ^ u64::from(byte)).wrapping_mul(FX_SEED);
+    }
+    finalize_fxhash(hash)
+}
+
+#[inline]
+const fn finalize_fxhash(hash: u64) -> u64 {
+    // Fold, multiply, and fold again so differences confined to the top bits
+    // of the last word reach the low bits used for table masking.
+    let mixed = (hash ^ (hash >> 32)).wrapping_mul(FX_SEED);
+    mixed ^ (mixed >> 32)
+}
+
+#[inline]
+fn hash_line_normalized(line: &str, mode: WhitespaceMode) -> u64 {
+    match mode {
+        WhitespaceMode::Exact => fxhash_bytes(line.as_bytes()),
+        WhitespaceMode::IgnoreTrailing => fxhash_bytes(trim_trailing_ws(line.as_bytes())),
+        WhitespaceMode::IgnoreAll => {
+            let mut hash: u64 = 0;
+            for &byte in line.as_bytes() {
+                if !is_horizontal_ws(byte) {
+                    hash = (hash.rotate_left(5) ^ u64::from(byte)).wrapping_mul(FX_SEED);
+                }
+            }
+            finalize_fxhash(hash)
+        }
+    }
 }
 
 #[inline]
@@ -129,18 +151,26 @@ fn trim_trailing_ws(mut bytes: &[u8]) -> &[u8] {
 }
 
 #[derive(Clone, Copy, Debug)]
-struct InternedEntry<'a> {
-    hash: u64,
-    text: &'a str,
-    trailing: TrailingNewline,
+struct Slot {
+    hash_hi: u32,
+    id: u32,
+}
+
+impl Slot {
+    const EMPTY: Self = Self {
+        hash_hi: 0,
+        id: EMPTY_SLOT,
+    };
 }
 
 /// Open-addressed line interner mapping normalized lines to dense `u32` IDs.
 #[derive(Debug)]
 pub(crate) struct LineInterner<'a> {
     mode: WhitespaceMode,
-    entries: Vec<InternedEntry<'a>>,
-    slots: Vec<u32>,
+    entries: Vec<&'a str>,
+    slots: Vec<Slot>,
+    /// Tracks a single missing-EOF line in `Exact` mode (at most one per side).
+    missing_eof: Option<(&'a str, u32)>,
 }
 
 impl<'a> LineInterner<'a> {
@@ -155,57 +185,129 @@ impl<'a> LineInterner<'a> {
         Self {
             mode,
             entries: Vec::with_capacity(expected_unique),
-            slots: vec![EMPTY_SLOT; cap],
+            slots: vec![Slot::EMPTY; cap],
+            missing_eof: None,
         }
     }
 
+    /// Number of distinct token IDs allocated so far (`0..num_tokens()`).
+    #[inline]
+    #[must_use]
+    pub(crate) const fn num_tokens(&self) -> usize {
+        self.entries.len()
+    }
+
     /// Interns `line` assuming a trailing newline is present.
+    #[inline]
     pub(crate) fn intern(&mut self, line: &'a str) -> u32 {
-        self.intern_with_eof(line, TrailingNewline::Present)
+        if self.mode == WhitespaceMode::Exact {
+            self.intern_exact(line)
+        } else {
+            self.intern_normalized(line)
+        }
     }
 
     /// Interns `line` with its [`TrailingNewline`] state and returns its
     /// compact `u32` ID.
+    #[inline]
     pub(crate) fn intern_with_eof(&mut self, line: &'a str, trailing: TrailingNewline) -> u32 {
+        if self.mode == WhitespaceMode::Exact {
+            if trailing == TrailingNewline::Missing {
+                return self.intern_missing_eof(line);
+            }
+            self.intern_exact(line)
+        } else {
+            self.intern_normalized(line)
+        }
+    }
+
+    fn intern_missing_eof(&mut self, line: &'a str) -> u32 {
+        if let Some((prev, id)) = self.missing_eof
+            && prev == line
+        {
+            return id;
+        }
+        let new_id = u32::try_from(self.entries.len()).unwrap_or(u32::MAX - 1);
+        self.entries.push(line);
+        if self.missing_eof.is_none() {
+            self.missing_eof = Some((line, new_id));
+        }
+        new_id
+    }
+
+    #[inline]
+    fn intern_exact(&mut self, line: &'a str) -> u32 {
         if self.entries.len().saturating_mul(2) >= self.slots.len() {
             self.grow();
         }
-        let trailing = if self.mode == WhitespaceMode::Exact {
-            trailing
-        } else {
-            TrailingNewline::Present
-        };
-        let hash = hash_line(line, self.mode, trailing);
+        let hash = fxhash_bytes(line.as_bytes());
+        let hash_hi = hash_tag(hash);
         let mask = self.slots.len().saturating_sub(1);
         let mut slot_idx = hash_to_slot(hash, mask);
 
         loop {
             match self.slots.get(slot_idx).copied() {
                 None => return 0,
-                Some(EMPTY_SLOT) => {
+                Some(slot) if slot.id == EMPTY_SLOT => {
                     let new_id = u32::try_from(self.entries.len()).unwrap_or(u32::MAX - 1);
-                    self.entries.push(InternedEntry {
-                        hash,
-                        text: line,
-                        trailing,
-                    });
-                    if let Some(slot) = self.slots.get_mut(slot_idx) {
-                        *slot = new_id;
+                    self.entries.push(line);
+                    if let Some(dst) = self.slots.get_mut(slot_idx) {
+                        *dst = Slot {
+                            hash_hi,
+                            id: new_id,
+                        };
                     }
                     return new_id;
                 }
-                Some(existing) => {
-                    let matched = usize::try_from(existing)
-                        .ok()
-                        .and_then(|idx| self.entries.get(idx))
-                        .is_some_and(|entry| {
-                            entry.hash == hash
-                                && entry.trailing == trailing
-                                && lines_equal(entry.text, line, self.mode)
-                        });
-                    if matched {
-                        return existing;
+                Some(slot)
+                    if slot.hash_hi == hash_hi
+                        && usize::try_from(slot.id)
+                            .ok()
+                            .and_then(|idx| self.entries.get(idx))
+                            .is_some_and(|&existing| existing == line) =>
+                {
+                    return slot.id;
+                }
+                Some(_) => {
+                    slot_idx = (slot_idx + 1) & mask;
+                }
+            }
+        }
+    }
+
+    fn intern_normalized(&mut self, line: &'a str) -> u32 {
+        if self.entries.len().saturating_mul(2) >= self.slots.len() {
+            self.grow();
+        }
+        let hash = hash_line_normalized(line, self.mode);
+        let hash_hi = hash_tag(hash);
+        let mask = self.slots.len().saturating_sub(1);
+        let mut slot_idx = hash_to_slot(hash, mask);
+
+        loop {
+            match self.slots.get(slot_idx).copied() {
+                None => return 0,
+                Some(slot) if slot.id == EMPTY_SLOT => {
+                    let new_id = u32::try_from(self.entries.len()).unwrap_or(u32::MAX - 1);
+                    self.entries.push(line);
+                    if let Some(dst) = self.slots.get_mut(slot_idx) {
+                        *dst = Slot {
+                            hash_hi,
+                            id: new_id,
+                        };
                     }
+                    return new_id;
+                }
+                Some(slot)
+                    if slot.hash_hi == hash_hi
+                        && usize::try_from(slot.id)
+                            .ok()
+                            .and_then(|idx| self.entries.get(idx))
+                            .is_some_and(|&existing| lines_equal(existing, line, self.mode)) =>
+                {
+                    return slot.id;
+                }
+                Some(_) => {
                     slot_idx = (slot_idx + 1) & mask;
                 }
             }
@@ -221,10 +323,19 @@ impl<'a> LineInterner<'a> {
         last_trailing: TrailingNewline,
     ) -> Vec<u32> {
         let mut ids = Vec::with_capacity(lines.len());
-        let last_idx = lines.len().saturating_sub(1);
-        for (idx, &line) in lines.iter().enumerate() {
-            let trailing = if idx == last_idx { last_trailing } else { TrailingNewline::Present };
-            ids.push(self.intern_with_eof(line, trailing));
+        let Some((&last, init)) = lines.split_last() else {
+            return ids;
+        };
+
+        if self.mode == WhitespaceMode::Exact {
+            for &line in init {
+                ids.push(self.intern_exact(line));
+            }
+            ids.push(self.intern_with_eof(last, last_trailing));
+        } else {
+            for &line in lines {
+                ids.push(self.intern_normalized(line));
+            }
         }
         ids
     }
@@ -232,20 +343,31 @@ impl<'a> LineInterner<'a> {
     fn grow(&mut self) {
         let new_cap = self.slots.len().saturating_mul(2).max(64);
         let mask = new_cap.saturating_sub(1);
-        let mut new_slots = vec![EMPTY_SLOT; new_cap];
+        let mut new_slots = vec![Slot::EMPTY; new_cap];
+        let missing_id = self.missing_eof.map(|(_, id)| id);
 
-        for (idx, entry) in self.entries.iter().enumerate() {
+        for (idx, &text) in self.entries.iter().enumerate() {
             let id = u32::try_from(idx).unwrap_or(u32::MAX - 1);
-            let mut slot_idx = hash_to_slot(entry.hash, mask);
-            while new_slots.get(slot_idx).is_some_and(|&v| v != EMPTY_SLOT) {
+            if Some(id) == missing_id {
+                continue;
+            }
+            let hash = hash_line_normalized(text, self.mode);
+            let hash_hi = hash_tag(hash);
+            let mut slot_idx = hash_to_slot(hash, mask);
+            while new_slots.get(slot_idx).is_some_and(|s| s.id != EMPTY_SLOT) {
                 slot_idx = (slot_idx + 1) & mask;
             }
-            if let Some(slot) = new_slots.get_mut(slot_idx) {
-                *slot = id;
+            if let Some(dst) = new_slots.get_mut(slot_idx) {
+                *dst = Slot { hash_hi, id };
             }
         }
         self.slots = new_slots;
     }
+}
+
+#[inline]
+fn hash_tag(hash: u64) -> u32 {
+    u32::try_from(hash >> 32).unwrap_or(0)
 }
 
 #[inline]

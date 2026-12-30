@@ -7,7 +7,7 @@ use indoc::indoc;
 use insta::assert_snapshot;
 use nishiki_diff::{
     ByteSpan, DiffAlgorithm, DiffOptions, EditOp, HunkSlider, IntralineMode, MoveDetection,
-    WhitespaceMode, diff_hunks, diff_lines,
+    WhitespaceMode, diff_hunk_ranges, diff_hunks, diff_lines,
 };
 use rstest::rstest;
 
@@ -152,6 +152,20 @@ fn round_trip_reconstruction_invariant(
         result.stats.unchanged, expected_eq,
         "unchanged stat mismatch"
     );
+
+    let expected_ranges: Vec<(usize, usize, usize, usize)> = result
+        .hunks
+        .iter()
+        .map(|h| (h.old_start, h.old_count, h.new_start, h.new_count))
+        .collect();
+    let actual_ranges: Vec<(usize, usize, usize, usize)> = diff_hunk_ranges(old, new, &options)
+        .into_iter()
+        .map(|r| (r.old_start, r.old_count, r.new_start, r.new_count))
+        .collect();
+    assert_eq!(
+        actual_ranges, expected_ranges,
+        "diff_hunk_ranges mismatch for {algorithm:?}"
+    );
 }
 
 #[test]
@@ -224,12 +238,12 @@ fn intraline_word_and_char_highlights() {
     let del_slices: Vec<&str> = del_line
         .highlights
         .iter()
-        .map(|s| &del_line.text[s.start..s.end])
+        .map(|s| del_line.text.get(s.start..s.end).unwrap_or_default())
         .collect();
     let ins_slices: Vec<&str> = ins_line
         .highlights
         .iter()
-        .map(|s| &ins_line.text[s.start..s.end])
+        .map(|s| ins_line.text.get(s.start..s.end).unwrap_or_default())
         .collect();
 
     assert_eq!(

@@ -34,11 +34,12 @@ mod moves;
 mod myers;
 mod options;
 mod patch;
+mod patience;
 mod slider;
 
 pub use hunk::{
-    ByteSpan, DiffLine, DiffResult, DiffStats, EditOp, Hunk, MovedBlock, SplitRow, build_hunks,
-    build_split_rows, to_unified_string,
+    ByteSpan, DiffLine, DiffResult, DiffStats, EditOp, Hunk, HunkRange, MovedBlock, SplitRow,
+    build_hunks, build_split_rows, to_unified_string,
 };
 pub use options::{
     DiffAlgorithm, DiffOptions, DiffOptionsBuilder, HunkSlider, IntralineMode, MoveDetection,
@@ -47,11 +48,13 @@ pub use options::{
 pub use patch::{FilePatch, ParsePatchError, PatchHeader, parse_unified_diff};
 
 use crate::{
-    histogram::{diff_histogram, diff_patience},
+    histogram::diff_histogram,
+    hunk::{build_hunk_ranges_from_edits, build_hunks_from_edits},
     intern::{LineInterner, TrailingNewline, split_lines},
     intraline::apply_intraline_highlights,
-    moves::detect_moved_blocks,
-    myers::diff_myers,
+    moves::{SideLines, detect_moved_blocks},
+    myers::{diff_myers, push_repeated},
+    patience::diff_patience,
     slider::slide_edits,
 };
 
@@ -63,40 +66,77 @@ pub fn diff_lines(old: &str, new: &str, options: &DiffOptions) -> DiffResult {
     let old_eof = TrailingNewline::from_text(old);
     let new_eof = TrailingNewline::from_text(new);
 
-    let mut interner = LineInterner::with_capacity(
-        options.whitespace,
-        old_lines.len().saturating_add(new_lines.len()),
+    let (prefix, suffix) = if matches!(options.move_detection, MoveDetection::Off) {
+        common_line_affixes(&old_lines, &new_lines, old_eof, new_eof, options.whitespace)
+    } else {
+        (0, 0)
+    };
+
+    let old_mid_end = old_lines.len().saturating_sub(suffix);
+    let new_mid_end = new_lines.len().saturating_sub(suffix);
+    let old_mid = old_lines.get(prefix..old_mid_end).unwrap_or_default();
+    let new_mid = new_lines.get(prefix..new_mid_end).unwrap_or_default();
+
+    let mut edits = Vec::with_capacity(old_lines.len().saturating_add(new_mid.len()));
+    push_repeated(&mut edits, EditOp::Equal, prefix);
+
+    let (old_ids, new_ids) = compute_middle_edits(
+        old_mid, new_mid, suffix, old_eof, new_eof, options, &mut edits,
     );
-    let old_ids = interner.intern_all(&old_lines, old_eof);
-    let new_ids = interner.intern_all(&new_lines, new_eof);
 
-    let mut edits = Vec::with_capacity(old_ids.len().saturating_add(new_ids.len()));
-    match options.algorithm {
-        DiffAlgorithm::Histogram => {
-            diff_histogram(&old_ids, &new_ids, options.max_edit_distance, &mut edits);
-        }
-        DiffAlgorithm::Patience => {
-            diff_patience(&old_ids, &new_ids, options.max_edit_distance, &mut edits);
-        }
-        DiffAlgorithm::Myers => {
-            diff_myers(&old_ids, &new_ids, options.max_edit_distance, &mut edits);
-        }
-    }
+    push_repeated(&mut edits, EditOp::Equal, suffix);
 
-    normalize_edit_runs(&mut edits);
-    if options.slider == HunkSlider::Enabled {
-        slide_edits(&mut edits, &old_ids, &new_ids, &old_lines, &new_lines);
+    let has_changes = !old_mid.is_empty() || !new_mid.is_empty();
+    if has_changes {
         normalize_edit_runs(&mut edits);
+        if options.slider == HunkSlider::Enabled
+            && slide_edits(
+                &mut edits,
+                &old_lines,
+                &new_lines,
+                old_eof,
+                new_eof,
+                options.whitespace,
+            )
+        {
+            normalize_edit_runs(&mut edits);
+        }
     }
 
-    let moves = detect_moved_blocks(&edits, &old_ids, &new_ids, options.move_detection);
-    let (mut lines, stats) = materialize_lines(&edits, &old_lines, &new_lines, old_eof, new_eof);
-    apply_intraline_highlights(
-        &mut lines,
-        options.intraline,
-        options.max_intraline_line_bytes,
+    let moves = detect_moved_blocks(
+        &edits,
+        SideLines {
+            lines: &old_lines,
+            ids: &old_ids,
+        },
+        SideLines {
+            lines: &new_lines,
+            ids: &new_ids,
+        },
+        prefix,
+        options.move_detection,
     );
-    let hunks = build_hunks(&lines, options.context_lines);
+    let (mut lines, stats) = materialize_lines(
+        &edits,
+        &old_lines,
+        &new_lines,
+        old_eof,
+        new_eof,
+        options.whitespace,
+    );
+    if has_changes {
+        apply_intraline_highlights(
+            &edits,
+            &mut lines,
+            options.intraline,
+            options.max_intraline_line_bytes,
+        );
+    }
+    let hunks = if has_changes {
+        build_hunks_from_edits(&edits, &lines, options.context_lines)
+    } else {
+        Vec::new()
+    };
 
     DiffResult {
         lines,
@@ -112,6 +152,160 @@ pub fn diff_lines(old: &str, new: &str, options: &DiffOptions) -> DiffResult {
 #[must_use]
 pub fn diff_hunks(old: &str, new: &str, options: &DiffOptions) -> Vec<Hunk> {
     diff_lines(old, new, options).hunks
+}
+
+/// Computes grouped [`HunkRange`]s between `old` and `new` without allocating
+/// owned [`DiffLine`] strings.
+#[must_use]
+pub fn diff_hunk_ranges(old: &str, new: &str, options: &DiffOptions) -> Vec<HunkRange> {
+    let old_lines = split_lines(old);
+    let new_lines = split_lines(new);
+    let old_eof = TrailingNewline::from_text(old);
+    let new_eof = TrailingNewline::from_text(new);
+
+    let (prefix, suffix) =
+        common_line_affixes(&old_lines, &new_lines, old_eof, new_eof, options.whitespace);
+
+    let old_mid_end = old_lines.len().saturating_sub(suffix);
+    let new_mid_end = new_lines.len().saturating_sub(suffix);
+    let old_mid = old_lines.get(prefix..old_mid_end).unwrap_or_default();
+    let new_mid = new_lines.get(prefix..new_mid_end).unwrap_or_default();
+
+    if old_mid.is_empty() && new_mid.is_empty() {
+        return Vec::new();
+    }
+
+    let mut edits = Vec::with_capacity(old_lines.len().saturating_add(new_mid.len()));
+    push_repeated(&mut edits, EditOp::Equal, prefix);
+    let _ = compute_middle_edits(
+        old_mid, new_mid, suffix, old_eof, new_eof, options, &mut edits,
+    );
+    push_repeated(&mut edits, EditOp::Equal, suffix);
+
+    normalize_edit_runs(&mut edits);
+    if options.slider == HunkSlider::Enabled
+        && slide_edits(
+            &mut edits,
+            &old_lines,
+            &new_lines,
+            old_eof,
+            new_eof,
+            options.whitespace,
+        )
+    {
+        normalize_edit_runs(&mut edits);
+    }
+
+    build_hunk_ranges_from_edits(&edits, options.context_lines)
+}
+
+fn compute_middle_edits(
+    old_mid: &[&str],
+    new_mid: &[&str],
+    suffix: usize,
+    old_eof: TrailingNewline,
+    new_eof: TrailingNewline,
+    options: &DiffOptions,
+    edits: &mut Vec<EditOp>,
+) -> (Vec<u32>, Vec<u32>) {
+    match (old_mid.is_empty(), new_mid.is_empty()) {
+        (true, true) => return (Vec::new(), Vec::new()),
+        (true, false) => {
+            push_repeated(edits, EditOp::Insert, new_mid.len());
+            return (Vec::new(), Vec::new());
+        }
+        (false, true) => {
+            push_repeated(edits, EditOp::Delete, old_mid.len());
+            return (Vec::new(), Vec::new());
+        }
+        (false, false) => {}
+    }
+
+    let old_mid_eof = if suffix == 0 { old_eof } else { TrailingNewline::Present };
+    let new_mid_eof = if suffix == 0 { new_eof } else { TrailingNewline::Present };
+    let expected_unique = old_mid.len().max(new_mid.len());
+    let mut interner = LineInterner::with_capacity(options.whitespace, expected_unique);
+    let old_ids = interner.intern_all(old_mid, old_mid_eof);
+    let new_ids = interner.intern_all(new_mid, new_mid_eof);
+    let num_tokens = interner.num_tokens();
+
+    match options.algorithm {
+        DiffAlgorithm::Histogram => {
+            diff_histogram(
+                &old_ids,
+                &new_ids,
+                num_tokens,
+                options.max_edit_distance,
+                edits,
+            );
+        }
+        DiffAlgorithm::Patience => {
+            diff_patience(
+                &old_ids,
+                &new_ids,
+                num_tokens,
+                options.max_edit_distance,
+                edits,
+            );
+        }
+        DiffAlgorithm::Myers => {
+            diff_myers(
+                &old_ids,
+                &new_ids,
+                num_tokens,
+                options.max_edit_distance,
+                edits,
+            );
+        }
+    }
+    (old_ids, new_ids)
+}
+
+/// Counts byte-identical leading and trailing lines before interning,
+/// respecting EOF trailing-newline semantics in `Exact` mode.
+fn common_line_affixes(
+    old_lines: &[&str],
+    new_lines: &[&str],
+    old_eof: TrailingNewline,
+    new_eof: TrailingNewline,
+    whitespace: WhitespaceMode,
+) -> (usize, usize) {
+    let min_len = old_lines.len().min(new_lines.len());
+    let exact = whitespace == WhitespaceMode::Exact;
+
+    // In Exact mode, a missing-EOF last line cannot match a line with a
+    // trailing newline.
+    let max_prefix = if exact
+        && (!old_eof.is_present() || !new_eof.is_present())
+        && (old_eof != new_eof || old_lines.len() != new_lines.len())
+    {
+        min_len.saturating_sub(1)
+    } else {
+        min_len
+    };
+
+    let prefix = old_lines
+        .get(..max_prefix)
+        .unwrap_or_default()
+        .iter()
+        .zip(new_lines.get(..max_prefix).unwrap_or_default().iter())
+        .take_while(|(a, b)| a == b)
+        .count();
+
+    if exact && old_eof != new_eof {
+        return (prefix, 0);
+    }
+
+    let old_rem = old_lines.get(prefix..).unwrap_or_default();
+    let new_rem = new_lines.get(prefix..).unwrap_or_default();
+    let suffix = old_rem
+        .iter()
+        .rev()
+        .zip(new_rem.iter().rev())
+        .take_while(|(a, b)| a == b)
+        .count();
+
+    (prefix, suffix)
 }
 
 /// Orders every contiguous non-`Equal` edit run with all `Delete`s before
@@ -155,11 +349,15 @@ fn materialize_lines(
     new_lines: &[&str],
     old_eof: TrailingNewline,
     new_eof: TrailingNewline,
+    whitespace: WhitespaceMode,
 ) -> (Vec<DiffLine>, DiffStats) {
+    let is_exact = whitespace == WhitespaceMode::Exact;
     let mut lines = Vec::with_capacity(edits.len());
     let mut stats = DiffStats::default();
     let mut old_idx = 0;
     let mut new_idx = 0;
+    let old_missing_eof = !old_eof.is_present();
+    let new_missing_eof = !new_eof.is_present();
 
     for &op in edits {
         match op {
@@ -169,17 +367,21 @@ fn materialize_lines(
                     .or_else(|| old_lines.get(old_idx))
                     .copied()
                     .unwrap_or_default();
-                let old_text = old_lines
-                    .get(old_idx)
-                    .copied()
-                    .filter(|old| *old != text)
-                    .map(str::to_owned);
+                let old_text = if is_exact {
+                    None
+                } else {
+                    old_lines
+                        .get(old_idx)
+                        .copied()
+                        .filter(|old| *old != text)
+                        .map(str::to_owned)
+                };
                 old_idx += 1;
                 new_idx += 1;
                 stats.unchanged += 1;
-                let missing_newline = !old_eof.is_present()
+                let missing_newline = old_missing_eof
+                    && new_missing_eof
                     && old_idx == old_lines.len()
-                    && !new_eof.is_present()
                     && new_idx == new_lines.len();
                 lines.push(DiffLine {
                     op,
@@ -195,7 +397,7 @@ fn materialize_lines(
                 let text = old_lines.get(old_idx).copied().unwrap_or_default();
                 old_idx += 1;
                 stats.deletions += 1;
-                let missing_newline = !old_eof.is_present() && old_idx == old_lines.len();
+                let missing_newline = old_missing_eof && old_idx == old_lines.len();
                 lines.push(DiffLine {
                     op,
                     old_line: Some(old_idx),
@@ -210,7 +412,7 @@ fn materialize_lines(
                 let text = new_lines.get(new_idx).copied().unwrap_or_default();
                 new_idx += 1;
                 stats.additions += 1;
-                let missing_newline = !new_eof.is_present() && new_idx == new_lines.len();
+                let missing_newline = new_missing_eof && new_idx == new_lines.len();
                 lines.push(DiffLine {
                     op,
                     old_line: None,

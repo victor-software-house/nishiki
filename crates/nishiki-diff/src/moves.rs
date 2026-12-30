@@ -7,8 +7,7 @@ use crate::{
     options::MoveDetection,
 };
 
-const FNV_OFFSET_BASIS: u64 = 0xcbf2_9ce4_8422_2325;
-const FNV_PRIME: u64 = 0x0100_0000_01b3;
+const FX_SEED: u64 = 0x517c_c1b7_2722_0a95;
 
 #[derive(Clone, Copy, Debug)]
 struct LineRun {
@@ -18,13 +17,26 @@ struct LineRun {
     fingerprint: u64,
 }
 
+#[derive(Clone, Copy)]
+pub(crate) struct SideLines<'a> {
+    pub(crate) lines: &'a [&'a str],
+    pub(crate) ids: &'a [u32],
+}
+
 /// Detects contiguous deleted and inserted runs with identical interned line
 /// sequences of at least `min_lines` lines.
+///
+/// Leading and trailing blank lines are trimmed from each run before
+/// fingerprinting so slider boundary shifts do not mask moved blocks.
+///
+/// `old.ids` and `new.ids` cover the middle slices starting at 0-based line
+/// index `prefix`.
 #[must_use]
 pub(crate) fn detect_moved_blocks(
     edits: &[EditOp],
-    old_ids: &[u32],
-    new_ids: &[u32],
+    old: SideLines<'_>,
+    new: SideLines<'_>,
+    prefix: usize,
     mode: MoveDetection,
 ) -> Vec<MovedBlock> {
     let min_lines = match mode {
@@ -32,7 +44,7 @@ pub(crate) fn detect_moved_blocks(
         MoveDetection::Off | MoveDetection::Exact { min_lines: _ } => return Vec::new(),
     };
 
-    let (deleted_runs, inserted_runs) = collect_runs(edits, old_ids, new_ids, min_lines);
+    let (deleted_runs, inserted_runs) = collect_runs(edits, old, new, prefix, min_lines);
     if deleted_runs.is_empty() || inserted_runs.is_empty() {
         return Vec::new();
     }
@@ -49,7 +61,8 @@ pub(crate) fn detect_moved_blocks(
         let Some(candidates) = ins_by_hash.get(&del.fingerprint) else {
             continue;
         };
-        let del_slice = old_ids
+        let del_slice = old
+            .ids
             .get(del.id_start..del.id_start.saturating_add(del.len))
             .unwrap_or_default();
 
@@ -60,7 +73,8 @@ pub(crate) fn detect_moved_blocks(
             let Some(ins) = inserted_runs.get(ins_idx) else {
                 continue;
             };
-            let ins_slice = new_ids
+            let ins_slice = new
+                .ids
                 .get(ins.id_start..ins.id_start.saturating_add(ins.len))
                 .unwrap_or_default();
             if del.len == ins.len && del_slice == ins_slice {
@@ -78,8 +92,9 @@ pub(crate) fn detect_moved_blocks(
 
 fn collect_runs(
     edits: &[EditOp],
-    old_ids: &[u32],
-    new_ids: &[u32],
+    old: SideLines<'_>,
+    new: SideLines<'_>,
+    prefix: usize,
     min_lines: usize,
 ) -> (Vec<LineRun>, Vec<LineRun>) {
     let mut deleted = Vec::new();
@@ -101,17 +116,7 @@ fn collect_runs(
                     old_pos += 1;
                     pos += 1;
                 }
-                let len = old_pos.saturating_sub(start_idx);
-                if len >= min_lines
-                    && let Some(slice) = old_ids.get(start_idx..old_pos)
-                {
-                    deleted.push(LineRun {
-                        start_line: start_idx.saturating_add(1),
-                        id_start: start_idx,
-                        len,
-                        fingerprint: fingerprint_ids(slice),
-                    });
-                }
+                push_trimmed_run(&mut deleted, old, start_idx, old_pos, prefix, min_lines);
             }
             Some(EditOp::Insert) => {
                 let start_idx = new_pos;
@@ -119,23 +124,50 @@ fn collect_runs(
                     new_pos += 1;
                     pos += 1;
                 }
-                let len = new_pos.saturating_sub(start_idx);
-                if len >= min_lines
-                    && let Some(slice) = new_ids.get(start_idx..new_pos)
-                {
-                    inserted.push(LineRun {
-                        start_line: start_idx.saturating_add(1),
-                        id_start: start_idx,
-                        len,
-                        fingerprint: fingerprint_ids(slice),
-                    });
-                }
+                push_trimmed_run(&mut inserted, new, start_idx, new_pos, prefix, min_lines);
             }
             None => break,
         }
     }
 
     (deleted, inserted)
+}
+
+fn push_trimmed_run(
+    out: &mut Vec<LineRun>,
+    side: SideLines<'_>,
+    start_idx: usize,
+    end_idx: usize,
+    prefix: usize,
+    min_lines: usize,
+) {
+    let Some(text_slice) = side.lines.get(start_idx..end_idx) else {
+        return;
+    };
+    let lead = text_slice
+        .iter()
+        .take_while(|line| line.trim().is_empty())
+        .count();
+    let trimmed_start = start_idx.saturating_add(lead);
+    let rem = text_slice.get(lead..).unwrap_or_default();
+    let trail = rem
+        .iter()
+        .rev()
+        .take_while(|line| line.trim().is_empty())
+        .count();
+    let len = rem.len().saturating_sub(trail);
+
+    if len >= min_lines
+        && let Some(id_start) = trimmed_start.checked_sub(prefix)
+        && let Some(slice) = side.ids.get(id_start..id_start.saturating_add(len))
+    {
+        out.push(LineRun {
+            start_line: trimmed_start.saturating_add(1),
+            id_start,
+            len,
+            fingerprint: fingerprint_ids(slice),
+        });
+    }
 }
 
 #[inline]
@@ -149,12 +181,9 @@ const fn make_moved_block(old_start: usize, new_start: usize, line_count: usize)
 
 #[inline]
 fn fingerprint_ids(ids: &[u32]) -> u64 {
-    let mut hash = FNV_OFFSET_BASIS;
+    let mut hash: u64 = 0;
     for &id in ids {
-        for byte in id.to_le_bytes() {
-            hash ^= u64::from(byte);
-            hash = hash.wrapping_mul(FNV_PRIME);
-        }
+        hash = (hash.rotate_left(5) ^ u64::from(id)).wrapping_mul(FX_SEED);
     }
-    hash
+    hash ^ (hash >> 32)
 }

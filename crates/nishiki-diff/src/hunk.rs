@@ -72,6 +72,22 @@ pub struct DiffLine {
     pub highlights: Vec<ByteSpan>,
 }
 
+/// Line-index range of a single unified diff hunk without owned line text.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
+pub struct HunkRange {
+    /// 1-based start line in the old input (`0` when `old_count == 0` at start
+    /// of file).
+    pub old_start: usize,
+    /// Number of old-input lines covered by this hunk.
+    pub old_count: usize,
+    /// 1-based start line in the new input (`0` when `new_count == 0` at start
+    /// of file).
+    pub new_start: usize,
+    /// Number of new-input lines covered by this hunk.
+    pub new_count: usize,
+}
+
 /// A contiguous unified diff hunk with 1-based line ranges.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
@@ -182,6 +198,113 @@ pub fn build_hunks(lines: &[DiffLine], context_lines: usize) -> Vec<Hunk> {
         }
     }
 
+    let mut hunks = Vec::with_capacity(ranges.len());
+    for (start, end) in ranges {
+        let slice = lines.get(start..end).unwrap_or_default();
+        hunks.push(hunk_from_slice(lines, start, slice));
+    }
+    hunks
+}
+
+fn collect_edit_ranges(edits: &[EditOp], context_lines: usize) -> Vec<(usize, usize)> {
+    let total = edits.len();
+    let mut ranges: Vec<(usize, usize)> = Vec::new();
+    for (idx, &op) in edits.iter().enumerate() {
+        if op == EditOp::Equal {
+            continue;
+        }
+        let start = idx.saturating_sub(context_lines);
+        let end = idx
+            .saturating_add(context_lines)
+            .saturating_add(1)
+            .min(total);
+        if let Some(last) = ranges.last_mut()
+            && start <= last.1
+        {
+            last.1 = last.1.max(end);
+        } else {
+            ranges.push((start, end));
+        }
+    }
+    ranges
+}
+
+/// Computes grouped [`HunkRange`]s directly from an edit script without
+/// materializing owned [`DiffLine`] values.
+#[must_use]
+pub(crate) fn build_hunk_ranges_from_edits(
+    edits: &[EditOp],
+    context_lines: usize,
+) -> Vec<HunkRange> {
+    let ranges = collect_edit_ranges(edits, context_lines);
+    let mut hunks = Vec::with_capacity(ranges.len());
+    let mut cursor = 0;
+    let mut old_line = 0;
+    let mut new_line = 0;
+
+    for (start, end) in ranges {
+        for &op in edits.get(cursor..start).unwrap_or_default() {
+            match op {
+                EditOp::Equal => {
+                    old_line += 1;
+                    new_line += 1;
+                }
+                EditOp::Delete => old_line += 1,
+                EditOp::Insert => new_line += 1,
+            }
+        }
+        let before_old = old_line;
+        let before_new = new_line;
+        let mut old_count = 0;
+        let mut new_count = 0;
+        let mut first_old: Option<usize> = None;
+        let mut first_new: Option<usize> = None;
+
+        for &op in edits.get(start..end).unwrap_or_default() {
+            match op {
+                EditOp::Equal => {
+                    old_line += 1;
+                    new_line += 1;
+                    old_count += 1;
+                    new_count += 1;
+                    first_old = first_old.or(Some(old_line));
+                    first_new = first_new.or(Some(new_line));
+                }
+                EditOp::Delete => {
+                    old_line += 1;
+                    old_count += 1;
+                    first_old = first_old.or(Some(old_line));
+                }
+                EditOp::Insert => {
+                    new_line += 1;
+                    new_count += 1;
+                    first_new = first_new.or(Some(new_line));
+                }
+            }
+        }
+        cursor = end;
+
+        hunks.push(HunkRange {
+            old_start: first_old.unwrap_or(before_old),
+            old_count,
+            new_start: first_new.unwrap_or(before_new),
+            new_count,
+        });
+    }
+
+    hunks
+}
+
+/// Groups changed lines into [`Hunk`]s by scanning the compact `edits` array
+/// rather than the full `DiffLine` vector.
+#[must_use]
+pub(crate) fn build_hunks_from_edits(
+    edits: &[EditOp],
+    lines: &[DiffLine],
+    context_lines: usize,
+) -> Vec<Hunk> {
+    let total = edits.len().min(lines.len());
+    let ranges = collect_edit_ranges(edits.get(..total).unwrap_or_default(), context_lines);
     let mut hunks = Vec::with_capacity(ranges.len());
     for (start, end) in ranges {
         let slice = lines.get(start..end).unwrap_or_default();
