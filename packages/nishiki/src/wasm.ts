@@ -6,10 +6,10 @@
 export const ABI_VERSION = 3;
 
 /** Sentinel ID returned when a language, theme, or registration fails. */
-export const NOT_FOUND = 0xffff_ffff;
+export const NOT_FOUND = 0xff_ff_ff_ff;
 
 /** Base ID assigned to custom runtime-registered themes and grammars. */
-export const CUSTOM_ID_BASE = 0x8000_0000;
+export const CUSTOM_ID_BASE = 0x80_00_00_00;
 
 /**
  * Number of `u32` words per token record:
@@ -173,11 +173,11 @@ export function buildUtf8ToUtf16Map(text: string): Uint32Array | undefined {
 
   while (utf16Index < text.length) {
     const codePoint = text.codePointAt(utf16Index) ?? 0;
-    const utf16Width = codePoint > 0xffff ? 2 : 1;
+    const utf16Width = codePoint > 0xff_ff ? 2 : 1;
     let utf8Width = 1;
-    if (codePoint > 0xffff) {
+    if (codePoint > 0xff_ff) {
       utf8Width = 4;
-    } else if (codePoint > 0x7ff) {
+    } else if (codePoint > 0x7_ff) {
       utf8Width = 3;
     } else if (codePoint > 0x7f) {
       utf8Width = 2;
@@ -241,7 +241,10 @@ const DIFF_EXPORT_NAMES = [
   "nk_diff_unified",
 ] as const;
 
-function hasAllFunctions(candidate: Record<string, unknown>, names: readonly string[]): boolean {
+function hasFunctionExports<K extends string>(
+  candidate: Partial<Record<K, WebAssembly.ExportValue>>,
+  names: ReadonlyArray<K>,
+): boolean {
   for (const name of names) {
     if (typeof candidate[name] !== "function") {
       return false;
@@ -250,23 +253,41 @@ function hasAllFunctions(candidate: Record<string, unknown>, names: readonly str
   return true;
 }
 
-function hasCoreExports(candidate: WebAssembly.Exports): boolean {
+function hasWebAssemblyMemory(
+  value: WebAssembly.ExportValue | undefined,
+): value is WebAssembly.Memory {
+  // oxlint-disable-next-line @nkzw/no-instanceof -- runtime brand check for WebAssembly.Memory
+  if (value instanceof WebAssembly.Memory) {
+    return true;
+  }
+  if (typeof value !== "object" || value === null || !("buffer" in value) || !("grow" in value)) {
+    return false;
+  }
+  const bufferTag = Object.prototype.toString.call(value.buffer);
   return (
-    candidate["memory"] instanceof WebAssembly.Memory &&
-    hasAllFunctions(candidate, CORE_EXPORT_NAMES)
+    (bufferTag === "[object ArrayBuffer]" || bufferTag === "[object SharedArrayBuffer]") &&
+    typeof value.grow === "function"
   );
 }
 
-function hasHighlightExports(
-  candidate: Record<string, unknown>,
-): candidate is Record<string, unknown> & HighlightWasmExports {
-  return hasAllFunctions(candidate, HIGHLIGHT_EXPORT_NAMES);
+function hasCoreExports(
+  candidate: WebAssembly.Exports,
+): candidate is WebAssembly.Exports & CoreWasmExports {
+  return (
+    hasWebAssemblyMemory(candidate["memory"]) && hasFunctionExports(candidate, CORE_EXPORT_NAMES)
+  );
 }
 
-function hasDiffExports(
-  candidate: Record<string, unknown>,
-): candidate is Record<string, unknown> & DiffWasmExports {
-  return hasAllFunctions(candidate, DIFF_EXPORT_NAMES);
+function hasHighlightExports<T extends WebAssembly.Exports | WasmExports>(
+  candidate: T,
+): candidate is T & HighlightWasmExports {
+  return hasFunctionExports(candidate, HIGHLIGHT_EXPORT_NAMES);
+}
+
+function hasDiffExports<T extends WebAssembly.Exports | WasmExports>(
+  candidate: T,
+): candidate is T & DiffWasmExports {
+  return hasFunctionExports(candidate, DIFF_EXPORT_NAMES);
 }
 
 function isWasmExports(
@@ -302,26 +323,25 @@ export async function loadWasm(
 ): Promise<NishikiWasmBridge> {
   let instance: WebAssembly.Instance;
 
-  if (source instanceof WebAssembly.Module) {
-    instance = await WebAssembly.instantiate(source, imports);
-  } else if (source instanceof Response) {
+  if (ArrayBuffer.isView(source)) {
+    const view = new Uint8Array(source.buffer, source.byteOffset, source.byteLength);
+    const buffer = new Uint8Array(view.byteLength);
+    buffer.set(view);
+    const result = await WebAssembly.instantiate(buffer, imports);
+    instance = result.instance;
+  } else if ("arrayBuffer" in source && "clone" in source) {
     instance = await instantiateFromResponse(source, imports);
-  } else if (source instanceof URL) {
+  } else if ("href" in source && "protocol" in source) {
     const response = await fetch(source);
     if (!response.ok) {
       throw new Error(`Failed to fetch nishiki wasm (${response.status}): ${source.href}`);
     }
     instance = await instantiateFromResponse(response, imports);
-  } else if (source instanceof Uint8Array) {
-    const buffer =
-      source.byteOffset === 0 && source.byteLength === source.buffer.byteLength
-        ? source
-        : source.slice();
-    const result = await WebAssembly.instantiate(buffer as Uint8Array<ArrayBuffer>, imports);
-    instance = result.instance;
-  } else {
+  } else if ("byteLength" in source) {
     const result = await WebAssembly.instantiate(source, imports);
     instance = result.instance;
+  } else {
+    instance = await WebAssembly.instantiate(source, imports);
   }
 
   if (!isWasmExports(instance.exports)) {
@@ -388,28 +408,26 @@ export class NishikiWasmBridge {
 
   /** Returns whether the loaded WASM binary includes highlight exports. */
   hasHighlight(): boolean {
-    return hasHighlightExports(this.exports as unknown as Record<string, unknown>);
+    return hasHighlightExports(this.exports);
   }
 
   /** Returns whether the loaded WASM binary includes diff exports. */
   hasDiff(): boolean {
-    return hasDiffExports(this.exports as unknown as Record<string, unknown>);
+    return hasDiffExports(this.exports);
   }
 
   #requireHighlight(): HighlightWasmExports {
-    const raw = this.exports as unknown as Record<string, unknown>;
-    if (!hasHighlightExports(raw)) {
+    if (!hasHighlightExports(this.exports)) {
       throw new Error("Loaded nishiki-sdk-wasm binary does not include highlight exports");
     }
-    return raw;
+    return this.exports;
   }
 
   #requireDiff(): DiffWasmExports {
-    const raw = this.exports as unknown as Record<string, unknown>;
-    if (!hasDiffExports(raw)) {
+    if (!hasDiffExports(this.exports)) {
       throw new Error("Loaded nishiki-sdk-wasm binary does not include diff exports");
     }
-    return raw;
+    return this.exports;
   }
 
   /** Returns a zero-copy `Uint32Array` view over `nk_tokens_ptr()`. */
@@ -512,8 +530,8 @@ export class NishikiWasmBridge {
     if (packed === 0n) {
       return undefined;
     }
-    const fgRgba = Number((packed >> 32n) & 0xffff_ffffn) >>> 0;
-    const bgRgba = Number(packed & 0xffff_ffffn) >>> 0;
+    const fgRgba = Number((packed >> 32n) & 0xff_ff_ff_ffn) >>> 0;
+    const bgRgba = Number(packed & 0xff_ff_ff_ffn) >>> 0;
     return {
       fg: rgbaToCssHex(fgRgba),
       bg: rgbaToCssHex(bgRgba),

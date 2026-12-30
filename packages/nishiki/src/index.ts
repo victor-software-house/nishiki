@@ -3,8 +3,31 @@
  * zero-copy `nishiki-sdk-wasm` linear memory.
  */
 
-import { type CustomGrammarRegistration, normalizeGrammarJson } from "./grammars.ts";
-import { type CustomThemeRegistration, normalizeThemeJson } from "./themes.ts";
+import { tokensToAnsi } from "./ansi.ts";
+import { normalizeGrammarJson } from "./grammars.ts";
+import type { CustomGrammarRegistration, GrammarInput } from "./grammars.ts";
+import { addClassToHast, applyPostprocess, buildHast, hastToHtml } from "./hast.ts";
+import { normalizeThemeJson } from "./themes.ts";
+import type { CustomThemeRegistration, ThemeInput } from "./themes.ts";
+import type {
+  CodeToAnsiOptions,
+  CodeToHastOptions,
+  CodeToHtmlOptions,
+  CodeToTokensOptions,
+  HastChild,
+  HastElement,
+  HastProperties,
+  HastPropertyValue,
+  HastRoot,
+  HastText,
+  MultiThemeOptions,
+  NishikiTransformer,
+  NishikiTransformerContext,
+  SingleThemeOptions,
+  ThemedToken,
+  ThemeOptions,
+  TokensResult,
+} from "./types.ts";
 import {
   buildUtf8ToUtf16Map,
   byteOffsetToUtf16,
@@ -13,51 +36,36 @@ import {
   rgbaToCssHex,
   STYLE_FLAG_HAS_BG,
   TOKEN_STRIDE,
-  type WasmSource,
 } from "./wasm.ts";
+import type { WasmSource } from "./wasm.ts";
 
-/** Decoded syntax token compatible with Shiki v4 `ThemedToken` workflows. */
-export interface ThemedToken {
-  readonly content: string;
-  readonly offset: number;
-  readonly byteStart: number;
-  readonly byteEnd: number;
-  readonly color?: string;
-  readonly bgColor?: string;
-  readonly fgRgba: number;
-  readonly bgRgba: number;
-  readonly fontStyle: number;
-  readonly hasBg: boolean;
-}
-
-/** Result returned by `codeToTokens`. */
-export interface TokensResult {
-  readonly tokens: readonly (readonly ThemedToken[])[];
-  readonly lines: readonly (readonly ThemedToken[])[];
-  readonly fg: string;
-  readonly bg: string;
-  readonly themeName: string;
-  readonly lang: string;
-}
-
-/** Options for `codeToTokens`. */
-export interface CodeToTokensOptions {
-  readonly lang: string;
-  readonly theme: string;
-}
-
-/** Options for `codeToHtml`. */
-export interface CodeToHtmlOptions {
-  readonly lang: string;
-  readonly theme: string;
-}
+export { addClassToHast, hastToHtml, tokensToAnsi };
+export type {
+  CodeToAnsiOptions,
+  CodeToHastOptions,
+  CodeToHtmlOptions,
+  CodeToTokensOptions,
+  HastChild,
+  HastElement,
+  HastProperties,
+  HastPropertyValue,
+  HastRoot,
+  HastText,
+  MultiThemeOptions,
+  NishikiTransformer,
+  NishikiTransformerContext,
+  SingleThemeOptions,
+  ThemedToken,
+  ThemeOptions,
+  TokensResult,
+};
 
 /** Options for `createHighlighter`. */
 export interface CreateHighlighterOptions {
   readonly wasm: WasmSource | NishikiWasmBridge;
   readonly wasmImports?: WebAssembly.Imports;
-  readonly themes?: readonly CustomThemeRegistration[];
-  readonly grammars?: readonly CustomGrammarRegistration[];
+  readonly themes?: ReadonlyArray<CustomThemeRegistration>;
+  readonly grammars?: ReadonlyArray<CustomGrammarRegistration>;
 }
 
 /**
@@ -95,12 +103,12 @@ export class NishikiHighlighter {
   }
 
   /** Registers a custom TextMate theme JSON string or object. */
-  registerTheme(name: string, json: string | Record<string, unknown>): number {
+  registerTheme(name: string, json: string | ThemeInput): number {
     return this.#bridge.registerTheme(name, normalizeThemeJson(json));
   }
 
   /** Registers a custom TextMate grammar JSON string or object. */
-  registerGrammar(name: string, json: string | Record<string, unknown>): number {
+  registerGrammar(name: string, json: string | GrammarInput): number {
     const id = this.#bridge.registerGrammar(name, normalizeGrammarJson(json));
     this.#langNameById.set(id, name);
     return id;
@@ -135,7 +143,7 @@ export class NishikiHighlighter {
     const fg = colors?.fg ?? "#000000";
     const bg = colors?.bg ?? "#ffffff";
 
-    const lines: ThemedToken[][] = [];
+    const lines: Array<Array<ThemedToken>> = [];
     for (let i = 0; i < raw.lineCount; i += 1) {
       lines.push([]);
     }
@@ -147,6 +155,7 @@ export class NishikiHighlighter {
         bg,
         themeName: options.theme,
         lang: options.lang,
+        trailingNewline: false,
       };
     }
 
@@ -179,8 +188,8 @@ export class NishikiHighlighter {
         offset: utf16Start,
         byteStart,
         byteEnd,
-        ...(fgRgba !== 0 ? { color: rgbaToCssHex(fgRgba) } : {}),
-        ...(bgRgba !== 0 ? { bgColor: rgbaToCssHex(bgRgba) } : {}),
+        ...(fgRgba !== 0 ? { color: rgbaToCssHex(fgRgba) } : null),
+        ...(bgRgba !== 0 ? { bgColor: rgbaToCssHex(bgRgba) } : null),
         fgRgba,
         bgRgba,
         fontStyle,
@@ -200,14 +209,55 @@ export class NishikiHighlighter {
       bg,
       themeName: options.theme,
       lang: options.lang,
+      trailingNewline: code.endsWith("\n"),
     };
   }
 
-  /** Renders `code` to Shiki-compatible HTML. */
+  /**
+   * Renders `code` into a Shiki v4-compatible HAST tree, supporting dual/multi
+   * themes and `transformers`.
+   */
+  codeToHast(code: string, options: CodeToHastOptions): HastRoot {
+    const { root } = buildHast(code, options, (src, lang, theme) =>
+      this.codeToTokens(src, { lang, theme }),
+    );
+    return root;
+  }
+
+  /**
+   * Renders `code` to Shiki-compatible HTML, supporting single theme,
+   * dual/multi-theme CSS variables (`themes` + `defaultColor`), and
+   * `transformers`.
+   */
   codeToHtml(code: string, options: CodeToHtmlOptions): string {
-    const langId = this.resolveLangId(options.lang);
-    const themeId = this.resolveThemeId(options.theme);
-    return this.#bridge.highlightHtml(langId, themeId, code);
+    const hasTransformers = options.transformers !== undefined && options.transformers.length > 0;
+    if (
+      options.themes === undefined &&
+      !hasTransformers &&
+      options.rootStyle === undefined &&
+      options.tabindex === undefined
+    ) {
+      const langId = this.resolveLangId(options.lang);
+      const themeId = this.resolveThemeId(options.theme);
+      return this.#bridge.highlightHtml(langId, themeId, code);
+    }
+
+    const { root, context } = buildHast(code, options, (src, lang, theme) =>
+      this.codeToTokens(src, { lang, theme }),
+    );
+    const html = hastToHtml(root);
+    return applyPostprocess(html, options, context);
+  }
+
+  /** Renders `code` to 24-bit truecolor ANSI escape sequences. */
+  codeToAnsi(code: string, options: CodeToAnsiOptions): string {
+    const result = this.codeToTokens(code, { lang: options.lang, theme: options.theme });
+    return tokensToAnsi(
+      result,
+      options.includeBackground !== undefined
+        ? { includeBackground: options.includeBackground }
+        : undefined,
+    );
   }
 }
 
@@ -236,6 +286,7 @@ export async function createHighlighter(
   options: CreateHighlighterOptions,
 ): Promise<NishikiHighlighter> {
   const bridge =
+    // oxlint-disable-next-line @nkzw/no-instanceof -- runtime brand check for NishikiWasmBridge
     options.wasm instanceof NishikiWasmBridge
       ? options.wasm
       : await loadWasm(options.wasm, options.wasmImports);
@@ -264,12 +315,28 @@ export function codeToTokens(
   return requireHighlighter(options.highlighter).codeToTokens(code, options);
 }
 
+/** Shiki v4 shorthand for rendering `code` to a HAST tree. */
+export function codeToHast(
+  code: string,
+  options: CodeToHastOptions & { readonly highlighter?: NishikiHighlighter },
+): HastRoot {
+  return requireHighlighter(options.highlighter).codeToHast(code, options);
+}
+
 /** Shiki v4 shorthand for rendering `code` to HTML. */
 export function codeToHtml(
   code: string,
   options: CodeToHtmlOptions & { readonly highlighter?: NishikiHighlighter },
 ): string {
   return requireHighlighter(options.highlighter).codeToHtml(code, options);
+}
+
+/** Shiki v4 shorthand for rendering `code` to 24-bit ANSI escape sequences. */
+export function codeToAnsi(
+  code: string,
+  options: CodeToAnsiOptions & { readonly highlighter?: NishikiHighlighter },
+): string {
+  return requireHighlighter(options.highlighter).codeToAnsi(code, options);
 }
 
 /** Shorthand for detecting the language of `filename` and `content`. */
@@ -284,7 +351,7 @@ export function detectLanguage(
 /** Shorthand for registering a custom TextMate theme JSON string or object. */
 export function registerTheme(
   name: string,
-  json: string | Record<string, unknown>,
+  json: string | ThemeInput,
   highlighter?: NishikiHighlighter,
 ): number {
   return requireHighlighter(highlighter).registerTheme(name, json);
@@ -293,7 +360,7 @@ export function registerTheme(
 /** Shorthand for registering a custom TextMate grammar JSON string or object. */
 export function registerGrammar(
   name: string,
-  json: string | Record<string, unknown>,
+  json: string | GrammarInput,
   highlighter?: NishikiHighlighter,
 ): number {
   return requireHighlighter(highlighter).registerGrammar(name, json);
