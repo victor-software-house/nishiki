@@ -139,13 +139,13 @@ pub fn detect_moved_blocks(hunks: &[Hunk], options: MovedBlockOptions) -> Vec<Mo
     }
 
     let ins_positions = index_inserted_positions(&inserted_runs, interner.num_tokens());
-    let mut heap = collect_initial_candidates(
-        &deleted_runs,
-        &inserted_runs,
-        &ins_positions,
+    let ctx = MatchContext {
+        inserted_runs: &inserted_runs,
+        ins_positions: &ins_positions,
         min_lines,
-        options.min_non_ws_chars,
-    );
+        min_non_ws_chars: options.min_non_ws_chars,
+    };
+    let mut heap = collect_initial_candidates(&deleted_runs, &ctx);
 
     let mut del_used: Vec<Vec<bool>> = deleted_runs
         .iter()
@@ -162,14 +162,7 @@ pub fn detect_moved_blocks(hunks: &[Hunk], options: MovedBlockOptions) -> Vec<Mo
             mark_range_used(&mut del_used, &mut ins_used, cand);
             results.push(cand.block);
         } else {
-            requeue_unused_segments(
-                &mut heap,
-                (&deleted_runs, &inserted_runs),
-                (&del_used, &ins_used),
-                cand,
-                min_lines,
-                options.min_non_ws_chars,
-            );
+            requeue_unused_segments(&mut heap, &deleted_runs, (&del_used, &ins_used), cand, &ctx);
         }
     }
 
@@ -184,6 +177,21 @@ pub fn detect_moved_blocks(hunks: &[Hunk], options: MovedBlockOptions) -> Vec<Mo
     results
 }
 
+#[derive(Clone, Copy)]
+enum RunSide {
+    Deleted,
+    Inserted,
+}
+
+#[inline]
+const fn run_side(op: EditOp) -> Option<RunSide> {
+    match op {
+        EditOp::Delete => Some(RunSide::Deleted),
+        EditOp::Insert => Some(RunSide::Inserted),
+        EditOp::Equal => None,
+    }
+}
+
 fn collect_hunk_runs<'a>(
     hunks: &'a [Hunk],
     interner: &mut LineInterner<'a>,
@@ -191,36 +199,47 @@ fn collect_hunk_runs<'a>(
 ) -> (Vec<LineRun>, Vec<LineRun>) {
     let mut deleted = Vec::new();
     let mut inserted = Vec::new();
-
     for (hunk_idx, hunk) in hunks.iter().enumerate() {
-        let mut idx = 0;
-        while let Some(line) = hunk.lines.get(idx) {
-            match line.op {
-                EditOp::Equal => {
-                    idx += 1;
-                }
-                EditOp::Delete | EditOp::Insert => {
-                    let target_op = line.op;
-                    let start = idx;
-                    while hunk.lines.get(idx).is_some_and(|l| l.op == target_op) {
-                        idx += 1;
-                    }
-                    let len = idx.saturating_sub(start);
-                    if len >= min_lines {
-                        let slice = hunk.lines.get(start..idx).unwrap_or_default();
-                        let run = build_line_run(hunk_idx, start, slice, interner);
-                        match target_op {
-                            EditOp::Delete => deleted.push(run),
-                            EditOp::Insert => inserted.push(run),
-                            EditOp::Equal => {}
-                        }
-                    }
-                }
+        collect_runs_in_hunk(
+            hunk_idx,
+            &hunk.lines,
+            interner,
+            min_lines,
+            &mut deleted,
+            &mut inserted,
+        );
+    }
+    (deleted, inserted)
+}
+
+fn collect_runs_in_hunk<'a>(
+    hunk_idx: usize,
+    lines: &'a [DiffLine],
+    interner: &mut LineInterner<'a>,
+    min_lines: usize,
+    deleted: &mut Vec<LineRun>,
+    inserted: &mut Vec<LineRun>,
+) {
+    let mut idx = 0;
+    while let Some(line) = lines.get(idx) {
+        let Some(side) = run_side(line.op) else {
+            idx += 1;
+            continue;
+        };
+        let target_op = line.op;
+        let start = idx;
+        while lines.get(idx).is_some_and(|l| l.op == target_op) {
+            idx += 1;
+        }
+        let slice = lines.get(start..idx).unwrap_or_default();
+        if slice.len() >= min_lines {
+            let run = build_line_run(hunk_idx, start, slice, interner);
+            match side {
+                RunSide::Deleted => deleted.push(run),
+                RunSide::Inserted => inserted.push(run),
             }
         }
     }
-
-    (deleted, inserted)
 }
 
 fn build_line_run<'a>(
@@ -267,58 +286,81 @@ fn index_inserted_positions(
 ) -> Vec<Vec<(usize, usize)>> {
     let mut positions: Vec<Vec<(usize, usize)>> = (0..num_tokens).map(|_| Vec::new()).collect();
     for (run_idx, run) in inserted_runs.iter().enumerate() {
-        for (pos, &id) in run.ids.iter().enumerate() {
-            if let Some(bucket) = usize::try_from(id)
-                .ok()
-                .and_then(|idx| positions.get_mut(idx))
-                && bucket.len() < MAX_POSITIONS_PER_TOKEN
-            {
-                bucket.push((run_idx, pos));
-            }
-        }
+        index_run_positions(run_idx, &run.ids, &mut positions);
     }
     positions
 }
 
-fn collect_initial_candidates(
-    deleted_runs: &[LineRun],
-    inserted_runs: &[LineRun],
-    ins_positions: &[Vec<(usize, usize)>],
+fn index_run_positions(run_idx: usize, ids: &[u32], positions: &mut [Vec<(usize, usize)>]) {
+    for (pos, &id) in ids.iter().enumerate() {
+        if let Some(bucket) = usize::try_from(id)
+            .ok()
+            .and_then(|idx| positions.get_mut(idx))
+            && bucket.len() < MAX_POSITIONS_PER_TOKEN
+        {
+            bucket.push((run_idx, pos));
+        }
+    }
+}
+
+struct MatchContext<'a> {
+    inserted_runs: &'a [LineRun],
+    ins_positions: &'a [Vec<(usize, usize)>],
     min_lines: usize,
     min_non_ws_chars: usize,
+}
+
+fn collect_initial_candidates(
+    deleted_runs: &[LineRun],
+    ctx: &MatchContext<'_>,
 ) -> BinaryHeap<Candidate> {
     let mut heap = BinaryHeap::new();
     for (del_run_idx, del_run) in deleted_runs.iter().enumerate() {
-        for (del_pos, &id) in del_run.ids.iter().enumerate() {
-            let Some(matches) = usize::try_from(id)
-                .ok()
-                .and_then(|idx| ins_positions.get(idx))
-            else {
-                continue;
-            };
-            for &(ins_run_idx, ins_pos) in matches {
-                let Some(ins_run) = inserted_runs.get(ins_run_idx) else {
-                    continue;
-                };
-                if is_diagonal_continuation(del_run, del_pos, ins_run, ins_pos) {
-                    continue;
-                }
-                let len = match_length(del_run, del_pos, ins_run, ins_pos);
-                if len >= min_lines && del_run.non_ws_range(del_pos, len) >= min_non_ws_chars {
-                    heap.push(make_candidate(
-                        del_run_idx,
-                        del_run,
-                        del_pos,
-                        ins_run_idx,
-                        ins_run,
-                        ins_pos,
-                        len,
-                    ));
-                }
-            }
-        }
+        collect_run_candidates(del_run_idx, del_run, ctx, &mut heap);
     }
     heap
+}
+
+fn collect_run_candidates(
+    del_run_idx: usize,
+    del_run: &LineRun,
+    ctx: &MatchContext<'_>,
+    heap: &mut BinaryHeap<Candidate>,
+) {
+    for (del_pos, &id) in del_run.ids.iter().enumerate() {
+        let matches = usize::try_from(id)
+            .ok()
+            .and_then(|idx| ctx.ins_positions.get(idx))
+            .map_or(&[][..], Vec::as_slice);
+        heap.extend(matches.iter().filter_map(|&(ins_run_idx, ins_pos)| {
+            try_make_candidate(del_run_idx, del_run, del_pos, ins_run_idx, ins_pos, ctx)
+        }));
+    }
+}
+
+fn try_make_candidate(
+    del_run_idx: usize,
+    del_run: &LineRun,
+    del_pos: usize,
+    ins_run_idx: usize,
+    ins_pos: usize,
+    ctx: &MatchContext<'_>,
+) -> Option<Candidate> {
+    let ins_run = ctx.inserted_runs.get(ins_run_idx)?;
+    let len = (!is_diagonal_continuation(del_run, del_pos, ins_run, ins_pos))
+        .then(|| match_length(del_run, del_pos, ins_run, ins_pos))
+        .filter(|&n| {
+            n >= ctx.min_lines && del_run.non_ws_range(del_pos, n) >= ctx.min_non_ws_chars
+        })?;
+    Some(make_candidate(
+        del_run_idx,
+        del_run,
+        del_pos,
+        ins_run_idx,
+        ins_run,
+        ins_pos,
+        len,
+    ))
 }
 
 #[inline]
@@ -406,28 +448,27 @@ fn mark_range_used(del_used: &mut [Vec<bool>], ins_used: &mut [Vec<bool>], cand:
 
 fn requeue_unused_segments(
     heap: &mut BinaryHeap<Candidate>,
-    runs: (&[LineRun], &[LineRun]),
+    deleted_runs: &[LineRun],
     used: (&[Vec<bool>], &[Vec<bool>]),
     cand: Candidate,
-    min_lines: usize,
-    min_non_ws_chars: usize,
+    ctx: &MatchContext<'_>,
 ) {
-    let (deleted_runs, inserted_runs) = runs;
     let (del_used, ins_used) = used;
     let len = cand.block.line_count;
-    let Some((del_run, ins_run)) = deleted_runs
+    let del_end = cand.del_pos.saturating_add(len);
+    let ins_end = cand.ins_pos.saturating_add(len);
+    let Some(((del_run, ins_run), (del_flags, ins_flags))) = deleted_runs
         .get(cand.del_run)
-        .zip(inserted_runs.get(cand.ins_run))
-    else {
-        return;
-    };
-    let Some((del_flags, ins_flags)) = del_used
-        .get(cand.del_run)
-        .and_then(|r| r.get(cand.del_pos..cand.del_pos.saturating_add(len)))
+        .zip(ctx.inserted_runs.get(cand.ins_run))
         .zip(
-            ins_used
-                .get(cand.ins_run)
-                .and_then(|r| r.get(cand.ins_pos..cand.ins_pos.saturating_add(len))),
+            del_used
+                .get(cand.del_run)
+                .and_then(|r| r.get(cand.del_pos..del_end))
+                .zip(
+                    ins_used
+                        .get(cand.ins_run)
+                        .and_then(|r| r.get(cand.ins_pos..ins_end)),
+                ),
         )
     else {
         return;
@@ -435,23 +476,22 @@ fn requeue_unused_segments(
 
     let mut offset = 0;
     while offset < len {
-        while offset < len
-            && (del_flags.get(offset).copied().unwrap_or(true)
-                || ins_flags.get(offset).copied().unwrap_or(true))
-        {
+        let is_free = |i: usize| {
+            !del_flags.get(i).copied().unwrap_or(true) && !ins_flags.get(i).copied().unwrap_or(true)
+        };
+        while offset < len && !is_free(offset) {
             offset += 1;
         }
         let seg_start = offset;
-        while offset < len
-            && !del_flags.get(offset).copied().unwrap_or(true)
-            && !ins_flags.get(offset).copied().unwrap_or(true)
-        {
+        while offset < len && is_free(offset) {
             offset += 1;
         }
         let seg_len = offset.saturating_sub(seg_start);
         let new_del_pos = cand.del_pos.saturating_add(seg_start);
         let new_ins_pos = cand.ins_pos.saturating_add(seg_start);
-        if seg_len >= min_lines && del_run.non_ws_range(new_del_pos, seg_len) >= min_non_ws_chars {
+        if seg_len >= ctx.min_lines
+            && del_run.non_ws_range(new_del_pos, seg_len) >= ctx.min_non_ws_chars
+        {
             heap.push(make_candidate(
                 cand.del_run,
                 del_run,
