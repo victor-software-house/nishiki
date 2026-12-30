@@ -1,6 +1,6 @@
 {
   "name": "@victor-software-house/nishiki",
-  "version": "0.2.0-rc.9",
+  "version": "0.2.0-rc.10",
   "description": "Zero-copy WebAssembly syntax highlighter and CSS Custom Highlight API engine",
   "private": false,
   "type": "module",
