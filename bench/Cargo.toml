@@ -2,7 +2,7 @@
 name = "nishiki-bench"
 version = "0.0.0"
 edition = "2024"
-rust-version = "1.100.1"
+rust-version = "1.101.0"
 description = "Wall-clock benchmarks of nishiki on its benchmark corpus"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/victor-software-house/nishiki"
@@ -40,6 +40,12 @@ nishiki-alloc-count = { path = "../crates/nishiki-alloc-count" }
 criterion = { version = "0.8.2", default-features = false, features = [
   "cargo_bench_support",
 ] }
+imara-diff = { version = "0.2.0", default-features = false }
+nishiki-diff = { path = "../crates/nishiki-diff" }
+similar = { version = "3.3.0", default-features = false, features = [
+  "std",
+  "text",
+] }
 
 [[bench]]
 name = "throughput"
@@ -51,6 +57,10 @@ harness = false
 
 [[bench]]
 name = "render"
+harness = false
+
+[[bench]]
+name = "diff"
 harness = false
 
 [lints.rust]
