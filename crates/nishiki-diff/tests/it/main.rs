@@ -3,6 +3,7 @@
 mod anchored;
 mod apply;
 mod edge_cases;
+mod intraline_tokens;
 mod merge3;
 mod merge3_conflicts;
 mod pairing;

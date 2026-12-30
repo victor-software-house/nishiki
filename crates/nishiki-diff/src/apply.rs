@@ -49,7 +49,8 @@ pub enum PatchApplyError {
 /// Applies all `hunks` to `old` and returns the patched text.
 ///
 /// Preserves trailing-newline semantics, including `\ No newline at end of
-/// file` additions and removals encoded via [`DiffLine::missing_newline`].
+/// file` additions and removals encoded via [`DiffLine::old_missing_newline`]
+/// and [`DiffLine::new_missing_newline`].
 ///
 /// # Errors
 ///
@@ -126,8 +127,9 @@ pub fn reject_hunks(
 ///
 /// Swaps `old_start`/`old_count` with `new_start`/`new_count`, flips
 /// [`EditOp::Insert`] and [`EditOp::Delete`], swaps `old_line` and `new_line`,
-/// preserves [`DiffLine::missing_newline`] on each line, and normalizes
-/// contiguous change runs so deletions precede insertions.
+/// swaps [`DiffLine::old_missing_newline`] and
+/// [`DiffLine::new_missing_newline`], and normalizes contiguous change runs so
+/// deletions precede insertions.
 #[must_use]
 pub fn reverse_hunks(hunks: &[Hunk]) -> Vec<Hunk> {
     hunks.iter().map(reverse_single_hunk).collect()
@@ -159,7 +161,8 @@ fn reverse_diff_line(line: &DiffLine) -> DiffLine {
         new_line,
         text,
         old_text,
-        missing_newline,
+        old_missing_newline,
+        new_missing_newline,
         highlights,
     } = line;
     let reversed_op = match op {
@@ -177,7 +180,8 @@ fn reverse_diff_line(line: &DiffLine) -> DiffLine {
         new_line: *old_line,
         text: new_text,
         old_text: new_old_text,
-        missing_newline: *missing_newline,
+        old_missing_newline: *new_missing_newline,
+        new_missing_newline: *old_missing_newline,
         highlights: highlights.clone(),
     }
 }
@@ -243,7 +247,7 @@ fn apply_filtered_hunks(
                     verify_old_line(&old_lines, cursor, hunk_idx, hunk, line, old_eof)?;
                     cursor += 1;
                     consumed_old += 1;
-                    out_lines.push((line.text.as_str(), line.missing_newline));
+                    out_lines.push((line.text.as_str(), line.new_missing_newline));
                 }
                 EditOp::Delete => {
                     verify_old_line(&old_lines, cursor, hunk_idx, hunk, line, old_eof)?;
@@ -251,7 +255,7 @@ fn apply_filtered_hunks(
                     consumed_old += 1;
                 }
                 EditOp::Insert => {
-                    out_lines.push((line.text.as_str(), line.missing_newline));
+                    out_lines.push((line.text.as_str(), line.new_missing_newline));
                 }
             }
         }
@@ -332,10 +336,7 @@ fn verify_old_line(
             old_lines.len(),
         )),
         Some(&actual)
-            if actual != expected
-                || (line.missing_newline && !actual_missing_newline)
-                || (line.op == EditOp::Delete
-                    && line.missing_newline != actual_missing_newline) =>
+            if actual != expected || line.old_missing_newline != actual_missing_newline =>
         {
             Err(PatchApplyError::LineMismatch {
                 hunk: hunk_idx,

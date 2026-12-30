@@ -119,7 +119,7 @@ impl ActiveHunk {
                 if let Some(last) = self.hunk.lines.last_mut()
                     && line.starts_with("\\ ")
                 {
-                    last.missing_newline = true;
+                    mark_missing_newline(last);
                 }
                 return Ok(());
             }
@@ -135,7 +135,8 @@ impl ActiveHunk {
                     new_line: None,
                     text: rest.to_owned(),
                     old_text: None,
-                    missing_newline: false,
+                    old_missing_newline: false,
+                    new_missing_newline: false,
                     highlights: Vec::new(),
                 });
             }
@@ -148,7 +149,8 @@ impl ActiveHunk {
                     new_line: Some(line_no),
                     text: rest.to_owned(),
                     old_text: None,
-                    missing_newline: false,
+                    old_missing_newline: false,
+                    new_missing_newline: false,
                     highlights: Vec::new(),
                 });
             }
@@ -176,9 +178,25 @@ impl ActiveHunk {
             new_line: Some(new_no),
             text: text.to_owned(),
             old_text: None,
-            missing_newline: false,
+            old_missing_newline: false,
+            new_missing_newline: false,
             highlights: Vec::new(),
         });
+    }
+}
+
+const fn mark_missing_newline(line: &mut DiffLine) {
+    match line.op {
+        EditOp::Equal => {
+            line.old_missing_newline = true;
+            line.new_missing_newline = true;
+        }
+        EditOp::Delete => {
+            line.old_missing_newline = true;
+        }
+        EditOp::Insert => {
+            line.new_missing_newline = true;
+        }
     }
 }
 
@@ -277,7 +295,7 @@ impl PatchParser {
                     && let Some(hunk) = patch.hunks.last_mut()
                     && let Some(last) = hunk.lines.last_mut()
                 {
-                    last.missing_newline = true;
+                    mark_missing_newline(last);
                 }
                 Ok(())
             }

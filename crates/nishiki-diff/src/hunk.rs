@@ -7,7 +7,7 @@ use core::fmt::Write as _;
 #[cfg(feature = "serde")]
 use serde::{Deserialize, Serialize};
 
-use crate::pairing::push_paired_split_rows;
+use crate::{intern::TrailingNewline, pairing::push_paired_split_rows};
 
 /// Line-level edit operation in a diff script.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -70,8 +70,10 @@ pub struct DiffLine {
     /// Original old-side line text when `op` is [`EditOp::Equal`] and
     /// whitespace normalization matched two lines with different raw bytes.
     pub old_text: Option<String>,
-    /// Whether this final line lacked a trailing `\n` in its source.
-    pub missing_newline: bool,
+    /// Whether this final line lacked a trailing `\n` in the old input.
+    pub old_missing_newline: bool,
+    /// Whether this final line lacked a trailing `\n` in the new input.
+    pub new_missing_newline: bool,
     /// Intraline changed byte spans within `text`.
     pub highlights: Vec<ByteSpan>,
 }
@@ -185,52 +187,37 @@ pub fn build_hunks(lines: &[DiffLine], context_lines: usize) -> Vec<Hunk> {
     let total = lines.len();
 
     for (idx, line) in lines.iter().enumerate() {
-        if line.op == EditOp::Equal {
-            continue;
-        }
-        let start = idx.saturating_sub(context_lines);
-        let end = idx
-            .saturating_add(context_lines)
-            .saturating_add(1)
-            .min(total);
-        if let Some(last) = ranges.last_mut()
-            && start <= last.1
-        {
-            last.1 = last.1.max(end);
-        } else {
-            ranges.push((start, end));
+        if line.op != EditOp::Equal || line.old_missing_newline != line.new_missing_newline {
+            push_context_range(&mut ranges, idx, total, context_lines);
         }
     }
 
-    let mut hunks = Vec::with_capacity(ranges.len());
-    for (start, end) in ranges {
-        let slice = lines.get(start..end).unwrap_or_default();
-        hunks.push(hunk_from_slice(lines, start, slice));
-    }
-    hunks
+    ranges
+        .into_iter()
+        .map(|(start, end)| {
+            hunk_from_slice(lines, start, lines.get(start..end).unwrap_or_default())
+        })
+        .collect()
 }
 
-fn collect_edit_ranges(edits: &[EditOp], context_lines: usize) -> Vec<(usize, usize)> {
-    let total = edits.len();
-    let mut ranges: Vec<(usize, usize)> = Vec::new();
-    for (idx, &op) in edits.iter().enumerate() {
-        if op == EditOp::Equal {
-            continue;
-        }
-        let start = idx.saturating_sub(context_lines);
-        let end = idx
-            .saturating_add(context_lines)
-            .saturating_add(1)
-            .min(total);
-        if let Some(last) = ranges.last_mut()
-            && start <= last.1
-        {
-            last.1 = last.1.max(end);
-        } else {
-            ranges.push((start, end));
-        }
+fn push_context_range(
+    ranges: &mut Vec<(usize, usize)>,
+    idx: usize,
+    total: usize,
+    context_lines: usize,
+) {
+    let start = idx.saturating_sub(context_lines);
+    let end = idx
+        .saturating_add(context_lines)
+        .saturating_add(1)
+        .min(total);
+    if let Some(last) = ranges.last_mut()
+        && start <= last.1
+    {
+        last.1 = last.1.max(end);
+    } else {
+        ranges.push((start, end));
     }
-    ranges
 }
 
 /// Computes grouped [`HunkRange`]s directly from an edit script without
@@ -238,13 +225,39 @@ fn collect_edit_ranges(edits: &[EditOp], context_lines: usize) -> Vec<(usize, us
 #[must_use]
 pub(crate) fn build_hunk_ranges_from_edits(
     edits: &[EditOp],
+    old_len: usize,
+    new_len: usize,
+    old_eof: TrailingNewline,
+    new_eof: TrailingNewline,
     context_lines: usize,
 ) -> Vec<HunkRange> {
-    let ranges = collect_edit_ranges(edits, context_lines);
+    let old_missing_eof = !old_eof.is_present();
+    let new_missing_eof = !new_eof.is_present();
+    let total = edits.len();
+    let mut ranges: Vec<(usize, usize)> = Vec::new();
+    let (mut scan_old, mut scan_new) = (0, 0);
+    for (idx, &op) in edits.iter().enumerate() {
+        let changed = match op {
+            EditOp::Equal => {
+                scan_old += 1;
+                scan_new += 1;
+                (old_missing_eof && scan_old == old_len) != (new_missing_eof && scan_new == new_len)
+            }
+            EditOp::Delete => {
+                scan_old += 1;
+                true
+            }
+            EditOp::Insert => {
+                scan_new += 1;
+                true
+            }
+        };
+        if changed {
+            push_context_range(&mut ranges, idx, total, context_lines);
+        }
+    }
     let mut hunks = Vec::with_capacity(ranges.len());
-    let mut cursor = 0;
-    let mut old_line = 0;
-    let mut new_line = 0;
+    let (mut cursor, mut old_line, mut new_line) = (0, 0, 0);
 
     for (start, end) in ranges {
         for &op in edits.get(cursor..start).unwrap_or_default() {
@@ -300,7 +313,7 @@ pub(crate) fn build_hunk_ranges_from_edits(
 }
 
 /// Groups changed lines into [`Hunk`]s by scanning the compact `edits` array
-/// rather than the full `DiffLine` vector.
+/// and checking for EOF trailing-newline transitions on `Equal` lines.
 #[must_use]
 pub(crate) fn build_hunks_from_edits(
     edits: &[EditOp],
@@ -308,77 +321,69 @@ pub(crate) fn build_hunks_from_edits(
     context_lines: usize,
 ) -> Vec<Hunk> {
     let total = edits.len().min(lines.len());
-    let ranges = collect_edit_ranges(edits.get(..total).unwrap_or_default(), context_lines);
-    let mut hunks = Vec::with_capacity(ranges.len());
-    for (start, end) in ranges {
-        let slice = lines.get(start..end).unwrap_or_default();
-        hunks.push(hunk_from_slice(lines, start, slice));
+    let mut ranges: Vec<(usize, usize)> = Vec::new();
+    for (idx, (&op, line)) in edits
+        .get(..total)
+        .unwrap_or_default()
+        .iter()
+        .zip(lines.get(..total).unwrap_or_default().iter())
+        .enumerate()
+    {
+        if op != EditOp::Equal || line.old_missing_newline != line.new_missing_newline {
+            push_context_range(&mut ranges, idx, total, context_lines);
+        }
     }
-    hunks
+    ranges
+        .into_iter()
+        .map(|(start, end)| {
+            hunk_from_slice(lines, start, lines.get(start..end).unwrap_or_default())
+        })
+        .collect()
 }
 
 fn hunk_from_slice(all_lines: &[DiffLine], start: usize, slice: &[DiffLine]) -> Hunk {
-    let mut old_count = 0;
-    let mut new_count = 0;
-    let mut first_old: Option<usize> = None;
-    let mut first_new: Option<usize> = None;
+    let (mut old_count, mut new_count) = (0, 0);
+    let (mut first_old, mut first_new) = (None, None);
 
     for line in slice {
         match line.op {
             EditOp::Equal => {
                 old_count += 1;
                 new_count += 1;
-                if first_old.is_none() {
-                    first_old = line.old_line;
-                }
-                if first_new.is_none() {
-                    first_new = line.new_line;
-                }
+                first_old = first_old.or(line.old_line);
+                first_new = first_new.or(line.new_line);
             }
             EditOp::Delete => {
                 old_count += 1;
-                if first_old.is_none() {
-                    first_old = line.old_line;
-                }
+                first_old = first_old.or(line.old_line);
             }
             EditOp::Insert => {
                 new_count += 1;
-                if first_new.is_none() {
-                    first_new = line.new_line;
-                }
+                first_new = first_new.or(line.new_line);
             }
         }
     }
 
-    let old_start = first_old.unwrap_or_else(|| preceding_old_line(all_lines, start));
-    let new_start = first_new.unwrap_or_else(|| preceding_new_line(all_lines, start));
-
     Hunk {
-        old_start,
+        old_start: first_old.unwrap_or_else(|| preceding_line(all_lines, start, |l| l.old_line)),
         old_count,
-        new_start,
+        new_start: first_new.unwrap_or_else(|| preceding_line(all_lines, start, |l| l.new_line)),
         new_count,
         lines: slice.to_vec(),
     }
 }
 
-fn preceding_old_line(lines: &[DiffLine], before: usize) -> usize {
+fn preceding_line(
+    lines: &[DiffLine],
+    before: usize,
+    side: impl Fn(&DiffLine) -> Option<usize>,
+) -> usize {
     lines
         .get(..before)
         .unwrap_or_default()
         .iter()
         .rev()
-        .find_map(|l| l.old_line)
-        .unwrap_or(0)
-}
-
-fn preceding_new_line(lines: &[DiffLine], before: usize) -> usize {
-    lines
-        .get(..before)
-        .unwrap_or_default()
-        .iter()
-        .rev()
-        .find_map(|l| l.new_line)
+        .find_map(side)
         .unwrap_or(0)
 }
 
@@ -434,8 +439,9 @@ pub fn build_split_rows(lines: &[DiffLine]) -> Vec<SplitRow> {
 
 /// Formats `hunks` as a standard unified diff string.
 ///
-/// Emits `\ No newline at end of file` after any line with
-/// [`DiffLine::missing_newline`] set.
+/// Emits `\ No newline at end of file` after any line whose source side lacked
+/// a trailing newline ([`DiffLine::old_missing_newline`] or
+/// [`DiffLine::new_missing_newline`]).
 /// Returns an empty string when `hunks` is empty.
 #[must_use]
 pub fn to_unified_string(hunks: &[Hunk], old_label: &str, new_label: &str) -> String {
@@ -454,17 +460,37 @@ pub fn to_unified_string(hunks: &[Hunk], old_label: &str, new_label: &str) -> St
             hunk.old_start, hunk.old_count, hunk.new_start, hunk.new_count
         );
         for line in &hunk.lines {
-            let prefix = match line.op {
-                EditOp::Equal => ' ',
-                EditOp::Delete => '-',
-                EditOp::Insert => '+',
-            };
-            let _ = writeln!(out, "{prefix}{}", line.text);
-            if line.missing_newline {
-                let _ = writeln!(out, "\\ No newline at end of file");
-            }
+            write_unified_line(&mut out, line);
         }
     }
 
     out
+}
+
+fn write_unified_line(out: &mut String, line: &DiffLine) {
+    const NO_NEWLINE: &str = "\\ No newline at end of file";
+    match line.op {
+        EditOp::Equal if line.old_missing_newline != line.new_missing_newline => {
+            let old_text = line.old_text.as_deref().unwrap_or(line.text.as_str());
+            let _ = writeln!(out, "-{old_text}");
+            if line.old_missing_newline {
+                let _ = writeln!(out, "{NO_NEWLINE}");
+            }
+            let _ = writeln!(out, "+{}", line.text);
+            if line.new_missing_newline {
+                let _ = writeln!(out, "{NO_NEWLINE}");
+            }
+        }
+        EditOp::Equal | EditOp::Delete | EditOp::Insert => {
+            let (prefix, missing) = match line.op {
+                EditOp::Equal => (' ', line.old_missing_newline),
+                EditOp::Delete => ('-', line.old_missing_newline),
+                EditOp::Insert => ('+', line.new_missing_newline),
+            };
+            let _ = writeln!(out, "{prefix}{}", line.text);
+            if missing {
+                let _ = writeln!(out, "{NO_NEWLINE}");
+            }
+        }
+    }
 }
